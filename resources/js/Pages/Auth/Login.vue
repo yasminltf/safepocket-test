@@ -7,6 +7,7 @@ import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import Icon from '@/Components/Icon.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import {useTemplateRef} from "vue";
 
 defineProps({
     canResetPassword: {
@@ -27,6 +28,11 @@ const submit = () => {
     form.post(route('login'), {
         onFinish: () => form.reset('password'),
     });
+};
+
+const togglePasswordVisibility = () => {
+    let passwordInput = document.getElementById('passwordInput');
+    passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
 };
 </script>
 
@@ -60,7 +66,7 @@ const submit = () => {
                 <label class="text-gray-300 mb-2 block">Email</label>
                 <div class="relative">
                     <span class="absolute left-4 top-3.5 text-gray-400">
-                        <Icon name="Message" />
+                        <Icon name="Message" size="2xl" />
                     </span>
                     <input
                         type="email"
@@ -76,17 +82,18 @@ const submit = () => {
                 <label class="text-gray-300 mb-2 block">Password</label>
                 <div class="relative">
                     <span class="absolute left-4 top-3.5 text-gray-400">
-                        <Icon name="lock-7" />
+                        <Icon name="lock-7" size="2xl" />
                     </span>
                     <input
                         type="password"
                         v-model="form.password"
                         class="w-full bg-[#2A2A2A] rounded-xl py-3 px-12 text-white placeholder-gray-500"
                         placeholder="Enter Your Password"
+                        id="passwordInput"
                         required
                     />
-                    <button type="button" class="absolute right-4 top-3.5 text-gray-400">
-                        <Icon name="Eye" />
+                    <button @click="togglePasswordVisibility" type="button" class="absolute right-4 top-3.5 text-gray-400">
+                        <Icon name="Show" size="xl" />
                     </button>
                 </div>
             </div>
