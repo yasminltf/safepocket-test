@@ -1,0 +1,58 @@
+@font-face {
+    font-family: 'safepocket';
+    src: url('/fonts/safepocket.eot?2vlk5z');
+    src: url('/fonts/safepocket.eot?2vlk5z#iefix') format('embedded-opentype'),
+         url('/fonts/safepocket.ttf?2vlk5z') format('truetype'),
+         url('/fonts/safepocket.woff?2vlk5z') format('woff'),
+         url('/fonts/safepocket.svg?2vlk5z#safepocket') format('svg');
+    font-weight: normal;
+    font-style: normal;
+    font-display: block;
+}
+
+[class^="icon-"], [class*=" icon-"] {
+    font-family: 'safepocket' !important;
+    speak: never;
+    font-style: normal;
+    font-weight: normal;
+    font-variant: normal;
+    text-transform: none;
+    line-height: 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-Message:before {
+    content: "\efc5";
+    color: #717375;
+}
+
+.icon-lock-7:before {
+    content: "\ef59";
+    color: #717375;
+}
+
+.icon-Eye:before {
+    content: "\ee6c";
+    color: #717375;
+}
+
+.icon-Facebook:before {
+    content: "\ee7c";
+    color: #717375;
+}
+
+.icon-Google:before {
+    content: "\eeb7";
+    color: #717375;
+}
+
+.icon-Arrow---Left-3:before {
+    content: "\ed0c";
+    color: #717375;
+}
+
+.icon-Arrow---Down-3:before {
+    content: "\ecb7";
+    color: #717375;
+} 

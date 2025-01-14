@@ -1,7 +1,6 @@
 <script setup>
 import { ref } from 'vue';
 import axios from 'axios';
-import { useRoute } from 'vue-router';
 
 const currentStep = ref(0);
 const steps = [
