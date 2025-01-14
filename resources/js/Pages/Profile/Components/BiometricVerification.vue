@@ -78,11 +78,11 @@ const uploadSelfie = async () => {
 </script>
 
 <template>
-    <div class="biometric-verification bg-white min-h-screen">
+    <div class="biometric-verification min-h-screen bg-white dark:bg-gray-800">
         <!-- Header -->
-        <div class="header flex items-center justify-between p-4 border-b">
-            <button @click="prevStep" class="back-btn text-2xl text-primary-60">‹</button>
-            <h1 class="text-xl font-semibold">{{ steps[currentStep].title }}</h1>
+        <div class="header flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+            <button @click="prevStep" class="back-btn text-2xl text-primary-60 dark:text-blue-400">‹</button>
+            <h1 class="text-xl font-semibold text-gray-800 dark:text-gray-200">{{ steps[currentStep].title }}</h1>
             <div class="flex gap-4">
                 <button class="text-2xl">🎧</button>
                 <button class="text-2xl">🔍</button>
@@ -93,7 +93,7 @@ const uploadSelfie = async () => {
         <div class="content p-6">
             <!-- Step 1: ID Type Selection -->
             <div v-if="currentStep === 0" class="id-type-selection">
-                <p class="text-gray-600 mb-6">
+                <p class="text-gray-600 dark:text-gray-400 mb-6">
                     We require a photo of your ... to verify your identity
                 </p>
                 
@@ -101,46 +101,38 @@ const uploadSelfie = async () => {
                     <button 
                         v-for="type in idTypes" 
                         :key="type.id"
-                        class="w-full p-4 flex items-center justify-between bg-colors-natural-9 rounded-xl"
+                        class="w-full p-4 flex items-center justify-between bg-gray-50 dark:bg-gray-700 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-600"
                         @click="nextStep"
                     >
                         <div class="flex items-center gap-3">
                             <span class="text-2xl">{{ type.id === 'passport' ? '📘' : '🪪' }}</span>
                             <div class="text-left">
-                                <h3 class="font-semibold">{{ type.name }}</h3>
-                                <p class="text-sm text-gray-600">{{ type.description }}</p>
+                                <h3 class="font-semibold text-gray-800 dark:text-gray-200">{{ type.name }}</h3>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">{{ type.description }}</p>
                             </div>
                         </div>
-                        <span class="text-xl text-gray-400">›</span>
+                        <span class="text-xl text-gray-400 dark:text-gray-500">›</span>
                     </button>
                 </div>
             </div>
 
             <!-- Step 2: Front ID Photo -->
             <div v-else-if="currentStep === 1" class="id-photo-capture">
-                <p class="text-gray-600 mb-4">
+                <p class="text-gray-600 dark:text-gray-400 mb-4">
                     Take a clear photo of the front of your National ID Card. Camera capture with a mobile device will improve photo quality
                 </p>
                 
-                <div class="camera-frame bg-colors-natural-9 aspect-video rounded-xl mb-4 flex items-center justify-center">
+                <div class="camera-frame bg-gray-50 dark:bg-gray-700 aspect-video rounded-xl mb-4 flex items-center justify-center">
                     <div class="camera-overlay relative">
-                        <div class="corner-marks absolute inset-0 border-2 border-primary-60 rounded-lg"></div>
+                        <div class="corner-marks absolute inset-0 border-2 border-primary-60 dark:border-blue-400 rounded-lg"></div>
                     </div>
                 </div>
                 
-                <p class="text-center text-sm text-gray-600">Place the front of your ID in the frame</p>
-                
-                <input 
-                    type="file" 
-                    accept="image/*"
-                    @change="(e) => handleFileUpload(e, 'idFront')"
-                    class="hidden"
-                    ref="frontIdInput"
-                >
+                <p class="text-center text-sm text-gray-600 dark:text-gray-400">Place the front of your ID in the frame</p>
                 
                 <button 
                     @click="$refs.frontIdInput.click()"
-                    class="w-full mt-6 py-3 bg-primary-60 text-white rounded-lg hover:bg-primary-80"
+                    class="w-full mt-6 py-3 bg-primary-60 hover:bg-primary-80 text-white dark:bg-blue-600 dark:hover:bg-blue-700 rounded-lg"
                 >
                     Take Photo
                 </button>
@@ -148,29 +140,21 @@ const uploadSelfie = async () => {
 
             <!-- Step 3: Back ID Photo -->
             <div v-else-if="currentStep === 2" class="id-photo-capture">
-                <p class="text-gray-600 mb-4">
+                <p class="text-gray-600 dark:text-gray-400 mb-4">
                     Take a clear photo of the back of your National ID Card. Camera capture with a mobile device will improve photo quality
                 </p>
                 
-                <div class="camera-frame bg-colors-natural-9 aspect-video rounded-xl mb-4 flex items-center justify-center">
+                <div class="camera-frame bg-gray-50 dark:bg-gray-700 aspect-video rounded-xl mb-4 flex items-center justify-center">
                     <div class="camera-overlay relative">
-                        <div class="corner-marks absolute inset-0 border-2 border-primary-60 rounded-lg"></div>
+                        <div class="corner-marks absolute inset-0 border-2 border-primary-60 dark:border-blue-400 rounded-lg"></div>
                     </div>
                 </div>
                 
-                <p class="text-center text-sm text-gray-600">Place the back of your ID in the frame</p>
-                
-                <input 
-                    type="file" 
-                    accept="image/*"
-                    @change="(e) => handleFileUpload(e, 'idBack')"
-                    class="hidden"
-                    ref="backIdInput"
-                >
+                <p class="text-center text-sm text-gray-600 dark:text-gray-400">Place the back of your ID in the frame</p>
                 
                 <button 
                     @click="$refs.backIdInput.click()"
-                    class="w-full mt-6 py-3 bg-primary-60 text-white rounded-lg hover:bg-primary-80"
+                    class="w-full mt-6 py-3 bg-primary-60 hover:bg-primary-80 text-white dark:bg-blue-600 dark:hover:bg-blue-700 rounded-lg"
                 >
                     Take Photo
                 </button>
@@ -178,31 +162,23 @@ const uploadSelfie = async () => {
 
             <!-- Step 4: Biometric Verification -->
             <div v-else-if="currentStep === 3" class="biometric-capture">
-                <p class="text-gray-600 mb-4">
+                <p class="text-gray-600 dark:text-gray-400 mb-4">
                     Take a clear photo of your face in the specified frame and read the following sentence.
                 </p>
                 
-                <div class="camera-frame bg-colors-natural-9 aspect-video rounded-xl mb-4 flex items-center justify-center">
+                <div class="camera-frame bg-gray-50 dark:bg-gray-700 aspect-video rounded-xl mb-4 flex items-center justify-center">
                     <div class="camera-overlay relative">
-                        <div class="face-outline w-32 h-32 border-2 border-primary-60 rounded-full"></div>
+                        <div class="face-outline w-32 h-32 border-2 border-primary-60 dark:border-blue-400 rounded-full"></div>
                     </div>
                 </div>
                 
-                <p class="text-center font-medium mb-6">
+                <p class="text-center font-medium text-gray-800 dark:text-gray-200 mb-6">
                     I am Sarah and I accept the Safe Pocket rules and regulations
                 </p>
                 
-                <input 
-                    type="file" 
-                    accept="image/*"
-                    @change="(e) => handleFileUpload(e, 'selfie')"
-                    class="hidden"
-                    ref="selfieInput"
-                >
-                
                 <button 
                     @click="$refs.selfieInput.click()"
-                    class="w-full py-3 bg-primary-60 text-white rounded-lg hover:bg-primary-80"
+                    class="w-full py-3 bg-primary-60 hover:bg-primary-80 text-white dark:bg-blue-600 dark:hover:bg-blue-700 rounded-lg"
                 >
                     Start Recording
                 </button>
@@ -215,7 +191,7 @@ const uploadSelfie = async () => {
                 v-for="(step, index) in steps" 
                 :key="index"
                 class="w-2 h-2 rounded-full"
-                :class="index === currentStep ? 'bg-primary-60' : 'bg-gray-300'"
+                :class="index === currentStep ? 'bg-primary-60 dark:bg-blue-400' : 'bg-gray-300 dark:bg-gray-600'"
             ></div>
         </div>
     </div>
@@ -229,15 +205,6 @@ const uploadSelfie = async () => {
 .camera-overlay {
     width: 80%;
     height: 80%;
-}
-
-.corner-marks::before,
-.corner-marks::after {
-    content: '';
-    position: absolute;
-    width: 20px;
-    height: 20px;
-    border: 2px solid #4263EB;
 }
 
 .face-outline {

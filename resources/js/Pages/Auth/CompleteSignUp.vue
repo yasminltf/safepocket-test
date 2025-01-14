@@ -44,18 +44,18 @@ const getButtonClass = () => {
         <Head title="Complete Sign Up" />
 
         <div class="mt-8">
-            <h1 class="text-center text-2xl font-bold text-gray-800">
+            <h1 class="text-center text-2xl font-bold text-gray-800 dark:text-gray-200">
                 Complete Your Account Setup <span class="ml-2">🔐</span>
             </h1>
         </div>
 
-        <form @submit.prevent="submit" class="mt-6 px-6">
+        <form @submit.prevent="submit" class="mt-6 px-6 bg-white dark:bg-gray-800">
             <div class="mb-4">
-                <InputLabel for="username" value="Username" />
+                <InputLabel for="username" value="Username" class="dark:text-gray-200" />
                 <TextInput
                     id="username"
                     type="text"
-                    class="mt-1 block w-full p-3 rounded-xl border-colors-natural-3"
+                    class="mt-1 block w-full p-3 rounded-xl dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600"
                     v-model="form.username"
                     required
                     autofocus
@@ -65,11 +65,11 @@ const getButtonClass = () => {
             </div>
 
             <div class="mb-4">
-                <InputLabel for="password" value="Password" />
+                <InputLabel for="password" value="Password" class="dark:text-gray-200" />
                 <TextInput
                     id="password"
                     type="password"
-                    class="mt-1 block w-full p-3 rounded-xl border-colors-natural-3"
+                    class="mt-1 block w-full p-3 rounded-xl dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600"
                     v-model="form.password"
                     required
                     placeholder="Create Your Password"
@@ -78,11 +78,11 @@ const getButtonClass = () => {
             </div>
 
             <div class="mb-6">
-                <InputLabel for="password_confirmation" value="Confirm Password" />
+                <InputLabel for="password_confirmation" value="Confirm Password" class="dark:text-gray-200" />
                 <TextInput
                     id="password_confirmation"
                     type="password"
-                    class="mt-1 block w-full p-3 rounded-xl border-colors-natural-3"
+                    class="mt-1 block w-full p-3 rounded-xl dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600"
                     v-model="form.password_confirmation"
                     required
                     placeholder="Confirm Your Password"
@@ -92,7 +92,7 @@ const getButtonClass = () => {
 
             <div>
                 <PrimaryButton
-                    class="w-full justify-center rounded-lg py-3 font-semibold"
+                    class="w-full justify-center rounded-lg py-3 font-semibold bg-primary-60 hover:bg-primary-80 text-white dark:bg-blue-600 dark:hover:bg-blue-700"
                     :disabled="form.processing || !form.username || !form.password || !form.password_confirmation"
                     :class="getButtonClass()"
                 >
