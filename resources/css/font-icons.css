@@ -55,4 +55,79 @@
 .icon-Arrow---Down-3:before {
     content: "\ecb7";
     color: #717375;
+}
+
+.icon-login:before {
+    content: "\ee9c";
+    color: #ffffff;
+}
+
+.icon-menu:before {
+    content: "\ef0c";
+    color: #ffffff;
+}
+
+.icon-home:before {
+    content: "\eeb9";
+    color: #717375;
+}
+
+.icon-roadmap:before {
+    content: "\ef1d";
+    color: #717375;
+}
+
+.icon-features:before {
+    content: "\ee7e";
+    color: #717375;
+}
+
+.icon-faq:before {
+    content: "\ee76";
+    color: #717375;
+}
+
+.icon-contact:before {
+    content: "\ee4c";
+    color: #717375;
+}
+
+.icon-phone:before {
+    content: "\ef2e";
+    color: #717375;
+}
+
+.icon-email:before {
+    content: "\ee6e";
+    color: #717375;
+}
+
+.icon-instagram:before {
+    content: "\eec1";
+    color: #717375;
+}
+
+.icon-twitter:before {
+    content: "\ef8c";
+    color: #717375;
+}
+
+.icon-whatsapp:before {
+    content: "\ef9e";
+    color: #717375;
+}
+
+.icon-security:before {
+    content: "\ef4c";
+    color: #4263EB;
+}
+
+.icon-fast:before {
+    content: "\ee7f";
+    color: #4263EB;
+}
+
+.icon-support:before {
+    content: "\ef6c";
+    color: #4263EB;
 } 
