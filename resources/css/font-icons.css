@@ -130,4 +130,109 @@
 .icon-support:before {
     content: "\ef6c";
     color: #4263EB;
+}
+
+.icon-wallet:before {
+    content: "\ef9c";
+    color: #717375;
+}
+
+.icon-profile:before {
+    content: "\ef3c";
+    color: #717375;
+}
+
+.icon-settings:before {
+    content: "\ef4e";
+    color: #717375;
+}
+
+.icon-notification:before {
+    content: "\ef1c";
+    color: #717375;
+}
+
+.icon-search:before {
+    content: "\ef45";
+    color: #717375;
+}
+
+.icon-send:before {
+    content: "\ef4d";
+    color: #717375;
+}
+
+.icon-receive:before {
+    content: "\ef3d";
+    color: #717375;
+}
+
+.icon-exchange:before {
+    content: "\ee75";
+    color: #717375;
+}
+
+.icon-buy:before {
+    content: "\ee3c";
+    color: #4263EB;
+}
+
+.icon-sell:before {
+    content: "\ef47";
+    color: #FF4D4D;
+}
+
+.icon-chat:before {
+    content: "\ee3e";
+    color: #717375;
+}
+
+.icon-agreement:before {
+    content: "\ee1c";
+    color: #717375;
+}
+
+.icon-privacy:before {
+    content: "\ef35";
+    color: #717375;
+}
+
+.icon-collapse:before {
+    content: "\ee4e";
+    color: #717375;
+}
+
+.icon-sent:before {
+    content: "\ee8c";
+    color: #717375;
+}
+
+.icon-received:before {
+    content: "\ee9d";
+    color: #717375;
+}
+
+.icon-handshake:before {
+    content: "\ee8e";
+    color: #ffffff;
+}
+
+.icon-plus:before {
+    content: "\ef31";
+    color: #ffffff;
+}
+
+.icon-history:before {
+    content: "\eeba";
+    color: #ffffff;
+}
+
+.icon-check-circle:before {
+    content: "\ee3f";
+    color: #22c55e;
+}
+
+.icon-more:before {
+    content: "\ef0f";
+    color: #717375;
 } 
