@@ -24,5 +24,5 @@ const sizeClasses = {
 </script>
 
 <template>
-    <i :class="['icon-' + name, sizeClasses[size]]"></i>
+    <i :class="['icon-' + name, sizeClasses[size], $attrs.class]"></i>
 </template>

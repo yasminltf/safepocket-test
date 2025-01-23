@@ -203,23 +203,26 @@ const isStepExpanded = (transactionId, stepId) => {
                                 <div class="flex items-center gap-4">
                                     <span class="text-2xl font-bold text-ex-white">${{ tx.amount.toFixed(2) }}</span>
                                     <button class="p-2 hover:bg-ex-black2 rounded-xl">
-                                        <Icon name="more" class="w-6 h-6 text-ex-gray0" />
+                                        <Icon name="More-Square-3" size="2xl" class="w-6 h-6 text-ex-gray0" />
                                     </button>
                                 </div>
                             </div>
                         </div>
 
                         <div class="px-4 pb-4 border-t border-ex-black2">
-                            <div class="flex items-center justify-between py-3">
+                            <div class="flex items-end justify-between py-3">
                                 <div>
                                     <h3 class="text-lg text-ex-white mb-1">{{ tx.product }}</h3>
                                     <div class="text-sm text-ex-gray0">ID: {{ tx.id }}</div>
-                                    <Icon name="check-circle" size="2xl" class="w-5 h-5" />
+                                    <div class="mt-4 flex items-center gap-1">
+                                        <Icon name="Tick-Square-3" size="3xl" class="text-ex-success" />
+                                        <span class="text-ex-success">Successful</span>
+                                    </div>
                                 </div>
                                 <button @click="toggleTransaction(tx.id)"
                                         class="p-2 hover:bg-ex-black2 rounded-xl transition-transform"
                                         :class="{ 'rotate-180': expandedTransactions.has(tx.id) }">
-                                    <Icon name="Arrow---Down-3" size="xl" class="w-5 h-5 text-ex-gray0" />
+                                    <Icon name="Arrow---Down-3" size="2xl" class="w-5 h-5 text-ex-gray0" />
                                 </button>
                             </div>
 
@@ -234,7 +237,7 @@ const isStepExpanded = (transactionId, stepId) => {
                                          class="bg-ex-black2 rounded-xl overflow-hidden">
                                         <div class="flex items-center justify-between p-4">
                                             <div class="flex items-center gap-3">
-                                                <Icon name="check-circle" class="w-5 h-5 text-green-500" />
+                                                <Icon name="check-circle" class="text-green-500" />
                                                 <span class="text-ex-white">{{ step.title }}</span>
                                             </div>
                                             <div class="flex items-center gap-3">
