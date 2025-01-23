@@ -158,7 +158,7 @@ const isStepExpanded = (transactionId, stepId) => {
                             <span class="text-xl text-ex-white">Transactions</span>
                         </div>
                         <div v-else class="flex items-baseline gap-3">
-                            <span class="text-xl font-bold text-ex-white">You have no transactions</span>
+                            <span class="text-xl font-bold text-ex-white">You have no transactions yet</span>
                         </div>
                     </div>
                     <a v-if="transactionStats.total > 0" href="#" class="text-ex-gray0 hover:text-ex-white transition-colors">See Details</a>
@@ -174,7 +174,7 @@ const isStepExpanded = (transactionId, stepId) => {
                 <div class="flex justify-around gap-8 mb-6">
                     <div class="flex items-center gap-2">
                         <div class="w-3.5 h-2 rounded-full bg-green-500"></div>
-                        <span class="text-ex-white">{{ transactionStats.successful }} Successfully</span>
+                        <span class="text-ex-white">{{ transactionStats.successful }} Successful</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <div class="w-3.5 h-2 rounded-full bg-yellow-500"></div>
@@ -312,7 +312,7 @@ const isStepExpanded = (transactionId, stepId) => {
                         </div>
                     </div>
                     <div v-else class="p-4 flex flex-col gap-4 items-center justify-center  text-ex-gray5 rounded-xl">
-                        <p>You have no transactions</p>
+                        <p>You have no transactions yet</p>
                         <i>
                             <svg width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M75 150C116.421 150 150 116.421 150 75C150 33.5786 116.421 0 75 0C33.5786 0 0 33.5786 0 75C0 116.421 33.5786 150 75 150Z" fill="#6184FF" fill-opacity="0.1"/>

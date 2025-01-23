@@ -1,5 +1,5 @@
 <script setup>
-import { defineProps, defineEmits } from 'vue';
+import { defineProps, defineEmits, ref, onMounted, onUnmounted } from 'vue';
 import Icon from '@/Components/Icon.vue';
 
 const props = defineProps({
@@ -14,13 +14,30 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['toggleMenu']);
+
+const isScrolled = ref(false);
+
+const handleScroll = () => {
+    isScrolled.value = window.scrollY > 20;
+};
+
+onMounted(() => {
+    window.addEventListener('scroll', handleScroll);
+});
+
+onUnmounted(() => {
+    window.removeEventListener('scroll', handleScroll);
+});
 </script>
 
 <template>
-    <header class="fixed top-0 right-0 z-10 p-6 transition-all duration-300 bg-opacity-50 backdrop-blur" :class="[
-        isMenuCollapsed ? 'left-[100px]' : 'left-[280px]'
-    ]">
-        <div class="flex items-center justify-between">
+    <header class="fixed top-0 left-0 right-0 z-10 rounded-b-3xl transition-all duration-300"
+            :class="[
+                isScrolled ? 'bg-ex-black3/50 backdrop-blur-lg' : 'bg-ex-black3',
+            ]">
+        <div class="flex items-center justify-between h-20 px-6 max-w-[1920px] mx-auto" :class="[
+            isMenuCollapsed ? 'lg:ml-[100px]' : 'lg:ml-[280px]'
+        ]">
             <button v-if="isMenuCollapsed"
                     @click="$emit('toggleMenu')"
                     class="p-3 rounded-xl hover:bg-ex-black2 text-ex-gray0 hover:text-ex-white transition-colors">
