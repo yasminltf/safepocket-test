@@ -3,6 +3,7 @@ import { ref, inject } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import Icon from '@/Components/Icon.vue';
+import CreateTransactionModal from '@/Components/CreateTransactionModal.vue';
 
 const isCollapsed = inject('isCollapsed');
 
@@ -114,6 +115,16 @@ const toggleStep = (transactionId, stepId) => {
 const isStepExpanded = (transactionId, stepId) => {
     return expandedSteps.value.has(`${transactionId}-${stepId}`);
 };
+
+const showCreateTransactionModal = ref(false);
+
+const openCreateTransactionModal = () => {
+    showCreateTransactionModal.value = true;
+};
+
+const closeCreateTransactionModal = () => {
+    showCreateTransactionModal.value = false;
+};
 </script>
 
 <template>
@@ -124,9 +135,14 @@ const isStepExpanded = (transactionId, stepId) => {
             @toggle-menu="toggleMenu"
         />
 
+        <CreateTransactionModal 
+            :show="showCreateTransactionModal"
+            @close="closeCreateTransactionModal"
+        />
+
         <div class="p-6 pt-28 space-y-6">
             <!-- Transaction Progress Section -->
-            <div class="bg-ex-black2 rounded-2xl p-6">
+            <div class="dark:bg-ex-black3 rounded-2xl p-6">
                 <div class="flex items-center justify-between mb-6">
                     <div class="flex items-center gap-4">
                         <div class="w-12 h-12 flex items-center justify-center">
@@ -186,14 +202,17 @@ const isStepExpanded = (transactionId, stepId) => {
                     </div>
                 </div>
 
-                <button class="w-full py-4 px-6 bg-gradient-to-r from-purple-600 to-blue-500 text-ex-white rounded-xl font-semibold text-lg flex items-center justify-center gap-3">
+                <button 
+                    @click="openCreateTransactionModal"
+                    class="w-full py-4 px-6 bg-gradient-to-r from-purple-600 to-blue-500 text-ex-white rounded-xl font-semibold text-lg flex items-center justify-center gap-3"
+                >
                     <Icon name="Lock-3" size="3xl" />
                     Create New Transaction
                 </button>
             </div>
 
             <!-- Balance Card -->
-            <div class="bg-ex-black2 rounded-2xl p-6">
+            <div class="dark:bg-ex-black3 rounded-2xl p-6">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <div class="w-12 h-12 rounded-xl flex items-center justify-center">
@@ -209,7 +228,7 @@ const isStepExpanded = (transactionId, stepId) => {
             </div>
 
             <!-- Transaction History -->
-            <div class="bg-ex-black2 rounded-2xl p-6">
+            <div class="dark:bg-ex-black3 rounded-2xl p-6">
                 <div class="flex items-center justify-between mb-3">
                     <div class="flex items-center gap-1">
                         <div class="w-12 h-12 flex items-center justify-center">
