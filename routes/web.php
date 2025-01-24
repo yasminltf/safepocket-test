@@ -1,6 +1,12 @@
 <?php
 
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\WalletController;
+use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\ChatController;
+use App\Http\Controllers\AgreementController;
+use App\Http\Controllers\PrivacyController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -16,14 +22,29 @@ Route::get('/', function () {
     ]);
 });
 
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::middleware(['auth'])->group(function () {
+    // Main routes
+    Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');
+    
+    // Resource routes
+    Route::resource('wallet', WalletController::class);
+    Route::resource('transaction', TransactionController::class);
+    Route::resource('chat', ChatController::class);
+    
+    // Profile routes
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+    Route::get('/profile/personal-information', [ProfileController::class, 'personalInformation'])->name('profile.personal-information');
+    Route::get('/profile/level', [ProfileController::class, 'level'])->name('profile.level');
+    Route::get('/profile/verification', [ProfileController::class, 'verification'])->name('profile.verification');
+    Route::get('/profile/address', [ProfileController::class, 'address'])->name('profile.address');
+    Route::get('/profile/bank', [ProfileController::class, 'bank'])->name('profile.bank');
+    Route::get('/profile/support', [ProfileController::class, 'support'])->name('profile.support');
+    
+    // Legal routes
+    Route::get('/agreement', [AgreementController::class, 'index'])->name('agreement');
+    Route::get('/privacy', [PrivacyController::class, 'index'])->name('privacy');
 
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    // Verification routes
     Route::get('/user-level', [UserVerificationController::class, 'showUserLevel'])
         ->name('user.level');
     Route::post('/verification/phone', [UserVerificationController::class, 'updatePhoneNumber'])

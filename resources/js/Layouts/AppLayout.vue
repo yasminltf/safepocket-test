@@ -11,11 +11,11 @@ const toggleCollapse = () => {
 };
 
 const menuItems = [
-    { name: 'Home', icon: 'Component', route: '/dashboard' },
-    { name: 'Wallet', icon: 'Wallet-3', route: '/wallet' },
-    { name: 'Transaction', icon: 'Swap', route: '/transaction' },
-    { name: 'Chat', icon: 'Chat-3', route: '/chat' },
-    { name: 'Profile', icon: 'Profile-3', route: '/profile' },
+    { name: 'Home', icon: 'Component', route: route('dashboard') },
+    { name: 'Wallet', icon: 'Wallet-3', route: route('wallet.index') },
+    { name: 'Transaction', icon: 'arrow-up-down', route: route('transaction.index') },
+    { name: 'Chat', icon: 'Chat-3', route: route('chat.index') },
+    { name: 'Profile', icon: 'User', route: route('profile.index') },
 ];
 </script>
 
@@ -41,13 +41,13 @@ const menuItems = [
                             </Link>
                         </li>
                         <li>
-                            <Link href="/agreement" class="flex items-center px-4 py-3 rounded-xl hover:bg-ex-black2 text-ex-gray0 hover:text-ex-white group">
+                            <Link :href="route('agreement')" class="flex items-center px-4 py-3 rounded-xl hover:bg-ex-black2 text-ex-gray0 hover:text-ex-white group">
                                 <Icon name="judge" size="2xl" />
                                 <span v-if="!isCollapsed" class="ml-3">User Agreement</span>
                             </Link>
                         </li>
                         <li>
-                            <Link href="/privacy" class="flex items-center px-4 py-3 rounded-xl hover:bg-ex-black2 text-ex-gray0 hover:text-ex-white group">
+                            <Link :href="route('privacy')" class="flex items-center px-4 py-3 rounded-xl hover:bg-ex-black2 text-ex-gray0 hover:text-ex-white group">
                                 <Icon name="security" size="2xl" />
                                 <span v-if="!isCollapsed" class="ml-3">Privacy and Policy</span>
                             </Link>
@@ -63,14 +63,27 @@ const menuItems = [
         </aside>
 
         <!-- Mobile and Tablet Bottom Navigation -->
-        <nav class="fixed bottom-4 left-4 right-4 dark:bg-ex-black3 border dark:border-ex-black2 rounded-2xl lg:hidden">
-            <div class="flex justify-around items-center h-16 max-w-2xl mx-auto px-4">
-                <Link v-for="item in menuItems"
-                      :key="item.name"
-                      :href="item.route"
-                      class="flex flex-col items-center justify-center flex-1 h-full dark:text-ex-gray0 hover:text-ex-white">
-                    <Icon :name="item.icon" size="2xl" />
-                    <span class="text-xs mt-1 font-semibold">{{ item.name }}</span>
+        <nav class="fixed bottom-0 left-0 right-0 bg-[#1E1E1E] border-t border-[#2A2A2A] lg:hidden">
+            <div class="flex justify-around items-center py-3">
+                <Link :href="route('dashboard')" class="flex flex-col items-center" :class="{'text-[#00FF85]': $page.url === '/dashboard', 'text-gray-500': $page.url !== '/dashboard'}">
+                    <Icon name="Component" size="2xl" />
+                    <span class="text-xs mt-1">Home</span>
+                </Link>
+                <Link :href="route('wallet.index')" class="flex flex-col items-center" :class="{'text-[#00FF85]': $page.url.startsWith('/wallet'), 'text-gray-500': !$page.url.startsWith('/wallet')}">
+                    <Icon name="Wallet-3" size="2xl" />
+                    <span class="text-xs mt-1">Wallet</span>
+                </Link>
+                <Link :href="route('transaction.index')" class="flex flex-col items-center" :class="{'text-[#00FF85]': $page.url.startsWith('/transaction'), 'text-gray-500': !$page.url.startsWith('/transaction')}">
+                    <Icon name="Swap" size="2xl" />
+                    <span class="text-xs mt-1">Transaction</span>
+                </Link>
+                <Link :href="route('chat.index')" class="flex flex-col items-center" :class="{'text-[#00FF85]': $page.url.startsWith('/chat'), 'text-gray-500': !$page.url.startsWith('/chat')}">
+                    <Icon name="Chat-3" size="2xl" />
+                    <span class="text-xs mt-1">Chat</span>
+                </Link>
+                <Link :href="route('profile.index')" class="flex flex-col items-center" :class="{'text-[#00FF85]': $page.url.startsWith('/profile'), 'text-gray-500': !$page.url.startsWith('/profile')}">
+                    <Icon name="User" size="2xl" />
+                    <span class="text-xs mt-1">Profile</span>
                 </Link>
             </div>
         </nav>

@@ -60,4 +60,41 @@ class ProfileController extends Controller
 
         return Redirect::to('/');
     }
+
+    public function index()
+    {
+        return Inertia::render('Profile/Index', [
+            'user' => Auth::user()
+        ]);
+    }
+
+    public function personalInformation()
+    {
+        return Inertia::render('Profile/PersonalInformation');
+    }
+
+    public function level()
+    {
+        return Inertia::render('Profile/Level');
+    }
+
+    public function verification()
+    {
+        return Inertia::render('Profile/Verification');
+    }
+
+    public function address()
+    {
+        return Inertia::render('Profile/Address');
+    }
+
+    public function bank()
+    {
+        return Inertia::render('Profile/Bank');
+    }
+
+    public function support()
+    {
+        return Inertia::render('Profile/Support');
+    }
 }
