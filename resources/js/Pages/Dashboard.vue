@@ -1,5 +1,6 @@
 <script setup>
 import { ref, inject } from 'vue';
+import { Link } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import Icon from '@/Components/Icon.vue';
@@ -125,6 +126,8 @@ const openCreateTransactionModal = () => {
 const closeCreateTransactionModal = () => {
     showCreateTransactionModal.value = false;
 };
+
+const canCreateTransaction = ref(true); // This should be set based on your eligibility check logic
 </script>
 
 <template>
@@ -203,12 +206,21 @@ const closeCreateTransactionModal = () => {
                 </div>
 
                 <button 
+                    v-if="!canCreateTransaction"
                     @click="openCreateTransactionModal"
                     class="w-full py-4 px-6 bg-gradient-to-r from-purple-600 to-blue-500 text-ex-white rounded-xl font-semibold text-lg flex items-center justify-center gap-3"
                 >
                     <Icon name="Lock-3" size="3xl" />
                     Create New Transaction
                 </button>
+                <Link
+                    v-else
+                    href="/transaction/create"
+                    class="w-full py-4 px-6 bg-gradient-to-r from-purple-600 to-blue-500 text-ex-white rounded-xl font-semibold text-lg flex items-center justify-center gap-3"
+                >
+                    <Icon name="Plus" size="3xl" />
+                    Create New Transaction
+                </Link>
             </div>
 
             <!-- Balance Card -->
