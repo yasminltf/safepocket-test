@@ -6,6 +6,7 @@ import CategoryModal from '@/Components/Modals/CategoryModal.vue';
 import AddBuyerModal from '@/Components/Modals/AddBuyerModal.vue';
 import ShippingModal from '@/Components/Modals/ShippingModal.vue';
 import DeliveryAddressModal from '@/Components/Modals/DeliveryAddressModal.vue';
+import TextInput from '@/Components/TextInput.vue';
 
 const steps = [
     { id: 'product', label: 'Product', icon: 'box-tick' },
@@ -171,80 +172,37 @@ const formatPrice = () => {
                     </div>
 
                     <div class="bg-[#1E1E1E] rounded-xl p-4">
-                        <div class="flex items-center justify-between">
-                            <div class="flex-1">
-                                <div class="flex items-center gap-4">
-                                    <Icon name="Edit" size="2xl" class="text-gray-400 shrink-0" />
-                                    <div class="w-full">
-                                        <div class="text-sm text-gray-400">Title</div>
-                                        <input 
-                                            v-model="productData.title"
-                                            type="text"
-                                            placeholder="Please Enter The Product Name"
-                                            class="w-full bg-transparent text-white focus:outline-none text-lg"
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="w-6 h-6 rounded-full border-2 border-gray-400 flex items-center justify-center shrink-0"
-                                :class="{ 'bg-[#00FF85] border-[#00FF85]': productData.title }"
-                            >
-                                <Icon v-if="productData.title" name="Check" size="sm" class="text-black" />
-                            </div>
-                        </div>
+                        <TextInput
+                            v-model="productData.title"
+                            type="text"
+                            label="Product Title"
+                            placeholder="Enter product title"
+                            icon="title"
+                        />
                     </div>
 
                     <div class="bg-[#1E1E1E] rounded-xl p-4">
-                        <div class="flex items-center justify-between">
-                            <div class="flex-1">
-                                <div class="flex items-center gap-4">
-                                    <Icon name="Link" size="2xl" class="text-gray-400 shrink-0" />
-                                    <div class="w-full">
-                                        <div class="text-sm text-gray-400">Product Link</div>
-                                        <input 
-                                            v-model="productData.productLink"
-                                            type="url"
-                                            placeholder="Please Enter The Product Link"
-                                            class="w-full bg-transparent text-white focus:outline-none text-lg"
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="w-6 h-6 rounded-full border-2 border-gray-400 flex items-center justify-center shrink-0"
-                                :class="{ 'bg-[#00FF85] border-[#00FF85]': productData.productLink }"
-                            >
-                                <Icon v-if="productData.productLink" name="Check" size="sm" class="text-black" />
-                            </div>
-                        </div>
+                        <TextInput
+                            v-model="productData.link"
+                            type="url"
+                            label="Product Link"
+                            placeholder="Enter product URL"
+                            icon="link"
+                        />
                     </div>
 
                     <div class="bg-[#1E1E1E] rounded-xl p-4">
-                        <div class="flex items-center justify-between">
-                            <div class="flex-1">
-                                <div class="flex items-center gap-4">
-                                    <Icon name="Wallet" size="2xl" class="text-gray-400 shrink-0" />
-                                    <div class="w-full">
-                                        <div class="text-sm text-gray-400">Price</div>
-                                        <div class="flex items-center">
-                                            <span class="text-white text-lg mr-2">€</span>
-                                            <input 
-                                                v-model="productData.price"
-                                                type="number"
-                                                step="0.01"
-                                                min="0"
-                                                placeholder="0.00"
-                                                class="w-full bg-transparent text-white focus:outline-none text-lg"
-                                                @input="formatPrice"
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="w-6 h-6 rounded-full border-2 border-gray-400 flex items-center justify-center shrink-0"
-                                :class="{ 'bg-[#00FF85] border-[#00FF85]': productData.price }"
-                            >
-                                <Icon v-if="productData.price" name="Check" size="sm" class="text-black" />
-                            </div>
+                        <div class="relative">
+                            <TextInput
+                                v-model="productData.price"
+                                type="number"
+                                label="Price"
+                                placeholder="0.00"
+                                icon="euro"
+                                :maxLength="10"
+                                @input="formatPrice"
+                            />
+                            <span class="absolute right-12 top-3 text-gray-500">€</span>
                         </div>
                     </div>
                 </div>
