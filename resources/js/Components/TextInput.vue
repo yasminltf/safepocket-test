@@ -2,8 +2,8 @@
     <div class="relative">
         <div class="relative">
             <input
-                :id="id"
-                :type="type"
+                :id="inputId"
+                :type="inputType"
                 :value="modelValue"
                 :placeholder="isFocused ? placeholder : ''"
                 :disabled="disabled"
@@ -26,7 +26,7 @@
             />
 
             <label
-                :for="id"
+                :for="inputId"
                 v-if="label"
                 :class="[
                     'absolute left-10 px-1 transition-all duration-200',
@@ -45,7 +45,7 @@
 
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <slot name="leftIcon">
-                    <PlusIcon class="h-5 w-5 text-gray-400 dark:text-gray-500"/>
+                    <Icon :name="icon" size="2xl" />
                 </slot>
             </div>
 
@@ -75,29 +75,26 @@
 </template>
 
 <script setup>
-import {ref} from 'vue'
-import {PlusIcon, XMarkIcon} from '@heroicons/vue/24/outline'
+import { ref, computed } from 'vue'
+import { PlusIcon, XMarkIcon } from '@heroicons/vue/24/outline'
+import Icon from '@/Components/Icon.vue'
 
 const props = defineProps({
     modelValue: {
-        type: String,
+        type: [String, Number],
         default: ''
-    },
-    label: {
-        type: String,
-        default: ''
-    },
-    id: {
-        type: String,
-        default: () => `input-${Math.random().toString(36).slice(2)}`
     },
     type: {
         type: String,
         default: 'text'
     },
+    label: {
+        type: String,
+        required: true
+    },
     placeholder: {
         type: String,
-        default: 'Hint text'
+        default: ''
     },
     hint: {
         type: String,
@@ -114,11 +111,29 @@ const props = defineProps({
     maxLength: {
         type: Number,
         default: null
+    },
+    icon: {
+        type: String,
+        default: ''
+    },
+    required: {
+        type: Boolean,
+        default: false
     }
 })
 
 const emit = defineEmits(['update:modelValue'])
+
 const isFocused = ref(false)
+const showPassword = ref(false)
+const inputId = ref(`input-${Math.random().toString(36).substr(2, 9)}`)
+
+const inputType = computed(() => {
+    if (props.type === 'password') {
+        return showPassword.value ? 'text' : 'password'
+    }
+    return props.type
+})
 
 const handleFocus = () => {
     isFocused.value = true
@@ -131,5 +146,9 @@ const handleBlur = () => {
 const handleClear = () => {
     emit('update:modelValue', '')
     isFocused.value = false
+}
+
+const togglePasswordVisibility = () => {
+    showPassword.value = !showPassword.value
 }
 </script>

@@ -1,29 +1,22 @@
 <script setup>
-import Checkbox from '@/Components/Checkbox.vue';
-import GuestLayout from '@/Layouts/GuestLayout.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
+import { ref } from 'vue';
+import { Link, useForm } from '@inertiajs/vue3';
 import Icon from '@/Components/Icon.vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
-import {ref, useTemplateRef} from "vue";
+import TextInput from '@/Components/TextInput.vue';
 
-defineProps({
-    canResetPassword: {
-        type: Boolean,
-    },
-    status: {
-        type: String,
-    },
-});
-
-const state = ref(1);
+const activeTab = ref('login');
 
 const loginForm = useForm({
     email: '',
     password: '',
     remember: false,
+});
+
+const signupForm = useForm({
+    email: '',
+    password: '',
+    password_confirmation: '',
+    accept_terms: false,
 });
 
 const loginSubmit = () => {
@@ -32,9 +25,15 @@ const loginSubmit = () => {
     });
 };
 
-const togglePasswordVisibility = () => {
-    let passwordInput = document.getElementById('passwordInput');
-    passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+const signupSubmit = () => {
+    signupForm.post(route('signup.request'), {
+        onFinish: () => signupForm.reset('password', 'password_confirmation'),
+    });
+};
+
+const togglePasswordVisibility = (inputId) => {
+    const input = document.getElementById(inputId);
+    input.type = input.type === 'password' ? 'text' : 'password';
 };
 </script>
 
@@ -48,121 +47,178 @@ const togglePasswordVisibility = () => {
         </div>
 
         <!-- Logo -->
-        <div class="flex items-center flex-col mt-8 mb-12">
+        <div class="flex items-center flex-col mt-8">
             <img src="/logo.svg" alt="SafePocket" class="w-24 h-24" />
-            <h1 class="text-2xl font-bold mt-4">SafePocket</h1>
+            <h1 class="text-2xl font-bold mt-4 mb-8">SafePocket</h1>
         </div>
 
-        <div class="flex flex-col items-center bg-black5 rounded-3xl pt-6">
-            <!-- Login/Signup Tabs -->
-            <div class="flex justify-center mb-8">
-                <div class="bg-[#2A2A2A] rounded-md p-1 flex gap-2">
-                    <button @click="state=1" class="px-12 py-2 rounded-md text-gray-400 transition-all duration-300" :class="{ 'bg-gray-700 text-white': state === 1 }">Login</button>
-                    <button @click="state=2" class="px-12 py-2 rounded-md text-gray-400 transition-all duration-300" :class="{ 'bg-gray-700 text-white': state === 2 }">Signup</button>
+        <!-- Login/Signup Container -->
+        <div class="bg-[#2A2A2A] rounded-t-[32px] min-h-[calc(100vh-240px)]">
+            <div class="px-6 pt-6">
+                <!-- Tabs -->
+                <div class="bg-[#1E1E1E] rounded-2xl p-1 flex gap-2 mb-8">
+                    <button
+                        @click="activeTab = 'login'"
+                        class="flex-1 py-3 rounded-xl text-lg font-semibold transition-all duration-300"
+                        :class="activeTab === 'login' ? 'bg-[#2A2A2A] text-white' : 'text-gray-400'"
+                    >
+                        Login
+                    </button>
+                    <button
+                        @click="activeTab = 'signup'"
+                        class="flex-1 py-3 rounded-xl text-lg font-semibold transition-all duration-300"
+                        :class="activeTab === 'signup' ? 'bg-[#2A2A2A] text-white' : 'text-gray-400'"
+                    >
+                        Signup
+                    </button>
                 </div>
-            </div>
 
-            <h2 class="text-center text-2xl font-semibold mb-8">Hi, Welcome Back! 👋</h2>
+                <!-- Forms Container -->
+                <div>
+                    <!-- Login Form -->
+                    <form v-if="activeTab === 'login'" @submit.prevent="loginSubmit" class="space-y-6">
+                        <h2 class="text-2xl font-bold text-center mb-8">Hi, Welcome Back! 👋</h2>
 
-            <form v-if="state === 1" @submit.prevent="loginSubmit" class="px-6">
-                <div class="mb-6">
-                    <label class="text-gray-300 mb-2 block">Email</label>
-                    <div class="relative">
-                    <span class="absolute left-4 top-3.5 text-gray-400">
-                        <Icon name="Message" size="2xl" />
-                    </span>
-                        <text-input
-                            type="email"
+                        <TextInput
                             v-model="loginForm.email"
-                            class="w-full bg-[#2A2A2A] rounded-xl py-3 px-12 text-white placeholder-gray-500"
+                            type="email"
+                            label="Email"
                             placeholder="Enter Your Email"
+                            icon="Message"
                             required
                         />
-                    </div>
-                </div>
 
-                <div class="mb-6">
-                    <label class="text-gray-300 mb-2 block">Password</label>
-                    <div class="relative">
-                    <span class="absolute left-4 top-3.5 text-gray-400">
-                        <Icon name="lock-7" size="2xl" />
-                    </span>
-                        <input
-                            type="password"
+                        <TextInput
                             v-model="loginForm.password"
-                            class="w-full bg-[#2A2A2A] rounded-xl py-3 px-12 text-white placeholder-gray-500"
+                            type="password"
+                            label="Password"
                             placeholder="Enter Your Password"
-                            id="passwordInput"
+                            icon="lock-7"
                             required
                         />
-                        <button @click="togglePasswordVisibility" type="button" class="absolute right-4 top-3.5 text-gray-400">
-                            <Icon name="Show" size="xl" />
+
+                        <div class="flex justify-between items-center">
+                            <label class="flex items-center gap-2">
+                                <div class="relative w-5 h-5">
+                                    <input
+                                        type="checkbox"
+                                        v-model="loginForm.remember"
+                                        class="peer absolute opacity-0 w-5 h-5"
+                                    />
+                                    <div class="w-5 h-5 border-2 border-gray-600 rounded-md peer-checked:bg-[#4263EB] peer-checked:border-[#4263EB] transition-all"></div>
+                                    <Icon
+                                        name="check-mark"
+                                        class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white opacity-0 peer-checked:opacity-100 transition-opacity"
+                                        size="sm"
+                                    />
+                                </div>
+                                <span class="text-white">Remember Me</span>
+                            </label>
+                            <Link :href="route('password.request')" class="text-[#FF4D4D]">
+                                Forgot Password?
+                            </Link>
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="w-full bg-ex-success text-white rounded-xl py-3 font-semibold"
+                            :disabled="loginForm.processing"
+                        >
+                            Login
+                        </button>
+                    </form>
+
+                    <!-- Signup Form -->
+                    <form v-else @submit.prevent="signupSubmit" class="space-y-6">
+                        <TextInput
+                            v-model="signupForm.email"
+                            type="email"
+                            label="Email"
+                            placeholder="Enter Your Email"
+                            icon="Message"
+                            required
+                        />
+
+                        <TextInput
+                            v-model="signupForm.password"
+                            type="password"
+                            label="Create Password"
+                            placeholder="Create Password"
+                            icon="lock-7"
+                            required
+                        />
+
+                        <TextInput
+                            v-model="signupForm.password_confirmation"
+                            type="password"
+                            label="Confirm Password"
+                            placeholder="Confirm Password"
+                            icon="lock-7"
+                            required
+                        />
+
+                        <label class="flex items-center gap-2">
+                            <div class="relative w-5 h-5">
+                                <input
+                                    type="checkbox"
+                                    v-model="signupForm.accept_terms"
+                                    class="peer absolute opacity-0 w-5 h-5"
+                                    required
+                                />
+                                <div class="w-5 h-5 border-2 border-gray-600 rounded-md peer-checked:bg-[#4263EB] peer-checked:border-[#4263EB] transition-all"></div>
+                                <Icon
+                                    name="check"
+                                    class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white opacity-0 peer-checked:opacity-100 transition-opacity"
+                                    size="sm"
+                                />
+                            </div>
+                            <span class="text-white">I Accept Terms Of Use & Privacy Policy</span>
+                        </label>
+
+                        <button
+                            type="submit"
+                            class="w-full bg-ex-success text-white rounded-xl py-3 font-semibold"
+                            :disabled="signupForm.processing"
+                        >
+                            Signup
+                        </button>
+                    </form>
+
+                    <!-- Social Login Section -->
+                    <div class="mt-8">
+                        <div class="flex items-center gap-4 mb-6">
+                            <hr class="flex-1 border-gray-700" />
+                            <span class="text-gray-500">Or With</span>
+                            <hr class="flex-1 border-gray-700" />
+                        </div>
+
+                        <div class="flex gap-4">
+                            <button type="button" class="flex-1 flex items-center justify-center gap-2 bg-[#1E1E1E] text-white rounded-xl py-3 border border-gray-700">
+                                <Icon name="Facebook" size="xl" />
+                                {{ activeTab === 'login' ? 'Login' : 'Signup' }} with Facebook
+                            </button>
+                            <button type="button" class="flex-1 flex items-center justify-center gap-2 bg-[#1E1E1E] text-white rounded-xl py-3 border border-gray-700">
+                                <Icon name="Google" size="xl" />
+                                {{ activeTab === 'login' ? 'Login' : 'Signup' }} with Google
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Language Selector -->
+                    <div class="flex justify-center items-center gap-1 mt-8 pb-4">
+                        <span class="text-white">Language</span>
+                        <button class="flex items-center gap-1 text-white">
+                            <Icon name="arrow-down" />
+                            <img src="/images/us-flag.svg" alt="US" />
                         </button>
                     </div>
                 </div>
-
-                <div class="flex justify-between items-center mb-8">
-                    <label class="flex items-center gap-2">
-                        <input
-                            type="checkbox"
-                            v-model="loginForm.remember"
-                            class="w-5 h-5 rounded bg-[#2A2A2A] border-gray-600 text-[#4263EB] focus:ring-[#4263EB]"
-                        />
-                        <span class="text-gray-300">Remember Me</span>
-                    </label>
-                    <Link v-if="canResetPassword" :href="route('password.request')" class="text-red-500">
-                        Forgot Password?
-                    </Link>
-                </div>
-
-                <button
-                    type="submit"
-                    class="w-full bg-[#4263EB] text-white rounded-xl py-3 font-semibold mb-6"
-                    :disabled="loginForm.processing"
-                >
-                    Login
-                </button>
-
-                <div class="flex items-center gap-4 mb-6">
-                    <hr class="flex-1 border-gray-700" />
-                    <span class="text-gray-500">Or With</span>
-                    <hr class="flex-1 border-gray-700" />
-                </div>
-
-                <div class="space-y-4">
-                    <button type="button" class="w-full flex items-center justify-center gap-2 bg-[#4263EB] text-white rounded-xl py-3">
-                        <Icon name="Facebook" />
-                        Login with Facebook
-                    </button>
-                    <button type="button" class="w-full flex items-center justify-center gap-2 border border-gray-700 text-white rounded-xl py-3">
-                        <Icon name="Google" />
-                        Login with Google
-                    </button>
-                </div>
-
-                <div class="flex justify-center items-center gap-2 mt-8 mb-4">
-                    <span class="text-gray-400">Language</span>
-                    <button class="flex items-center gap-1 text-white">
-                        <img src="/us-flag.svg" alt="US" class="w-6 h-4" />
-                        <Icon name="Arrow---Down-3" />
-                    </button>
-                </div>
-            </form>
+            </div>
         </div>
     </div>
 </template>
 
 <style scoped>
-input[type="checkbox"] {
-    @apply rounded;
-    border: 2px solid #4263EB;
-}
-
-input[type="checkbox"]:checked {
-    background-color: #4263EB;
-    border-color: #4263EB;
-}
-
 .rounded-xl {
     border-radius: 1rem;
 }
