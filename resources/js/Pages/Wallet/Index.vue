@@ -75,12 +75,12 @@ const toggleFilters = () => {
 
                 <div class="grid grid-cols-2 gap-4">
                     <button class="dark:bg-ex-black3 border border-ex-black1 text-red-500 py-3 px-4 rounded-xl flex items-center justify-center">
-                        <Icon name="Arrow---Up" size="xl" class="mr-auto text-ex-white" />
+                        <Icon name="Arrow---Up" size="xl" class="mr-auto text-white" />
                         <span class="ml-2">Withdraw</span>
                     </button>
                     <button class="dark:bg-ex-success text-white py-3 px-4 rounded-xl flex items-center justify-center">
                         <span>Deposit</span>
-                        <Icon name="Arrow---Down" size="xl" class="ml-2 text-ex-white" />
+                        <Icon name="Arrow---Down" size="xl" class="ml-2 text-white" />
                     </button>
                 </div>
             </div>

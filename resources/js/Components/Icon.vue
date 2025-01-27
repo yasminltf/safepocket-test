@@ -24,5 +24,11 @@ const sizeClasses = {
 </script>
 
 <template>
-    <i :class="['icon-' + name, sizeClasses[size], $attrs.class]"></i>
+    <i :class="['icon-' + name, sizeClasses[size], $attrs.class]" style="color: currentColor;"></i>
 </template>
+
+<style scoped>
+[class^="icon-"]::before, [class*=" icon-"]::before {
+    color: currentColor;
+}
+</style>
