@@ -1,11 +1,253 @@
 <script setup>
 import AppLayout from '@/Layouts/AppLayout.vue';
+import Icon from '@/Components/Icon.vue';
+import FilterModal from '@/Components/Modals/FilterModal.vue';
+import { ref } from 'vue';
+
+const balance = '450.00';
+const showFilters = ref(false);
+
+const handleFilter = (filters) => {
+    // TODO: Implement filter logic
+    console.log('Filters:', filters);
+};
+
+const pendingTransactions = [
+    {
+        id: 1,
+        name: 'Arsin',
+        phone: '+989336670092',
+        date: '2024 29 December 21:54',
+        amount: '450',
+        type: 'deposit'
+    },
+    {
+        id: 2,
+        name: 'Arash',
+        phone: '+989336670092',
+        date: '2024 29 December 21:54',
+        amount: '360',
+        type: 'withdraw'
+    }
+];
+
+const completedTransactions = [
+    {
+        id: 3,
+        name: 'Ariyan',
+        phone: '+989336670092',
+        date: '2024 29 December 21:54',
+        amount: '650',
+        type: 'deposit'
+    },
+    {
+        id: 4,
+        name: 'Arash',
+        phone: '+989336670092',
+        date: '2024 29 December 21:54',
+        amount: '999',
+        type: 'withdraw'
+    }
+];
+
+const toggleFilters = () => {
+    showFilters.value = !showFilters.value;
+};
 </script>
 
 <template>
     <AppLayout>
-        <div class="p-4">
-            <h1 class="text-2xl text-white font-bold">Wallet</h1>
+        <div class="p-4 dark:bg-ex-black-4 min-h-screen">
+            <h1 class="text-2xl text-white font-bold mb-6">Wallet</h1>
+
+            <!-- Balance Card -->
+            <div class="flex flex-col justify-center items-center dark:bg-ex-black3 rounded-3xl p-6 mb-6">
+                <h1 class="text-4xl text-green-400 font-bold">${{ balance }}</h1>
+                <div class="flex items-center dark:text-ex-white mt-2 mb-6">
+                    <Icon name="Wallet" size="2xl" class="mr-2" />
+                    <p>Available Balance</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <button class="dark:bg-ex-black3 border border-ex-black1 text-red-500 py-3 px-4 rounded-xl flex items-center justify-center">
+                        <Icon name="Arrow---Up" size="xl" class="mr-auto text-ex-white" />
+                        <span class="ml-2">Withdraw</span>
+                    </button>
+                    <button class="dark:bg-ex-success text-white py-3 px-4 rounded-xl flex items-center justify-center">
+                        <span>Deposit</span>
+                        <Icon name="Arrow---Down" size="xl" class="ml-2 text-ex-white" />
+                    </button>
+                </div>
+            </div>
+
+            <!-- Transactions Section -->
+            <div class="dark:bg-ex-black3 rounded-3xl p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center gap-2">
+                        <Icon name="Swap-3" size="xl" class="mr-2" />
+                        <h2 class="text-white text-lg">All Transaction</h2>
+                    </div>
+                    <Icon @click="toggleFilters" name="Filter-21" size="xl" class="ml-2" />
+                </div>
+
+                <!-- Pending Transactions -->
+                <div class="mb-6">
+                    <h3 class="text-yellow-500 mb-4">Pending Transaction</h3>
+                    <div class="space-y-3">
+                        <div v-for="tx in pendingTransactions" :key="tx.id" 
+                             class="dark:bg-ex-black3 border border-ex-black1 p-4 rounded-2xl flex items-center">
+                            <span class="mr-4">{{ tx.type === 'deposit' ? '↓' : '↑' }}</span>
+                            <div class="flex-1">
+                                <div class="dark:text-ex-gray1">{{ tx.name }} {{ tx.phone }}</div>
+                                <div class="dark:text-ex-gray5 text-sm">{{ tx.date }}</div>
+                            </div>
+                            <div class="flex flex-col items-end">
+                                <span class="dark:text-ex-gray5">
+                                    {{ tx.type === 'deposit' ? '+' : '-' }}${{ tx.amount }}
+                                </span>
+                                <span class="text-yellow-500">Pending</span>
+                            </div>                        
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Completed Transactions -->
+                <div>
+                    <h3 class="text-white mb-4">History Of Completed Transactions.</h3>
+                    <div class="space-y-3">
+                        <div v-for="tx in completedTransactions" :key="tx.id" 
+                             class="dark:bg-ex-black3 border border-ex-black1 p-4 rounded-2xl flex items-center">
+                            <span class="mr-4">{{ tx.type === 'deposit' ? '↓' : '↑' }}</span>
+                            <div class="flex-1">
+                                <div class="dark:text-ex-gray1">{{ tx.name }} {{ tx.phone }}</div>
+                                <div class="dark:text-ex-gray5 text-sm">{{ tx.date }}</div>
+                            </div>
+                            <div class="dark:text-ex-gray1">
+                                {{ tx.type === 'deposit' ? '+' : '-' }}${{ tx.amount }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
+
+        <FilterModal
+            :show="showFilters"
+            @update:show="showFilters = $event"
+            @filter="handleFilter"
+        />
     </AppLayout>
-</template> 
+</template>
+
+<style scoped>
+.wallet-container {
+    padding: 20px;
+    background-color: #1a1a1a;
+    min-height: 100vh;
+    color: white;
+}
+
+.wallet-title {
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+.balance-card {
+    background-color: #242424;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+
+.balance {
+    color: #2ecc71;
+    font-size: 36px;
+    margin-bottom: 5px;
+}
+
+.balance-label {
+    color: #888;
+    margin-bottom: 20px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 15px;
+}
+
+.withdraw-btn, .deposit-btn {
+    flex: 1;
+    padding: 15px;
+    border-radius: 10px;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.withdraw-btn {
+    background-color: #2c2c2c;
+    color: #ff4757;
+}
+
+.deposit-btn {
+    background-color: #2ecc71;
+    color: white;
+}
+
+.transactions-container {
+    background-color: #242424;
+    border-radius: 15px;
+    padding: 20px;
+}
+
+.transactions-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.section-title {
+    color: #f1c40f;
+    margin: 20px 0;
+    font-size: 16px;
+}
+
+.transaction-item {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    background-color: #2c2c2c;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+.tx-icon {
+    margin-right: 15px;
+}
+
+.tx-details {
+    flex: 1;
+}
+
+.tx-date {
+    color: #888;
+    font-size: 14px;
+}
+
+.tx-amount {
+    margin-right: 15px;
+}
+
+.tx-amount.deposit {
+    color: #2ecc71;
+}
+
+.tx-amount.withdraw {
+    color: #ff4757;
+}
+
+.tx-status {
+    color: #f1c40f;
+}
+</style>

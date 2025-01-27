@@ -16,11 +16,11 @@
                     'transition-colors duration-200',
                     error
                         ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
-                        : 'border-gray-200 dark:border-gray-700 focus:ring-gray-200 dark:focus:ring-gray-700 focus:border-gray-400 dark:focus:border-gray-600',
+                        : 'border-gray-200 dark:border-ex-black3 focus:ring-gray-200 dark:focus:ring-gray-700 focus:border-gray-400 dark:focus:border-gray-600',
                     disabled
                         ? 'opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-800'
-                        : 'bg-white dark:bg-gray-900',
-                    'text-gray-900 dark:text-gray-100',
+                        : 'bg-white dark:bg-ex-black4',
+                    'text-gray-900 dark:text-ex-gray3',
                     'placeholder-gray-400 dark:placeholder-gray-500'
                 ]"
             />
@@ -31,10 +31,10 @@
                 :class="[
                     'absolute left-10 px-1 transition-all duration-200',
                     'cursor-text',
-                    'bg-white dark:bg-gray-900',
+                    'bg-white dark:bg-ex-black4',
                     error
                         ? 'text-red-500'
-                        : 'text-gray-400 dark:text-gray-500',
+                        : 'text-gray-400 dark:text-ex-gray4',
                     (isFocused || modelValue)
                         ? '-top-2 left-3 text-xs'
                         : 'top-2.5 text-sm mt-1'

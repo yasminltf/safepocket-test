@@ -1,84 +1,137 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { ref } from 'vue'
+import { XMarkIcon } from '@heroicons/vue/24/outline'
+import Icon from '@/Components/Icon.vue'
 
 const props = defineProps({
-    align: {
-        type: String,
-        default: 'right',
+    modelValue: {
+        type: [String, Number],
+        default: ''
     },
-    width: {
-        type: String,
-        default: '48',
+    options: {
+        type: Array,
+        required: true
     },
-    contentClasses: {
+    label: {
         type: String,
-        default: 'py-1 bg-white dark:bg-gray-700',
+        required: true
     },
+    placeholder: {
+        type: String,
+        default: 'Select an option'
+    },
+    hint: {
+        type: String,
+        default: ''
+    },
+    error: {
+        type: String,
+        default: ''
+    },
+    disabled: {
+        type: Boolean,
+        default: false
+    },
+    icon: {
+        type: String,
+        default: ''
+    },
+    required: {
+        type: Boolean,
+        default: false
+    }
 });
 
-const closeOnEscape = (e) => {
-    if (open.value && e.key === 'Escape') {
-        open.value = false;
-    }
+const emit = defineEmits(['update:modelValue']);
+const isFocused = ref(false);
+const inputId = ref(`dropdown-${Math.random().toString(36).substr(2, 9)}`);
+
+const handleFocus = () => {
+    isFocused.value = true;
 };
 
-onMounted(() => document.addEventListener('keydown', closeOnEscape));
-onUnmounted(() => document.removeEventListener('keydown', closeOnEscape));
+const handleBlur = () => {
+    isFocused.value = props.modelValue !== '';
+};
 
-const widthClass = computed(() => {
-    return {
-        48: 'w-48',
-    }[props.width.toString()];
-});
-
-const alignmentClasses = computed(() => {
-    if (props.align === 'left') {
-        return 'ltr:origin-top-left rtl:origin-top-right start-0';
-    } else if (props.align === 'right') {
-        return 'ltr:origin-top-right rtl:origin-top-left end-0';
-    } else {
-        return 'origin-top';
-    }
-});
-
-const open = ref(false);
+const handleClear = () => {
+    emit('update:modelValue', '');
+};
 </script>
 
 <template>
     <div class="relative">
-        <div @click="open = !open">
-            <slot name="trigger" />
-        </div>
-
-        <!-- Full Screen Dropdown Overlay -->
-        <div
-            v-show="open"
-            class="fixed inset-0 z-40"
-            @click="open = false"
-        ></div>
-
-        <Transition
-            enter-active-class="transition ease-out duration-200"
-            enter-from-class="opacity-0 scale-95"
-            enter-to-class="opacity-100 scale-100"
-            leave-active-class="transition ease-in duration-75"
-            leave-from-class="opacity-100 scale-100"
-            leave-to-class="opacity-0 scale-95"
-        >
-            <div
-                v-show="open"
-                class="absolute z-50 mt-2 rounded-md shadow-lg"
-                :class="[widthClass, alignmentClasses]"
-                style="display: none"
-                @click="open = false"
+        <div class="relative">
+            <select
+                :id="inputId"
+                :value="modelValue"
+                @change="$emit('update:modelValue', $event.target.value)"
+                :disabled="disabled"
+                @focus="handleFocus"
+                @blur="handleBlur"
+                :class="[
+                    'w-full px-4 py-2.5 rounded-lg border-2 pl-10 pr-10',
+                    'transition-colors duration-200 appearance-none',
+                    error
+                        ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
+                        : 'border-gray-200 dark:border-ex-black3 focus:ring-gray-200 dark:focus:ring-gray-700 focus:border-gray-400 dark:focus:border-gray-600',
+                    disabled
+                        ? 'opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-800'
+                        : 'bg-white dark:bg-ex-black4 cursor-pointer',
+                    'text-gray-900 dark:text-ex-gray3'
+                ]"
             >
-                <div
-                    class="rounded-md ring-1 ring-black ring-opacity-5"
-                    :class="contentClasses"
-                >
-                    <slot name="content" />
+                <option value="" disabled selected>{{ isFocused ? placeholder : '' }}</option>
+                <option v-for="option in options" :key="option.value" :value="option.value">
+                    {{ option.label }}
+                </option>
+            </select>
+
+            <label
+                :for="inputId"
+                v-if="label"
+                :class="[
+                    'absolute left-10 px-1 transition-all duration-200',
+                    'cursor-text',
+                    'bg-white dark:bg-ex-black4',
+                    error
+                        ? 'text-red-500'
+                        : 'text-gray-400 dark:text-ex-gray4',
+                    (isFocused || modelValue)
+                        ? '-top-2 left-3 text-xs'
+                        : 'top-2.5 text-sm mt-1'
+                ]"
+            >
+                {{ label }}
+            </label>
+
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <slot name="leftIcon">
+                    <Icon :name="icon" size="2xl" />
+                </slot>
+            </div>
+
+            <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                <div class="flex items-center gap-2">
+                    <button
+                        v-if="modelValue"
+                        type="button"
+                        @click="handleClear"
+                        class="text-gray-400 dark:text-gray-500 hover:text-gray-500 dark:hover:text-gray-400 focus:outline-none"
+                    >
+                        <XMarkIcon class="h-5 w-5"/>
+                    </button>
+                    <svg class="w-4 h-4 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
                 </div>
             </div>
-        </Transition>
+        </div>
+
+        <div v-if="hint || error" class="ml-3 mt-1 text-xs flex justify-between">
+            <span :class="error ? 'text-red-500' : 'text-gray-400 dark:text-gray-500'">
+                {{ error || hint }}
+            </span>
+        </div>
     </div>
 </template>
