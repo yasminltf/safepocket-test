@@ -63,26 +63,42 @@ const menuItems = [
         </aside>
 
         <!-- Mobile and Tablet Bottom Navigation -->
-        <nav class="fixed bottom-4 left-4 right-4 dark:bg-ex-black4 border border-ex-black2 rounded-2xl lg:hidden shadow-[0_4px_20px_rgba(255,255,255,0.05)]">
+        <nav class="fixed bottom-4 left-4 right-4 dark:bg-ex-black4 rounded-3xl lg:hidden shadow-[0_4px_20px_rgba(255,255,255,0.05)]">
             <div class="flex justify-around items-center py-3">
                 <Link :href="route('dashboard')" class="flex flex-col items-center" :class="{'dark:text-ex-gray0': $page.url === '/dashboard', 'dark:text-gray-500': $page.url !== '/dashboard'}">
-                    <Icon :name="$page.url === '/dashboard' ? 'Component' : 'Home-2'" size="2xl" />
-                    <span class="text-xs mt-1">Home</span>
+                    <div class="flex flex-col items-center">
+                        <Icon :name="$page.url === '/dashboard' ? 'Component' : 'Home-2'" size="2xl" />
+                        <span class="text-xs mt-1">Home</span>
+                        <div v-if="$page.url === '/dashboard'" class="absolute bottom-0 w-[60px] h-[2px] bg-ex-gray4"></div>
+                    </div>
                 </Link>
                 <Link :href="route('wallet.index')" class="flex flex-col items-center" :class="{'dark:text-ex-gray0': $page.url.startsWith('/wallet'), 'dark:text-gray-500': !$page.url.startsWith('/wallet')}">
-                    <Icon :name="$page.url.startsWith('/wallet') ? 'Wallet' : 'Wallet-3'" size="2xl" />
-                    <span class="text-xs mt-1">Wallet</span>                </Link>
+                    <div class="flex flex-col items-center">
+                        <Icon :name="$page.url.startsWith('/wallet') ? 'Wallet' : 'Wallet-3'" size="2xl" />
+                        <span class="text-xs mt-1">Wallet</span>
+                        <div v-if="$page.url.startsWith('/wallet')" class="absolute bottom-0 w-[60px] h-[2px] bg-ex-gray4"></div>
+                    </div>
+                </Link>
                 <Link :href="route('transaction.index')" class="flex flex-col items-center" :class="{'dark:text-ex-gray0': $page.url.startsWith('/transaction'), 'dark:text-gray-500': !$page.url.startsWith('/transaction')}">
-                    <Icon :name="$page.url.startsWith('/transaction') ? 'Swap' : 'Swap-3'" size="2xl" />
-                    <span class="text-xs mt-1">Transaction</span>
+                    <div class="flex flex-col items-center">
+                        <Icon :name="$page.url.startsWith('/transaction') ? 'Swap' : 'Swap-3'" size="2xl" />
+                        <span class="text-xs mt-1">Transaction</span>
+                        <div v-if="$page.url.startsWith('/transaction')" class="absolute bottom-0 w-[60px] h-[2px] bg-ex-gray4"></div>
+                    </div>
                 </Link>
                 <Link :href="route('chat.index')" class="flex flex-col items-center" :class="{'dark:text-ex-gray0': $page.url.startsWith('/chat'), 'dark:text-gray-500': !$page.url.startsWith('/chat')}">
-                    <Icon :name="$page.url.startsWith('/chat') ? 'Chat' : 'Chat-3'" size="2xl" />
-                    <span class="text-xs mt-1">Chat</span>
+                    <div class="flex flex-col items-center">
+                        <Icon :name="$page.url.startsWith('/chat') ? 'Chat' : 'Chat-3'" size="2xl" />
+                        <span class="text-xs mt-1">Chat</span>
+                        <div v-if="$page.url.startsWith('/chat')" class="absolute bottom-0 w-[60px] h-[2px] bg-ex-gray4"></div>
+                    </div>
                 </Link>
                 <Link :href="route('profile.index')" class="flex flex-col items-center" :class="{'dark:text-ex-gray0': $page.url.startsWith('/profile'), 'dark:text-gray-500': !$page.url.startsWith('/profile')}">
-                    <Icon :name="$page.url.startsWith('/profile') ? 'Profile' : 'Profile-3'" size="2xl" />
-                    <span class="text-xs mt-1">Profile</span>
+                    <div class="flex flex-col items-center">
+                        <Icon :name="$page.url.startsWith('/profile') ? 'Profile' : 'Profile-3'" size="2xl" />
+                        <span class="text-xs mt-1">Profile</span>
+                        <div v-if="$page.url.startsWith('/profile')" class="absolute bottom-0 w-[60px] h-[2px] bg-ex-gray4"></div>
+                    </div>
                 </Link>
             </div>
         </nav>
