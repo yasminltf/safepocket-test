@@ -63,25 +63,25 @@ const menuItems = [
         </aside>
 
         <!-- Mobile and Tablet Bottom Navigation -->
-        <nav class="fixed bottom-0 left-0 right-0 bg-[#1E1E1E] border-t border-[#2A2A2A] lg:hidden">
+        <nav class="fixed bottom-4 left-4 right-4 dark:bg-ex-black4 border border-ex-black2 rounded-2xl lg:hidden shadow-[0_4px_20px_rgba(255,255,255,0.05)]">
             <div class="flex justify-around items-center py-3">
-                <Link :href="route('dashboard')" class="flex flex-col items-center" :class="{'text-[#00FF85]': $page.url === '/dashboard', 'text-gray-500': $page.url !== '/dashboard'}">
+                <Link :href="route('dashboard')" class="flex flex-col items-center" :class="{'dark:text-ex-gray0': $page.url === '/dashboard', 'dark:text-gray-500': $page.url !== '/dashboard'}">
                     <Icon name="Component" size="2xl" />
                     <span class="text-xs mt-1">Home</span>
                 </Link>
-                <Link :href="route('wallet.index')" class="flex flex-col items-center" :class="{'text-[#00FF85]': $page.url.startsWith('/wallet'), 'text-gray-500': !$page.url.startsWith('/wallet')}">
+                <Link :href="route('wallet.index')" class="flex flex-col items-center" :class="{'dark:text-ex-gray0': $page.url.startsWith('/wallet'), 'dark:text-gray-500': !$page.url.startsWith('/wallet')}">
                     <Icon name="Wallet-3" size="2xl" />
                     <span class="text-xs mt-1">Wallet</span>
                 </Link>
-                <Link :href="route('transaction.index')" class="flex flex-col items-center" :class="{'text-[#00FF85]': $page.url.startsWith('/transaction'), 'text-gray-500': !$page.url.startsWith('/transaction')}">
+                <Link :href="route('transaction.index')" class="flex flex-col items-center" :class="{'dark:text-ex-gray0': $page.url.startsWith('/transaction'), 'dark:text-gray-500': !$page.url.startsWith('/transaction')}">
                     <Icon name="Swap" size="2xl" />
                     <span class="text-xs mt-1">Transaction</span>
                 </Link>
-                <Link :href="route('chat.index')" class="flex flex-col items-center" :class="{'text-[#00FF85]': $page.url.startsWith('/chat'), 'text-gray-500': !$page.url.startsWith('/chat')}">
+                <Link :href="route('chat.index')" class="flex flex-col items-center" :class="{'dark:text-ex-gray0': $page.url.startsWith('/chat'), 'dark:text-gray-500': !$page.url.startsWith('/chat')}">
                     <Icon name="Chat-3" size="2xl" />
                     <span class="text-xs mt-1">Chat</span>
                 </Link>
-                <Link :href="route('profile.index')" class="flex flex-col items-center" :class="{'text-[#00FF85]': $page.url.startsWith('/profile'), 'text-gray-500': !$page.url.startsWith('/profile')}">
+                <Link :href="route('profile.index')" class="flex flex-col items-center" :class="{'dark:text-ex-gray0': $page.url.startsWith('/profile'), 'dark:text-gray-500': !$page.url.startsWith('/profile')}">
                     <Icon name="User" size="2xl" />
                     <span class="text-xs mt-1">Profile</span>
                 </Link>

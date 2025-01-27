@@ -2,6 +2,7 @@
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import FilterModal from '@/Components/Modals/FilterModal.vue';
+import PageHeader from '@/Components/PageHeader.vue';
 import { ref } from 'vue';
 
 const balance = '450.00';
@@ -57,9 +58,13 @@ const toggleFilters = () => {
 
 <template>
     <AppLayout>
-        <div class="p-4 dark:bg-ex-black-4 min-h-screen">
-            <h1 class="text-2xl text-white font-bold mb-6">Wallet</h1>
+        <PageHeader
+            title="Wallet"
+            :is-menu-collapsed="isCollapsed"
+            @toggle-menu="toggleMenu"
+        />
 
+        <div class="p-6 pt-28 dark:bg-ex-black4 min-h-screen">
             <!-- Balance Card -->
             <div class="flex flex-col justify-center items-center dark:bg-ex-black3 rounded-3xl p-6 mb-6">
                 <h1 class="text-4xl text-green-400 font-bold">${{ balance }}</h1>
