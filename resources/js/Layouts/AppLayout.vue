@@ -13,17 +13,17 @@ const toggleCollapse = () => {
 const menuItems = [
     { name: 'Home', icon: 'Component', route: route('dashboard') },
     { name: 'Wallet', icon: 'Wallet-3', route: route('wallet.index') },
-    { name: 'Transaction', icon: 'arrow-up-down', route: route('transaction.index') },
+    { name: 'Transaction', icon: 'Swap-3', route: route('transaction.index') },
     { name: 'Chat', icon: 'Chat-3', route: route('chat.index') },
-    { name: 'Profile', icon: 'User', route: route('profile.index') },
+    { name: 'Profile', icon: 'Profile-3', route: route('profile.index') },
 ];
 </script>
 
 <template>
-    <div class="min-h-screen bg-ex-black4">
+    <div class="min-h-screen bg-dark-ex-white">
         <!-- Desktop Sidebar - hidden on mobile and tablet -->
         <aside :class="[
-            'fixed left-0 top-0 h-full bg-ex-black3 border-r border-ex-black2 transition-all duration-300 hidden lg:block',
+            'fixed left-0 top-0 h-full dark:bg-dark-ex-white border-r border-ex-black2 transition-all duration-300 hidden lg:block',
             isCollapsed ? 'w-[100px]' : 'w-[280px]'
         ]">
             <div class="flex flex-col h-full p-6">
@@ -81,9 +81,9 @@ const menuItems = [
                 </Link>
                 <Link :href="route('transaction.index')" class="flex flex-col items-center" :class="{'dark:text-ex-gray0': $page.url.startsWith('/transaction'), 'dark:text-gray-500': !$page.url.startsWith('/transaction')}">
                     <div class="flex flex-col items-center">
-                        <Icon :name="$page.url.startsWith('/transaction') ? 'Swap' : 'Swap-3'" size="2xl" />
-                        <span class="text-xs mt-1">Transaction</span>
-                        <div v-if="$page.url.startsWith('/transaction')" class="absolute bottom-0 w-[60px] h-[2px] bg-ex-gray4"></div>
+                        <Icon :name="$page.url.startsWith('/transactions') ? 'Swap' : 'Swap-3'" size="2xl" />
+                        <span class="text-xs mt-1">Transactions</span>
+                        <div v-if="$page.url.startsWith('/transactions')" class="absolute bottom-0 w-[60px] h-[2px] bg-ex-gray4"></div>
                     </div>
                 </Link>
                 <Link :href="route('chat.index')" class="flex flex-col items-center" :class="{'dark:text-ex-gray0': $page.url.startsWith('/chat'), 'dark:text-gray-500': !$page.url.startsWith('/chat')}">

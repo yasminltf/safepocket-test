@@ -38,10 +38,10 @@ const togglePasswordVisibility = (inputId) => {
 </script>
 
 <template>
-    <div class="min-h-screen bg-[#1E1E1E] text-white">
+    <div class="min-h-screen md:w-[500px] mx-auto dark:bg-dark-ex-white text-ex-gray0">
         <!-- Back Button -->
         <div class="p-4">
-            <Link href="/" class="text-3xl text-white">
+            <Link href="/" class="text-3xl text-ex-gray0">
                 <Icon name="Arrow---Left-3" size="2xl" />
             </Link>
         </div>
@@ -53,10 +53,10 @@ const togglePasswordVisibility = (inputId) => {
         </div>
 
         <!-- Login/Signup Container -->
-        <div class="bg-[#2A2A2A] rounded-t-[32px] min-h-[calc(100vh-240px)]">
+        <div class="dark:bg-dark-ex-gray2 rounded-t-[32px] min-h-[calc(100vh-240px)]">
             <div class="px-6 pt-6">
                 <!-- Tabs -->
-                <div class="bg-[#1E1E1E] rounded-2xl p-1 flex gap-2 mb-8">
+                <div class="bg-white dark:bg-dark-ex-white rounded-2xl p-1 flex gap-2 mb-8">
                     <button
                         @click="activeTab = 'login'"
                         class="flex-1 py-3 rounded-xl text-lg font-semibold transition-all duration-300"
@@ -84,7 +84,7 @@ const togglePasswordVisibility = (inputId) => {
                             type="email"
                             label="Email"
                             placeholder="Enter Your Email"
-                            icon="Message"
+                            icon="Message-3"
                             required
                         />
 
