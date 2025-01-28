@@ -24,11 +24,15 @@ const sizeClasses = {
 </script>
 
 <template>
-    <i :class="['icon-' + name, sizeClasses[size], $attrs.class]" style="color: currentColor;"></i>
+    <i :class="['icon-' + name, sizeClasses[size], $attrs.class]"></i>
 </template>
 
 <style scoped>
 [class^="icon-"]::before, [class*=" icon-"]::before {
-    color: currentColor;
+    color: inherit !important;
+}
+
+i[class^="icon-"], i[class*=" icon-"] {
+    color: inherit;
 }
 </style>

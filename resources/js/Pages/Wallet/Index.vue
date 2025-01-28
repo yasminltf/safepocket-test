@@ -67,18 +67,20 @@ const toggleFilters = () => {
         <div class="p-6 pt-28 dark:bg-ex-black4 min-h-screen">
             <!-- Balance Card -->
             <div class="flex flex-col justify-center items-center dark:bg-ex-black3 rounded-3xl p-6 mb-6">
-                <h1 class="text-4xl text-green-400 font-bold">${{ balance }}</h1>
+                <h1 class="text-4xl text-ex-success font-bold">${{ balance }}</h1>
                 <div class="flex items-center dark:text-ex-white mt-2 mb-6">
-                    <Icon name="Wallet" size="2xl" class="mr-2" />
+                    <div class="text-ex-gray4 mt-1">
+                        <Icon name="Wallet" size="2xl" class="mr-2" />
+                    </div>
                     <p>Available Balance</p>
                 </div>
 
                 <div class="grid grid-cols-2 gap-4">
-                    <button class="dark:bg-ex-black3 border border-ex-black1 text-red-500 py-3 px-4 rounded-xl flex items-center justify-center">
+                    <button class="dark:bg-ex-black3 border border-ex-black1 text-ex-error py-2 px-4 rounded-xl flex items-center justify-center">
                         <Icon name="Arrow---Up" size="xl" class="mr-auto text-white" />
                         <span class="ml-2">Withdraw</span>
                     </button>
-                    <button class="dark:bg-ex-success text-white py-3 px-4 rounded-xl flex items-center justify-center">
+                    <button class="dark:bg-ex-success text-white py-2 px-4 rounded-xl flex items-center justify-center">
                         <span>Deposit</span>
                         <Icon name="Arrow---Down" size="xl" class="ml-2 text-white" />
                     </button>
@@ -86,13 +88,23 @@ const toggleFilters = () => {
             </div>
 
             <!-- Transactions Section -->
-            <div class="dark:bg-ex-black3 rounded-3xl p-6">
+            <div class="dark:bg-dark-ex-white rounded-3xl p-6">
                 <div class="flex justify-between items-center mb-6">
-                    <div class="flex items-center gap-2">
-                        <Icon name="Swap-3" size="xl" class="mr-2" />
+                    <div class="flex flex-row items-center justify-between w-full">
+                        <div class="flex items-center">
+                            <div class="dark:text-ex-gray4">
+                                <Icon name="Arrow---Up" size="xl" />
+                            </div>
+                            <div class="dark:text-ex-black0 mt-1">
+                                <Icon name="Arrow---Down" size="xl" class="ml-[-9px]" />
+                            </div>
+                        </div>
                         <h2 class="text-white text-lg">All Transaction</h2>
+                        <div class="dark:text-ex-gray5">
+                            <Icon @click="toggleFilters" name="Filter-21" size="xl" class="ml-2" />
+                        </div>
                     </div>
-                    <Icon @click="toggleFilters" name="Filter-21" size="xl" class="ml-2" />
+
                 </div>
 
                 <!-- Pending Transactions -->
@@ -101,7 +113,14 @@ const toggleFilters = () => {
                     <div class="space-y-3">
                         <div v-for="tx in pendingTransactions" :key="tx.id" 
                              class="dark:bg-ex-black3 border border-ex-black1 p-4 rounded-2xl flex items-center">
-                            <span class="mr-4">{{ tx.type === 'deposit' ? '↓' : '↑' }}</span>
+                            <span class="mr-4">
+                                <div v-if="tx.type === 'deposit'" class="text-ex-warning">
+                                    <Icon name="Arrow---Down" size="xl" />
+                                </div>
+                                <div v-else class="text-ex-warning">
+                                    <Icon name="Arrow---Up" size="xl" />
+                                </div>
+                            </span>
                             <div class="flex-1">
                                 <div class="dark:text-ex-gray1">{{ tx.name }} {{ tx.phone }}</div>
                                 <div class="dark:text-ex-gray5 text-sm">{{ tx.date }}</div>
@@ -110,7 +129,7 @@ const toggleFilters = () => {
                                 <span class="dark:text-ex-gray5">
                                     {{ tx.type === 'deposit' ? '+' : '-' }}${{ tx.amount }}
                                 </span>
-                                <span class="text-yellow-500">Pending</span>
+                                <span class="text-ex-warning">Pending</span>
                             </div>                        
                         </div>
                     </div>
@@ -122,7 +141,14 @@ const toggleFilters = () => {
                     <div class="space-y-3">
                         <div v-for="tx in completedTransactions" :key="tx.id" 
                              class="dark:bg-ex-black3 border border-ex-black1 p-4 rounded-2xl flex items-center">
-                            <span class="mr-4">{{ tx.type === 'deposit' ? '↓' : '↑' }}</span>
+                            <span class="mr-4">
+                                <div v-if="tx.type === 'deposit'" class="text-ex-success">
+                                    <Icon name="Arrow---Down" size="xl" />
+                                </div>
+                                <div v-else class="text-ex-error">
+                                    <Icon name="Arrow---Up" size="xl" />
+                                </div>
+                            </span>
                             <div class="flex-1">
                                 <div class="dark:text-ex-gray1">{{ tx.name }} {{ tx.phone }}</div>
                                 <div class="dark:text-ex-gray5 text-sm">{{ tx.date }}</div>

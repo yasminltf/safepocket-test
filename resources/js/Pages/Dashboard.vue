@@ -227,8 +227,8 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
             <div class="dark:bg-ex-black3 rounded-2xl p-6">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
-                        <div class="w-12 h-12 rounded-xl flex items-center justify-center">
-                            <Icon name="Wallet-3" size="4xl" class="text-ex-white" />
+                        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-ex-gray0">
+                            <Icon name="Wallet-3" size="4xl" />
                         </div>
                         <div class="flex flex-col">
                             <span class="text-lg text-ex-white">My Wallet</span>

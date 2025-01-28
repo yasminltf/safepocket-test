@@ -63,7 +63,7 @@ const menuItems = [
         </aside>
 
         <!-- Mobile and Tablet Bottom Navigation -->
-        <nav class="fixed bottom-4 left-4 right-4 dark:bg-ex-black4 rounded-3xl lg:hidden shadow-[0_4px_20px_rgba(255,255,255,0.05)]">
+        <nav class="fixed bottom-4 left-4 right-4 dark:bg-dark-ex-white rounded-3xl lg:hidden shadow-[0_4px_20px_rgba(255,255,255,0.05)]">
             <div class="flex justify-around items-center py-3">
                 <Link :href="route('dashboard')" class="flex flex-col items-center" :class="{'dark:text-ex-gray0': $page.url === '/dashboard', 'dark:text-gray-500': $page.url !== '/dashboard'}">
                     <div class="flex flex-col items-center">

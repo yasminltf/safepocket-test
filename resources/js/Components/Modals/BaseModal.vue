@@ -29,11 +29,11 @@ const close = () => {
 
             <!-- Modal -->
             <Transition name="slide-up">
-                <div class="fixed bottom-0 left-0 right-0 bg-ex-black4 rounded-t-[32px] p-6">
+                <div class="fixed bottom-0 left-0 right-0 dark:bg-dark-ex-white rounded-t-[32px] p-6">
                     <!-- Header -->
                     <div class="flex justify-between items-center mb-6">
-                        <h2 class="text-white text-xl font-bold">{{ title }}</h2>
-                        <button @click="close" class="text-gray-400">
+                        <h2 class="text-ex-white text-xl font-bold">{{ title }}</h2>
+                        <button @click="close" class="text-ex-gray0">
                             <Icon name="Close-Square-3" size="2xl" />
                         </button>
                     </div>

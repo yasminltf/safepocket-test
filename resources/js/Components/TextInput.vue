@@ -16,11 +16,11 @@
                     'transition-colors duration-200',
                     error
                         ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
-                        : 'border-gray-200 dark:border-ex-black3 focus:ring-gray-200 dark:focus:ring-gray-700 focus:border-gray-400 dark:focus:border-gray-600',
+                        : 'border-ex-gray0 dark:border-dark-ex-gray2 focus:ring-gray-200 dark:focus:ring-gray-700 focus:border-gray-400 dark:focus:border-gray-600',
                     disabled
                         ? 'opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-800'
-                        : 'bg-white dark:bg-ex-black4',
-                    'text-gray-900 dark:text-ex-gray3',
+                        : 'bg-white dark:bg-dark-ex-white',
+                    'text-gray-900 dark:text-dark-ex-gray3',
                     'placeholder-gray-400 dark:placeholder-gray-500'
                 ]"
             />
@@ -31,10 +31,10 @@
                 :class="[
                     'absolute left-10 px-1 transition-all duration-200',
                     'cursor-text',
-                    'bg-white dark:bg-ex-black4',
+                    'bg-white dark:bg-dark-ex-white',
                     error
                         ? 'text-red-500'
-                        : 'text-gray-400 dark:text-ex-gray4',
+                        : 'text-gray-400 dark:text-dark-ex-gray4',
                     (isFocused || modelValue)
                         ? '-top-2 left-3 text-xs'
                         : 'top-2.5 text-sm mt-1'
@@ -45,7 +45,9 @@
 
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <slot name="leftIcon">
-                    <Icon :name="icon" size="2xl" />
+                    <div class="text-ex-gray0 dark:text-dark-ex-gray5">
+                        <Icon :name="icon" size="2xl" />
+                    </div>
                 </slot>
             </div>
 

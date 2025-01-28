@@ -33,7 +33,7 @@ onUnmounted(() => {
 <template>
     <header class="fixed top-0 left-0 right-0 z-10 rounded-b-3xl transition-all duration-300"
             :class="[
-                isScrolled ? 'bg-ex-black3/50 backdrop-blur-lg' : 'bg-ex-black3',
+                isScrolled ? 'bg-dark-ex-white/50 backdrop-blur-lg' : 'bg-dark-ex-white',
             ]">
         <div class="flex items-center justify-between h-20 px-6 max-w-[1920px] mx-auto" :class="[
             isMenuCollapsed ? 'lg:ml-[100px]' : 'lg:ml-[280px]'

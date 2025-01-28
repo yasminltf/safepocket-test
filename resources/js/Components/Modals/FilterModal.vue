@@ -57,7 +57,7 @@ const handleFilter = () => {
                 />
             </div>
 
-            <div class="h-px bg-ex-black3 my-3"></div>
+            <div class="h-px bg-ex-gray0 dark:bg-dark-ex-gray2 my-3"></div>
 
             <!-- Date Filter -->
             <div class="mb-6">
@@ -80,11 +80,11 @@ const handleFilter = () => {
                 </div>
             </div>
 
-            <div class="h-px bg-ex-black3 my-3"></div>
+            <div class="h-px bg-ex-gray0 dark:bg-dark-ex-gray2 my-3"></div>
 
             <!-- Transaction Type Filter -->
             <div class="mb-6">
-                <label class="block text-gray-400 mb-4">Transaction Type</label>
+                <label class="block text-ex-gray0 dark:text-ex-gray1 mb-4">Transaction Type</label>
                 <Dropdown
                     v-model="transactionType"
                     :options="transactionTypes"

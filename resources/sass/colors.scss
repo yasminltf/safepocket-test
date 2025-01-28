@@ -55,7 +55,23 @@ $dark-ex-warning: #FFB800;
     black5: $black5,
     ex-success: $ex-success,
     ex-error: $ex-error,
-    ex-warning: $ex-warning
+    ex-warning: $ex-warning,
+    dark-ex-white: $dark-ex-white,
+    dark-ex-gray0: $dark-ex-gray0,
+    dark-ex-gray1: $dark-ex-gray1,
+    dark-ex-gray2: $dark-ex-gray2,
+    dark-ex-gray3: $dark-ex-gray3,
+    dark-ex-gray4: $dark-ex-gray4,
+    dark-ex-gray5: $dark-ex-gray5,
+    dark-ex-black0: $dark-ex-black0,
+    dark-ex-black1: $dark-ex-black1,
+    dark-ex-black2: $dark-ex-black2,
+    dark-ex-black3: $dark-ex-black3,
+    dark-ex-black4: $dark-ex-black4,
+    dark-black5: $dark-black5,
+    dark-ex-success: $dark-ex-success,
+    dark-ex-error: $dark-ex-error,
+    dark-ex-warning: $dark-ex-warning
 ) {
     .bg-#{$name} {
         background-color: #{$color};
