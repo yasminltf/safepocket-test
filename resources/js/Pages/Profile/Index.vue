@@ -14,21 +14,22 @@ defineProps({
 <template>
     <AppLayout>
         <!-- Header with back button and menu -->
-        <div class="dark:bg-dark-ex-gray1 bg-ex-black1 relative overflow-hidden h-[420px]">
+        <div class="dark:bg-dark-ex-gray1 bg-ex-black1 relative overflow-hidden h-[480px]">
             <div class="animated-gradients opacity-20">
                 <div class="gradient-circle blue" style="left: -10%; height: 60%; width: 60%;"></div>
                 <div class="gradient-circle green" style="height: 60%; width: 60%;"></div>
                 <div class="gradient-circle red" style="left: 40%; height: 20%; width: 20%;"></div>
             </div>
-            <div class="relative z-10">
-                <div class="flex justify-between items-center p-4">
-                    <Link href="/" class="text-white">
+            <div class="relative z-10 mt-10">
+                <!-- Header -->
+                <div class="lg:hidden sm:flex md:flex justify-between items-center p-4 px-8">
+                    <Link href="/" class="text-white dark:bg-dark-ex-gray1 rounded-full p-3">
                         <Icon name="Arrow---Left-3" size="2xl" />
                     </Link>
-                    <div class="text-[#00FF85] text-center">
+                    <div class="dark:text-ex-success text-center">
                         User ID: 501213
                     </div>
-                    <button class="text-white">
+                    <button class="text-white dark:bg-dark-ex-gray1 rounded-full p-3">
                         <Icon name="menu" size="2xl" />
                     </button>
                 </div>
@@ -42,8 +43,8 @@ defineProps({
                             class="w-20 h-20 rounded-full object-cover p-1 border-2 dark:border-dark-ex-gray2 border-ex-black1"
                         />
                     </div>
-                    <h1 class="text-white text-2xl font-bold mt-4">Emma Wantson</h1>
-                    <p class="text-gray-400">Maximdesign2020@Gmail.Com</p>
+                    <h1 class="dark:text-dark-ex-black3 text-ex-black3 text-2xl font-bold mt-4">Emma Wantson</h1>
+                    <p class="dark:text-dark-ex-gray5 text-ex-gray5">Maximdesign2020@Gmail.Com</p>
                 </div>
 
                 <!-- Stats -->
@@ -97,7 +98,7 @@ defineProps({
                     <span class="text-white text-lg">Level</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-[#FFB800]">Starter</span>
+                    <span class="dark:text-dark-ex-warning">Starter</span>
                     <div class="dark:text-dark-ex-black3 ml-2 mt-2">
                         <Icon name="arrow-right-1" size="xl" />
                     </div>
