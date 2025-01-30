@@ -66,24 +66,31 @@ const toggleFilters = () => {
 
         <div class="p-6 pt-28 dark:bg-ex-black4 min-h-screen">
             <!-- Balance Card -->
-            <div class="flex flex-col justify-center items-center dark:bg-ex-black3 rounded-3xl p-6 mb-6">
-                <h1 class="text-4xl text-ex-success font-bold">${{ balance }}</h1>
-                <div class="flex items-center dark:text-ex-white mt-2 mb-6">
-                    <div class="text-ex-gray4 mt-1">
-                        <Icon name="Wallet" size="2xl" class="mr-2" />
-                    </div>
-                    <p>Available Balance</p>
+            <div class="flex flex-col justify-center items-center dark:bg-dark-ex-white rounded-3xl p-6 mb-6 relative overflow-hidden">
+                <div class="animated-gradients opacity-10">
+                    <div class="gradient-circle blue"></div>
+                    <div class="gradient-circle green"></div>
+                    <div class="gradient-circle red"></div>
                 </div>
+                <div class="relative z-10">
+                    <h1 class="text-4xl text-ex-success font-bold">${{ balance }}</h1>
+                    <div class="flex items-center dark:text-ex-white mt-2 mb-6">
+                        <div class="text-ex-gray4 mt-1">
+                            <Icon name="Wallet" size="2xl" class="mr-2" />
+                        </div>
+                        <p>Available Balance</p>
+                    </div>
 
-                <div class="grid grid-cols-2 gap-4">
-                    <button class="dark:bg-ex-black3 border border-ex-black1 text-ex-error py-2 px-4 rounded-xl flex items-center justify-center">
-                        <Icon name="Arrow---Up" size="xl" class="mr-auto text-white" />
-                        <span class="ml-2">Withdraw</span>
-                    </button>
-                    <button class="dark:bg-ex-success text-white py-2 px-4 rounded-xl flex items-center justify-center">
-                        <span>Deposit</span>
-                        <Icon name="Arrow---Down" size="xl" class="ml-2 text-white" />
-                    </button>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button class="dark:bg-ex-black3 border border-ex-black1 text-ex-error py-2 px-4 rounded-xl flex items-center justify-center">
+                            <Icon name="Arrow---Up" size="xl" class="mr-auto text-white" />
+                            <span class="ml-2">Withdraw</span>
+                        </button>
+                        <button class="dark:bg-ex-success text-white py-2 px-4 rounded-xl flex items-center justify-center">
+                            <span>Deposit</span>
+                            <Icon name="Arrow---Down" size="xl" class="ml-2 text-white" />
+                        </button>
+                    </div>
                 </div>
             </div>
 
