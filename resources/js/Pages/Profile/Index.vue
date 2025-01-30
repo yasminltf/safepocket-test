@@ -14,52 +14,69 @@ defineProps({
 <template>
     <AppLayout>
         <!-- Header with back button and menu -->
-        <div class="flex justify-between items-center p-4">
-            <Link href="/" class="text-white">
-                <Icon name="Arrow---Left-3" size="2xl" />
-            </Link>
-            <div class="text-[#00FF85] text-center">
-                User ID: 501213
+        <div class="dark:bg-dark-ex-gray1 bg-ex-black1 relative overflow-hidden h-[400px]">
+            <div class="animated-gradients opacity-20">
+                <div class="gradient-circle blue" style="left: -10%;"></div>
+                <div class="gradient-circle green"></div>
+                <div class="gradient-circle red"></div>
             </div>
-            <button class="text-white">
-                <Icon name="menu" size="2xl" />
-            </button>
-        </div>
+            <div class="relative z-10">
+                <div class="flex justify-between items-center p-4">
+                    <Link href="/" class="text-white">
+                        <Icon name="Arrow---Left-3" size="2xl" />
+                    </Link>
+                    <div class="text-[#00FF85] text-center">
+                        User ID: 501213
+                    </div>
+                    <button class="text-white">
+                        <Icon name="menu" size="2xl" />
+                    </button>
+                </div>
 
-        <!-- Profile Info -->
-        <div class="flex flex-col items-center mt-4">
-            <div class="relative">
-                <img 
-                    src="/images/profile-placeholder.jpg" 
-                    alt="Profile" 
-                    class="w-24 h-24 rounded-full object-cover border-2 border-[#2A2A2A]"
-                />
-            </div>
-            <h1 class="text-white text-2xl font-bold mt-4">Emma Wantson</h1>
-            <p class="text-gray-400 mt-1">Maximdesign2020@Gmail.Com</p>
-        </div>
+                <!-- Profile Info -->
+                <div class="flex flex-col items-center mt-4">
+                    <div class="relative">
+                        <img 
+                            src="https://i.pravatar.cc/150?img=1" 
+                            alt="Profile" 
+                            class="w-20 h-20 rounded-full object-cover p-1 border-2 dark:border-dark-ex-gray2 border-ex-black1"
+                        />
+                    </div>
+                    <h1 class="text-white text-2xl font-bold mt-4">Emma Wantson</h1>
+                    <p class="text-gray-400 mt-1">Maximdesign2020@Gmail.Com</p>
+                </div>
 
-        <!-- Stats -->
-        <div class="flex justify-between px-12 mt-8">
-            <div class="flex flex-col items-center">
-                <Icon name="lock-7" size="3xl" class="text-white mb-2" />
-                <span class="text-[#00FF85] text-2xl font-bold">-</span>
-                <span class="text-white text-sm">Completed<br/>Transactions</span>
-            </div>
-            <div class="flex flex-col items-center">
-                <Icon name="arrow-up-down" size="3xl" class="text-white mb-2" />
-                <span class="text-[#00FF85] text-2xl font-bold">0</span>
-                <span class="text-white text-sm">Total<br/>Transactions</span>
-            </div>
-            <div class="flex flex-col items-center">
-                <Icon name="star" size="3xl" class="text-white mb-2" />
-                <span class="text-[#00FF85] text-2xl font-bold">-</span>
-                <span class="text-white text-sm">Review</span>
+                <!-- Stats -->
+                <div class="flex justify-around px-12 mt-8">
+                    <div class="flex flex-col items-center">
+                        <div class="dark:text-dark-ex-gray5">
+                            <Icon name="lock-7" size="3xl" class="mb-2" />
+                        </div>
+                        <span class="text-[#00FF85] text-2xl font-bold">-</span>
+                        <span class="text-white text-sm text-center">Completed<br/>Transactions</span>
+                    </div>
+                    <div class="w-0.5 h-7 dark:bg-dark-ex-gray3 my-auto"></div>
+                    <div class="flex flex-col items-center">
+                        <div class="dark:text-dark-ex-gray5">
+                            <Icon name="Swap" size="3xl" class="mb-2" />
+                        </div>
+                        <span class="text-[#00FF85] text-2xl font-bold">0</span>
+                        <span class="text-white text-sm text-center">Total<br/>Transactions</span>
+                    </div>
+                    <div class="w-0.5 h-7 dark:bg-dark-ex-gray3 my-auto"></div>
+                    <div class="flex flex-col items-center">
+                        <div class="dark:text-dark-ex-gray5">
+                            <Icon name="Star-3" size="3xl" class="mb-2" />
+                        </div>
+                        <span class="text-[#00FF85] text-2xl font-bold">-</span>
+                        <span class="text-white text-sm text-center">Review</span>
+                    </div>
+                </div>
             </div>
         </div>
 
         <!-- Menu Items -->
-        <div class="mt-12 px-4">
+        <div class="px-4 pb-24">
             <Link :href="route('profile.personal-information')" class="flex items-center justify-between p-4 border-b border-[#2A2A2A]">
                 <div class="flex items-center gap-4">
                     <Icon name="user" size="2xl" class="text-white" />
