@@ -5,6 +5,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import Icon from '@/Components/Icon.vue';
 import CreateTransactionModal from '@/Components/CreateTransactionModal.vue';
+import NewTransactionButton from '@/Components/NewTransactionButton.vue';
 
 const isCollapsed = inject('isCollapsed');
 
@@ -205,22 +206,22 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
                     </div>
                 </div>
 
-                <button 
+                <NewTransactionButton 
                     v-if="!canCreateTransaction"
                     @click="openCreateTransactionModal"
-                    class="w-full py-4 px-6 bg-gradient-to-r from-purple-600 to-blue-500 text-ex-white rounded-xl font-semibold text-lg flex items-center justify-center gap-3"
+                    icon="Plus-3"
+                    width="w-[300px] mx-auto"
                 >
-                    <Icon name="Lock-3" size="3xl" />
                     Create New Transaction
-                </button>
-                <Link
+                </NewTransactionButton>
+                <NewTransactionButton
                     v-else
                     href="/transaction/create"
-                    class="w-full py-4 px-6 bg-gradient-to-r from-purple-600 to-blue-500 text-ex-white rounded-xl font-semibold text-lg flex items-center justify-center gap-3"
+                    icon="Plus-3"
+                    width="w-[400px] mx-auto"
                 >
-                    <Icon name="Plus" size="3xl" />
                     Create New Transaction
-                </Link>
+                </NewTransactionButton>
             </div>
 
             <!-- Balance Card -->
