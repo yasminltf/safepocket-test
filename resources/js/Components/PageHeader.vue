@@ -31,7 +31,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <header class="fixed top-0 left-0 right-0 z-10 rounded-b-3xl transition-all duration-300"
+    <header class="fixed top-0 left-0 right-0 z-50 rounded-b-3xl transition-all duration-300"
             :class="[
                 isScrolled ? 'bg-dark-ex-white/50 backdrop-blur-lg' : 'bg-dark-ex-white',
             ]">

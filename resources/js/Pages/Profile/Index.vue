@@ -14,11 +14,11 @@ defineProps({
 <template>
     <AppLayout>
         <!-- Header with back button and menu -->
-        <div class="dark:bg-dark-ex-gray1 bg-ex-black1 relative overflow-hidden h-[400px]">
+        <div class="dark:bg-dark-ex-gray1 bg-ex-black1 relative overflow-hidden h-[420px]">
             <div class="animated-gradients opacity-20">
-                <div class="gradient-circle blue" style="left: -10%;"></div>
-                <div class="gradient-circle green"></div>
-                <div class="gradient-circle red"></div>
+                <div class="gradient-circle blue" style="left: -10%; height: 60%; width: 60%;"></div>
+                <div class="gradient-circle green" style="height: 60%; width: 60%;"></div>
+                <div class="gradient-circle red" style="left: 40%; height: 20%; width: 20%;"></div>
             </div>
             <div class="relative z-10">
                 <div class="flex justify-between items-center p-4">
@@ -43,11 +43,11 @@ defineProps({
                         />
                     </div>
                     <h1 class="text-white text-2xl font-bold mt-4">Emma Wantson</h1>
-                    <p class="text-gray-400 mt-1">Maximdesign2020@Gmail.Com</p>
+                    <p class="text-gray-400">Maximdesign2020@Gmail.Com</p>
                 </div>
 
                 <!-- Stats -->
-                <div class="flex justify-around px-12 mt-8">
+                <div class="flex justify-around px-12 mt-4">
                     <div class="flex flex-col items-center">
                         <div class="dark:text-dark-ex-gray5">
                             <Icon name="lock-7" size="3xl" class="mb-2" />
@@ -76,65 +76,91 @@ defineProps({
         </div>
 
         <!-- Menu Items -->
-        <div class="px-4 pb-24">
-            <Link :href="route('profile.personal-information')" class="flex items-center justify-between p-4 border-b border-[#2A2A2A]">
+        <div class="px-4 pt-6 pb-24 dark:bg-dark-ex-white bg-ex-black1 rounded-t-[32px] -mt-8 relative z-20">
+            <Link :href="route('profile.personal-information')" class="flex items-center justify-between p-4 border-b dark:border-dark-ex-gray2">
                 <div class="flex items-center gap-4">
-                    <Icon name="user" size="2xl" class="text-white" />
+                    <div class="dark:text-dark-ex-gray5">
+                        <Icon name="Document-3" size="2xl" />
+                    </div>
                     <span class="text-white text-lg">Personal Information</span>
                 </div>
-                <Icon name="Arrow---Right-2" size="xl" class="text-gray-500" />
+                <div class="dark:text-dark-ex-black3 ml-2 mt-2">
+                    <Icon name="arrow-right-1" size="xl" />
+                </div>
             </Link>
 
-            <Link :href="route('profile.level')" class="flex items-center justify-between p-4 border-b border-[#2A2A2A]">
+            <Link :href="route('profile.level')" class="flex items-center justify-between p-4 border-b dark:border-dark-ex-gray2">
                 <div class="flex items-center gap-4">
-                    <Icon name="chart" size="2xl" class="text-white" />
+                    <div class="dark:text-dark-ex-gray5">
+                        <Icon name="ranking" size="2xl" />
+                    </div>
                     <span class="text-white text-lg">Level</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="text-[#FFB800]">Starter</span>
-                    <Icon name="Arrow---Right-2" size="xl" class="text-gray-500" />
+                    <div class="dark:text-dark-ex-black3 ml-2 mt-2">
+                        <Icon name="arrow-right-1" size="xl" />
+                    </div>
                 </div>
             </Link>
 
-            <Link :href="route('profile.verification')" class="flex items-center justify-between p-4 border-b border-[#2A2A2A]">
+            <Link :href="route('profile.verification')" class="flex items-center justify-between p-4 border-b dark:border-dark-ex-gray2">
                 <div class="flex items-center gap-4">
-                    <Icon name="shield-check" size="2xl" class="text-white" />
+                    <div class="dark:text-dark-ex-gray5">
+                        <Icon name="Scan-3" size="2xl" />
+                    </div>
                     <span class="text-white text-lg">Verification</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="text-gray-500">Not Verified</span>
-                    <Icon name="Arrow---Right-2" size="xl" class="text-gray-500" />
+                    <div class="dark:text-dark-ex-black3 ml-2 mt-2">
+                        <Icon name="arrow-right-1" size="xl" />
+                    </div>
                 </div>
             </Link>
 
-            <Link :href="route('profile.address')" class="flex items-center justify-between p-4 border-b border-[#2A2A2A]">
+            <Link :href="route('profile.address')" class="flex items-center justify-between p-4 border-b dark:border-dark-ex-gray2">
                 <div class="flex items-center gap-4">
-                    <Icon name="location" size="2xl" class="text-white" />
+                    <div class="dark:text-dark-ex-gray5">
+                        <Icon name="Location-3" size="2xl" />
+                    </div>
                     <span class="text-white text-lg">Address</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="text-gray-500">Not Set</span>
-                    <Icon name="Arrow---Right-2" size="xl" class="text-gray-500" />
+                    <div class="dark:text-dark-ex-black3 ml-2 mt-2">
+                        <Icon name="arrow-right-1" size="xl" />
+                    </div>
                 </div>
             </Link>
 
-            <Link :href="route('profile.bank')" class="flex items-center justify-between p-4 border-b border-[#2A2A2A]">
+            <Link :href="route('profile.bank')" class="flex items-center justify-between p-4 border-b dark:border-dark-ex-gray2">
                 <div class="flex items-center gap-4">
-                    <Icon name="bank" size="2xl" class="text-white" />
+                    <div class="dark:text-dark-ex-gray5">
+                        <Icon name="bank" size="2xl" />
+                    </div>
                     <span class="text-white text-lg">Bank</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="text-gray-500">Not Set</span>
-                    <Icon name="Arrow---Right-2" size="xl" class="text-gray-500" />
+                    <div class="dark:text-dark-ex-black3 ml-2 mt-2">
+                        <Icon name="arrow-right-1" size="xl" />
+                    </div>
                 </div>
             </Link>
 
-            <Link :href="route('profile.support')" class="flex items-center justify-between p-4 border-b border-[#2A2A2A]">
+            <Link :href="route('profile.support')" class="flex items-center justify-between p-4 border-b dark:border-dark-ex-gray2">
                 <div class="flex items-center gap-4">
-                    <Icon name="headphones" size="2xl" class="text-white" />
+                    <div class="dark:text-dark-ex-gray5">
+                        <Icon name="headphones-1" size="2xl" />
+                    </div>
                     <span class="text-white text-lg">Support</span>
                 </div>
-                <Icon name="Arrow---Right-2" size="xl" class="text-gray-500" />
+                <div class="flex items-center gap-2">
+                    <div class="dark:text-dark-ex-black3 ml-2 mt-2">
+                        <Icon name="arrow-right-1" size="xl" />
+                    </div>
+                </div>
             </Link>
         </div>
     </AppLayout>

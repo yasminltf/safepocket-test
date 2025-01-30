@@ -20,7 +20,7 @@ const menuItems = [
 </script>
 
 <template>
-    <div class="min-h-screen bg-dark-ex-white">
+    <div class="min-h-screen bg-dark-ex-white z-50">
         <!-- Desktop Sidebar - hidden on mobile and tablet -->
         <aside :class="[
             'fixed left-0 top-0 h-full dark:bg-dark-ex-white border-r border-ex-black2 transition-all duration-300 hidden lg:block',
@@ -63,7 +63,7 @@ const menuItems = [
         </aside>
 
         <!-- Mobile and Tablet Bottom Navigation -->
-        <nav class="fixed bottom-4 left-4 right-4 dark:bg-dark-ex-white rounded-3xl lg:hidden shadow-[0_4px_20px_rgba(255,255,255,0.05)]">
+        <nav class="fixed bottom-4 left-4 right-4 dark:bg-dark-ex-white rounded-3xl lg:hidden shadow-[0_4px_20px_rgba(255,255,255,0.05)] z-50">
             <div class="flex justify-around items-center py-3">
                 <Link :href="route('dashboard')" class="flex flex-col items-center" :class="{'dark:text-ex-gray0': $page.url === '/dashboard', 'dark:text-gray-500': $page.url !== '/dashboard'}">
                     <div class="flex flex-col items-center">
