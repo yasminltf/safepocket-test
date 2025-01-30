@@ -16,8 +16,8 @@
 
 .gradient-circle {
     position: absolute;
-    width: 400px;
-    height: 400px;
+    width: 600px;
+    height: 600px;
     border-radius: 50%;
     filter: blur(50px);
     animation: moveAround 5s infinite linear;
@@ -27,13 +27,15 @@
 .gradient-circle.blue {
     background: radial-gradient(50% 50% at 50% 50%, rgba(30, 195, 255, 0.60) 0%, rgba(144, 183, 255, 0.00) 100%);
     animation-delay: 0s;
-    left: -20%;
+    left: 0%;
 }
 
 .gradient-circle.red {
     background: radial-gradient(50% 50% at 50% 50%, rgba(255, 19, 31, 0.50) 0%, rgba(30, 195, 255, 0.00) 100%);
     animation-delay: -13.33s;
-    left: 40%;
+    left: 30%;
+    width: 400px;
+    height: 400px;
 }
 
 .gradient-circle.green {
