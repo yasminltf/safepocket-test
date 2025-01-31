@@ -1,7 +1,7 @@
 <template>
     <div class="relative">
         <div class="relative">
-            <input
+            <input v-if="type !== 'textarea'"
                 :id="inputId"
                 :type="inputType"
                 :value="modelValue"
@@ -16,12 +16,35 @@
                     'transition-colors duration-200',
                     error
                         ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
-                        : 'border-ex-gray0 dark:border-dark-ex-gray2 focus:ring-gray-200 dark:focus:ring-gray-700 focus:border-gray-400 dark:focus:border-gray-600',
+                        : 'border-ex-gray0 dark:border-dark-ex-gray2 dark:focus:ring-dark-ex-gray2 focus:border-ex-gray0 dark:focus:border-dark-ex-gray2',
                     disabled
                         ? 'opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-800'
-                        : 'bg-white dark:bg-dark-ex-white',
-                    'text-gray-900 dark:text-dark-ex-gray3',
-                    'placeholder-gray-400 dark:placeholder-gray-500'
+                        : 'dark:bg-dark-ex-white bg-ex-black1',
+                    'text-ex-black1 dark:text-dark-ex-black1',
+                    'placeholder-ex-gray0 dark:placeholder-dark-ex-gray3'
+                ]"
+            />
+            <textarea v-else
+                :id="inputId"
+                :value="modelValue"
+                :placeholder="isFocused ? placeholder : ''"
+                :disabled="disabled"
+                :maxlength="maxLength"
+                @input="$emit('update:modelValue', $event.target.value)"
+                @focus="handleFocus"
+                @blur="handleBlur"
+                :rows="rows"
+                :class="[
+                    'w-full px-4 py-2.5 rounded-lg border-2 pl-10 pr-10',
+                    'transition-colors duration-200',
+                    error
+                        ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
+                        : 'border-ex-gray0 dark:border-dark-ex-gray2 focus:ring-dark-ex-gray2 dark:focus:ring-dark-ex-gray2 focus:border-ex-gray0 dark:focus:border-dark-ex-gray2',
+                    disabled
+                        ? 'opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-800'
+                        : 'dark:bg-dark-ex-white bg-ex-black1',
+                    'text-ex-black1 dark:text-dark-ex-black1',
+                    'placeholder-ex-gray0 dark:placeholder-dark-ex-gray3'
                 ]"
             />
 
@@ -31,7 +54,7 @@
                 :class="[
                     'absolute left-10 px-1 transition-all duration-200',
                     'cursor-text',
-                    'bg-white dark:bg-dark-ex-white',
+                    'dark:bg-dark-ex-white bg-ex-black1',
                     error
                         ? 'text-red-500'
                         : 'text-gray-400 dark:text-dark-ex-gray4',
@@ -56,7 +79,7 @@
                     v-if="modelValue"
                     type="button"
                     @click="handleClear"
-                    class="text-gray-400 dark:text-gray-500 hover:text-gray-500 dark:hover:text-gray-400 focus:outline-none"
+                    class="text-ex-gray0 dark:text-dark-ex-gray5 hover:text-ex-gray0 dark:hover:text-dark-ex-gray5 focus:outline-none"
                 >
                     <slot name="rightIcon">
                         <XMarkIcon class="h-5 w-5"/>
@@ -66,10 +89,10 @@
         </div>
 
         <div v-if="hint || error || maxLength" class="ml-3 mt-1 text-xs flex justify-between">
-            <span :class="error ? 'text-red-500' : 'text-gray-400 dark:text-gray-500'">
+            <span :class="error ? 'text-ex-danger' : 'text-ex-gray0 dark:text-dark-ex-gray5'">
                 {{ error || hint }}
             </span>
-            <span v-if="maxLength" class="text-gray-400 dark:text-gray-500">
+            <span v-if="maxLength" class="text-ex-gray0 dark:text-dark-ex-gray5">
                 {{ modelValue?.length || 0 }} / {{ maxLength }}
             </span>
         </div>
@@ -121,6 +144,10 @@ const props = defineProps({
     required: {
         type: Boolean,
         default: false
+    },
+    rows: {
+        type: Number,
+        default: 3
     }
 })
 

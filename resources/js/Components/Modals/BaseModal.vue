@@ -10,6 +10,10 @@ const props = defineProps({
     title: {
         type: String,
         required: true
+    },
+    subtitle: {
+        type: String,
+        required: false
     }
 });
 
@@ -32,7 +36,10 @@ const close = () => {
                 <div class="fixed bottom-0 left-0 right-0 dark:bg-dark-ex-white rounded-t-[32px] p-6">
                     <!-- Header -->
                     <div class="flex justify-between items-center mb-6">
-                        <h2 class="text-ex-white text-xl font-bold">{{ title }}</h2>
+                        <div class="flex flex-col">
+                            <h2 class="dark:text-dark-ex-black3 text-ex-black3 text-xl font-bold">{{ title }}</h2>
+                            <h3 class="dark:text-dark-ex-gray5 text-ex-gray5 text-sm">{{ subtitle }}</h3>
+                        </div>
                         <button @click="close" class="text-ex-gray0">
                             <Icon name="Close-Square-3" size="2xl" />
                         </button>
@@ -73,4 +80,4 @@ const close = () => {
 .slide-up-leave-from {
     transform: translateY(0);
 }
-</style> 
+</style>

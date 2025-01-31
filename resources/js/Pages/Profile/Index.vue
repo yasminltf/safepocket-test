@@ -2,6 +2,9 @@
 import { Link } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
+import { ref } from 'vue';
+
+const userLevel = ref(2);
 
 defineProps({
     user: {
