@@ -57,120 +57,138 @@ const getFullName = () => {
 
 const getFormattedDateOfBirth = () => {
     const { day, month, year } = userData.value.dateOfBirth;
-    if (!day && !month && !year) return 'Not Set';
+    if (!day && !month && !year) return null;
     return `${day}/${month}/${year}`;
 };
 </script>
 
 <template>
     <AppLayout>
-        <div class="p-4">
-            <div class="flex items-center mb-6">
-                <button class="text-white">
-                    <Icon name="arrow-left" size="2xl" />
+        <div class="dark:bg-dark-ex-gray1 bg-ex-black1 h-screen">
+            <div class="dark:bg-dark-ex-white bg-ex-black1 flex items-center my-12 px-6 pb-12 pt-4">
+                <button @click="$router.back()" class="text-white">
+                    <Icon name="arrow-left-2" size="2xl" />
                 </button>
-                <h1 class="text-white text-xl font-bold ml-4">Personal Information</h1>
+                <h1 class="text-white text-xl ml-4">Personal Information</h1>
             </div>
 
-            <div class="space-y-4">
+            <div class="space-y-4 px-3">
                 <!-- Email -->
-                <div class="bg-[#1E1E1E] rounded-xl p-4">
-                    <div class="text-gray-400 text-sm">Email</div>
-                    <div class="text-white mt-1">{{ userData.email }}</div>
+                <div class="dark:bg-dark-ex-white bg-ex-black1 rounded-xl p-4 py-5 flex items-center">
+                    <div class="dark:text-dark-ex-gray5 text-ex-gray5 mr-3">
+                        <Icon name="Message-3" size="2xl" />
+                    </div>
+                    <div>
+                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">Email</div>
+                        <div class="dark:text-dark-ex-black3 text-ex-black3">{{ userData.email }}</div>
+                    </div>
                 </div>
 
                 <!-- Full Name -->
-                <button 
-                    @click="showNameModal = true"
-                    class="w-full bg-[#1E1E1E] rounded-xl p-4 flex items-center justify-between"
-                >
-                    <div>
-                        <div class="text-gray-400 text-sm">Full Name</div>
-                        <div class="text-white mt-1">{{ getFullName() }}</div>
+                <button @click="showNameModal = true"
+                    class="w-full dark:bg-dark-ex-white bg-ex-black1 rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 mr-3">
+                            <Icon name="Profile-3" size="2xl" />
+                        </div>
+                        <div>
+                            <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">Full Name</div>
+                            <div v-if="userData.firstName" class="dark:text-dark-ex-black3 text-ex-black3 mt-1">{{ getFullName() }}</div>
+                        </div>
                     </div>
-                    <Icon name="Plus" size="2xl" class="text-gray-400" />
+                    <div class="dark:text-dark-ex-black3 text-ex-black3">
+                        <Icon :name="userData.firstName ? 'Edit' : 'Plus-3'" size="2xl" />
+                    </div>
                 </button>
 
                 <!-- Phone Number -->
-                <button 
-                    @click="showPhoneModal = true"
-                    class="w-full bg-[#1E1E1E] rounded-xl p-4 flex items-center justify-between"
-                >
-                    <div>
-                        <div class="text-gray-400 text-sm">Phone Number</div>
-                        <div class="text-white mt-1">
-                            {{ userData.phoneNumber ? `+${userData.countryCode} ${userData.phoneNumber}` : 'Not Set' }}
+                <button @click="showPhoneModal = true"
+                    class="w-full dark:bg-dark-ex-white bg-ex-black1 rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 mr-3">
+                            <Icon name="Calling-3" size="2xl" />
+                        </div>
+                        <div>
+                            <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">Phone Number</div>
+                            <div v-if="userData.phoneNumber" class="dark:text-dark-ex-black3 text-ex-black3 mt-1">
+                                +{{ userData.countryCode }} {{ userData.phoneNumber }}
+                            </div>
                         </div>
                     </div>
-                    <Icon name="Plus" size="2xl" class="text-gray-400" />
+                    <div class="dark:text-dark-ex-black3 text-ex-black3">
+                        <Icon :name="userData.phoneNumber ? 'Edit' : 'Plus-3'" size="2xl" />
+                    </div>
                 </button>
 
                 <!-- Date of Birth -->
-                <button 
-                    @click="showDateOfBirthModal = true"
-                    class="w-full bg-[#1E1E1E] rounded-xl p-4 flex items-center justify-between"
-                >
-                    <div>
-                        <div class="text-gray-400 text-sm">Date of Birth</div>
-                        <div class="text-white mt-1">{{ getFormattedDateOfBirth() }}</div>
+                <button @click="showDateOfBirthModal = true"
+                    class="w-full dark:bg-dark-ex-white bg-ex-black1 rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 mr-3">
+                            <Icon name="Calendar-3" size="2xl" />
+                        </div>
+                        <div>
+                            <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">Date of Birth</div>
+                            <div v-if="userData.dateOfBirth" class="dark:text-dark-ex-black3 text-ex-black3 mt-1">{{ getFormattedDateOfBirth() }}</div>
+                        </div>
                     </div>
-                    <Icon name="Plus" size="2xl" class="text-gray-400" />
+                    <div class="dark:text-dark-ex-black3 text-ex-black3">
+                        <Icon :name="userData.dateOfBirth.day && userData.dateOfBirth.month && userData.dateOfBirth.year ? 'Edit' : 'Plus-3'" size="2xl" />
+                    </div>
                 </button>
 
                 <!-- Gender -->
-                <button 
-                    @click="showGenderModal = true"
-                    class="w-full bg-[#1E1E1E] rounded-xl p-4 flex items-center justify-between"
-                >
-                    <div>
-                        <div class="text-gray-400 text-sm">Gender</div>
-                        <div class="text-white mt-1">{{ userData.gender || 'Not Set' }}</div>
+                <button @click="showGenderModal = true"
+                    class="w-full dark:bg-dark-ex-white bg-ex-black1 rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 mr-3">
+                            <Icon name="user-circle-3" size="2xl" />
+                        </div>
+                        <div>
+                            <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">Gender</div>
+                            <div v-if="userData.gender" class="dark:text-dark-ex-black3 text-ex-black3 mt-1">{{ userData.gender }}</div>
+                        </div>
                     </div>
-                    <Icon name="Plus" size="2xl" class="text-gray-400" />
+                    <div class="dark:text-dark-ex-black3 text-ex-black3">
+                        <Icon :name="userData.gender ? 'Edit' : 'Plus-3'" size="2xl" />
+                    </div>
                 </button>
 
                 <!-- Profile Image -->
-                <button class="w-full bg-[#1E1E1E] rounded-xl p-4 flex items-center justify-between">
-                    <div>
-                        <div class="text-gray-400 text-sm">Profile Image</div>
-                        <div class="text-white mt-1">Not Set</div>
+                <button
+                    class="w-full dark:bg-dark-ex-white bg-ex-black1 rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 mr-3">
+                            <img src="https://i.pravatar.cc/150?img=1" alt="Profile"
+                                class="w-8 h-8 rounded-full object-cover p-1" />
+                        </div>
+                        <div>
+                            <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">Profile Image</div>
+                        </div>
                     </div>
-                    <Icon name="Edit" size="2xl" class="text-gray-400" />
+                    <div class="dark:text-dark-ex-black3 text-ex-black3">
+                        <Icon :name="userData.gender ? 'Edit' : 'Plus-3'" size="2xl" />
+                    </div>
                 </button>
             </div>
         </div>
 
         <!-- Modals -->
-        <NameModal 
-            v-model:show="showNameModal"
-            :initial-data="{
-                firstName: userData.firstName,
-                middleName: userData.middleName,
-                lastName: userData.lastName
-            }"
-            @save="saveName"
-        />
+        <NameModal v-model:show="showNameModal" :initial-data="{
+            firstName: userData.firstName,
+            middleName: userData.middleName,
+            lastName: userData.lastName
+        }" @save="saveName" />
 
-        <PhoneModal 
-            v-model:show="showPhoneModal"
-            :initial-data="{
-                countryCode: userData.countryCode,
-                phoneNumber: userData.phoneNumber
-            }"
-            @save="savePhone"
-        />
+        <PhoneModal v-model:show="showPhoneModal" :initial-data="{
+            countryCode: userData.countryCode,
+            phoneNumber: userData.phoneNumber
+        }" @save="savePhone" />
 
-        <DateOfBirthModal 
-            v-model:show="showDateOfBirthModal"
-            :initial-data="userData.dateOfBirth"
-            @save="saveDateOfBirth"
-        />
+        <DateOfBirthModal v-model:show="showDateOfBirthModal" :initial-data="userData.dateOfBirth"
+            @save="saveDateOfBirth" />
 
-        <GenderModal 
-            v-model:show="showGenderModal"
-            :initial-data="{ gender: userData.gender }"
-            @save="saveGender"
-        />
+        <GenderModal v-model:show="showGenderModal" :initial-data="{ gender: userData.gender }" @save="saveGender" />
     </AppLayout>
 </template>
 
@@ -178,4 +196,4 @@ const getFormattedDateOfBirth = () => {
 .translate-y-full {
     transform: translateY(100%);
 }
-</style> 
+</style>
