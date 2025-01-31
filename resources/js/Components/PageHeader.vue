@@ -33,11 +33,10 @@ onUnmounted(() => {
 <template>
     <header class="fixed top-0 left-0 right-0 z-50 rounded-b-3xl transition-all duration-300"
             :class="[
+                isMenuCollapsed ? 'lg:ml-[100px]' : 'lg:ml-[280px]',
                 isScrolled ? 'bg-dark-ex-white/50 backdrop-blur-lg' : 'bg-dark-ex-white',
             ]">
-        <div class="flex items-center justify-between h-20 px-6 max-w-[1920px] mx-auto" :class="[
-            isMenuCollapsed ? 'lg:ml-[100px]' : 'lg:ml-[280px]'
-        ]">
+        <div class="flex items-center justify-between h-20 px-6 max-w-[1920px] mx-auto">
             <button v-if="isMenuCollapsed"
                     @click="$emit('toggleMenu')"
                     class="p-3 rounded-xl hover:bg-ex-black2 text-ex-gray0 hover:text-ex-white transition-colors">

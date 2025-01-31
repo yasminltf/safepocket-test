@@ -11,11 +11,11 @@ const toggleCollapse = () => {
 };
 
 const menuItems = [
-    { name: 'Home', icon: 'Component', route: route('dashboard') },
-    { name: 'Wallet', icon: 'Wallet-3', route: route('wallet.index') },
-    { name: 'Transaction', icon: 'Swap-3', route: route('transaction.index') },
-    { name: 'Chat', icon: 'Chat-3', route: route('chat.index') },
-    { name: 'Profile', icon: 'Profile-3', route: route('profile.index') },
+    { name: 'Home', icon: 'Home-2', route: route('dashboard'), url: '/dashboard', activeIcon: 'Component' },
+    { name: 'Wallet', icon: 'Wallet-3', route: route('wallet.index'), url: '/wallet', activeIcon: 'Wallet' },
+    { name: 'Transaction', icon: 'Swap-3', route: route('transaction.index'), url: '/transactions', activeIcon: 'Swap' },
+    { name: 'Chat', icon: 'Chat-3', route: route('chat.index'), url: '/chat', activeIcon: 'Chat' },
+    { name: 'Profile', icon: 'Profile-3', route: route('profile.index'), url: '/profile', activeIcon: 'Profile' },
 ];
 </script>
 
@@ -36,7 +36,7 @@ const menuItems = [
                     <ul class="space-y-4">
                         <li v-for="item in menuItems" :key="item.name">
                             <Link :href="item.route" class="flex items-center px-4 py-3 rounded-xl hover:bg-ex-black2 text-ex-gray0 hover:text-ex-white group">
-                                <Icon :name="item.icon" size="2xl" />
+                                <Icon :name="$page.url.startsWith(item.url) ? item.activeIcon : item.icon" size="2xl" />
                                 <span v-if="!isCollapsed" class="ml-3">{{ item.name }}</span>
                             </Link>
                         </li>
