@@ -1,21 +1,126 @@
 <script setup>
+import { ref } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
-import { Link } from '@inertiajs/vue3';
+import WaitingConfirmation from './Components/WaitingConfirmation.vue';
+import Lottie from '@/Components/LottieAnimation.vue';
+import { router } from '@inertiajs/vue3';
+
+const showWaitingConfirmation = ref(false);
+const showIntro = ref(false);
+
+const verificationMethods = ref([
+    {
+        id: 'passport',
+        name: 'Passport',
+        icon: 'personalcard',
+        status: null, // null, 'pending', 'verified'
+    },
+    {
+        id: 'national_id',
+        name: 'National ID',
+        icon: 'user-rectangle',
+        status: null,
+    },
+    {
+        id: 'driver_license',
+        name: 'Driver Licence',
+        icon: 'car',
+        status: null,
+    }
+]);
+
+const handleMethodClick = (methodId) => {
+    if (methodId === 'passport') {
+        router.visit(route('profile.verification.passport'));
+    }
+};
+
+const handleVerificationComplete = (methodId) => {
+    const method = verificationMethods.value.find(m => m.id === methodId);
+    if (method) {
+        method.status = 'pending';
+    }
+    showWaitingConfirmation.value = true;
+};
 </script>
 
 <template>
-    <AppLayout>
-        <!-- Header with back button -->
-        <div class="flex items-center p-4">
-            <Link :href="route('profile.index')" class="text-white">
-                <Icon name="Arrow---Left-3" size="2xl" />
-            </Link>
-            <h1 class="text-white text-xl font-bold ml-4">Verification</h1>
-        </div>
+    <AppLayout :hide-bottom-nav="true">
+        <div class="min-h-screen">
+            <ProfileLayout title="Verification">
+                <div class="space-y-6">
+                    <!-- Welcome Section with Animation -->
+                    <div v-if="showIntro" class="p-6 text-center">
+                        <div class="w-72 h-72 mb-6 mx-auto dark:bg-dark-ex-white bg-ex-black1 rounded-2xl">
+                            <Lottie 
+                                path="/lottie-files/verification.json"
+                                :loop="true"
+                            />
+                        </div>
+                        <h2 class="text-2xl font-bold dark:text-dark-ex-black1 text-ex-black1 mb-2">Improve Your Account To New Stage</h2>
+                        <p class="dark:text-dark-ex-black1 text-ex-black1">You Can Experience More Open Transactions With Your Authentication</p>
+                        
+                        <div class="flex justify-around mt-8">
+                            <div class="text-center">
+                                <div class="dark:text-dark-ex-black1 text-ex-black1">
+                                    <Icon name="Camera-3" size="2xl" />
+                                </div>
+                                <p class="dark:text-dark-ex-black1 text-ex-black1 font-bold">SMP Rear<br>Camera</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="dark:text-dark-ex-black1 text-ex-black1">
+                                    <Icon name="transform" size="2xl" />
+                                </div>
+                                <p class="dark:text-dark-ex-black1 text-ex-black1 font-bold">SMP Rear<br>Camera</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="dark:text-dark-ex-black1 text-ex-black1">
+                                    <Icon name="flash-light" size="2xl" />
+                                </div>
+                                <p class="dark:text-dark-ex-black1 text-ex-black1 font-bold">SMP Rear<br>Camera</p>
+                            </div>
+                        </div>
 
-        <div class="p-4">
-            <!-- Content will be implemented later -->
+                        <button 
+                            @click="showIntro = false"
+                            class="w-full bg-ex-success text-white rounded-xl py-4 mt-12 font-semibold"
+                        >
+                            Continue
+                        </button>
+                    </div>
+
+                    <!-- Verification Methods -->
+                    <div v-if="!showIntro" class="space-y-2">
+                        <h3 class="text-xl text-white px-2">Please Select One Of The Verification Methods.</h3>
+                        <div v-for="method in verificationMethods" 
+                             :key="method.id"
+                             @click="handleMethodClick(method.id)"
+                             class="w-full dark:bg-dark-ex-white bg-ex-black1 rounded-xl p-4 flex items-center justify-between cursor-pointer">
+                            <div class="flex items-center gap-4">
+                                <div class="dark:text-dark-ex-black1 text-ex-black1">
+                                    <Icon :name="method.icon" size="2xl" />
+                                </div>
+                                <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">{{ method.name }}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span v-if="method.status === 'pending'" class="text-ex-warning">Pending</span>
+                                <span v-else-if="method.status === 'verified'" class="text-ex-success">Verified</span>
+                                <div class="dark:text-dark-ex-black1 text-ex-black1">
+                                    <Icon name="Plus-3" size="xl" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </ProfileLayout>
+
+            <!-- Waiting Confirmation Modal -->
+            <WaitingConfirmation
+                v-if="showWaitingConfirmation"
+                v-model:show="showWaitingConfirmation"
+            />
         </div>
     </AppLayout>
 </template> 

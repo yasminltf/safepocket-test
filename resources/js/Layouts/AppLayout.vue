@@ -3,6 +3,13 @@ import { ref, provide } from 'vue';
 import Icon from '@/Components/Icon.vue';
 import { Link } from '@inertiajs/vue3';
 
+const props = defineProps({
+    hideBottomNav: {
+        type: Boolean,
+        default: false
+    }
+});
+
 const isCollapsed = ref(false);
 provide('isCollapsed', isCollapsed);
 
@@ -20,7 +27,7 @@ const menuItems = [
 </script>
 
 <template>
-    <div class="min-h-screen bg-dark-ex-white z-50">
+    <div class="min-h-screen dark:bg-dark-ex-gray1 bg-ex-white z-50">
         <!-- Desktop Sidebar - hidden on mobile and tablet -->
         <aside :class="[
             'fixed left-0 top-0 h-full dark:bg-dark-ex-white border-r border-ex-black2 transition-all duration-300 hidden lg:block',
@@ -62,8 +69,16 @@ const menuItems = [
             </div>
         </aside>
 
+        <!-- Main Content -->
+        <main :class="[
+            'transition-all duration-300',
+            isCollapsed ? 'lg:ml-[100px]' : 'lg:ml-[280px]'
+        ]">
+            <slot></slot>
+        </main>
+
         <!-- Mobile and Tablet Bottom Navigation -->
-        <nav class="fixed bottom-4 left-4 right-4 dark:bg-dark-ex-white rounded-3xl lg:hidden shadow-[0_4px_20px_rgba(255,255,255,0.05)] z-50">
+        <nav v-if="!hideBottomNav" class="fixed bottom-4 left-4 right-4 dark:bg-dark-ex-white bg-ex-white rounded-3xl lg:hidden shadow-[0_4px_20px_rgba(255,255,255,0.05)] z-50">
             <div class="flex justify-around items-center py-3">
                 <Link :href="route('dashboard')" class="flex flex-col items-center" :class="{'dark:text-ex-gray0': $page.url === '/dashboard', 'dark:text-gray-500': $page.url !== '/dashboard'}">
                     <div class="flex flex-col items-center">
@@ -102,14 +117,5 @@ const menuItems = [
                 </Link>
             </div>
         </nav>
-
-        <!-- Main Content -->
-        <main :class="[
-            'transition-all duration-300 pb-24 lg:pb-0',
-            'lg:ml-[280px]',
-            { 'lg:ml-[100px]': isCollapsed }
-        ]">
-            <slot></slot>
-        </main>
     </div>
 </template>
