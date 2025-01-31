@@ -14,7 +14,7 @@ const showGenderModal = ref(false);
 
 const userData = ref({
     email: 'saeed@example.com',
-    firstName: '',
+    firstName: 'Saeed nourzaie',
     middleName: '',
     lastName: '',
     phoneNumber: '',
@@ -66,9 +66,9 @@ const getFormattedDateOfBirth = () => {
     <AppLayout>
         <div class="dark:bg-dark-ex-gray1 bg-ex-black1 h-screen">
             <div class="dark:bg-dark-ex-white bg-ex-black1 flex items-center my-12 px-6 pb-12 pt-4">
-                <button @click="$router.back()" class="text-white">
+                <Link :href="route('profile.index')" class="text-white">
                     <Icon name="arrow-left-2" size="2xl" />
-                </button>
+                </Link>
                 <h1 class="text-white text-xl ml-4">Personal Information</h1>
             </div>
 
@@ -91,13 +91,13 @@ const getFormattedDateOfBirth = () => {
                         <div class="dark:text-dark-ex-gray5 text-ex-gray5 mr-3">
                             <Icon name="Profile-3" size="2xl" />
                         </div>
-                        <div>
+                        <div class="flex flex-col items-start">
                             <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">Full Name</div>
-                            <div v-if="userData.firstName" class="dark:text-dark-ex-black3 text-ex-black3 mt-1">{{ getFullName() }}</div>
+                            <div v-if="userData.firstName" class="dark:text-dark-ex-black3 text-ex-black3">{{ getFullName() }}</div>
                         </div>
                     </div>
                     <div class="dark:text-dark-ex-black3 text-ex-black3">
-                        <Icon :name="userData.firstName ? 'Edit' : 'Plus-3'" size="2xl" />
+                        <Icon :name="userData.firstName ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
                     </div>
                 </button>
 
@@ -108,15 +108,15 @@ const getFormattedDateOfBirth = () => {
                         <div class="dark:text-dark-ex-gray5 text-ex-gray5 mr-3">
                             <Icon name="Calling-3" size="2xl" />
                         </div>
-                        <div>
+                        <div class="flex flex-col items-start">
                             <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">Phone Number</div>
-                            <div v-if="userData.phoneNumber" class="dark:text-dark-ex-black3 text-ex-black3 mt-1">
+                            <div v-if="userData.phoneNumber" class="dark:text-dark-ex-black3 text-ex-black3">
                                 +{{ userData.countryCode }} {{ userData.phoneNumber }}
                             </div>
                         </div>
                     </div>
                     <div class="dark:text-dark-ex-black3 text-ex-black3">
-                        <Icon :name="userData.phoneNumber ? 'Edit' : 'Plus-3'" size="2xl" />
+                        <Icon :name="userData.phoneNumber ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
                     </div>
                 </button>
 
@@ -127,13 +127,13 @@ const getFormattedDateOfBirth = () => {
                         <div class="dark:text-dark-ex-gray5 text-ex-gray5 mr-3">
                             <Icon name="Calendar-3" size="2xl" />
                         </div>
-                        <div>
+                        <div class="flex flex-col items-start">
                             <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">Date of Birth</div>
-                            <div v-if="userData.dateOfBirth" class="dark:text-dark-ex-black3 text-ex-black3 mt-1">{{ getFormattedDateOfBirth() }}</div>
+                            <div v-if="userData.dateOfBirth" class="dark:text-dark-ex-black3 text-ex-black3">{{ getFormattedDateOfBirth() }}</div>
                         </div>
                     </div>
                     <div class="dark:text-dark-ex-black3 text-ex-black3">
-                        <Icon :name="userData.dateOfBirth.day && userData.dateOfBirth.month && userData.dateOfBirth.year ? 'Edit' : 'Plus-3'" size="2xl" />
+                        <Icon :name="userData.dateOfBirth.day && userData.dateOfBirth.month && userData.dateOfBirth.year ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
                     </div>
                 </button>
 
@@ -144,13 +144,13 @@ const getFormattedDateOfBirth = () => {
                         <div class="dark:text-dark-ex-gray5 text-ex-gray5 mr-3">
                             <Icon name="user-circle-3" size="2xl" />
                         </div>
-                        <div>
+                        <div class="flex flex-col items-start">
                             <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">Gender</div>
-                            <div v-if="userData.gender" class="dark:text-dark-ex-black3 text-ex-black3 mt-1">{{ userData.gender }}</div>
+                            <div v-if="userData.gender" class="dark:text-dark-ex-black3 text-ex-black3">{{ userData.gender }}</div>
                         </div>
                     </div>
                     <div class="dark:text-dark-ex-black3 text-ex-black3">
-                        <Icon :name="userData.gender ? 'Edit' : 'Plus-3'" size="2xl" />
+                        <Icon :name="userData.gender ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
                     </div>
                 </button>
 
@@ -162,7 +162,7 @@ const getFormattedDateOfBirth = () => {
                             <img src="https://i.pravatar.cc/150?img=1" alt="Profile"
                                 class="w-8 h-8 rounded-full object-cover p-1" />
                         </div>
-                        <div>
+                        <div class="flex flex-col items-start">
                             <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">Profile Image</div>
                         </div>
                     </div>
