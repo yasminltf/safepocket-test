@@ -1,35 +1,86 @@
 <script setup>
 import { ref } from 'vue';
+import { Link } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
+import PhoneModal from '@/Components/Modals/PhoneModal.vue';
 
 const expandedLevel = ref('starter');
+const showPhoneModal = ref(false);
+
+const userLevel = ref(2);
+
+const getIconClass = (levelId) => {
+    if (userLevel.value === levelId) {
+        return 'dark:text-dark-ex-black3 text-ex-black3';
+    } else if (userLevel.value > levelId) {
+        return 'dark:text-ex-success text-ex-success';
+    } else {
+        return 'dark:text-dark-ex-gray5 text-ex-gray5';
+    }
+};
+
+const getTextClass = (levelId) => {
+    if (userLevel.value >= levelId) {
+        return 'dark:text-dark-ex-black3 text-ex-black3';
+    } else {
+        return 'dark:text-dark-ex-gray5 text-ex-gray5';
+    }
+};
 
 const levels = [
     {
-        id: 'starter',
+        id: 1,
         name: 'Starter',
         isActive: true,
-        isCompleted: true
+        isCompleted: true,
+        abilities: [
+            'Joining In Buying And Selling Transactions',
+            'Create Sales Transaction',
+            'The Wallet Amount Cannot Be Withdrawn.',
+            'Maximum One Open Transaction',
+            'Maximum Transaction Amount 500 Euros'
+        ]
     },
     {
-        id: 'intermediate',
+        id: 2,
         name: 'Intermediate',
         isActive: false,
-        isCompleted: false
+        isCompleted: false,
+        abilities: [
+            'Joining In Buying And Selling Transactions',
+            'Create Sales Transaction',
+            'The Wallet Amount Cannot Be Withdrawn.',
+            'Maximum One Open Transaction',
+            'Maximum Transaction Amount 1,000 Euros'
+        ]
     },
     {
-        id: 'advanced',
+        id: 3,
         name: 'Advanced',
         isActive: false,
-        isCompleted: false
+        isCompleted: false,
+        abilities: [
+            'Joining In Buying And Selling Transactions',
+            'Create Sales Transaction',
+            'The Wallet Amount Cannot Be Withdrawn.',
+            'Maximum One Open Transaction',
+            'Maximum Transaction Amount 2,000 Euros'
+        ]
     },
     {
-        id: 'trusted',
+        id: 4,
         name: 'Trusted Merchant',
         isActive: false,
-        isCompleted: false
+        isCompleted: false,
+        abilities: [
+            'Joining In Buying And Selling Transactions',
+            'Create Sales Transaction',
+            'The Wallet Amount Cannot Be Withdrawn.',
+            'Maximum One Open Transaction',
+            'Maximum Transaction Amount 5,000 Euros'
+        ]
     }
 ];
 
@@ -53,16 +104,18 @@ const toggleLevel = (levelId) => {
                                 class="w-full rounded-xl flex items-center justify-between">
                                 <div class="flex items-center gap-4">
                                     <div class="relative z-10 flex items-center justify-center w-12 h-12">
-                                        <div :class="level.isCompleted ? 'dark:text-ex-success text-ex-success' : 'dark:text-dark-ex-black2 text-ex-black2'">
+                                        <div :class="getIconClass(level.id)">
                                             <Icon name="Tick-Square" 
                                                   size="2xl" 
-                                                  class="relative z-20"
-                                                  :class="{'rotate-180': !level.isCompleted && expandedLevel !== level.id}" />
+                                                  class="relative z-20 transition-transform duration-300"
+                                                  :class="{'rotate-180': userLevel !== level.id}" />
                                         </div>
                                     </div>
-                                    <span class="text-white text-lg">{{ level.name }}</span>
+                                    <span class="text-lg" :class="getTextClass(level.id)">{{ level.name }}</span>
                                 </div>
-                                <div class="dark:text-dark-ex-black3 text-ex-black3" :class="[
+                                <div  
+                                :class="[
+                                    getTextClass(level.id),
                                     'transition-transform duration-300',
                                     {'rotate-180': expandedLevel !== level.id}
                                 ]">
@@ -80,25 +133,40 @@ const toggleLevel = (levelId) => {
                                 leave-to-class="transform -translate-y-4 opacity-0"
                             >
                                 <div v-if="expandedLevel === level.id"
-                                    class="mt-2 ml-16 p-4 dark:bg-dark-ex-gray1 bg-ex-gray1 rounded-xl overflow-hidden">
-                                    <div class="space-y-4">
-                                        <div class="flex items-center gap-2">
-                                            <Icon name="Info-Circle" size="xl" class="dark:text-dark-ex-gray5 text-ex-gray5" />
-                                            <span class="dark:text-dark-ex-gray5 text-ex-gray5">Requirements for {{ level.name }}</span>
+                                    class="mt-4 space-y-4">
+                                    <!-- Verification Buttons for Starter -->
+                                    <template v-if="level.id === 1">
+                                        <div class="ml-16 p-4 dark:bg-dark-ex-white bg-ex-black1 border border-dark-ex-gray3 rounded-xl flex items-center justify-between">
+                                            <div class="flex items-center gap-3">
+                                                <div class="dark:text-dark-ex-gray5 text-ex-gray5 mt-2"><Icon name="Message-3" size="xl" /></div>
+                                                <span class="text-white">Email Confirmation</span>
+                                            </div>
+                                            <span class="text-ex-success font-semibold">Done</span>
                                         </div>
-                                        <div class="pl-8 space-y-2">
-                                            <div class="flex items-center gap-2">
-                                                <div class="w-2 h-2 rounded-full dark:bg-dark-ex-gray5 bg-ex-gray5"></div>
-                                                <span class="dark:text-dark-ex-gray5 text-ex-gray5">Complete profile information</span>
-                                            </div>
-                                            <div class="flex items-center gap-2">
-                                                <div class="w-2 h-2 rounded-full dark:bg-dark-ex-gray5 bg-ex-gray5"></div>
-                                                <span class="dark:text-dark-ex-gray5 text-ex-gray5">Verify your email address</span>
-                                            </div>
-                                            <div class="flex items-center gap-2">
-                                                <div class="w-2 h-2 rounded-full dark:bg-dark-ex-gray5 bg-ex-gray5"></div>
-                                                <span class="dark:text-dark-ex-gray5 text-ex-gray5">Complete KYC verification</span>
-                                            </div>
+                                        <button @click="showPhoneModal = true"
+                                            class="ml-16 w-[calc(100%-64px)] p-4 dark:bg-dark-ex-black4 bg-ex-white border border-dark-ex-gray3 rounded-xl flex items-center justify-center">
+                                            <span class="text-dark-ex-gray1 font-semibold">Mobile Number Verification</span>
+                                            <Icon name="arrow-right-1" size="xl" class="text-dark-ex-gray5" />
+                                        </button>
+                                    </template>
+
+                                    <!-- Verification Link for Intermediate -->
+                                    <template v-if="level.id === 2">
+                                        <Link :href="route('profile.verification')"
+                                            class="ml-16 w-[calc(100%-64px)] p-4 dark:bg-dark-ex-black4 bg-ex-white border border-dark-ex-gray3 rounded-xl flex items-center justify-center">
+                                            <span class="text-dark-ex-gray1 font-semibold">Verification</span>
+                                            <Icon name="arrow-right-1" size="xl" class="text-dark-ex-gray5" />
+                                        </Link>
+                                    </template>
+
+                                    <!-- Abilities Section -->
+                                    <div class="ml-16 space-y-1">
+                                        <div class="text-dark-ex-gray5 mb-1">You Can:</div>
+                                        <div v-for="ability in level.abilities" 
+                                             :key="ability"
+                                             class="flex items-center gap-2 ml-4">
+                                            <div class="w-1.5 h-1.5 rounded-full dark:bg-dark-ex-gray5 bg-ex-gray5"></div>
+                                            <span class="dark:text-dark-ex-gray5 text-ex-gray5 font-semibold text-sm">{{ ability }}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -113,6 +181,9 @@ const toggleLevel = (levelId) => {
                 </div>
             </div>
         </ProfileLayout>
+
+        <!-- Phone Modal -->
+        <PhoneModal v-model:show="showPhoneModal" />
     </AppLayout>
 </template>
 
