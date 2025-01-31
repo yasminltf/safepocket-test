@@ -17,7 +17,7 @@ const getIconClass = (levelId) => {
     } else if (userLevel.value > levelId) {
         return 'dark:text-ex-success text-ex-success';
     } else {
-        return 'dark:text-dark-ex-gray5 text-ex-gray5';
+        return 'dark:text-dark-ex-gray4 text-ex-gray4';
     }
 };
 
@@ -25,7 +25,7 @@ const getTextClass = (levelId) => {
     if (userLevel.value >= levelId) {
         return 'dark:text-dark-ex-black3 text-ex-black3';
     } else {
-        return 'dark:text-dark-ex-gray5 text-ex-gray5';
+        return 'dark:text-dark-ex-gray4 text-ex-gray4';
     }
 };
 
