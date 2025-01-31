@@ -65,7 +65,7 @@ const getFormattedDateOfBirth = () => {
 <template>
     <AppLayout>
         <div class="dark:bg-dark-ex-gray1 bg-ex-black1 h-screen">
-            <div class="dark:bg-dark-ex-white bg-ex-black1 flex items-center my-12 px-6 pb-12 pt-4">
+            <div class="dark:bg-dark-ex-white bg-ex-black1 flex items-center mt-12 mb-4 px-6 pb-12 pt-4">
                 <Link :href="route('profile.index')" class="text-white">
                     <Icon name="arrow-left-2" size="2xl" />
                 </Link>
