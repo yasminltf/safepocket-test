@@ -40,6 +40,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profile/bank', [ProfileController::class, 'bank'])->name('profile.bank');
     Route::get('/profile/support', [ProfileController::class, 'support'])->name('profile.support');
     Route::get('/profile/passport-verification', [ProfileController::class, 'passportVerification'])->name('profile.passport-verification');
+    Route::get('/profile/national-id-verification', [ProfileController::class, 'nationalIdVerification'])->name('profile.national-id-verification');
+    Route::get('/profile/driver-license-verification', [ProfileController::class, 'driverLicenseVerification'])->name('profile.driver-license-verification');
     
     // Legal routes
     Route::get('/agreement', [AgreementController::class, 'index'])->name('agreement');

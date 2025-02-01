@@ -34,6 +34,10 @@ const verificationMethods = ref([
 const handleMethodClick = (methodId) => {
     if (methodId === 'passport') {
         router.visit(route('profile.passport-verification'));
+    } else if (methodId === 'national_id') {
+        router.visit(route('profile.national-id-verification'));
+    } else if (methodId === 'driver_license') {
+        router.visit(route('profile.driver-license-verification'));
     }
 };
 

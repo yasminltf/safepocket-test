@@ -102,4 +102,14 @@ class ProfileController extends Controller
     {
         return Inertia::render('Profile/PassportVerification');
     }
+
+    public function nationalIdVerification()
+    {
+        return Inertia::render('Profile/NationalIDVerification');
+    }
+
+    public function driverLicenseVerification()
+    {
+        return Inertia::render('Profile/DrivingLicenseVerification');
+    }
 }
