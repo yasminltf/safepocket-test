@@ -91,6 +91,13 @@ class ProfileController extends Controller
         return Inertia::render('Profile/Address');
     }
 
+    public function addressDetail($id)
+    {
+        return Inertia::render('Profile/AddressDetail', [
+            'id' => $id
+        ]);
+    }
+
     public function bank()
     {
         return Inertia::render('Profile/Bank');

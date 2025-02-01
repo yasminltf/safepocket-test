@@ -37,6 +37,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profile/level', [ProfileController::class, 'level'])->name('profile.level');
     Route::get('/profile/verification', [ProfileController::class, 'verification'])->name('profile.verification');
     Route::get('/profile/address', [ProfileController::class, 'address'])->name('profile.address');
+    Route::get('/profile/address/{id}', [ProfileController::class, 'addressDetail'])->name('profile.address.detail');
     Route::get('/profile/bank', [ProfileController::class, 'bank'])->name('profile.bank');
     Route::get('/profile/support', [ProfileController::class, 'support'])->name('profile.support');
     Route::get('/profile/passport-verification', [ProfileController::class, 'passportVerification'])->name('profile.passport-verification');

@@ -1,21 +1,90 @@
 <script setup>
+import { ref } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
-import { Link } from '@inertiajs/vue3';
+import AddressModal from './Components/AddressModal.vue';
+
+const showAddressModal = ref(false);
+const addresses = ref([
+    {
+        id: 1,
+        title: 'Office',
+        recipient: 'Arash Shahnazi',
+        phone: '+372 5811 1950',
+        country: 'Estonia',
+        state: 'Pärnu',
+        city: 'Keila',
+        zipCode: '320116512',
+        streetLine: 'Usa, Arizona, Phoenix, 410 W Cedar Avenue Flagstaff, AZ 86001',
+        status: 'waiting' // 'waiting', 'verified'
+    }
+]);
+
+const openAddressModal = () => {
+    showAddressModal.value = true;
+};
+
+const handleAddressSubmit = (addressData) => {
+    // Add new address to the list
+    addresses.value.push({
+        id: Date.now(), // temporary ID
+        ...addressData,
+        status: 'waiting'
+    });
+    showAddressModal.value = false;
+};
 </script>
 
 <template>
-    <AppLayout>
-        <!-- Header with back button -->
-        <div class="flex items-center p-4">
-            <Link :href="route('profile.index')" class="text-white">
-                <Icon name="Arrow---Left-3" size="2xl" />
-            </Link>
-            <h1 class="text-white text-xl font-bold ml-4">Address</h1>
-        </div>
+    <AppLayout hide-bottom-nav="true">
+        <div class="min-h-screen">
+            <ProfileLayout title="Address">
+                <div class="space-y-4">
+                    <!-- Add New Address Button -->
+                    <div @click="openAddressModal"
+                        class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 flex items-center justify-between cursor-pointer">
+                        <div class="flex items-center gap-4">
+                            <div class="dark:text-dark-ex-gray5 text-ex-gray5">
+                                <Icon name="Location-3" size="2xl" />
+                            </div>
+                            <span class="text-ex-success text-lg">Add New Address</span>
+                        </div>
+                        <div class="text-ex-success">
+                            <Icon name="add-square" size="xl" />
+                        </div>
+                    </div>
 
-        <div class="p-4">
-            <!-- Content will be implemented later -->
+                    <!-- Address List -->
+                    <div v-for="address in addresses" :key="address.id"
+                        class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div class="dark:text-dark-ex-gray5 text-ex-gray5">
+                                    <Icon name="Location-3" size="2xl" />
+                                </div>
+                                <div class="space-y-1">
+                                    <div class="flex items-center gap-2">
+                                        <span class="dark:text-dark-ex-gray5 text-ex-gray5 text-lg">{{ address.title }}</span>
+                                    </div>
+                                    <div class="text-ex-success">{{ address.recipient }} | {{ address.phone }}</div>
+                                    <div class="text-ex-gray4">{{ address.streetLine }}</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span v-if="address.status === 'waiting'" class="text-ex-warning">Waiting</span>
+                                <span v-else class="text-ex-success">Verified</span>
+                                <div class="text-ex-gray4 cursor-pointer mt-2">
+                                    <Icon name="more-square" size="xl" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </ProfileLayout>
+
+            <!-- Address Modal -->
+            <AddressModal title="Delivery Address" v-model:show="showAddressModal" @submit="handleAddressSubmit" />
         </div>
     </AppLayout>
-</template> 
+</template>
