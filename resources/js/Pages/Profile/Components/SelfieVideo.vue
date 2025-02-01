@@ -37,7 +37,7 @@ const regenerateSentence = () => {
 
 const toggleVideoPlayback = () => {
     if (!recordedVideoRef.value) return;
-    
+
     if (isVideoPlaying.value) {
         recordedVideoRef.value.pause();
     } else {
@@ -49,15 +49,15 @@ const toggleVideoPlayback = () => {
 // Add event listeners for video playback
 const setupVideoPlayback = () => {
     if (!recordedVideoRef.value) return;
-    
+
     recordedVideoRef.value.addEventListener('ended', () => {
         isVideoPlaying.value = false;
     });
-    
+
     recordedVideoRef.value.addEventListener('pause', () => {
         isVideoPlaying.value = false;
     });
-    
+
     recordedVideoRef.value.addEventListener('play', () => {
         isVideoPlaying.value = true;
     });
@@ -83,7 +83,7 @@ const getBrowser = () => {
 // Function to get supported MIME type based on browser
 const getSupportedMimeType = () => {
     const browser = getBrowser();
-    
+
     if (browser === 'safari') {
         const types = [
             'video/mp4;codecs=h264,aac',
@@ -96,7 +96,7 @@ const getSupportedMimeType = () => {
             }
         }
     }
-    
+
     const types = [
         'video/webm;codecs=vp8,opus',
         'video/webm;codecs=vp9,opus',
@@ -111,7 +111,7 @@ const getSupportedMimeType = () => {
             return type;
         }
     }
-    
+
     return '';
 };
 
@@ -132,7 +132,7 @@ const openCamera = async () => {
 
         const stream = await navigator.mediaDevices.getUserMedia(constraints);
         videoStream.value = stream;
-        
+
         if (!videoRef.value) {
             console.error('Video element not found');
             return;
@@ -141,7 +141,7 @@ const openCamera = async () => {
         videoRef.value.srcObject = stream;
         videoRef.value.muted = true;
         await videoRef.value.play();
-        
+
     } catch (error) {
         console.error('Error accessing camera:', error);
         showCamera.value = false;
@@ -164,7 +164,7 @@ const startRecording = async () => {
 
         recordedChunks.value = [];
         const mimeType = getSupportedMimeType();
-        
+
         const options = {
             mimeType,
             videoBitsPerSecond: 2500000
@@ -238,10 +238,12 @@ const startVerification = () => {
         <div v-if="showInitialState" class="space-y-6 dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 px-12">
             <div class="text-center space-y-4">
                 <h2 class="text-2xl font-bold dark:text-dark-ex-black3 text-ex-black3">Biometric Verification</h2>
-                <p class="dark:text-dark-ex-black3 text-ex-black3 font-semibold text-sm">For Biometric Verification, Please Place The Phone's Selfie Camera In Front Of Your Face And Say The Requested Sentence.</p>
+                <p class="dark:text-dark-ex-black3 text-ex-black3 font-semibold text-sm">For Biometric Verification,
+                    Please Place The Phone's Selfie Camera In Front Of Your Face And Say The Requested Sentence.</p>
             </div>
 
-            <div class="w-full aspect-[4/3] mb-6 mx-auto dark:bg-dark-ex-white bg-ex-black1 rounded-2xl flex items-center justify-center">
+            <div
+                class="w-full aspect-[4/3] mb-6 mx-auto dark:bg-dark-ex-white bg-ex-black1 rounded-2xl flex items-center justify-center">
                 <Lottie path="/lottie-files/face-biometric.json" :loop="true" />
             </div>
 
@@ -254,36 +256,34 @@ const startVerification = () => {
         <div v-if="!showInitialState && showCamera" class="fixed inset-0 bg-black">
             <!-- Context Bar -->
             <div class="absolute top-12 left-4 right-4 z-50">
-                <div class="bg-dark-ex-black1 rounded-[28px] p-4 flex items-center justify-between shadow-lg">
+                <div class="bg-dark-ex-gray1 rounded-[18px] p-4 flex items-center justify-between shadow-lg">
                     <div class="flex items-center gap-2">
-                        <button @click="$emit('back')" class="text-white">
+                        <button @click="showInitialState = true" class="text-white">
                             <Icon name="arrow-left-2" size="xl" />
                         </button>
-                        <span class="text-white text-sm">Context</span>
                     </div>
-                    <span class="text-white text-base font-medium">{{ randomSentence }}</span>
-                    <button @click="regenerateSentence" class="w-8 h-8 rounded-full bg-dark-ex-black3 flex items-center justify-center">
-                        <Icon name="refresh" size="xl" class="text-white" />
+                    <div class="flex flex-col items-start">
+                        <span class="text-ex-gray4 text-sm">Context</span>
+                        <span class="text-white text-base font-medium">{{ randomSentence }}</span>
+                    </div>
+                    <button @click="regenerateSentence"
+                        class="w-8 h-8 rounded-full items-center justify-center text-ex-white">
+                        <Icon name="refresh-2" size="xl" />
                     </button>
                 </div>
             </div>
 
             <!-- Camera View with Face Outline -->
             <div class="absolute inset-0">
-                <video
-                    ref="videoRef"
-                    class="w-full h-full object-cover"
-                    autoplay
-                    playsinline
-                    muted
-                    :disablePictureInPicture="true"
-                    :playsInline="true"
-                ></video>
+                <video ref="videoRef" class="w-full h-full object-cover" autoplay playsinline muted
+                    :disablePictureInPicture="true" :playsInline="true"></video>
                 <!-- Face Outline Overlay -->
                 <div class="absolute inset-0 flex items-center justify-center">
                     <div class="relative w-[85%] max-w-[400px]">
-                        <svg width="100%" height="100%" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <ellipse cx="200" cy="200" rx="150" ry="175" stroke="white" stroke-width="2" stroke-dasharray="10 10"/>
+                        <svg width="100%" height="100%" viewBox="0 0 400 400" fill="none"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <ellipse cx="200" cy="200" rx="150" ry="175" stroke="white" stroke-width="2"
+                                stroke-dasharray="10 10" />
                         </svg>
                         <!-- Recording Indicator -->
                         <div v-if="isRecording" class="absolute top-4 left-4 flex items-center gap-2">
@@ -295,20 +295,14 @@ const startVerification = () => {
             </div>
 
             <!-- Record Button -->
-            <div class="absolute bottom-8 left-4 right-4">
-                <button 
-                    v-if="!isRecording"
-                    @click="startRecording" 
-                    class="w-full bg-ex-success text-white rounded-[28px] py-5 font-semibold flex items-center justify-center gap-2"
-                >
-                    <Icon name="record" size="xl" />
+            <div class="absolute bottom-0 w-full dark:bg-dark-ex-white bg-ex-black1 p-4">
+                <button v-if="!isRecording" @click="startRecording"
+                    class="w-full bg-ex-success text-white rounded-[28px] py-5 font-semibold flex items-center justify-center gap-2">
+                    <Icon name="record-circle" size="xl" />
                     <span>Record</span>
                 </button>
-                <button 
-                    v-else
-                    @click="stopRecording" 
-                    class="w-full bg-red-500 text-white rounded-[28px] py-5 font-semibold"
-                >
+                <button v-else @click="stopRecording"
+                    class="w-full bg-red-500 text-white rounded-[28px] py-5 font-semibold">
                     Stop Recording
                 </button>
             </div>
@@ -317,36 +311,32 @@ const startVerification = () => {
         <!-- Recorded Video View -->
         <div v-if="!showInitialState && showRecordedVideo" class="fixed inset-0 bg-black">
             <div class="absolute inset-0">
-                <video 
-                    ref="recordedVideoRef"
-                    class="w-full h-full object-cover"
-                    :key="recordedVideoUrl"
-                    @loadedmetadata="setupVideoPlayback"
-                >
+                <video ref="recordedVideoRef" class="w-full h-full object-cover" :key="recordedVideoUrl"
+                    @loadedmetadata="setupVideoPlayback">
                     <source :src="recordedVideoUrl" type="video/webm;codecs=vp8,opus">
                     Your browser does not support the video tag.
                 </video>
                 <!-- Play/Pause Button Overlay -->
-                <button 
-                    @click="toggleVideoPlayback"
-                    class="absolute inset-0 w-full h-full flex items-center justify-center bg-black bg-opacity-20"
-                >
-                    <div class="w-16 h-16 rounded-full bg-black bg-opacity-50 flex items-center justify-center">
-                        <Icon :name="isVideoPlaying ? 'pause' : 'play'" size="2xl" class="text-white" />
+                <button @click="toggleVideoPlayback"
+                    class="absolute inset-0 w-full h-full flex items-center justify-center bg-black bg-opacity-20">
+                    <div class="w-16 h-16 rounded-full bg-dark-ex-gray3 text-ex-white bg-opacity-20 flex items-center justify-center">
+                        <Icon :name="isVideoPlaying ? 'pause-circle' : 'play-circle'" size="2xl" />
                     </div>
                 </button>
             </div>
 
             <!-- Bottom Action Buttons -->
-            <div class="absolute bottom-8 left-4 right-4 flex gap-4">
-                <button @click="retryRecording" class="w-16 h-16 rounded-[20px] border-2 border-ex-success bg-ex-white flex items-center justify-center text-ex-success">
+            <div class="absolute bottom-0 w-full flex gap-4 dark:bg-dark-ex-white p-4">
+                <button @click="retryRecording"
+                    class="w-16 h-16 rounded-[20px] border-2 border-ex-success flex items-center justify-center text-ex-success">
                     <Icon name="refresh-2" size="xl" />
                 </button>
-                <button @click="acceptAndUpload" class="flex-1 bg-ex-success text-white rounded-[20px] py-4 font-semibold flex items-center justify-center gap-2">
+                <button @click="acceptAndUpload"
+                    class="flex-1 bg-ex-success text-white rounded-[20px] py-4 font-semibold flex items-center justify-center gap-2">
                     <Icon name="upload" size="xl" />
                     <span>Accept And Upload</span>
                 </button>
             </div>
         </div>
     </div>
-</template> 
+</template>

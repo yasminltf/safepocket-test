@@ -23,13 +23,13 @@ const emit = defineEmits(['update:show']);
                 />
             </div>
             
-            <h2 class="text-2xl font-bold text-ex-warning mb-4">Waiting For Confirm Verification</h2>
+            <h2 class="text-2xl font-bold text-ex-warning mb-4">Waiting For Confirmation</h2>
             
-            <p class="text-white mb-2">Thank You For Completing Our Biometric Identification Process.</p>
+            <p class="dark:text-dark-ex-black4 text-ex-black4 mb-2">Thank You For Completing Our Verification Process.</p>
             
-            <p class="text-dark-ex-gray5 mb-2">This Process May Take Some Time. Please Be Patient While Your Account Is Upgraded To A Higher Level.</p>
+            <p class="dark:text-dark-ex-black4 text-ex-black4 mb-2">This Process May Take Some Time. Please Be Patient While Your Account Is Upgraded To A Higher Level.</p>
             
-            <p class="text-dark-ex-gray5">We Appreciate Your Cooperation!</p>
+            <p class="dark:text-dark-ex-black4 text-ex-black4">We Appreciate Your Cooperation!</p>
         </div>
     </BaseModal>
 </template> 
