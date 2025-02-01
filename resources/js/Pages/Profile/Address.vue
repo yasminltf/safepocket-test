@@ -4,6 +4,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import AddressModal from './Components/AddressModal.vue';
+import { router } from '@inertiajs/vue3';
 
 const showAddressModal = ref(false);
 const addresses = ref([
@@ -34,6 +35,10 @@ const handleAddressSubmit = (addressData) => {
     });
     showAddressModal.value = false;
 };
+
+const goToAddressDetail = (addressId) => {
+    router.visit(route('profile.address.detail', { id: addressId }));
+};
 </script>
 
 <template>
@@ -57,7 +62,8 @@ const handleAddressSubmit = (addressData) => {
 
                     <!-- Address List -->
                     <div v-for="address in addresses" :key="address.id"
-                        class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4">
+                        class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
+                        @click="goToAddressDetail(address.id)">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <div class="dark:text-dark-ex-gray5 text-ex-gray5">
@@ -74,7 +80,7 @@ const handleAddressSubmit = (addressData) => {
                             <div class="flex items-center gap-2">
                                 <span v-if="address.status === 'waiting'" class="text-ex-warning">Waiting</span>
                                 <span v-else class="text-ex-success">Verified</span>
-                                <div class="text-ex-gray4 cursor-pointer mt-2">
+                                <div class="text-ex-gray4 cursor-pointer mt-2" @click.stop>
                                     <Icon name="more-square" size="xl" />
                                 </div>
                             </div>

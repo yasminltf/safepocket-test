@@ -26,82 +26,97 @@ const handleAddressUpdate = (updatedData) => {
     };
     showEditModal.value = false;
 };
+
+const handleEdit = () => {
+    showEditModal.value = true;
+};
 </script>
 
 <template>
-    <AppLayout>
+    <AppLayout hide-bottom-nav="true">
         <div class="min-h-screen">
-            <ProfileLayout title="Address Detail" :show-edit-button="true" @edit="showEditModal = true">
-                <div class="space-y-4">
+            <ProfileLayout 
+                title="Address Detail" 
+                :show-edit-button="true"
+                @edit="handleEdit"
+            >
+                <div class="space-y-3">
                     <!-- Address Details -->
-                    <div class="dark:bg-dark-ex-black1 bg-ex-black1 rounded-2xl p-6 space-y-6">
+                    <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-6">
                         <div class="flex items-center gap-4">
                             <div class="text-ex-gray4">
-                                <Icon name="profile" size="2xl" />
+                                <Icon name="Profile-3" size="2xl" />
                             </div>
-                            <div>
+                            <div class="font-semibold">
                                 <div class="text-ex-gray4 text-sm">Recipient's Full Name</div>
-                                <div class="text-ex-white">{{ address.recipient }}</div>
+                                <div class="dark:text-dark-ex-black3 text-ex-black3">{{ address.recipient }}</div>
                             </div>
                         </div>
+                    </div>
 
+                    <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-6">
                         <div class="flex items-center gap-4">
                             <div class="text-ex-gray4">
-                                <Icon name="call" size="2xl" />
+                                <Icon name="Call-3" size="2xl" />
                             </div>
-                            <div>
+                            <div class="font-semibold">
                                 <div class="text-ex-gray4 text-sm">Recipient's Mobile Number</div>
-                                <div class="text-ex-white">{{ address.phone }}</div>
+                                <div class="dark:text-dark-ex-black3 text-ex-black3">{{ address.phone }}</div>
                             </div>
                         </div>
-
+                    </div>
+                    <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-6">
                         <div class="flex items-center gap-4">
                             <div class="text-ex-gray4">
-                                <Icon name="location" size="2xl" />
+                                <Icon name="Location-3" size="2xl" />
                             </div>
-                            <div>
+                            <div class="font-semibold">
                                 <div class="text-ex-gray4 text-sm">Country</div>
-                                <div class="text-ex-white">{{ address.country }}</div>
+                                <div class="dark:text-dark-ex-black3 text-ex-black3">{{ address.country }}</div>
                             </div>
                         </div>
-
+                    </div>
+                    <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-6">
                         <div class="flex items-center gap-4">
                             <div class="text-ex-gray4">
-                                <Icon name="location" size="2xl" />
+                                <Icon name="Location-3" size="2xl" />
                             </div>
-                            <div>
+                            <div class="font-semibold">
                                 <div class="text-ex-gray4 text-sm">State</div>
-                                <div class="text-ex-white">{{ address.state }}</div>
+                                <div class="dark:text-dark-ex-black3 text-ex-black3">{{ address.state }}</div>
                             </div>
                         </div>
-
+                    </div>
+                    <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-6">
                         <div class="flex items-center gap-4">
                             <div class="text-ex-gray4">
-                                <Icon name="location" size="2xl" />
+                                <Icon name="Location-3" size="2xl" />
                             </div>
-                            <div>
+                            <div class="font-semibold">
                                 <div class="text-ex-gray4 text-sm">City</div>
-                                <div class="text-ex-white">{{ address.city }}</div>
+                                <div class="dark:text-dark-ex-black3 text-ex-black3">{{ address.city }}</div>
                             </div>
                         </div>
-
+                    </div>
+                    <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-6">
                         <div class="flex items-center gap-4">
                             <div class="text-ex-gray4">
-                                <Icon name="location" size="2xl" />
+                                <Icon name="Location-3" size="2xl" />
                             </div>
-                            <div>
+                            <div class="font-semibold">
                                 <div class="text-ex-gray4 text-sm">Zip/Postal Code</div>
-                                <div class="text-ex-white">{{ address.zipCode }}</div>
+                                <div class="dark:text-dark-ex-black3 text-ex-black3">{{ address.zipCode }}</div>
                             </div>
                         </div>
-
+                    </div>
+                    <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-6">
                         <div class="flex items-center gap-4">
                             <div class="text-ex-gray4">
-                                <Icon name="location" size="2xl" />
+                                <Icon name="Location-3" size="2xl" />
                             </div>
-                            <div>
+                            <div class="font-semibold">
                                 <div class="text-ex-gray4 text-sm">Street Line</div>
-                                <div class="text-ex-white">{{ address.streetLine }}</div>
+                                <div class="dark:text-dark-ex-black3 text-ex-black3">{{ address.streetLine }}</div>
                             </div>
                         </div>
                     </div>
