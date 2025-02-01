@@ -9,7 +9,7 @@ export default {
         './resources/views/**/*.blade.php',
         './resources/js/**/*.vue',
     ],
-
+    darkMode: 'class',
     theme: {
         extend: {
             fontFamily: {
@@ -51,7 +51,6 @@ export default {
                 'ex-info': '#6184FF',
             },
         },
-        darkMode: 'class',
-        plugins: [forms],
     },
+    plugins: [forms],
 };

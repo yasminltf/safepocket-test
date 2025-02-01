@@ -4,12 +4,11 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import LanguageModal from '@/Components/Modals/LanguageModal.vue';
-import { useDark, useToggle } from '@vueuse/core';
+import { useDarkMode } from '@/composables/useDarkMode';
 import { usePage } from '@inertiajs/vue3';
 import { router } from '@inertiajs/vue3';
 
-const isDark = useDark();
-const toggleDark = useToggle(isDark);
+const { isDark, toggleDarkMode } = useDarkMode();
 const showLanguageModal = ref(false);
 
 const languages = {
@@ -53,7 +52,7 @@ const goToDevices = () => {
                                 </div>
                                 <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">Dark Mode</span>
                             </div>
-                            <button @click="toggleDark()" class="relative">
+                            <button @click="toggleDarkMode" class="relative">
                                 <div class="w-14 h-8 bg-ex-gray4 rounded-full transition-colors duration-200"
                                     :class="{ 'bg-ex-success': isDark }">
                                     <div class="absolute top-1 left-1 bg-white w-6 h-6 rounded-full transition-transform duration-200"

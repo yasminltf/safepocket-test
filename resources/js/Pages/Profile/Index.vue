@@ -23,7 +23,7 @@ defineProps({
 <template>
     <AppLayout :hide-bottom-nav="showMenuModal">
         <!-- Header with back button and menu -->
-        <div class="dark:bg-dark-ex-gray1 bg-ex-black1 relative overflow-hidden h-[480px]">
+        <div class="bg-ex-gray1 dark:bg-dark-ex-gray1 relative overflow-hidden h-[480px]">
             <div class="animated-gradients opacity-20">
                 <div class="gradient-circle blue" style="left: -10%; height: 60%; width: 60%;"></div>
                 <div class="gradient-circle green" style="height: 60%; width: 60%;"></div>
@@ -32,13 +32,13 @@ defineProps({
             <div class="relative z-10 mt-10">
                 <!-- Header -->
                 <div class="lg:hidden sm:flex md:flex justify-between items-center p-4 px-8">
-                    <Link href="/" class="text-white dark:bg-dark-ex-gray1 rounded-full p-3">
+                    <Link href="/" class="text-ex-black1 dark:text-white bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-full p-3">
                         <Icon name="Arrow---Left-3" size="2xl" />
                     </Link>
-                    <div class="dark:text-ex-success text-center">
+                    <div class="text-ex-success dark:text-ex-success text-center">
                         {{ t('profile.userId') }}: 501213
                     </div>
-                    <button @click="showMenuModal = true" class="text-white dark:bg-dark-ex-gray1 rounded-full p-3">
+                    <button @click="showMenuModal = true" class="text-ex-black1 dark:text-white bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-full p-3">
                         <Icon name="menu" size="2xl" />
                     </button>
                 </div>
@@ -49,52 +49,52 @@ defineProps({
                         <img 
                             src="https://i.pravatar.cc/150?img=1" 
                             alt="Profile" 
-                            class="w-20 h-20 rounded-full object-cover p-1 border-2 dark:border-dark-ex-gray2 border-ex-black1"
+                            class="w-20 h-20 rounded-full object-cover p-1 border-2 border-ex-gray2 dark:border-dark-ex-gray2"
                         />
                     </div>
-                    <h1 class="dark:text-dark-ex-black3 text-ex-black3 text-2xl font-bold mt-4">Emma Wantson</h1>
-                    <p class="dark:text-dark-ex-gray5 text-ex-gray5">Maximdesign2020@Gmail.Com</p>
+                    <h1 class="text-ex-black3 dark:text-dark-ex-black3 text-2xl font-bold mt-4">Emma Wantson</h1>
+                    <p class="text-ex-gray5 dark:text-dark-ex-gray5">Maximdesign2020@Gmail.Com</p>
                 </div>
 
                 <!-- Stats -->
                 <div class="flex flex-row justify-around px-12 mt-4">
                     <div class="flex flex-col items-center w-1/3">
-                        <div class="dark:text-dark-ex-gray5">
+                        <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                             <Icon name="lock-7" size="3xl" class="mb-2" />
                         </div>
-                        <span class="text-[#00FF85] text-2xl font-bold">-</span>
-                        <span class="text-white text-sm text-center">{{ t('profile.completedTransactions') }}</span>
+                        <span class="text-ex-success text-2xl font-bold">-</span>
+                        <span class="text-ex-black1 dark:text-white text-sm text-center">{{ t('profile.completedTransactions') }}</span>
                     </div>
-                    <div class="w-0.5 h-7 dark:bg-dark-ex-gray3 my-auto"></div>
+                    <div class="w-0.5 h-7 bg-ex-gray3 dark:bg-dark-ex-gray3 my-auto"></div>
                     <div class="flex flex-col items-center w-1/3">
-                        <div class="dark:text-dark-ex-gray5">
+                        <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                             <Icon name="Swap" size="3xl" class="mb-2" />
                         </div>
-                        <span class="text-[#00FF85] text-2xl font-bold">0</span>
-                        <span class="text-white text-sm text-center">{{ t('profile.totalTransactions') }}</span>
+                        <span class="text-ex-success text-2xl font-bold">0</span>
+                        <span class="text-ex-black1 dark:text-white text-sm text-center">{{ t('profile.totalTransactions') }}</span>
                     </div>
-                    <div class="w-0.5 h-7 dark:bg-dark-ex-gray3 my-auto"></div>
+                    <div class="w-0.5 h-7 bg-ex-gray3 dark:bg-dark-ex-gray3 my-auto"></div>
                     <div class="flex flex-col items-center w-1/3">
-                        <div class="dark:text-dark-ex-gray5">
+                        <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                             <Icon name="Star-3" size="3xl" class="mb-2" />
                         </div>
-                        <span class="text-[#00FF85] text-2xl font-bold">-</span>
-                        <span class="text-white text-sm text-center">{{ t('profile.review') }}</span>
+                        <span class="text-ex-success text-2xl font-bold">-</span>
+                        <span class="text-ex-black1 dark:text-white text-sm text-center">{{ t('profile.review') }}</span>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Menu Items -->
-        <div class="px-4 pt-6 pb-24 dark:bg-dark-ex-white bg-ex-black1 rounded-t-[32px] -mt-8 relative z-20">
-            <Link :href="route('profile.personal-information')" class="flex items-center justify-between p-4 border-b dark:border-dark-ex-gray2">
+        <div class="px-4 pt-6 pb-24 bg-ex-gray1 dark:bg-dark-ex-white rounded-t-[32px] -mt-8 relative z-20">
+            <Link :href="route('profile.personal-information')" class="flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2">
                 <div class="flex items-center gap-4">
-                    <div class="dark:text-dark-ex-gray5">
+                    <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                         <Icon name="Document-3" size="2xl" />
                     </div>
-                    <span class="text-white text-lg">{{ t('profile.personalInformation') }}</span>
+                    <span class="text-ex-black1 dark:text-white text-lg">{{ t('profile.personalInformation') }}</span>
                 </div>
-                <div class="dark:text-dark-ex-black3 ml-2 mt-2">
+                <div class="text-ex-black3 dark:text-dark-ex-black3 ml-2 mt-2">
                     <Icon name="arrow-right-1" size="xl" />
                 </div>
             </Link>

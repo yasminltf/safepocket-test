@@ -7,7 +7,6 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createApp, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 import { Ziggy } from './ziggy';
-import { useDarkMode } from '@/composables/useDarkMode.js';
 import i18n from './i18n';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -31,7 +30,3 @@ createInertiaApp({
         color: '#4B5563',
     },
 });
-
-const { isDark, toggleDarkMode } = useDarkMode();
-
-toggleDarkMode()

@@ -54,14 +54,15 @@ const version = 'V23.8.2/2023';
         <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-t-3xl p-6 space-y-6">
             <!-- Menu Items -->
             <div class="space-y-3">
-                <Link v-for="item in menuItems" :key="item.id" :href="route(item.route)"
-                    class="flex justify-between font-semibold border-b border-ex-gray2 dark:border-dark-ex-gray2 items-center gap-4 px-4 py-3 hover:bg-ex-black2 dark:hover:bg-dark-ex-gray1 text-ex-black3 dark:text-dark-ex-black3">
-                <div class="dark:text-dark-ex-gray5 flex items-center gap-4">
-                    <Icon :name="item.icon" size="2xl" />
-                    <span class="ml-2">{{ $t(item.name) }}</span>
-                </div>
-                <Icon name="arrow-right-1" size="2xl" />
-                </Link>
+                <button v-for="item in menuItems" :key="item.id" 
+                    @click="router.visit(route(item.route))"
+                    class="w-full flex justify-between font-semibold border-b border-ex-gray2 dark:border-dark-ex-gray2 items-center gap-4 px-4 py-3 hover:bg-ex-black2 dark:hover:bg-dark-ex-gray1 text-ex-black3 dark:text-dark-ex-black3">
+                    <div class="dark:text-dark-ex-gray5 flex items-center gap-4">
+                        <Icon :name="item.icon" size="2xl" />
+                        <span class="ml-2">{{ $t(item.name) }}</span>
+                    </div>
+                    <Icon name="arrow-right-1" size="2xl" />
+                </button>
 
                 <!-- Sign Out Button -->
                 <button @click="showSignOutConfirm = true"
