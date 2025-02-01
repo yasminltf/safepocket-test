@@ -7,6 +7,7 @@ import SelfieVideo from './Components/SelfieVideo.vue';
 import WaitingConfirmation from './Components/WaitingConfirmation.vue';
 import Lottie from '@/Components/LottieAnimation.vue';
 import Icon from '@/Components/Icon.vue';
+import { router } from '@inertiajs/vue3';
 
 const activeTab = ref('front');
 const showWaitingConfirmation = ref(false);
@@ -34,7 +35,19 @@ const handleFrontComplete = (image) => {
 
 const handleSelfieComplete = (video) => {
     selfieVideo.value = video;
-    showWaitingConfirmation.value = true;
+    // Navigate back to verification page with status
+    router.visit(route('profile.verification'), {
+        method: 'get',
+        data: { 
+            verificationMethod: 'driver_license',
+            status: 'pending'
+        },
+        preserveState: true,
+        preserveScroll: true,
+        onSuccess: () => {
+            showWaitingConfirmation.value = true;
+        }
+    });
 };
 
 const startVerification = () => {

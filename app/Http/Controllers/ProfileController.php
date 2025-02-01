@@ -78,9 +78,12 @@ class ProfileController extends Controller
         return Inertia::render('Profile/Level');
     }
 
-    public function verification()
+    public function verification(Request $request)
     {
-        return Inertia::render('Profile/Verification');
+        return Inertia::render('Profile/Verification', [
+            'verificationMethod' => $request->verificationMethod,
+            'status' => $request->status
+        ]);
     }
 
     public function address()
