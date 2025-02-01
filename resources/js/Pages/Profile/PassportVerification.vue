@@ -38,7 +38,7 @@ const handleSelfieCapture = (image) => {
                     <div v-if="currentStep === 'document'" class="space-y-6">
                         <div class="w-72 h-72 mb-6 mx-auto dark:bg-dark-ex-white bg-ex-black1 rounded-2xl">
                             <Lottie 
-                                path="/lottie-files/document-scan.json"
+                                path="/lottie-files/passport.json"
                                 :loop="true"
                             />
                         </div>

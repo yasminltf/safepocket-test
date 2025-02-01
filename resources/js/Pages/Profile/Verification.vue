@@ -33,7 +33,7 @@ const verificationMethods = ref([
 
 const handleMethodClick = (methodId) => {
     if (methodId === 'passport') {
-        router.visit(route('profile.verification.passport'));
+        router.visit(route('profile.passport-verification'));
     }
 };
 
