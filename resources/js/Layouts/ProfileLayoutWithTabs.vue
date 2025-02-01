@@ -14,6 +14,10 @@ defineProps({
     activeTab: {
         type: String,
         default: ''
+    },
+    backButtonRoute: {
+        type: String,
+        default: null
     }
 });
 </script>
@@ -22,7 +26,7 @@ defineProps({
     <div class="dark:bg-dark-ex-gray1 bg-ex-black1 h-screen">
         <!-- Header -->
         <div class="dark:bg-dark-ex-white bg-ex-black1 flex items-center mt-12 px-6 pb-12 pt-4 border-b dark:border-dark-ex-gray2 border-ex-black1">
-            <Link :href="route('profile.index')" class="text-white">
+            <Link :href="backButtonRoute ? backButtonRoute : route('profile.index')" class="text-white">
                 <Icon name="arrow-left-2" size="2xl" />
             </Link>
             <h1 class="text-white text-xl ml-4">{{ title }}</h1>
