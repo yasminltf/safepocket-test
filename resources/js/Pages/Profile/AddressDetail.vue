@@ -36,7 +36,7 @@ const handleEdit = () => {
     <AppLayout hide-bottom-nav="true">
         <div class="min-h-screen">
             <ProfileLayout 
-                title="Address Detail" 
+                :title="$t('address.detailTitle')" 
                 :show-edit-button="true"
                 @edit="handleEdit"
             >
@@ -48,7 +48,7 @@ const handleEdit = () => {
                                 <Icon name="Profile-3" size="2xl" />
                             </div>
                             <div class="font-semibold">
-                                <div class="text-ex-gray4 text-sm">Recipient's Full Name</div>
+                                <div class="text-ex-gray4 text-sm">{{ $t('address.delivery.recipientName') }}</div>
                                 <div class="dark:text-dark-ex-black3 text-ex-black3">{{ address.recipient }}</div>
                             </div>
                         </div>
@@ -60,7 +60,7 @@ const handleEdit = () => {
                                 <Icon name="Call-3" size="2xl" />
                             </div>
                             <div class="font-semibold">
-                                <div class="text-ex-gray4 text-sm">Recipient's Mobile Number</div>
+                                <div class="text-ex-gray4 text-sm">{{ $t('address.delivery.recipientPhone') }}</div>
                                 <div class="dark:text-dark-ex-black3 text-ex-black3">{{ address.phone }}</div>
                             </div>
                         </div>
@@ -71,7 +71,7 @@ const handleEdit = () => {
                                 <Icon name="Location-3" size="2xl" />
                             </div>
                             <div class="font-semibold">
-                                <div class="text-ex-gray4 text-sm">Country</div>
+                                <div class="text-ex-gray4 text-sm">{{ $t('address.country') }}</div>
                                 <div class="dark:text-dark-ex-black3 text-ex-black3">{{ address.country }}</div>
                             </div>
                         </div>
@@ -82,7 +82,7 @@ const handleEdit = () => {
                                 <Icon name="Location-3" size="2xl" />
                             </div>
                             <div class="font-semibold">
-                                <div class="text-ex-gray4 text-sm">State</div>
+                                <div class="text-ex-gray4 text-sm">{{ $t('address.state') }}</div>
                                 <div class="dark:text-dark-ex-black3 text-ex-black3">{{ address.state }}</div>
                             </div>
                         </div>
@@ -93,7 +93,7 @@ const handleEdit = () => {
                                 <Icon name="Location-3" size="2xl" />
                             </div>
                             <div class="font-semibold">
-                                <div class="text-ex-gray4 text-sm">City</div>
+                                <div class="text-ex-gray4 text-sm">{{ $t('address.city') }}</div>
                                 <div class="dark:text-dark-ex-black3 text-ex-black3">{{ address.city }}</div>
                             </div>
                         </div>
@@ -104,7 +104,7 @@ const handleEdit = () => {
                                 <Icon name="Location-3" size="2xl" />
                             </div>
                             <div class="font-semibold">
-                                <div class="text-ex-gray4 text-sm">Zip/Postal Code</div>
+                                <div class="text-ex-gray4 text-sm">{{ $t('address.zipCode') }}</div>
                                 <div class="dark:text-dark-ex-black3 text-ex-black3">{{ address.zipCode }}</div>
                             </div>
                         </div>
@@ -115,7 +115,7 @@ const handleEdit = () => {
                                 <Icon name="Location-3" size="2xl" />
                             </div>
                             <div class="font-semibold">
-                                <div class="text-ex-gray4 text-sm">Street Line</div>
+                                <div class="text-ex-gray4 text-sm">{{ $t('address.streetLine') }}</div>
                                 <div class="dark:text-dark-ex-black3 text-ex-black3">{{ address.streetLine }}</div>
                             </div>
                         </div>

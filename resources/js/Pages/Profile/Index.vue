@@ -3,8 +3,14 @@ import { Link } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import { ref } from 'vue';
+import MenuModal from '@/Components/Modals/MenuModal.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const userLevel = ref(2);
+
+const showMenuModal = ref(false);
 
 defineProps({
     user: {
@@ -15,7 +21,7 @@ defineProps({
 </script>
 
 <template>
-    <AppLayout>
+    <AppLayout :hide-bottom-nav="showMenuModal">
         <!-- Header with back button and menu -->
         <div class="dark:bg-dark-ex-gray1 bg-ex-black1 relative overflow-hidden h-[480px]">
             <div class="animated-gradients opacity-20">
@@ -30,9 +36,9 @@ defineProps({
                         <Icon name="Arrow---Left-3" size="2xl" />
                     </Link>
                     <div class="dark:text-ex-success text-center">
-                        User ID: 501213
+                        {{ t('profile.userId') }}: 501213
                     </div>
-                    <button class="text-white dark:bg-dark-ex-gray1 rounded-full p-3">
+                    <button @click="showMenuModal = true" class="text-white dark:bg-dark-ex-gray1 rounded-full p-3">
                         <Icon name="menu" size="2xl" />
                     </button>
                 </div>
@@ -51,29 +57,29 @@ defineProps({
                 </div>
 
                 <!-- Stats -->
-                <div class="flex justify-around px-12 mt-4">
-                    <div class="flex flex-col items-center">
+                <div class="flex flex-row justify-around px-12 mt-4">
+                    <div class="flex flex-col items-center w-1/3">
                         <div class="dark:text-dark-ex-gray5">
                             <Icon name="lock-7" size="3xl" class="mb-2" />
                         </div>
                         <span class="text-[#00FF85] text-2xl font-bold">-</span>
-                        <span class="text-white text-sm text-center">Completed<br/>Transactions</span>
+                        <span class="text-white text-sm text-center">{{ t('profile.completedTransactions') }}</span>
                     </div>
                     <div class="w-0.5 h-7 dark:bg-dark-ex-gray3 my-auto"></div>
-                    <div class="flex flex-col items-center">
+                    <div class="flex flex-col items-center w-1/3">
                         <div class="dark:text-dark-ex-gray5">
                             <Icon name="Swap" size="3xl" class="mb-2" />
                         </div>
                         <span class="text-[#00FF85] text-2xl font-bold">0</span>
-                        <span class="text-white text-sm text-center">Total<br/>Transactions</span>
+                        <span class="text-white text-sm text-center">{{ t('profile.totalTransactions') }}</span>
                     </div>
                     <div class="w-0.5 h-7 dark:bg-dark-ex-gray3 my-auto"></div>
-                    <div class="flex flex-col items-center">
+                    <div class="flex flex-col items-center w-1/3">
                         <div class="dark:text-dark-ex-gray5">
                             <Icon name="Star-3" size="3xl" class="mb-2" />
                         </div>
                         <span class="text-[#00FF85] text-2xl font-bold">-</span>
-                        <span class="text-white text-sm text-center">Review</span>
+                        <span class="text-white text-sm text-center">{{ t('profile.review') }}</span>
                     </div>
                 </div>
             </div>
@@ -86,7 +92,7 @@ defineProps({
                     <div class="dark:text-dark-ex-gray5">
                         <Icon name="Document-3" size="2xl" />
                     </div>
-                    <span class="text-white text-lg">Personal Information</span>
+                    <span class="text-white text-lg">{{ t('profile.personalInformation') }}</span>
                 </div>
                 <div class="dark:text-dark-ex-black3 ml-2 mt-2">
                     <Icon name="arrow-right-1" size="xl" />
@@ -98,10 +104,10 @@ defineProps({
                     <div class="dark:text-dark-ex-gray5">
                         <Icon name="ranking" size="2xl" />
                     </div>
-                    <span class="text-white text-lg">Level</span>
+                    <span class="text-white text-lg">{{ t('profile.level') }}</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="dark:text-dark-ex-warning">Starter</span>
+                    <span class="dark:text-dark-ex-warning">{{ t('profile.starter') }}</span>
                     <div class="dark:text-dark-ex-black3 ml-2 mt-2">
                         <Icon name="arrow-right-1" size="xl" />
                     </div>
@@ -113,10 +119,10 @@ defineProps({
                     <div class="dark:text-dark-ex-gray5">
                         <Icon name="Scan-3" size="2xl" />
                     </div>
-                    <span class="text-white text-lg">Verification</span>
+                    <span class="text-white text-lg">{{ t('profile.verification') }}</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-gray-500">Not Verified</span>
+                    <span class="text-gray-500">{{ t('profile.notVerified') }}</span>
                     <div class="dark:text-dark-ex-black3 ml-2 mt-2">
                         <Icon name="arrow-right-1" size="xl" />
                     </div>
@@ -128,10 +134,10 @@ defineProps({
                     <div class="dark:text-dark-ex-gray5">
                         <Icon name="Location-3" size="2xl" />
                     </div>
-                    <span class="text-white text-lg">Address</span>
+                    <span class="text-white text-lg">{{ t('profile.address') }}</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-gray-500">Not Set</span>
+                    <span class="text-gray-500">{{ t('profile.notSet') }}</span>
                     <div class="dark:text-dark-ex-black3 ml-2 mt-2">
                         <Icon name="arrow-right-1" size="xl" />
                     </div>
@@ -143,10 +149,10 @@ defineProps({
                     <div class="dark:text-dark-ex-gray5">
                         <Icon name="bank" size="2xl" />
                     </div>
-                    <span class="text-white text-lg">Bank</span>
+                    <span class="text-white text-lg">{{ t('profile.bank') }}</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-gray-500">Not Set</span>
+                    <span class="text-gray-500">{{ t('profile.notSet') }}</span>
                     <div class="dark:text-dark-ex-black3 ml-2 mt-2">
                         <Icon name="arrow-right-1" size="xl" />
                     </div>
@@ -158,7 +164,7 @@ defineProps({
                     <div class="dark:text-dark-ex-gray5">
                         <Icon name="headphones-1" size="2xl" />
                     </div>
-                    <span class="text-white text-lg">Support</span>
+                    <span class="text-white text-lg">{{ t('profile.support') }}</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <div class="dark:text-dark-ex-black3 ml-2 mt-2">
@@ -167,5 +173,8 @@ defineProps({
                 </div>
             </Link>
         </div>
+
+        <!-- Menu Modal -->
+        <MenuModal :show="showMenuModal" />
     </AppLayout>
 </template> 

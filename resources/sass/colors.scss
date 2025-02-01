@@ -16,6 +16,7 @@ $ex-black2: #272727;
 $ex-black3: #202020;
 $ex-black4: #121212;
 $black5: #000000;
+$ex-info: #6184FF;
 $ex-success: #22D15E;
 $ex-error: #FF395D;
 $ex-warning: #FFB800;
@@ -71,7 +72,8 @@ $dark-ex-warning: #FFB800;
     dark-black5: $dark-black5,
     dark-ex-success: $dark-ex-success,
     dark-ex-error: $dark-ex-error,
-    dark-ex-warning: $dark-ex-warning
+    dark-ex-warning: $dark-ex-warning,
+    ex-info: $ex-info
 ) {
     .bg-#{$name} {
         background-color: #{$color};

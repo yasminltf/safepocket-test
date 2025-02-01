@@ -122,4 +122,19 @@ class ProfileController extends Controller
     {
         return Inertia::render('Profile/DrivingLicenseVerification');
     }
+
+    public function settings()
+    {
+        return Inertia::render('Profile/Settings');
+    }
+
+    public function security()
+    {
+        return Inertia::render('Profile/Security');
+    }
+
+    public function devices()
+    {
+        return Inertia::render('Profile/Devices');
+    }
 }

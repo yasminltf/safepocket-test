@@ -1,10 +1,13 @@
 <script setup>
 import { ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import { useI18n } from 'vue-i18n';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import PhoneModal from '@/Components/Modals/PhoneModal.vue';
+
+const { t } = useI18n();
 
 const expandedLevel = ref('starter');
 const showPhoneModal = ref(false);
@@ -32,54 +35,54 @@ const getTextClass = (levelId) => {
 const levels = [
     {
         id: 1,
-        name: 'Starter',
+        name: t('level.starter'),
         isActive: true,
         isCompleted: true,
         abilities: [
-            'Joining In Buying And Selling Transactions',
-            'Create Sales Transaction',
-            'The Wallet Amount Cannot Be Withdrawn.',
-            'Maximum One Open Transaction',
-            'Maximum Transaction Amount 500 Euros'
+            t('level.joiningInBuyingAndSellingTransactions'),
+            t('level.createSalesTransaction'),
+            t('level.theWalletAmountCannotBeWithdrawn'),
+            t('level.maximumOneOpenTransaction'),
+            t('level.maximumTransactionAmount500Euros')
         ]
     },
     {
         id: 2,
-        name: 'Intermediate',
+        name: t('level.intermediate'),
         isActive: false,
         isCompleted: false,
         abilities: [
-            'Joining In Buying And Selling Transactions',
-            'Create Sales Transaction',
-            'The Wallet Amount Cannot Be Withdrawn.',
-            'Maximum One Open Transaction',
-            'Maximum Transaction Amount 1,000 Euros'
+            t('level.joiningInBuyingAndSellingTransactions'),
+            t('level.createSalesTransaction'),
+            t('level.theWalletAmountCannotBeWithdrawn'),
+            t('level.maximumOneOpenTransaction'),
+            t('level.maximumTransactionAmount1000Euros')
         ]
     },
     {
         id: 3,
-        name: 'Advanced',
+        name: t('level.advanced'),
         isActive: false,
         isCompleted: false,
         abilities: [
-            'Joining In Buying And Selling Transactions',
-            'Create Sales Transaction',
-            'The Wallet Amount Cannot Be Withdrawn.',
-            'Maximum One Open Transaction',
-            'Maximum Transaction Amount 2,000 Euros'
+            t('level.joiningInBuyingAndSellingTransactions'),
+            t('level.createSalesTransaction'),
+            t('level.theWalletAmountCannotBeWithdrawn'),
+            t('level.maximumOneOpenTransaction'),
+            t('level.maximumTransactionAmount2000Euros')
         ]
     },
     {
         id: 4,
-        name: 'Trusted Merchant',
+        name: t('level.trustedMerchant'),
         isActive: false,
         isCompleted: false,
         abilities: [
-            'Joining In Buying And Selling Transactions',
-            'Create Sales Transaction',
-            'The Wallet Amount Cannot Be Withdrawn.',
-            'Maximum One Open Transaction',
-            'Maximum Transaction Amount 5,000 Euros'
+            t('level.joiningInBuyingAndSellingTransactions'),
+            t('level.createSalesTransaction'),
+            t('level.theWalletAmountCannotBeWithdrawn'),
+            t('level.maximumOneOpenTransaction'),
+            t('level.maximumTransactionAmount5000Euros')
         ]
     }
 ];
@@ -139,13 +142,13 @@ const toggleLevel = (levelId) => {
                                         <div class="ml-16 p-4 dark:bg-dark-ex-white bg-ex-black1 border border-dark-ex-gray3 rounded-xl flex items-center justify-between">
                                             <div class="flex items-center gap-3">
                                                 <div class="dark:text-dark-ex-gray5 text-ex-gray5 mt-2"><Icon name="Message-3" size="xl" /></div>
-                                                <span class="text-white">Email Confirmation</span>
+                                                <span class="text-white">{{ t('level.emailConfirmation') }}</span>
                                             </div>
-                                            <span class="text-ex-success font-semibold">Done</span>
+                                            <span class="text-ex-success font-semibold">{{ t('common.done') }}</span>
                                         </div>
                                         <button @click="showPhoneModal = true"
                                             class="ml-16 w-[calc(100%-64px)] p-4 dark:bg-dark-ex-black4 bg-ex-white border border-dark-ex-gray3 rounded-xl flex items-center justify-center">
-                                            <span class="text-dark-ex-gray1 font-semibold">Mobile Number Verification</span>
+                                            <span class="text-dark-ex-gray1 font-semibold">{{ t('level.mobileNumberVerification') }}</span>
                                             <Icon name="arrow-right-1" size="xl" class="text-dark-ex-gray5" />
                                         </button>
                                     </template>
@@ -154,14 +157,14 @@ const toggleLevel = (levelId) => {
                                     <template v-if="level.id === 2">
                                         <Link :href="route('profile.verification')"
                                             class="ml-16 w-[calc(100%-64px)] p-4 dark:bg-dark-ex-black4 bg-ex-white border border-dark-ex-gray3 rounded-xl flex items-center justify-center">
-                                            <span class="text-dark-ex-gray1 font-semibold">Verification</span>
+                                            <span class="text-dark-ex-gray1 font-semibold">{{ t('level.verification') }}</span>
                                             <Icon name="arrow-right-1" size="xl" class="text-dark-ex-gray5" />
                                         </Link>
                                     </template>
 
                                     <!-- Abilities Section -->
                                     <div class="ml-16 space-y-1">
-                                        <div class="text-dark-ex-gray5 mb-1">You Can:</div>
+                                        <div class="text-dark-ex-gray5 mb-1">{{ t('level.youCan') }}:</div>
                                         <div v-for="ability in level.abilities" 
                                              :key="ability"
                                              class="flex items-center gap-2 ml-4">

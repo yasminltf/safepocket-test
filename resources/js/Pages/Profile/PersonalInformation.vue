@@ -7,6 +7,9 @@ import NameModal from '@/Components/Modals/NameModal.vue';
 import PhoneModal from '@/Components/Modals/PhoneModal.vue';
 import DateOfBirthModal from '@/Components/Modals/DateOfBirthModal.vue';
 import GenderModal from '@/Components/Modals/GenderModal.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const showNameModal = ref(false);
 const showPhoneModal = ref(false);
@@ -64,15 +67,15 @@ const getFormattedDateOfBirth = () => {
 </script>
 
 <template>
-    <AppLayout>
-        <ProfileLayout title="Personal Information">
+    <AppLayout :hide-bottom-nav="true">
+        <ProfileLayout :title="$t('profile.personalInformation')">
             <!-- Email -->
             <div class="dark:bg-dark-ex-white bg-ex-black1 rounded-xl p-4 py-5 flex items-center">
                 <div class="dark:text-dark-ex-gray5 text-ex-gray5 mr-3">
                     <Icon name="Message-3" size="2xl" />
                 </div>
                 <div>
-                    <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">Email</div>
+                    <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">{{ t('profile.email') }}</div>
                     <div class="dark:text-dark-ex-black3 text-ex-black3">{{ userData.email }}</div>
                 </div>
             </div>
@@ -85,7 +88,7 @@ const getFormattedDateOfBirth = () => {
                         <Icon name="Profile-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">Full Name</div>
+                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">{{ t('profile.fullName') }}</div>
                         <div v-if="userData.firstName" class="dark:text-dark-ex-black3 text-ex-black3">{{ getFullName() }}</div>
                     </div>
                 </div>
@@ -102,7 +105,7 @@ const getFormattedDateOfBirth = () => {
                         <Icon name="Calling-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">Phone Number</div>
+                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">{{ t('profile.phoneNumber') }}</div>
                         <div v-if="userData.phoneNumber" class="dark:text-dark-ex-black3 text-ex-black3">
                             +{{ userData.countryCode }} {{ userData.phoneNumber }}
                         </div>
@@ -121,7 +124,7 @@ const getFormattedDateOfBirth = () => {
                         <Icon name="Calendar-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">Date of Birth</div>
+                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">{{ t('profile.dateOfBirth') }}</div>
                         <div v-if="userData.dateOfBirth" class="dark:text-dark-ex-black3 text-ex-black3">{{ getFormattedDateOfBirth() }}</div>
                     </div>
                 </div>
@@ -138,7 +141,7 @@ const getFormattedDateOfBirth = () => {
                         <Icon name="user-circle-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">Gender</div>
+                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">{{ t('profile.gender') }}</div>
                         <div v-if="userData.gender" class="dark:text-dark-ex-black3 text-ex-black3">{{ userData.gender }}</div>
                     </div>
                 </div>
@@ -156,7 +159,7 @@ const getFormattedDateOfBirth = () => {
                             class="w-8 h-8 rounded-full object-cover p-1" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">Profile Image</div>
+                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">{{ t('profile.profileImage') }}</div>
                     </div>
                 </div>
                 <div class="dark:text-dark-ex-black3 text-ex-black3">

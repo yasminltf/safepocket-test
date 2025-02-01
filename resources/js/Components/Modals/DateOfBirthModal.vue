@@ -32,20 +32,20 @@ const save = () => {
 </script>
 
 <template>
-    <BaseModal :show="show" title="Date Of Birth" @update:show="$emit('update:show', $event)">
+    <BaseModal :show="show" :title="$t('profile.dateOfBirthModal.title')" @update:show="$emit('update:show', $event)">
         <div class="flex justify-between gap-4">
             <div class="flex-1 bg-[#1E1E1E] rounded-xl p-4 text-center">
-                <div class="text-gray-400 text-sm">Day</div>
+                <div class="text-gray-400 text-sm">{{ $t('profile.dateOfBirthModal.day') }}</div>
                 <div class="text-white text-2xl font-bold">{{ day || '10' }}</div>
                 <Icon name="arrow-down" size="xl" class="text-gray-400 mx-auto mt-2" />
             </div>
             <div class="flex-1 bg-[#1E1E1E] rounded-xl p-4 text-center">
-                <div class="text-gray-400 text-sm">Month</div>
+                <div class="text-gray-400 text-sm">{{ $t('profile.dateOfBirthModal.month') }}</div>
                 <div class="text-white text-2xl font-bold">{{ month || '05' }}</div>
                 <Icon name="arrow-down" size="xl" class="text-gray-400 mx-auto mt-2" />
             </div>
             <div class="flex-1 bg-[#1E1E1E] rounded-xl p-4 text-center">
-                <div class="text-gray-400 text-sm">Year</div>
+                <div class="text-gray-400 text-sm">{{ $t('profile.dateOfBirthModal.year') }}</div>
                 <div class="text-white text-2xl font-bold">{{ year || '1993' }}</div>
                 <Icon name="arrow-down" size="xl" class="text-gray-400 mx-auto mt-2" />
             </div>
@@ -53,10 +53,10 @@ const save = () => {
 
         <button 
             @click="save"
-            class="w-full bg-[#00FF85] text-white rounded-xl py-4 mt-6 flex items-center justify-center gap-2"
+            class="w-full bg-ex-success text-white rounded-xl py-4 mt-6 flex items-center justify-center gap-2"
         >
-            <Icon name="Send" size="xl" />
-            Send Code
+            <Icon name="Tick-Square-3" size="xl" />
+            {{ $t('profile.dateOfBirthModal.save') }}
         </button>
     </BaseModal>
 </template> 

@@ -37,84 +37,84 @@ const handleSubmit = () => {
 </script>
 
 <template>
-    <BaseModal title="Delivery Address" subtitle="Please enter your delivery address" :show="show" @update:show="$emit('update:show', $event)" max-width="sm">
+    <BaseModal :title="$t('address.delivery.title')" :subtitle="$t('address.delivery.description')" :show="show" @update:show="$emit('update:show', $event)" max-width="sm">
         <div class="p-6 space-y-6">
             <form @submit.prevent="handleSubmit" class="space-y-4">
                 <TextInput
                     v-model="form.title"
                     type="text"
-                    placeholder="Title"
+                    :placeholder="$t('address.delivery.title2')"
                     icon="Document-3"
-                    label="Title"
+                    :label="$t('address.delivery.title2')"
                     required
                 />
 
                 <TextInput
                     v-model="form.recipient"
                     type="text"
-                    placeholder="Recipient's Full Name"
+                    :placeholder="$t('address.delivery.recipientName')"
                     icon="Profile-3"
-                    label="Recipient's Full Name"
+                    :label="$t('address.delivery.recipientName')"
                     required
                 />
 
                 <TextInput
                     v-model="form.phone"
                     type="tel"
-                    placeholder="Recipient's Mobile Number"
+                    :placeholder="$t('address.delivery.recipientPhone')"
                     icon="Call-3"
-                    label="Recipient's Mobile Number"
+                    :label="$t('address.delivery.recipientPhone')"
                     required
                 />
 
                 <Dropdown
                     v-model="form.country"
                     :options="countries"
-                    placeholder="Country"
+                    :placeholder="$t('address.country')"
                     icon="Location-3"
-                    label="Country"
+                    :label="$t('address.country')"
                     required
                 />
 
                 <TextInput
                     v-model="form.state"
                     type="text"
-                    placeholder="State"
+                    :placeholder="$t('address.state')"
                     icon="Location-3"
-                    label="State"
+                    :label="$t('address.state')"
                     required
                 />
 
                 <TextInput
                     v-model="form.city"
                     type="text"
-                    placeholder="City"
+                    :placeholder="$t('address.city')"
                     icon="Location-3"
-                    label="City"
+                    :label="$t('address.city')"
                     required
                 />
 
                 <TextInput
                     v-model="form.zipCode"
                     type="text"
-                    placeholder="Zip/Postal Code"
+                    :placeholder="$t('address.zipCode')"
                     icon="Location-3"
-                    label="Zip/Postal Code"
+                    :label="$t('address.zipCode')"
                     required
                 />
 
                 <TextInput
                     v-model="form.streetLine"
                     type="text"
-                    placeholder="Street Line"
+                    :placeholder="$t('address.streetLine')"
                     icon="Location-3"
-                    label="Street Line"
+                    :label="$t('address.streetLine')"
                     required
                 />
 
                 <button type="submit"
                     class="w-full bg-ex-success text-white rounded-xl py-4 font-semibold mt-6">
-                    Done
+                    {{ $t('common.save') }}
                 </button>
             </form>
         </div>

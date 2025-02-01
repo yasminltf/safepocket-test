@@ -2,6 +2,9 @@
 import { ref, nextTick, onMounted } from 'vue';
 import Icon from '@/Components/Icon.vue';
 import Lottie from '@/Components/LottieAnimation.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const emit = defineEmits(['complete']);
 
@@ -75,7 +78,7 @@ const openCamera = async () => {
     } catch (error) {
         console.error('Error accessing camera:', error);
         showCamera.value = false;
-        alert('Unable to access camera. Please ensure camera permissions are granted.');
+        alert(t('common.unableToAccessCamera'));
     }
 };
 
@@ -155,7 +158,7 @@ const acceptAndContinue = () => {
                     </button>
                     <button @click="acceptAndContinue"
                         class="flex-1 items-center justify-center gap-2 bg-ex-success text-white rounded-xl py-4 font-semibold">
-                        Accept And Continue
+                        {{ $t('common.acceptAndContinue') }}
                         <Icon name="arrow-right-1" size="xl" />
                     </button>
                 </div>

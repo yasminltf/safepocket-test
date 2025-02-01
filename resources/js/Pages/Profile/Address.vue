@@ -44,7 +44,7 @@ const goToAddressDetail = (addressId) => {
 <template>
     <AppLayout hide-bottom-nav="true">
         <div class="min-h-screen">
-            <ProfileLayout title="Address">
+            <ProfileLayout :title="$t('common.address')">
                 <div class="space-y-4">
                     <!-- Add New Address Button -->
                     <div @click="openAddressModal"
@@ -53,7 +53,7 @@ const goToAddressDetail = (addressId) => {
                             <div class="dark:text-dark-ex-gray5 text-ex-gray5">
                                 <Icon name="Location-3" size="2xl" />
                             </div>
-                            <span class="text-ex-success text-lg">Add New Address</span>
+                            <span class="text-ex-success text-lg">{{ $t('address.addNew') }}</span>
                         </div>
                         <div class="text-ex-success">
                             <Icon name="add-square" size="xl" />
@@ -78,8 +78,8 @@ const goToAddressDetail = (addressId) => {
                                 </div>
                             </div>
                             <div class="flex items-center gap-2">
-                                <span v-if="address.status === 'waiting'" class="text-ex-warning">Waiting</span>
-                                <span v-else class="text-ex-success">Verified</span>
+                                <span v-if="address.status === 'waiting'" class="text-ex-warning">{{ $t('common.pending') }}</span>
+                                <span v-else class="text-ex-success">{{ $t('common.verified') }}</span>
                                 <div class="text-ex-gray4 cursor-pointer mt-2" @click.stop>
                                     <Icon name="more-square" size="xl" />
                                 </div>
@@ -90,7 +90,7 @@ const goToAddressDetail = (addressId) => {
             </ProfileLayout>
 
             <!-- Address Modal -->
-            <AddressModal title="Delivery Address" v-model:show="showAddressModal" @submit="handleAddressSubmit" />
+            <AddressModal :title="$t('address.delivery.title')" v-model:show="showAddressModal" @submit="handleAddressSubmit" />
         </div>
     </AppLayout>
 </template>

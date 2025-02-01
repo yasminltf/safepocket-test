@@ -34,12 +34,12 @@ const save = () => {
 
 <template>
     <BaseModal :show="show" title="Full Name" @update:show="$emit('update:show', $event)">
-        <div class="text-ex-gray0 dark:text-ex-gray1 mb-4">Please Enter Your Full Name</div>
+        <div class="text-ex-gray0 dark:text-ex-gray1 mb-4">{{ $t('profile.nameModal.nameDescription') }}</div>
 
         <div class="space-y-4">
-            <TextInput label="First Name" v-model="firstName" placeholder="First Name" />
-            <TextInput label="Middle Name" v-model="middleName" placeholder="Middle Name" />
-            <TextInput label="Last Name" v-model="lastName" placeholder="Last Name" />
+            <TextInput :label="$t('profile.nameModal.firstName')" v-model="firstName" placeholder="First Name" />
+            <TextInput :label="$t('profile.nameModal.middleName')" v-model="middleName" placeholder="Middle Name" />
+            <TextInput :label="$t('profile.nameModal.lastName')" v-model="lastName" placeholder="Last Name" />
         </div>
 
         <button @click="save"

@@ -20,7 +20,7 @@ const bankAccounts = ref([
 
 <template>
     <AppLayout>
-        <ProfileLayout title="Bank">
+        <ProfileLayout :title="$t('bank.title')">
             <!-- Add New Bank Account Button -->
             <button @click="showNewBankModal = true"
                 class="w-full dark:bg-dark-ex-white bg-ex-black1 rounded-xl py-4 px-2 flex items-center justify-between">
@@ -28,7 +28,7 @@ const bankAccounts = ref([
                     <div class="dark:text-dark-ex-gray5 text-ex-gray5">
                         <Icon name="Location-3" size="2xl" />
                     </div>
-                    <span class="text-ex-gray5 dark:text-dark-ex-gray5 text-lg">Add New Bank Account</span>
+                    <span class="text-ex-gray5 dark:text-dark-ex-gray5 text-lg">{{ $t('bank.addNew') }}</span>
                 </div>
                 <div class="dark:text-dark-ex-black3 text-ex-black3">
                     <Icon name="Plus-3" size="xl" />

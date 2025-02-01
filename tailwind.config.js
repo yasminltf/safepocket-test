@@ -48,6 +48,7 @@ export default {
                 'dark-ex-success': '#22D15E',
                 'dark-ex-error': '#FF395D',
                 'dark-ex-warning': '#FFB800',
+                'ex-info': '#6184FF',
             },
         },
         darkMode: 'class',

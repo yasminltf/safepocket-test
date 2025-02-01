@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\Auth\SignUpController;
 use App\Http\Controllers\UserVerificationController;
+use App\Http\Controllers\PageController;
 
 Route::get('/', function () {
     return Inertia::render('Welcome', [
@@ -43,10 +44,13 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profile/passport-verification', [ProfileController::class, 'passportVerification'])->name('profile.passport-verification');
     Route::get('/profile/national-id-verification', [ProfileController::class, 'nationalIdVerification'])->name('profile.national-id-verification');
     Route::get('/profile/driver-license-verification', [ProfileController::class, 'driverLicenseVerification'])->name('profile.driver-license-verification');
+    Route::get('/profile/settings', [ProfileController::class, 'settings'])->name('profile.settings');
+    Route::get('/profile/settings/security', [ProfileController::class, 'security'])->name('profile.settings.security');
+    Route::get('/profile/settings/devices', [ProfileController::class, 'devices'])->name('profile.settings.devices');
     
     // Legal routes
-    Route::get('/agreement', [AgreementController::class, 'index'])->name('agreement');
-    Route::get('/privacy', [PrivacyController::class, 'index'])->name('privacy');
+    Route::get('/agreement', [PageController::class, 'agreement'])->name('agreement');
+    Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 
     // Verification routes
     Route::get('/user-level', [UserVerificationController::class, 'showUserLevel'])

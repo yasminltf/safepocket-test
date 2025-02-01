@@ -1,0 +1,222 @@
+export default {
+    menu: {
+        title: 'Menu',
+        settings: 'Setting',
+        userAgreement: 'User Agreement',
+        privacyPolicy: 'Privacy And Policy',
+        signOut: 'Sign Out'
+    },
+    settings: {
+        darkMode: 'Dark Mode',
+        language: 'Language',
+        security: 'Security',
+        devices: 'Devices'
+    },
+    profile: {
+        title: 'Profile',
+        personalinformation: 'Personal Information',
+        level: 'Level',
+        verification: 'Verification',
+        address: 'Address',
+        bank: 'Bank',
+        support: 'Support',
+        userId: 'User ID',
+        completedTransactions: 'Completed Transactions',
+        totalTransactions: 'Total Transactions',
+        review: 'Review',
+        notVerified: 'Not Verified',
+        notSet: 'Not Set',
+        personalInformation: 'Personal Information',
+        starter: 'Starter',
+        intermediate: 'Intermediate',
+        advanced: 'Advanced',
+        trustedMerchant: 'Trusted Merchant',
+        email: 'Email',
+        fullName: 'Full Name',
+        phoneNumber: 'Phone Number',
+        dateOfBirth: 'Date of Birth',
+        gender: 'Gender',
+        profileImage: 'Profile Image',
+        nameModal: {
+            firstName: 'First Name',
+            middleName: 'Middle Name',
+            lastName: 'Last Name',
+            nameDescription: 'Please enter your full name. This information will be used to identify you in the system.'
+        },
+        phoneModal: {
+            phoneDescription: 'Please enter your phone number. This information will be used to identify you in the system.',
+            phoneNumber: 'Phone Number',
+            sendCode: 'Send Code'
+        },
+        dateOfBirthModal: {
+            title: 'Date Of Birth',
+            day: 'Day',
+            month: 'Month',
+            year: 'Year',
+            save: 'Save'
+        },
+        genderModal: {
+            title: 'Gender',
+            male: 'Male',
+            female: 'Female',
+            other: 'Other'
+        }
+    },
+    address: {
+        title: 'Address',
+        addNew: 'Add New Address',
+        recipientName: "Recipient's Full Name",
+        recipientPhone: "Recipient's Mobile Number",
+        country: 'Country',
+        state: 'State',
+        city: 'City',
+        zipCode: 'Zip/Postal Code',
+        streetLine: 'Street Line',
+        waiting: 'Waiting',
+        verified: 'Verified',
+        office: 'Office',
+        home: 'Home',
+        detailTitle: 'Address Detail',
+        delivery: {
+            title: 'Delivery Address',
+            title2: 'Address title',
+            description: 'Please enter your delivery address',
+            recipientName: "Recipient's Full Name",
+            recipientPhone: "Recipient's Mobile Number",
+        }
+    },
+    devices: {
+        title: 'Devices',
+        thisDevice: 'This Device',
+        otherDevices: 'Other Devices:',
+        androidVersion: 'Android Version',
+        location: 'Location',
+        lastActive: 'Last Active',
+        terminateSession: 'Terminate Session'
+    },
+    signOut: {
+        title: 'Remember Sign In Info?',
+        description: "You'll Be Able To Sign In Next Time Without Having To Enter Your Username Or Password.",
+        rememberAndSignOut: 'Remember And Sign Out',
+        signOut: 'Sign Out',
+        description: 'You will be able to sign in next time without having to enter your username or password.'
+    },
+    language: {
+        title: 'Language',
+        selectPrompt: 'Please Select Your Language.',
+        english: 'English',
+        estonian: 'Estonian',
+        russian: 'Russian'
+    },
+    level: {
+        starter: 'Starter',
+        intermediate: 'Intermediate',
+        advanced: 'Advanced',
+        trustedMerchant: 'Trusted Merchant',
+        joiningInBuyingAndSellingTransactions: 'Joining In Buying And Selling Transactions',
+        createSalesTransaction: 'Create Sales Transaction',
+        theWalletAmountCannotBeWithdrawn: 'The Wallet Amount Cannot Be Withdrawn.',
+        maximumOneOpenTransaction: 'Maximum One Open Transaction',
+        maximumTransactionAmount500Euros: 'Maximum Transaction Amount 500 Euros',
+        maximumTransactionAmount1000Euros: 'Maximum Transaction Amount 1000 Euros',
+        maximumTransactionAmount2000Euros: 'Maximum Transaction Amount 2000 Euros',
+        maximumTransactionAmount5000Euros: 'Maximum Transaction Amount 5000 Euros',
+        youCan: 'You Can:',
+        emailConfirmation: 'Email Confirmation',
+        mobileNumberVerification: 'Mobile Number Verification',
+        verification: 'Verification'
+    },
+    common: {
+        done: 'Done',
+        continue: 'Continue',
+        edit: 'Edit',
+        close: 'Close',
+        save: 'Save',
+        cancel: 'Cancel',
+        version: 'Version',
+        pending: 'Pending',
+        verified: 'Verified',
+        unableToAccessCamera: 'Unable to access camera. Please ensure camera permissions are granted.',
+        acceptAndContinue: 'Accept And Continue',
+        recording: 'Recording',
+        stopRecording: 'Stop Recording',
+        record: 'Record',
+        yourBrowserDoesNotSupportTheVideoTag: 'Your browser does not support the video tag.',
+        acceptAndUpload: 'Accept And Upload',
+        upload: 'Upload',
+        addNewAddress: 'Add New Address',
+        more: 'More',
+        address: 'Address'
+    },
+    auth: {
+        login: 'Login',
+        signup: 'Signup',
+        loginWithFacebook: 'Login with Facebook',
+        loginWithGoogle: 'Login with Google',
+        signupWithFacebook: 'Signup with Facebook',
+        signupWithGoogle: 'Signup with Google'
+    },
+    verification: {
+        passport: 'Passport',
+        nationalId: 'National ID',
+        drivingLicense: 'Driving License',
+        selfie: 'Selfie',
+        front: 'Front',
+        back: 'Back',
+        pending: 'Pending',
+        verified: 'Verified',
+        incomplete: 'Incomplete',
+        document: 'Document',
+        countriesSupported: 'countries supported',
+        title: 'Verification',
+        selectMethod: 'Please Select One Of The Verification Methods.',
+        welcome: 'Improve Your Account To New Stage',
+        welcomeDescription: 'You Can Experience More Open Transactions With Your Authentication',
+        smpRearCamera: 'SMP Rear Camera',
+        waitingForConfirmation: 'Waiting For Confirmation',
+        waitingForConfirmationDescription: 'Thank You For Completing Our Verification Process.',
+        waitingForConfirmationDescription2: 'This Process May Take Some Time. Please Be Patient While Your Account Is Upgraded To A Higher Level.',
+        waitingForConfirmationDescription3: 'We Appreciate Your Cooperation!',
+        passport: {
+            title: 'Passport',
+            welcomeDescription: 'Take A Clear Photo Of The Front Of Your Passport. Camera Capture With A Mobile Device Will Improve Photo Quality',
+            document: 'Identity Doc',
+            selfie: 'Selfie',
+        },
+        selfie: {
+            title: 'Selfie',
+            welcomeDescription: 'Please record a clear video of your face and say the requested sentence. Using a mobile device will improve video quality',
+            context: 'Context',
+            shoutOut1: 'The Weather Is Rainy Today.',
+            shoutOut2: 'I Love Sunny Days In Summer.',
+            shoutOut3: 'The Mountains Are Beautiful.',
+            shoutOut4: 'The Ocean Is Very Blue Today.',
+            shoutOut5: 'Birds Are Singing In The Trees.'
+        }
+    },
+    bank: {
+        title: 'Bank',
+        addNew: 'Add New Bank Account',
+        description: 'Please enter your bank account information',
+        name: 'Beneficiary Account Name',
+        bank: 'Bank Name',
+        iban: 'IBAN',
+        swiftCode: 'Swift/Bic Code',
+        additionalInfo: 'Additional Information',
+        country: 'Country',
+        logo: 'Logo'
+    },
+    wallet: {
+        deposit: 'Deposit',
+        withdraw: 'Withdraw',
+        transactions: 'Transactions',
+        amount: 'Amount'
+    },
+    navigation: {
+        home: 'Home',
+        wallet: 'Wallet',
+        transaction: 'Transaction',
+        chat: 'Chat',
+        profile: 'Profile'
+    }
+}; 

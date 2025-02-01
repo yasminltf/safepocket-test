@@ -6,6 +6,9 @@ import Icon from '@/Components/Icon.vue';
 import WaitingConfirmation from './Components/WaitingConfirmation.vue';
 import Lottie from '@/Components/LottieAnimation.vue';
 import { router } from '@inertiajs/vue3';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = defineProps({
     verificationMethod: {
@@ -19,24 +22,24 @@ const props = defineProps({
 });
 
 const showWaitingConfirmation = ref(false);
-const showIntro = ref(false);
+const showIntro = ref(true);
 
 const verificationMethods = ref([
     {
         id: 'passport',
-        name: 'Passport',
+        name: t('verification.passport.title'),
         icon: 'personalcard',
         status: null, // null, 'pending', 'verified'
     },
     {
         id: 'national_id',
-        name: 'National ID',
+        name: t('verification.nationalId'),
         icon: 'user-rectangle',
         status: null,
     },
     {
         id: 'driver_license',
-        name: 'Driver Licence',
+        name: t('verification.drivingLicense'),
         icon: 'car',
         status: null,
     }
@@ -77,7 +80,7 @@ const handleVerificationComplete = (methodId) => {
 <template>
     <AppLayout :hide-bottom-nav="true">
         <div class="min-h-screen">
-            <ProfileLayout title="Verification">
+            <ProfileLayout :title="$t('verification.title')">
                 <div class="space-y-6">
                     <!-- Welcome Section with Animation -->
                     <div v-if="showIntro" class="p-6 text-center">
@@ -87,27 +90,27 @@ const handleVerificationComplete = (methodId) => {
                                 :loop="true"
                             />
                         </div>
-                        <h2 class="text-2xl font-bold dark:text-dark-ex-black1 text-ex-black1 mb-2">Improve Your Account To New Stage</h2>
-                        <p class="dark:text-dark-ex-black1 text-ex-black1">You Can Experience More Open Transactions With Your Authentication</p>
+                        <h2 class="text-2xl font-bold dark:text-dark-ex-black1 text-ex-black1 mb-2">{{ $t('verification.welcome') }}</h2>
+                        <p class="dark:text-dark-ex-black1 text-ex-black1">{{ $t('verification.welcomeDescription') }}</p>
                         
                         <div class="flex justify-around mt-8">
                             <div class="text-center">
                                 <div class="dark:text-dark-ex-black1 text-ex-black1">
                                     <Icon name="Camera-3" size="2xl" />
                                 </div>
-                                <p class="dark:text-dark-ex-black1 text-ex-black1 font-bold">SMP Rear<br>Camera</p>
+                                <p class="dark:text-dark-ex-black1 text-ex-black1 font-bold">{{ $t('verification.smpRearCamera') }}</p>
                             </div>
                             <div class="text-center">
                                 <div class="dark:text-dark-ex-black1 text-ex-black1">
                                     <Icon name="transform" size="2xl" />
                                 </div>
-                                <p class="dark:text-dark-ex-black1 text-ex-black1 font-bold">SMP Rear<br>Camera</p>
+                                <p class="dark:text-dark-ex-black1 text-ex-black1 font-bold">{{ $t('verification.smpRearCamera') }}</p>
                             </div>
                             <div class="text-center">
                                 <div class="dark:text-dark-ex-black1 text-ex-black1">
                                     <Icon name="flash-light" size="2xl" />
                                 </div>
-                                <p class="dark:text-dark-ex-black1 text-ex-black1 font-bold">SMP Rear<br>Camera</p>
+                                <p class="dark:text-dark-ex-black1 text-ex-black1 font-bold">{{ $t('verification.smpRearCamera') }}</p>
                             </div>
                         </div>
 
@@ -115,13 +118,13 @@ const handleVerificationComplete = (methodId) => {
                             @click="showIntro = false"
                             class="w-full bg-ex-success text-white rounded-xl py-4 mt-12 font-semibold"
                         >
-                            Continue
+                            {{ $t('common.continue') }}
                         </button>
                     </div>
 
                     <!-- Verification Methods -->
                     <div v-if="!showIntro" class="space-y-2">
-                        <h3 class="text-xl text-white px-2">Please Select One Of The Verification Methods.</h3>
+                        <h3 class="text-xl text-white px-2">{{ $t('verification.selectMethod') }}</h3>
                         <div v-for="method in verificationMethods" 
                             :key="method.id"
                             @click="handleMethodClick(method.id)"
@@ -134,8 +137,8 @@ const handleVerificationComplete = (methodId) => {
                                 <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">{{ method.name }}</span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <span v-if="method.status === 'pending'" class="text-ex-warning">Pending</span>
-                                <span v-else-if="method.status === 'verified'" class="text-ex-success">Verified</span>
+                                <span v-if="method.status === 'pending'" class="text-ex-warning">{{ $t('common.pending') }}</span>
+                                <span v-else-if="method.status === 'verified'" class="text-ex-success">{{ $t('common.verified') }}</span>
                                 <div v-if="!method.status" class="dark:text-dark-ex-black1 text-ex-black1">
                                     <Icon name="Plus-3" size="xl" />
                                 </div>

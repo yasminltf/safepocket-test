@@ -46,51 +46,51 @@ const save = () => {
 <template>
     <BaseModal 
         :show="show" 
-        title="New Bank Account"
-        subtitle="Please enter your bank account information."
+        :title="$t('bank.addNew')"
+        :subtitle="$t('bank.description')"
         @update:show="$emit('update:show', $event)"
     >
         <div class="space-y-4 mt-4">
             <Dropdown
                 v-model="formData.country"
                 :options="countries"
-                label="Country"
-                placeholder="Country"
+                :label="$t('bank.country')"
+                :placeholder="$t('bank.country')"
                 icon="global"
             />
 
             <TextInput
                 v-model="formData.bankName"
-                label="Bank Name"
-                placeholder="Bank Name"
+                :label="$t('bank.bank')"
+                :placeholder="$t('bank.bank')"
                 icon="bank"
             />
 
             <TextInput
                 v-model="formData.accountName"
-                label="Beneficiary Account Name"
-                placeholder="Beneficiary Account Name"
+                :label="$t('bank.name')"
+                :placeholder="$t('bank.name')"
                 icon="Profile-3"
             />
 
             <TextInput
                 v-model="formData.swiftCode"
-                label="Swift/Bic Code"
-                placeholder="Swift/Bic Code"
+                :label="$t('bank.swiftCode')"
+                :placeholder="$t('bank.swiftCode')"
                 icon="code"
             />
 
             <TextInput
                 v-model="formData.iban"
-                label="IBAN"
-                placeholder="IBAN"
+                :label="$t('bank.iban')"
+                :placeholder="$t('bank.iban')"
                 icon="code"
             />
 
             <TextInput
                 v-model="formData.additionalInfo"
-                label="Additional Information"
-                placeholder="Additional Information"
+                :label="$t('bank.additionalInfo')"
+                :placeholder="$t('bank.additionalInfo')"
                 type="textarea"
                 rows="6"
                 icon="Document-3"
@@ -101,7 +101,7 @@ const save = () => {
             @click="save"
             class="w-full bg-ex-success text-white rounded-xl py-4 mt-6 flex items-center justify-center gap-2 font-semibold"
         >
-            Done
+            {{ $t('common.done') }}
         </button>
     </BaseModal>
 </template> 
