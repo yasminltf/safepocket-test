@@ -4,6 +4,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import PinCodeInfoModal from '@/Components/Modals/PinCodeInfoModal.vue';
+import TwoFactorModal from '@/Components/Modals/TwoFactorModal.vue';
 import { router } from '@inertiajs/vue3';
 
 const props = defineProps({
@@ -14,21 +15,21 @@ const props = defineProps({
     pinEnabled: {
         type: Boolean,
         default: false
+    },
+    userEmail: {
+        type: String,
+        required: true
     }
 });
 
 const twoFactorEnabled = ref(props.twoFactorEnabled);
 const pinCodeEnabled = ref(props.pinEnabled);
 const showPinCodeInfo = ref(false);
+const showTwoFactorModal = ref(false);
 
 const toggleTwoFactor = () => {
     if (!twoFactorEnabled.value) {
-        router.post(route('profile.security.enable-2fa'), {}, {
-            preserveScroll: true,
-            onSuccess: () => {
-                twoFactorEnabled.value = true;
-            }
-        });
+        showTwoFactorModal.value = true;
     } else {
         router.post(route('profile.security.disable-2fa'), {}, {
             preserveScroll: true,
@@ -37,6 +38,16 @@ const toggleTwoFactor = () => {
             }
         });
     }
+};
+
+const handleTwoFactorConfirm = () => {
+    router.post(route('profile.security.enable-2fa'), {}, {
+        preserveScroll: true,
+        onSuccess: () => {
+            showTwoFactorModal.value = false;
+            twoFactorEnabled.value = true;
+        }
+    });
 };
 
 const handlePinCodeClick = () => {
@@ -77,7 +88,7 @@ const handlePinCodeClick = () => {
                                 </div>
                                 <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">{{ $t('settings.twoFactor') }}</span>
                             </div>
-                            <div class="text-ex-gray4">
+                            <div class="text-ex-gray4" :class="{ 'text-ex-success': twoFactorEnabled }">
                                 {{ twoFactorEnabled ? $t('common.on') : $t('common.off') }}
                             </div>
                         </div>
@@ -105,6 +116,13 @@ const handlePinCodeClick = () => {
             <PinCodeInfoModal
                 v-if="!pinCodeEnabled"
                 v-model:show="showPinCodeInfo"
+            />
+
+            <!-- Two Factor Modal -->
+            <TwoFactorModal
+                v-model:show="showTwoFactorModal"
+                :user-email="userEmail"
+                @confirm="handleTwoFactorConfirm"
             />
         </div>
     </AppLayout>

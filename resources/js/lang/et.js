@@ -28,7 +28,6 @@ export default {
         enterNewPassword: 'Sisesta oma uus parool',
         reEnterNewPassword: 'Sisesta uuesti oma uus parool',
         twoFactor: '2-Astmeline Kinnitamine',
-        twoFactorDescription: '2-Astmeline Kinnitamine, Teie Kontole Sisselogimiseks Saadetakse Parool E-posti Aadressile',
         enterCode: 'Sisesta Kood',
         enterVerificationCode: 'Sisesta kinnituskood',
         pinCode: 'PIN-kood',
@@ -37,7 +36,9 @@ export default {
         confirmPin: 'Kinnita Oma PIN',
         forgotPin: 'Unustasin PIN-koodi',
         forgotPincode: 'Unustasin PIN-koodi',
-        forgotPinDescription: 'Kui Unustate Oma PIN-koodi Ja Soovite Uut PIN-koodi, Võtke Ühendust Toega.'
+        forgotPinDescription: 'Kui Unustate Oma PIN-koodi Ja Soovite Uut PIN-koodi, Võtke Ühendust Toega.',
+        twoFactorDescription: '2-Astmeline Kinnitamine, Teie Kontole Sisselogimiseks Saadetakse Parool E-posti Aadressile',
+        twoFactorDescription2: 'ja teil tuleb sisestada parool e-posti aadressilt.'
     },
     profile: {
         title: 'Profiil',

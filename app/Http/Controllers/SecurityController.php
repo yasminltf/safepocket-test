@@ -58,14 +58,19 @@ class SecurityController extends Controller
         // Store code in session
         session(['2fa_code' => $code]);
         
-        // Send code via email
-        // TODO: Create and use proper email template
+        // TODO: Implement email sending
+        // Temporarily disabled until email setup is complete
+        /*
         Mail::raw("Your verification code is: {$code}", function($message) use ($user) {
             $message->to($user->email)
                    ->subject('2FA Verification Code');
         });
+        */
 
-        return response()->json(['message' => 'Verification code sent']);
+        $user->two_factor_enabled = true;
+        $user->save();
+
+        return redirect()->route('profile.security')->with('message', '2FA enabled successfully');
     }
 
     public function verify2FA(Request $request)
@@ -93,7 +98,7 @@ class SecurityController extends Controller
         $user->two_factor_enabled = false;
         $user->save();
 
-        return response()->json(['message' => '2FA disabled successfully']);
+        return redirect()->route('profile.security')->with('message', '2FA disabled successfully');
     }
 
     public function setPin(Request $request)
@@ -124,6 +129,7 @@ class SecurityController extends Controller
         return Inertia::render('Profile/Security', [
             'twoFactorEnabled' => $user->two_factor_enabled,
             'pinEnabled' => $user->pin_enabled,
+            'userEmail' => $user->email,
         ]);
     }
 }

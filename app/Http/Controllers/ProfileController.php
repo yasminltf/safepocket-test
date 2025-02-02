@@ -135,6 +135,7 @@ class ProfileController extends Controller
         return Inertia::render('Profile/Security', [
             'twoFactorEnabled' => $user->two_factor_enabled,
             'pinEnabled' => $user->pin_enabled,
+            'userEmail' => $user->email,
         ]);
     }
 

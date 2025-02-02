@@ -27,7 +27,6 @@ export default {
         enterNewPassword: 'Enter your new password',
         reEnterNewPassword: 'Re-enter your new password',
         twoFactor: '2 Step Verification',
-        twoFactorDescription: '2step Verification, In Exchange For Logging Into Your Account, A Password Will Be Sent To The Email Address',
         enterCode: 'Enter Code',
         enterVerificationCode: 'Enter verification code',
         pinCode: 'Pin Code',
@@ -36,7 +35,9 @@ export default {
         confirmPin: 'Confirm Your Pin',
         forgotPin: 'Forgot Pin',
         forgotPincode: 'Forgot Pincode',
-        forgotPinDescription: 'If You Forget Your PIN Code And Receive A New PIN Code, Please Contact Support.'
+        forgotPinDescription: 'If You Forget Your PIN Code And Receive A New PIN Code, Please Contact Support.',
+        twoFactorDescription: 'In order to activate 2 factor authentication, a link will be sent to the email address',
+        twoFactorDescription2: 'and you must click on the link to activate 2 factor authentication.'
     },
     profile: {
         title: 'Profile',
