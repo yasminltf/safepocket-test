@@ -26,7 +26,7 @@ const menuItems = [
     { name: 'Wallet', icon: 'Wallet-3', route: route('wallet.index'), url: '/wallet', activeIcon: 'Wallet' },
     { name: 'Transaction', icon: 'Swap-3', route: route('transaction.index'), url: '/transactions', activeIcon: 'Swap' },
     { name: 'Chat', icon: 'Chat-3', route: route('chat.index'), url: '/chat', activeIcon: 'Chat' },
-    { name: 'Profile', icon: 'Profile-3', route: route('profile.index'), url: '/profile', activeIcon: 'Profile' },
+    { name: 'Profile', icon: 'Profile-3', route: route('profile.index'), url: '/profile', activeIcon: 'Profile' }
 ];
 </script>
 

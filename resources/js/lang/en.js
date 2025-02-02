@@ -249,5 +249,15 @@ export default {
         transaction: 'Transaction',
         chat: 'Chat',
         profile: 'Profile'
+    },
+    support: {
+        title: 'Support',
+        security: 'Security',
+        create_ticket: 'Create New Ticket',
+        status: {
+            pending: 'Pending',
+            completed: 'Completed',
+            closed: 'Closed'
+        }
     }
 }; 

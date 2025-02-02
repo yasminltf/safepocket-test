@@ -14,6 +14,7 @@ use App\Http\Controllers\Auth\SignUpController;
 use App\Http\Controllers\UserVerificationController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\SecurityController;
+use App\Http\Controllers\SupportController;
 
 Route::get('/', function () {
     return Inertia::render('Welcome', [
@@ -41,7 +42,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profile/address', [ProfileController::class, 'address'])->name('profile.address');
     Route::get('/profile/address/{id}', [ProfileController::class, 'addressDetail'])->name('profile.address.detail');
     Route::get('/profile/bank', [ProfileController::class, 'bank'])->name('profile.bank');
-    Route::get('/profile/support', [ProfileController::class, 'support'])->name('profile.support');
     Route::get('/profile/passport-verification', [ProfileController::class, 'passportVerification'])->name('profile.passport-verification');
     Route::get('/profile/national-id-verification', [ProfileController::class, 'nationalIdVerification'])->name('profile.national-id-verification');
     Route::get('/profile/driver-license-verification', [ProfileController::class, 'driverLicenseVerification'])->name('profile.driver-license-verification');
@@ -90,6 +90,12 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/forgot-pin-ticket', [SecurityController::class, 'createForgotPinTicket'])
             ->name('forgot-pin-ticket');
     });
+
+    // Support routes
+    Route::get('/support', [SupportController::class, 'index'])->name('support.index');
+    Route::post('/support', [SupportController::class, 'store'])->name('support.store');
+    Route::put('/support/{ticket}', [SupportController::class, 'update'])->name('support.update');
+    Route::post('/support/{ticket}/reply', [SupportController::class, 'reply'])->name('support.reply');
 });
 
 Route::middleware('guest')->group(function () {

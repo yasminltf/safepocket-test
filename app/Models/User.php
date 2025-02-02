@@ -60,4 +60,9 @@ class User extends Authenticatable implements FilamentUser
     {
         return $this->hasOne(UserVerification::class);
     }
+
+    public function supportTickets()
+    {
+        return $this->hasMany(SupportTicket::class);
+    }
 }

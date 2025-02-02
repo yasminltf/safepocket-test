@@ -159,7 +159,7 @@ defineProps({
                 </div>
             </Link>
 
-            <Link :href="route('profile.support')" class="flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2">
+            <Link :href="route('support.index')" class="flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2">
                 <div class="flex items-center gap-4">
                     <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                         <Icon name="headphones-1" size="2xl" />

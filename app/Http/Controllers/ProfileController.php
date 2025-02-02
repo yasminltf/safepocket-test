@@ -103,11 +103,6 @@ class ProfileController extends Controller
         return Inertia::render('Profile/Bank');
     }
 
-    public function support()
-    {
-        return Inertia::render('Profile/Support');
-    }
-
     public function passportVerification()
     {
         return Inertia::render('Profile/PassportVerification');
