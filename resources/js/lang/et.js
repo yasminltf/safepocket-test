@@ -11,7 +11,13 @@ export default {
         language: 'Keel',
         security: 'Turvalisus',
         devices: 'Seadmed',
-        languageDescription: 'Palun valige oma keel.'
+        languageDescription: 'Palun valige oma keel.',
+        thisDevice: 'See Seade',
+        otherDevices: 'Teised Seadmed',
+        terminateSession: 'Lõpeta Sessioon',
+        terminateSessionDescription: 'Oled kindel, et soovid lõpetada selle sessiooni?',
+        terminateSessionConfirm: 'Jah, Lõpeta Sessioon',
+        deviceDetails: 'Seadme Üksikasjad'
     },
     profile: {
         title: 'Profiil',

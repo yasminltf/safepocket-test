@@ -4,88 +4,77 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import DeviceDetailModal from '@/Components/Modals/DeviceDetailModal.vue';
+import { router } from '@inertiajs/vue3';
 
-const showDeviceDetail = ref(false);
-const selectedDevice = ref(null);
-
-const currentDevice = ref({
-    id: 1,
-    name: 'Iphone 15 Pro Max',
-    date: '09-09-20 - 20:30',
-    location: 'Düsseldorf, Germany',
-    type: 'mobile'
+const props = defineProps({
+    devices: {
+        type: Array,
+        required: true
+    }
 });
 
-const otherDevices = ref([
-    {
-        id: 2,
-        name: 'ASUS H6MXE',
-        date: '09-09-20 - 20:30',
-        location: 'Helsinki, Finland',
-        type: 'desktop'
-    },
-    {
-        id: 3,
-        name: 'Huawei Y9 Prime 2019',
-        date: '09-09-20 - 20:30',
-        location: 'Düsseldorf, Germany',
-        type: 'mobile'
-    }
-]);
+const selectedDevice = ref(null);
+const showDeviceDetail = ref(false);
 
-const handleDeviceClick = (device) => {
+const showDeviceDetails = (device) => {
     selectedDevice.value = device;
     showDeviceDetail.value = true;
 };
 
-const handleSignOut = (deviceId) => {
-    // API call to sign out device
-    otherDevices.value = otherDevices.value.filter(d => d.id !== deviceId);
-    showDeviceDetail.value = false;
+const terminateSession = (deviceId) => {
+    router.post(route('profile.settings.devices.terminate', { deviceId }), {}, {
+        preserveScroll: true,
+        onSuccess: () => {
+            showDeviceDetail.value = false;
+        }
+    });
 };
 </script>
 
 <template>
     <AppLayout>
         <div class="min-h-screen">
-            <ProfileLayout title="Devices">
-                <div class="space-y-6">
-                    <!-- Current Device -->
-                    <div class="space-y-2">
-                        <h3 class="text-ex-success px-2">This Device</h3>
-                        <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4">
+            <ProfileLayout :title="$t('settings.devices')" backRoute="profile.settings">
+                <div class="space-y-4">
+                    <!-- Current Device Section -->
+                    <div class="mb-6">
+                        <h2 class="text-ex-success mb-4">{{ $t('settings.thisDevice') }}</h2>
+                        <div v-for="device in devices.filter(d => d.isCurrentDevice)" 
+                             :key="device.id"
+                             class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
+                             @click="showDeviceDetails(device)">
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-4">
                                     <div class="text-ex-gray4">
-                                        <Icon :name="currentDevice.type === 'mobile' ? 'mobile' : 'monitor'" size="2xl" />
+                                        <Icon :name="device.type === 'mobile' ? 'mobile-2' : 'monitor'" size="2xl" />
                                     </div>
-                                    <div class="space-y-1">
-                                        <div class="dark:text-dark-ex-black3 text-ex-black3">{{ currentDevice.name }}</div>
-                                        <div class="text-ex-gray4 text-sm">{{ currentDevice.date }}</div>
+                                    <div class="flex flex-col">
+                                        <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">{{ device.name }}</span>
+                                        <span class="text-ex-gray4 text-sm">{{ device.date }}</span>
                                     </div>
                                 </div>
                                 <div class="text-ex-gray4">
-                                    {{ currentDevice.location }}
+                                    {{ device.location }}
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Other Devices -->
-                    <div v-if="otherDevices.length" class="space-y-2">
-                        <h3 class="text-ex-gray4 px-2">Other Devices:</h3>
-                        <div v-for="device in otherDevices" 
-                            :key="device.id"
-                            class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
-                            @click="handleDeviceClick(device)">
+                    <!-- Other Devices Section -->
+                    <div>
+                        <h2 class="text-ex-gray4 mb-4">{{ $t('settings.otherDevices') }}</h2>
+                        <div v-for="device in devices.filter(d => !d.isCurrentDevice)" 
+                             :key="device.id"
+                             class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer mb-4"
+                             @click="showDeviceDetails(device)">
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-4">
                                     <div class="text-ex-gray4">
-                                        <Icon :name="device.type === 'mobile' ? 'mobile' : 'monitor'" size="2xl" />
+                                        <Icon :name="device.type === 'mobile' ? 'mobile-2' : 'monitor'" size="2xl" />
                                     </div>
-                                    <div class="space-y-1">
-                                        <div class="dark:text-dark-ex-black3 text-ex-black3">{{ device.name }}</div>
-                                        <div class="text-ex-gray4 text-sm">{{ device.date }}</div>
+                                    <div class="flex flex-col">
+                                        <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">{{ device.name }}</span>
+                                        <span class="text-ex-gray4 text-sm">{{ device.date }}</span>
                                     </div>
                                 </div>
                                 <div class="text-ex-gray4">
@@ -100,9 +89,10 @@ const handleSignOut = (deviceId) => {
             <!-- Device Detail Modal -->
             <DeviceDetailModal
                 v-if="selectedDevice"
-                v-model:show="showDeviceDetail"
+                :show="showDeviceDetail"
                 :device="selectedDevice"
-                @sign-out="handleSignOut"
+                @update:show="showDeviceDetail = false"
+                @terminate="terminateSession"
             />
         </div>
     </AppLayout>

@@ -10,61 +10,48 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['update:show', 'sign-out']);
-
-const handleSignOut = () => {
-    emit('sign-out', props.device.id);
-};
+const emit = defineEmits(['update:show', 'terminate']);
 </script>
 
 <template>
-    <BaseModal :show="show" @update:show="$emit('update:show', $event)">
-        <div class="p-6 space-y-6">
-            <div class="flex justify-between items-center">
-                <h2 class="text-2xl font-bold dark:text-dark-ex-black3 text-ex-black3">{{ device.name }}</h2>
-                <button @click="$emit('update:show', false)" class="text-ex-gray4">
-                    <Icon name="close" size="xl" />
+    <BaseModal :title="$t('settings.deviceDetails')" :show="show" @update:show="$emit('update:show', $event)">
+        <div class="p-6 bg-white dark:bg-dark-ex-black rounded-t-3xl">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-xl text-ex-black3 dark:text-white">{{ device.name }}</h2>
+            </div>
+
+            <div class="space-y-6">
+                <!-- OS Version -->
+                <div class="flex items-center gap-4 border-b border-ex-gray2 dark:border-ex-black2 pb-6">
+                    <div class="text-ex-gray4">
+                        <Icon name="info-circle" size="xl" />
+                    </div>
+                    <span class="text-ex-black3 dark:text-white">{{ device.details.os }}</span>
+                </div>
+
+                <!-- Location -->
+                <div class="flex items-center gap-4 border-b border-ex-gray2 dark:border-ex-black2 pb-6">
+                    <div class="text-ex-gray4">
+                        <Icon name="Location-3" size="xl" />
+                    </div>
+                    <span class="text-ex-black3 dark:text-white">{{ device.details.location }}</span>
+                </div>
+
+                <!-- Last Active -->
+                <div class="flex items-center gap-4 pb-6">
+                    <div class="text-ex-gray4">
+                        <Icon name="clock" size="xl" />
+                    </div>
+                    <span class="text-ex-black3 dark:text-white">{{ device.details.lastActive }}</span>
+                </div>
+
+                <!-- Terminate Session Button -->
+                <button 
+                    @click="$emit('terminate', device.id)"
+                    class="w-full py-4 px-6 rounded-xl border-2 border-ex-error text-ex-error hover:bg-ex-error hover:text-white transition-colors">
+                    {{ $t('settings.terminateSession') }}
                 </button>
             </div>
-
-            <!-- Device Info -->
-            <div class="space-y-6">
-                <div class="flex items-center gap-4">
-                    <div class="text-ex-gray4">
-                        <Icon name="info-circle" size="2xl" />
-                    </div>
-                    <div class="space-y-1">
-                        <div class="text-ex-gray4 text-sm">Android Version</div>
-                        <div class="dark:text-dark-ex-black3 text-ex-black3">Android 11.4.2</div>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-4">
-                    <div class="text-ex-gray4">
-                        <Icon name="location" size="2xl" />
-                    </div>
-                    <div class="space-y-1">
-                        <div class="text-ex-gray4 text-sm">Location</div>
-                        <div class="dark:text-dark-ex-black3 text-ex-black3">{{ device.location }}</div>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-4">
-                    <div class="text-ex-gray4">
-                        <Icon name="clock" size="2xl" />
-                    </div>
-                    <div class="space-y-1">
-                        <div class="text-ex-gray4 text-sm">Last Active</div>
-                        <div class="dark:text-dark-ex-black3 text-ex-black3">Today At 16:50</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Sign Out Button -->
-            <button @click="handleSignOut"
-                class="w-full bg-ex-danger text-white rounded-xl py-4 font-semibold">
-                Terminate Session
-            </button>
         </div>
     </BaseModal>
 </template> 

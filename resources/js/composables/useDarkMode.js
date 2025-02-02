@@ -7,30 +7,24 @@ const initializeTheme = () => {
     if (savedTheme) {
         return savedTheme === 'dark';
     }
-    const systemPreference = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    return systemPreference;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
 };
 
-// Initialize the dark mode state immediately
+// Initialize the dark mode state
 const isDark = ref(initializeTheme());
 
-// Apply the initial theme
+// Apply theme changes
 const applyTheme = (dark) => {
     const html = document.documentElement;
-    
-    // Force remove first
-    html.classList.remove('dark');
     
     if (dark) {
         html.classList.add('dark');
         html.style.colorScheme = 'dark';
     } else {
+        html.classList.remove('dark');
         html.style.colorScheme = 'light';
     }
 };
-
-// Apply theme immediately
-applyTheme(isDark.value);
 
 export function useDarkMode() {
     const toggleDarkMode = () => {

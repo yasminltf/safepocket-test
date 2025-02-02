@@ -16,6 +16,10 @@ defineProps({
     showMenuButton: {
         type: Boolean,
         default: false
+    },
+    backRoute: {
+        type: String,
+        required: false
     }
 });
 
@@ -28,7 +32,7 @@ const showMenuModal = ref(false);
         <!-- Header -->
         <div class="dark:bg-dark-ex-white bg-ex-white border-b border-ex-gray2 dark:border-ex-black2 flex items-center justify-between mt-12 mb-4 px-6 pb-12 pt-4">
             <div class="flex items-center">
-                <Link :href="route('profile.index')" class="dark:text-dark-ex-black3 text-ex-black3">
+                <Link :href="backRoute ? route(backRoute) : route('profile.index')" class="dark:text-dark-ex-black3 text-ex-black3">
                     <Icon name="arrow-left-2" size="2xl" />
                 </Link>
                 <h1 class="dark:text-dark-ex-black3 text-ex-black3 text-xl ml-4">{{ title }}</h1>

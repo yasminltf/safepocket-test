@@ -2,6 +2,7 @@
 import { ref, provide } from 'vue';
 import Icon from '@/Components/Icon.vue';
 import { Link } from '@inertiajs/vue3';
+import { useDarkMode } from '@/composables/useDarkMode';
 
 const props = defineProps({
     hideBottomNav: {
@@ -16,6 +17,9 @@ provide('isCollapsed', isCollapsed);
 const toggleCollapse = () => {
     isCollapsed.value = !isCollapsed.value;
 };
+
+// Initialize dark mode at the app layout level
+const { isDark } = useDarkMode();
 
 const menuItems = [
     { name: 'Home', icon: 'Home-2', route: route('dashboard'), url: '/dashboard', activeIcon: 'Component' },

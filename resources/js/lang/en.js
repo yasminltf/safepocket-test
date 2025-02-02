@@ -11,7 +11,13 @@ export default {
         language: 'Language',
         security: 'Security',
         devices: 'Devices',
-        languageDescription: 'Please Select Your Language.'
+        languageDescription: 'Please Select Your Language.',
+        thisDevice: 'This Device',
+        otherDevices: 'Other Devices',
+        terminateSession: 'Terminate Session',
+        terminateSessionDescription: 'Are you sure you want to terminate this session?',
+        terminateSessionConfirm: 'Yes, Terminate Session',
+        deviceDetails: 'Device Details'
     },
     profile: {
         title: 'Profile',

@@ -11,7 +11,13 @@ export default {
         language: 'Язык',
         security: 'Безопасность',
         devices: 'Устройства',
-        languageDescription: 'Пожалуйста, выберите ваш язык.'
+        languageDescription: 'Пожалуйста, выберите ваш язык.',
+        thisDevice: 'Это Устройство',
+        otherDevices: 'Другие Устройства',
+        terminateSession: 'Завершить Сессию',
+        terminateSessionDescription: 'Вы уверены, что хотите завершить эту сессию?',
+        terminateSessionConfirm: 'Да, Завершить Сессию',
+        deviceDetails: 'Устройство Детали'
     },
     profile: {
         title: 'Профиль',

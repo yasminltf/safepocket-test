@@ -48,6 +48,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profile/settings/security', [ProfileController::class, 'security'])->name('profile.settings.security');
     Route::get('/profile/settings/devices', [ProfileController::class, 'devices'])->name('profile.settings.devices');
     Route::post('/profile/update-language', [ProfileController::class, 'updateLanguage'])->name('profile.update-language');
+    Route::post('/profile/settings/devices/{deviceId}/terminate', [ProfileController::class, 'terminateSession'])->name('profile.settings.devices.terminate');
     
     // Legal routes
     Route::get('/agreement', [PageController::class, 'agreement'])->name('agreement');
