@@ -38,7 +38,7 @@ const goToSecurity = () => {
 };
 
 const goToDevices = () => {
-    router.visit(route('profile.settings.devices'));
+    router.visit(route('profile.devices'));
 };
 </script>
 
