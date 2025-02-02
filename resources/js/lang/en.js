@@ -1,7 +1,7 @@
 export default {
     menu: {
         title: 'Menu',
-        settings: 'Setting',
+        settings: 'Settings',
         userAgreement: 'User Agreement',
         privacyPolicy: 'Privacy And Policy',
         signOut: 'Sign Out'
@@ -10,7 +10,8 @@ export default {
         darkMode: 'Dark Mode',
         language: 'Language',
         security: 'Security',
-        devices: 'Devices'
+        devices: 'Devices',
+        languageDescription: 'Please Select Your Language.'
     },
     profile: {
         title: 'Profile',

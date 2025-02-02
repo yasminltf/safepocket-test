@@ -29,7 +29,7 @@ const save = () => {
     <BaseModal :show="show" :title="$t('profile.genderModal.title')" @update:show="$emit('update:show', $event)">
         <div class="space-y-4">
             <button @click="selectedGender = 'male'"
-                class="w-full dark:bg-dark-ex-white bg-ex-black1 rounded-xl p-4 flex items-center justify-between"
+                class="w-full dark:bg-dark-ex-white bg-ex-white rounded-xl p-4 flex items-center justify-between"
                 :class="{ 'border-2 border-ex-success': selectedGender === 'male' }">
                 <span
                     :class="{ 'text-ex-success': selectedGender === 'male', 'dark:text-dark-ex-black3 text-ex-black3': selectedGender !== 'male' }">
@@ -42,7 +42,7 @@ const save = () => {
             </button>
 
             <button @click="selectedGender = 'female'"
-                class="w-full dark:bg-dark-ex-white bg-ex-black1 rounded-xl p-4 flex items-center justify-between"
+                class="w-full dark:bg-dark-ex-white bg-ex-white rounded-xl p-4 flex items-center justify-between"
                 :class="{ 'border-2 border-ex-success': selectedGender === 'female' }">
                 <span
                     :class="{ 'text-ex-success': selectedGender === 'female', 'dark:text-dark-ex-black3 text-ex-black3': selectedGender !== 'female' }">
@@ -59,7 +59,7 @@ const save = () => {
             class="w-full bg-ex-success text-white rounded-xl py-4 mt-6 flex items-center justify-center gap-2"
             :disabled="!selectedGender">
             <Icon name="Tick-Square-3" size="xl" />
-            {{ $t('profile.genderModal.save') }}
+            {{ $t('common.save') }}
         </button>
     </BaseModal>
 </template>

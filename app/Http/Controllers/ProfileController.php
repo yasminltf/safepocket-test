@@ -137,4 +137,21 @@ class ProfileController extends Controller
     {
         return Inertia::render('Profile/Devices');
     }
+
+    public function updateLanguage(Request $request)
+    {
+        $request->validate([
+            'language' => ['required', 'string', 'in:en,et,ru'],
+        ]);
+
+        $user = $request->user();
+        $user->update([
+            'locale' => $request->language,
+        ]);
+
+        app()->setLocale($request->language);
+        session()->put('locale', $request->language);
+        
+        return Inertia::location(url()->previous());
+    }
 }

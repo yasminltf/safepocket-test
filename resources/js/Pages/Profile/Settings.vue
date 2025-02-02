@@ -23,8 +23,12 @@ const handleLanguageChange = (lang) => {
     currentLanguage.value = lang;
     router.post(route('profile.update-language'), { language: lang }, {
         preserveScroll: true,
+        preserveState: true,
         onSuccess: () => {
             showLanguageModal.value = false;
+        },
+        onError: () => {
+            currentLanguage.value = usePage().props.locale;
         }
     });
 };
@@ -41,7 +45,7 @@ const goToDevices = () => {
 <template>
     <AppLayout>
         <div class="min-h-screen">
-            <ProfileLayout title="Setting">
+            <ProfileLayout :title="$t('menu.settings')">
                 <div class="space-y-4">
                     <!-- Dark Mode Toggle -->
                     <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4">
@@ -50,7 +54,7 @@ const goToDevices = () => {
                                 <div class="text-ex-gray4">
                                     <Icon name="moon" size="2xl" />
                                 </div>
-                                <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">Dark Mode</span>
+                                <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">{{ $t('settings.darkMode') }}</span>
                             </div>
                             <button @click="toggleDarkMode" class="relative">
                                 <div class="w-14 h-8 bg-ex-gray4 rounded-full transition-colors duration-200"
@@ -70,7 +74,7 @@ const goToDevices = () => {
                                 <div class="text-ex-gray4">
                                     <Icon name="translate" size="2xl" />
                                 </div>
-                                <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">Language</span>
+                                <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">{{ $t('settings.language') }}</span>
                             </div>
                             <div class="flex items-center gap-2">
                                 <span class="text-ex-success">{{ languages[currentLanguage] }}</span>
@@ -85,9 +89,9 @@ const goToDevices = () => {
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <div class="text-ex-gray4">
-                                    <Icon name="shield-tick" size="2xl" />
+                                    <Icon name="security-2" size="2xl" />
                                 </div>
-                                <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">Security</span>
+                                <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">{{ $t('settings.security') }}</span>
                             </div>
                             <Icon name="arrow-right-3" class="text-ex-gray4" size="xl" />
                         </div>
@@ -99,9 +103,9 @@ const goToDevices = () => {
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <div class="text-ex-gray4">
-                                    <Icon name="mobile" size="2xl" />
+                                    <Icon name="monitor-mobbile" size="2xl" />
                                 </div>
-                                <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">Devices</span>
+                                <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">{{ $t('settings.devices') }}</span>
                             </div>
                             <Icon name="arrow-right-3" class="text-ex-gray4" size="xl" />
                         </div>
@@ -111,6 +115,8 @@ const goToDevices = () => {
 
             <!-- Language Modal -->
             <LanguageModal
+                :title="$t('settings.language')"
+                :subtitle="$t('settings.languageDescription')"
                 v-model:show="showLanguageModal"
                 :current-language="currentLanguage"
                 @select="handleLanguageChange"

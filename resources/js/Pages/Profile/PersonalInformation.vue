@@ -70,89 +70,90 @@ const getFormattedDateOfBirth = () => {
     <AppLayout :hide-bottom-nav="true">
         <ProfileLayout :title="$t('profile.personalInformation')">
             <!-- Email -->
-            <div class="dark:bg-dark-ex-white bg-ex-black1 rounded-xl p-4 py-5 flex items-center">
-                <div class="dark:text-dark-ex-gray5 text-ex-gray5 mr-3">
+            <div class="bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center">
+                <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
                     <Icon name="Message-3" size="2xl" />
                 </div>
                 <div>
-                    <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">{{ t('profile.email') }}</div>
-                    <div class="dark:text-dark-ex-black3 text-ex-black3">{{ userData.email }}</div>
+                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.email') }}</div>
+                    <div class="text-ex-black1 dark:text-dark-ex-black1">{{ userData.email }}</div>
                 </div>
             </div>
 
             <!-- Full Name -->
             <button @click="showNameModal = true"
-                class="w-full dark:bg-dark-ex-white bg-ex-black1 rounded-xl p-4 py-5 flex items-center justify-between">
+                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="dark:text-dark-ex-gray5 text-ex-gray5 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
                         <Icon name="Profile-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">{{ t('profile.fullName') }}</div>
-                        <div v-if="userData.firstName" class="dark:text-dark-ex-black3 text-ex-black3">{{ getFullName() }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.fullName') }}</div>
+                        <div v-if="userData.firstName" class="text-ex-black1 dark:text-dark-ex-black1">{{ getFullName() }}</div>
                     </div>
                 </div>
-                <div class="dark:text-dark-ex-black3 text-ex-black3">
+                <div class="text-ex-gray4 dark:text-dark-ex-gray4">
                     <Icon :name="userData.firstName ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
                 </div>
             </button>
 
             <!-- Phone Number -->
             <button @click="showPhoneModal = true"
-                class="w-full dark:bg-dark-ex-white bg-ex-black1 rounded-xl p-4 py-5 flex items-center justify-between">
+                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="dark:text-dark-ex-gray5 text-ex-gray5 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
                         <Icon name="Calling-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">{{ t('profile.phoneNumber') }}</div>
-                        <div v-if="userData.phoneNumber" class="dark:text-dark-ex-black3 text-ex-black3">
+                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.phoneNumber') }}</div>
+                        <div v-if="userData.phoneNumber" class="text-ex-black1 dark:text-dark-ex-black1">
                             +{{ userData.countryCode }} {{ userData.phoneNumber }}
                         </div>
                     </div>
                 </div>
-                <div class="dark:text-dark-ex-black3 text-ex-black3">
+                <div class="text-ex-gray4 dark:text-dark-ex-gray4">
                     <Icon :name="userData.phoneNumber ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
                 </div>
             </button>
 
             <!-- Date of Birth -->
             <button @click="showDateOfBirthModal = true"
-                class="w-full dark:bg-dark-ex-white bg-ex-black1 rounded-xl p-4 py-5 flex items-center justify-between">
+                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="dark:text-dark-ex-gray5 text-ex-gray5 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
                         <Icon name="Calendar-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">{{ t('profile.dateOfBirth') }}</div>
-                        <div v-if="userData.dateOfBirth" class="dark:text-dark-ex-black3 text-ex-black3">{{ getFormattedDateOfBirth() }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.dateOfBirth') }}</div>
+                        <div v-if="userData.dateOfBirth" class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedDateOfBirth() }}</div>
                     </div>
                 </div>
-                <div class="dark:text-dark-ex-black3 text-ex-black3">
+                <div class="text-ex-gray4 dark:text-dark-ex-gray4">
                     <Icon :name="userData.dateOfBirth.day && userData.dateOfBirth.month && userData.dateOfBirth.year ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
                 </div>
             </button>
 
             <!-- Gender -->
             <button @click="showGenderModal = true"
-                class="w-full dark:bg-dark-ex-white bg-ex-black1 rounded-xl p-4 py-5 flex items-center justify-between">
+                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="dark:text-dark-ex-gray5 text-ex-gray5 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
                         <Icon name="user-circle-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">{{ t('profile.gender') }}</div>
-                        <div v-if="userData.gender" class="dark:text-dark-ex-black3 text-ex-black3">{{ userData.gender }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.gender') }}</div>
+                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">{{ t('profile.genderModal.male') }}</div>
+                        <div v-if="userData.gender" class="dark:text-dark-ex-black1 text-ex-black1">{{ userData.gender }}</div>
                     </div>
                 </div>
-                <div class="dark:text-dark-ex-black3 text-ex-black3">
+                <div class="dark:text-dark-ex-gray4 text-ex-gray4">
                     <Icon :name="userData.gender ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
                 </div>
             </button>
 
             <!-- Profile Image -->
             <button
-                class="w-full dark:bg-dark-ex-white bg-ex-black1 rounded-xl p-4 py-5 flex items-center justify-between">
+                class="w-full dark:bg-dark-ex-white bg-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
                     <div class="dark:text-dark-ex-gray5 text-ex-gray5 mr-3">
                         <img src="https://i.pravatar.cc/150?img=1" alt="Profile"
@@ -162,7 +163,7 @@ const getFormattedDateOfBirth = () => {
                         <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">{{ t('profile.profileImage') }}</div>
                     </div>
                 </div>
-                <div class="dark:text-dark-ex-black3 text-ex-black3">
+                <div class="dark:text-dark-ex-gray4 text-ex-gray4">
                     <Icon :name="userData.gender ? 'Edit' : 'Plus-3'" size="2xl" />
                 </div>
             </button>

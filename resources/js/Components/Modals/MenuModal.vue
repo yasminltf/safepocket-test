@@ -51,13 +51,13 @@ const version = 'V23.8.2/2023';
 
 <template>
     <BaseModal :title="$t('menu.title')" :show="show" @update:show="$emit('update:show', $event)">
-        <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-t-3xl p-6 space-y-6">
+        <div class="bg-white dark:bg-dark-ex-white rounded-t-3xl p-6 space-y-6">
             <!-- Menu Items -->
             <div class="space-y-3">
                 <button v-for="item in menuItems" :key="item.id" 
                     @click="router.visit(route(item.route))"
-                    class="w-full flex justify-between font-semibold border-b border-ex-gray2 dark:border-dark-ex-gray2 items-center gap-4 px-4 py-3 hover:bg-ex-black2 dark:hover:bg-dark-ex-gray1 text-ex-black3 dark:text-dark-ex-black3">
-                    <div class="dark:text-dark-ex-gray5 flex items-center gap-4">
+                    class="w-full flex justify-between font-semibold border-b border-ex-gray2 dark:border-dark-ex-gray2 items-center gap-4 px-4 py-3 hover:bg-ex-gray1 dark:hover:bg-dark-ex-gray1 text-ex-black1 dark:text-dark-ex-black3">
+                    <div class="text-ex-gray5 dark:text-dark-ex-gray5 flex items-center gap-4">
                         <Icon :name="item.icon" size="2xl" />
                         <span class="ml-2">{{ $t(item.name) }}</span>
                     </div>
@@ -66,14 +66,14 @@ const version = 'V23.8.2/2023';
 
                 <!-- Sign Out Button -->
                 <button @click="showSignOutConfirm = true"
-                    class="w-full border-b border-ex-gray2 dark:border-dark-ex-gray2 flex items-center gap-4 px-4 py-3 hover:bg-ex-black2 dark:hover:bg-dark-ex-gray1 text-ex-error font-semibold">
+                    class="w-full border-b border-ex-gray2 dark:border-dark-ex-gray2 flex items-center gap-4 px-4 py-3 hover:bg-ex-gray1 dark:hover:bg-dark-ex-gray1 text-ex-error font-semibold">
                     <Icon name="Logout-3" size="2xl" />
                     <span>{{ $t('menu.signOut') }}</span>
                 </button>
             </div>
 
             <!-- Version -->
-            <div class="text-center text-ex-gray0 dark:text-dark-ex-gray0">
+            <div class="text-center text-ex-gray5 dark:text-dark-ex-gray0">
                 {{ version }}
             </div>
         </div>

@@ -24,9 +24,9 @@ const showMenuModal = ref(false);
 </script>
 
 <template>
-    <div class="dark:bg-dark-ex-gray1 bg-ex-black1 h-screen">
+    <div class="dark:bg-dark-ex-gray1 bg-ex-gray1 h-screen">
         <!-- Header -->
-        <div class="dark:bg-dark-ex-white bg-ex-black1 flex items-center justify-between mt-12 mb-4 px-6 pb-12 pt-4">
+        <div class="dark:bg-dark-ex-white bg-ex-white border-b border-ex-gray2 dark:border-ex-black2 flex items-center justify-between mt-12 mb-4 px-6 pb-12 pt-4">
             <div class="flex items-center">
                 <Link :href="route('profile.index')" class="dark:text-dark-ex-black3 text-ex-black3">
                     <Icon name="arrow-left-2" size="2xl" />

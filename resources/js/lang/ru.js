@@ -2,25 +2,66 @@ export default {
     menu: {
         title: 'Меню',
         settings: 'Настройки',
-        userAgreement: 'Пользовательское Соглашение',
-        privacyPolicy: 'Политика Конфиденциальности',
+        userAgreement: 'Пользовательское соглашение',
+        privacyPolicy: 'Политика конфиденциальности',
         signOut: 'Выйти'
     },
     settings: {
-        darkMode: 'Темный Режим',
+        darkMode: 'Темный режим',
         language: 'Язык',
         security: 'Безопасность',
-        devices: 'Устройства'
+        devices: 'Устройства',
+        languageDescription: 'Пожалуйста, выберите ваш язык.'
     },
     profile: {
         title: 'Профиль',
-        personalinformation: 'Личная Информация',
+        personalinformation: 'Личная информация',
         level: 'Уровень',
         verification: 'Верификация',
         address: 'Адрес',
         bank: 'Банк',
         support: 'Поддержка',
-        userId: 'ID Пользователя'
+        userId: 'ID пользователя',
+        completedTransactions: 'Завершенные транзакции',
+        totalTransactions: 'Всего транзакций',
+        review: 'Обзор',
+        notVerified: 'Не подтверждено',
+        notSet: 'Не установлено',
+        personalInformation: 'Личная информация',
+        starter: 'Начальный',
+        intermediate: 'Средний',
+        advanced: 'Продвинутый',
+        trustedMerchant: 'Доверенный продавец',
+        email: 'Эл. почта',
+        fullName: 'Полное имя',
+        phoneNumber: 'Номер телефона',
+        dateOfBirth: 'Дата рождения',
+        gender: 'Пол',
+        profileImage: 'Фото профиля',
+        nameModal: {
+            firstName: 'Имя',
+            middleName: 'Отчество',
+            lastName: 'Фамилия',
+            nameDescription: 'Пожалуйста, введите ваше полное имя. Эта информация будет использоваться для идентификации вас в системе.'
+        },
+        phoneModal: {
+            phoneDescription: 'Пожалуйста, введите ваш номер телефона. Эта информация будет использоваться для идентификации вас в системе.',
+            phoneNumber: 'Номер телефона',
+            sendCode: 'Отправить код'
+        },
+        dateOfBirthModal: {
+            title: 'Дата рождения',
+            day: 'День',
+            month: 'Месяц',
+            year: 'Год',
+            save: 'Сохранить'
+        },
+        genderModal: {
+            title: 'Пол',
+            male: 'Мужской',
+            female: 'Женский',
+            other: 'Другой'
+        }
     },
     address: {
         title: 'Адрес',

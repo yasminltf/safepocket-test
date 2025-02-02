@@ -26,91 +26,91 @@ defineProps({
 </script>
 
 <template>
-    <div class="user-level-container bg-white rounded-xl p-4">
+    <div class="user-level-container bg-white dark:bg-dark-ex-white rounded-xl p-4">
         <!-- Stage 1 -->
         <div class="stage-section">
             <div class="stage-header flex justify-between items-center mb-4">
-                <h3 class="text-xl font-semibold">Stage 1</h3>
+                <h3 class="text-xl font-semibold text-ex-black1 dark:text-ex-white">Stage 1</h3>
                 <span class="status-badge" :class="{ 'confirmed': stageOneStatus.phone && stageOneStatus.biometric && stageOneStatus.address }">
                     {{ stageOneStatus.phone && stageOneStatus.biometric && stageOneStatus.address ? 'confirmed' : 'incomplete' }}
                 </span>
             </div>
 
             <div class="required-info mb-6">
-                <h4 class="text-gray-600 mb-3">Required information</h4>
+                <h4 class="text-ex-gray4 dark:text-ex-gray0 mb-3">Required information</h4>
                 <div class="verification-list space-y-3">
                     <div class="flex items-center gap-2">
-                        <div class="check-icon" :class="{ 'verified': stageOneStatus.phone }">
+                        <div class="check-icon text-ex-gray4 dark:text-ex-gray0" :class="{ 'verified': stageOneStatus.phone }">
                             {{ stageOneStatus.phone ? '✓' : '○' }}
                         </div>
-                        <span>Phone Number</span>
+                        <span class="text-ex-black1 dark:text-ex-white">Phone Number</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <div class="check-icon" :class="{ 'verified': stageOneStatus.biometric }">
+                        <div class="check-icon text-ex-gray4 dark:text-ex-gray0" :class="{ 'verified': stageOneStatus.biometric }">
                             {{ stageOneStatus.biometric ? '✓' : '○' }}
                         </div>
-                        <span>Biometric verification</span>
+                        <span class="text-ex-black1 dark:text-ex-white">Biometric verification</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <div class="check-icon" :class="{ 'verified': stageOneStatus.address }">
+                        <div class="check-icon text-ex-gray4 dark:text-ex-gray0" :class="{ 'verified': stageOneStatus.address }">
                             {{ stageOneStatus.address ? '✓' : '○' }}
                         </div>
-                        <span>Address</span>
+                        <span class="text-ex-black1 dark:text-ex-white">Address</span>
                     </div>
                 </div>
             </div>
 
             <div class="facilities">
-                <h4 class="text-gray-600 mb-3">Facilities</h4>
+                <h4 class="text-ex-gray4 dark:text-ex-gray0 mb-3">Facilities</h4>
                 <div class="flex justify-between items-center">
                     <div class="flex items-center gap-2">
-                        <span class="check-icon verified">✓</span>
-                        <span>Number of open transactions</span>
+                        <span class="check-icon text-ex-success dark:text-dark-ex-success">✓</span>
+                        <span class="text-ex-black1 dark:text-ex-white">Number of open transactions</span>
                     </div>
-                    <span class="text-gray-600">{{ stageOneStatus.maxTransactions }}</span>
+                    <span class="text-ex-gray4 dark:text-ex-gray0">{{ stageOneStatus.maxTransactions }}</span>
                 </div>
             </div>
         </div>
 
-        <div class="divider my-6 border-t border-gray-200"></div>
+        <div class="divider my-6 border-t border-ex-gray2 dark:border-ex-black2"></div>
 
         <!-- Stage 2 -->
         <div class="stage-section">
             <div class="stage-header flex justify-between items-center mb-4">
-                <h3 class="text-xl font-semibold">Stage 2</h3>
+                <h3 class="text-xl font-semibold text-ex-black1 dark:text-ex-white">Stage 2</h3>
                 <span class="status-badge uncomplet">uncomplet</span>
             </div>
 
             <div class="required-info mb-6">
-                <h4 class="text-gray-600 mb-3">Required information</h4>
+                <h4 class="text-ex-gray4 dark:text-ex-gray0 mb-3">Required information</h4>
                 <div class="verification-list space-y-3">
                     <div class="flex items-center gap-2">
-                        <div class="check-icon">○</div>
-                        <span>Phone Number</span>
+                        <div class="check-icon text-ex-gray4 dark:text-ex-gray0">○</div>
+                        <span class="text-ex-black1 dark:text-ex-white">Phone Number</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <div class="check-icon">○</div>
-                        <span>Biometric verification</span>
+                        <div class="check-icon text-ex-gray4 dark:text-ex-gray0">○</div>
+                        <span class="text-ex-black1 dark:text-ex-white">Biometric verification</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <div class="check-icon">○</div>
-                        <span>Address</span>
+                        <div class="check-icon text-ex-gray4 dark:text-ex-gray0">○</div>
+                        <span class="text-ex-black1 dark:text-ex-white">Address</span>
                     </div>
                 </div>
             </div>
 
             <div class="facilities">
-                <h4 class="text-gray-600 mb-3">Facilities</h4>
+                <h4 class="text-ex-gray4 dark:text-ex-gray0 mb-3">Facilities</h4>
                 <div class="flex justify-between items-center">
                     <div class="flex items-center gap-2">
-                        <span class="check-icon verified">✓</span>
-                        <span>Number of open transactions</span>
+                        <span class="check-icon text-ex-success dark:text-dark-ex-success">✓</span>
+                        <span class="text-ex-black1 dark:text-ex-white">Number of open transactions</span>
                     </div>
-                    <span class="text-gray-600">{{ stageTwoStatus.maxTransactions }}</span>
+                    <span class="text-ex-gray4 dark:text-ex-gray0">{{ stageTwoStatus.maxTransactions }}</span>
                 </div>
             </div>
 
-            <button class="w-full mt-6 py-3 bg-primary-60 text-white rounded-lg hover:bg-primary-80 transition-colors">
+            <button class="w-full mt-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white rounded-lg hover:opacity-90 transition-colors">
                 Improve Your account to stage 2
             </button>
         </div>

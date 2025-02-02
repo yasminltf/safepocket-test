@@ -22,19 +22,19 @@ const handleSignOut = () => {
 
 <template>
     <BaseModal :title="$t('signOut.title')" :show="show" @update:show="$emit('update:show', $event)">
-        <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-t-3xl p-6 space-y-6">
-            <p class="text-ex-black3 dark:text-dark-ex-black3 font-semibold">
+        <div class="bg-white dark:bg-dark-ex-white rounded-t-3xl p-6 space-y-6">
+            <p class="text-ex-black1 dark:text-dark-ex-black3 font-semibold">
                 {{ $t('signOut.description') }}
             </p>
 
             <div class="space-y-3">
                 <button @click="handleRememberAndSignOut"
-                    class="w-full bg-ex-info text-ex-white font-semibold py-4 rounded-xl">
+                    class="w-full bg-ex-success dark:bg-ex-info text-white font-semibold py-4 rounded-xl">
                     {{ $t('signOut.rememberAndSignOut') }}
                 </button>
 
                 <button @click="handleSignOut"
-                    class="w-full text-ex-error font-semibold py-4 rounded-xl">
+                    class="w-full border border-ex-gray2 dark:border-dark-ex-gray2 text-ex-error font-semibold py-4 rounded-xl">
                     {{ $t('signOut.signOut') }}
                 </button>
             </div>

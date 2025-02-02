@@ -16,12 +16,12 @@
                     'transition-colors duration-200',
                     error
                         ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
-                        : 'border-ex-gray0 dark:border-dark-ex-gray2 dark:focus:ring-dark-ex-gray2 focus:border-ex-gray0 dark:focus:border-dark-ex-gray2',
+                        : 'border-ex-gray2 dark:border-dark-ex-gray2 focus:ring-ex-gray3 dark:focus:ring-dark-ex-gray2 focus:border-ex-gray3 dark:focus:border-dark-ex-gray2',
                     disabled
                         ? 'opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-800'
-                        : 'dark:bg-dark-ex-white bg-ex-black1',
+                        : 'bg-white dark:bg-dark-ex-white',
                     'text-ex-black1 dark:text-dark-ex-black1',
-                    'placeholder-ex-gray0 dark:placeholder-dark-ex-gray3'
+                    'placeholder-ex-gray4 dark:placeholder-dark-ex-gray3'
                 ]"
             />
             <textarea v-else
@@ -39,12 +39,12 @@
                     'transition-colors duration-200',
                     error
                         ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
-                        : 'border-ex-gray0 dark:border-dark-ex-gray2 focus:ring-dark-ex-gray2 dark:focus:ring-dark-ex-gray2 focus:border-ex-gray0 dark:focus:border-dark-ex-gray2',
+                        : 'border-ex-gray2 dark:border-dark-ex-gray2 focus:ring-ex-gray3 dark:focus:ring-dark-ex-gray2 focus:border-ex-gray3 dark:focus:border-dark-ex-gray2',
                     disabled
                         ? 'opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-800'
-                        : 'dark:bg-dark-ex-white bg-ex-black1',
+                        : 'bg-white dark:bg-dark-ex-white',
                     'text-ex-black1 dark:text-dark-ex-black1',
-                    'placeholder-ex-gray0 dark:placeholder-dark-ex-gray3'
+                    'placeholder-ex-gray4 dark:placeholder-dark-ex-gray3'
                 ]"
             />
 
@@ -54,10 +54,10 @@
                 :class="[
                     'absolute left-10 px-1 transition-all duration-200',
                     'cursor-text',
-                    'dark:bg-dark-ex-white bg-ex-black1',
+                    'bg-white dark:bg-dark-ex-white',
                     error
                         ? 'text-red-500'
-                        : 'text-gray-400 dark:text-dark-ex-gray4',
+                        : 'text-ex-gray4 dark:text-dark-ex-gray4',
                     (isFocused || modelValue)
                         ? '-top-2 left-3 text-xs'
                         : 'top-2.5 text-sm mt-1'

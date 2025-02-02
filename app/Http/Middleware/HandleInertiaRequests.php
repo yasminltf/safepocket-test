@@ -29,11 +29,18 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        return [
-            ...parent::share($request),
+        return array_merge(parent::share($request), [
             'auth' => [
                 'user' => $request->user(),
             ],
-        ];
+            'ziggy' => fn () => [
+                ...config('ziggy', []),
+                'location' => $request->url(),
+            ],
+            'locale' => session('locale', config('app.locale')),
+            'flash' => [
+                'message' => fn () => $request->session()->get('message')
+            ],
+        ]);
     }
 }

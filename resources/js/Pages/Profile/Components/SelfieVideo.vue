@@ -2,13 +2,15 @@
 import { ref, nextTick, onMounted } from 'vue';
 import Icon from '@/Components/Icon.vue';
 import Lottie from '@/Components/LottieAnimation.vue';
+import { useI18n } from 'vue-i18n';
+const { t } = useI18n();
 
 const emit = defineEmits(['complete']);
 
 const showInitialState = ref(true);
 const showCamera = ref(false);
 const showRecordedVideo = ref(false);
-const randomSentence = ref('The Weather Is Rainy Today.');
+const randomSentence = ref(t('verification.selfie.shoutOut1'));
 const videoStream = ref(null);
 const videoRef = ref(null);
 const mediaRecorder = ref(null);
@@ -19,11 +21,11 @@ const isVideoPlaying = ref(false);
 const recordedVideoRef = ref(null);
 
 const sentences = [
-    'The Weather Is Rainy Today.',
-    'I Love Sunny Days In Summer.',
-    'The Mountains Are Beautiful.',
-    'The Ocean Is Very Blue Today.',
-    'Birds Are Singing In The Trees.'
+    t('verification.selfie.shoutOut1'),
+    t('verification.selfie.shoutOut2'),
+    t('verification.selfie.shoutOut3'),
+    t('verification.selfie.shoutOut4'),
+    t('verification.selfie.shoutOut5')
 ];
 
 const regenerateSentence = () => {
@@ -145,7 +147,7 @@ const openCamera = async () => {
     } catch (error) {
         console.error('Error accessing camera:', error);
         showCamera.value = false;
-        alert('Unable to access camera. Please ensure camera permissions are granted.');
+        alert(t('common.unableToAccessCamera'));
     }
 };
 
@@ -200,7 +202,7 @@ const startRecording = async () => {
         isRecording.value = true;
     } catch (error) {
         console.error('Error starting recording:', error);
-        alert('Failed to start recording. Please ensure camera permissions are granted.');
+        alert(t('common.unableToAccessCamera'));
     }
 };
 
@@ -237,9 +239,8 @@ const startVerification = () => {
         <!-- Initial State -->
         <div v-if="showInitialState" class="space-y-6 dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 px-12">
             <div class="text-center space-y-4">
-                <h2 class="text-2xl font-bold dark:text-dark-ex-black3 text-ex-black3">Biometric Verification</h2>
-                <p class="dark:text-dark-ex-black3 text-ex-black3 font-semibold text-sm">For Biometric Verification,
-                    Please Place The Phone's Selfie Camera In Front Of Your Face And Say The Requested Sentence.</p>
+                <h2 class="text-2xl font-bold dark:text-dark-ex-black3 text-ex-black3">{{ t('verification.selfie.title') }}</h2>
+                <p class="dark:text-dark-ex-black3 text-ex-black3 font-semibold text-sm">{{ t('verification.selfie.welcomeDescription') }}</p>
             </div>
 
             <div
@@ -248,7 +249,7 @@ const startVerification = () => {
             </div>
 
             <button @click="startVerification" class="w-full bg-ex-success text-white rounded-xl py-4 font-semibold">
-                Continue
+                {{ t('common.continue') }}
             </button>
         </div>
 
@@ -263,7 +264,7 @@ const startVerification = () => {
                         </button>
                     </div>
                     <div class="flex flex-col items-start">
-                        <span class="text-ex-gray4 text-sm">Context</span>
+                        <span class="text-ex-gray4 text-sm">{{ t('verification.selfie.context') }}</span>
                         <span class="text-white text-base font-medium">{{ randomSentence }}</span>
                     </div>
                     <button @click="regenerateSentence"
@@ -288,7 +289,7 @@ const startVerification = () => {
                         <!-- Recording Indicator -->
                         <div v-if="isRecording" class="absolute top-4 left-4 flex items-center gap-2">
                             <div class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></div>
-                            <span class="text-white text-sm font-medium">Recording...</span>
+                            <span class="text-white text-sm font-medium">{{ t('common.recording') }}</span>
                         </div>
                     </div>
                 </div>
@@ -299,11 +300,11 @@ const startVerification = () => {
                 <button v-if="!isRecording" @click="startRecording"
                     class="w-full bg-ex-success text-white rounded-[28px] py-5 font-semibold flex items-center justify-center gap-2">
                     <Icon name="record-circle" size="xl" />
-                    <span>Record</span>
+                    <span>{{ t('common.record') }}</span>
                 </button>
                 <button v-else @click="stopRecording"
                     class="w-full bg-red-500 text-white rounded-[28px] py-5 font-semibold">
-                    Stop Recording
+                    {{ t('common.stopRecording') }}
                 </button>
             </div>
         </div>
@@ -314,7 +315,7 @@ const startVerification = () => {
                 <video ref="recordedVideoRef" class="w-full h-full object-cover" :key="recordedVideoUrl"
                     @loadedmetadata="setupVideoPlayback">
                     <source :src="recordedVideoUrl" type="video/webm;codecs=vp8,opus">
-                    Your browser does not support the video tag.
+                    {{ t('common.yourBrowserDoesNotSupportTheVideoTag') }}
                 </video>
                 <!-- Play/Pause Button Overlay -->
                 <button @click="toggleVideoPlayback"
@@ -334,7 +335,7 @@ const startVerification = () => {
                 <button @click="acceptAndUpload"
                     class="flex-1 bg-ex-success text-white rounded-[20px] py-4 font-semibold flex items-center justify-center gap-2">
                     <Icon name="upload" size="xl" />
-                    <span>Accept And Upload</span>
+                    <span>{{ t('common.acceptAndUpload') }}</span>
                 </button>
             </div>
         </div>

@@ -99,75 +99,75 @@ defineProps({
                 </div>
             </Link>
 
-            <Link :href="route('profile.level')" class="flex items-center justify-between p-4 border-b dark:border-dark-ex-gray2">
+            <Link :href="route('profile.level')" class="flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2">
                 <div class="flex items-center gap-4">
-                    <div class="dark:text-dark-ex-gray5">
+                    <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                         <Icon name="ranking" size="2xl" />
                     </div>
-                    <span class="text-white text-lg">{{ t('profile.level') }}</span>
+                    <span class="text-ex-black1 dark:text-white text-lg">{{ t('profile.level') }}</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="dark:text-dark-ex-warning">{{ t('profile.starter') }}</span>
-                    <div class="dark:text-dark-ex-black3 ml-2 mt-2">
+                    <span class="text-ex-warning dark:text-dark-ex-warning">{{ t('profile.starter') }}</span>
+                    <div class="text-ex-black3 dark:text-dark-ex-black3 ml-2 mt-2">
                         <Icon name="arrow-right-1" size="xl" />
                     </div>
                 </div>
             </Link>
 
-            <Link :href="route('profile.verification')" class="flex items-center justify-between p-4 border-b dark:border-dark-ex-gray2">
+            <Link :href="route('profile.verification')" class="flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2">
                 <div class="flex items-center gap-4">
-                    <div class="dark:text-dark-ex-gray5">
+                    <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                         <Icon name="Scan-3" size="2xl" />
                     </div>
-                    <span class="text-white text-lg">{{ t('profile.verification') }}</span>
+                    <span class="text-ex-black1 dark:text-white text-lg">{{ t('profile.verification') }}</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-gray-500">{{ t('profile.notVerified') }}</span>
-                    <div class="dark:text-dark-ex-black3 ml-2 mt-2">
+                    <span class="text-ex-gray4">{{ t('profile.notVerified') }}</span>
+                    <div class="text-ex-black3 dark:text-dark-ex-black3 ml-2 mt-2">
                         <Icon name="arrow-right-1" size="xl" />
                     </div>
                 </div>
             </Link>
 
-            <Link :href="route('profile.address')" class="flex items-center justify-between p-4 border-b dark:border-dark-ex-gray2">
+            <Link :href="route('profile.address')" class="flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2">
                 <div class="flex items-center gap-4">
-                    <div class="dark:text-dark-ex-gray5">
+                    <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                         <Icon name="Location-3" size="2xl" />
                     </div>
-                    <span class="text-white text-lg">{{ t('profile.address') }}</span>
+                    <span class="text-ex-black1 dark:text-white text-lg">{{ t('profile.address') }}</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-gray-500">{{ t('profile.notSet') }}</span>
-                    <div class="dark:text-dark-ex-black3 ml-2 mt-2">
+                    <span class="text-ex-gray4">{{ t('profile.notSet') }}</span>
+                    <div class="text-ex-black3 dark:text-dark-ex-black3 ml-2 mt-2">
                         <Icon name="arrow-right-1" size="xl" />
                     </div>
                 </div>
             </Link>
 
-            <Link :href="route('profile.bank')" class="flex items-center justify-between p-4 border-b dark:border-dark-ex-gray2">
+            <Link :href="route('profile.bank')" class="flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2">
                 <div class="flex items-center gap-4">
-                    <div class="dark:text-dark-ex-gray5">
+                    <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                         <Icon name="bank" size="2xl" />
                     </div>
-                    <span class="text-white text-lg">{{ t('profile.bank') }}</span>
+                    <span class="text-ex-black1 dark:text-white text-lg">{{ t('profile.bank') }}</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-gray-500">{{ t('profile.notSet') }}</span>
-                    <div class="dark:text-dark-ex-black3 ml-2 mt-2">
+                    <span class="text-ex-gray4">{{ t('profile.notSet') }}</span>
+                    <div class="text-ex-black3 dark:text-dark-ex-black3 ml-2 mt-2">
                         <Icon name="arrow-right-1" size="xl" />
                     </div>
                 </div>
             </Link>
 
-            <Link :href="route('profile.support')" class="flex items-center justify-between p-4 border-b dark:border-dark-ex-gray2">
+            <Link :href="route('profile.support')" class="flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2">
                 <div class="flex items-center gap-4">
-                    <div class="dark:text-dark-ex-gray5">
+                    <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                         <Icon name="headphones-1" size="2xl" />
                     </div>
-                    <span class="text-white text-lg">{{ t('profile.support') }}</span>
+                    <span class="text-ex-black1 dark:text-white text-lg">{{ t('profile.support') }}</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <div class="dark:text-dark-ex-black3 ml-2 mt-2">
+                    <div class="text-ex-black3 dark:text-dark-ex-black3 ml-2 mt-2">
                         <Icon name="arrow-right-1" size="xl" />
                     </div>
                 </div>

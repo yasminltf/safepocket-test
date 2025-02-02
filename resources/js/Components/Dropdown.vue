@@ -74,11 +74,11 @@ const handleClear = () => {
                     'transition-colors duration-200 appearance-none',
                     error
                         ? 'border-ex-danger focus:ring-ex-danger focus:border-ex-danger'
-                        : 'border-ex-gray0 dark:border-dark-ex-gray2 focus:ring-dark-ex-gray2 dark:focus:ring-dark-ex-gray2 focus:border-ex-gray0 dark:focus:border-dark-ex-gray2',
+                        : 'border-ex-gray2 dark:border-dark-ex-gray2 focus:ring-ex-gray3 dark:focus:ring-dark-ex-gray2 focus:border-ex-gray3 dark:focus:border-dark-ex-gray2',
                     disabled
-                        ? 'opacity-50 cursor-not-allowed bg-ex-black1 dark:bg-dark-ex-white'
-                        : 'bg-ex-black1 dark:bg-dark-ex-white cursor-pointer',
-                    'text-ex-gray0 dark:text-ex-gray3'
+                        ? 'opacity-50 cursor-not-allowed bg-white dark:bg-dark-ex-white'
+                        : 'bg-white dark:bg-dark-ex-white cursor-pointer',
+                    'text-ex-black1 dark:text-ex-gray3'
                 ]"
             >
                 <option value="" disabled selected>{{ isFocused ? placeholder : '' }}</option>
@@ -93,47 +93,41 @@ const handleClear = () => {
                 :class="[
                     'absolute left-10 px-1 transition-all duration-200',
                     'cursor-text',
-                    'bg-ex-black1 dark:bg-dark-ex-white',
+                    'bg-white dark:bg-dark-ex-white',
                     error
                         ? 'text-ex-danger'
-                        : 'text-ex-gray0 dark:text-dark-ex-gray4',
+                        : 'text-ex-gray4 dark:text-dark-ex-gray4',
                     (isFocused || modelValue)
-                        ? '-top-2 left-3 text-xs'
-                        : 'top-2.5 text-sm mt-1'
+                        ? '-top-2.5 text-sm'
+                        : 'top-3'
                 ]"
             >
                 {{ label }}
+                <span v-if="required" class="text-ex-error">*</span>
             </label>
 
-            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <slot name="leftIcon">
-                    <div class="text-ex-gray0 dark:text-dark-ex-gray5">
-                        <Icon :name="icon" size="2xl" />
-                    </div>
-                </slot>
+            <div v-if="icon" class="absolute left-3 top-1/2 -translate-y-1/2 text-ex-gray4 dark:text-dark-ex-gray4">
+                <Icon :name="icon" size="xl" />
             </div>
 
-            <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
-                <div class="flex items-center gap-2">
-                    <button
-                        v-if="modelValue"
-                        type="button"
-                        @click="handleClear"
-                        class="text-ex-gray0 dark:text-dark-ex-gray5 hover:text-ex-gray0 dark:hover:text-dark-ex-gray5 focus:outline-none"
-                    >
-                        <XMarkIcon class="h-5 w-5"/>
-                    </button>
-                    <svg class="w-4 h-4 text-ex-gray0 dark:text-dark-ex-gray5" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                    </svg>
-                </div>
+            <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
+                <button v-if="modelValue" 
+                    type="button" 
+                    @click="handleClear"
+                    class="text-ex-gray4 dark:text-dark-ex-gray4 hover:text-ex-error dark:hover:text-dark-ex-error"
+                >
+                    <Icon name="close" size="xl" />
+                </button>
+                <Icon name="arrow-down" size="xl" class="text-ex-gray4 dark:text-dark-ex-gray4" />
             </div>
         </div>
 
-        <div v-if="hint || error" class="ml-3 mt-1 text-xs flex justify-between">
-            <span :class="error ? 'text-ex-danger' : 'text-ex-gray0 dark:text-dark-ex-gray5'">
-                {{ error || hint }}
-            </span>
+        <div v-if="error" class="mt-1 text-sm text-ex-error">
+            {{ error }}
+        </div>
+
+        <div v-else-if="hint" class="mt-1 text-sm text-ex-gray4 dark:text-dark-ex-gray4">
+            {{ hint }}
         </div>
     </div>
 </template>

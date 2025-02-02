@@ -6,7 +6,7 @@ import ru from './lang/ru';
 const i18n = createI18n({
     legacy: false,
     globalInjection: true,
-    locale: localStorage.getItem('locale') || 'en',
+    locale: document.documentElement.lang || 'en',
     fallbackLocale: 'en',
     messages: {
         en,
