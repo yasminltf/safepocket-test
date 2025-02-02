@@ -130,7 +130,12 @@ class ProfileController extends Controller
 
     public function security()
     {
-        return Inertia::render('Profile/Security');
+        $user = Auth::user();
+        
+        return Inertia::render('Profile/Security', [
+            'twoFactorEnabled' => $user->two_factor_enabled,
+            'pinEnabled' => $user->pin_enabled,
+        ]);
     }
 
     public function devices()

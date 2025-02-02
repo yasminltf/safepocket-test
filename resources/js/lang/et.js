@@ -149,7 +149,8 @@ export default {
         upload: 'Üleslaadimine',
         addNewAddress: 'Lisa Uus Aadress',
         more: 'Rohkem',
-        address: 'Aadress'
+        address: 'Aadress',
+        ticket: 'Tiket'
     },
     auth: {
         login: 'Logi Sisse',

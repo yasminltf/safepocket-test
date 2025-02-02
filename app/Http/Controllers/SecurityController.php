@@ -19,6 +19,12 @@ class SecurityController extends Controller
 
     public function showPinCode()
     {
+        $user = Auth::user();
+        
+        if ($user->pin_enabled) {
+            return redirect()->route('profile.security.forgot-pin');
+        }
+
         return Inertia::render('Profile/PinCode');
     }
 
@@ -101,7 +107,7 @@ class SecurityController extends Controller
         $user->pin_enabled = true;
         $user->save();
 
-        return response()->json(['message' => 'PIN set successfully']);
+        return redirect()->route('profile.security')->with('message', 'PIN set successfully');
     }
 
     public function createForgotPinTicket(Request $request)
@@ -109,5 +115,15 @@ class SecurityController extends Controller
         // TODO: Implement actual ticket creation logic
         // For now, just return success response
         return response()->json(['message' => 'Support ticket created successfully']);
+    }
+
+    public function index()
+    {
+        $user = Auth::user();
+        
+        return Inertia::render('Profile/Security', [
+            'twoFactorEnabled' => $user->two_factor_enabled,
+            'pinEnabled' => $user->pin_enabled,
+        ]);
     }
 }

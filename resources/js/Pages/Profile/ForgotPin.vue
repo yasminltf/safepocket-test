@@ -28,24 +28,22 @@ const createTicket = () => {
             <div class="p-4 space-y-6">
                 <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-6">
                     <div class="flex flex-col items-center justify-center space-y-6">
-                        <div class="w-24 h-24 flex items-center justify-center">
-                            <Icon name="headphones" class="text-ex-gray4" size="4xl" />
+                        <div class="text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="headphones-2" size="5xl" />
                         </div>
-                        <p class="text-center text-ex-gray4">
+                        <p class="text-center text-ex-black3 dark:text-dark-ex-black3">
                             {{ $t('settings.forgotPinDescription') }}
                         </p>
                     </div>
                 </div>
 
-                <PrimaryButton
-                    @click="createTicket"
-                    class="w-full"
-                    :disabled="processing"
-                >
-                    <Icon v-if="processing" name="loader-2" class="animate-spin mr-2" />
+                <button @click="createTicket"
+                    class="w-full bg-ex-success flex items-center justify-center gap-2 dark:bg-dark-ex-success text-ex-white dark:text-ex-white rounded-2xl p-4"
+                    :disabled="processing">
+                    <Icon name="Message-3" size="xl" />
                     {{ $t('common.ticket') }}
-                </PrimaryButton>
+                </button>
             </div>
         </ProfileLayout>
     </AppLayout>
-</template> 
+</template>

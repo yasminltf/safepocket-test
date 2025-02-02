@@ -3,10 +3,23 @@ import { ref } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
+import PinCodeInfoModal from '@/Components/Modals/PinCodeInfoModal.vue';
 import { router } from '@inertiajs/vue3';
 
-const twoFactorEnabled = ref(false);
-const pinCodeEnabled = ref(false);
+const props = defineProps({
+    twoFactorEnabled: {
+        type: Boolean,
+        default: false
+    },
+    pinEnabled: {
+        type: Boolean,
+        default: false
+    }
+});
+
+const twoFactorEnabled = ref(props.twoFactorEnabled);
+const pinCodeEnabled = ref(props.pinEnabled);
+const showPinCodeInfo = ref(false);
 
 const toggleTwoFactor = () => {
     if (!twoFactorEnabled.value) {
@@ -25,6 +38,14 @@ const toggleTwoFactor = () => {
         });
     }
 };
+
+const handlePinCodeClick = () => {
+    if (pinCodeEnabled.value) {
+        router.visit(route('profile.security.forgot-pin'));
+    } else {
+        showPinCodeInfo.value = true;
+    }
+};
 </script>
 
 <template>
@@ -38,7 +59,7 @@ const toggleTwoFactor = () => {
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <div class="text-ex-gray4">
-                                    <Icon name="lock" size="2xl" />
+                                    <Icon name="Lock-3" size="2xl" />
                                 </div>
                                 <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">{{ $t('settings.password') }}</span>
                             </div>
@@ -64,7 +85,7 @@ const toggleTwoFactor = () => {
 
                     <!-- PIN Code -->
                     <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
-                        @click="router.visit(route('profile.security.pin-code'))">
+                        @click="handlePinCodeClick">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <div class="text-ex-gray4">
@@ -72,13 +93,19 @@ const toggleTwoFactor = () => {
                                 </div>
                                 <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">{{ $t('settings.pinCode') }}</span>
                             </div>
-                            <div class="text-ex-gray4">
+                            <div class="text-ex-gray4" :class="{ 'text-ex-success': pinCodeEnabled }">
                                 {{ pinCodeEnabled ? $t('common.on') : $t('common.off') }}
                             </div>
                         </div>
                     </div>
                 </div>
             </ProfileLayout>
+
+            <!-- PIN Code Info Modal -->
+            <PinCodeInfoModal
+                v-if="!pinCodeEnabled"
+                v-model:show="showPinCodeInfo"
+            />
         </div>
     </AppLayout>
 </template> 

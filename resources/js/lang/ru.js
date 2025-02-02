@@ -148,7 +148,8 @@ export default {
         upload: 'Загрузить',
         addNewAddress: 'Добавить Новый Адрес',
         more: 'Больше',
-        address: 'Адрес'
+        address: 'Адрес',
+        ticket: 'Билет'
     },
     auth: {
         login: 'Войти',

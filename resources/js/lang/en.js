@@ -175,7 +175,8 @@ export default {
         upload: 'Upload',
         addNewAddress: 'Add New Address',
         more: 'More',
-        address: 'Address'
+        address: 'Address',
+        ticket: 'Ticket'
     },
     auth: {
         login: 'Login',
