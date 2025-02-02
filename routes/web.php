@@ -13,6 +13,7 @@ use Inertia\Inertia;
 use App\Http\Controllers\Auth\SignUpController;
 use App\Http\Controllers\UserVerificationController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\SecurityController;
 
 Route::get('/', function () {
     return Inertia::render('Welcome', [
@@ -45,10 +46,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profile/national-id-verification', [ProfileController::class, 'nationalIdVerification'])->name('profile.national-id-verification');
     Route::get('/profile/driver-license-verification', [ProfileController::class, 'driverLicenseVerification'])->name('profile.driver-license-verification');
     Route::get('/profile/settings', [ProfileController::class, 'settings'])->name('profile.settings');
-    Route::get('/profile/settings/security', [ProfileController::class, 'security'])->name('profile.settings.security');
-    Route::get('/profile/settings/devices', [ProfileController::class, 'devices'])->name('profile.settings.devices');
+    Route::get('/profile/security', [ProfileController::class, 'security'])->name('profile.security');
+    Route::get('/profile/devices', [ProfileController::class, 'devices'])->name('profile.devices');
     Route::post('/profile/update-language', [ProfileController::class, 'updateLanguage'])->name('profile.update-language');
-    Route::post('/profile/settings/devices/{deviceId}/terminate', [ProfileController::class, 'terminateSession'])->name('profile.settings.devices.terminate');
+    Route::post('/profile/devices/{deviceId}/terminate', [ProfileController::class, 'terminateSession'])->name('profile.devices.terminate');
     
     // Legal routes
     Route::get('/agreement', [PageController::class, 'agreement'])->name('agreement');
@@ -67,6 +68,28 @@ Route::middleware(['auth'])->group(function () {
         ->name('verification.selfie');
     Route::get('/verification/status', [UserVerificationController::class, 'getVerificationStatus'])
         ->name('verification.status');
+
+    // Security routes
+    Route::prefix('profile/security')->name('profile.security.')->group(function () {
+        // Pages
+        Route::get('/password', [SecurityController::class, 'showPassword'])->name('password');
+        Route::get('/pin-code', [SecurityController::class, 'showPinCode'])->name('pin-code');
+        Route::get('/forgot-pin', [SecurityController::class, 'showForgotPin'])->name('forgot-pin');
+
+        // API endpoints
+        Route::post('/update-password', [SecurityController::class, 'updatePassword'])
+            ->name('update-password');
+        Route::post('/enable-2fa', [SecurityController::class, 'enable2FA'])
+            ->name('enable-2fa');
+        Route::post('/verify-2fa', [SecurityController::class, 'verify2FA'])
+            ->name('verify-2fa');
+        Route::post('/disable-2fa', [SecurityController::class, 'disable2FA'])
+            ->name('disable-2fa');
+        Route::post('/set-pin', [SecurityController::class, 'setPin'])
+            ->name('set-pin');
+        Route::post('/forgot-pin-ticket', [SecurityController::class, 'createForgotPinTicket'])
+            ->name('forgot-pin-ticket');
+    });
 });
 
 Route::middleware('guest')->group(function () {
