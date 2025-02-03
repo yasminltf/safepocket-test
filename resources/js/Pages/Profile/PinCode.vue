@@ -30,7 +30,7 @@ const handleNumberInput = (number) => {
             if (pinDisplay.value[currentPosition] !== '') {
                 pinDisplay.value[currentPosition] = '*';
             }
-        }, 1000);
+        }, 300);
     }
 };
 

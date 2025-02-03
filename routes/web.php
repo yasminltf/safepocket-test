@@ -33,6 +33,7 @@ Route::middleware(['auth'])->group(function () {
     // Route::resource('wallet', WalletController::class);
     Route::get('/wallet', [WalletController::class, 'index'])->name('wallet.index');
     Route::get('/wallet/deposit', [WalletController::class, 'deposit'])->name('wallet.deposit');
+    Route::get('/wallet/withdraw', [WalletController::class, 'withdraw'])->name('wallet.withdraw');
     Route::get('/transaction', [TransactionController::class, 'index'])->name('transaction.index');
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     
@@ -89,6 +90,8 @@ Route::middleware(['auth'])->group(function () {
             ->name('disable-2fa');
         Route::post('/set-pin', [SecurityController::class, 'setPin'])
             ->name('set-pin');
+        Route::post('/validate-pin', [SecurityController::class, 'validatePin'])
+            ->name('validate-pin');
         Route::post('/forgot-pin-ticket', [SecurityController::class, 'createForgotPinTicket'])
             ->name('forgot-pin-ticket');
     });

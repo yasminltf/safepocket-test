@@ -83,16 +83,14 @@ const toggleFilters = () => {
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
-                        <button class="bg-white dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 text-ex-error py-2 px-4 rounded-xl flex items-center justify-center">
+                        <Link :href="route('wallet.withdraw')" class="bg-white dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 text-ex-error py-2 px-4 rounded-xl flex items-center justify-center">
                             <Icon name="Arrow---Up" size="xl" class="mr-auto text-ex-error dark:text-white" />
                             <span class="ml-2">{{ $t('wallet.index.withdraw') }}</span>
-                        </button>
-                        <button class="bg-ex-success dark:bg-ex-success text-white py-2 px-4 rounded-xl flex items-center justify-center">
-                            <Link :href="route('wallet.deposit')" class="flex items-center text-ex-white w-full">
-                                <span>{{ $t('wallet.index.deposit') }}</span>
-                                <Icon name="Arrow---Down" size="xl" class="ml-2 text-white" />
-                            </Link>
-                        </button>
+                        </Link>
+                        <Link :href="route('wallet.deposit')" class="bg-ex-success dark:bg-ex-success text-white py-2 px-4 rounded-xl flex items-center justify-center">
+                            <span>{{ $t('wallet.index.deposit') }}</span>
+                            <Icon name="Arrow---Down" size="xl" class="ml-2 text-white" />
+                        </Link>
                     </div>
                 </div>
             </div>

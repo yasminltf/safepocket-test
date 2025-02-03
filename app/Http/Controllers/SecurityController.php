@@ -115,6 +115,20 @@ class SecurityController extends Controller
         return redirect()->route('profile.security')->with('message', 'PIN set successfully');
     }
 
+    public function validatePin(Request $request)
+    {
+        $request->validate([
+            'pin' => ['required', 'string', 'size:4', 'regex:/^[0-9]+$/'],
+        ]);
+
+        $user = Auth::user();
+        if (Hash::check($request->pin, $user->pin)) {
+            return response()->json(['message' => 'PIN validated successfully']);
+        }
+
+        return response()->json(['message' => 'Invalid PIN'], 422);
+    }
+
     public function createForgotPinTicket(Request $request)
     {
         // TODO: Implement actual ticket creation logic
