@@ -30,9 +30,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');
     
     // Resource routes
-    Route::resource('wallet', WalletController::class);
-    Route::resource('transaction', TransactionController::class);
-    Route::resource('chat', ChatController::class);
+    // Route::resource('wallet', WalletController::class);
+    Route::get('/wallet', [WalletController::class, 'index'])->name('wallet.index');
+    Route::get('/wallet/deposit', [WalletController::class, 'deposit'])->name('wallet.deposit');
+    Route::get('/transaction', [TransactionController::class, 'index'])->name('transaction.index');
+    Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     
     // Profile routes
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');

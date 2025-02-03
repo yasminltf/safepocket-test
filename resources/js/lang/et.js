@@ -1,4 +1,9 @@
 export default {
+    currency: {
+        dollar: '€',
+        euro: '€',
+        pound: '£'
+    },
     menu: {
         title: 'Menüü',
         settings: 'Seaded',
@@ -175,10 +180,33 @@ export default {
         countriesSupported: 'riiki toetatud'
     },
     wallet: {
-        deposit: 'Sissemakse',
+        deposit: {
+            title: 'Sissemakse',
+            amount: 'Sissemakse Summa',
+            amountDescription: 'Palun Sisesta Sissemakse Summa',
+            paymentMethod: 'Makseviis',
+            fee: 'Tasu',
+            onlineBanking: 'Internetipank',
+            card: 'Visa/Mastercard',
+            invoice: 'Arve Alusel Maksmine',
+            next: 'Edasi',
+            pay: 'Maksa',
+            totalPay: 'Kokku Maksta'
+        },
         withdraw: 'Väljamakse',
         transactions: 'Tehingud',
-        amount: 'Summa'
+        amount: 'Summa',
+        index: {
+            title: 'Rahakott',
+            availableBalance: 'Saadaolev Saldo',
+            allTransactions: 'Kõik Tehingud',
+            pendingTransactions: 'Ootel Tehingud',
+            completedTransactions: 'Lõpetatud Tehingute Ajalugu',
+            pending: 'Ootel',
+            filters: 'Filtrid',
+            deposit: 'Sissemakse',
+            withdraw: 'Väljamakse'
+        }
     },
     navigation: {
         home: 'Kodu',
@@ -186,5 +214,37 @@ export default {
         transaction: 'Tehing',
         chat: 'Vestlus',
         profile: 'Profiil'
+    },
+    dashboard: {
+        title: 'Avaleht',
+        transactions: {
+            title: 'Tehingud',
+            noTransactions: 'Teil pole veel tehinguid',
+            createNew: 'Loo Uus Tehing',
+            seeDetails: 'Vaata Detaile'
+        },
+        wallet: {
+            title: 'Minu Rahakott',
+            balance: 'Saldo'
+        },
+        history: {
+            title: 'Tehingute Ajalugu',
+            seeDetails: 'Vaata Detaile',
+            requestTo: 'Taotlus',
+            transactionId: 'ID',
+            stepDetails: 'Etapi üksikasjad tulevad siia...',
+            status: {
+                successful: 'Edukas',
+                pending: 'Ootel',
+                canceled: 'Tühistatud'
+            },
+            steps: {
+                initiated: 'Algatatud',
+                processing: 'Töötlemine',
+                completed: 'Lõpetatud'
+            },
+            send: 'Saada',
+            receive: 'Võta Vastu'
+        }
     }
 }; 

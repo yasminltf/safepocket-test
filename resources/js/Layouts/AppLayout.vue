@@ -76,13 +76,13 @@ const menuItems = [
         </aside>
 
         <!-- Mobile Bottom Navigation -->
-        <nav v-if="!hideBottomNav" class="fixed bottom-0 left-0 right-0 bg-white dark:bg-dark-ex-white border-t border-ex-gray2 dark:border-ex-black2 lg:hidden z-50">
+        <nav v-if="!hideBottomNav" class="fixed bottom-4 left-4 right-4 dark:bg-dark-ex-white bg-ex-white rounded-3xl lg:hidden shadow-[0_4px_20px_rgba(255,255,255,0.05)] z-50">
             <div class="flex justify-around items-center h-16">
                 <Link v-for="item in menuItems" :key="item.name" :href="item.route"
                     class="flex flex-col items-center justify-center flex-1 h-full text-ex-gray5 dark:text-ex-gray0"
-                    :class="{ 'text-ex-success dark:text-dark-ex-success': $page.url.startsWith(item.url) }">
+                    :class="{ 'text-ex-black2 dark:text-ex-white': $page.url.startsWith(item.url) }">
                     <Icon :name="$page.url.startsWith(item.url) ? item.activeIcon : item.icon" size="2xl" />
-                    <span class="text-xs mt-1">{{ item.name }}</span>
+                    <span class="text-xs mt-1 font-semibold">{{ item.name }}</span>
                 </Link>
             </div>
         </nav>

@@ -1,4 +1,9 @@
 export default {
+    currency: {
+        dollar: '$',
+        euro: '€',
+        pound: '£'
+    },
     menu: {
         title: 'Menu',
         settings: 'Settings',
@@ -238,10 +243,33 @@ export default {
         logo: 'Logo'
     },
     wallet: {
-        deposit: 'Deposit',
+        deposit: {
+            title: 'Deposit',
+            amount: 'Deposit Amount',
+            amountDescription: 'Please Enter The Deposit Amount',
+            paymentMethod: 'Payment Method',
+            fee: 'Fee',
+            onlineBanking: 'Online Banking',
+            card: 'Visa/Mastercard',
+            invoice: 'Payment By Invoice',
+            next: 'Next',
+            pay: 'Pay',
+            totalPay: 'Total Pay'
+        },
         withdraw: 'Withdraw',
         transactions: 'Transactions',
-        amount: 'Amount'
+        amount: 'Amount',
+        index: {
+            title: 'Wallet',
+            availableBalance: 'Available Balance',
+            allTransactions: 'All Transactions',
+            pendingTransactions: 'Pending Transactions',
+            completedTransactions: 'Completed Transactions',
+            pending: 'Pending',
+            filters: 'Filters',
+            deposit: 'Deposit',
+            withdraw: 'Withdraw'
+        }
     },
     navigation: {
         home: 'Home',
@@ -259,5 +287,42 @@ export default {
             completed: 'Completed',
             closed: 'Closed'
         }
+    },
+    dashboard: {
+        title: 'Home',
+        transactions: {
+            title: 'Transactions',
+            noTransactions: 'You have no transactions yet',
+            createNew: 'Create New Transaction',
+            seeDetails: 'See Details',
+            successful: 'Successful',
+            pending: 'Pending',
+            canceled: 'Canceled',
+            createNew: 'Create New Transaction'
+        },
+        wallet: {
+            title: 'My Wallet',
+            balance: 'Balance'
+        },
+        history: {
+            title: 'Transaction History',
+            seeDetails: 'See Details',
+            requestTo: 'Request To',
+            transactionId: 'ID',
+            product: 'Product',
+            category: 'Category',
+            stepDetails: 'Step details will go here...',
+            buy: 'Buy',
+            sell: 'Sell',
+            status: {
+                successful: 'Successful'
+            },
+            steps: {
+                confirmation: 'Confirmation',
+                buyerPayment: 'Buyer Payment',
+                sellerSend: 'Seller Send',
+                buyerReceived: 'Buyer Received'
+            }
+        }
     }
-}; 
+};

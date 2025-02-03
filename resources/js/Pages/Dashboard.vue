@@ -9,19 +9,19 @@ import NewTransactionButton from '@/Components/NewTransactionButton.vue';
 
 const isCollapsed = inject('isCollapsed');
 
-// const transactionStats = {
-//     total: 16,
-//     successful: 13,
-//     pending: 2,
-//     canceled: 1
-// };
-
 const transactionStats = {
-    total: 0,
-    successful: 0,
-    pending: 0,
-    canceled: 0
+    total: 16,
+    successful: 13,
+    pending: 2,
+    canceled: 1
 };
+
+// const transactionStats = {
+//     total: 0,
+//     successful: 0,
+//     pending: 0,
+//     canceled: 0
+// };
 
 const balance = ref(0)
 
@@ -134,7 +134,7 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
 <template>
     <AppLayout>
         <PageHeader
-            title="Home"
+            :title="$t('dashboard.title')"
             :is-menu-collapsed="isCollapsed"
             @toggle-menu="toggleMenu"
         />
@@ -150,7 +150,6 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
                 <div class="flex items-center justify-between mb-6">
                     <div class="flex items-center gap-4">
                         <div class="w-12 h-12 flex items-center justify-center">
-<!--                            <Icon name="handshake" class="w-6 h-6 text-ex-white" />-->
                             <i>
                                 <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M13.5712 25.2227C14.2951 24.6466 14.4121 23.5851 13.8354 22.8639C13.2566 22.1407 12.1939 22.0238 11.472 22.5999L8.80825 24.7292C8.08428 25.3053 7.9674 26.369 8.54404 27.0901C9.12076 27.8113 10.1855 27.9302 10.9074 27.352" stroke="#F7F7FB" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
@@ -175,13 +174,13 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
                         </div>
                         <div v-if="transactionStats.total > 0" class="flex items-baseline gap-3">
                             <span class="text-4xl font-bold text-ex-white">{{ transactionStats.total }}</span>
-                            <span class="text-xl text-ex-white">Transactions</span>
+                            <span class="text-xl text-ex-white">{{ $t('dashboard.transactions.title') }}</span>
                         </div>
                         <div v-else class="flex items-baseline gap-3">
-                            <span class="text-xl font-bold text-ex-white">You have no transactions yet</span>
+                            <span class="text-xl font-bold text-ex-white">{{ $t('dashboard.transactions.noTransactions') }}</span>
                         </div>
                     </div>
-                    <a v-if="transactionStats.total > 0" href="#" class="text-ex-gray0 hover:text-ex-white transition-colors">See Details</a>
+                    <a v-if="transactionStats.total > 0" href="#" class="text-ex-gray0 hover:text-ex-white transition-colors">{{ $t('dashboard.transactions.seeDetails') }}</a>
                 </div>
 
                 <div class="flex h-2 rounded-full overflow-hidden mb-6">
@@ -194,15 +193,15 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
                 <div class="flex justify-around gap-8 mb-6">
                     <div class="flex items-center gap-2">
                         <div class="w-3.5 h-2 rounded-full bg-green-500"></div>
-                        <span class="text-ex-white">{{ transactionStats.successful }} Successful</span>
+                        <span class="text-ex-white">{{ transactionStats.successful }} {{ $t('dashboard.transactions.successful') }}</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <div class="w-3.5 h-2 rounded-full bg-yellow-500"></div>
-                        <span class="text-ex-white">{{ transactionStats.pending }} Pending</span>
+                        <span class="text-ex-white">{{ transactionStats.pending }} {{ $t('dashboard.transactions.pending') }}</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <div class="w-3.5 h-2 rounded-full bg-red-500"></div>
-                        <span class="text-ex-white">{{ transactionStats.canceled }} Canceled</span>
+                        <span class="text-ex-white">{{ transactionStats.canceled }} {{ $t('dashboard.transactions.canceled') }}</span>
                     </div>
                 </div>
 
@@ -212,7 +211,7 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
                     icon="Plus-3"
                     width="w-[300px] mx-auto"
                 >
-                    Create New Transaction
+                    {{ $t('dashboard.transactions.createNew') }}
                 </NewTransactionButton>
                 <NewTransactionButton
                     v-else
@@ -220,7 +219,7 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
                     icon="Plus-3"
                     width="w-[400px] mx-auto"
                 >
-                    Create New Transaction
+                    {{ $t('dashboard.transactions.createNew') }}
                 </NewTransactionButton>
             </div>
 
@@ -232,11 +231,11 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
                             <Icon name="Wallet-3" size="4xl" />
                         </div>
                         <div class="flex flex-col">
-                            <span class="text-lg text-ex-white">My Wallet</span>
-                            <span class="text-ex-gray0">Balance</span>
+                            <span class="text-lg text-ex-white">{{ $t('dashboard.wallet.title') }}</span>
+                            <span class="text-ex-gray0">{{ $t('dashboard.wallet.balance') }}</span>
                         </div>
                     </div>
-                    <div class="text-3xl font-bold text-ex-white">$ {{ balance.toFixed(2) }}</div>
+                    <div class="text-3xl font-bold text-ex-white">{{ $t('currency.euro') }} {{ balance.toFixed(2) }}</div>
                 </div>
             </div>
 
@@ -245,7 +244,6 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
                 <div class="flex items-center justify-between mb-3">
                     <div class="flex items-center gap-1">
                         <div class="w-12 h-12 flex items-center justify-center">
-<!--                            <Icon name="history" class="w-6 h-6 text-ex-white" />-->
                             <i>
                                 <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <mask id="mask0_1000_60487" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="22" height="22">
@@ -259,12 +257,11 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
                                         <rect width="22" height="22" fill="#949494"/>
                                     </g>
                                 </svg>
-
                             </i>
                         </div>
-                        <span class="text-xl text-ex-white">Transaction History</span>
+                        <span class="text-xl text-ex-white">{{ $t('dashboard.history.title') }}</span>
                     </div>
-                    <a href="#" class="text-ex-gray5 hover:text-ex-white transition-colors">See Details</a>
+                    <a href="#" class="text-ex-gray5 hover:text-ex-white transition-colors">{{ $t('dashboard.history.seeDetails') }}</a>
                 </div>
 
                 <hr class="border-ex-black1">
@@ -277,14 +274,14 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
                                     <img :src="tx.avatar" :alt="tx.requestTo" class="w-12 h-12 rounded-xl object-cover">
                                     <div>
                                         <div class="flex items-center gap-2">
-                                            <span class="text-blue-500">{{ tx.type }}</span>
-                                            <span class="text-ex-white">Request To {{ tx.requestTo }}</span>
+                                            <span class="text-blue-500">{{ $t(`dashboard.history.${tx.type.toLowerCase()}`) }}</span>
+                                            <span class="text-ex-white">{{ $t('dashboard.history.requestTo') }} {{ tx.requestTo }}</span>
                                         </div>
                                         <div class="text-ex-gray0">{{ tx.phone }}</div>
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-4">
-                                    <span class="text-2xl font-bold text-ex-white">${{ tx.amount.toFixed(2) }}</span>
+                                    <span class="text-2xl font-bold text-ex-white">{{ $t('currency.euro') }}{{ tx.amount.toFixed(2) }}</span>
                                     <button class="p-2 hover:bg-ex-black2 rounded-xl">
                                         <Icon name="More-Square-3" size="2xl" class="w-6 h-6 text-ex-gray0" />
                                     </button>
@@ -296,10 +293,10 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
                             <div class="flex items-end justify-between py-3">
                                 <div>
                                     <h3 class="text-lg text-ex-white mb-1">{{ tx.product }}</h3>
-                                    <div class="text-sm text-ex-gray0">ID: {{ tx.id }}</div>
+                                    <div class="text-sm text-ex-gray0">{{ $t('dashboard.history.transactionId') }}: {{ tx.id }}</div>
                                     <div class="mt-4 flex items-center gap-1">
                                         <Icon name="Tick-Square-3" size="3xl" class="text-ex-success" />
-                                        <span class="text-ex-success">Successful</span>
+                                        <span class="text-ex-success">{{ $t('dashboard.history.status.successful') }}</span>
                                     </div>
                                 </div>
                                 <button @click="toggleTransaction(tx.id)"
@@ -321,7 +318,7 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
                                         <div class="flex items-center justify-between p-4">
                                             <div class="flex items-center gap-3">
                                                 <Icon name="check-circle" class="text-green-500" />
-                                                <span class="text-ex-white">{{ step.title }}</span>
+                                                <span class="text-ex-white">{{ $t(`dashboard.history.steps.${step.title.toLowerCase().replace(' ', '')}`) }}</span>
                                             </div>
                                             <div class="flex items-center gap-3">
                                                 <span class="text-ex-gray0">{{ step.time }}</span>
@@ -335,7 +332,7 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
                                         <div v-if="isStepExpanded(tx.id, step.id)"
                                              class="px-4 pb-4 border-t border-ex-black3">
                                             <div class="pt-3">
-                                                <p class="text-ex-gray0">Step details will go here...</p>
+                                                <p class="text-ex-gray0">{{ $t('dashboard.history.stepDetails') }}</p>
                                             </div>
                                         </div>
                                     </div>
@@ -343,8 +340,8 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
                             </div>
                         </div>
                     </div>
-                    <div v-else class="p-4 flex flex-col gap-4 items-center justify-center  text-ex-gray5 rounded-xl">
-                        <p>You have no transactions yet</p>
+                    <div v-else class="p-4 flex flex-col gap-4 items-center justify-center text-ex-gray5 rounded-xl">
+                        <p>{{ $t('dashboard.transactions.noTransactions') }}</p>
                         <i>
                             <svg width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M75 150C116.421 150 150 116.421 150 75C150 33.5786 116.421 0 75 0C33.5786 0 0 33.5786 0 75C0 116.421 33.5786 150 75 150Z" fill="#6184FF" fill-opacity="0.1"/>
@@ -354,7 +351,6 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
                                 <path d="M88 108H62C60.3431 108 59 109.343 59 111C59 112.657 60.3431 114 62 114H88C89.6569 114 91 112.657 91 111C91 109.343 89.6569 108 88 108Z" fill="#6184FF"/>
                                 <path d="M97 120H53C51.3431 120 50 121.343 50 123C50 124.657 51.3431 126 53 126H97C98.6569 126 100 124.657 100 123C100 121.343 98.6569 120 97 120Z" fill="#6184FF"/>
                             </svg>
-
                         </i>
                     </div>
                 </div>

@@ -1,4 +1,9 @@
 export default {
+    currency: {
+        dollar: '$',
+        euro: '€',
+        pound: '£'
+    },
     menu: {
         title: 'Меню',
         settings: 'Настройки',
@@ -174,10 +179,33 @@ export default {
         countriesSupported: 'стран поддерживается'
     },
     wallet: {
-        deposit: 'Пополнение',
+        deposit: {
+            title: 'Пополнение',
+            amount: 'Сумма Пополнения',
+            amountDescription: 'Пожалуйста, Введите Сумму Пополнения',
+            paymentMethod: 'Способ Оплаты',
+            fee: 'Комиссия',
+            onlineBanking: 'Онлайн Банкинг',
+            card: 'Visa/Mastercard',
+            invoice: 'Оплата По Счету',
+            next: 'Далее',
+            pay: 'Оплатить',
+            totalPay: 'Итого к Оплате'
+        },
         withdraw: 'Вывод',
         transactions: 'Транзакции',
-        amount: 'Сумма'
+        amount: 'Сумма',
+        index: {
+            title: 'Кошелек',
+            availableBalance: 'Доступный Баланс',
+            allTransactions: 'Все Транзакции',
+            pendingTransactions: 'Ожидающие Транзакции',
+            completedTransactions: 'История Завершенных Транзакций',
+            pending: 'В Ожидании',
+            filters: 'Фильтры',
+            deposit: 'Пополнение',
+            withdraw: 'Вывод'
+        }
     },
     navigation: {
         home: 'Главная',
@@ -185,5 +213,41 @@ export default {
         transaction: 'Транзакция',
         chat: 'Чат',
         profile: 'Профиль'
+    },
+    dashboard: {
+        title: 'Главная',
+        transactions: {
+            title: 'Транзакции',
+            noTransactions: 'У вас пока нет транзакций',
+            seeDetails: 'Подробнее',
+            successful: 'Успешные',
+            pending: 'В Ожидании',
+            canceled: 'Отмененные',
+            createNew: 'Создать Новую Транзакцию'
+        },
+        wallet: {
+            title: 'Мой Кошелек',
+            balance: 'Баланс'
+        },
+        history: {
+            title: 'История Транзакций',
+            seeDetails: 'Подробнее',
+            requestTo: 'Запрос',
+            transactionId: 'ID',
+            product: 'Продукт',
+            category: 'Категория',
+            stepDetails: 'Детали этапа будут здесь...',
+            buy: 'Покупка',
+            sell: 'Продажа',
+            status: {
+                successful: 'Успешно'
+            },
+            steps: {
+                confirmation: 'Подтверждение',
+                buyerPayment: 'Оплата Покупателем',
+                sellerSend: 'Отправка Продавцом',
+                buyerReceived: 'Получение Покупателем'
+            }
+        }
     }
 }; 

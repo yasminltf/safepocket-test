@@ -41,4 +41,9 @@ class WalletController extends Controller
     {
         // Will implement later
     }
-} 
+
+    public function deposit()
+    {
+        return Inertia::render('Wallet/Deposit');
+    }
+}
