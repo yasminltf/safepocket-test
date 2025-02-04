@@ -5,7 +5,7 @@ import Icon from '@/Components/Icon.vue';
 const props = defineProps({
     show: {
         type: Boolean,
-        default: false
+        required: true
     },
     title: {
         type: String,
@@ -26,13 +26,27 @@ const close = () => {
 </script>
 
 <template>
-    <Transition name="fade">
+    <Transition
+        enter-active-class="transition-all duration-150 ease-out"
+        enter-from-class="opacity-0"
+        enter-to-class="opacity-100"
+        leave-active-class="transition-all duration-100 ease-in"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+    >
         <div v-if="show" class="fixed inset-0 z-50">
             <!-- Backdrop -->
-            <div class="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm" @click="close"></div>
+            <div class="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-[4px]" @click="close"></div>
 
             <!-- Modal -->
-            <Transition name="slide-up">
+            <Transition
+                enter-active-class="transition-all duration-150 ease-out"
+                enter-from-class="translate-y-full"
+                enter-to-class="translate-y-0"
+                leave-active-class="transition-all duration-100 ease-in"
+                leave-from-class="translate-y-0"
+                leave-to-class="translate-y-full"
+            >
                 <div class="fixed bottom-0 left-0 right-0 bg-white dark:bg-dark-ex-white rounded-t-[32px] p-6">
                     <!-- Header -->
                     <div class="flex justify-between items-center mb-6">
@@ -56,28 +70,7 @@ const close = () => {
 </template>
 
 <style scoped>
-.fade-enter-active,
-.fade-leave-active {
-    transition: opacity 0.3s ease;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-    opacity: 0;
-}
-
-.slide-up-enter-active,
-.slide-up-leave-active {
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.slide-up-enter-from,
-.slide-up-leave-to {
-    transform: translateY(100%);
-}
-
-.slide-up-enter-to,
-.slide-up-leave-from {
-    transform: translateY(0);
+.backdrop-blur-none {
+    backdrop-filter: blur(0);
 }
 </style>

@@ -1,10 +1,9 @@
 <script setup>
 import AppLayout from '@/Layouts/AppLayout.vue';
-import PageHeader from '@/Components/PageHeader.vue';
 import Icon from '@/Components/Icon.vue';
 import { ref } from 'vue';
-import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import TextInput from '@/Components/TextInput.vue';
+import { Link } from '@inertiajs/vue3';
 const isCollapsed = ref(false);
 const toggleMenu = () => {
     isCollapsed.value = !isCollapsed.value;
@@ -168,7 +167,9 @@ const getStatusClass = (status) => {
                             <span v-if="chat.status" :class="getStatusClass(chat.status)" class="text-sm font-semibold">
                                 {{ $t('chat.status.' + chat.status.toLowerCase()) }}
                             </span>
-                            <Icon name="more-square" size="xl" />
+                            <Link :href="route('chat.show', chat.id)">
+                                <Icon name="more-square" size="xl" />
+                            </Link>
                         </div>
                         <div class="flex items-center gap-1 text-xs text-ex-gray4 dark:text-dark-ex-gray5">
                             <Icon name="tick-double" size="xl" />

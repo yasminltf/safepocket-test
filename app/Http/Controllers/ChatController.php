@@ -11,4 +11,9 @@ class ChatController extends Controller
     {
         return Inertia::render('Chat/Index');
     }
+
+    public function show($id)
+    {
+        return Inertia::render('Chat/Conversation');
+    }
 }
