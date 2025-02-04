@@ -3,6 +3,9 @@ import { ref, provide } from 'vue';
 import Icon from '@/Components/Icon.vue';
 import { Link } from '@inertiajs/vue3';
 import { useDarkMode } from '@/composables/useDarkMode';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = defineProps({
     hideBottomNav: {
@@ -22,11 +25,11 @@ const toggleCollapse = () => {
 const { isDark } = useDarkMode();
 
 const menuItems = [
-    { name: 'Home', icon: 'Home-2', route: route('dashboard'), url: '/dashboard', activeIcon: 'Component' },
-    { name: 'Wallet', icon: 'Wallet-3', route: route('wallet.index'), url: '/wallet', activeIcon: 'Wallet' },
-    { name: 'Transaction', icon: 'Swap-3', route: route('transaction.index'), url: '/transactions', activeIcon: 'Swap' },
-    { name: 'Chat', icon: 'Chat-3', route: route('chat.index'), url: '/chat', activeIcon: 'Chat' },
-    { name: 'Profile', icon: 'Profile-3', route: route('profile.index'), url: '/profile', activeIcon: 'Profile' }
+    { name: t('common.home'), icon: 'Home-2', route: route('dashboard'), url: '/dashboard', activeIcon: 'Component' },
+    { name: t('common.wallet'), icon: 'Wallet-3', route: route('wallet.index'), url: '/wallet', activeIcon: 'Wallet' },
+    { name: t('common.transaction'), icon: 'Swap-3', route: route('transaction.index'), url: '/transactions', activeIcon: 'Swap' },
+    { name: t('common.chat'), icon: 'Chat-3', route: route('chat.index'), url: '/chat', activeIcon: 'Chat' },
+    { name: t('common.profile'), icon: 'Profile-3', route: route('profile.index'), url: '/profile', activeIcon: 'Profile' }
 ];
 </script>
 
@@ -55,13 +58,13 @@ const menuItems = [
                         <li>
                             <Link :href="route('agreement')" class="flex items-center px-4 py-3 rounded-xl hover:bg-ex-gray1 dark:hover:bg-ex-black2 text-ex-gray5 dark:text-ex-gray0 hover:text-ex-black1 dark:hover:text-ex-white group">
                                 <Icon name="judge" size="2xl" />
-                                <span v-if="!isCollapsed" class="ml-3">User Agreement</span>
+                                <span v-if="!isCollapsed" class="ml-3">{{ t('common.userAgreement') }}</span>
                             </Link>
                         </li>
                         <li>
                             <Link :href="route('privacy')" class="flex items-center px-4 py-3 rounded-xl hover:bg-ex-gray1 dark:hover:bg-ex-black2 text-ex-gray5 dark:text-ex-gray0 hover:text-ex-black1 dark:hover:text-ex-white group">
                                 <Icon name="security" size="2xl" />
-                                <span v-if="!isCollapsed" class="ml-3">Privacy and Policy</span>
+                                <span v-if="!isCollapsed" class="ml-3">{{ t('common.privacyPolicy') }}</span>
                             </Link>
                         </li>
                     </ul>
@@ -70,7 +73,7 @@ const menuItems = [
                 <button @click="toggleCollapse" 
                     class="flex items-center px-4 py-3 rounded-xl hover:bg-ex-gray1 dark:hover:bg-ex-black2 text-ex-gray5 dark:text-ex-gray0 hover:text-ex-black1 dark:hover:text-ex-white">
                     <Icon :name="isCollapsed ? 'arrow-right-2' : 'arrow-left-2'" size="2xl" />
-                    <span v-if="!isCollapsed" class="ml-3">Collapse</span>
+                    <span v-if="!isCollapsed" class="ml-3">{{ t('common.collapse') }}</span>
                 </button>
             </div>
         </aside>

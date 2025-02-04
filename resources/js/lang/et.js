@@ -156,7 +156,15 @@ export default {
         addNewAddress: 'Lisa Uus Aadress',
         more: 'Rohkem',
         address: 'Aadress',
-        ticket: 'Tiket'
+        ticket: 'Tiket',
+        home: 'Kodu',
+        wallet: 'Rahakott',
+        transaction: 'Tehing',
+        chat: 'Vestlus',
+        profile: 'Profiil',
+        userAgreement: 'Kasutajatingimused',
+        privacyPolicy: 'Privaatsuspoliitika',
+        collapse: 'Kinnista'
     },
     auth: {
         login: 'Logi Sisse',

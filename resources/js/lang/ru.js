@@ -155,7 +155,15 @@ export default {
         addNewAddress: 'Добавить Новый Адрес',
         more: 'Больше',
         address: 'Адрес',
-        ticket: 'Билет'
+        ticket: 'Билет',
+        home: 'Главная',
+        wallet: 'Кошелек',
+        transaction: 'Транзакция',
+        chat: 'Чат',
+        profile: 'Профиль',
+        userAgreement: 'Пользовательское соглашение',
+        privacyPolicy: 'Политика конфиденциальности',
+        collapse: 'Свернуть'
     },
     auth: {
         login: 'Войти',

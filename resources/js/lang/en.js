@@ -182,7 +182,15 @@ export default {
         addNewAddress: 'Add New Address',
         more: 'More',
         address: 'Address',
-        ticket: 'Ticket'
+        ticket: 'Ticket',
+        home: 'Home',
+        wallet: 'Wallet',
+        transaction: 'Transaction',
+        chat: 'Chat',
+        profile: 'Profile',
+        userAgreement: 'User Agreement',
+        privacyPolicy: 'Privacy and Policy',
+        collapse: 'Collapse'
     },
     auth: {
         login: 'Login',
