@@ -270,21 +270,54 @@ export default {
     chat: {
         title: 'Vestlus',
         searchPlaceholder: 'Otsi',
+        messagePlaceholder: 'Kirjuta sõnum...',
         buyer: 'Ostja',
         seller: 'Müüja',
-        status: {
-            completed: 'Lõpetatud',
-            canceled: 'Tühistatud',
-            pending: 'Ootel'
+        steps: {
+            confirmation: 'Kinnitus',
+            buyerPayment: 'Makse',
+            sellerSend: 'Saatmine',
+            buyerReceive: 'Vastuvõtmine',
+            completed: 'Lõpetatud'
         },
-        filter: 'Filter',
-        messages: {
-            paymentRequest: 'Tere {name}! Palun tasuge summa...',
-            transactionConfirmed: 'Olen tehingu kinnitanud...'
-        },
-        product: {
-            title: 'Toode',
-            price: 'Hind'
+        popups: {
+            confirmation: {
+                title: 'Kas nõustute tehinguga?',
+                message: 'Teil on aega kuni {time} tehingu kinnitamiseks. Vastasel juhul tühistatakse tehing pärast määratud aega automaatselt.',
+                confirm: 'Nõustu',
+                refuse: 'Keeldu'
+            },
+            address: {
+                title: 'Valige tarneaadress',
+                message: 'Palun valige aadress, kuhu soovite toodet saada.',
+                confirm: 'Kinnita',
+                refuse: 'Tühista',
+                addNew: 'Lisa uus aadress'
+            },
+            payment: {
+                title: 'Makse kinnitus',
+                message: 'Teil on aega kuni {time} ${price} maksmiseks. Vastasel juhul tühistatakse tehing pärast määratud aega automaatselt.',
+                pay: 'Maksa kohe',
+                refuse: 'Tühista'
+            },
+            shipping: {
+                title: 'Tarneinfo',
+                message: 'Palun oodake, kuni {sellerName} saadab toote. Müüjal on aega kuni {time} paki saatmiseks.',
+                close: 'Sulge'
+            },
+            shippingReceipt: {
+                title: 'Saatmiskviitung',
+                trackingCode: 'Jälgimiskood',
+                viewReceipt: 'Vaata kviitungit',
+                description: 'Toode toimetati postkontorisse, nagu on näidatud alloleval pildil.'
+            },
+            deliveryConfirmation: {
+                title: 'Kättetoimetamise kinnitus',
+                message: 'Kas olete toote ohutult kätte saanud?',
+                confirm: 'Jah, sain kätte',
+                reportProblem: 'Teata probleemist',
+                uploadFile: 'Lae fail üles'
+            }
         }
     }
 }; 

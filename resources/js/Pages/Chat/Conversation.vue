@@ -11,6 +11,9 @@ import PaymentPopup from '@/Components/Chat/Popups/PaymentPopup.vue';
 import ShippingPopup from '@/Components/Chat/Popups/ShippingPopup.vue';
 import ShippingReceiptPopup from '@/Components/Chat/Popups/ShippingReceiptPopup.vue';
 import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = defineProps({
     chat: {
@@ -106,31 +109,31 @@ const getStepClass = (step) => {
 
 const steps = [
     { 
-        title: 'Confirmation', 
+        title: t('chat.steps.confirmation'), 
         active: false,
         completed: true,
         modal: 'confirmation'
     },
     { 
-        title: 'Buyer Payment', 
+        title: t('chat.steps.buyerPayment'), 
         active: false,
         completed: true,
         modal: 'payment'
     },
     { 
-        title: 'Seller Send', 
+        title: t('chat.steps.sellerSend'), 
         active: false,
         completed: true,
         modal: 'shipping'
     },
     { 
-        title: 'Buyer Receive', 
+        title: t('chat.steps.buyerReceive'), 
         active: true,
         completed: false,
         modal: 'deliveryConfirmation'
     },
     {
-        title: 'Completed',
+        title: t('chat.steps.completed'),
         active: false,
         completed: false,
         modal: 'completed'
@@ -330,6 +333,10 @@ watch(modalState, (newState) => {
         <ConfirmationPopup
             :show="modalState.confirmation"
             time="16:50"
+            :title="$t('chat.popups.confirmation.title')"
+            :message="$t('chat.popups.confirmation.message', { time: '16:50' })"
+            :confirm-text="$t('chat.popups.confirmation.confirm')"
+            :refuse-text="$t('chat.popups.confirmation.refuse')"
             @close="toggleModal('confirmation')"
             @confirm="handleConfirmation"
             @refuse="toggleModal('confirmation')"
@@ -338,6 +345,10 @@ watch(modalState, (newState) => {
         <AddressPopup
             :show="modalState.address"
             :addresses="addresses"
+            :title="$t('chat.popups.address.title')"
+            :message="$t('chat.popups.address.message')"
+            :confirm-text="$t('chat.popups.address.confirm')"
+            :refuse-text="$t('chat.popups.address.refuse')"
             @close="toggleModal('address')"
             @confirm="() => {
                 toggleModal('address');
@@ -352,6 +363,10 @@ watch(modalState, (newState) => {
         <PaymentPopup
             :show="modalState.payment"
             :price="chat.price"
+            :title="$t('chat.popups.payment.title')"
+            :message="$t('chat.popups.payment.message', { time: '16:50', price: chat.price })"
+            :pay-text="$t('chat.popups.payment.pay')"
+            :refuse-text="$t('chat.popups.payment.refuse')"
             @close="toggleModal('payment')"
             @pay="() => {
                 toggleModal('payment');
@@ -366,6 +381,8 @@ watch(modalState, (newState) => {
         <ShippingPopup
             :show="modalState.shipping"
             :seller-name="'David'"
+            :title="$t('chat.popups.shipping.title')"
+            :message="$t('chat.popups.shipping.message', { sellerName: 'David', time: '16:50' })"
             @close="toggleModal('shipping')"
         />
 
@@ -373,11 +390,19 @@ watch(modalState, (newState) => {
             :show="modalState.shippingReceipt"
             tracking-code="6624754"
             receipt-image="/path-to-receipt-image.jpg"
+            :title="$t('chat.popups.shippingReceipt.title')"
+            :tracking-label="$t('chat.popups.shippingReceipt.trackingCode')"
+            :view-receipt-text="$t('chat.popups.shippingReceipt.viewReceipt')"
             @close="toggleModal('shippingReceipt')"
         />
 
         <DeliveryConfirmationPopup
             :show="modalState.deliveryConfirmation"
+            :title="$t('chat.popups.deliveryConfirmation.title')"
+            :message="$t('chat.popups.deliveryConfirmation.message')"
+            :confirm-text="$t('chat.popups.deliveryConfirmation.confirm')"
+            :report-problem-text="$t('chat.popups.deliveryConfirmation.reportProblem')"
+            :upload-file-text="$t('chat.popups.deliveryConfirmation.uploadFile')"
             @close="toggleModal('deliveryConfirmation')"
             @confirm="() => {
                 toggleModal('deliveryConfirmation');

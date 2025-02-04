@@ -10,40 +10,66 @@ defineProps({
     addresses: {
         type: Array,
         required: true
+    },
+    title: {
+        type: String,
+        required: true
+    },
+    message: {
+        type: String,
+        required: true
+    },
+    confirmText: {
+        type: String,
+        required: true
+    },
+    refuseText: {
+        type: String,
+        required: true
     }
 });
 
-defineEmits(['close', 'confirm', 'refuse']);
+const emit = defineEmits(['close', 'confirm', 'refuse']);
 </script>
 
 <template>
     <BasePopup
         :show="show"
-        title="Address"
-        @close="$emit('close')"
+        :title="title"
+        @close="emit('close')"
     >
-        <h2 class="text-xl mb-6 text-ex-white dark:text-dark-ex-black3">Please Select One Of Your Definitive Addresses For This Transaction.</h2>
-        <div class="space-y-4">
-            <div v-for="address in addresses" :key="address.id" 
-                class="p-4 rounded-xl border border-ex-gray2 dark:border-dark-ex-gray2"
-                :class="{'border-ex-success': address.id === 1}"
-            >
-                <div class="flex justify-between items-start">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <Icon name="location" size="xl" class="text-ex-gray4" />
-                            <h3 class="text-ex-white dark:text-dark-ex-black3">{{ address.type }}</h3>
-                        </div>
-                        <p class="text-ex-success mt-2">{{ address.name }} | {{ address.phone }}</p>
-                        <p class="text-ex-gray4 mt-1">{{ address.address }}</p>
+        <div class="flex flex-col gap-6">
+            <p class="text-ex-black dark:text-dark-ex-black text-center">{{ message }}</p>
+            
+            <div class="space-y-4">
+                <div v-for="address in addresses" :key="address.id" 
+                    class="p-4 rounded-xl bg-ex-black1 dark:bg-dark-ex-gray1 flex items-start gap-4 cursor-pointer hover:bg-opacity-80 transition-colors"
+                >
+                    <div class="text-ex-gray4 dark:text-dark-ex-gray5">
+                        <Icon :name="address.type.toLowerCase()" size="xl" />
                     </div>
-                    <Icon name="more-square" size="xl" class="text-ex-gray4" />
+                    <div class="flex-1">
+                        <h4 class="text-ex-white dark:text-dark-ex-black3 font-semibold mb-1">{{ address.name }}</h4>
+                        <p class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">{{ address.phone }}</p>
+                        <p class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ address.address }}</p>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="flex gap-4 mt-6">
-            <button @click="$emit('refuse')" class="flex-1 py-3 rounded-xl bg-ex-error text-white">Refuse</button>
-            <button @click="$emit('confirm')" class="flex-1 py-3 rounded-xl bg-ex-success text-white">Confirm</button>
+
+            <div class="flex items-center justify-center gap-4">
+                <button
+                    @click="emit('refuse')"
+                    class="px-6 py-3 rounded-xl bg-ex-black1 dark:bg-dark-ex-gray1 text-ex-gray4 dark:text-dark-ex-gray5 text-sm font-medium transition-colors hover:bg-opacity-80"
+                >
+                    {{ refuseText }}
+                </button>
+                <button
+                    @click="emit('confirm')"
+                    class="px-6 py-3 rounded-xl bg-ex-warning dark:bg-dark-ex-warning text-ex-black3 dark:text-dark-ex-black3 text-sm font-medium transition-colors hover:bg-opacity-80"
+                >
+                    {{ confirmText }}
+                </button>
+            </div>
         </div>
     </BasePopup>
 </template> 

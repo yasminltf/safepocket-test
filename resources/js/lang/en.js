@@ -301,6 +301,7 @@ export default {
     chat: {
         title: 'Chat',
         searchPlaceholder: 'Search',
+        messagePlaceholder: 'Type your message...',
         buyer: 'Buyer',
         seller: 'Seller',
         status: {
@@ -316,6 +317,52 @@ export default {
         product: {
             title: 'Product',
             price: 'Price'
+        },
+        steps: {
+            confirmation: 'Confirmation',
+            buyerPayment: 'Buyer Payment',
+            sellerSend: 'Seller Send',
+            buyerReceive: 'Buyer Receive',
+            completed: 'Completed'
+        },
+        popups: {
+            confirmation: {
+                title: 'Do you accept the transaction?',
+                message: 'You Have Until {time} To Confirm The Transaction. Otherwise, The Transaction Will Be Automatically Canceled After The Specified Time.',
+                confirm: 'Accept',
+                refuse: 'Refuse'
+            },
+            address: {
+                title: 'Select Delivery Address',
+                message: 'Please select the address where you want to receive the product.',
+                confirm: 'Confirm',
+                refuse: 'Cancel',
+                addNew: 'Add New Address'
+            },
+            payment: {
+                title: 'Payment Confirmation',
+                message: 'You Have Until {time} To Pay ${price}. Otherwise, The Transaction Will Be Automatically Canceled After The Specified Time.',
+                pay: 'Pay Now',
+                refuse: 'Cancel'
+            },
+            shipping: {
+                title: 'Shipping Information',
+                message: 'Please Wait For {sellerName} To Send The Product. The Seller Has Until {time} To Send The Package.',
+                close: 'Close'
+            },
+            shippingReceipt: {
+                title: 'Shipping Receipt',
+                trackingCode: 'Tracking Code',
+                viewReceipt: 'View Receipt',
+                description: 'The Product Was Delivered To The Post Office As Shown In The Image Below.'
+            },
+            deliveryConfirmation: {
+                title: 'Delivery Confirmation',
+                message: 'Have You Received The Product Safely?',
+                confirm: 'Yes, I Received It',
+                reportProblem: 'Report Problem',
+                uploadFile: 'Upload File'
+            }
         }
     },
     support: {

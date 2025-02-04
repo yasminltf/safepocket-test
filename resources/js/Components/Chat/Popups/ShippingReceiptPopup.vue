@@ -23,17 +23,17 @@ defineEmits(['close']);
 <template>
     <BasePopup
         :show="show"
-        title="Shipping Receipt"
+        :title="$t('chat.popups.shippingReceipt.title')"
         @close="$emit('close')"
     >
         <div class="bg-ex-black1 dark:bg-dark-ex-gray1 p-4 rounded-xl mb-4">
             <div class="flex items-center gap-2">
                 <Icon name="package-box-01" size="xl" class="text-ex-gray4" />
-                <span class="text-ex-white dark:text-dark-ex-black3">Tracking Code</span>
+                <span class="text-ex-white dark:text-dark-ex-black3">{{ $t('chat.popups.shippingReceipt.trackingCode') }}</span>
             </div>
             <p class="text-ex-white dark:text-dark-ex-black3 text-xl mt-2">{{ trackingCode }}</p>
         </div>
-        <p class="text-ex-gray4 mb-4">The Product Was Delivered To The Post Office As Shown In The Image Below.</p>
+        <p class="text-ex-gray4 mb-4">{{ $t('chat.popups.shippingReceipt.description') }}</p>
         <img :src="receiptImage" alt="Shipping Receipt" class="w-full rounded-xl" />
     </BasePopup>
 </template> 
