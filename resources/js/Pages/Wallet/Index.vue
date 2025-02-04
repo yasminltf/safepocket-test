@@ -59,37 +59,38 @@ const toggleFilters = () => {
 
 <template>
     <AppLayout>
-        <PageHeader
-            :title="$t('wallet.index.title')"
-            :is-menu-collapsed="isCollapsed"
-            @toggle-menu="toggleMenu"
-        />
+        <PageHeader :title="$t('wallet.index.title')" :is-menu-collapsed="isCollapsed" @toggle-menu="toggleMenu" />
 
         <div class="p-6 pt-28 bg-ex-gray0 dark:bg-ex-black4 min-h-screen">
             <!-- Balance Card -->
-            <div class="flex flex-col justify-center items-center bg-white dark:bg-dark-ex-white rounded-3xl p-6 mb-6 relative overflow-hidden">
+            <div
+                class="flex flex-col justify-center items-center bg-white dark:bg-dark-ex-white rounded-3xl p-6 mb-6 relative overflow-hidden">
                 <div class="animated-gradients opacity-10">
                     <div class="gradient-circle blue"></div>
                     <div class="gradient-circle green"></div>
                     <div class="gradient-circle red"></div>
                 </div>
                 <div class="relative z-10">
-                    <h1 class="text-4xl text-ex-success font-bold">{{ $t('currency.euro') }}{{ balance }}</h1>
-                    <div class="flex items-center text-ex-black1 dark:text-ex-white mt-2 mb-6">
-                        <div class="text-ex-gray4 mt-1">
-                            <Icon name="Wallet" size="2xl" class="mr-2" />
+                    <div class="flex flex-col items-center justify-center">
+                        <h1 class="text-4xl text-ex-success font-bold">{{ $t('currency.euro') }}{{ balance }}</h1>
+                        <div class="flex items-center text-ex-black1 dark:text-ex-white mt-2 mb-6">
+                            <div class="text-ex-gray4 mt-1">
+                                <Icon name="Wallet" size="2xl" class="mr-2" />
+                            </div>
+                            <p>{{ $t('wallet.index.availableBalance') }}</p>
                         </div>
-                        <p>{{ $t('wallet.index.availableBalance') }}</p>
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
-                        <Link :href="route('wallet.withdraw')" class="bg-white dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 text-ex-error py-2 px-4 rounded-xl flex items-center justify-center">
-                            <Icon name="Arrow---Up" size="xl" class="mr-auto text-ex-error dark:text-white" />
-                            <span class="ml-2">{{ $t('wallet.index.withdraw') }}</span>
+                        <Link :href="route('wallet.withdraw')"
+                            class="bg-white dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 text-ex-error py-2 px-4 rounded-xl flex items-center justify-center">
+                        <Icon name="Arrow---Up" size="xl" class="mr-auto text-ex-error dark:text-white" />
+                        <span class="ml-2">{{ $t('wallet.index.withdraw') }}</span>
                         </Link>
-                        <Link :href="route('wallet.deposit')" class="bg-ex-success dark:bg-ex-success text-white py-2 px-4 rounded-xl flex items-center justify-center">
-                            <span>{{ $t('wallet.index.deposit') }}</span>
-                            <Icon name="Arrow---Down" size="xl" class="ml-2 text-white" />
+                        <Link :href="route('wallet.deposit')"
+                            class="bg-ex-success dark:bg-ex-success text-white py-2 px-4 rounded-xl flex items-center justify-center">
+                        <span>{{ $t('wallet.index.deposit') }}</span>
+                        <Icon name="Arrow---Down" size="xl" class="ml-2 text-white" />
                         </Link>
                     </div>
                 </div>
@@ -118,8 +119,8 @@ const toggleFilters = () => {
                 <div class="mb-6">
                     <h3 class="text-ex-warning mb-4">{{ $t('wallet.index.pendingTransactions') }}</h3>
                     <div class="space-y-3">
-                        <div v-for="tx in pendingTransactions" :key="tx.id" 
-                             class="bg-ex-gray1 dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 p-4 rounded-2xl flex items-center">
+                        <div v-for="tx in pendingTransactions" :key="tx.id"
+                            class="bg-ex-gray1 dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 p-4 rounded-2xl flex items-center">
                             <span class="mr-4">
                                 <div v-if="tx.type === 'deposit'" class="text-ex-warning">
                                     <Icon name="Arrow---Down" size="xl" />
@@ -137,7 +138,7 @@ const toggleFilters = () => {
                                     {{ tx.type === 'deposit' ? '+' : '-' }} {{ $t('currency.euro') }}{{ tx.amount }}
                                 </span>
                                 <span class="text-ex-warning">{{ $t('wallet.index.pending') }}</span>
-                            </div>                        
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -146,8 +147,8 @@ const toggleFilters = () => {
                 <div>
                     <h3 class="text-ex-black1 dark:text-white mb-4">{{ $t('wallet.index.completedTransactions') }}</h3>
                     <div class="space-y-3">
-                        <div v-for="tx in completedTransactions" :key="tx.id" 
-                             class="bg-ex-gray1 dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 p-4 rounded-2xl flex items-center">
+                        <div v-for="tx in completedTransactions" :key="tx.id"
+                            class="bg-ex-gray1 dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 p-4 rounded-2xl flex items-center">
                             <span class="mr-4">
                                 <div v-if="tx.type === 'deposit'" class="text-ex-success">
                                     <Icon name="Arrow---Down" size="xl" />
@@ -169,11 +170,7 @@ const toggleFilters = () => {
             </div>
         </div>
 
-        <FilterModal
-            :show="showFilters"
-            @update:show="showFilters = $event"
-            @filter="handleFilter"
-        />
+        <FilterModal :show="showFilters" @update:show="showFilters = $event" @filter="handleFilter" />
     </AppLayout>
 </template>
 
@@ -213,7 +210,8 @@ const toggleFilters = () => {
     gap: 15px;
 }
 
-.withdraw-btn, .deposit-btn {
+.withdraw-btn,
+.deposit-btn {
     flex: 1;
     padding: 15px;
     border-radius: 10px;

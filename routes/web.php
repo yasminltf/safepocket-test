@@ -34,6 +34,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/wallet', [WalletController::class, 'index'])->name('wallet.index');
     Route::get('/wallet/deposit', [WalletController::class, 'deposit'])->name('wallet.deposit');
     Route::get('/wallet/withdraw', [WalletController::class, 'withdraw'])->name('wallet.withdraw');
+    Route::get('/wallet/withdraw/preview', [WalletController::class, 'preWithdraw'])->name('wallet.withdraw.preview');
+    Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSuccess'])->name('wallet.withdraw.success');
     Route::get('/transaction', [TransactionController::class, 'index'])->name('transaction.index');
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     

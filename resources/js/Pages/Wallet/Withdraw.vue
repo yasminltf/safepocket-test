@@ -2,19 +2,16 @@
 import { ref, computed } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import textInput from '@/Components/TextInput.vue';
 import { useI18n } from 'vue-i18n';
-import BaseModal from '@/Components/Modals/BaseModal.vue';
-import PinCodeInput from '@/Components/Modals/PinCodeInput.vue';
-import Lottie from '@/Components/LottieAnimation.vue';
+import WithdrawVerificationModal from '@/Components/Modals/WithdrawVerificationModal.vue';
+
 const { t } = useI18n();
 const withdrawAmount = ref('');
 const selectedBankAccount = ref(null);
 const showVerificationModal = ref(false);
-const showPinModal = ref(false);
-const showSuccessModal = ref(false);
 const fee = 3;
 
 const yourBalance = ref(1500);
@@ -22,8 +19,8 @@ const yourBalance = ref(1500);
 const bankAccounts = [
     {
         id: 1,
-        name: 'Amin Shahnavi',
-        iban: 'EE504337733407',
+        name: 'Arash Shahnazi',
+        iban: 'EE610433773417362',
         bank: 'SEB',
         image: '/images/banks/seb.png'
     }
@@ -36,17 +33,21 @@ const theAmountYouReceive = computed(() => {
 
 const handleContinue = () => {
     if (!withdrawAmount.value || !selectedBankAccount.value) return;
-    showVerificationModal.value = true;
+    // Bypass verification for now
+    handleVerification();
 };
 
 const handleVerification = () => {
-    showVerificationModal.value = false;
-    showPinModal.value = true;
-};
-
-const handlePinSubmit = () => {
-    showPinModal.value = false;
-    showSuccessModal.value = true;
+    const selectedBank = bankAccounts.find(account => account.id === selectedBankAccount.value);
+    
+    router.get(route('wallet.withdraw.preview'), {
+        amount: withdrawAmount.value,
+        bankName: selectedBank.bank,
+        iban: selectedBank.iban,
+        fullName: selectedBank.name,
+        fee: fee,
+        amountToReceive: theAmountYouReceive.value
+    });
 };
 </script>
 
@@ -185,88 +186,11 @@ const handlePinSubmit = () => {
             </div>
         </ProfileLayout>
 
-        <!-- Verification Modal -->
-        <BaseModal
+        <!-- Verification Modal - Disabled for now -->
+        <!-- <WithdrawVerificationModal
             :show="showVerificationModal"
-            @close="showVerificationModal = false"
-            :title="$t('wallet.withdraw.withdrawalNotEnabled')"
-        >
-            <div class="p-6 flex flex-col items-center">
-                <div class="w-72 h-72 rounded-3xl flex items-center justify-center mb-6">
-                    <Lottie path="/lottie-files/verification.json" :loop="true" />
-                </div>
-                <div class="flex flex-col text-center space-y-2 border border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl p-4">
-                    <h1 class="text-ex-error dark:text-ex-error text-2xl font-bold">{{ $t('wallet.withdraw.withdrawalNotEnabled') }}</h1>
-                    <p class="text-ex-black1 dark:text-ex-white text-sm">{{ $t('wallet.withdraw.withdrawalNotEnabledDescription') }}</p>
-                </div>
-                <button
-                    @click="handleVerification"
-                    class="w-full py-4 bg-ex-success dark:bg-dark-ex-success text-white rounded-xl font-bold mt-6"
-                >
-                    {{ $t('wallet.withdraw.continueForVerification') }}
-                </button>
-            </div>
-        </BaseModal>
-
-        <!-- Pin Modal -->
-        <PinCodeInput
-            :show="showPinModal"
-            :title="$t('wallet.withdraw.enterPin')"
-            @update:show="showPinModal = false"
-            @submit="handlePinSubmit"
-        />
-
-        <!-- Success Modal -->
-        <BaseModal
-            :show="showSuccessModal"
-            @close="showSuccessModal = false"
-            :title="$t('wallet.withdraw.successTitle')"
-        >
-            <div class="p-6">
-                <div class="flex justify-center mb-6">
-                    <img src="/images/icons/success.svg" alt="Success" class="w-32 h-32" />
-                </div>
-                <p class="text-center text-ex-gray5 mb-6">{{ $t('wallet.withdraw.successDescription') }}</p>
-                
-                <div class="space-y-4 mb-6">
-                    <div class="flex justify-between items-center">
-                        <span class="text-ex-gray5">{{ $t('wallet.withdraw.requestedAmount') }}</span>
-                        <span class="text-ex-black1 dark:text-ex-white">{{ $t('currency.euro') }}{{ withdrawAmount }}</span>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-ex-gray5">{{ $t('wallet.withdraw.fee') }}</span>
-                        <span class="text-ex-black1 dark:text-ex-white">{{ $t('currency.euro') }}{{ fee }}</span>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-ex-gray5">{{ $t('wallet.withdraw.theAmountYouReceive') }}</span>
-                        <span class="text-ex-black1 dark:text-ex-white">{{ $t('currency.euro') }}{{ theAmountYouReceive }}</span>
-                    </div>
-                </div>
-
-                <div class="flex justify-between gap-4">
-                    <div class="flex-1 p-4 bg-ex-gray1 dark:bg-ex-black3 rounded-xl">
-                        <div class="flex items-center gap-2 mb-2">
-                            <Icon name="Wallet-3" class="text-ex-gray5" />
-                            <span class="text-ex-gray5">{{ $t('wallet.withdraw.wallet') }}</span>
-                        </div>
-                        <span class="text-ex-black1 dark:text-ex-white">{{ $t('currency.euro') }}{{ withdrawAmount }}</span>
-                    </div>
-                    <div class="flex-1 p-4 bg-ex-gray1 dark:bg-ex-black3 rounded-xl">
-                        <div class="flex items-center gap-2 mb-2">
-                            <Icon name="bank" class="text-ex-gray5" />
-                            <span class="text-ex-gray5">{{ $t('wallet.withdraw.bank') }}</span>
-                        </div>
-                        <span class="text-ex-black1 dark:text-ex-white">{{ $t('currency.euro') }}{{ theAmountYouReceive }}</span>
-                    </div>
-                </div>
-
-                <Link
-                    :href="route('wallet.index')"
-                    class="mt-6 w-full py-4 bg-ex-success dark:bg-dark-ex-success text-white rounded-xl font-medium text-center"
-                >
-                    {{ $t('wallet.withdraw.done') }}
-                </Link>
-            </div>
-        </BaseModal>
+            @update:show="showVerificationModal = false"
+            @verify="handleVerification"
+        /> -->
     </AppLayout>
 </template> 
