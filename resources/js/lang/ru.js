@@ -269,5 +269,25 @@ export default {
                 buyerReceived: 'Получение Покупателем'
             }
         }
+    },
+    chat: {
+        title: 'Чат',
+        searchPlaceholder: 'Поиск',
+        buyer: 'Покупатель',
+        seller: 'Продавец',
+        status: {
+            completed: 'Завершено',
+            canceled: 'Отменено',
+            pending: 'В ожидании'
+        },
+        filter: 'Фильтр',
+        messages: {
+            paymentRequest: 'Привет {name}! Пожалуйста, оплатите сумму...',
+            transactionConfirmed: 'Я подтвердил транзакцию...'
+        },
+        product: {
+            title: 'Товар',
+            price: 'Цена'
+        }
     }
 }; 

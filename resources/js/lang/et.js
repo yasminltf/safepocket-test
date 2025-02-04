@@ -266,5 +266,25 @@ export default {
             send: 'Saada',
             receive: 'Võta Vastu'
         }
+    },
+    chat: {
+        title: 'Vestlus',
+        searchPlaceholder: 'Otsi',
+        buyer: 'Ostja',
+        seller: 'Müüja',
+        status: {
+            completed: 'Lõpetatud',
+            canceled: 'Tühistatud',
+            pending: 'Ootel'
+        },
+        filter: 'Filter',
+        messages: {
+            paymentRequest: 'Tere {name}! Palun tasuge summa...',
+            transactionConfirmed: 'Olen tehingu kinnitanud...'
+        },
+        product: {
+            title: 'Toode',
+            price: 'Hind'
+        }
     }
 }; 

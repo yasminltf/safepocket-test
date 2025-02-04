@@ -294,9 +294,29 @@ export default {
     navigation: {
         home: 'Home',
         wallet: 'Wallet',
-        transaction: 'Transaction',
+        transactions: 'Transactions',
         chat: 'Chat',
         profile: 'Profile'
+    },
+    chat: {
+        title: 'Chat',
+        searchPlaceholder: 'Search',
+        buyer: 'Buyer',
+        seller: 'Seller',
+        status: {
+            completed: 'Completed',
+            canceled: 'Canceled',
+            pending: 'Pending'
+        },
+        filter: 'Filter',
+        messages: {
+            paymentRequest: 'Hi {name}! Please Pay The Amount S...',
+            transactionConfirmed: 'I Have Confirmed The Transacti...'
+        },
+        product: {
+            title: 'Product',
+            price: 'Price'
+        }
     },
     support: {
         title: 'Support',
