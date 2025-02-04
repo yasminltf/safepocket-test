@@ -172,9 +172,9 @@ watch(modalState, (newState) => {
     <AppLayout hide-bottom-nav="true">
         <div class="relative">
             <!-- Wrapper for entire content -->
-            <div class="flex flex-col h-screen bg-ex-black1 dark:bg-dark-ex-white">
+            <div class="flex flex-col h-screen bg-ex-black dark:bg-dark-ex-white">
                 <!-- Header -->
-                <div class="dark:bg-dark-ex-white bg-ex-black1 flex items-center justify-between mt-12 px-6 pb-4 pt-4 border-b dark:border-dark-ex-gray2 border-ex-black1">
+                <div class="dark:bg-dark-ex-white bg-ex-black flex items-center justify-between mt-12 px-6 pb-4 pt-4 border-b dark:border-dark-ex-gray2 border-ex-black1">
                     <div class="flex items-center">
                         <Link :href="route('chat.index')" class="mr-4">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5">
@@ -184,7 +184,7 @@ watch(modalState, (newState) => {
                         <div class="flex items-center">
                             <img :src="chat.avatar" class="w-10 h-10 rounded-full mr-3" :alt="chat.name" />
                             <div>
-                                <h2 class="text-ex-white dark:text-dark-ex-black3 font-bold">{{ chat.name }}</h2>
+                                <h2 class="text-ex-black1 dark:text-dark-ex-black3 font-bold">{{ chat.name }}</h2>
                                 <div class="flex items-center gap-1 text-xs text-ex-gray4 dark:text-dark-ex-gray5">
                                     <span>{{ $t('chat.' + chat.role.toLowerCase()) }}</span>
                                     <span>|</span>
@@ -193,20 +193,20 @@ watch(modalState, (newState) => {
                             </div>
                         </div>
                     </div>
-                    <div class="text-ex-black3 dark:text-dark-ex-black1">
+                    <div class="text-ex-black1 dark:text-dark-ex-black1">
                         <Icon name="more-square" size="xl" />
                     </div>
                 </div>
 
                 <!-- Product Info -->
-                <div class="bg-ex-black3 dark:bg-dark-ex-white px-6 py-2">
+                <div class="bg-ex-black dark:bg-dark-ex-white px-6 py-2">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5">
                                 <Icon name="package-box-01" size="xl" />
                             </div>
                             <div>
-                                <div class="text-ex-white dark:text-dark-ex-black3 font-semibold">{{ chat.product }}</div>
+                                <div class="text-ex-black1 dark:text-dark-ex-black3 font-semibold">{{ chat.product }}</div>
                             </div>
                         </div>
                         <div class="flex items-center gap-3">
@@ -219,7 +219,7 @@ watch(modalState, (newState) => {
                 </div>
 
                 <!-- Chat Messages Area -->
-                <div class="flex-1 overflow-y-auto px-6 py-4 bg-ex-black1 dark:bg-dark-ex-gray1">
+                <div class="flex-1 overflow-y-auto px-6 py-4 bg-ex-gray1 dark:bg-dark-ex-gray1">
                     <template v-for="message in messages" :key="message.id">
                         <!-- System Message -->
                         <SystemMessage
@@ -242,12 +242,12 @@ watch(modalState, (newState) => {
                                             class="w-8 h-8 rounded-full" 
                                             :alt="message.sender_id === chat.id ? chat.name : 'David'"
                                         />
-                                        <span class="text-sm text-ex-white dark:text-dark-ex-black3">
+                                        <span class="text-sm text-ex-black1 dark:text-dark-ex-black3">
                                             {{ message.sender_id === chat.id ? chat.name : 'David' }}
                                         </span>
                                     </template>
                                     <template v-else>
-                                        <span class="text-sm text-ex-white dark:text-dark-ex-black3">
+                                        <span class="text-sm text-ex-black1 dark:text-dark-ex-black3">
                                             {{ message.sender_id === chat.id ? chat.name : 'David' }}
                                         </span>
                                         <img 
@@ -262,10 +262,10 @@ watch(modalState, (newState) => {
                                 <div :class="[
                                     'max-w-[70%] rounded-2xl p-4 flex flex-row items-center gap-2',
                                     message.sender_id === chat.id 
-                                        ? 'bg-ex-black3 dark:bg-dark-ex-white' 
+                                        ? 'bg-ex-black1 dark:bg-dark-ex-white' 
                                         : 'bg-ex-success'
                                 ]">
-                                    <div class="text-ex-black3 dark:text-dark-ex-black3">
+                                    <div class="text-ex-gray1 dark:text-dark-ex-black3">
                                         {{ message.content }}
                                     </div>
                                     <div :class="[
@@ -282,15 +282,15 @@ watch(modalState, (newState) => {
                 </div>
 
                 <!-- Fixed Bottom Sections -->
-                <div class="bg-ex-black3 dark:bg-dark-ex-gray1 mt-auto">
+                <div class="bg-ex-black dark:bg-dark-ex-gray1 mt-auto">
                     <!-- Progress Steps -->
-                    <div class="px-6 py-4 border-t dark:border-dark-ex-gray2 border-ex-black1">
+                    <div class="px-6 py-4 border-t dark:border-dark-ex-gray2 border-ex-black">
                         <div class="overflow-x-auto scrollbar-hide">
                             <div class="flex items-center min-w-max gap-2">
                                 <template v-for="(step, index) in steps" :key="index">
                                     <button 
                                         @click="handleStepClick(step)"
-                                        class="flex items-center gap-2 px-4 py-2 rounded-xl cursor-pointer transition-colors bg-ex-black1 dark:bg-dark-ex-white text-ex-gray4 hover:bg-opacity-80" 
+                                        class="flex items-center gap-2 px-4 py-2 rounded-xl cursor-pointer transition-colors bg-ex-black1 dark:bg-dark-ex-white text-ex-black1 hover:bg-opacity-80" 
                                         :class="getStepClass(step)"
                                     >
                                         <span class="text-xs whitespace-nowrap">{{ step.title }}</span>
@@ -304,7 +304,7 @@ watch(modalState, (newState) => {
                     </div>
 
                     <!-- Message Input -->
-                    <div class="px-6 py-4 border-t dark:border-dark-ex-gray2 border-ex-black1">
+                    <div class="px-6 py-4 border-t dark:border-dark-ex-gray2 border-ex-black">
                         <div class="flex items-center gap-4">
                             <TextInput
                                 v-model="newMessage"

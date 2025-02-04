@@ -110,12 +110,12 @@ const getStatusClass = (status) => {
     <AppLayout>
         <!-- Header -->
         <div
-            class="dark:bg-dark-ex-white bg-ex-black1 flex items-center mt-12 px-6 pb-12 pt-4 border-b dark:border-dark-ex-gray2 border-ex-black1">
-            <h1 class="text-white font-bold text-xl ml-4">{{ $t('chat.title') }}</h1>
+            class="dark:bg-dark-ex-white bg-ex-black flex items-center mt-12 px-6 pb-12 pt-4 border-b dark:border-dark-ex-gray2 border-ex-black">
+            <h1 class="text-ex-black1 dark:text-dark-ex-black4 font-bold text-xl ml-4">{{ $t('chat.title') }}</h1>
         </div>
 
-        <div class="dark:bg-dark-ex-gray1 bg-ex-black1 h-screen">
-            <div class="top-[88px] left-0 right-0 px-6 py-6 bg-ex-black3 dark:bg-dark-ex-white">
+        <div class="dark:bg-dark-ex-gray1 bg-ex-black h-screen">
+            <div class="top-[88px] left-0 right-0 px-6 py-6 bg-ex-black dark:bg-dark-ex-white">
                 <!-- Search Bar -->
                 <div class="relative flex items-center justify-between">
                     <TextInput :placeholder="$t('chat.searchPlaceholder')" icon="Search-3" icon-size="xl" :label="$t('chat.searchPlaceholder')" class="w-full" />
@@ -130,7 +130,7 @@ const getStatusClass = (status) => {
             <!-- Chat List -->
             <div class="flex-1 overflow-y-auto px-4 mt-4">
                 <div v-for="chat in chats" :key="chat.id"
-                    class="mb-4 bg-ex-black3 dark:bg-dark-ex-white rounded-xl p-4 flex gap-2 border border-ex-gray2 dark:border-dark-ex-gray2">
+                    class="mb-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 flex gap-2 border border-ex-gray2 dark:border-dark-ex-gray2">
                     <!-- Left Side -->
                     <div class="flex flex-col items-center mt-2">
                         <img :src="chat.avatar" class="w-8 h-8 rounded-full" :alt="chat.name" />
@@ -144,7 +144,7 @@ const getStatusClass = (status) => {
                     <div class="flex-1">
                         <div class="flex justify-between items-center">
                             <div>
-                                <span class="text-ex-white dark:text-dark-ex-black3 font-semibold text-sm">{{ chat.name }}</span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black3 font-semibold text-sm">{{ chat.name }}</span>
                                 <div class="flex items-center gap-1 font-bold text-xs text-ex-gray4 dark:text-dark-ex-gray5">
                                     <span>{{ $t('chat.' + chat.role.toLowerCase()) }}</span>
                                     <span class="text-ex-gray4 dark:text-dark-ex-gray3">|</span>

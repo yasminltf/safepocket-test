@@ -34,7 +34,7 @@ const menuItems = [
 </script>
 
 <template>
-    <div class="min-h-screen bg-ex-gray1 dark:bg-dark-ex-gray1 z-50">
+    <div class="min-h-screen bg-ex-black dark:bg-dark-ex-gray1 z-50">
         <!-- Desktop Sidebar - hidden on mobile and tablet -->
         <aside :class="[
             'fixed left-0 top-0 h-full bg-white dark:bg-dark-ex-white border-r border-ex-gray2 dark:border-ex-black2 transition-all duration-300 hidden lg:block',

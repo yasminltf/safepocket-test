@@ -39,11 +39,11 @@ const handlePinSubmit = () => {
                 <!-- Summary Items -->
                 <div class="space-y-6">
                     <div class="flex items-center justify-between">
-                        <div class="flex items-center space-x-4 text-ex-gray5 dark:text-dark-ex-gray5">
+                        <div class="flex items-center space-x-4 text-ex-gray5  dark:text-dark-ex-gray5">
                             <Icon name="money" size="2xl" />
                             <span class="text-ex-gray5 dark:text-dark-ex-gray5">{{ $t('wallet.withdraw.requestedAmount') }}</span>
                         </div>
-                        <span class="text-white">{{ $t('currency.euro') }}{{ withdrawData.amount }}</span>
+                        <span class="text-ex-black1 dark:text-ex-white">{{ $t('currency.euro') }}{{ withdrawData.amount }}</span>
                     </div>
 
                     <div class="flex items-center justify-between">
@@ -51,7 +51,7 @@ const handlePinSubmit = () => {
                             <Icon name="bank" size="2xl" />
                             <span class="text-ex-gray5 dark:text-dark-ex-gray5">{{ $t('wallet.withdraw.bankName') }}</span>
                         </div>
-                        <span class="text-white">{{ withdrawData.bankName }}</span>
+                        <span class="text-ex-black1 dark:text-ex-white">{{ withdrawData.bankName }}</span>
                     </div>
 
                     <div class="flex items-center justify-between">
@@ -59,15 +59,15 @@ const handlePinSubmit = () => {
                             <Icon name="code" size="2xl" />
                             <span class="text-ex-gray5 dark:text-dark-ex-gray5">{{ $t('wallet.withdraw.iban') }}</span>
                         </div>
-                        <span class="text-white">{{ withdrawData.iban }}</span>
+                        <span class="text-ex-black1 dark:text-ex-white">{{ withdrawData.iban }}</span>
                     </div>
 
                     <div class="flex items-center justify-between">
                         <div class="flex items-center space-x-4 text-ex-gray5 dark:text-dark-ex-gray5">
-                            <Icon name="Profile" size="2xl" />
+                            <Icon name="Profile-3" size="2xl" />
                             <span class="text-ex-gray5 dark:text-dark-ex-gray5">{{ $t('wallet.withdraw.fullName') }}</span>
                         </div>
-                        <span class="text-white">{{ withdrawData.fullName }}</span>
+                        <span class="text-ex-black1 dark:text-ex-white">{{ withdrawData.fullName }}</span>
                     </div>
 
                     <div class="flex items-center justify-between">
@@ -75,7 +75,7 @@ const handlePinSubmit = () => {
                             <Icon name="money" size="2xl" />
                             <span class="text-ex-gray5 dark:text-dark-ex-gray5">{{ $t('wallet.withdraw.fee') }}</span>
                         </div>
-                        <span class="text-white">{{ $t('currency.euro') }}{{ withdrawData.fee }}</span>
+                        <span class="text-ex-black1 dark:text-ex-white">{{ $t('currency.euro') }}{{ withdrawData.fee }}</span>
                     </div>
 
                     <div class="flex items-center justify-between">
@@ -83,7 +83,7 @@ const handlePinSubmit = () => {
                             <Icon name="money" size="2xl" />
                             <span class="text-ex-gray5 dark:text-dark-ex-gray5">{{ $t('wallet.withdraw.theAmountYouReceive') }}</span>
                         </div>
-                        <span class="text-white">{{ $t('currency.euro') }}{{ withdrawData.amountToReceive }}</span>
+                        <span class="text-ex-black1 dark:text-ex-white">{{ $t('currency.euro') }}{{ withdrawData.amountToReceive }}</span>
                     </div>
                 </div>
             </div>
