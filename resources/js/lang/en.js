@@ -419,5 +419,17 @@ export default {
                 buyerReceived: 'Buyer Received'
             }
         }
+    },
+    transaction: {
+        title: 'Transactions',
+        newTransaction: 'New Transaction',
+        requestTo: 'Request To',
+        status: {
+            waitingPayment: 'Waiting For Your Payment',
+            successful: 'Successful',
+            canceled: 'Canceled'
+        },
+        filter: 'Filter',
+        search: 'Search transactions...'
     }
 };

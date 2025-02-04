@@ -330,5 +330,17 @@ export default {
                 uploadFile: 'Загрузить файл'
             }
         }
+    },
+    transaction: {
+        title: 'Транзакции',
+        newTransaction: 'Новая транзакция',
+        requestTo: 'Запрос к',
+        status: {
+            waitingPayment: 'Ожидание оплаты',
+            successful: 'Успешно',
+            canceled: 'Отменено'
+        },
+        filter: 'Фильтр',
+        search: 'Поиск транзакций...'
     }
 }; 

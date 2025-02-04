@@ -327,5 +327,17 @@ export default {
                 uploadFile: 'Lae fail üles'
             }
         }
+    },
+    transaction: {
+        title: 'Tehingud',
+        newTransaction: 'Uus tehing',
+        requestTo: 'Päring',
+        status: {
+            waitingPayment: 'Ootan makset',
+            successful: 'Edukas',
+            canceled: 'Tühistatud'
+        },
+        filter: 'Filter',
+        search: 'Otsi tehinguid...'
     }
 }; 
