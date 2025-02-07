@@ -29,7 +29,7 @@ const getStatusIcon = (status) => {
         case 'successful':
             return 'tick-circle';
         case 'waiting_payment':
-            return 'timer';
+            return 'time-quarter-past';
         case 'canceled':
             return 'close-circle';
         default:
