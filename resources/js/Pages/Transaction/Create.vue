@@ -368,7 +368,7 @@ const formatPrice = () => {
                     <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDeliveryAddressPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
-                                <Icon name="Location" size="2xl" class="text-gray-400" />
+                                <Icon name="routing" size="2xl" class="text-gray-400" />
                                 <div>
                                     <div class="text-ex-black3 dark:text-dark-ex-black3">Delivery Address</div>
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
@@ -385,7 +385,7 @@ const formatPrice = () => {
                     <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showShippingPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
-                                <Icon name="Truck" size="2xl" class="text-gray-400" />
+                                <Icon name="truck-time" size="2xl" class="text-gray-400" />
                                 <div>
                                     <div class="text-ex-black3 dark:text-dark-ex-black3">Shipping/Post</div>
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
@@ -403,7 +403,7 @@ const formatPrice = () => {
                     <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showTimeToConfirmPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
-                                <Icon name="Clock" size="2xl" class="text-gray-400" />
+                                <Icon name="stopwatch-fast" size="2xl" class="text-gray-400" />
                                 <div>
                                     <div class="text-ex-black3 dark:text-dark-ex-black3">Time Left To Confirm Invitation</div>
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
@@ -420,7 +420,7 @@ const formatPrice = () => {
                     <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDescriptionPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
-                                <Icon name="Edit" size="2xl" class="text-gray-400" />
+                                <Icon name="Edit-Square-3" size="2xl" class="text-gray-400" />
                                 <div>
                                     <div class="text-ex-black3 dark:text-dark-ex-black3">Description & File</div>
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">

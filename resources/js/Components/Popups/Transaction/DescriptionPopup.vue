@@ -33,51 +33,31 @@ const save = () => {
 </script>
 
 <template>
-    <BasePopup 
-        :show="show" 
-        title="Description & Files"
-        subtitle="Please Add Description & Files."
-        @close="$emit('close')"
-        :floating="false"
-    >
+    <BasePopup :show="show" title="Description & Files" subtitle="Please Add Description & Files."
+        @close="$emit('close')" :floating="false">
         <div class="space-y-6">
-            <p class="text-ex-gray5 dark:text-dark-ex-gray5 mb-4">Please Add Description & Files.</p>
-
-            <div class="space-y-2">
-                <label class="block text-sm font-medium text-ex-gray5 dark:text-dark-ex-gray5">Description</label>
-                <TextInput
-                    v-model="description"
-                    type="textarea"
-                    placeholder="Add description here..."
-                    rows="4"
-                    class="w-full bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl"
-                />
-            </div>
+            <TextInput v-model="description" type="textarea" placeholder="Add description here..." rows="4"
+                icon="Edit-Square-3" label="Description"
+                class="w-full bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl" />
 
             <div class="space-y-4">
-                <div class="flex items-center justify-between">
-                    <label class="block text-sm font-medium text-ex-gray5 dark:text-dark-ex-gray5">Files</label>
+                <div class="flex items-center justify-center rounded-xl bg-ex-black1 dark:bg-dark-ex-white p-4 border border-ex-gray3 dark:border-dark-ex-gray3">
                     <label class="cursor-pointer">
-                        <input 
-                            type="file" 
-                            multiple 
-                            class="hidden" 
-                            @change="handleFileUpload"
-                            accept="image/*,.pdf,.doc,.docx"
-                        >
-                        <div class="flex items-center gap-2 text-ex-success dark:text-dark-ex-success">
-                            <Icon name="Add-Square" size="2xl" />
-                            <span>Add Files</span>
+                        <input type="file" multiple class="hidden" @change="handleFileUpload"
+                            accept="image/*,.pdf,.doc,.docx">
+                        <div class="flex items-center w-full gap-2 text-ex-black1 dark:text-dark-ex-black4">
+                            <Icon name="Upload-3" size="2xl" />
+                            <span>Upload Files</span>
                         </div>
                     </label>
                 </div>
 
                 <div class="space-y-3">
                     <div v-for="(file, index) in files" :key="index"
-                        class="bg-ex-black1 dark:bg-dark-ex-white rounded-3xl p-4 flex items-center justify-between border border-ex-gray2 dark:border-dark-ex-gray2"
-                    >
+                        class="bg-ex-black1 dark:bg-dark-ex-white rounded-3xl p-4 flex items-center justify-between border border-ex-gray2 dark:border-dark-ex-gray2">
                         <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 rounded-full bg-ex-black2 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray5 p-0.5 border border-ex-black1 dark:border-dark-ex-gray2 flex items-center justify-center">
+                            <div
+                                class="w-12 h-12 rounded-full bg-ex-black2 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray5 p-0.5 border border-ex-black1 dark:border-dark-ex-gray2 flex items-center justify-center">
                                 <Icon name="Document" size="2xl" />
                             </div>
                             <div>
@@ -95,11 +75,9 @@ const save = () => {
             </div>
         </div>
 
-        <button 
-            @click="save"
-            class="w-full bg-ex-success dark:bg-dark-ex-success text-black font-bold rounded-2xl py-4 mt-8 flex items-center justify-center text-lg"
-        >
+        <button @click="save"
+            class="w-full bg-ex-success dark:bg-dark-ex-success text-black font-bold rounded-2xl py-4 mt-8 flex items-center justify-center text-lg">
             Done
         </button>
     </BasePopup>
-</template> 
+</template>
