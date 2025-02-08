@@ -12,7 +12,8 @@
                 @focus="handleFocus"
                 @blur="handleBlur"
                 :class="[
-                    'w-full px-4 py-2.5 rounded-lg border-2 pl-10 pr-10',
+                    'w-full px-4 py-2.5 rounded-lg border-2 pr-10',
+                    icon ? 'pl-10' : '',
                     'transition-colors duration-200',
                     error
                         ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
@@ -35,7 +36,8 @@
                 @blur="handleBlur"
                 :rows="rows"
                 :class="[
-                    'w-full px-4 py-2.5 rounded-lg border-2 pl-10 pr-10',
+                    'w-full px-4 py-2.5 rounded-lg border-2',
+                    icon ? 'pl-10 pr-10' : 'pl-4 pr-4',
                     'transition-colors duration-200',
                     error
                         ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
@@ -53,6 +55,7 @@
                 v-if="label"
                 :class="[
                     'absolute left-10 px-1 transition-all duration-200',
+                    icon ? 'left-10' : 'left-4',
                     'cursor-text',
                     'bg-white dark:bg-dark-ex-white',
                     error

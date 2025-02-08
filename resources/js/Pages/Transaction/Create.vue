@@ -7,14 +7,16 @@ import AddBuyerModal from '@/Components/Modals/AddBuyerModal.vue';
 import ShippingModal from '@/Components/Modals/ShippingModal.vue';
 import DeliveryAddressModal from '@/Components/Modals/DeliveryAddressModal.vue';
 import TextInput from '@/Components/TextInput.vue';
+import PriceInput from '@/Components/PriceInput.vue';
+import ProfileLayoutWithTabs from '@/Layouts/ProfileLayoutWithTabs.vue';
 
 const steps = [
-    { id: 'product', label: 'Product', icon: 'box-tick' },
-    { id: 'parties', label: 'Parties', icon: 'profile-2user' },
-    { id: 'delivery', label: 'Delivery', icon: 'truck-time' }
+    { id: 'product', name: 'Product', icon: 'box-tick' },
+    { id: 'parties', name: 'Parties', icon: 'profile-2user' },
+    { id: 'delivery', name: 'Delivery', icon: 'truck-time' }
 ];
 
-const currentStep = ref('product');
+const currentStep = ref('parties');
 const productData = ref({
     category: '',
     title: '',
@@ -25,6 +27,13 @@ const productData = ref({
 const partiesData = ref({
     role: 'seller',
     buyer: null,
+    seller: {
+        id: 1,
+        name: 'Emma Stone',
+        username: '@Emmastone',
+        avatar: 'https://i.pravatar.cc/300?img=1',
+        verified: true
+    },
     isPublic: false
 });
 
@@ -103,7 +112,11 @@ const handleCategorySelect = (data) => {
 };
 
 const handleBuyerSelect = (data) => {
-    partiesData.value.buyer = data.user;
+    if (partiesData.value.role === 'buyer') {
+        partiesData.value.seller = data.user;
+    } else {
+        partiesData.value.buyer = data.user;
+    }
 };
 
 const handleShippingSelect = (data) => {
@@ -127,148 +140,214 @@ const formatPrice = () => {
 </script>
 
 <template>
-    <AppLayout>
+    <ProfileLayoutWithTabs 
+        :title="'Create New Transaction'" 
+        :tabs="steps" 
+        :activeTab="currentStep"
+        :backButtonRoute="route('profile.index')" 
+    >
         <div class="min-h-screen bg-[#121212] text-white">
-            <!-- Header -->
-            <div class="p-4 flex items-center justify-between border-b border-gray-800">
-                <div class="flex items-center gap-4">
-                    <button class="text-white">
-                        <Icon name="arrow-left" size="2xl" />
-                    </button>
-                    <h1 class="text-xl font-bold">Create New Transaction</h1>
-                </div>
-                <button>
-                    <Icon name="Info" size="2xl" />
-                </button>
-            </div>
-
-            <!-- Steps -->
-            <div class="flex justify-between px-4 py-6 border-b border-gray-800">
-                <div v-for="(step, index) in steps" :key="step.id"
-                    class="flex items-center gap-2"
-                    :class="{ 'text-[#00FF85]': isCurrentStep(step.id) }"
-                >
-                    <Icon :name="step.icon" size="2xl" />
-                    <span class="font-medium">{{ step.label }}</span>
-                    <Icon v-if="index < steps.length - 1" name="arrow-right" size="xl" class="text-gray-600" />
-                </div>
-            </div>
-
             <!-- Content -->
             <div class="p-4 overflow-y-auto h-[calc(100vh-180px)]">
                 <!-- Product Step -->
                 <div v-show="isCurrentStep('product')" class="space-y-4 pb-20">
-                    <div class="bg-[#1E1E1E] rounded-xl p-4 cursor-pointer" @click="showCategoryModal = true">
+                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showCategoryModal = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
-                                <Icon name="Category" size="2xl" class="text-gray-400" />
+                                <Icon name="Category-3" size="2xl" class="text-gray-400" />
                                 <div>
-                                    <div class="text-sm text-gray-400">Category</div>
-                                    <div class="text-white">{{ productData.category || 'Please Specify The Product Category Type.' }}</div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">Category</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ productData.category || 'Please Specify The Product Category Type.' }}</div>
                                 </div>
                             </div>
-                            <Icon name="Check" size="xl" class="text-[#00FF85]" v-if="productData.category" />
+                            <div :class="productData.category ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                                <Icon name="Tick-Square" size="2xl" />
+                            </div>
                         </div>
                     </div>
 
-                    <div class="bg-[#1E1E1E] rounded-xl p-4">
+                    
+                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-4">
+                                <Icon name="Edit-Square-3" size="2xl" class="text-gray-400" />
+                                <div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">Title</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">Please Specify The Product Title.</div>
+                                </div>
+                            </div>
+                            <div :class="productData.title ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                                <Icon name="Tick-Square" size="2xl" />
+                            </div>
+                        </div>
                         <TextInput
                             v-model="productData.title"
                             type="text"
-                            label="Product Title"
+                            label="Title"
                             placeholder="Enter product title"
-                            icon="title"
                         />
                     </div>
 
-                    <div class="bg-[#1E1E1E] rounded-xl p-4">
+                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-4">
+                                <Icon name="link-1" size="2xl" class="text-gray-400" />
+                                <div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">Product Link</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">Please Specify The Product Link.</div>
+                                </div>
+                            </div>
+                            <div :class="productData.link ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                                <Icon name="Tick-Square" size="2xl" />
+                            </div>
+                        </div>
                         <TextInput
                             v-model="productData.link"
                             type="url"
                             label="Product Link"
                             placeholder="Enter product URL"
-                            icon="link"
-                        />
+                        />                        
                     </div>
 
-                    <div class="bg-[#1E1E1E] rounded-xl p-4">
-                        <div class="relative">
-                            <TextInput
-                                v-model="productData.price"
-                                type="number"
-                                label="Price"
-                                placeholder="0.00"
-                                icon="euro"
-                                :maxLength="10"
-                                @input="formatPrice"
-                            />
-                            <span class="absolute right-12 top-3 text-gray-500">€</span>
+                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-4">
+                                <Icon name="money" size="2xl" class="text-gray-400" />
+                                <div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">Price</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">Please Specify The Product Price.</div>
+                                </div>
+                            </div>
+                            <div :class="productData.price ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                                <Icon name="Tick-Square" size="2xl" />
+                            </div>
                         </div>
+                        <PriceInput
+                            v-model="productData.price"
+                            label="Price"
+                            placeholder="Enter product price"
+                        />
                     </div>
                 </div>
 
                 <!-- Parties Step -->
                 <div v-show="isCurrentStep('parties')" class="space-y-4 pb-20">
-                    <div class="space-y-4">
-                        <h2 class="text-xl font-bold">My Role</h2>
-                        <div class="flex gap-4">
+                    <div class="space-y-4 bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4">
+                        <h2 class="text-sm font-semibold">My Role</h2>
+                        <div class="flex gap-4 bg-ex-black1 dark:bg-dark-ex-gray1 rounded-xl p-1">
                             <button 
                                 class="flex-1 py-3 rounded-xl text-center"
-                                :class="partiesData.role === 'buyer' ? 'bg-[#00FF85] text-white' : 'bg-[#1E1E1E] text-gray-400'"
+                                :class="partiesData.role === 'buyer' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : ''"
                                 @click="partiesData.role = 'buyer'"
                             >
                                 Buyer
                             </button>
                             <button 
                                 class="flex-1 py-3 rounded-xl text-center"
-                                :class="partiesData.role === 'seller' ? 'bg-[#00FF85] text-white' : 'bg-[#1E1E1E] text-gray-400'"
+                                :class="partiesData.role === 'seller' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : ''"
                                 @click="partiesData.role = 'seller'"
                             >
                                 Seller
                             </button>
                         </div>
 
-                        <div class="bg-[#1E1E1E] rounded-xl p-4">
+                        <div class="w-full h-[1px] bg-ex-black1 dark:bg-dark-ex-gray2"></div>
+
+                        <!-- Current User Section -->
+                        <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-3xl p-4 border border-ex-black1 dark:border-dark-ex-gray2">
                             <div class="flex items-center gap-4">
-                                <img src="/path-to-avatar" alt="" class="w-12 h-12 rounded-full bg-gray-700" />
+                                <img :src="partiesData.seller.avatar" :alt="partiesData.seller.name" class="w-12 h-12 rounded-full border border-ex-black1 dark:border-dark-ex-gray2 p-0.5" />
                                 <div>
-                                    <div class="font-medium">Emma Stone</div>
-                                    <div class="text-sm text-gray-400">@Emmastone</div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-medium text-white">{{ partiesData.seller.name }}</span>
+                                        <div class="text-ex-success dark:text-dark-ex-success">
+                                            <Icon v-if="partiesData.seller.verified" name="verify" size="sm" />
+                                        </div>
+                                    </div>
+                                    <div class="text-sm text-gray-400">{{ partiesData.seller.username }}</div>
                                 </div>
-                                <div class="ml-auto text-[#00FF85]">{{ partiesData.role === 'buyer' ? 'Buyer' : 'Seller' }}</div>
+                                <div class="ml-auto text-ex-success">{{ partiesData.role === 'buyer' ? 'Buyer' : 'Seller' }}</div>
                             </div>
                         </div>
-
-                        <button class="w-full bg-[#1E1E1E] rounded-xl p-4 flex items-center gap-4" @click="showAddBuyerModal = true">
-                            <div class="w-12 h-12 rounded-full bg-gray-700 flex items-center justify-center">
-                                <Icon name="User" size="2xl" class="text-gray-400" />
+                        
+                        <!-- Swap Icon -->
+                        <div class="relative">
+                            <div class="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
+                                <div class="w-12 h-12 flex text-ex-success dark:text-dark-ex-success items-center justify-center bg-ex-black1 dark:bg-dark-ex-white border border-ex-black1 dark:border-dark-ex-gray2 rounded-3xl">
+                                    <Icon name="Swap" size="2xl" />
+                                </div>
                             </div>
-                            <span class="text-[#00FF85]">Add {{ partiesData.role === 'buyer' ? 'Seller' : 'Buyer' }}</span>
-                            <Icon name="Plus" size="xl" class="ml-auto text-[#00FF85]" />
-                        </button>
 
-                        <div class="flex items-center justify-between bg-[#1E1E1E] rounded-xl p-4">
-                            <div>
-                                <div class="font-medium">Public Access Transaction</div>
-                                <div class="text-sm text-gray-400">For Public Joining</div>
+                            <!-- Other Party Section -->
+                            <div class="flex items-center gap-4 flex-col rounded-3xl border border-ex-black1 dark:border-dark-ex-gray2 pt-4">
+                                <div v-if="partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer" 
+                                    class="w-full bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4"
+                                >
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-4">
+                                            <img :src="(partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).avatar" 
+                                                :alt="(partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).name" 
+                                                class="w-12 h-12 rounded-full border border-ex-black1 dark:border-dark-ex-gray2 p-0.5" 
+                                            />
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <span class="font-medium text-white">{{ (partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).name }}</span>
+                                                    <div class="text-ex-success dark:text-dark-ex-success">
+                                                        <Icon v-if="(partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).verified" name="verify" size="sm" />
+                                                    </div>
+                                                </div>
+                                                <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">
+                                                    {{ (partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).username }}
+                                                </div>
+                                            </div>
+                                            <button @click="showAddBuyerModal = true" 
+                                                class="ml-auto text-ex-success dark:text-dark-ex-success"
+                                            >
+                                                <Icon name="Edit-Square" size="xl" />
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button v-else 
+                                    class="w-full bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 flex items-center gap-4" 
+                                    @click="showAddBuyerModal = true"
+                                >
+                                    <div class="w-12 h-12 rounded-full bg-ex-black2 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray5 p-0.5 border border-ex-black1 dark:border-dark-ex-gray2 flex items-center justify-center">
+                                        <Icon name="Profile" size="2xl" />
+                                    </div>
+                                    <div class="flex-1 text-left">
+                                        <div class="text-ex-black1 dark:text-dark-ex-black1">Add {{ partiesData.role === 'buyer' ? 'Seller' : 'Buyer' }}</div>
+                                        <div class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm">Please select a {{ partiesData.role === 'buyer' ? 'seller' : 'buyer' }} for transaction</div>
+                                    </div>
+                                </button>
+
+                                <div class="w-[90%] h-[1px] bg-ex-black1 dark:bg-dark-ex-gray2 mx-auto"></div>
+
+                                <div class="flex gap-4 w-full items-center justify-center bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4">
+                                    <button 
+                                        class="w-12 h-6 rounded-full relative"
+                                        :class="partiesData.isPublic ? 'bg-ex-success dark:bg-dark-ex-success' : 'bg-ex-black2 dark:bg-dark-ex-gray1'"
+                                        @click="partiesData.isPublic = !partiesData.isPublic"
+                                    >
+                                        <div 
+                                            class="absolute w-5 h-5 rounded-full bg-white top-0.5"
+                                            :class="partiesData.isPublic ? 'right-0.5' : 'left-0.5'"
+                                        ></div>
+                                    </button>
+                                    <div>
+                                        <div class="font-medium">Public Access Transaction</div>
+                                        <div class="text-sm text-ex-gray1 dark:text-dark-ex-gray5">For Public Joining</div>
+                                    </div>
+                                </div>
                             </div>
-                            <button 
-                                class="w-12 h-6 rounded-full relative"
-                                :class="partiesData.isPublic ? 'bg-[#00FF85]' : 'bg-gray-700'"
-                                @click="partiesData.isPublic = !partiesData.isPublic"
-                            >
-                                <div 
-                                    class="absolute w-5 h-5 rounded-full bg-white top-0.5"
-                                    :class="partiesData.isPublic ? 'right-0.5' : 'left-0.5'"
-                                ></div>
-                            </button>
                         </div>
                     </div>
                 </div>
 
                 <!-- Delivery Step -->
                 <div v-show="isCurrentStep('delivery')" class="space-y-4 pb-20">
-                    <div class="bg-[#1E1E1E] rounded-xl p-4 cursor-pointer" @click="showDeliveryAddressModal = true">
+                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDeliveryAddressModal = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="Location" size="2xl" class="text-gray-400" />
@@ -281,7 +360,7 @@ const formatPrice = () => {
                         </div>
                     </div>
 
-                    <div class="bg-[#1E1E1E] rounded-xl p-4 cursor-pointer" @click="showShippingModal = true">
+                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showShippingModal = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="Truck" size="2xl" class="text-gray-400" />
@@ -294,7 +373,7 @@ const formatPrice = () => {
                         </div>
                     </div>
 
-                    <div class="bg-[#1E1E1E] rounded-xl p-4">
+                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="Clock" size="2xl" class="text-gray-400" />
@@ -316,7 +395,7 @@ const formatPrice = () => {
                         </div>
                     </div>
 
-                    <div class="bg-[#1E1E1E] rounded-xl p-4">
+                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="Edit" size="2xl" class="text-gray-400" />
@@ -337,26 +416,28 @@ const formatPrice = () => {
             </div>
 
             <!-- Footer -->
-            <div class="fixed bottom-0 left-0 right-0 p-4 flex gap-4 bg-[#121212] border-t border-gray-800">
+            <div class="fixed bottom-0 left-0 right-0 p-4 rounded-t-3xl flex gap-4 bg-ex-black1 dark:bg-dark-ex-white">
                 <button 
                     v-if="currentStep !== steps[0].id"
                     @click="handlePrevious"
-                    class="flex-1 bg-[#1E1E1E] text-white rounded-xl py-4 flex items-center justify-center gap-2"
+                    class="flex-1 font-bold rounded-xl py-4 flex items-center justify-center gap-2"
+                    :class="canProceed ? 'bg-ex-success dark:bg-dark-ex-success text-white' : 'bg-ex-gray1 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray4'"
                 >
                     <Icon name="arrow-left" size="xl" />
                     Previous
                 </button>
                 <button 
                     @click="handleNext"
-                    class="flex-1 bg-[#00FF85] text-white rounded-xl py-4 flex items-center justify-center gap-2"
+                    class="flex-1 font-bold rounded-xl py-4 flex items-center justify-center gap-2"
                     :disabled="!canProceed"
+                    :class="canProceed ? 'bg-ex-success dark:bg-dark-ex-success text-white' : 'bg-ex-gray1 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray4'"
                 >
                     {{ currentStep === steps[steps.length - 1].id ? 'Create' : 'Next' }}
-                    <Icon name="arrow-right" size="xl" v-if="currentStep !== steps[steps.length - 1].id" />
+                    <Icon name="arrow-right-1" size="xl" v-if="currentStep !== steps[steps.length - 1].id" />
                 </button>
             </div>
         </div>
-    </AppLayout>
+    </ProfileLayoutWithTabs>
 
     <!-- Modals -->
     <CategoryModal 
@@ -367,6 +448,8 @@ const formatPrice = () => {
 
     <AddBuyerModal 
         v-model:show="showAddBuyerModal"
+        :role="partiesData.role === 'buyer' ? 'Seller' : 'Buyer'"
+        subtitle="Please Specify The User You Want To Add."
         @save="handleBuyerSelect"
     />
 
