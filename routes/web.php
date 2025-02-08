@@ -38,6 +38,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSuccess'])->name('wallet.withdraw.success');
     Route::get('/transaction', [TransactionController::class, 'index'])->name('transaction.index');
     Route::get('/transaction/create', [TransactionController::class, 'create'])->name('transaction.create');
+    Route::get('/transaction/success', [TransactionController::class, 'success'])->name('transaction.success');
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     Route::get('/chat/{id}', [ChatController::class, 'show'])->name('chat.show');
     

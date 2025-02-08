@@ -41,4 +41,13 @@ class TransactionController extends Controller
     {
         // Will implement later
     }
+
+    public function success(Request $request)
+    {
+        return Inertia::render('Transaction/TransactionSuccess', [
+            'transactionId' => $request->id,
+            'buyerName' => $request->buyerName,
+            'timeToConfirm' => $request->timeToConfirm
+        ]);
+    }
 } 

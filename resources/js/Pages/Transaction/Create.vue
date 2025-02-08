@@ -10,6 +10,7 @@ import DeliveryAddressPopup from '@/Components/Popups/Transaction/DeliveryAddres
 import ShippingPopup from '@/Components/Popups/Transaction/ShippingPopup.vue';
 import TimeToConfirmPopup from '@/Components/Popups/Transaction/TimeToConfirmPopup.vue';
 import DescriptionPopup from '@/Components/Popups/Transaction/DescriptionPopup.vue';
+import { router } from '@inertiajs/vue3';
 
 const steps = [
     { id: 'product', name: 'Product', icon: 'box-tick' },
@@ -99,6 +100,13 @@ const createTransaction = () => {
         parties: partiesData.value,
         delivery: deliveryData.value
     });
+    
+    // Navigate to success page
+    router.visit(route('transaction.success', {
+        id: '5216216',
+        buyerName: partiesData.value.buyer?.name || 'Arash',
+        timeToConfirm: parseInt(deliveryData.value.timeToConfirm)
+    }));
 };
 
 // Add modal states
