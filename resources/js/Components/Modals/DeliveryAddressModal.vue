@@ -5,31 +5,24 @@ import Icon from '@/Components/Icon.vue';
 
 const props = defineProps({
     show: Boolean,
-    initialData: {
-        type: Object,
-        default: () => ({
-            address: null
-        })
-    }
+    initialData: Object
 });
 
 const emit = defineEmits(['update:show', 'save']);
 
-const currentTab = ref('saved'); // 'saved' or 'new'
-const selectedAddress = ref(props.initialData.address);
+const activeTab = ref('new');
+const selectedAddress = ref(null);
 
-const savedAddresses = [
+const addresses = [
     {
-        id: 'home',
-        name: 'Home',
-        address: 'Estonia-Harju-4996 Jadewood Farms New',
-        isDefault: true
+        id: 1,
+        type: 'Home',
+        address: '123 Main Street, New York, NY 10001'
     },
     {
-        id: 'office',
-        name: 'Office',
-        address: 'Estonia-Harju-4996 Office Street',
-        isDefault: false
+        id: 2,
+        type: 'Office',
+        address: '456 Business Ave, New York, NY 10002'
     }
 ];
 
@@ -42,60 +35,57 @@ const save = () => {
 </script>
 
 <template>
-    <BaseModal :show="show" title="Delivery Address" @update:show="$emit('update:show', $event)">
+    <BaseModal 
+        :show="show" 
+        title="Delivery Address"
+        subtitle="Please Select The Buyer's Address."
+        @update:show="$emit('update:show', $event)"
+    >
         <div class="space-y-4">
-            <!-- Tab Buttons -->
-            <div class="flex gap-4">
+            <div class="flex gap-4 bg-ex-black1 dark:bg-dark-ex-gray1 rounded-xl p-1">
                 <button 
                     class="flex-1 py-3 rounded-xl text-center"
-                    :class="currentTab === 'new' ? 'bg-[#00FF85] text-white' : 'bg-[#1E1E1E] text-gray-400'"
-                    @click="currentTab = 'new'"
+                    :class="activeTab === 'new' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : ''"
+                    @click="activeTab = 'new'"
                 >
                     New Address
                 </button>
                 <button 
                     class="flex-1 py-3 rounded-xl text-center"
-                    :class="currentTab === 'saved' ? 'bg-[#00FF85] text-white' : 'bg-[#1E1E1E] text-gray-400'"
-                    @click="currentTab = 'saved'"
+                    :class="activeTab === 'saved' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : ''"
+                    @click="activeTab = 'saved'"
                 >
                     Saved Address
                 </button>
             </div>
 
-            <!-- Saved Addresses -->
-            <div v-if="currentTab === 'saved'" class="space-y-2">
-                <div v-for="address in savedAddresses" :key="address.id"
-                    class="bg-[#1E1E1E] rounded-xl p-4 flex items-center justify-between cursor-pointer"
-                    :class="{ 'border-2 border-[#00FF85]': selectedAddress?.id === address.id }"
+            <div class="space-y-3">
+                <div v-for="address in addresses" :key="address.id"
+                    class="bg-ex-black1 dark:bg-dark-ex-white rounded-3xl p-4 flex items-center justify-between cursor-pointer border border-ex-gray2 dark:border-dark-ex-gray2"
+                    :class="{ 'border-ex-success dark:border-dark-ex-success': selectedAddress?.id === address.id }"
                     @click="selectedAddress = address"
                 >
                     <div class="flex items-center gap-4">
-                        <div class="w-6 h-6 rounded-full border-2 border-gray-400 flex items-center justify-center"
-                            :class="{ 'bg-[#00FF85] border-[#00FF85]': selectedAddress?.id === address.id }"
-                        >
-                            <Icon v-if="selectedAddress?.id === address.id" name="Check" size="sm" class="text-black" />
+                        <div class="w-12 h-12 rounded-full bg-ex-black2 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray5 p-0.5 border border-ex-black1 dark:border-dark-ex-gray2 flex items-center justify-center">
+                            <Icon name="Location" size="2xl" />
                         </div>
                         <div>
-                            <div class="font-medium text-white">{{ address.name }}</div>
-                            <div class="text-sm text-gray-400">{{ address.address }}</div>
+                            <div class="font-medium text-white">{{ address.type }}</div>
+                            <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">{{ address.address }}</div>
                         </div>
                     </div>
-                    <button class="text-gray-400">
-                        <Icon name="More" size="xl" />
-                    </button>
+                    <div class="w-6 h-6 flex items-center justify-center"
+                        :class="selectedAddress?.id === address.id ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-black1 dark:text-dark-ex-gray3'"
+                    >
+                        <Icon name="Tick-Square" size="2xl" />
+                    </div>
                 </div>
-            </div>
-
-            <!-- New Address Form -->
-            <div v-else class="space-y-4">
-                <!-- Add new address form fields here -->
-                <div class="text-gray-400">New address form coming soon...</div>
             </div>
         </div>
 
         <button 
             @click="save"
-            class="w-full bg-[#00FF85] text-white rounded-xl py-4 mt-6 flex items-center justify-center"
+            class="w-full bg-ex-success dark:bg-dark-ex-success text-black font-bold rounded-2xl py-4 mt-8 flex items-center justify-center text-lg"
             :disabled="!selectedAddress"
         >
             Done

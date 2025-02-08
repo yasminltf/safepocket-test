@@ -1,14 +1,15 @@
 <script setup>
 import { ref, computed } from 'vue';
-import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import CategoryModal from '@/Components/Modals/CategoryModal.vue';
 import AddBuyerModal from '@/Components/Modals/AddBuyerModal.vue';
-import ShippingModal from '@/Components/Modals/ShippingModal.vue';
-import DeliveryAddressModal from '@/Components/Modals/DeliveryAddressModal.vue';
 import TextInput from '@/Components/TextInput.vue';
 import PriceInput from '@/Components/PriceInput.vue';
 import ProfileLayoutWithTabs from '@/Layouts/ProfileLayoutWithTabs.vue';
+import DeliveryAddressPopup from '@/Components/Popups/Transaction/DeliveryAddressPopup.vue';
+import ShippingPopup from '@/Components/Popups/Transaction/ShippingPopup.vue';
+import TimeToConfirmPopup from '@/Components/Popups/Transaction/TimeToConfirmPopup.vue';
+import DescriptionPopup from '@/Components/Popups/Transaction/DescriptionPopup.vue';
 
 const steps = [
     { id: 'product', name: 'Product', icon: 'box-tick' },
@@ -105,6 +106,14 @@ const showCategoryModal = ref(false);
 const showAddBuyerModal = ref(false);
 const showShippingModal = ref(false);
 const showDeliveryAddressModal = ref(false);
+const showTimeToConfirmModal = ref(false);
+const showDescriptionModal = ref(false);
+
+// Add popup states
+const showDeliveryAddressPopup = ref(false);
+const showShippingPopup = ref(false);
+const showTimeToConfirmPopup = ref(false);
+const showDescriptionPopup = ref(false);
 
 // Add modal handlers
 const handleCategorySelect = (data) => {
@@ -125,6 +134,15 @@ const handleShippingSelect = (data) => {
 
 const handleAddressSelect = (data) => {
     deliveryData.value.address = data.address;
+};
+
+const handleTimeToConfirmSelect = (data) => {
+    deliveryData.value.timeToConfirm = data.timeToConfirm;
+};
+
+const handleDescriptionSave = (data) => {
+    deliveryData.value.description = data.description;
+    deliveryData.value.files = data.files;
 };
 
 const formatPrice = () => {
@@ -347,69 +365,72 @@ const formatPrice = () => {
 
                 <!-- Delivery Step -->
                 <div v-show="isCurrentStep('delivery')" class="space-y-4 pb-20">
-                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDeliveryAddressModal = true">
+                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDeliveryAddressPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="Location" size="2xl" class="text-gray-400" />
                                 <div>
-                                    <div class="text-sm text-gray-400">Delivery Address</div>
-                                    <div class="text-white">{{ deliveryData.address || 'Please Specify The Delivery Address.' }}</div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">Delivery Address</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
+                                        {{ deliveryData.address ? deliveryData.address.address : 'Please Specify The Delivery Address.' }}
+                                    </div>
                                 </div>
                             </div>
-                            <Icon name="Check" size="xl" class="text-[#00FF85]" v-if="deliveryData.address" />
+                            <div :class="deliveryData.address ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                                <Icon name="Tick-Square" size="2xl" />
+                            </div>
                         </div>
                     </div>
 
-                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showShippingModal = true">
+                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showShippingPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="Truck" size="2xl" class="text-gray-400" />
                                 <div>
-                                    <div class="text-sm text-gray-400">Shipping/Post</div>
-                                    <div class="text-white">{{ deliveryData.shipping.provider || 'Please Specify The Shipping Provider.' }}</div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">Shipping/Post</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
+                                        {{ deliveryData.shipping.timeToPost ? deliveryData.shipping.timeToPost + ' | ' : '' }}
+                                        {{ deliveryData.shipping.provider ? deliveryData.shipping.provider.name : 'Please Specify The Shipping Provider.' }}
+                                    </div>
                                 </div>
                             </div>
-                            <Icon name="Check" size="xl" class="text-[#00FF85]" v-if="deliveryData.shipping.provider" />
+                            <div :class="deliveryData.shipping.provider ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                                <Icon name="Tick-Square" size="2xl" />
+                            </div>
                         </div>
                     </div>
 
-                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4">
+                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showTimeToConfirmPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="Clock" size="2xl" class="text-gray-400" />
                                 <div>
-                                    <div class="text-sm text-gray-400">Time Left To Confirm Invitation</div>
-                                    <select 
-                                        v-model="deliveryData.timeToConfirm"
-                                        class="bg-transparent text-white w-full focus:outline-none"
-                                    >
-                                        <option value="1h">1 Hour</option>
-                                        <option value="2h">2 Hours</option>
-                                        <option value="4h">4 Hours</option>
-                                        <option value="8h">8 Hours</option>
-                                        <option value="24h">24 Hours</option>
-                                    </select>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">Time Left To Confirm Invitation</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
+                                        {{ deliveryData.timeToConfirm ? `${deliveryData.timeToConfirm}` : 'Please Specify The Time Left To Confirm.' }}
+                                    </div>
                                 </div>
                             </div>
-                            <Icon name="Check" size="xl" class="text-[#00FF85]" v-if="deliveryData.timeToConfirm" />
+                            <div :class="deliveryData.timeToConfirm ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                                <Icon name="Tick-Square" size="2xl" />
+                            </div>
                         </div>
                     </div>
 
-                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4">
+                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDescriptionPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="Edit" size="2xl" class="text-gray-400" />
                                 <div>
-                                    <div class="text-sm text-gray-400">Description & File</div>
-                                    <textarea 
-                                        v-model="deliveryData.description"
-                                        placeholder="Add a description..."
-                                        class="bg-transparent text-white w-full focus:outline-none resize-none"
-                                        rows="3"
-                                    ></textarea>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">Description & File</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
+                                        {{ deliveryData.description ? 'Description Added' : 'Please Add Description & Files.' }}
+                                    </div>
                                 </div>
                             </div>
-                            <Icon name="Check" size="xl" class="text-[#00FF85]" v-if="deliveryData.description" />
+                            <div :class="deliveryData.description ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                                <Icon name="Tick-Square" size="2xl" />
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -453,15 +474,32 @@ const formatPrice = () => {
         @save="handleBuyerSelect"
     />
 
-    <ShippingModal 
-        v-model:show="showShippingModal"
+    <!-- Popups -->
+    <DeliveryAddressPopup 
+        :show="showDeliveryAddressPopup"
+        :initial-data="{ address: deliveryData.address }"
+        @close="showDeliveryAddressPopup = false"
+        @save="handleAddressSelect"
+    />
+
+    <ShippingPopup 
+        :show="showShippingPopup"
         :initial-data="deliveryData.shipping"
+        @close="showShippingPopup = false"
         @save="handleShippingSelect"
     />
 
-    <DeliveryAddressModal 
-        v-model:show="showDeliveryAddressModal"
-        :initial-data="{ address: deliveryData.address }"
-        @save="handleAddressSelect"
+    <TimeToConfirmPopup 
+        :show="showTimeToConfirmPopup"
+        :initial-data="{ timeToConfirm: deliveryData.timeToConfirm }"
+        @close="showTimeToConfirmPopup = false"
+        @save="handleTimeToConfirmSelect"
+    />
+
+    <DescriptionPopup 
+        :show="showDescriptionPopup"
+        :initial-data="{ description: deliveryData.description, files: deliveryData.files }"
+        @close="showDescriptionPopup = false"
+        @save="handleDescriptionSave"
     />
 </template> 

@@ -7,6 +7,14 @@ defineProps({
     title: {
         type: String,
         required: true
+    },
+    floating: {
+        type: Boolean,
+        default: true
+    },
+    subtitle: {
+        type: String,
+        default: ''
     }
 });
 
@@ -16,32 +24,36 @@ defineEmits(['close']);
 <template>
     <Transition
         enter-active-class="transition-all duration-150 ease-out"
-        enter-from-class="opacity-0 scale-95"
-        enter-to-class="opacity-100 scale-100"
+        enter-from-class="opacity-0 translate-y-full"
+        enter-to-class="opacity-100 translate-y-0"
         leave-active-class="transition-all duration-100 ease-in"
-        leave-from-class="opacity-100 scale-100"
-        leave-to-class="opacity-0 scale-95"
+        leave-from-class="opacity-100 translate-y-0"
+        leave-to-class="opacity-0 translate-y-full"
     >
-        <div v-if="show" class="fixed inset-0 z-50 overflow-y-auto">
+        <div v-if="show" class="fixed inset-0 z-50">
             <!-- Backdrop -->
             <div class="fixed inset-0 transition-opacity duration-150">
                 <div class="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-[4px]"></div>
             </div>
 
             <!-- Content wrapper -->
-            <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="flex min-h-screen p-4" :class="floating ? 'items-center justify-center p-4' : 'items-end'">
                 <div 
-                    class="relative bg-ex-black3 dark:bg-dark-ex-white rounded-xl max-w-lg w-full transform transition-all duration-150"
+                    class="relative rounded-3xl bg-ex-black3 dark:bg-dark-ex-white transform transition-all duration-150 w-full overflow-hidden flex flex-col"
+                    :class="floating ? 'max-w-lg m-4' : 'max-h-[85vh]'"
                 >
-                    <div class="flex justify-between items-center p-6 border-b border-ex-black1 dark:border-dark-ex-gray2">
-                        <h3 class="text-xl font-semibold text-ex-white dark:text-dark-ex-black3">{{ title }}</h3>
+                    <div class="flex justify-between items-center p-6 flex-shrink-0">
+                        <div>
+                            <h3 class="text-xl font-bold text-ex-white dark:text-dark-ex-black3">{{ title }}</h3>
+                            <p v-if="subtitle" class="text-ex-gray5 dark:text-dark-ex-gray5 font-bold text-sm">{{ subtitle }}</p>
+                        </div>
                         <button @click="$emit('close')" class="text-ex-gray4 hover:text-ex-gray3 transition-colors">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                             </svg>
                         </button>
                     </div>
-                    <div class="p-6">
+                    <div class="p-6 overflow-y-auto flex-1">
                         <slot></slot>
                     </div>
                 </div>
