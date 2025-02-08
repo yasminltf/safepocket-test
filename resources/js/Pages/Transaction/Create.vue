@@ -16,7 +16,7 @@ const steps = [
     { id: 'delivery', name: 'Delivery', icon: 'truck-time' }
 ];
 
-const currentStep = ref('parties');
+const currentStep = ref('delivery');
 const productData = ref({
     category: '',
     title: '',
@@ -271,15 +271,15 @@ const formatPrice = () => {
                         </div>
                         
                         <!-- Swap Icon -->
-                        <div class="relative">
-                            <div class="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
+                        <div class="relative -mt-8">
+                            <div class="absolute left-1/2 -translate-x-1/2 -translate-y-[65%] z-10">
                                 <div class="w-12 h-12 flex text-ex-success dark:text-dark-ex-success items-center justify-center bg-ex-black1 dark:bg-dark-ex-white border border-ex-black1 dark:border-dark-ex-gray2 rounded-3xl">
                                     <Icon name="Swap" size="2xl" />
                                 </div>
                             </div>
 
                             <!-- Other Party Section -->
-                            <div class="flex items-center gap-4 flex-col rounded-3xl border border-ex-black1 dark:border-dark-ex-gray2 pt-4">
+                            <div class="flex items-center gap-4 flex-col rounded-3xl border border-ex-black1 dark:border-dark-ex-gray2 pt-4 mt-4">
                                 <div v-if="partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer" 
                                     class="w-full bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4"
                                 >
@@ -300,12 +300,12 @@ const formatPrice = () => {
                                                     {{ (partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).username }}
                                                 </div>
                                             </div>
-                                            <button @click="showAddBuyerModal = true" 
-                                                class="ml-auto text-ex-success dark:text-dark-ex-success"
-                                            >
-                                                <Icon name="Edit-Square" size="xl" />
-                                            </button>
                                         </div>
+                                        <button @click="showAddBuyerModal = true" 
+                                            class="text-ex-success dark:text-dark-ex-success"
+                                        >
+                                            <Icon name="Edit-Square-3" size="2xl" />
+                                        </button>
                                     </div>
                                 </div>
 
