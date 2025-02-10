@@ -11,18 +11,20 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('orders', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('buyer_id')->constrained('users')->onDelete('cascade');
-            $table->foreignId('seller_id')->constrained('users')->onDelete('cascade');
-            $table->string('product_name');
-            $table->string('product_category');
-            $table->decimal('product_price', 10, 2);
-            $table->decimal('shipping_cost', 10, 2)->nullable();
-            $table->string('delivery_address');
-            $table->enum('order_status', ['pending', 'paid', 'shipped', 'completed', 'dispute'])->default('pending');
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('orders')) {
+            Schema::create('orders', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('buyer_id')->constrained('users')->onDelete('cascade');
+                $table->foreignId('seller_id')->constrained('users')->onDelete('cascade');
+                $table->string('product_name');
+                $table->string('product_category');
+                $table->decimal('product_price', 10, 2);
+                $table->decimal('shipping_cost', 10, 2)->nullable();
+                $table->string('delivery_address');
+                $table->enum('order_status', ['pending', 'paid', 'shipped', 'completed', 'dispute'])->default('pending');
+                $table->timestamps();
+            });
+        }
     }
 
 

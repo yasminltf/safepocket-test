@@ -11,15 +11,17 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('feedback', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('order_id')->constrained('orders')->onDelete('cascade');
-            $table->foreignId('from_user')->constrained('users')->onDelete('cascade');
-            $table->foreignId('to_user')->constrained('users')->onDelete('cascade');
-            $table->tinyInteger('rating');
-            $table->text('comment')->nullable();
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('feedbacks')) {
+            Schema::create('feedback', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('order_id')->constrained('orders')->onDelete('cascade');
+                $table->foreignId('from_user')->constrained('users')->onDelete('cascade');
+                $table->foreignId('to_user')->constrained('users')->onDelete('cascade');
+                $table->tinyInteger('rating');
+                $table->text('comment')->nullable();
+                $table->timestamps();
+            });
+        }
     }
 
 
