@@ -3,13 +3,10 @@ import laravel from 'laravel-vite-plugin';
 import vue from '@vitejs/plugin-vue';
 import path from 'path';
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
     plugins: [
         laravel({
-            input: [
-                'resources/js/app.js',
-                'resources/sass/colors.scss'
-            ],
+            input: ['resources/css/app.css', 'resources/js/app.js'],
             refresh: true,
         }),
         vue({
@@ -41,4 +38,10 @@ export default defineConfig({
             },
         },
     },
-});
+    server: command === 'serve' ? {
+        host: '0.0.0.0',
+        hmr: { host: 'localhost' },
+        // Only use HTTPS in production
+        https: process.env.NODE_ENV === 'production',
+    } : {},
+}));
