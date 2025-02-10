@@ -8,7 +8,7 @@ import { createApp, h, watch } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 import { Ziggy } from './ziggy';
 import i18n from './i18n';
-import '/src/registerServiceWorker';
+import './registerServiceWorker';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 

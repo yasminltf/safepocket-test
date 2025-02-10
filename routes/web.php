@@ -123,4 +123,8 @@ Route::middleware('guest')->group(function () {
         ->name('signup.complete');
 });
 
+Route::get('/offline', function () {
+    return Inertia::render('Offline');
+});
+
 require __DIR__.'/auth.php';

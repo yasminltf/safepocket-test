@@ -3,8 +3,17 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#4f46e5">
+        <meta name="description" content="Secure and easy-to-use digital wallet">
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
+
+        <!-- PWA -->
+        <link rel="manifest" href="/manifest.json">
+        <link rel="apple-touch-icon" href="/images/icons/icon-192x192.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black">
+        <meta name="apple-mobile-web-app-title" content="{{ config('app.name', 'Laravel') }}">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -21,7 +30,6 @@
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
         <meta name="apple-mobile-web-app-title" content="SafePocket">
-        <link rel="manifest" href="/manifest.json">
         <script>
             // Initialize dark mode from localStorage before Vue loads
             if (localStorage.getItem('theme') === 'dark' || 
