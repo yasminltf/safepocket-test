@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import Icon from '@/Components/Icon.vue';
 import TextInput from '@/Components/TextInput.vue';
+import PWAInstallPrompt from '@/Components/PWAInstallPrompt.vue';
 
 const activeTab = ref('login');
 
@@ -215,6 +216,9 @@ const togglePasswordVisibility = (inputId) => {
                 </div>
             </div>
         </div>
+
+        <!-- Add PWA Install Prompt -->
+        <PWAInstallPrompt />
     </div>
 </template>
 

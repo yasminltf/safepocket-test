@@ -1,11 +1,19 @@
 const CACHE_NAME = 'safepocket-cache-v1';
-const urlsToCache = [
+const PUBLIC_URLS = [
     '/',
     '/offline',
-    '/build/assets/css/app.css',
-    '/build/assets/js/app.js',
     '/images/logo.svg',
-    // Add other assets you want to cache
+    '/build/assets/css/app.css',
+    '/build/assets/js/app.js'
+];
+
+const APP_URLS = [
+    '/login',
+    '/dashboard',
+    '/wallet',
+    '/profile',
+    '/transaction',
+    '/chat'
 ];
 
 // Install event
@@ -15,7 +23,7 @@ self.addEventListener('install', event => {
         caches.open(CACHE_NAME)
             .then(cache => {
                 console.log('[ServiceWorker] Caching app shell');
-                return cache.addAll(urlsToCache);
+                return cache.addAll(PUBLIC_URLS);
             })
             .catch(error => {
                 console.error('[ServiceWorker] Install failed:', error);
@@ -27,43 +35,59 @@ self.addEventListener('install', event => {
 
 // Fetch event
 self.addEventListener('fetch', event => {
-    console.log('[ServiceWorker] Fetch', event.request.url);
-    event.respondWith(
-        caches.match(event.request)
-            .then(response => {
-                // Cache hit - return response
-                if (response) {
-                    console.log('[ServiceWorker] Serving from cache:', event.request.url);
+    const url = new URL(event.request.url);
+    const isAppRoute = APP_URLS.some(route => url.pathname.startsWith(route));
+
+    if (isAppRoute) {
+        // For app routes, use network first, then cache
+        event.respondWith(
+            fetch(event.request)
+                .then(response => {
+                    const responseClone = response.clone();
+                    caches.open(CACHE_NAME)
+                        .then(cache => {
+                            cache.put(event.request, responseClone);
+                        });
                     return response;
-                }
-
-                return fetch(event.request).then(
-                    response => {
-                        // Check if we received a valid response
-                        if (!response || response.status !== 200 || response.type !== 'basic') {
-                            return response;
-                        }
-
-                        // Clone the response
-                        const responseToCache = response.clone();
-
-                        caches.open(CACHE_NAME)
-                            .then(cache => {
-                                console.log('[ServiceWorker] Caching new resource:', event.request.url);
-                                cache.put(event.request, responseToCache);
-                            });
-
+                })
+                .catch(() => {
+                    return caches.match(event.request)
+                        .then(response => {
+                            if (response) {
+                                return response;
+                            }
+                            return caches.match('/offline');
+                        });
+                })
+        );
+    } else {
+        // For public routes, use cache first, then network
+        event.respondWith(
+            caches.match(event.request)
+                .then(response => {
+                    if (response) {
                         return response;
                     }
-                );
-            }).catch(() => {
-                console.log('[ServiceWorker] Fetch failed, serving offline page');
-                // If both cache and network fail, show offline page
-                if (event.request.mode === 'navigate') {
-                    return caches.match('/offline');
-                }
-            })
-    );
+                    return fetch(event.request)
+                        .then(response => {
+                            if (!response || response.status !== 200 || response.type !== 'basic') {
+                                return response;
+                            }
+                            const responseClone = response.clone();
+                            caches.open(CACHE_NAME)
+                                .then(cache => {
+                                    cache.put(event.request, responseClone);
+                                });
+                            return response;
+                        });
+                })
+                .catch(() => {
+                    if (event.request.mode === 'navigate') {
+                        return caches.match('/offline');
+                    }
+                })
+        );
+    }
 });
 
 // Activate event
