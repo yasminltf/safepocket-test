@@ -1,27 +1,34 @@
 <template>
-    <div class="min-h-screen flex items-center justify-center bg-gray-100">
-        <div class="max-w-md w-full space-y-8 p-8 bg-white rounded-lg shadow-md">
-            <div class="text-center">
-                <h2 class="mt-6 text-3xl font-extrabold text-gray-900">
-                    You're Offline
-                </h2>
-                <p class="mt-2 text-sm text-gray-600">
-                    Please check your internet connection and try again.
-                </p>
+    <div class="min-h-screen bg-white dark:bg-dark-ex-gray1 flex flex-col items-center justify-center p-4">
+        <div class="text-center">
+            <div class="mb-6">
+                <div class="flex justify-center">
+                    <Icon name="wifi-off" class="text-ex-warning" size="4xl" />
+                </div>
             </div>
-            <div class="mt-8 space-y-6">
-                <button
-                    @click="retryConnection"
-                    class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
-                    Retry Connection
-                </button>
-            </div>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                You're Offline
+            </h1>
+            <p class="text-gray-600 dark:text-gray-400 mb-6">
+                Please check your internet connection and try again
+            </p>
+            <button
+                @click="retryConnection"
+                class="inline-flex items-center px-4 py-2 bg-ex-blue text-white rounded-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            >
+                <div class="mr-2">
+                    <Icon name="refresh-2" size="lg" />
+                </div>
+                Try Again
+            </button>
         </div>
     </div>
 </template>
 
 <script setup>
+import { defineComponent } from 'vue';
+import Icon from '@/Components/Icon.vue';
+
 const retryConnection = () => {
     window.location.reload();
 };

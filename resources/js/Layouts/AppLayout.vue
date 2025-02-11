@@ -4,6 +4,7 @@ import Icon from '@/Components/Icon.vue';
 import { Link } from '@inertiajs/vue3';
 import { useDarkMode } from '@/composables/useDarkMode';
 import { useI18n } from 'vue-i18n';
+import UpdatePrompt from '@/Components/UpdatePrompt.vue';
 
 const { t } = useI18n();
 
@@ -99,5 +100,7 @@ const menuItems = [
         ]">
             <slot></slot>
         </main>
+
+        <UpdatePrompt />
     </div>
 </template>

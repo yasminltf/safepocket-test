@@ -1,0 +1,8 @@
+{
+    "update": {
+        "title": "Update Available",
+        "message": "A new version is available. Update now for the latest features.",
+        "update_now": "Update Now",
+        "later": "Later"
+    }
+} 

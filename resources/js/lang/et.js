@@ -339,5 +339,11 @@ export default {
         },
         filter: 'Filter',
         search: 'Otsi tehinguid...'
+    },
+    update: {
+        title: 'Uuendus Saadaval',
+        message: 'Uus versioon on saadaval. Uuenda kohe, et saada uusimad funktsioonid.',
+        update_now: 'Uuenda Kohe',
+        later: 'Hiljem'
     }
 }; 
