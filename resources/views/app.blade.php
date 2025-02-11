@@ -3,7 +3,8 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#4f46e5">
+        <meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+        <meta name="theme-color" content="#1E1E1E" media="(prefers-color-scheme: dark)">
         <meta name="description" content="Secure and easy-to-use digital wallet">
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
@@ -12,7 +13,7 @@
         <link rel="manifest" href="/manifest.json">
         <link rel="apple-touch-icon" href="/images/icons/icon-192x192.png">
         <meta name="apple-mobile-web-app-capable" content="yes">
-        <meta name="apple-mobile-web-app-status-bar-style" content="black">
+        <meta name="apple-mobile-web-app-status-bar-style" content="default">
         <meta name="apple-mobile-web-app-title" content="{{ config('app.name', 'Laravel') }}">
 
         <!-- Fonts -->
@@ -36,9 +37,13 @@
                 (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                 document.documentElement.classList.add('dark');
                 document.documentElement.style.colorScheme = 'dark';
+                // Update theme-color meta tag
+                document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1E1E1E');
             } else {
                 document.documentElement.classList.remove('dark');
                 document.documentElement.style.colorScheme = 'light';
+                // Update theme-color meta tag
+                document.querySelector('meta[name="theme-color"]').setAttribute('content', '#4f46e5');
             }
         </script>
         <script>
