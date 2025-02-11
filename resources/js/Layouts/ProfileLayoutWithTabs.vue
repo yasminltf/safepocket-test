@@ -33,7 +33,7 @@ defineProps({
         </div>
 
         <!-- Tabs if provided -->
-        <div v-if="tabs.length > 0" class="top-[88px] left-0 right-0 z-30">
+        <div v-if="tabs.length > 0" class="top-[88px] left-0 right-0 z-30 overflow-x-auto scrollbar-hide">
             <div class="flex items-center gap-4 h-16 dark:bg-dark-ex-white bg-ex-white relative">
                 <template v-for="(tab, index) in tabs" :key="tab.id">
                     <div class="flex items-center justify-center gap-2 flex-1 px-4" :class="activeTab === tab.id ? 'text-ex-success' : 'dark:text-dark-ex-black3 text-ex-black1'">

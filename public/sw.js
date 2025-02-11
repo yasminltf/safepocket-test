@@ -1,5 +1,5 @@
 // Cache version
-const CACHE_VERSION = 'v1.0.10';
+const CACHE_VERSION = 'v1.0.11';
 const CACHE_NAME = `safepocket-${CACHE_VERSION}`;
 
 // Add event listener for the 'install' event
