@@ -18,7 +18,7 @@ const steps = [
     { id: 'delivery', name: 'Delivery', icon: 'truck-time' }
 ];
 
-const currentStep = ref('delivery');
+const currentStep = ref('product');
 const productData = ref({
     category: '',
     title: '',
@@ -172,7 +172,7 @@ const formatPrice = () => {
         :activeTab="currentStep"
         :backButtonRoute="route('profile.index')" 
     >
-        <div class="min-h-screen bg-[#121212] text-white">
+        <div class="min-h-screen bg-ex-black1 dark:bg-dark-ex-gray1 text-white">
             <!-- Content -->
             <div class="p-4 overflow-y-auto h-[calc(100vh-180px)]">
                 <!-- Product Step -->
@@ -445,7 +445,7 @@ const formatPrice = () => {
             </div>
 
             <!-- Footer -->
-            <div class="fixed bottom-0 left-0 right-0 p-4 rounded-t-3xl flex gap-4 bg-ex-black1 dark:bg-dark-ex-white">
+            <div class="fixed lg:w-[40%] mx-auto bottom-0 left-0 right-0 p-4 rounded-t-3xl flex gap-4 bg-ex-black1 dark:bg-dark-ex-white">
                 <button 
                     v-if="currentStep !== steps[0].id"
                     @click="handlePrevious"

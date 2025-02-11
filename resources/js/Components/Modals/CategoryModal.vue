@@ -22,7 +22,7 @@ const categories = [
     {
         id: 'digital-goods',
         name: 'Digital Goods',
-        icon: 'Digital',
+        icon: 'Digital-2',
         subcategories: ['Software', 'Games', 'E-books', 'Music']
     },
     {
@@ -70,25 +70,25 @@ const save = () => {
     <BaseModal :show="show" title="Category" @update:show="$emit('update:show', $event)">
         <div class="space-y-4">
             <div class="relative">
-                <Icon name="Search" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size="xl" />
+                <Icon name="Search" class="absolute left-4 top-1/2 -translate-y-1/2 text-ex-gray5 dark:text-dark-ex-gray5" size="xl" />
                 <input
                     v-model="searchQuery"
                     type="text"
                     placeholder="Search"
-                    class="w-full bg-[#1E1E1E] text-white rounded-xl pl-12 pr-4 py-4 placeholder-gray-500"
+                    class="w-full bg-ex-black1 dark:bg-dark-ex-gray1 text-white rounded-xl pl-12 pr-4 py-4 placeholder-ex-gray5 dark:placeholder-dark-ex-gray5"
                 />
             </div>
 
             <div class="space-y-2 max-h-[60vh] overflow-y-auto">
                 <div v-for="category in filteredCategories" :key="category.id"
-                    class="bg-[#1E1E1E] rounded-xl p-4 cursor-pointer"
-                    :class="{ 'border-2 border-[#00FF85]': selectedCategory === category.id }"
+                    class="bg-ex-black1 dark:bg-dark-ex-gray1 rounded-xl p-4 cursor-pointer"
+                    :class="{ 'border-2 border-ex-success dark:border-dark-ex-success': selectedCategory === category.id }"
                     @click="selectedCategory = category.id"
                 >
                     <div class="flex items-center gap-4">
-                        <Icon :name="category.icon" size="2xl" class="text-gray-400" />
+                        <Icon :name="category.icon" size="2xl" class="text-ex-gray5 dark:text-dark-ex-gray5" />
                         <span class="text-white">{{ category.name }}</span>
-                        <Icon name="arrow-down" size="xl" class="ml-auto text-gray-400" />
+                        <Icon name="arrow-down" size="xl" class="ml-auto text-ex-gray5 dark:text-dark-ex-gray5" />
                     </div>
                 </div>
             </div>
@@ -96,7 +96,7 @@ const save = () => {
 
         <button 
             @click="save"
-            class="w-full bg-[#00FF85] text-white rounded-xl py-4 mt-6 flex items-center justify-center"
+            class="w-full bg-ex-success dark:bg-dark-ex-success text-white rounded-xl py-4 mt-6 flex items-center justify-center"
             :disabled="!selectedCategory"
         >
             Done

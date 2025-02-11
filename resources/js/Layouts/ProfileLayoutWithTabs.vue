@@ -23,7 +23,7 @@ defineProps({
 </script>
 
 <template>
-    <div class="dark:bg-dark-ex-gray1 bg-ex-black1 h-screen">
+    <div class="dark:bg-dark-ex-gray1 bg-ex-black1 h-screen lg:w-[40%] mx-auto">
         <!-- Header -->
         <div class="dark:bg-dark-ex-white bg-ex-black1 flex items-center mt-12 px-6 pb-12 pt-4 border-b dark:border-dark-ex-gray2 border-ex-black1">
             <Link :href="backButtonRoute ? backButtonRoute : route('profile.index')" class="text-white">
