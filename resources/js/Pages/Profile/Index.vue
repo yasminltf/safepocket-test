@@ -31,11 +31,11 @@ defineProps({
             </div>
             <div class="relative z-10 mt-10">
                 <!-- Header -->
-                <div class="lg:hidden sm:flex md:flex justify-between items-center p-4 px-8">
+                <div class="lg:hidden flex justify-between items-center p-4">
                     <Link href="/" class="text-ex-black1 dark:text-white bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-full p-3">
                         <Icon name="Arrow---Left-3" size="2xl" />
                     </Link>
-                    <div class="text-ex-success dark:text-ex-success text-center">
+                    <div class="text-ex-success dark:text-ex-success">
                         {{ t('profile.userId') }}: 501213
                     </div>
                     <button @click="showMenuModal = true" class="text-ex-black1 dark:text-white bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-full p-3">

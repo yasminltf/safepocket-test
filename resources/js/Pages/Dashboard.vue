@@ -209,7 +209,7 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
                     v-if="!canCreateTransaction"
                     @click="openCreateTransactionModal"
                     icon="Plus-3"
-                    width="w-[300px] mx-auto"
+                    width="w-full sm:w-[300px]"
                 >
                     {{ $t('dashboard.transactions.createNew') }}
                 </NewTransactionButton>
@@ -217,7 +217,7 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
                     v-else
                     href="/transaction/create"
                     icon="Plus-3"
-                    width="w-[400px] mx-auto"
+                    width="w-full sm:w-[300px]"
                 >
                     {{ $t('dashboard.transactions.createNew') }}
                 </NewTransactionButton>
