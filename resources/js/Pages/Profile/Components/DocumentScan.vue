@@ -56,29 +56,53 @@ const openCamera = async () => {
 
         const constraints = {
             video: {
-                facingMode: 'environment',
+                facingMode: { exact: 'environment' },
                 width: { ideal: 1280 },
                 height: { ideal: 720 }
             }
         };
 
-        const stream = await navigator.mediaDevices.getUserMedia(constraints);
-        videoStream.value = stream;
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia(constraints);
+            videoStream.value = stream;
+        } catch (exactError) {
+            console.log('Fallback to any available camera');
+            const fallbackConstraints = {
+                video: {
+                    facingMode: 'environment',
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 }
+                }
+            };
+            const stream = await navigator.mediaDevices.getUserMedia(fallbackConstraints);
+            videoStream.value = stream;
+        }
 
         if (!videoRef.value) {
             console.error('Video element not found');
             return;
         }
 
-        videoRef.value.srcObject = stream;
+        videoRef.value.srcObject = videoStream.value;
         videoRef.value.muted = true;
+
+        videoRef.value.onerror = (error) => {
+            console.error('Video playback error:', error);
+            alert(t('common.unableToAccessCamera'));
+        };
 
         await videoRef.value.play();
 
     } catch (error) {
         console.error('Error accessing camera:', error);
+        if (error.name === 'NotAllowedError') {
+            alert(t('common.cameraPermissionDenied'));
+        } else if (error.name === 'NotFoundError') {
+            alert(t('common.noCameraFound'));
+        } else {
+            alert(t('common.unableToAccessCamera'));
+        }
         showCamera.value = false;
-        alert(t('common.unableToAccessCamera'));
     }
 };
 

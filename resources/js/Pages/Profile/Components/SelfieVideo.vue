@@ -52,6 +52,15 @@ const toggleVideoPlayback = () => {
 const setupVideoPlayback = () => {
     if (!recordedVideoRef.value) return;
 
+    // For iOS Safari, ensure proper video attributes
+    recordedVideoRef.value.setAttribute('playsinline', 'true');
+    recordedVideoRef.value.setAttribute('webkit-playsinline', 'true');
+    
+    // Force video display in iOS Safari
+    recordedVideoRef.value.style.width = '100%';
+    recordedVideoRef.value.style.height = '100%';
+    recordedVideoRef.value.style.objectFit = 'cover';
+
     recordedVideoRef.value.addEventListener('ended', () => {
         isVideoPlaying.value = false;
     });
@@ -63,6 +72,17 @@ const setupVideoPlayback = () => {
     recordedVideoRef.value.addEventListener('play', () => {
         isVideoPlaying.value = true;
     });
+
+    // For iOS Safari, try to play on first touch
+    if (getBrowser() === 'safari' && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+        const playPromise = recordedVideoRef.value.play();
+        if (playPromise !== undefined) {
+            playPromise.catch(() => {
+                // Auto-play was prevented, show play button
+                isVideoPlaying.value = false;
+            });
+        }
+    }
 };
 
 onMounted(() => {
@@ -132,6 +152,19 @@ const openCamera = async () => {
             audio: true
         };
 
+        // For iOS Safari, we need to handle permissions differently
+        if (getBrowser() === 'safari' && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+            try {
+                // First request only video to handle iOS permission prompt properly
+                await navigator.mediaDevices.getUserMedia({ video: true });
+                // Then request audio
+                await navigator.mediaDevices.getUserMedia({ audio: true });
+            } catch (error) {
+                console.error('iOS permission error:', error);
+                throw error;
+            }
+        }
+
         const stream = await navigator.mediaDevices.getUserMedia(constraints);
         videoStream.value = stream;
 
@@ -140,14 +173,45 @@ const openCamera = async () => {
             return;
         }
 
+        // For iOS Safari, we need to set these attributes
+        videoRef.value.setAttribute('playsinline', 'true');
+        videoRef.value.setAttribute('webkit-playsinline', 'true');
+        
         videoRef.value.srcObject = stream;
         videoRef.value.muted = true;
-        await videoRef.value.play();
+
+        try {
+            await videoRef.value.play();
+        } catch (playError) {
+            console.error('Play error:', playError);
+            if (getBrowser() === 'safari') {
+                // For iOS Safari, try playing on user interaction
+                const playButton = document.createElement('button');
+                playButton.textContent = t('common.tapToStartCamera');
+                playButton.className = 'absolute inset-0 w-full h-full bg-black bg-opacity-50 text-white';
+                videoRef.value.parentNode.appendChild(playButton);
+                playButton.onclick = async () => {
+                    try {
+                        await videoRef.value.play();
+                        playButton.remove();
+                    } catch (e) {
+                        console.error('Play on tap error:', e);
+                        alert(t('common.unableToAccessCamera'));
+                    }
+                };
+            }
+        }
 
     } catch (error) {
         console.error('Error accessing camera:', error);
+        if (error.name === 'NotAllowedError') {
+            alert(t('common.cameraPermissionDenied'));
+        } else if (error.name === 'NotFoundError') {
+            alert(t('common.noCameraFound'));
+        } else {
+            alert(t('common.unableToAccessCamera'));
+        }
         showCamera.value = false;
-        alert(t('common.unableToAccessCamera'));
     }
 };
 
