@@ -16,6 +16,8 @@ const videoRef = ref(null);
 const availableCameras = ref([]);
 const selectedCameraId = ref(null);
 
+
+
 onMounted(() => {
     openCamera();
 });
