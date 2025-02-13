@@ -24,6 +24,8 @@ self.addEventListener('install', (event) => {
     );
 });
 
+
+
 // Add event listener for the 'activate' event
 self.addEventListener('activate', (event) => {
     event.waitUntil(
