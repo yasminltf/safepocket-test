@@ -190,7 +190,8 @@ export default {
         profile: 'Profile',
         userAgreement: 'User Agreement',
         privacyPolicy: 'Privacy and Policy',
-        collapse: 'Collapse'
+        collapse: 'Collapse',
+        cameraInUse: 'Camera is currently in use by another application. Please close other apps that might be using the camera.'
     },
     auth: {
         login: 'Login',

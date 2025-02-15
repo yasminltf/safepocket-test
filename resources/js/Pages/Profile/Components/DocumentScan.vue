@@ -1,7 +1,6 @@
 <script setup>
 import { ref, nextTick, onMounted } from 'vue';
 import Icon from '@/Components/Icon.vue';
-import Lottie from '@/Components/LottieAnimation.vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
@@ -56,37 +55,57 @@ const openCamera = async () => {
             await loadCameras();
         }
 
-        const constraints = {
-            video: {
-                facingMode: { exact: 'environment' },
-                width: { ideal: 1280 },
-                height: { ideal: 720 }
-            }
-        };
-
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia(constraints);
-            videoStream.value = stream;
-        } catch (exactError) {
-            console.log('Fallback to any available camera');
-            const fallbackConstraints = {
+        // Try different camera constraints in order of preference
+        const constraintsList = [
+            // First try: Prefer environment camera with ideal resolution
+            {
                 video: {
-                    facingMode: 'environment',
+                    facingMode: { ideal: 'environment' },
                     width: { ideal: 1280 },
                     height: { ideal: 720 }
                 }
-            };
-            const stream = await navigator.mediaDevices.getUserMedia(fallbackConstraints);
-            videoStream.value = stream;
+            },
+            // Second try: Any back camera
+            {
+                video: {
+                    facingMode: 'environment'
+                }
+            },
+            // Last try: Any available camera
+            {
+                video: true
+            }
+        ];
+
+        let stream = null;
+        let error = null;
+
+        // Try each constraint until one works
+        for (const constraints of constraintsList) {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia(constraints);
+                if (stream) break;
+            } catch (e) {
+                error = e;
+                console.log('Failed with constraints:', constraints, 'Error:', e);
+                continue;
+            }
         }
+
+        if (!stream) {
+            throw error || new Error('No camera available');
+        }
+
+        videoStream.value = stream;
 
         if (!videoRef.value) {
             console.error('Video element not found');
             return;
         }
 
-        videoRef.value.srcObject = videoStream.value;
+        videoRef.value.srcObject = stream;
         videoRef.value.muted = true;
+        videoRef.value.setAttribute('playsinline', true); // Important for iOS
 
         videoRef.value.onerror = (error) => {
             console.error('Video playback error:', error);
@@ -97,13 +116,17 @@ const openCamera = async () => {
 
     } catch (error) {
         console.error('Error accessing camera:', error);
+        let errorMessage = t('common.unableToAccessCamera');
+        
         if (error.name === 'NotAllowedError') {
-            alert(t('common.cameraPermissionDenied'));
+            errorMessage = t('common.cameraPermissionDenied');
         } else if (error.name === 'NotFoundError') {
-            alert(t('common.noCameraFound'));
-        } else {
-            alert(t('common.unableToAccessCamera'));
+            errorMessage = t('common.noCameraFound');
+        } else if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
+            errorMessage = t('common.cameraInUse');
         }
+        
+        alert(errorMessage);
         showCamera.value = false;
     }
 };

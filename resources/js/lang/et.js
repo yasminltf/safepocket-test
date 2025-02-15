@@ -167,7 +167,8 @@ export default {
         profile: 'Profiil',
         userAgreement: 'Kasutajatingimused',
         privacyPolicy: 'Privaatsuspoliitika',
-        collapse: 'Kinnista'
+        collapse: 'Kinnista',
+        cameraInUse: 'Kaamera on praegu teise rakenduse poolt kasutusel. Palun sulgege teised rakendused, mis võivad kaamerat kasutada.'
     },
     auth: {
         login: 'Logi Sisse',
