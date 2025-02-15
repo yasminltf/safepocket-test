@@ -23,13 +23,18 @@ onMounted(() => {
 
 const loadCameras = async () => {
     try {
-        await navigator.mediaDevices.getUserMedia({ video: true });
         const devices = await navigator.mediaDevices.enumerateDevices();
         availableCameras.value = devices.filter(device => device.kind === 'videoinput');
-
-        if (availableCameras.value.length > 0) {
-            selectedCameraId.value = availableCameras.value[0].deviceId;
-        }
+        
+        // Prefer back camera if available
+        const backCamera = availableCameras.value.find(camera => 
+            camera.label.toLowerCase().includes('back') || 
+            camera.label.toLowerCase().includes('environment')
+        );
+        
+        selectedCameraId.value = backCamera?.deviceId || availableCameras.value[0]?.deviceId;
+        
+        console.log('Available cameras:', availableCameras.value);
     } catch (error) {
         console.error('Error loading cameras:', error);
     }
@@ -49,29 +54,40 @@ const openCamera = async () => {
     try {
         showCamera.value = true;
         await nextTick();
+        
+        // Stop any existing stream
         stopCamera();
 
-        if (!selectedCameraId.value) {
+        // Load cameras if not already loaded
+        if (availableCameras.value.length === 0) {
             await loadCameras();
         }
 
         // Try different camera constraints in order of preference
         const constraintsList = [
-            // First try: Prefer environment camera with ideal resolution
+            // First try: Use selected camera with ideal resolution
             {
                 video: {
-                    facingMode: { ideal: 'environment' },
+                    deviceId: selectedCameraId.value ? { exact: selectedCameraId.value } : undefined,
                     width: { ideal: 1280 },
-                    height: { ideal: 720 }
+                    height: { ideal: 720 },
+                    facingMode: { ideal: 'environment' }
                 }
             },
-            // Second try: Any back camera
+            // Second try: Just use selected camera
             {
                 video: {
-                    facingMode: 'environment'
+                    deviceId: selectedCameraId.value ? { exact: selectedCameraId.value } : undefined,
+                    facingMode: { ideal: 'environment' }
                 }
             },
-            // Last try: Any available camera
+            // Third try: Any back camera
+            {
+                video: {
+                    facingMode: { ideal: 'environment' }
+                }
+            },
+            // Last try: Any camera
             {
                 video: true
             }
@@ -84,7 +100,10 @@ const openCamera = async () => {
         for (const constraints of constraintsList) {
             try {
                 stream = await navigator.mediaDevices.getUserMedia(constraints);
-                if (stream) break;
+                if (stream) {
+                    console.log('Successfully opened camera with constraints:', constraints);
+                    break;
+                }
             } catch (e) {
                 error = e;
                 console.log('Failed with constraints:', constraints, 'Error:', e);
@@ -97,7 +116,7 @@ const openCamera = async () => {
         }
 
         videoStream.value = stream;
-
+        
         if (!videoRef.value) {
             console.error('Video element not found');
             return;
@@ -105,12 +124,10 @@ const openCamera = async () => {
 
         videoRef.value.srcObject = stream;
         videoRef.value.muted = true;
-        videoRef.value.setAttribute('playsinline', true); // Important for iOS
+        videoRef.value.setAttribute('playsinline', true);
 
-        videoRef.value.onerror = (error) => {
-            console.error('Video playback error:', error);
-            alert(t('common.unableToAccessCamera'));
-        };
+        // Update available cameras after successful stream
+        await loadCameras();
 
         await videoRef.value.play();
 

@@ -19,6 +19,8 @@ const isRecording = ref(false);
 const recordedVideoUrl = ref(null);
 const isVideoPlaying = ref(false);
 const recordedVideoRef = ref(null);
+const availableCameras = ref([]);
+const selectedCameraId = ref(null);
 
 const sentences = [
     t('verification.selfie.shoutOut1'),
@@ -137,80 +139,129 @@ const getSupportedMimeType = () => {
     return '';
 };
 
+const loadCameras = async () => {
+    try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        availableCameras.value = devices.filter(device => device.kind === 'videoinput');
+        
+        // Prefer front camera if available
+        const frontCamera = availableCameras.value.find(camera => 
+            camera.label.toLowerCase().includes('front') || 
+            camera.label.toLowerCase().includes('user')
+        );
+        
+        selectedCameraId.value = frontCamera?.deviceId || availableCameras.value[0]?.deviceId;
+        
+        console.log('Available cameras:', availableCameras.value);
+    } catch (error) {
+        console.error('Error loading cameras:', error);
+    }
+};
+
+const switchCamera = async () => {
+    if (availableCameras.value.length <= 1) return;
+
+    const currentIndex = availableCameras.value.findIndex(camera => camera.deviceId === selectedCameraId.value);
+    const nextIndex = (currentIndex + 1) % availableCameras.value.length;
+    selectedCameraId.value = availableCameras.value[nextIndex].deviceId;
+
+    await openCamera();
+};
+
 const openCamera = async () => {
     try {
         showCamera.value = true;
         await nextTick();
+        
+        // Stop any existing stream
         stopCamera();
 
-        const constraints = {
-            video: {
-                facingMode: 'user',
-                width: { ideal: 1280 },
-                height: { ideal: 720 }
-            },
-            audio: true
-        };
+        // Load cameras if not already loaded
+        if (availableCameras.value.length === 0) {
+            await loadCameras();
+        }
 
-        // For iOS Safari, we need to handle permissions differently
-        if (getBrowser() === 'safari' && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+        // Try different camera constraints in order of preference
+        const constraintsList = [
+            // First try: Use selected camera with ideal resolution
+            {
+                video: {
+                    deviceId: selectedCameraId.value ? { exact: selectedCameraId.value } : undefined,
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 },
+                    facingMode: { ideal: 'user' }
+                }
+            },
+            // Second try: Just use selected camera
+            {
+                video: {
+                    deviceId: selectedCameraId.value ? { exact: selectedCameraId.value } : undefined,
+                    facingMode: { ideal: 'user' }
+                }
+            },
+            // Third try: Any front camera
+            {
+                video: {
+                    facingMode: { ideal: 'user' }
+                }
+            },
+            // Last try: Any camera
+            {
+                video: true
+            }
+        ];
+
+        let stream = null;
+        let error = null;
+
+        // Try each constraint until one works
+        for (const constraints of constraintsList) {
             try {
-                // First request only video to handle iOS permission prompt properly
-                await navigator.mediaDevices.getUserMedia({ video: true });
-                // Then request audio
-                await navigator.mediaDevices.getUserMedia({ audio: true });
-            } catch (error) {
-                console.error('iOS permission error:', error);
-                throw error;
+                stream = await navigator.mediaDevices.getUserMedia(constraints);
+                if (stream) {
+                    console.log('Successfully opened camera with constraints:', constraints);
+                    break;
+                }
+            } catch (e) {
+                error = e;
+                console.log('Failed with constraints:', constraints, 'Error:', e);
+                continue;
             }
         }
 
-        const stream = await navigator.mediaDevices.getUserMedia(constraints);
-        videoStream.value = stream;
+        if (!stream) {
+            throw error || new Error('No camera available');
+        }
 
+        videoStream.value = stream;
+        
         if (!videoRef.value) {
             console.error('Video element not found');
             return;
         }
 
-        // For iOS Safari, we need to set these attributes
-        videoRef.value.setAttribute('playsinline', 'true');
-        videoRef.value.setAttribute('webkit-playsinline', 'true');
-        
         videoRef.value.srcObject = stream;
         videoRef.value.muted = true;
+        videoRef.value.setAttribute('playsinline', true);
 
-        try {
-            await videoRef.value.play();
-        } catch (playError) {
-            console.error('Play error:', playError);
-            if (getBrowser() === 'safari') {
-                // For iOS Safari, try playing on user interaction
-                const playButton = document.createElement('button');
-                playButton.textContent = t('common.tapToStartCamera');
-                playButton.className = 'absolute inset-0 w-full h-full bg-black bg-opacity-50 text-white';
-                videoRef.value.parentNode.appendChild(playButton);
-                playButton.onclick = async () => {
-                    try {
-                        await videoRef.value.play();
-                        playButton.remove();
-                    } catch (e) {
-                        console.error('Play on tap error:', e);
-                        alert(t('common.unableToAccessCamera'));
-                    }
-                };
-            }
-        }
+        // Update available cameras after successful stream
+        await loadCameras();
+
+        await videoRef.value.play();
 
     } catch (error) {
         console.error('Error accessing camera:', error);
+        let errorMessage = t('common.unableToAccessCamera');
+        
         if (error.name === 'NotAllowedError') {
-            alert(t('common.cameraPermissionDenied'));
+            errorMessage = t('common.cameraPermissionDenied');
         } else if (error.name === 'NotFoundError') {
-            alert(t('common.noCameraFound'));
-        } else {
-            alert(t('common.unableToAccessCamera'));
+            errorMessage = t('common.noCameraFound');
+        } else if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
+            errorMessage = t('common.cameraInUse');
         }
+        
+        alert(errorMessage);
         showCamera.value = false;
     }
 };
