@@ -56,6 +56,9 @@ defineEmits(['close']);
                     <div class="p-6 overflow-y-auto flex-1">
                         <slot></slot>
                     </div>
+                    <div v-if="$slots.footer" class="p-6 border-t border-ex-gray2 dark:border-dark-ex-gray2">
+                        <slot name="footer"></slot>
+                    </div>
                 </div>
             </div>
         </div>

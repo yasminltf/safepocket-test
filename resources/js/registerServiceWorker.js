@@ -24,10 +24,37 @@ if ('serviceWorker' in navigator) {
             console.log('ServiceWorker registration successful with scope:', registration.scope);
 
             // Function to show update notification
-            const showUpdateNotification = () => {
-                const event = new CustomEvent('swUpdated', { detail: { ready: true } });
-                window.dispatchEvent(event);
-            };
+            function showUpdateNotification(worker) {
+                window.dispatchEvent(new CustomEvent('swUpdated', {
+                    detail: {
+                        registration: registration,
+                        waitingWorker: worker
+                    }
+                }));
+            }
+
+            // Add periodic update check
+            async function checkForUpdates() {
+                if (!registration) return;
+                
+                try {
+                    // Check if enough time has passed since last dismissal
+                    const lastDismissed = localStorage.getItem('updatePromptDismissedAt');
+                    const fourHoursInMs = 4 * 60 * 60 * 1000;
+                    
+                    if (!lastDismissed || (Date.now() - parseInt(lastDismissed)) > fourHoursInMs) {
+                        await registration.update();
+                    }
+                } catch (error) {
+                    console.error('Error checking for updates:', error);
+                }
+            }
+
+            // Check for updates every 4 hours
+            setInterval(checkForUpdates, 4 * 60 * 60 * 1000);
+
+            // Initial check after 1 minute
+            setTimeout(checkForUpdates, 60 * 1000);
 
             // Check for updates on page load
             if (registration.active) {
@@ -43,7 +70,7 @@ if ('serviceWorker' in navigator) {
                     // When the new service worker is installed and we have an existing controller
                     if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
                         console.log('New content is available; please refresh.');
-                        showUpdateNotification();
+                        showUpdateNotification(newWorker);
                     }
                 });
             });
@@ -52,16 +79,9 @@ if ('serviceWorker' in navigator) {
             navigator.serviceWorker.addEventListener('message', (event) => {
                 if (event.data && event.data.type === 'CACHE_UPDATED') {
                     console.log('Cache updated to version:', event.data.version);
-                    showUpdateNotification();
+                    showUpdateNotification(registration.waiting);
                 }
             });
-
-            // Check for updates every 60 minutes
-            setInterval(() => {
-                registration.update().catch(error => {
-                    console.warn('Failed to check for updates:', error);
-                });
-            }, 60 * 60 * 1000);
 
         } catch (error) {
             console.error('ServiceWorker registration failed:', error);
