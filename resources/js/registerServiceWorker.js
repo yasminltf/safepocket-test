@@ -4,7 +4,7 @@
 if ('serviceWorker' in navigator) {
     const baseUrl = import.meta.env.VITE_APP_URL || window.location.origin;
     
-    navigator.serviceWorker.register(`${baseUrl}/service-worker.js`)
+    navigator.serviceWorker.register(`${baseUrl}/sw.js`)
         .then(registration => {
             console.log('ServiceWorker registration successful');
 
