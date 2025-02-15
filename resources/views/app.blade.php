@@ -46,19 +46,6 @@
                 document.querySelector('meta[name="theme-color"]').setAttribute('content', '#4f46e5');
             }
         </script>
-        <script>
-            if ('serviceWorker' in navigator) {
-                window.addEventListener('load', () => {
-                    navigator.serviceWorker.register('/sw.js')
-                        .then(registration => {
-                            console.log('ServiceWorker registration successful');
-                        })
-                        .catch(err => {
-                            console.log('ServiceWorker registration failed: ', err);
-                        });
-                });
-            }
-        </script>
     </head>
     <body class="font-sans antialiased dark:bg-dark-ex-gray0">
         @inertia

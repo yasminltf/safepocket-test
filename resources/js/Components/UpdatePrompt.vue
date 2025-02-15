@@ -1,5 +1,5 @@
 <template>
-    <div v-if="showUpdatePrompt" class="fixed top-4 right-4 p-4 bg-white dark:bg-dark-ex-gray0 shadow-lg rounded-lg border border-gray-200 dark:border-dark-ex-gray2 max-w-sm">
+    <div v-if="showUpdatePrompt" class="fixed bottom-4 right-4 p-4 bg-white dark:bg-dark-ex-gray0 shadow-lg rounded-lg border border-gray-200 dark:border-dark-ex-gray2 max-w-sm">
         <div class="flex items-center space-x-4">
             <div class="flex-shrink-0">
                 <Icon name="refresh-2" class="text-ex-success" size="xl" />

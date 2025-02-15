@@ -431,5 +431,11 @@ export default {
         },
         filter: 'Filter',
         search: 'Search transactions...'
+    },
+    update: {
+        title: 'Update Available',
+        message: 'A new version is available. Update now for the latest features.',
+        later: 'Later',
+        update_now: 'Update Now'
     }
 };
