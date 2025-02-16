@@ -198,10 +198,10 @@ const acceptAndContinue = () => {
                     </div>
                 </div> -->
                 <!-- Camera Switch Button -->
-                <button v-if="availableCameras.length > 1" @click="switchCamera"
+                <!-- <button v-if="availableCameras.length > 1" @click="switchCamera"
                     class="absolute top-4 right-4 w-10 h-10 rounded-full bg-ex-success flex items-center justify-center">
                     <Icon name="refresh-2" size="xl" class="text-white" />
-                </button>
+                </button> -->
             </div>
 
             <div v-if="showCamera" class="flex justify-center gap-4">
