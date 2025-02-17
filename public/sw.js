@@ -1,5 +1,5 @@
 // Cache version
-const CACHE_VERSION = 'v1.1.14';
+const CACHE_VERSION = 'v1.1.15';
 const CACHE_NAME = `safepocket-${CACHE_VERSION}`;
 
 // Routes that should never be cached
@@ -32,7 +32,7 @@ self.addEventListener('install', (event) => {
             .then((cache) => {
                 // Try to cache each asset, but don't fail if some are missing
                 return Promise.allSettled(
-                    ASSETS_TO_CACHE.map(url => 
+                    ASSETS_TO_CACHE.map(url =>
                         cache.add(url).catch(error => {
                             console.warn(`Failed to cache ${url}:`, error);
                             return Promise.resolve();
@@ -150,7 +150,7 @@ self.addEventListener('install', async (event) => {
     try {
         // Check if we have permission to show notifications
         const permission = await Notification.requestPermission();
-        
+
         if (permission === 'granted') {
             // Show update notification
             await self.registration.showNotification('Update Available', {
