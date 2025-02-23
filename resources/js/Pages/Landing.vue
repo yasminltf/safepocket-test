@@ -437,25 +437,67 @@ onMounted(() => {
             </section>
 
             <!-- Payment Methods Section -->
-            <section id="payment-methods" class="min-h-screen bg-white py-20 animate-on-scroll">
-                <div class="container mx-auto px-4">
-                    <div class="max-w-3xl">
-                        <h2 class="text-5xl font-bold text-[#1E1E1E] mb-4">
-                            Multiple Payment Methods For Your Convenience
-                        </h2>
-                        <p class="text-[#1E1E1E] text-lg mb-16">
-                            Choose from a variety of secure payment options to complete your transactions with ease and confidence.
-                        </p>
+            <section id="payment-methods" class="min-h-screen bg-[#E1FFF5] py-20 animate-on-scroll relative overflow-hidden">
+                <div class="container mx-auto px-4 relative">
+                    <!-- Main Content Box with Hand -->
+                    <div class="relative max-w-[600px] mb-32">
+                        <div class="absolute -left-40 top-1/2 -translate-y-1/2">
+                            <img 
+                                src="/images/landing/ok-hand.svg" 
+                                alt="OK Hand"
+                                class="w-[300px] relative z-20 transform -rotate-12"
+                            />
+                        </div>
+                        <!-- Gradient Background -->
+                        <div class="absolute inset-0 bg-gradient-to-b from-[#96FFE1D9]/85 to-white/21 rounded-[48px]"></div>
+                        
+                        <!-- Content -->
+                        <div class="relative z-10 p-12">
+                            <h2 class="text-4xl font-bold text-[#1E1E1E] mb-4">
+                                Various and secure payment methods
+                            </h2>
+                            <p class="text-[#1E1E1E]/80 text-lg">
+                                Either the buyer or the seller can create the transaction. Either the buyer or the seller can create the transaction.
+                            </p>
+                        </div>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-8">
-                        <div v-for="method in paymentMethods" :key="method.id"
-                            class="bg-white rounded-3xl p-8 shadow-lg border border-[#E7DBFF] animate-on-scroll">
-                            <div class="w-16 h-16 rounded-2xl bg-[#E7DBFF] flex items-center justify-center mb-6">
-                                <img :src="method.icon" :alt="method.title" class="w-8 h-8" />
+                    <!-- Payment Methods Layout -->
+                    <div class="relative max-w-[1200px] mx-auto">
+                        <!-- Connecting Vector -->
+                        <img 
+                            src="/images/landing/payment-methods/vector.svg" 
+                            alt="Connecting Line"
+                            class="absolute inset-0 w-full h-full z-0"
+                        />
+
+                        <!-- Payment Method Cards -->
+                        <div class="grid grid-cols-2 gap-x-64 gap-y-32 relative z-10">
+                            <!-- Top Row - Two Cards -->
+                            <div class="min-h-[250px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-8 text-center border-2 border-[#00FFB73D]/30">
+                                <div class="w-32 h-32 mx-auto mb-6">
+                                    <img src="/images/landing/payment-methods/visa.svg" alt="Visa/Mastercard" class="w-full h-full object-contain" />
+                                </div>
+                                <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">Visa/Mastercard</h3>
+                                <p class="text-[#1E1E1E]/70">The seller must ship the order after payment.</p>
                             </div>
-                            <h3 class="text-2xl font-bold text-[#1E1E1E] mb-4">{{ method.title }}</h3>
-                            <p class="text-[#1E1E1E]/80">{{ method.description }}</p>
+
+                            <div class="min-h-[250px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-8 text-center border-2 border-[#00FFB73D]/30">
+                                <div class="w-32 h-32 mx-auto mb-6">
+                                    <img src="/images/landing/payment-methods/invoice.svg" alt="Payment By Invoice" class="w-full h-full object-contain" />
+                                </div>
+                                <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">Payment By Invoice</h3>
+                                <p class="text-[#1E1E1E]/70">The seller must ship the order after payment.</p>
+                            </div>
+
+                            <!-- Bottom Row - Centered Card -->
+                            <div class="col-span-2 mx-auto min-h-[250px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-8 text-center border-2 border-[#00FFB73D]/30" style="width: calc(50% - 2rem);">
+                                <div class="w-32 h-32 mx-auto mb-6">
+                                    <img src="/images/landing/payment-methods/payment.svg" alt="Online Banking" class="w-full h-full object-contain" />
+                                </div>
+                                <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">Online Banking</h3>
+                                <p class="text-[#1E1E1E]/70">The seller must ship the order after payment.</p>
+                            </div>
                         </div>
                     </div>
                 </div>
