@@ -36,7 +36,7 @@ const transactions = [
         category: 'Laptop',
         url: 'Apple.Com/Shop/Buy-Mac/Macbook-Air/13-Inch-M2',
         status: 'Successful',
-        avatar: '/path/to/avatar.jpg',
+        avatar: 'https://i.pravatar.cc/150?img=9',
         steps: [
             {
                 id: 1,
@@ -74,7 +74,7 @@ const transactions = [
         category: 'Laptop',
         url: 'Apple.Com/Shop/Buy-Mac/Macbook-Air/13-Inch-M2',
         status: 'Successful',
-        avatar: '/path/to/avatar.jpg'
+        avatar: 'https://i.pravatar.cc/150?img=1'
     },
     {
         id: '501213',
@@ -86,7 +86,7 @@ const transactions = [
         category: 'Laptop',
         url: 'Apple.Com/Shop/Buy-Mac/Macbook-Air/13-Inch-M2',
         status: 'Successful',
-        avatar: '/path/to/avatar.jpg'
+        avatar: 'https://i.pravatar.cc/150?img=5'
     }
 ];
 
@@ -266,12 +266,12 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
 
                 <hr class="border-ex-black1">
 
-                <div class="space-y-4">
-                    <div v-if="transactionStats.total > 0" v-for="tx in transactions" :key="tx.id" class="bg-ex-black3 rounded-xl overflow-hidden">
+                <div class="space-y-4 mt-4">
+                    <div v-if="transactionStats.total > 0" v-for="tx in transactions" :key="tx.id" class="bg-ex-black2 rounded-xl overflow-hidden">
                         <div class="p-4">
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-4">
-                                    <img :src="tx.avatar" :alt="tx.requestTo" class="w-12 h-12 rounded-xl object-cover">
+                                    <img :src="tx.avatar" :alt="tx.requestTo" class="w-12 h-12 rounded-xl object-cover bg-ex-black3">
                                     <div>
                                         <div class="flex items-center gap-2">
                                             <span class="text-blue-500">{{ $t(`dashboard.history.${tx.type.toLowerCase()}`) }}</span>
@@ -282,14 +282,14 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
                                 </div>
                                 <div class="flex items-center gap-4">
                                     <span class="text-2xl font-bold text-ex-white">{{ $t('currency.euro') }}{{ tx.amount.toFixed(2) }}</span>
-                                    <button class="p-2 hover:bg-ex-black2 rounded-xl">
+                                    <button class="p-2 hover:bg-ex-black3 rounded-xl transition-colors">
                                         <Icon name="More-Square-3" size="2xl" class="w-6 h-6 text-ex-gray0" />
                                     </button>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="px-4 pb-4 border-t border-ex-black2">
+                        <div class="px-4 pb-4 border-t border-ex-black3">
                             <div class="flex items-end justify-between py-3">
                                 <div>
                                     <h3 class="text-lg text-ex-white mb-1">{{ tx.product }}</h3>
@@ -300,7 +300,7 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
                                     </div>
                                 </div>
                                 <button @click="toggleTransaction(tx.id)"
-                                        class="p-2 hover:bg-ex-black2 rounded-xl transition-transform"
+                                        class="p-2 hover:bg-ex-black3 rounded-xl transition-transform"
                                         :class="{ 'rotate-180': expandedTransactions.has(tx.id) }">
                                     <Icon name="Arrow---Down-3" size="2xl" class="w-5 h-5 text-ex-gray0" />
                                 </button>
@@ -308,13 +308,13 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
 
                             <div v-if="expandedTransactions.has(tx.id)" class="pt-2">
                                 <div class="flex gap-4 mb-4">
-                                    <span class="px-3 py-1 bg-ex-black2 rounded-lg text-ex-gray0 text-sm">{{ tx.category }}</span>
+                                    <span class="px-3 py-1 bg-ex-black3 rounded-lg text-ex-gray0 text-sm">{{ tx.category }}</span>
                                     <a :href="tx.url" class="text-ex-gray0 text-sm hover:text-ex-white truncate">{{ tx.url }}</a>
                                 </div>
 
                                 <div class="space-y-2">
                                     <div v-for="step in tx.steps" :key="step.id"
-                                         class="bg-ex-black2 rounded-xl overflow-hidden">
+                                         class="bg-ex-black3 rounded-xl overflow-hidden">
                                         <div class="flex items-center justify-between p-4">
                                             <div class="flex items-center gap-3">
                                                 <Icon name="check-circle" class="text-green-500" />
@@ -323,14 +323,14 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
                                             <div class="flex items-center gap-3">
                                                 <span class="text-ex-gray0">{{ step.time }}</span>
                                                 <button @click="toggleStep(tx.id, step.id)"
-                                                        class="p-2 hover:bg-ex-black3 rounded-xl transition-transform"
+                                                        class="p-2 hover:bg-ex-black2 rounded-xl transition-transform"
                                                         :class="{ 'rotate-180': isStepExpanded(tx.id, step.id) }">
                                                     <Icon name="Arrow---Down-3" class="w-5 h-5 text-ex-gray0" />
                                                 </button>
                                             </div>
                                         </div>
                                         <div v-if="isStepExpanded(tx.id, step.id)"
-                                             class="px-4 pb-4 border-t border-ex-black3">
+                                             class="px-4 pb-4 border-t border-ex-black2">
                                             <div class="pt-3">
                                                 <p class="text-ex-gray0">{{ $t('dashboard.history.stepDetails') }}</p>
                                             </div>
