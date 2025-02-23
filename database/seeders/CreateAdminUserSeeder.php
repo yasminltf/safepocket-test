@@ -14,9 +14,16 @@ class CreateAdminUserSeeder extends Seeder
     public function run(): void
     {
         $user = User::factory()->create([
-            'name' => 'Admin',
-            'username' => 'admin',
+            'name' => 'Skhammari',
+            'username' => 'skhammari',
             'email' => 'skhammari@safepocket.eu',
+            'password' => bcrypt('12345678'),
+        ]);
+
+        $user2 = User::factory()->create([
+            'name' => 'Hamed',
+            'username' => 'hamed',
+            'email' => 'hamed@safepocket.eu',
             'password' => bcrypt('12345678'),
         ]);
     }
