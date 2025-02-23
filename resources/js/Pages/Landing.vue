@@ -4,37 +4,24 @@ import { Link } from '@inertiajs/vue3';
 import Icon from '@/Components/Icon.vue';
 
 const currentSlide = ref(0);
+const animationState = ref('initial'); // 'initial', 'hands-entering', 'hands-meeting', 'hands-aside', 'content-visible'
 const slides = [
     {
         title: 'Successful Experience.',
         description: 'With Safepocket, Every Transaction Is A Successful Experience.',
-        icon: '/images/landing/carousel/safe.svg'
+        icon: '/images/landing/carousel/cash.svg'
     },
     {
         title: 'Secure Transactions',
         description: 'Your transactions are protected with our escrow service.',
-        icon: '/images/landing/carousel/cash.svg'
+        icon: '/images/landing/carousel/safe.svg'
     },
     {
         title: 'Easy Process',
         description: 'Simple and straightforward transaction process.',
-        icon: '/images/landing/carousel/process.svg'
+        icon: '/images/landing/carousel/calculator.svg'
     }
 ];
-
-const currentSectionIndex = ref(0);
-const sections = ref([
-    { id: 'hero', visible: true },
-    { id: 'hands-together', visible: false },
-    { id: 'transaction-path', visible: false },
-    { id: 'payment-methods', visible: false },
-    { id: 'features', visible: false },
-    { id: 'final', visible: false }
-]);
-
-const handsPosition = ref('initial'); // 'initial', 'together', 'corners'
-let carouselInterval;
-let isTransitioning = ref(false);
 
 const transactionSteps = [
     {
@@ -135,129 +122,79 @@ const features = [
     }
 ];
 
-const switchSection = (direction) => {
-    if (isTransitioning.value) return;
-    
-    const newIndex = currentSectionIndex.value + direction;
-    if (newIndex < 0 || newIndex >= sections.value.length) return;
-    
-    isTransitioning.value = true;
-    currentSectionIndex.value = newIndex;
-    
-    // Update section visibility
-    sections.value.forEach((section, index) => {
-        section.visible = index === newIndex;
-    });
-    
-    // Update hands position based on section
-    if (newIndex === 0) handsPosition.value = 'initial';
-    else if (newIndex === 1) handsPosition.value = 'together';
-    else handsPosition.value = 'corners';
-    
-    setTimeout(() => {
-        isTransitioning.value = false;
-    }, 1000); // Match this with your transition duration
-};
-
-const handleScroll = (event) => {
-    event.preventDefault();
-    if (isTransitioning.value) return;
-    
-    const direction = event.deltaY > 0 ? 1 : -1;
-    switchSection(direction);
-};
-
-const scrollToSection = (sectionId) => {
-    const sectionIndex = sections.value.findIndex(section => section.id === sectionId);
-    if (sectionIndex !== -1) {
-        currentSectionIndex.value = sectionIndex;
-        sections.value.forEach((section, index) => {
-            section.visible = index === sectionIndex;
-        });
-    }
-};
+let carouselInterval;
 
 onMounted(() => {
+    // Start the animation sequence
+    setTimeout(() => {
+        animationState.value = 'hands-entering';
+        setTimeout(() => {
+            animationState.value = 'hands-aside';
+            setTimeout(() => {
+                animationState.value = 'content-visible';
+            }, 800);
+        }, 800);
+    }, 500);
+
     // Start carousel
     carouselInterval = setInterval(() => {
         currentSlide.value = (currentSlide.value + 1) % slides.length;
     }, 5000);
 
-    // Add wheel event listener for section switching
-    window.addEventListener('wheel', handleScroll, { passive: false });
+    // Setup intersection observer for animations
+    const observer = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('slide-in');
+                } else {
+                    entry.target.classList.remove('slide-in');
+                }
+            });
+        },
+        {
+            threshold: 0.2
+        }
+    );
 
-    // Setup intersection observers for each section
-    const observers = sections.value.map((section, index) => {
-        const observer = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        // Add a small delay for a cascade effect
-                        setTimeout(() => {
-                            sections.value[index].visible = true;
-                            
-                            // Update hands position based on section
-                            if (index === 0) handsPosition.value = 'initial';
-                            else if (index === 1) handsPosition.value = 'together';
-                            else handsPosition.value = 'corners';
-                        }, index * 100);
-                    } else {
-                        // Optional: Hide sections when they're out of view
-                        // sections.value[index].visible = false;
-                    }
-                });
-            },
-            {
-                threshold: 0.2, // Trigger earlier
-                rootMargin: '-10% 0px -10% 0px' // Add some margin to trigger slightly before the section is fully in view
-            }
-        );
-
-        const element = document.getElementById(section.id);
-        if (element) observer.observe(element);
-        return observer;
+    // Observe all animated sections
+    document.querySelectorAll('.animate-on-scroll').forEach(section => {
+        observer.observe(section);
     });
 
     // Cleanup
     onUnmounted(() => {
         clearInterval(carouselInterval);
-        window.removeEventListener('wheel', handleScroll);
-        observers.forEach(observer => observer.disconnect());
+        observer.disconnect();
     });
 });
 </script>
 
 <template>
-    <div class="h-screen overflow-hidden relative bg-[#0B3B2D]">
+    <div class="min-h-screen bg-[#0B3B2D]">
         <!-- Navigation -->
-        <nav class="fixed top-0 left-0 right-0 z-50 p-4 flex items-center justify-between">
+        <nav class="fixed top-0 left-0 right-0 z-50 p-4 flex items-center justify-between bg-[#0B3B2D]/80 backdrop-blur">
             <div class="flex items-center gap-8">
-                <button @click="scrollToSection('hero')" class="flex items-center gap-2">
+                <a href="#hero" class="flex items-center gap-2">
                     <img src="/images/logo.svg" alt="SafePocket" class="h-8" />
                     <span class="text-white font-bold text-xl">SafePocket</span>
-                </button>
+                </a>
                 <div class="flex items-center gap-6">
-                    <button @click="scrollToSection('transaction-path')" class="text-white hover:text-ex-success transition-colors">
+                    <a href="#transaction-path" class="text-white hover:text-ex-success transition-colors">
                         <div class="flex items-center gap-2">
                             <Icon name="roadmap" size="xl" />
                             Transaction Roadmap
                         </div>
-                    </button>
-                    <button @click="scrollToSection('features')" class="text-white hover:text-ex-success transition-colors">
+                    </a>
+                    <a href="#features" class="text-white hover:text-ex-success transition-colors">
                         <div class="flex items-center gap-2">
                             <Icon name="features" size="xl" />
                             Features
                         </div>
-                    </button>
+                    </a>
                 </div>
             </div>
             <div class="flex items-center gap-4">
-                <button @click="scrollToSection('final')" class="text-white hover:text-ex-success transition-colors">
-                    <Icon name="faq" size="xl" />
-                </button>
-                <button @click="scrollToSection('final')" class="text-white hover:text-ex-success transition-colors">
-                    <Icon name="contact" size="xl" />
-                </button>
                 <Link :href="route('login')" class="text-white hover:text-ex-success transition-colors">
                     Sign Up
                 </Link>
@@ -268,137 +205,164 @@ onMounted(() => {
             </div>
         </nav>
 
-        <!-- Sections Container -->
-        <div class="relative h-full">
+        <!-- Main Content -->
+        <div class="pt-20">
             <!-- Hero Section -->
-            <section id="hero" 
-                class="absolute inset-0 flex items-center justify-center transition-all duration-1000 bg-[#DCFFF5]"
-                :class="{
-                    'opacity-100 translate-y-0': sections[0].visible,
-                    'opacity-0': !sections[0].visible,
-                    'translate-y-full': currentSectionIndex > 0,
-                    '-translate-y-full': currentSectionIndex < 0
-                }"
-            >
-                <!-- Background Bubble -->
+            <section id="hero" class="min-h-screen relative overflow-hidden">
+                <!-- Background with rounded corners -->
                 <div 
-                    class="absolute transition-all duration-1000 bg-[#0B3B2D] rounded-[48px] overflow-hidden"
+                    class="absolute inset-0 transition-all duration-1000"
                     :class="{
-                        'inset-8': sections[0].visible && currentSectionIndex === 0,
-                        'inset-0 rounded-none': !sections[0].visible || currentSectionIndex !== 0
+                        'scale-95 rounded-[48px]': animationState === 'initial',
+                        'scale-100 rounded-none': animationState !== 'initial'
                     }"
                 >
-                    <!-- Sparkle Effects -->
-                    <div class="absolute top-4 right-4 w-2 h-2 bg-white rounded-full opacity-30"></div>
-                    <div class="absolute top-8 right-8 w-1 h-1 bg-white rounded-full opacity-20"></div>
-                    <div class="absolute top-12 left-12 w-2 h-2 bg-white rounded-full opacity-25"></div>
+                    <div class="absolute inset-0 bg-gradient-to-b from-[#145442] to-[#0B2526]"></div>
                 </div>
 
-                <!-- Hands Container -->
-                <div class="absolute inset-0 flex items-center justify-between pointer-events-none overflow-hidden">
-                    <!-- Left Hand -->
-                    <img 
-                        src="/images/landing/left-hand.svg" 
-                        alt="Left Hand"
-                        class="w-[45%] transform transition-transform duration-1000 -translate-y-16 opacity-90"
-                        :class="{
-                            'translate-x-[-60%]': handsPosition === 'initial',
-                            'translate-x-0': handsPosition === 'together',
-                            'translate-x-[-150%]': handsPosition === 'corners'
-                        }"
-                    />
-                    <!-- Right Hand -->
-                    <img 
-                        src="/images/landing/right-hand.svg" 
-                        alt="Right Hand"
-                        class="w-[45%] transform transition-transform duration-1000 translate-y-16 opacity-90"
-                        :class="{
-                            'translate-x-[60%]': handsPosition === 'initial',
-                            'translate-x-0': handsPosition === 'together',
-                            'translate-x-[150%]': handsPosition === 'corners'
-                        }"
-                    />
-                </div>
-
-                <!-- Hero Content -->
-                <div class="relative z-10 flex flex-col items-center justify-center h-full max-w-4xl mx-auto px-8">
+                <!-- Main Content -->
+                <div 
+                    class="relative z-10 container mx-auto px-4 h-full flex flex-col items-center justify-center transition-all duration-500"
+                    :class="{
+                        'opacity-0 translate-y-8': animationState !== 'content-visible',
+                        'opacity-100 translate-y-0': animationState === 'content-visible'
+                    }"
+                >
                     <div class="text-center mb-16">
                         <h1 class="text-7xl font-bold text-white mb-16 leading-tight tracking-tight">
                             Never Buy Or Sell Online<br/>Without Using SafePocket
                         </h1>
-                        <div class="flex items-center gap-4 justify-center">
-                            <div class="relative group">
-                                <div class="absolute inset-0 bg-white/5 backdrop-blur-md rounded-2xl"></div>
-                                <select class="relative bg-transparent border border-white/10 text-white px-6 py-3 rounded-2xl appearance-none pr-12 w-44 font-medium">
-                                    <option value="seller">I'm Seller</option>
-                                    <option value="buyer">I'm Buyer</option>
-                                </select>
-                                <div class="absolute right-4 top-1/2 transform -translate-y-1/2 text-white/60">
-                                    <Icon name="chevron-down" />
+                        <!-- Transaction Box -->
+                        <div class="relative max-w-4xl mx-auto mb-24">
+                            <!-- Transaction Form -->
+                            <div class="flex items-center gap-4 bg-[#0B2526]/50 backdrop-blur-sm p-3 rounded-[32px]">
+                                <div class="relative flex-shrink-0">
+                                    <select class="appearance-none bg-[#0B2526]/30 text-white px-6 py-4 rounded-[20px] w-44 font-semibold border-none">
+                                        <option value="seller">I'm Seller</option>
+                                        <option value="buyer">I'm Buyer</option>
+                                    </select>
+                                    <div class="absolute right-4 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                                        <Icon name="chevron-down" class="text-white/60" />
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="relative group">
-                                <div class="absolute inset-0 bg-white/5 backdrop-blur-md rounded-2xl"></div>
+
                                 <input 
                                     type="text" 
                                     placeholder="Goods Name"
-                                    class="relative bg-transparent border border-white/10 text-white px-6 py-3 rounded-2xl placeholder-white/60 w-64 font-medium"
+                                    class="flex-1 bg-[#0B2526]/30 text-white px-6 py-4 rounded-[20px] placeholder-white/60 font-semibold border-none"
                                 />
-                            </div>
-                            <div class="relative group">
-                                <div class="absolute inset-0 bg-white/5 backdrop-blur-md rounded-2xl"></div>
-                                <div class="relative flex items-center border border-white/10 rounded-2xl px-6 py-3 text-white">
-                                    <span class="text-white/60 mr-2 font-medium">For €</span>
+
+                                <div class="relative flex-shrink-0 flex items-center">
+                                    <span class="text-white/60 font-semibold absolute left-6">For €</span>
                                     <input 
                                         type="number" 
                                         placeholder="800"
-                                        class="bg-transparent w-20 focus:outline-none placeholder-white/60 font-medium"
+                                        class="w-32 bg-[#0B2526]/30 text-white pl-16 pr-6 py-4 rounded-[20px] placeholder-white/60 font-semibold border-none"
                                     />
                                 </div>
-                            </div>
-                            <button class="relative group">
-                                <div class="absolute inset-0 bg-[#00D632] rounded-2xl opacity-90 group-hover:opacity-100 transition-opacity"></div>
-                                <div class="relative flex items-center gap-2 px-6 py-3 text-white font-medium">
-                                    <Icon name="timer" />
-                                    <span>Create Transaction</span>
+
+                                <div class="relative flex-shrink-0">
+                                    <!-- Animated Stars -->
+                                    <!-- Top star -->
+                                    <div class="absolute -top-6 left-1/2 -translate-x-1/2 w-3.5 h-3.5 animate-float-1">
+                                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M7.00499 14C6.75552 11.2539 6.52602 9.67618 5.76764 8.70756C4.87954 7.56919 3.25303 7.29957 3.0598e-07 7C3.37277 6.69044 4.98931 6.41084 5.85745 5.16263C6.53599 4.19401 6.75552 2.62625 6.99501 3.06198e-07C7.24448 2.73609 7.47398 4.32382 8.22238 5.28245C9.12046 6.43081 10.737 6.70043 14 7C10.9964 7.2796 9.38988 7.52924 8.46187 8.45792C7.53386 9.38659 7.27441 11.0043 7.00499 14Z" fill="#22D15E"/>
+                                        </svg>
+                                    </div>
+                                    <!-- Right star -->
+                                    <div class="absolute top-1/2 -translate-y-1/2 -right-6 w-3.5 h-3.5 animate-float-2">
+                                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M7.00499 14C6.75552 11.2539 6.52602 9.67618 5.76764 8.70756C4.87954 7.56919 3.25303 7.29957 3.0598e-07 7C3.37277 6.69044 4.98931 6.41084 5.85745 5.16263C6.53599 4.19401 6.75552 2.62625 6.99501 3.06198e-07C7.24448 2.73609 7.47398 4.32382 8.22238 5.28245C9.12046 6.43081 10.737 6.70043 14 7C10.9964 7.2796 9.38988 7.52924 8.46187 8.45792C7.53386 9.38659 7.27441 11.0043 7.00499 14Z" fill="#22D15E"/>
+                                        </svg>
+                                    </div>
+                                    <!-- Left star -->
+                                    <div class="absolute top-1/2 -translate-y-1/2 -left-6 w-3.5 h-3.5 animate-float-3">
+                                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M7.00499 14C6.75552 11.2539 6.52602 9.67618 5.76764 8.70756C4.87954 7.56919 3.25303 7.29957 3.0598e-07 7C3.37277 6.69044 4.98931 6.41084 5.85745 5.16263C6.53599 4.19401 6.75552 2.62625 6.99501 3.06198e-07C7.24448 2.73609 7.47398 4.32382 8.22238 5.28245C9.12046 6.43081 10.737 6.70043 14 7C10.9964 7.2796 9.38988 7.52924 8.46187 8.45792C7.53386 9.38659 7.27441 11.0043 7.00499 14Z" fill="#22D15E"/>
+                                        </svg>
+                                    </div>
+                                    <!-- Bottom star -->
+                                    <div class="absolute -bottom-6 left-1/2 -translate-x-1/2 w-3.5 h-3.5 animate-float-4">
+                                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M7.00499 14C6.75552 11.2539 6.52602 9.67618 5.76764 8.70756C4.87954 7.56919 3.25303 7.29957 3.0598e-07 7C3.37277 6.69044 4.98931 6.41084 5.85745 5.16263C6.53599 4.19401 6.75552 2.62625 6.99501 3.06198e-07C7.24448 2.73609 7.47398 4.32382 8.22238 5.28245C9.12046 6.43081 10.737 6.70043 14 7C10.9964 7.2796 9.38988 7.52924 8.46187 8.45792C7.53386 9.38659 7.27441 11.0043 7.00499 14Z" fill="#22D15E"/>
+                                        </svg>
+                                    </div>
+
+                                    <button class="bg-gradient-to-r from-[#42FF8A] to-[#00E7B1] hover:opacity-90 transition-opacity rounded-[20px] px-8 py-4 text-white font-semibold flex items-center gap-2">
+                                        <Icon name="add-circle" class="text-xl" />
+                                        <span>Create Transaction</span>
+                                    </button>
                                 </div>
-                            </button>
+                            </div>
                         </div>
-                    </div>
 
-                    <!-- Carousel -->
-                    <div class="absolute bottom-24 left-1/2 transform -translate-x-1/2 z-10 w-full max-w-[600px]">
-                        <div class="relative px-12">
-                            <!-- Navigation Arrows -->
-                            <button @click="currentSlide = (currentSlide - 1 + slides.length) % slides.length" 
-                                class="absolute left-0 top-1/2 transform -translate-y-1/2 text-white/60 hover:text-white transition-colors">
-                                <Icon name="arrow-left" size="2xl" />
-                            </button>
-                            <button @click="currentSlide = (currentSlide + 1) % slides.length"
-                                class="absolute right-0 top-1/2 transform -translate-y-1/2 text-white/60 hover:text-white transition-colors">
-                                <Icon name="arrow-right" size="2xl" />
-                            </button>
+                        <!-- Carousel Section with Hands -->
+                        <div class="relative max-w-[1200px] mx-auto px-4 md:px-8 lg:px-16 mt-8">
+                            <div class="flex items-center justify-center">
+                                <!-- Left Hand -->
+                                <img 
+                                    src="/images/landing/left-hand.svg" 
+                                    alt="Left Hand"
+                                    class="w-[25%] md:w-[30%] lg:w-[35%] transform transition-all duration-1000 hidden md:block"
+                                    :class="{
+                                        'opacity-0 -translate-x-full': animationState === 'initial',
+                                        'opacity-100 translate-x-0': animationState === 'hands-entering',
+                                        'opacity-90 translate-x-0': animationState === 'hands-aside',
+                                        'opacity-90 translate-x-0': animationState === 'content-visible'
+                                    }"
+                                />
 
-                            <div class="overflow-hidden rounded-3xl">
-                                <div class="flex transition-transform duration-500"
-                                    :style="{ transform: `translateX(-${currentSlide * 100}%)` }">
-                                    <div v-for="slide in slides" :key="slide.title"
-                                        class="w-full flex-shrink-0">
-                                        <div class="bg-white/5 backdrop-blur-md rounded-3xl p-8 text-center border border-white/10">
-                                            <img :src="slide.icon" :alt="slide.title" class="w-20 h-20 mx-auto mb-6" />
-                                            <h3 class="text-2xl font-bold text-[#00D632] mb-3">{{ slide.title }}</h3>
-                                            <p class="text-white/80 text-lg">{{ slide.description }}</p>
+                                <!-- Carousel -->
+                                <div class="w-full md:w-[500px] max-w-[400px] mx-auto relative">
+                                    <!-- Left Arrow -->
+                                    <button 
+                                        @click="currentSlide = (currentSlide - 1 + slides.length) % slides.length"
+                                        class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-12 z-10"
+                                    >
+                                        <div class="text-white/80 hover:text-white transition-colors">
+                                            <Icon name="arrow-left-1" size="2xl" />
+                                        </div>
+                                    </button>
+
+                                    <!-- Right Arrow -->
+                                    <button 
+                                        @click="currentSlide = (currentSlide + 1) % slides.length"
+                                        class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-12 z-10"
+                                    >
+                                        <div class="text-white/80 hover:text-white transition-colors">
+                                            <Icon name="arrow-right-1" size="2xl" />
+                                        </div>
+                                    </button>
+
+                                    <div class="relative">
+                                        <div class="overflow-hidden">
+                                            <div class="flex transition-transform duration-500"
+                                                :style="{ transform: `translateX(-${currentSlide * 100}%)` }">
+                                                <div v-for="slide in slides" :key="slide.title"
+                                                    class="w-full flex-shrink-0">
+                                                    <div class="p-4 md:p-8 text-center">
+                                                        <img :src="slide.icon" :alt="slide.title" class="w-16 h-16 md:w-24 md:h-24 mx-auto mb-4 md:mb-6" />
+                                                        <h3 class="text-2xl md:text-3xl font-extrabold text-[#22D15E] mb-2 md:mb-3">{{ slide.title }}</h3>
+                                                        <p class="text-white/80 text-base md:text-lg font-bold">{{ slide.description }}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <!-- Carousel Navigation -->
-                            <div class="flex justify-center mt-6 gap-3">
-                                <button v-for="(_, index) in slides" :key="index"
-                                    @click="currentSlide = index"
-                                    class="w-2.5 h-2.5 rounded-full transition-colors"
-                                    :class="currentSlide === index ? 'bg-[#00D632]' : 'bg-white/30'" />
+                                <!-- Right Hand -->
+                                <img 
+                                    src="/images/landing/right-hand.svg" 
+                                    alt="Right Hand"
+                                    class="w-[25%] md:w-[30%] lg:w-[35%] transform transition-all duration-1000 hidden md:block"
+                                    :class="{
+                                        'opacity-0 translate-x-full': animationState === 'initial',
+                                        'opacity-100 translate-x-0': animationState === 'hands-entering',
+                                        'opacity-90 translate-x-0': animationState === 'hands-aside',
+                                        'opacity-90 translate-x-0': animationState === 'content-visible'
+                                    }"
+                                />
                             </div>
                         </div>
                     </div>
@@ -406,89 +370,74 @@ onMounted(() => {
             </section>
 
             <!-- Transaction Path Section -->
-            <section id="transaction-path" 
-                class="absolute inset-0 bg-[#E7DBFF] transition-all duration-1000"
-                :class="{
-                    'opacity-100 translate-y-0': sections[2].visible,
-                    'opacity-0': !sections[2].visible,
-                    'translate-y-full': currentSectionIndex > 2,
-                    '-translate-y-full': currentSectionIndex < 2
-                }"
-            >
-                <!-- Hands -->
-                <div class="absolute inset-0 pointer-events-none">
-                    <img 
-                        src="/images/landing/left-hand.svg" 
-                        alt="Left Hand"
-                        class="absolute left-0 top-0 w-1/4 transform transition-transform duration-1000"
-                        :class="{ 'opacity-50': sections[2].visible }"
-                    />
-                </div>
+            <section id="transaction-path" class="min-h-screen bg-[#E1FFF5] py-20 animate-on-scroll relative overflow-hidden">
+                <!-- Top Left Hand -->
+                <img 
+                    src="/images/landing/left-hand.svg" 
+                    alt="Left Hand"
+                    class="absolute top-20 left-0 w-[400px] transform -rotate-[25deg] -translate-x-24 -translate-y-24 opacity-80"
+                />
+                
+                <!-- Bottom Right Hand -->
+                <img 
+                    src="/images/landing/right-hand.svg" 
+                    alt="Right Hand"
+                    class="absolute bottom-20 right-0 w-[400px] transform translate-x-24 translate-y-24 opacity-80"
+                />
 
-                <div class="container mx-auto px-4 py-20">
-                    <div class="max-w-3xl">
-                        <h2 class="text-5xl font-bold text-[#1E1E1E] mb-4">
-                            A transparent and secure path for buying and selling transactions
-                        </h2>
-                        <p class="text-[#1E1E1E] text-lg mb-16">
-                            Escrow.Com Is The World's Most Secure Payment Method From A Counterparty Risk Perspective - Safeguarding Both Buyer And Seller, All Funds Transacted Using Escrow Are Kept In Trust.
-                        </p>
-                    </div>
+                <div class="container mx-auto px-4 relative">
+                    <!-- Gradient Background -->
+                    <div class="absolute inset-0 bg-gradient-to-b from-[#96FFE1D9]/85 to-white/21 rounded-[48px]"></div>
+                    
+                    <!-- Content -->
+                    <div class="relative z-10">
+                        <div class="max-w-3xl mx-auto text-center mb-20">
+                            <h2 class="text-5xl font-bold text-[#1E1E1E] mb-4">
+                                A transparent and secure path for buying and selling transactions
+                            </h2>
+                            <p class="text-[#1E1E1E]/80 text-lg">
+                                Escrow.Com Is The World's Most Secure Payment Method From A Counterparty Risk Perspective - Safeguarding Both Buyer And Seller, All Funds Transacted Using Escrow Are Kept In Trust.
+                            </p>
+                        </div>
 
-                    <div class="flex flex-col gap-8 relative">
-                        <!-- Steps Connection Line -->
-                        <div class="absolute left-[39px] top-12 bottom-12 w-0.5 bg-[#00D632] opacity-20"></div>
+                        <div class="grid grid-cols-5 gap-2 max-w-[1400px] mx-auto px-4">
+                            <template v-for="(step, index) in transactionSteps" :key="step.id">
+                                <!-- Step Card -->
+                                <div class="relative">
+                                    <div class="min-h-[250px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-6 text-center border-2 border-[#00FFB73D]/30">
+                                        <div class="w-24 h-24 flex items-center justify-center mx-auto mb-4">
+                                            <img :src="step.icon" :alt="step.title" class="w-32 h-32" />
+                                        </div>
+                                        <h3 class="text-lg font-bold text-[#1E1E1E] mb-2 line-clamp-2">{{ step.title }}</h3>
+                                        <p class="text-[#1E1E1E]/70 text-sm line-clamp-3">{{ step.description }}</p>
+                                    </div>
 
-                        <!-- Steps -->
-                        <div v-for="(step, index) in transactionSteps" :key="step.id"
-                            class="flex items-start gap-6 relative"
-                            :class="{ 'opacity-0 translate-y-4': !sections[2].visible }"
-                            :style="{ 
-                                transition: `all 0.5s ease ${index * 0.2}s`,
-                                transform: sections[2].visible ? 'none' : 'translateY(20px)'
-                            }"
-                        >
-                            <!-- Step Number -->
-                            <div class="w-20 h-20 rounded-2xl bg-white/80 backdrop-blur flex items-center justify-center flex-shrink-0">
-                                <img :src="step.icon" :alt="step.title" class="w-12 h-12" />
-                            </div>
+                                    <!-- Arrow (except for last item) -->
+                                    <div v-if="index < transactionSteps.length - 1" 
+                                        class="absolute top-1/2 -right-5 transform -translate-y-1/2 z-10">
+                                        <div class="w-8 h-8 rounded-full bg-[#22D15E] flex items-center justify-center">
+                                            <Icon name="arrow-right" class="text-white text-lg" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
 
-                            <!-- Step Content -->
-                            <div class="flex-1 bg-white/80 backdrop-blur rounded-2xl p-6">
-                                <h3 class="text-xl font-bold text-[#1E1E1E] mb-2">{{ step.title }}</h3>
-                                <p class="text-[#1E1E1E]/80">{{ step.description }}</p>
-                            </div>
-
-                            <!-- Arrow to next step -->
-                            <div v-if="index < transactionSteps.length - 1" 
-                                class="absolute -bottom-6 left-10 text-[#00D632]">
-                                <Icon name="arrow-down" size="xl" />
-                            </div>
+                        <!-- Get Started Button -->
+                        <div class="flex justify-center mt-16">
+                            <Link :href="route('register')"
+                                class="bg-[#22D15E] hover:bg-[#1bb850] text-white px-8 py-4 rounded-2xl font-bold text-lg transition-colors flex items-center gap-2"
+                            >
+                                Get Started Now
+                                <Icon name="arrow-right" size="xl" />
+                            </Link>
                         </div>
                     </div>
                 </div>
             </section>
 
             <!-- Payment Methods Section -->
-            <section id="payment-methods" 
-                class="absolute inset-0 bg-white transition-all duration-1000"
-                :class="{
-                    'opacity-100 translate-y-0': sections[3].visible,
-                    'opacity-0': !sections[3].visible,
-                    'translate-y-full': currentSectionIndex > 3,
-                    '-translate-y-full': currentSectionIndex < 3
-                }"
-            >
-                <!-- Right Hand -->
-                <div class="absolute right-0 top-0 pointer-events-none">
-                    <img 
-                        src="/images/landing/right-hand.svg" 
-                        alt="Right Hand"
-                        class="w-1/4 transform transition-transform duration-1000"
-                        :class="{ 'opacity-50': sections[3].visible }"
-                    />
-                </div>
-
+            <section id="payment-methods" class="min-h-screen bg-white py-20 animate-on-scroll">
                 <div class="container mx-auto px-4">
                     <div class="max-w-3xl">
                         <h2 class="text-5xl font-bold text-[#1E1E1E] mb-4">
@@ -499,26 +448,9 @@ onMounted(() => {
                         </p>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-8 relative">
-                        <!-- Lock Icon in Center -->
-                        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-[#E7DBFF] rounded-full flex items-center justify-center">
-                            <div class="text-[#8C52FF]">
-                                <Icon name="lock" size="4xl" />
-                            </div>
-                        </div>
-
-                        <!-- Payment Methods -->
-                        <div v-for="(method, index) in paymentMethods" :key="method.id"
-                            class="bg-white rounded-3xl p-8 shadow-lg border border-[#E7DBFF] transform transition-all duration-500"
-                            :class="{ 
-                                'opacity-0 translate-y-4': !sections[3].visible,
-                                'hover:scale-105': sections[3].visible
-                            }"
-                            :style="{ 
-                                transitionDelay: `${index * 0.2}s`,
-                                transform: sections[3].visible ? 'none' : 'translateY(20px)'
-                            }"
-                        >
+                    <div class="grid grid-cols-3 gap-8">
+                        <div v-for="method in paymentMethods" :key="method.id"
+                            class="bg-white rounded-3xl p-8 shadow-lg border border-[#E7DBFF] animate-on-scroll">
                             <div class="w-16 h-16 rounded-2xl bg-[#E7DBFF] flex items-center justify-center mb-6">
                                 <img :src="method.icon" :alt="method.title" class="w-8 h-8" />
                             </div>
@@ -526,40 +458,11 @@ onMounted(() => {
                             <p class="text-[#1E1E1E]/80">{{ method.description }}</p>
                         </div>
                     </div>
-
-                    <!-- Connecting Lines -->
-                    <svg class="absolute inset-0 w-full h-full pointer-events-none" style="z-index: -1">
-                        <path 
-                            d="M300,300 L500,300 M700,300 L900,300" 
-                            stroke="#00D632" 
-                            stroke-width="2" 
-                            stroke-dasharray="4 4"
-                            fill="none" 
-                        />
-                    </svg>
                 </div>
             </section>
 
             <!-- Features Section -->
-            <section id="features" 
-                class="absolute inset-0 bg-[#0B3B2D] transition-all duration-1000"
-                :class="{
-                    'opacity-100 translate-y-0': sections[4].visible,
-                    'opacity-0': !sections[4].visible,
-                    'translate-y-full': currentSectionIndex > 4,
-                    '-translate-y-full': currentSectionIndex < 4
-                }"
-            >
-                <!-- Left Hand -->
-                <div class="absolute left-0 top-0 pointer-events-none">
-                    <img 
-                        src="/images/landing/left-hand.svg" 
-                        alt="Left Hand"
-                        class="w-1/4 transform transition-transform duration-1000"
-                        :class="{ 'opacity-50': sections[4].visible }"
-                    />
-                </div>
-
+            <section id="features" class="min-h-screen bg-[#0B3B2D] py-20 animate-on-scroll">
                 <div class="container mx-auto px-4">
                     <div class="max-w-3xl">
                         <h2 class="text-5xl font-bold text-white mb-4">
@@ -571,17 +474,8 @@ onMounted(() => {
                     </div>
 
                     <div class="grid grid-cols-3 gap-8">
-                        <div v-for="(feature, index) in features" :key="feature.id"
-                            class="bg-white/5 backdrop-blur-sm rounded-3xl p-8 border border-white/10 transform transition-all duration-500"
-                            :class="{ 
-                                'opacity-0 translate-y-4': !sections[4].visible,
-                                'hover:bg-white/10': sections[4].visible
-                            }"
-                            :style="{ 
-                                transitionDelay: `${index * 0.1}s`,
-                                transform: sections[4].visible ? 'none' : 'translateY(20px)'
-                            }"
-                        >
+                        <div v-for="feature in features" :key="feature.id"
+                            class="bg-white/5 backdrop-blur-sm rounded-3xl p-8 border border-white/10 animate-on-scroll">
                             <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-6"
                                 :style="{ backgroundColor: feature.color + '20' }">
                                 <div :style="{ color: feature.color }">
@@ -595,68 +489,19 @@ onMounted(() => {
                 </div>
             </section>
 
-            <!-- Final Call-to-Action Section -->
-            <section id="final" 
-                class="absolute inset-0 bg-gradient-to-b from-[#0B3B2D] to-[#E7DBFF] transition-all duration-1000"
-                :class="{
-                    'opacity-100 translate-y-0': sections[5].visible,
-                    'opacity-0': !sections[5].visible,
-                    'translate-y-full': currentSectionIndex > 5,
-                    '-translate-y-full': currentSectionIndex < 5
-                }"
-            >
-                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <!-- Heart-shaped Hands -->
-                    <div class="relative w-[600px] h-[600px]">
-                        <!-- Left Hand -->
-                        <img 
-                            src="/images/landing/left-hand.svg" 
-                            alt="Left Hand"
-                            class="absolute left-0 top-1/2 -translate-y-1/2 w-1/2 transform transition-transform duration-1000 rotate-[30deg]"
-                            :class="{ 
-                                'translate-x-[25%]': sections[5].visible,
-                                'translate-x-[-100%]': !sections[5].visible
-                            }"
-                        />
-                        <!-- Right Hand -->
-                        <img 
-                            src="/images/landing/right-hand.svg" 
-                            alt="Right Hand"
-                            class="absolute right-0 top-1/2 -translate-y-1/2 w-1/2 transform transition-transform duration-1000 -rotate-[30deg]"
-                            :class="{ 
-                                'translate-x-[-25%]': sections[5].visible,
-                                'translate-x-[100%]': !sections[5].visible
-                            }"
-                        />
-                    </div>
-                </div>
-
-                <div class="container mx-auto px-4 relative z-10">
+            <!-- Final Section -->
+            <section id="final" class="min-h-screen bg-gradient-to-b from-[#0B3B2D] to-[#E7DBFF] py-20 animate-on-scroll">
+                <div class="container mx-auto px-4">
                     <div class="max-w-4xl mx-auto text-center">
-                        <h2 class="text-6xl font-bold text-white mb-8 transform transition-all duration-500"
-                            :class="{ 
-                                'opacity-100 translate-y-0': sections[5].visible,
-                                'opacity-0 translate-y-8': !sections[5].visible
-                            }"
-                        >
+                        <h2 class="text-6xl font-bold text-white mb-8">
                             Start Your Safe Transaction Journey Today
                         </h2>
-                        <p class="text-white/80 text-xl mb-12 transform transition-all duration-500 delay-100"
-                            :class="{ 
-                                'opacity-100 translate-y-0': sections[5].visible,
-                                'opacity-0 translate-y-8': !sections[5].visible
-                            }"
-                        >
+                        <p class="text-white/80 text-xl mb-12">
                             Join thousands of satisfied users who trust SafePocket for their online transactions.
                             Experience the most secure way to buy and sell online.
                         </p>
 
-                        <div class="flex items-center justify-center gap-6 transform transition-all duration-500 delay-200"
-                            :class="{ 
-                                'opacity-100 translate-y-0': sections[5].visible,
-                                'opacity-0 translate-y-8': !sections[5].visible
-                            }"
-                        >
+                        <div class="flex items-center justify-center gap-6">
                             <Link 
                                 :href="route('register')"
                                 class="bg-ex-success hover:bg-ex-success-dark text-white px-8 py-4 rounded-2xl font-bold text-lg transition-colors flex items-center gap-2"
@@ -674,12 +519,7 @@ onMounted(() => {
                         </div>
 
                         <!-- Trust Indicators -->
-                        <div class="mt-20 grid grid-cols-3 gap-8 transform transition-all duration-500 delay-300"
-                            :class="{ 
-                                'opacity-100 translate-y-0': sections[5].visible,
-                                'opacity-0 translate-y-8': !sections[5].visible
-                            }"
-                        >
+                        <div class="mt-20 grid grid-cols-3 gap-8">
                             <div class="text-center">
                                 <div class="text-4xl font-bold text-white mb-2">100K+</div>
                                 <div class="text-white/60">Active Users</div>
@@ -697,7 +537,7 @@ onMounted(() => {
                 </div>
 
                 <!-- Footer -->
-                <footer class="absolute bottom-0 left-0 right-0 py-8 bg-black/10 backdrop-blur-sm">
+                <footer class="mt-20 py-8 bg-black/10 backdrop-blur-sm">
                     <div class="container mx-auto px-4">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-8">
@@ -724,47 +564,94 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.slide-enter-active,
-.slide-leave-active {
-    transition: all 0.5s ease;
-}
-
-.slide-enter-from {
+/* Animation classes */
+.animate-on-scroll {
     opacity: 0;
-    transform: translateX(100%);
+    transform: translateY(40px);
+    transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.slide-leave-to {
-    opacity: 0;
-    transform: translateX(-100%);
-}
-
-.backdrop-blur {
-    backdrop-filter: blur(8px);
-}
-
-.shadow-lg {
-    box-shadow: 0 10px 30px rgba(140, 82, 255, 0.1);
-}
-
-/* Section transition styles */
-section {
-    will-change: transform, opacity;
-}
-
-.translate-y-full {
-    transform: translateY(100%);
-}
-
-.-translate-y-full {
-    transform: translateY(-100%);
-}
-
-.opacity-0 {
-    opacity: 0;
-}
-
-.opacity-100 {
+.slide-in {
     opacity: 1;
+    transform: translateY(0);
+}
+
+/* Smooth scrolling */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Transition utilities */
+.transition-all {
+    transition-property: all;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes float-1 {
+    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    25% { transform: translate(8px, -8px) scale(1.2) rotate(90deg); }
+    50% { transform: translate(0, -16px) scale(1) rotate(180deg); }
+    75% { transform: translate(-8px, -8px) scale(1.2) rotate(270deg); }
+    100% { transform: translate(0, 0) scale(1) rotate(360deg); }
+}
+
+@keyframes float-2 {
+    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    25% { transform: translate(16px, 0) scale(1.2) rotate(-90deg); }
+    50% { transform: translate(8px, 8px) scale(1) rotate(-180deg); }
+    75% { transform: translate(0, 16px) scale(1.2) rotate(-270deg); }
+    100% { transform: translate(0, 0) scale(1) rotate(-360deg); }
+}
+
+@keyframes float-3 {
+    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    25% { transform: translate(-16px, 0) scale(1.2) rotate(90deg); }
+    50% { transform: translate(-8px, 8px) scale(1) rotate(180deg); }
+    75% { transform: translate(0, 16px) scale(1.2) rotate(270deg); }
+    100% { transform: translate(0, 0) scale(1) rotate(360deg); }
+}
+
+@keyframes float-4 {
+    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    25% { transform: translate(-8px, -8px) scale(1.2) rotate(-90deg); }
+    50% { transform: translate(0, -16px) scale(1) rotate(-180deg); }
+    75% { transform: translate(8px, -8px) scale(1.2) rotate(-270deg); }
+    100% { transform: translate(0, 0) scale(1) rotate(-360deg); }
+}
+
+.animate-float-1 {
+    animation: float-1 4s infinite ease-in-out;
+}
+
+.animate-float-2 {
+    animation: float-2 4s infinite ease-in-out;
+    animation-delay: -1s;
+}
+
+.animate-float-3 {
+    animation: float-3 4s infinite ease-in-out;
+    animation-delay: -2s;
+}
+
+.animate-float-4 {
+    animation: float-4 4s infinite ease-in-out;
+    animation-delay: -3s;
+}
+
+/* Remove default number input spinners */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+
+/* Custom select styling */
+select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
 }
 </style> 

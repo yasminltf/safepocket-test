@@ -7,7 +7,8 @@ const EXCLUDED_ROUTES = [
     '/login',
     '/logout',
     '/api',
-    '/dashboard'
+    '/dashboard',
+    '/'
 ];
 
 // Assets to cache
