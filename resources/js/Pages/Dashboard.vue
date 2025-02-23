@@ -213,14 +213,14 @@ const canCreateTransaction = ref(true); // This should be set based on your elig
                 >
                     {{ $t('dashboard.transactions.createNew') }}
                 </NewTransactionButton>
-                <NewTransactionButton
-                    v-else
-                    href="/transaction/create"
-                    icon="Plus-3"
-                    width="w-full sm:w-[300px] mx-auto"
-                >
-                    {{ $t('dashboard.transactions.createNew') }}
-                </NewTransactionButton>
+                <Link v-else :href="route('transaction.create')">
+                    <NewTransactionButton 
+                        icon="Plus-3"
+                        width="w-full sm:w-[300px] mx-auto"
+                    >
+                        {{ $t('dashboard.transactions.createNew') }}
+                    </NewTransactionButton>
+                </Link>
             </div>
 
             <!-- Balance Card -->

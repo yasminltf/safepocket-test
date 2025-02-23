@@ -170,7 +170,7 @@ const formatPrice = () => {
         :title="'Create New Transaction'" 
         :tabs="steps" 
         :activeTab="currentStep"
-        :backButtonRoute="route('profile.index')" 
+        :backButtonRoute="$page.props.prevUrl || route('dashboard')"
     >
         <div class="min-h-screen bg-ex-black1 dark:bg-dark-ex-gray1 text-white">
             <!-- Content -->
