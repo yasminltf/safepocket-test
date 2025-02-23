@@ -5,6 +5,51 @@ import Icon from '@/Components/Icon.vue';
 
 const currentSlide = ref(0);
 const animationState = ref('initial'); // 'initial', 'hands-entering', 'hands-meeting', 'hands-aside', 'content-visible'
+
+// FAQ Data
+const faqItems = ref([
+    {
+        id: 1,
+        question: 'Are there any limits on the ability to withdraw from the wallet?',
+        answer: 'No. You can withdraw any amount you have in your wallet at any time.',
+        isOpen: true
+    },
+    {
+        id: 2,
+        question: 'Should payment for transactions be made only through wallets?',
+        answer: 'No, we offer multiple payment methods including credit cards, bank transfers, and digital wallets for maximum flexibility.',
+        isOpen: false
+    },
+    {
+        id: 3,
+        question: 'What is the transaction limit for user accounts?',
+        answer: 'Transaction limits vary based on account verification level and user history. Contact support for specific details.',
+        isOpen: false
+    },
+    {
+        id: 4,
+        question: 'In what cases is it possible to cancel the transaction?',
+        answer: 'Transactions can be cancelled before the seller confirms shipment or service delivery.',
+        isOpen: false
+    },
+    {
+        id: 5,
+        question: 'Should payment for transactions be made only through wallets?',
+        answer: 'No, multiple payment options are available including direct bank transfers and credit cards.',
+        isOpen: false
+    },
+    {
+        id: 6,
+        question: 'What user levels are defined?',
+        answer: 'We have Basic, Verified, and Premium user levels, each with different benefits and transaction limits.',
+        isOpen: false
+    }
+]);
+
+const toggleFaq = (faqItem) => {
+    faqItem.isOpen = !faqItem.isOpen;
+};
+
 const slides = [
     {
         title: 'Successful Experience.',
@@ -173,7 +218,8 @@ onMounted(() => {
 <template>
     <div class="min-h-screen bg-[#0B3B2D]">
         <!-- Navigation -->
-        <nav class="fixed top-0 left-0 right-0 z-50 p-4 flex items-center justify-between bg-[#0B3B2D]/80 backdrop-blur">
+        <nav
+            class="fixed top-0 left-0 right-0 z-50 p-4 flex items-center justify-between bg-[#0B3B2D]/80 backdrop-blur">
             <div class="flex items-center gap-8">
                 <a href="#hero" class="flex items-center gap-2">
                     <img src="/images/logo.svg" alt="SafePocket" class="h-8" />
@@ -196,11 +242,11 @@ onMounted(() => {
             </div>
             <div class="flex items-center gap-4">
                 <Link :href="route('login')" class="text-white hover:text-ex-success transition-colors">
-                    Sign Up
+                Sign Up
                 </Link>
-                <Link :href="route('login')" 
+                <Link :href="route('login')"
                     class="bg-ex-success text-white px-6 py-2 rounded-xl hover:bg-ex-success-dark transition-colors">
-                    Sign In
+                Sign In
                 </Link>
             </div>
         </nav>
@@ -210,85 +256,90 @@ onMounted(() => {
             <!-- Hero Section -->
             <section id="hero" class="min-h-screen relative overflow-hidden">
                 <!-- Background with rounded corners -->
-                <div 
-                    class="absolute inset-0 transition-all duration-1000"
-                    :class="{
-                        'scale-95 rounded-[48px]': animationState === 'initial',
-                        'scale-100 rounded-none': animationState !== 'initial'
-                    }"
-                >
+                <div class="absolute inset-0 transition-all duration-1000" :class="{
+                    'scale-95 rounded-[48px]': animationState === 'initial',
+                    'scale-100 rounded-none': animationState !== 'initial'
+                }">
                     <div class="absolute inset-0 bg-gradient-to-b from-[#145442] to-[#0B2526]"></div>
                 </div>
 
                 <!-- Main Content -->
-                <div 
-                    class="relative z-10 container mx-auto px-4 h-full flex flex-col items-center justify-center transition-all duration-500"
+                <div class="relative z-10 container mx-auto px-4 h-full flex flex-col items-center justify-center transition-all duration-500"
                     :class="{
                         'opacity-0 translate-y-8': animationState !== 'content-visible',
                         'opacity-100 translate-y-0': animationState === 'content-visible'
-                    }"
-                >
+                    }">
                     <div class="text-center mb-16">
                         <h1 class="text-7xl font-bold text-white mb-16 leading-tight tracking-tight">
-                            Never Buy Or Sell Online<br/>Without Using SafePocket
+                            Never Buy Or Sell Online<br />Without Using SafePocket
                         </h1>
                         <!-- Transaction Box -->
                         <div class="relative max-w-4xl mx-auto mb-24">
                             <!-- Transaction Form -->
                             <div class="flex items-center gap-4 bg-[#0B2526]/50 backdrop-blur-sm p-3 rounded-[32px]">
                                 <div class="relative flex-shrink-0">
-                                    <select class="appearance-none bg-[#0B2526]/30 text-white px-6 py-4 rounded-[20px] w-44 font-semibold border-none">
+                                    <select
+                                        class="appearance-none bg-[#0B2526]/30 text-white px-6 py-4 rounded-[20px] w-44 font-semibold border-none">
                                         <option value="seller">I'm Seller</option>
                                         <option value="buyer">I'm Buyer</option>
                                     </select>
-                                    <div class="absolute right-4 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                                    <div
+                                        class="absolute right-4 top-1/2 transform -translate-y-1/2 pointer-events-none">
                                         <Icon name="chevron-down" class="text-white/60" />
                                     </div>
                                 </div>
 
-                                <input 
-                                    type="text" 
-                                    placeholder="Goods Name"
-                                    class="flex-1 bg-[#0B2526]/30 text-white px-6 py-4 rounded-[20px] placeholder-white/60 font-semibold border-none"
-                                />
+                                <input type="text" placeholder="Goods Name"
+                                    class="flex-1 bg-[#0B2526]/30 text-white px-6 py-4 rounded-[20px] placeholder-white/60 font-semibold border-none" />
 
                                 <div class="relative flex-shrink-0 flex items-center">
                                     <span class="text-white/60 font-semibold absolute left-6">For €</span>
-                                    <input 
-                                        type="number" 
-                                        placeholder="800"
-                                        class="w-32 bg-[#0B2526]/30 text-white pl-16 pr-6 py-4 rounded-[20px] placeholder-white/60 font-semibold border-none"
-                                    />
+                                    <input type="number" placeholder="800"
+                                        class="w-32 bg-[#0B2526]/30 text-white pl-16 pr-6 py-4 rounded-[20px] placeholder-white/60 font-semibold border-none" />
                                 </div>
 
                                 <div class="relative flex-shrink-0">
                                     <!-- Animated Stars -->
                                     <!-- Top star -->
                                     <div class="absolute -top-6 left-1/2 -translate-x-1/2 w-3.5 h-3.5 animate-float-1">
-                                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M7.00499 14C6.75552 11.2539 6.52602 9.67618 5.76764 8.70756C4.87954 7.56919 3.25303 7.29957 3.0598e-07 7C3.37277 6.69044 4.98931 6.41084 5.85745 5.16263C6.53599 4.19401 6.75552 2.62625 6.99501 3.06198e-07C7.24448 2.73609 7.47398 4.32382 8.22238 5.28245C9.12046 6.43081 10.737 6.70043 14 7C10.9964 7.2796 9.38988 7.52924 8.46187 8.45792C7.53386 9.38659 7.27441 11.0043 7.00499 14Z" fill="#22D15E"/>
+                                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <path
+                                                d="M7.00499 14C6.75552 11.2539 6.52602 9.67618 5.76764 8.70756C4.87954 7.56919 3.25303 7.29957 3.0598e-07 7C3.37277 6.69044 4.98931 6.41084 5.85745 5.16263C6.53599 4.19401 6.75552 2.62625 6.99501 3.06198e-07C7.24448 2.73609 7.47398 4.32382 8.22238 5.28245C9.12046 6.43081 10.737 6.70043 14 7C10.9964 7.2796 9.38988 7.52924 8.46187 8.45792C7.53386 9.38659 7.27441 11.0043 7.00499 14Z"
+                                                fill="#22D15E" />
                                         </svg>
                                     </div>
                                     <!-- Right star -->
                                     <div class="absolute top-1/2 -translate-y-1/2 -right-6 w-3.5 h-3.5 animate-float-2">
-                                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M7.00499 14C6.75552 11.2539 6.52602 9.67618 5.76764 8.70756C4.87954 7.56919 3.25303 7.29957 3.0598e-07 7C3.37277 6.69044 4.98931 6.41084 5.85745 5.16263C6.53599 4.19401 6.75552 2.62625 6.99501 3.06198e-07C7.24448 2.73609 7.47398 4.32382 8.22238 5.28245C9.12046 6.43081 10.737 6.70043 14 7C10.9964 7.2796 9.38988 7.52924 8.46187 8.45792C7.53386 9.38659 7.27441 11.0043 7.00499 14Z" fill="#22D15E"/>
+                                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <path
+                                                d="M7.00499 14C6.75552 11.2539 6.52602 9.67618 5.76764 8.70756C4.87954 7.56919 3.25303 7.29957 3.0598e-07 7C3.37277 6.69044 4.98931 6.41084 5.85745 5.16263C6.53599 4.19401 6.75552 2.62625 6.99501 3.06198e-07C7.24448 2.73609 7.47398 4.32382 8.22238 5.28245C9.12046 6.43081 10.737 6.70043 14 7C10.9964 7.2796 9.38988 7.52924 8.46187 8.45792C7.53386 9.38659 7.27441 11.0043 7.00499 14Z"
+                                                fill="#22D15E" />
                                         </svg>
                                     </div>
                                     <!-- Left star -->
                                     <div class="absolute top-1/2 -translate-y-1/2 -left-6 w-3.5 h-3.5 animate-float-3">
-                                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M7.00499 14C6.75552 11.2539 6.52602 9.67618 5.76764 8.70756C4.87954 7.56919 3.25303 7.29957 3.0598e-07 7C3.37277 6.69044 4.98931 6.41084 5.85745 5.16263C6.53599 4.19401 6.75552 2.62625 6.99501 3.06198e-07C7.24448 2.73609 7.47398 4.32382 8.22238 5.28245C9.12046 6.43081 10.737 6.70043 14 7C10.9964 7.2796 9.38988 7.52924 8.46187 8.45792C7.53386 9.38659 7.27441 11.0043 7.00499 14Z" fill="#22D15E"/>
+                                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <path
+                                                d="M7.00499 14C6.75552 11.2539 6.52602 9.67618 5.76764 8.70756C4.87954 7.56919 3.25303 7.29957 3.0598e-07 7C3.37277 6.69044 4.98931 6.41084 5.85745 5.16263C6.53599 4.19401 6.75552 2.62625 6.99501 3.06198e-07C7.24448 2.73609 7.47398 4.32382 8.22238 5.28245C9.12046 6.43081 10.737 6.70043 14 7C10.9964 7.2796 9.38988 7.52924 8.46187 8.45792C7.53386 9.38659 7.27441 11.0043 7.00499 14Z"
+                                                fill="#22D15E" />
                                         </svg>
                                     </div>
                                     <!-- Bottom star -->
-                                    <div class="absolute -bottom-6 left-1/2 -translate-x-1/2 w-3.5 h-3.5 animate-float-4">
-                                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M7.00499 14C6.75552 11.2539 6.52602 9.67618 5.76764 8.70756C4.87954 7.56919 3.25303 7.29957 3.0598e-07 7C3.37277 6.69044 4.98931 6.41084 5.85745 5.16263C6.53599 4.19401 6.75552 2.62625 6.99501 3.06198e-07C7.24448 2.73609 7.47398 4.32382 8.22238 5.28245C9.12046 6.43081 10.737 6.70043 14 7C10.9964 7.2796 9.38988 7.52924 8.46187 8.45792C7.53386 9.38659 7.27441 11.0043 7.00499 14Z" fill="#22D15E"/>
+                                    <div
+                                        class="absolute -bottom-6 left-1/2 -translate-x-1/2 w-3.5 h-3.5 animate-float-4">
+                                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <path
+                                                d="M7.00499 14C6.75552 11.2539 6.52602 9.67618 5.76764 8.70756C4.87954 7.56919 3.25303 7.29957 3.0598e-07 7C3.37277 6.69044 4.98931 6.41084 5.85745 5.16263C6.53599 4.19401 6.75552 2.62625 6.99501 3.06198e-07C7.24448 2.73609 7.47398 4.32382 8.22238 5.28245C9.12046 6.43081 10.737 6.70043 14 7C10.9964 7.2796 9.38988 7.52924 8.46187 8.45792C7.53386 9.38659 7.27441 11.0043 7.00499 14Z"
+                                                fill="#22D15E" />
                                         </svg>
                                     </div>
 
-                                    <button class="bg-gradient-to-r from-[#42FF8A] to-[#00E7B1] hover:opacity-90 transition-opacity rounded-[20px] px-8 py-4 text-white font-semibold flex items-center gap-2">
+                                    <button
+                                        class="bg-gradient-to-r from-[#42FF8A] to-[#00E7B1] hover:opacity-90 transition-opacity rounded-[20px] px-8 py-4 text-white font-semibold flex items-center gap-2">
                                         <Icon name="add-circle" class="text-xl" />
                                         <span>Create Transaction</span>
                                     </button>
@@ -300,35 +351,28 @@ onMounted(() => {
                         <div class="relative max-w-[1200px] mx-auto px-4 md:px-8 lg:px-16 mt-8">
                             <div class="flex items-center justify-center">
                                 <!-- Left Hand -->
-                                <img 
-                                    src="/images/landing/left-hand.svg" 
-                                    alt="Left Hand"
+                                <img src="/images/landing/left-hand.svg" alt="Left Hand"
                                     class="w-[25%] md:w-[30%] lg:w-[35%] transform transition-all duration-1000 hidden md:block"
                                     :class="{
                                         'opacity-0 -translate-x-full': animationState === 'initial',
                                         'opacity-100 translate-x-0': animationState === 'hands-entering',
                                         'opacity-90 translate-x-0': animationState === 'hands-aside',
                                         'opacity-90 translate-x-0': animationState === 'content-visible'
-                                    }"
-                                />
+                                    }" />
 
                                 <!-- Carousel -->
                                 <div class="w-full md:w-[500px] max-w-[400px] mx-auto relative">
                                     <!-- Left Arrow -->
-                                    <button 
-                                        @click="currentSlide = (currentSlide - 1 + slides.length) % slides.length"
-                                        class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-12 z-10"
-                                    >
+                                    <button @click="currentSlide = (currentSlide - 1 + slides.length) % slides.length"
+                                        class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-12 z-10">
                                         <div class="text-white/80 hover:text-white transition-colors">
                                             <Icon name="arrow-left-1" size="2xl" />
                                         </div>
                                     </button>
 
                                     <!-- Right Arrow -->
-                                    <button 
-                                        @click="currentSlide = (currentSlide + 1) % slides.length"
-                                        class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-12 z-10"
-                                    >
+                                    <button @click="currentSlide = (currentSlide + 1) % slides.length"
+                                        class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-12 z-10">
                                         <div class="text-white/80 hover:text-white transition-colors">
                                             <Icon name="arrow-right-1" size="2xl" />
                                         </div>
@@ -341,9 +385,13 @@ onMounted(() => {
                                                 <div v-for="slide in slides" :key="slide.title"
                                                     class="w-full flex-shrink-0">
                                                     <div class="p-4 md:p-8 text-center">
-                                                        <img :src="slide.icon" :alt="slide.title" class="w-16 h-16 md:w-24 md:h-24 mx-auto mb-4 md:mb-6" />
-                                                        <h3 class="text-2xl md:text-3xl font-extrabold text-[#22D15E] mb-2 md:mb-3">{{ slide.title }}</h3>
-                                                        <p class="text-white/80 text-base md:text-lg font-bold">{{ slide.description }}</p>
+                                                        <img :src="slide.icon" :alt="slide.title"
+                                                            class="w-16 h-16 md:w-24 md:h-24 mx-auto mb-4 md:mb-6" />
+                                                        <h3
+                                                            class="text-2xl md:text-3xl font-extrabold text-[#22D15E] mb-2 md:mb-3">
+                                                            {{ slide.title }}</h3>
+                                                        <p class="text-white/80 text-base md:text-lg font-bold">{{
+                                                            slide.description }}</p>
                                                     </div>
                                                 </div>
                                             </div>
@@ -352,17 +400,14 @@ onMounted(() => {
                                 </div>
 
                                 <!-- Right Hand -->
-                                <img 
-                                    src="/images/landing/right-hand.svg" 
-                                    alt="Right Hand"
+                                <img src="/images/landing/right-hand.svg" alt="Right Hand"
                                     class="w-[25%] md:w-[30%] lg:w-[35%] transform transition-all duration-1000 hidden md:block"
                                     :class="{
                                         'opacity-0 translate-x-full': animationState === 'initial',
                                         'opacity-100 translate-x-0': animationState === 'hands-entering',
                                         'opacity-90 translate-x-0': animationState === 'hands-aside',
                                         'opacity-90 translate-x-0': animationState === 'content-visible'
-                                    }"
-                                />
+                                    }" />
                             </div>
                         </div>
                     </div>
@@ -370,25 +415,20 @@ onMounted(() => {
             </section>
 
             <!-- Transaction Path Section -->
-            <section id="transaction-path" class="min-h-screen bg-[#E1FFF5] py-20 animate-on-scroll relative overflow-hidden">
+            <section id="transaction-path"
+                class="min-h-screen bg-[#E1FFF5] py-20 animate-on-scroll relative overflow-hidden">
                 <!-- Top Left Hand -->
-                <img 
-                    src="/images/landing/left-hand.svg" 
-                    alt="Left Hand"
-                    class="absolute top-20 left-0 w-[400px] transform -rotate-[25deg] -translate-x-24 -translate-y-24 opacity-80"
-                />
-                
+                <img src="/images/landing/left-hand.svg" alt="Left Hand"
+                    class="absolute top-20 left-0 w-[400px] transform -rotate-[25deg] -translate-x-24 -translate-y-24 opacity-80" />
+
                 <!-- Bottom Right Hand -->
-                <img 
-                    src="/images/landing/right-hand.svg" 
-                    alt="Right Hand"
-                    class="absolute bottom-20 right-0 w-[400px] transform translate-x-24 translate-y-24 opacity-80"
-                />
+                <img src="/images/landing/right-hand.svg" alt="Right Hand"
+                    class="absolute bottom-20 right-0 w-[400px] transform translate-x-24 translate-y-24 opacity-80" />
 
                 <div class="container mx-auto px-4 relative">
                     <!-- Gradient Background -->
                     <div class="absolute inset-0 bg-gradient-to-b from-[#96FFE1D9]/85 to-white/21 rounded-[48px]"></div>
-                    
+
                     <!-- Content -->
                     <div class="relative z-10">
                         <div class="max-w-3xl mx-auto text-center mb-20">
@@ -396,7 +436,9 @@ onMounted(() => {
                                 A transparent and secure path for buying and selling transactions
                             </h2>
                             <p class="text-[#1E1E1E]/80 text-lg">
-                                Escrow.Com Is The World's Most Secure Payment Method From A Counterparty Risk Perspective - Safeguarding Both Buyer And Seller, All Funds Transacted Using Escrow Are Kept In Trust.
+                                Escrow.Com Is The World's Most Secure Payment Method From A Counterparty Risk
+                                Perspective - Safeguarding Both Buyer And Seller, All Funds Transacted Using Escrow Are
+                                Kept In Trust.
                             </p>
                         </div>
 
@@ -404,16 +446,18 @@ onMounted(() => {
                             <template v-for="(step, index) in transactionSteps" :key="step.id">
                                 <!-- Step Card -->
                                 <div class="relative">
-                                    <div class="min-h-[250px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-6 text-center border-2 border-[#00FFB73D]/30">
+                                    <div
+                                        class="min-h-[250px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-6 text-center border-2 border-[#00FFB73D]/30">
                                         <div class="w-24 h-24 flex items-center justify-center mx-auto mb-4">
                                             <img :src="step.icon" :alt="step.title" class="w-32 h-32" />
                                         </div>
-                                        <h3 class="text-lg font-bold text-[#1E1E1E] mb-2 line-clamp-2">{{ step.title }}</h3>
+                                        <h3 class="text-lg font-bold text-[#1E1E1E] mb-2 line-clamp-2">{{ step.title }}
+                                        </h3>
                                         <p class="text-[#1E1E1E]/70 text-sm line-clamp-3">{{ step.description }}</p>
                                     </div>
 
                                     <!-- Arrow (except for last item) -->
-                                    <div v-if="index < transactionSteps.length - 1" 
+                                    <div v-if="index < transactionSteps.length - 1"
                                         class="absolute top-1/2 -right-5 transform -translate-y-1/2 z-10">
                                         <div class="w-8 h-8 rounded-full bg-[#22D15E] flex items-center justify-center">
                                             <Icon name="arrow-right" class="text-white text-lg" />
@@ -426,10 +470,9 @@ onMounted(() => {
                         <!-- Get Started Button -->
                         <div class="flex justify-center mt-16">
                             <Link :href="route('register')"
-                                class="bg-[#22D15E] hover:bg-[#1bb850] text-white px-8 py-4 rounded-2xl font-bold text-lg transition-colors flex items-center gap-2"
-                            >
-                                Get Started Now
-                                <Icon name="arrow-right" size="xl" />
+                                class="bg-[#22D15E] hover:bg-[#1bb850] text-white px-8 py-4 rounded-2xl font-bold text-lg transition-colors flex items-center gap-2">
+                            Get Started Now
+                            <Icon name="arrow-right" size="xl" />
                             </Link>
                         </div>
                     </div>
@@ -437,16 +480,14 @@ onMounted(() => {
             </section>
 
             <!-- Payment Methods Section -->
-            <section id="payment-methods" class="min-h-screen bg-[#E1FFF5] py-20 animate-on-scroll relative overflow-hidden">
+            <section id="payment-methods"
+                class="min-h-screen bg-[#E1FFF5] py-20 animate-on-scroll relative overflow-hidden">
                 <div class="container mx-auto relative">
                     <div class="flex items-start gap-8">
                         <!-- Left Side - Hand with Vector -->
                         <div class="relative w-[300px] flex-shrink-0">
-                            <img 
-                                src="/images/landing/ok-hand.svg" 
-                                alt="OK Hand"
-                                class="w-[500px] absolute -left-16 top-1/2 z-20"
-                            />
+                            <img src="/images/landing/ok-hand.svg" alt="OK Hand"
+                                class="w-[500px] absolute -left-16 top-1/2 z-20" />
                             <!-- <img 
                                 src="/images/landing/payment-methods/vector.svg" 
                                 alt="Connecting Line"
@@ -457,18 +498,23 @@ onMounted(() => {
                         <!-- Middle - Main Content Box -->
                         <div class="relative w-[400px] flex-shrink-0">
                             <!-- Gradient Background -->
-                            <div class="absolute inset-0 bg-gradient-to-b from-[#96FFE1D9]/85 to-white/21 rounded-[48px]"></div>
-                            
+                            <div
+                                class="absolute inset-0 bg-gradient-to-b from-[#96FFE1D9]/85 to-white/21 rounded-[48px]">
+                            </div>
+
                             <!-- Content -->
                             <div class="relative z-10 p-12 flex flex-col items-center justify-center">
                                 <div class="w-64 h-64">
-                                    <img src="/images/landing/payment-methods/password.svg" alt="Connecting Line" class="w-full h-full object-contain" />
+                                    <img src="/images/landing/payment-methods/password.svg" alt="Connecting Line"
+                                        class="w-full h-full object-contain" />
                                 </div>
                                 <h2 class="text-4xl font-bold text-[#1E1E1E] mb-4">
                                     Various and secure payment methods
                                 </h2>
                                 <p class="text-[#1E1E1E]/80 text-lg">
-                                    Either the buyer or the seller can create the transaction. Either the buyer or the seller can create the transaction.
+                                    Either the buyer or the seller can create the transaction. Either the buyer or the
+                                    seller can
+                                    create the transaction.
                                 </p>
                             </div>
                         </div>
@@ -477,26 +523,32 @@ onMounted(() => {
                         <div class="flex-1">
                             <div class="grid grid-cols-2 gap-8 relative z-10">
                                 <!-- Top Row - Two Cards -->
-                                <div class="min-h-[250px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-8 text-center border-2 border-[#00FFB73D]/30">
+                                <div
+                                    class="min-h-[250px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-8 text-center border-2 border-[#00FFB73D]/30">
                                     <div class="w-32 h-32 mx-auto mb-6">
-                                        <img src="/images/landing/payment-methods/visa.svg" alt="Visa/Mastercard" class="w-full h-full object-contain" />
+                                        <img src="/images/landing/payment-methods/visa.svg" alt="Visa/Mastercard"
+                                            class="w-full h-full object-contain" />
                                     </div>
                                     <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">Visa/Mastercard</h3>
                                     <p class="text-[#1E1E1E]/70">The seller must ship the order after payment.</p>
                                 </div>
 
-                                <div class="min-h-[250px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-8 text-center border-2 border-[#00FFB73D]/30">
+                                <div
+                                    class="min-h-[250px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-8 text-center border-2 border-[#00FFB73D]/30">
                                     <div class="w-32 h-32 mx-auto mb-6">
-                                        <img src="/images/landing/payment-methods/invoice.svg" alt="Payment By Invoice" class="w-full h-full object-contain" />
+                                        <img src="/images/landing/payment-methods/invoice.svg" alt="Payment By Invoice"
+                                            class="w-full h-full object-contain" />
                                     </div>
                                     <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">Payment By Invoice</h3>
                                     <p class="text-[#1E1E1E]/70">The seller must ship the order after payment.</p>
                                 </div>
 
                                 <!-- Bottom Row - Centered Card -->
-                                <div class="col-span-2 mx-auto min-h-[250px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-8 text-center border-2 border-[#00FFB73D]/30" style="width: calc(50% - 1rem);">
+                                <div class="col-span-2 mx-auto min-h-[250px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-8 text-center border-2 border-[#00FFB73D]/30"
+                                    style="width: calc(50% - 1rem);">
                                     <div class="w-32 h-32 mx-auto mb-6">
-                                        <img src="/images/landing/payment-methods/payment.svg" alt="Online Banking" class="w-full h-full object-contain" />
+                                        <img src="/images/landing/payment-methods/payment.svg" alt="Online Banking"
+                                            class="w-full h-full object-contain" />
                                     </div>
                                     <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">Online Banking</h3>
                                     <p class="text-[#1E1E1E]/70">The seller must ship the order after payment.</p>
@@ -521,34 +573,43 @@ onMounted(() => {
                     <div class="relative grid grid-cols-12 gap-8 z-10">
                         <!-- Chat Box -->
                         <div class="col-span-4 mt-16">
-                            <div class="bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-6 text-center border-2 border-[#00FFB73D]/30 relative">
+                            <div
+                                class="bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-6 text-center border-2 border-[#00FFB73D]/30 relative">
                                 <div class="flex items-center gap-4 mb-2">
-                                    <img src="https://i.pravatar.cc/150?img=1" alt="User" class="w-8 h-8 rounded-full" />
+                                    <img src="https://i.pravatar.cc/150?img=1" alt="User"
+                                        class="w-8 h-8 rounded-full" />
                                     <span class="text-[#1E1E1E] font-semibold">Jiji</span>
                                 </div>
-                                <div class="bg-[#22D15E] transform -rotate-2 flex items-center justify-between text-white p-4 rounded-2xl mb-4 max-w-[80%]">
+                                <div
+                                    class="bg-[#22D15E] transform -rotate-2 flex items-center justify-between text-white p-4 rounded-2xl mb-4 max-w-[80%]">
                                     <span>Hi Arash! Please Confirm The Transaction.</span>
                                     <span class="text-sm ml-auto">16:50</span>
                                 </div>
                                 <div class="flex items-center gap-4 mb-2 justify-end">
                                     <span class="text-[#1E1E1E] font-semibold">Lana</span>
-                                    <img src="https://i.pravatar.cc/150?img=2" alt="User" class="w-8 h-8 rounded-full" />
+                                    <img src="https://i.pravatar.cc/150?img=2" alt="User"
+                                        class="w-8 h-8 rounded-full" />
                                 </div>
-                                <div class="bg-white transform rotate-2 flex items-center justify-between text-[#1E1E1E] p-4 rounded-2xl mb-4 max-w-[80%] ml-auto border border-[#1E1E1E]/10">
+                                <div
+                                    class="bg-white transform rotate-2 flex items-center justify-between text-[#1E1E1E] p-4 rounded-2xl mb-4 max-w-[80%] ml-auto border border-[#1E1E1E]/10">
                                     <span>Hi David! Okay, I'll Confirm Now.</span>
                                     <span class="text-sm ml-auto">16:50</span>
                                 </div>
                                 <h3 class="text-5xl font-bold text-[#1E1E1E] mt-8 mb-4">chat</h3>
                                 <p class="text-[#1E1E1E]/70">
-                                    The seller must ship the order after payment. The seller must ship the order after payment. The seller must ship the order after payment.
+                                    The seller must ship the order after payment. The seller must ship the order after
+                                    payment. The
+                                    seller must ship the order after payment.
                                 </p>
                             </div>
                         </div>
 
                         <!-- Wallet Box -->
                         <div class="col-span-4">
-                            <div class="bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-6 text-center border-2 border-[#00FFB73D]/30 relative">
-                                <div class="bg-white transform rotate-2 rounded-2xl p-4 flex flex-col items-center justify-center mb-2">
+                            <div
+                                class="bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-6 text-center border-2 border-[#00FFB73D]/30 relative">
+                                <div
+                                    class="bg-white transform rotate-2 rounded-2xl p-4 flex flex-col items-center justify-center mb-2">
                                     <div class="text-5xl font-bold text-[#1E1E1E] mb-4">€450.00</div>
                                     <div class="flex items-center gap-2 text-black mb-2">
                                         <Icon name="Wallet" />
@@ -556,30 +617,32 @@ onMounted(() => {
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-4 mb-8">
-                                    <div class="flex-1 transform rotate-2 text-[#FF4747] bg-white rounded-xl py-3 px-6 font-semibold">
+                                    <div
+                                        class="flex-1 transform rotate-2 text-[#FF4747] bg-white rounded-xl py-3 px-6 font-semibold">
                                         ↑ Withdraw
                                     </div>
-                                    <div class="flex-1 transform -rotate-3 bg-[#22D15E] text-white rounded-xl py-3 px-6 font-semibold">
+                                    <div
+                                        class="flex-1 transform -rotate-3 bg-[#22D15E] text-white rounded-xl py-3 px-6 font-semibold">
                                         Deposit ↓
                                     </div>
                                 </div>
                                 <h3 class="text-5xl font-bold text-[#1E1E1E] mb-4">wallet</h3>
                                 <p class="text-[#1E1E1E]/70">
-                                    The seller must ship the order after payment. The seller must ship the order after payment. The seller must ship the order after payment.
+                                    The seller must ship the order after payment. The seller must ship the order after
+                                    payment. The
+                                    seller must ship the order after payment.
                                 </p>
                             </div>
                         </div>
 
                         <!-- Features Box -->
                         <div class="col-span-4">
-                            <div class="bg-gradient-to-b from-[#51FFE2] to-[#C5FFEF]/10 backdrop-blur-md rounded-full aspect-square p-12 relative flex flex-col items-center justify-center">
+                            <div
+                                class="bg-gradient-to-b from-[#51FFE2] to-[#C5FFEF]/10 backdrop-blur-md rounded-full aspect-square p-12 relative flex flex-col items-center justify-center">
                                 <!-- Features Icon -->
                                 <div class="w-32 h-32 mb-2">
-                                    <img 
-                                        src="/images/landing/features/hand-safe.svg" 
-                                        alt="Features Icon"
-                                        class="w-full h-full object-contain"
-                                    />
+                                    <img src="/images/landing/features/hand-safe.svg" alt="Features Icon"
+                                        class="w-full h-full object-contain" />
                                 </div>
                                 <span class="text-3xl font-bold text-[#1E1E1E] mb-4">features</span>
                                 <p class="text-[#1E1E1E]/70 text-center text-xs">
@@ -591,81 +654,207 @@ onMounted(() => {
 
                     <!-- Right Hand -->
                     <div class="absolute -bottom-[200px] right-0 transform translate-x-1/4">
-                        <img 
-                            src="/images/landing/right-hand.svg" 
-                            alt="Hand"
-                            class="w-[500px] opacity-80"
-                        />
+                        <img src="/images/landing/right-hand.svg" alt="Hand" class="w-[500px] opacity-80" />
                     </div>
                 </div>
             </section>
 
-            <!-- Final Section -->
-            <section id="final" class="min-h-screen bg-gradient-to-b from-[#0B3B2D] to-[#E7DBFF] py-20 animate-on-scroll">
-                <div class="container mx-auto px-4">
-                    <div class="max-w-4xl mx-auto text-center">
-                        <h2 class="text-6xl font-bold text-white mb-8">
-                            Start Your Safe Transaction Journey Today
-                        </h2>
-                        <p class="text-white/80 text-xl mb-12">
-                            Join thousands of satisfied users who trust SafePocket for their online transactions.
-                            Experience the most secure way to buy and sell online.
-                        </p>
+            <!-- FAQ Section -->
+            <section id="faq" class="min-h-screen bg-[#E1FFF5] py-32 animate-on-scroll relative overflow-hidden">
+                <div class="container mx-auto px-4 z-10">
+                    <div class="max-w-[1200px] mx-auto grid grid-cols-12 gap-8">
+                        <!-- Left Side - Low Transaction Fees -->
+                        <div class="col-span-5">
+                            <div
+                                class="bg-gradient-to-b from-[#51FFE2]/80 to-[#C5FFEF]/0 backdrop-blur-md rounded-[48px] p-3 h-full">
+                                <!-- Image Container -->
+                                <div class="rounded-[32px] overflow-hidden mb-8 aspect-[4/3]">
+                                    <img src="/images/landing/faq.png" alt="Low Transaction Fees"
+                                        class="w-full h-full object-cover" />
+                                </div>
 
-                        <div class="flex items-center justify-center gap-6">
-                            <Link 
-                                :href="route('register')"
-                                class="bg-ex-success hover:bg-ex-success-dark text-white px-8 py-4 rounded-2xl font-bold text-lg transition-colors flex items-center gap-2"
-                            >
-                                <Icon name="profile-add" size="xl" />
-                                Create Account
-                            </Link>
-                            <Link 
-                                :href="route('transaction.create')"
-                                class="bg-white hover:bg-white/90 text-[#1E1E1E] px-8 py-4 rounded-2xl font-bold text-lg transition-colors flex items-center gap-2"
-                            >
-                                <Icon name="timer" size="xl" />
-                                Create Transaction
-                            </Link>
+                                <!-- Content -->
+                                <div class="flex flex-col gap-4 justify-center items-center text-center">
+                                    <h2 class="text-3xl font-bold text-[#1E1E1E] mb-4">
+                                        Low transaction Fees
+                                    </h2>
+                                    <p class="text-[#1E1E1E]/70 text-xs font-semibold">
+                                        Either The Buyer Or The Seller Can Create The Transaction. Either The Buyer Or
+                                        The Seller
+                                        Can Create The Transaction.Either The Buyer Or The Seller Can Create The
+                                        Transaction.Either
+                                        The Buyer Or The Seller Can Create The Transaction.
+                                    </p>
+                                </div>
+                            </div>
                         </div>
 
-                        <!-- Trust Indicators -->
-                        <div class="mt-20 grid grid-cols-3 gap-8">
-                            <div class="text-center">
-                                <div class="text-4xl font-bold text-white mb-2">100K+</div>
-                                <div class="text-white/60">Active Users</div>
+                        <!-- Right Side - FAQ Content -->
+                        <div
+                            class="col-span-7 bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[48px] p-12 border-2 border-[#00FFB73D]/30">
+                            <h2 class="text-3xl font-bold text-[#1E1E1E] mb-4">
+                                Frequently Asked Questions
+                            </h2>
+                            <p class="text-[#1E1E1E]/70 text-lg mb-12">
+                                Questions that most users may have
+                            </p>
+
+                            <!-- FAQ Items -->
+                            <div class="space-y-6">
+                                <div v-for="faq in faqItems" :key="faq.id" class="border-b border-[#1E1E1E]/10 pb-6">
+                                    <button @click="toggleFaq(faq)"
+                                        class="w-full flex items-center justify-between text-left group">
+                                        <span
+                                            class="text-xl font-semibold text-[#1E1E1E] group-hover:text-[#22D15E] transition-colors">
+                                            {{ faq.question }}
+                                        </span>
+                                        <div
+                                            class="w-8 h-8 rounded-full flex items-center justify-center bg-[#E1FFF5] group-hover:bg-[#22D15E] transition-colors">
+                                            <Icon name="arrow-down"
+                                                class="text-[#1E1E1E] group-hover:text-white transform transition-transform"
+                                                :class="{ 'rotate-180': faq.isOpen }" />
+                                        </div>
+                                    </button>
+                                    <div v-if="faq.isOpen" class="mt-4 text-[#1E1E1E]/70 transition-all">
+                                        {{ faq.answer }}
+                                    </div>
+                                </div>
                             </div>
-                            <div class="text-center">
-                                <div class="text-4xl font-bold text-white mb-2">€10M+</div>
-                                <div class="text-white/60">Transaction Volume</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- hand image -->
+                <div class="absolute -bottom-[100px] left-0 transform translate-x-1/4 -rotate-90 z-0">
+                    <img src="/images/landing/left-hand.svg" alt="Hand" class="w-[500px] opacity-80" />
+                </div>
+            </section>
+
+            <!-- Final Section -->
+            <section id="final" class="min-h-screen bg-[#E1FFF5] relative">
+                <!-- Main Content -->
+                <div class="container mx-auto px-4 pt-20 pb-32">
+                    <div class="max-w-[1200px] mx-auto grid grid-cols-12 gap-8">
+                        <!-- Left Side - Contact Form -->
+                        <div class="col-span-6">
+                            <div class="bg-white/80 flex flex-row gap-6 backdrop-blur-md rounded-[48px] p-12">
+                                <!-- Contact Info -->
+                                <div class="flex flex-col justify-between">
+                                    <!-- Phone -->
+                                    <div class="flex items-center gap-4 bg-[#F8F8F8] rounded-2xl px-6 py-4">
+                                        <div class="w-6 h-6 text-black flex items-center justify-center">
+                                            <Icon name="Call-3" size="xl" />
+                                        </div>
+                                        <span class="text-[#1E1E1E] font-medium">+98216624754</span>
+                                    </div>
+
+                                    <!-- Email -->
+                                    <div class="flex items-center gap-4 bg-[#F8F8F8] rounded-2xl px-6 py-4">
+                                        <div class="w-6 h-6 text-black flex items-center justify-center">
+                                            <Icon name="Message-3" size="xl" />
+                                        </div>
+                                        <span class="text-[#1E1E1E] font-medium">info@safepocket.com</span>
+                                    </div>
+
+                                    <!-- Social Media -->
+                                    <div class="flex justify-between items-center gap-6 bg-[#F8F8F8] rounded-2xl px-6 py-4">
+                                        <a href="#" class="w-6 h-6 flex text-black items-center justify-center hover:text-[#22D15E] transition-colors">
+                                            <Icon name="instagram" size="xl" />
+                                        </a>
+                                        <a href="#" class="w-6 h-6 flex text-black items-center justify-center hover:text-[#22D15E] transition-colors">
+                                            <Icon name="instagram" size="xl" />
+                                        </a>
+                                        <a href="#" class="w-6 h-6 flex text-black items-center justify-center hover:text-[#22D15E] transition-colors">
+                                            <Icon name="instagram" size="xl" />
+                                        </a>
+                                        <a href="#" class="w-6 h-6 flex text-black items-center justify-center hover:text-[#22D15E] transition-colors">
+                                            <Icon name="instagram" size="xl" />
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <!-- Contact Form -->
+                                <form @submit.prevent class="space-y-4">
+                                    <input 
+                                        type="email" 
+                                        placeholder="Email Address*"
+                                        class="w-full bg-[#F8F8F8] rounded-2xl px-6 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60"
+                                    />
+                                    <textarea 
+                                        placeholder="Text Message*"
+                                        rows="6"
+                                        class="w-full bg-[#F8F8F8] rounded-2xl px-6 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60 resize-none"
+                                    ></textarea>
+                                    <button class="w-full bg-[#22D15E] text-white rounded-2xl py-4 font-semibold hover:bg-[#1bb850] transition-colors">
+                                        SEND
+                                    </button>
+                                </form>
                             </div>
-                            <div class="text-center">
-                                <div class="text-4xl font-bold text-white mb-2">99.9%</div>
-                                <div class="text-white/60">Success Rate</div>
+                        </div>
+
+                        <!-- Right Side - Contact Info -->
+                        <div class="col-span-6">
+                            <div class="bg-gradient-to-b from-[#51FFE2] to-[#51FFE2]/30 backdrop-blur-md rounded-t-full min-h-[calc(100vh-8rem)] flex flex-col items-center justify-start pt-12 text-center relative">
+                                <h2 class="text-5xl font-bold mt-20 text-[#1E1E1E] mb-4">Contact us</h2>
+                                <p class="text-[#1E1E1E]/70 max-w-[80%] mb-8">
+                                    You can use the following methods to contact us. Share your comments and suggestions with us
+                                </p>
+                                <img 
+                                    src="/images/landing/contact-hands.png" 
+                                    alt="Contact"
+                                    class="w-[80%] absolute bottom-0"
+                                />
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Footer -->
-                <footer class="mt-20 py-8 bg-black/10 backdrop-blur-sm">
+                <footer class="absolute bottom-0 left-0 right-0 backdrop-blur-xl py-8 z-10">
                     <div class="container mx-auto px-4">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-8">
-                                <img src="/images/logo.svg" alt="SafePocket" class="h-8" />
-                                <div class="text-white/60">© 2024 SafePocket. All rights reserved.</div>
+                        <div class="max-w-[1200px] mx-auto flex items-center justify-between">
+                            <!-- Left Side - Logo and Text -->
+                            <div class="flex items-center gap-4 border-r border-[#1E1E1E]/10 pr-8">
+                                <img src="/images/logo.svg" alt="SafePocket" class="h-12" />
+                                <div>
+                                    <div class="text-[#1E1E1E] font-bold text-xl">
+                                        SAFE<span class="text-[#22D15E]">POCKET</span>
+                                    </div>
+                                    <div class="text-[#1E1E1E]/60 text-sm">
+                                        HAVE A SAFE TRANSACTION
+                                    </div>
+                                </div>
                             </div>
-                            <div class="flex items-center gap-6">
-                                <Link href="#" class="text-white/60 hover:text-white transition-colors">
-                                    Privacy Policy
-                                </Link>
-                                <Link href="#" class="text-white/60 hover:text-white transition-colors">
-                                    Terms of Service
-                                </Link>
-                                <Link href="#" class="text-white/60 hover:text-white transition-colors">
-                                    Contact Us
-                                </Link>
+
+                            <!-- Middle - Newsletter -->
+                            <div class="flex flex-col items-center gap-6 border-r border-[#1E1E1E]/10 px-8">
+                                <div class="relative">
+                                    <Label>
+                                        <span class="text-[#1E1E1E] font-semibold">NEWSLETTER</span>
+                                        <span class="text-[#1E1E1E]/60 text-sm ml-2">NO SPAM. NO JUNK. NO JOKE.</span>
+                                    </Label>
+                                    <input 
+                                        type="email" 
+                                        placeholder="Email Address*"
+                                        class="w-[300px] mt-2 border border-[#1E1E1E]/10 rounded-2xl pl-6 pr-32 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60"
+                                    />
+                                    <button class="absolute right-2 top-1/2 -translate-y-1/2 bg-[#FF9900] text-white rounded-xl px-6 py-2 font-semibold hover:bg-[#e68a00] transition-colors">
+                                        SUBSCRIBE
+                                    </button>
+                                </div>
                             </div>
+
+                            <!-- Right Side - Links -->
+                            <div class="flex items-center gap-6 px-8">
+                                <a href="#" class="text-[#1E1E1E]/60 hover:text-[#1E1E1E] transition-colors text-sm font-medium">SUPPORT</a>
+                                <a href="#" class="text-[#1E1E1E]/60 hover:text-[#1E1E1E] transition-colors text-sm font-medium">TERMS & CONDITIONS</a>
+                                <a href="#" class="text-[#1E1E1E]/60 hover:text-[#1E1E1E] transition-colors text-sm font-medium">ABOUT US</a>
+                            </div>
+                        </div>
+
+                        <div class="h-[1px] my-6 bg-[#1E1E1E]/10 w-full"></div>
+                        <!-- Powered By -->
+                        <div class="text-center text-[#1E1E1E]/60 text-sm">
+                            POWERED BY SAFEPOCKET TEAM
                         </div>
                     </div>
                 </footer>
@@ -699,35 +888,91 @@ html {
 }
 
 @keyframes float-1 {
-    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
-    25% { transform: translate(8px, -8px) scale(1.2) rotate(90deg); }
-    50% { transform: translate(0, -16px) scale(1) rotate(180deg); }
-    75% { transform: translate(-8px, -8px) scale(1.2) rotate(270deg); }
-    100% { transform: translate(0, 0) scale(1) rotate(360deg); }
+    0% {
+        transform: translate(0, 0) scale(1) rotate(0deg);
+    }
+
+    25% {
+        transform: translate(8px, -8px) scale(1.2) rotate(90deg);
+    }
+
+    50% {
+        transform: translate(0, -16px) scale(1) rotate(180deg);
+    }
+
+    75% {
+        transform: translate(-8px, -8px) scale(1.2) rotate(270deg);
+    }
+
+    100% {
+        transform: translate(0, 0) scale(1) rotate(360deg);
+    }
 }
 
 @keyframes float-2 {
-    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
-    25% { transform: translate(16px, 0) scale(1.2) rotate(-90deg); }
-    50% { transform: translate(8px, 8px) scale(1) rotate(-180deg); }
-    75% { transform: translate(0, 16px) scale(1.2) rotate(-270deg); }
-    100% { transform: translate(0, 0) scale(1) rotate(-360deg); }
+    0% {
+        transform: translate(0, 0) scale(1) rotate(0deg);
+    }
+
+    25% {
+        transform: translate(16px, 0) scale(1.2) rotate(-90deg);
+    }
+
+    50% {
+        transform: translate(8px, 8px) scale(1) rotate(-180deg);
+    }
+
+    75% {
+        transform: translate(0, 16px) scale(1.2) rotate(-270deg);
+    }
+
+    100% {
+        transform: translate(0, 0) scale(1) rotate(-360deg);
+    }
 }
 
 @keyframes float-3 {
-    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
-    25% { transform: translate(-16px, 0) scale(1.2) rotate(90deg); }
-    50% { transform: translate(-8px, 8px) scale(1) rotate(180deg); }
-    75% { transform: translate(0, 16px) scale(1.2) rotate(270deg); }
-    100% { transform: translate(0, 0) scale(1) rotate(360deg); }
+    0% {
+        transform: translate(0, 0) scale(1) rotate(0deg);
+    }
+
+    25% {
+        transform: translate(-16px, 0) scale(1.2) rotate(90deg);
+    }
+
+    50% {
+        transform: translate(-8px, 8px) scale(1) rotate(180deg);
+    }
+
+    75% {
+        transform: translate(0, 16px) scale(1.2) rotate(270deg);
+    }
+
+    100% {
+        transform: translate(0, 0) scale(1) rotate(360deg);
+    }
 }
 
 @keyframes float-4 {
-    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
-    25% { transform: translate(-8px, -8px) scale(1.2) rotate(-90deg); }
-    50% { transform: translate(0, -16px) scale(1) rotate(-180deg); }
-    75% { transform: translate(8px, -8px) scale(1.2) rotate(-270deg); }
-    100% { transform: translate(0, 0) scale(1) rotate(-360deg); }
+    0% {
+        transform: translate(0, 0) scale(1) rotate(0deg);
+    }
+
+    25% {
+        transform: translate(-8px, -8px) scale(1.2) rotate(-90deg);
+    }
+
+    50% {
+        transform: translate(0, -16px) scale(1) rotate(-180deg);
+    }
+
+    75% {
+        transform: translate(8px, -8px) scale(1.2) rotate(-270deg);
+    }
+
+    100% {
+        transform: translate(0, 0) scale(1) rotate(-360deg);
+    }
 }
 
 .animate-float-1 {
@@ -755,6 +1000,7 @@ input[type="number"]::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
 }
+
 input[type="number"] {
     -moz-appearance: textfield;
 }
@@ -765,4 +1011,4 @@ select {
     -moz-appearance: none;
     appearance: none;
 }
-</style> 
+</style>
