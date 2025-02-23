@@ -220,33 +220,64 @@ onMounted(() => {
         <!-- Navigation -->
         <nav
             class="fixed top-0 left-0 right-0 z-50 p-4 flex items-center justify-between bg-[#0B3B2D]/80 backdrop-blur">
-            <div class="flex items-center gap-8">
-                <a href="#hero" class="flex items-center gap-2">
-                    <img src="/images/logo.svg" alt="SafePocket" class="h-8" />
-                    <span class="text-white font-bold text-xl">SafePocket</span>
+            <!-- Left Side Links -->
+            <div class="flex items-center gap-6">
+                <a href="#hero" class="text-white hover:text-ex-success transition-colors">
+                    <div class="flex items-center gap-2">
+                        <div class="w-6 h-6 flex items-center justify-center">
+                            <Icon name="home" size="xl" />
+                        </div>
+                        Home
+                    </div>
                 </a>
-                <div class="flex items-center gap-6">
-                    <a href="#transaction-path" class="text-white hover:text-ex-success transition-colors">
-                        <div class="flex items-center gap-2">
+                <a href="#transaction-path" class="text-white hover:text-ex-success transition-colors">
+                    <div class="flex items-center gap-2">
+                        <div class="w-6 h-6 flex items-center justify-center">
                             <Icon name="roadmap" size="xl" />
-                            Transaction Roadmap
                         </div>
-                    </a>
-                    <a href="#features" class="text-white hover:text-ex-success transition-colors">
-                        <div class="flex items-center gap-2">
+                        Transaction Roadmap
+                    </div>
+                </a>
+                <a href="#features" class="text-white hover:text-ex-success transition-colors">
+                    <div class="flex items-center gap-2">
+                        <div class="w-6 h-6 flex items-center justify-center">
                             <Icon name="features" size="xl" />
-                            Features
                         </div>
-                    </a>
-                </div>
+                        Features
+                    </div>
+                </a>
             </div>
+
+            <!-- Center Logo -->
+            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-2">
+                <img src="/images/logo.svg" alt="SafePocket" class="h-8" />
+                <span class="text-white font-bold text-xl">SafePocket</span>
+            </div>
+
+            <!-- Right Side Links -->
             <div class="flex items-center gap-4">
                 <Link :href="route('login')" class="text-white hover:text-ex-success transition-colors">
-                Sign Up
+                    <div class="flex items-center gap-2">
+                        <div class="w-6 h-6 flex items-center justify-center">
+                            <Icon name="faq" size="xl" />
+                        </div>
+                        FAQ
+                    </div>
+                </Link>
+                <Link :href="route('login')" class="text-white hover:text-ex-success transition-colors">
+                    <div class="flex items-center gap-2">
+                        <div class="w-6 h-6 flex items-center justify-center">
+                            <Icon name="message" size="xl" />
+                        </div>
+                        Contact Us
+                    </div>
+                </Link>
+                <Link :href="route('login', { tab: 'register' })" class="text-white hover:text-ex-success transition-colors">
+                    Sign Up
                 </Link>
                 <Link :href="route('login')"
                     class="bg-ex-success text-white px-6 py-2 rounded-xl hover:bg-ex-success-dark transition-colors">
-                Sign In
+                    Sign In
                 </Link>
             </div>
         </nav>
@@ -338,30 +369,30 @@ onMounted(() => {
                                         </svg>
                                     </div>
 
-                                    <button
+                                    <Link :href="route('login')"
                                         class="bg-gradient-to-r from-[#42FF8A] to-[#00E7B1] hover:opacity-90 transition-opacity rounded-[20px] px-8 py-4 text-white font-semibold flex items-center gap-2">
                                         <Icon name="add-circle" class="text-xl" />
                                         <span>Create Transaction</span>
-                                    </button>
+                                    </Link>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Carousel Section with Hands -->
-                        <div class="relative max-w-[1200px] mx-auto px-4 md:px-8 lg:px-16 mt-8">
-                            <div class="flex items-center justify-center">
+                        <div class="relative w-screen -mx-[calc((100vw-100%)/2)] mt-8">
+                            <div class="flex items-center justify-between px-8">
                                 <!-- Left Hand -->
                                 <img src="/images/landing/left-hand.svg" alt="Left Hand"
-                                    class="w-[25%] md:w-[30%] lg:w-[35%] transform transition-all duration-1000 hidden md:block"
+                                    class="relative w-[500px] transform transition-all duration-1000 -translate-x-1/4"
                                     :class="{
                                         'opacity-0 -translate-x-full': animationState === 'initial',
-                                        'opacity-100 translate-x-0': animationState === 'hands-entering',
-                                        'opacity-90 translate-x-0': animationState === 'hands-aside',
-                                        'opacity-90 translate-x-0': animationState === 'content-visible'
+                                        'opacity-100 -translate-x-1/4': animationState === 'hands-entering',
+                                        'opacity-90 -translate-x-1/4': animationState === 'hands-aside',
+                                        'opacity-90 -translate-x-1/4': animationState === 'content-visible'
                                     }" />
 
                                 <!-- Carousel -->
-                                <div class="w-full md:w-[500px] max-w-[400px] mx-auto relative">
+                                <div class="w-[500px] relative z-10">
                                     <!-- Left Arrow -->
                                     <button @click="currentSlide = (currentSlide - 1 + slides.length) % slides.length"
                                         class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-12 z-10">
@@ -401,12 +432,12 @@ onMounted(() => {
 
                                 <!-- Right Hand -->
                                 <img src="/images/landing/right-hand.svg" alt="Right Hand"
-                                    class="w-[25%] md:w-[30%] lg:w-[35%] transform transition-all duration-1000 hidden md:block"
+                                    class="relative w-[500px] transform transition-all duration-1000 translate-x-1/4"
                                     :class="{
                                         'opacity-0 translate-x-full': animationState === 'initial',
-                                        'opacity-100 translate-x-0': animationState === 'hands-entering',
-                                        'opacity-90 translate-x-0': animationState === 'hands-aside',
-                                        'opacity-90 translate-x-0': animationState === 'content-visible'
+                                        'opacity-100 translate-x-1/4': animationState === 'hands-entering',
+                                        'opacity-90 translate-x-1/4': animationState === 'hands-aside',
+                                        'opacity-90 translate-x-1/4': animationState === 'content-visible'
                                     }" />
                             </div>
                         </div>
@@ -469,10 +500,10 @@ onMounted(() => {
 
                         <!-- Get Started Button -->
                         <div class="flex justify-center mt-16">
-                            <Link :href="route('register')"
+                            <Link :href="route('login', { tab: 'register' })"
                                 class="bg-[#22D15E] hover:bg-[#1bb850] text-white px-8 py-4 rounded-2xl font-bold text-lg transition-colors flex items-center gap-2">
-                            Get Started Now
-                            <Icon name="arrow-right" size="xl" />
+                                Get Started Now
+                                <Icon name="arrow-right" size="xl" />
                             </Link>
                         </div>
                     </div>
