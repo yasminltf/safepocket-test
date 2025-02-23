@@ -2,9 +2,11 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import Icon from '@/Components/Icon.vue';
+import { Teleport } from 'vue';
 
 const currentSlide = ref(0);
 const animationState = ref('initial'); // 'initial', 'hands-entering', 'hands-meeting', 'hands-aside', 'content-visible'
+const isMobileMenuOpen = ref(false);
 
 // FAQ Data
 const faqItems = ref([
@@ -218,24 +220,28 @@ onMounted(() => {
 <template>
     <div class="min-h-screen bg-[#0B3B2D]">
         <!-- Navigation -->
-        <nav
-            class="fixed top-0 left-0 right-0 z-50 p-4 flex items-center justify-between bg-[#0B3B2D]/80 backdrop-blur">
-            <!-- Left Side Links -->
-            <div class="flex items-center gap-6">
+        <nav class="fixed top-0 left-0 right-0 z-50 p-4 flex items-center justify-between bg-[#0B3B2D]/80 backdrop-blur">
+            <!-- Logo - Left Side on Mobile, Hidden on Desktop -->
+            <div class="flex md:hidden items-center gap-2">
+                <img src="/images/logo.svg" alt="SafePocket" class="h-8" />
+            </div>
+
+            <!-- Desktop Links -->
+            <div class="hidden md:flex items-center gap-6">
                 <a href="#hero" class="text-white hover:text-ex-success transition-colors">
                     <div class="flex items-center gap-2">
                         <div class="w-6 h-6 flex text-white items-center justify-center">
                             <Icon name="Home-2" size="xl" />
                         </div>
-                        Home
+                        <span>Home</span>
                     </div>
                 </a>
                 <a href="#transaction-path" class="text-white hover:text-ex-success transition-colors">
                     <div class="flex items-center gap-2">
                         <div class="w-6 h-6 flex text-white items-center justify-center">
-                            <Icon name="" size="xl" />
+                            <Icon name="roadmap" size="xl" />
                         </div>
-                        Transaction Roadmap
+                        <span>Transaction Roadmap</span>
                     </div>
                 </a>
                 <a href="#features" class="text-white hover:text-ex-success transition-colors">
@@ -243,25 +249,25 @@ onMounted(() => {
                         <div class="w-6 h-6 flex text-white items-center justify-center">
                             <Icon name="star-6" size="xl" />
                         </div>
-                        Features
+                        <span>Features</span>
                     </div>
                 </a>
             </div>
 
-            <!-- Center Logo -->
-            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-2">
+            <!-- Center Logo - Desktop Only -->
+            <div class="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center gap-2">
                 <img src="/images/logo.svg" alt="SafePocket" class="h-8" />
                 <span class="text-white font-bold text-xl">SafePocket</span>
             </div>
 
             <!-- Right Side Links -->
-            <div class="flex items-center gap-4">
+            <div class="hidden md:flex items-center gap-4">
                 <Link :href="route('login')" class="text-white hover:text-ex-success transition-colors">
                     <div class="flex items-center gap-2">
                         <div class="w-6 h-6 flex items-center justify-center">
                             <Icon name="Faq" size="xl" />
                         </div>
-                        FAQ
+                        <span>FAQ</span>
                     </div>
                 </Link>
                 <Link :href="route('login')" class="text-white hover:text-ex-success transition-colors">
@@ -269,7 +275,7 @@ onMounted(() => {
                         <div class="w-6 h-6 flex items-center justify-center">
                             <Icon name="Call-3" size="xl" />
                         </div>
-                        Contact Us
+                        <span>Contact Us</span>
                     </div>
                 </Link>
                 <Link :href="route('login', { tab: 'register' })" class="text-white hover:text-ex-success transition-colors">
@@ -277,7 +283,7 @@ onMounted(() => {
                         <div class="w-6 h-6 flex items-center justify-center">
                             <Icon name="user-add-2" size="xl" />
                         </div>
-                        Sign Up
+                        <span>Sign Up</span>
                     </div>
                 </Link>
                 <Link :href="route('login')"
@@ -285,9 +291,93 @@ onMounted(() => {
                     <div class="w-6 h-6 flex items-center justify-center mt-1">
                         <Icon name="Login-3" size="xl" />
                     </div>
-                    Sign In
+                    <span>Sign In</span>
                 </Link>
             </div>
+
+            <!-- Mobile Right Side -->
+            <div class="flex md:hidden items-center gap-4">
+                <Link :href="route('login')"
+                    class="bg-ex-success flex items-center gap-2 text-white px-4 py-2 rounded-xl hover:bg-ex-success-dark transition-colors">
+                    <div class="w-6 h-6 flex items-center justify-center">
+                        <Icon name="Login-3" size="xl" />
+                    </div>
+                </Link>
+                <button @click="isMobileMenuOpen = !isMobileMenuOpen" class="text-white">
+                    <Icon name="menu" size="2xl" />
+                </button>
+            </div>
+
+            <!-- Mobile Menu Overlay -->
+            <Teleport to="body">
+                <div v-if="isMobileMenuOpen" class="fixed inset-0 z-[9999] md:hidden">
+                    <!-- Full Screen Menu with Blur -->
+                    <div class="fixed inset-0 bg-[#0B3B2D]/95 backdrop-blur-sm p-4">
+                        <!-- Header -->
+                        <div class="flex items-center justify-between mb-8">
+                            <div class="flex items-center gap-2">
+                                <img src="/images/logo.svg" alt="SafePocket" class="h-8" />
+                                <span class="text-white font-bold text-xl">SafePocket</span>
+                            </div>
+                            <button @click="isMobileMenuOpen = false" class="text-white/80 hover:text-white transition-colors">
+                                <Icon name="close-circle" size="2xl" />
+                            </button>
+                        </div>
+
+                        <!-- Menu Items -->
+                        <div class="flex flex-col gap-8 mt-12">
+                            <a href="#hero" @click="isMobileMenuOpen = false" class="text-white hover:text-ex-success transition-colors">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-6 h-6 flex text-white items-center justify-center">
+                                        <Icon name="Home-2" size="xl" />
+                                    </div>
+                                    <span class="text-xl">Home</span>
+                                </div>
+                            </a>
+                            <a href="#transaction-path" @click="isMobileMenuOpen = false" class="text-white hover:text-ex-success transition-colors">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-6 h-6 flex text-white items-center justify-center">
+                                        <Icon name="roadmap" size="xl" />
+                                    </div>
+                                    <span class="text-xl">Transaction Roadmap</span>
+                                </div>
+                            </a>
+                            <a href="#features" @click="isMobileMenuOpen = false" class="text-white hover:text-ex-success transition-colors">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-6 h-6 flex text-white items-center justify-center">
+                                        <Icon name="star-6" size="xl" />
+                                    </div>
+                                    <span class="text-xl">Features</span>
+                                </div>
+                            </a>
+                            <Link :href="route('login')" @click="isMobileMenuOpen = false" class="text-white hover:text-ex-success transition-colors">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-6 h-6 flex items-center justify-center">
+                                        <Icon name="Faq" size="xl" />
+                                    </div>
+                                    <span class="text-xl">FAQ</span>
+                                </div>
+                            </Link>
+                            <Link :href="route('login')" @click="isMobileMenuOpen = false" class="text-white hover:text-ex-success transition-colors">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-6 h-6 flex items-center justify-center">
+                                        <Icon name="Call-3" size="xl" />
+                                    </div>
+                                    <span class="text-xl">Contact Us</span>
+                                </div>
+                            </Link>
+                            <Link :href="route('login', { tab: 'register' })" @click="isMobileMenuOpen = false" class="text-white hover:text-ex-success transition-colors">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-6 h-6 flex items-center justify-center">
+                                        <Icon name="user-add-2" size="xl" />
+                                    </div>
+                                    <span class="text-xl">Sign Up</span>
+                                </div>
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            </Teleport>
         </nav>
 
         <!-- Main Content -->
@@ -303,41 +393,40 @@ onMounted(() => {
                 </div>
 
                 <!-- Main Content -->
-                <div class="relative z-10 container mx-auto px-4 h-full flex flex-col items-center justify-center transition-all duration-500"
+                <div class="relative z-10 mt-10 container mx-auto px-4 h-full flex flex-col items-center justify-center transition-all duration-500"
                     :class="{
                         'opacity-0 translate-y-8': animationState !== 'content-visible',
                         'opacity-100 translate-y-0': animationState === 'content-visible'
                     }">
                     <div class="text-center mb-16">
-                        <h1 class="text-7xl font-bold text-white mb-16 leading-tight tracking-tight">
+                        <h1 class="text-4xl md:text-7xl font-bold text-white mb-8 md:mb-16 leading-tight tracking-tight">
                             Never Buy Or Sell Online<br />Without Using SafePocket
                         </h1>
                         <!-- Transaction Box -->
-                        <div class="relative max-w-4xl mx-auto mb-24">
+                        <div class="relative max-w-4xl mx-auto mb-12 md:mb-24">
                             <!-- Transaction Form -->
-                            <div class="flex items-center gap-4 bg-[#0B2526]/50 backdrop-blur-sm p-3 rounded-[32px]">
-                                <div class="relative flex-shrink-0">
+                            <div class="flex flex-col md:flex-row items-center gap-4 bg-[#0B2526]/50 backdrop-blur-sm p-3 rounded-[32px]">
+                                <div class="relative w-full md:w-auto md:flex-shrink-0">
                                     <select
-                                        class="appearance-none bg-[#0B2526]/30 text-white px-6 py-4 rounded-[20px] w-44 font-semibold border-none">
+                                        class="w-full md:w-44 appearance-none bg-[#0B2526]/30 text-white px-6 py-4 rounded-[20px] font-semibold border-none">
                                         <option value="seller">I'm Seller</option>
                                         <option value="buyer">I'm Buyer</option>
                                     </select>
-                                    <div
-                                        class="absolute right-4 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                                    <div class="absolute right-4 top-1/2 transform -translate-y-1/2 pointer-events-none">
                                         <Icon name="chevron-down" class="text-white/60" />
                                     </div>
                                 </div>
 
                                 <input type="text" placeholder="Goods Name"
-                                    class="flex-1 bg-[#0B2526]/30 text-white px-6 py-4 rounded-[20px] placeholder-white/60 font-semibold border-none" />
+                                    class="w-full md:flex-1 bg-[#0B2526]/30 text-white px-6 py-4 rounded-[20px] placeholder-white/60 font-semibold border-none" />
 
-                                <div class="relative flex-shrink-0 flex items-center">
+                                <div class="relative w-full md:w-auto md:flex-shrink-0 flex items-center">
                                     <span class="text-white/60 font-semibold absolute left-6">For €</span>
                                     <input type="number" placeholder="800"
-                                        class="w-32 bg-[#0B2526]/30 text-white pl-16 pr-6 py-4 rounded-[20px] placeholder-white/60 font-semibold border-none" />
+                                        class="w-full md:w-32 bg-[#0B2526]/30 text-white pl-16 pr-6 py-4 rounded-[20px] placeholder-white/60 font-semibold border-none" />
                                 </div>
 
-                                <div class="relative flex-shrink-0">
+                                <div class="relative w-full md:w-auto md:flex-shrink-0">
                                     <!-- Animated Stars -->
                                     <!-- Top star -->
                                     <div class="absolute -top-6 left-1/2 -translate-x-1/2 w-3.5 h-3.5 animate-float-1">
@@ -378,7 +467,7 @@ onMounted(() => {
                                     </div>
 
                                     <Link :href="route('login')"
-                                        class="bg-gradient-to-r from-[#42FF8A] to-[#00E7B1] hover:opacity-90 transition-opacity rounded-[20px] px-8 py-4 text-white font-semibold flex items-center gap-2">
+                                        class="w-full bg-gradient-to-r from-[#42FF8A] to-[#00E7B1] hover:opacity-90 transition-opacity rounded-[20px] px-8 py-4 text-white font-semibold flex items-center justify-center gap-2">
                                         <Icon name="add-circle" class="text-xl" />
                                         <span>Create Transaction</span>
                                     </Link>
@@ -388,10 +477,10 @@ onMounted(() => {
 
                         <!-- Carousel Section with Hands -->
                         <div class="relative w-screen -mx-[calc((100vw-100%)/2)] mt-8">
-                            <div class="flex items-center justify-between px-8">
+                            <div class="flex items-center justify-between px-4 md:px-8">
                                 <!-- Left Hand -->
                                 <img src="/images/landing/left-hand.svg" alt="Left Hand"
-                                    class="relative w-[500px] transform transition-all duration-1000 -translate-x-1/4"
+                                    class="hidden md:block relative w-[500px] transform transition-all duration-1000 -translate-x-1/4"
                                     :class="{
                                         'opacity-0 -translate-x-full': animationState === 'initial',
                                         'opacity-100 -translate-x-1/4': animationState === 'hands-entering',
@@ -400,10 +489,10 @@ onMounted(() => {
                                     }" />
 
                                 <!-- Carousel -->
-                                <div class="w-[500px] relative z-10">
+                                <div class="w-full md:w-[500px] relative z-10">
                                     <!-- Left Arrow -->
                                     <button @click="currentSlide = (currentSlide - 1 + slides.length) % slides.length"
-                                        class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-12 z-10">
+                                        class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-12 z-10">
                                         <div class="text-white/80 hover:text-white transition-colors">
                                             <Icon name="arrow-left-1" size="2xl" />
                                         </div>
@@ -411,7 +500,7 @@ onMounted(() => {
 
                                     <!-- Right Arrow -->
                                     <button @click="currentSlide = (currentSlide + 1) % slides.length"
-                                        class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-12 z-10">
+                                        class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-12 z-10">
                                         <div class="text-white/80 hover:text-white transition-colors">
                                             <Icon name="arrow-right-1" size="2xl" />
                                         </div>
@@ -440,7 +529,7 @@ onMounted(() => {
 
                                 <!-- Right Hand -->
                                 <img src="/images/landing/right-hand.svg" alt="Right Hand"
-                                    class="relative w-[500px] transform transition-all duration-1000 translate-x-1/4"
+                                    class="hidden md:block relative w-[500px] transform transition-all duration-1000 translate-x-1/4"
                                     :class="{
                                         'opacity-0 translate-x-full': animationState === 'initial',
                                         'opacity-100 translate-x-1/4': animationState === 'hands-entering',
@@ -454,8 +543,7 @@ onMounted(() => {
             </section>
 
             <!-- Transaction Path Section -->
-            <section id="transaction-path"
-                class="min-h-screen bg-[#E1FFF5] py-20 animate-on-scroll relative overflow-hidden">
+            <section id="transaction-path" class="min-h-screen bg-[#E1FFF5] py-12 md:py-20 animate-on-scroll relative overflow-hidden">
                 <!-- Top Left Hand -->
                 <img src="/images/landing/left-hand.svg" alt="Left Hand"
                     class="absolute top-20 left-0 w-[400px] transform -rotate-[25deg] -translate-x-24 -translate-y-24 opacity-80" />
@@ -470,36 +558,39 @@ onMounted(() => {
 
                     <!-- Content -->
                     <div class="relative z-10">
-                        <div class="max-w-3xl mx-auto text-center mb-20">
-                            <h2 class="text-5xl font-bold text-[#1E1E1E] mb-4">
+                        <div class="max-w-3xl mx-auto text-center mb-12 md:mb-20">
+                            <h2 class="text-3xl md:text-5xl font-bold text-[#1E1E1E] mb-4">
                                 A transparent and secure path for buying and selling transactions
                             </h2>
-                            <p class="text-[#1E1E1E]/80 text-lg">
+                            <p class="text-base md:text-lg text-[#1E1E1E]/80">
                                 Escrow.Com Is The World's Most Secure Payment Method From A Counterparty Risk
                                 Perspective - Safeguarding Both Buyer And Seller, All Funds Transacted Using Escrow Are
                                 Kept In Trust.
                             </p>
                         </div>
 
-                        <div class="grid grid-cols-5 gap-2 max-w-[1400px] mx-auto px-4">
+                        <div class="grid grid-cols-1 md:grid-cols-5 gap-6 md:gap-2 max-w-[1400px] mx-auto px-4">
                             <template v-for="(step, index) in transactionSteps" :key="step.id">
                                 <!-- Step Card -->
                                 <div class="relative">
-                                    <div
-                                        class="min-h-[250px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-6 text-center border-2 border-[#00FFB73D]/30">
+                                    <div class="min-h-[250px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-6 text-center border-2 border-[#00FFB73D]/30">
                                         <div class="w-24 h-24 flex items-center justify-center mx-auto mb-4">
                                             <img :src="step.icon" :alt="step.title" class="w-32 h-32" />
                                         </div>
-                                        <h3 class="text-lg font-bold text-[#1E1E1E] mb-2 line-clamp-2">{{ step.title }}
-                                        </h3>
+                                        <h3 class="text-lg font-bold text-[#1E1E1E] mb-2 line-clamp-2">{{ step.title }}</h3>
                                         <p class="text-[#1E1E1E]/70 text-sm line-clamp-3">{{ step.description }}</p>
                                     </div>
 
                                     <!-- Arrow (except for last item) -->
-                                    <div v-if="index < transactionSteps.length - 1"
-                                        class="absolute top-1/2 -right-5 transform -translate-y-1/2 z-10">
+                                    <div v-if="index < transactionSteps.length - 1" class="hidden md:block absolute top-1/2 -right-5 transform -translate-y-1/2 z-10">
                                         <div class="w-8 h-8 rounded-full bg-[#22D15E] flex items-center justify-center">
                                             <Icon name="arrow-right" class="text-white text-lg" />
+                                        </div>
+                                    </div>
+                                    <!-- Mobile Arrow -->
+                                    <div v-if="index < transactionSteps.length - 1" class="md:hidden flex justify-center mt-4">
+                                        <div class="w-8 h-8 rounded-full bg-[#22D15E] flex items-center justify-center">
+                                            <Icon name="arrow-down" class="text-white text-lg" />
                                         </div>
                                     </div>
                                 </div>
@@ -519,48 +610,39 @@ onMounted(() => {
             </section>
 
             <!-- Payment Methods Section -->
-            <section id="payment-methods"
-                class="min-h-screen bg-[#E1FFF5] py-20 animate-on-scroll relative overflow-hidden">
+            <section id="payment-methods" class="min-h-screen bg-[#E1FFF5] py-12 md:py-20 animate-on-scroll relative overflow-hidden">
                 <div class="container mx-auto relative">
-                    <div class="flex items-start gap-8">
+                    <div class="flex flex-col md:flex-row items-start gap-8">
                         <!-- Left Side - Hand with Vector -->
-                        <div class="relative w-[300px] flex-shrink-0">
+                        <div class="relative w-full md:w-[300px] md:flex-shrink-0">
                             <img src="/images/landing/ok-hand.svg" alt="OK Hand"
-                                class="w-[500px] absolute -left-16 top-1/2 z-20" />
-                            <!-- <img 
-                                src="/images/landing/payment-methods/vector.svg" 
-                                alt="Connecting Line"
-                                class="absolute top-[50%] left-[10%] w-[180%] h-auto z-10"
-                            /> -->
+                                class="w-[300px] md:w-[500px] mx-auto md:mx-0 md:absolute md:-left-16 md:top-1/2 z-20" />
                         </div>
 
                         <!-- Middle - Main Content Box -->
-                        <div class="relative w-[400px] flex-shrink-0">
+                        <div class="relative w-full md:w-[400px] md:flex-shrink-0">
                             <!-- Gradient Background -->
-                            <div
-                                class="absolute inset-0 bg-gradient-to-b from-[#96FFE1D9]/85 to-white/21 rounded-[48px]">
-                            </div>
+                            <div class="absolute inset-0 bg-gradient-to-b from-[#96FFE1D9]/85 to-white/21 rounded-[48px]"></div>
 
                             <!-- Content -->
-                            <div class="relative z-10 p-12 flex flex-col items-center justify-center">
-                                <div class="w-64 h-64">
+                            <div class="relative z-10 p-8 md:p-12 flex flex-col items-center justify-center">
+                                <div class="w-48 h-48 md:w-64 md:h-64">
                                     <img src="/images/landing/payment-methods/password.svg" alt="Connecting Line"
                                         class="w-full h-full object-contain" />
                                 </div>
-                                <h2 class="text-4xl font-bold text-[#1E1E1E] mb-4">
+                                <h2 class="text-3xl md:text-4xl font-bold text-[#1E1E1E] mb-4 text-center">
                                     Various and secure payment methods
                                 </h2>
-                                <p class="text-[#1E1E1E]/80 text-lg">
-                                    Either the buyer or the seller can create the transaction. Either the buyer or the
-                                    seller can
+                                <p class="text-base md:text-lg text-[#1E1E1E]/80 text-center">
+                                    Either the buyer or the seller can create the transaction. Either the buyer or the seller can
                                     create the transaction.
                                 </p>
                             </div>
                         </div>
 
                         <!-- Right Side - Payment Method Cards -->
-                        <div class="flex-1">
-                            <div class="grid grid-cols-2 gap-8 relative z-10">
+                        <div class="flex-1 mt-8 md:mt-0">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
                                 <!-- Top Row - Two Cards -->
                                 <div
                                     class="min-h-[250px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-8 text-center border-2 border-[#00FFB73D]/30">
@@ -599,19 +681,12 @@ onMounted(() => {
             </section>
 
             <!-- Features Section -->
-            <section id="features" class="min-h-screen bg-[#E1FFF5] py-32 animate-on-scroll relative overflow-hidden">
+            <section id="features" class="min-h-screen bg-[#E1FFF5] py-16 md:py-32 animate-on-scroll relative overflow-hidden">
                 <div class="container mx-auto px-4 relative">
-                    <!-- Vector Connection -->
-                    <!-- <img 
-                        src="/images/landing/features/vector.svg" 
-                        alt="Connecting Line"
-                        class="absolute top-0 left-0 w-full h-full z-0 opacity-60"
-                    /> -->
-
                     <!-- Three Connected Boxes -->
-                    <div class="relative grid grid-cols-12 gap-8 z-10">
+                    <div class="relative grid grid-cols-1 md:grid-cols-12 gap-8 z-10">
                         <!-- Chat Box -->
-                        <div class="col-span-4 mt-16">
+                        <div class="md:col-span-4 md:mt-16">
                             <div
                                 class="bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-6 text-center border-2 border-[#00FFB73D]/30 relative">
                                 <div class="flex items-center gap-4 mb-2">
@@ -644,7 +719,7 @@ onMounted(() => {
                         </div>
 
                         <!-- Wallet Box -->
-                        <div class="col-span-4">
+                        <div class="md:col-span-4">
                             <div
                                 class="bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-6 text-center border-2 border-[#00FFB73D]/30 relative">
                                 <div
@@ -675,7 +750,7 @@ onMounted(() => {
                         </div>
 
                         <!-- Features Box -->
-                        <div class="col-span-4">
+                        <div class="md:col-span-4">
                             <div
                                 class="bg-gradient-to-b from-[#51FFE2] to-[#C5FFEF]/10 backdrop-blur-md rounded-full aspect-square p-12 relative flex flex-col items-center justify-center">
                                 <!-- Features Icon -->
@@ -690,20 +765,15 @@ onMounted(() => {
                             </div>
                         </div>
                     </div>
-
-                    <!-- Right Hand -->
-                    <div class="absolute -bottom-[200px] right-0 transform translate-x-1/4">
-                        <img src="/images/landing/right-hand.svg" alt="Hand" class="w-[500px] opacity-80" />
-                    </div>
                 </div>
             </section>
 
             <!-- FAQ Section -->
-            <section id="faq" class="min-h-screen bg-[#E1FFF5] py-32 animate-on-scroll relative overflow-hidden">
+            <section id="faq" class="min-h-screen bg-[#E1FFF5] py-16 md:py-32 animate-on-scroll relative overflow-hidden">
                 <div class="container mx-auto px-4 z-10">
-                    <div class="max-w-[1200px] mx-auto grid grid-cols-12 gap-8">
+                    <div class="max-w-[1200px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-8">
                         <!-- Left Side - Low Transaction Fees -->
-                        <div class="col-span-5">
+                        <div class="md:col-span-5">
                             <div
                                 class="bg-gradient-to-b from-[#51FFE2]/80 to-[#C5FFEF]/0 backdrop-blur-md rounded-[48px] p-3 h-full">
                                 <!-- Image Container -->
@@ -730,11 +800,11 @@ onMounted(() => {
 
                         <!-- Right Side - FAQ Content -->
                         <div
-                            class="col-span-7 bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[48px] p-12 border-2 border-[#00FFB73D]/30">
-                            <h2 class="text-3xl font-bold text-[#1E1E1E] mb-4">
+                            class="md:col-span-7 bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[48px] p-8 md:p-12 border-2 border-[#00FFB73D]/30">
+                            <h2 class="text-2xl md:text-3xl font-bold text-[#1E1E1E] mb-4">
                                 Frequently Asked Questions
                             </h2>
-                            <p class="text-[#1E1E1E]/70 text-lg mb-12">
+                            <p class="text-base md:text-lg text-[#1E1E1E]/70 mb-8 md:mb-12">
                                 Questions that most users may have
                             </p>
 
@@ -762,22 +832,18 @@ onMounted(() => {
                         </div>
                     </div>
                 </div>
-                <!-- hand image -->
-                <div class="absolute -bottom-[100px] left-0 transform translate-x-1/4 -rotate-90 z-0">
-                    <img src="/images/landing/left-hand.svg" alt="Hand" class="w-[500px] opacity-80" />
-                </div>
             </section>
 
             <!-- Final Section -->
             <section id="final" class="min-h-screen bg-[#E1FFF5] relative">
                 <!-- Main Content -->
-                <div class="container mx-auto px-4 pt-20 pb-32">
-                    <div class="max-w-[1200px] mx-auto grid grid-cols-12 gap-8">
+                <div class="container mx-auto px-4 pt-12 md:pt-20 pb-32">
+                    <div class="max-w-[1200px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-8">
                         <!-- Left Side - Contact Form -->
-                        <div class="col-span-6">
-                            <div class="bg-white/80 flex flex-row gap-6 backdrop-blur-md rounded-[48px] p-12">
+                        <div class="md:col-span-6">
+                            <div class="bg-white/80 flex flex-col md:flex-row gap-6 backdrop-blur-md rounded-[48px] p-8 md:p-12">
                                 <!-- Contact Info -->
-                                <div class="flex flex-col justify-between">
+                                <div class="flex flex-col justify-between gap-4 md:gap-0">
                                     <!-- Phone -->
                                     <div class="flex items-center gap-4 bg-[#F8F8F8] rounded-2xl px-6 py-4">
                                         <div class="w-6 h-6 text-black flex items-center justify-center">
@@ -812,7 +878,7 @@ onMounted(() => {
                                 </div>
 
                                 <!-- Contact Form -->
-                                <form @submit.prevent class="space-y-4">
+                                <form @submit.prevent class="space-y-4 flex-1">
                                     <input 
                                         type="email" 
                                         placeholder="Email Address*"
@@ -831,9 +897,9 @@ onMounted(() => {
                         </div>
 
                         <!-- Right Side - Contact Info -->
-                        <div class="col-span-6">
+                        <div class="md:col-span-6 mt-8 md:mt-0">
                             <div class="bg-gradient-to-b from-[#51FFE2] to-[#51FFE2]/30 backdrop-blur-md rounded-t-full min-h-[calc(100vh-8rem)] flex flex-col items-center justify-start pt-12 text-center relative">
-                                <h2 class="text-5xl font-bold mt-20 text-[#1E1E1E] mb-4">Contact us</h2>
+                                <h2 class="text-4xl md:text-5xl font-bold mt-12 md:mt-20 text-[#1E1E1E] mb-4">Contact us</h2>
                                 <p class="text-[#1E1E1E]/70 max-w-[80%] mb-8">
                                     You can use the following methods to contact us. Share your comments and suggestions with us
                                 </p>
@@ -850,9 +916,9 @@ onMounted(() => {
                 <!-- Footer -->
                 <footer class="absolute bottom-0 left-0 right-0 backdrop-blur-xl py-8 z-10">
                     <div class="container mx-auto px-4">
-                        <div class="max-w-[1200px] mx-auto flex items-center justify-between">
+                        <div class="max-w-[1200px] mx-auto flex flex-col md:flex-row items-center justify-between gap-8 md:gap-0">
                             <!-- Left Side - Logo and Text -->
-                            <div class="flex items-center gap-4 border-r border-[#1E1E1E]/10 pr-8">
+                            <div class="flex items-center gap-4 border-b md:border-b-0 md:border-r border-[#1E1E1E]/10 pb-4 md:pb-0 md:pr-8">
                                 <img src="/images/logo.svg" alt="SafePocket" class="h-12" />
                                 <div>
                                     <div class="text-[#1E1E1E] font-bold text-xl">
@@ -865,7 +931,7 @@ onMounted(() => {
                             </div>
 
                             <!-- Middle - Newsletter -->
-                            <div class="flex flex-col items-center gap-6 border-r border-[#1E1E1E]/10 px-8">
+                            <div class="flex flex-col items-center gap-6 border-b md:border-b-0 md:border-r border-[#1E1E1E]/10 pb-4 md:pb-0 md:px-8">
                                 <div class="relative">
                                     <Label>
                                         <span class="text-[#1E1E1E] font-semibold">NEWSLETTER</span>
