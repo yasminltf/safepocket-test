@@ -508,29 +508,94 @@ onMounted(() => {
             </section>
 
             <!-- Features Section -->
-            <section id="features" class="min-h-screen bg-[#0B3B2D] py-20 animate-on-scroll">
-                <div class="container mx-auto px-4">
-                    <div class="max-w-3xl">
-                        <h2 class="text-5xl font-bold text-white mb-4">
-                            Why Choose SafePocket For Your Transactions?
-                        </h2>
-                        <p class="text-white/80 text-lg mb-16">
-                            Experience the most secure and convenient way to handle your online transactions with our comprehensive features.
-                        </p>
+            <section id="features" class="min-h-screen bg-[#E1FFF5] py-32 animate-on-scroll relative overflow-hidden">
+                <div class="container mx-auto px-4 relative">
+                    <!-- Vector Connection -->
+                    <!-- <img 
+                        src="/images/landing/features/vector.svg" 
+                        alt="Connecting Line"
+                        class="absolute top-0 left-0 w-full h-full z-0 opacity-60"
+                    /> -->
+
+                    <!-- Three Connected Boxes -->
+                    <div class="relative grid grid-cols-12 gap-8 z-10">
+                        <!-- Chat Box -->
+                        <div class="col-span-4 mt-16">
+                            <div class="bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-6 text-center border-2 border-[#00FFB73D]/30 relative">
+                                <div class="flex items-center gap-4 mb-2">
+                                    <img src="https://i.pravatar.cc/150?img=1" alt="User" class="w-8 h-8 rounded-full" />
+                                    <span class="text-[#1E1E1E] font-semibold">Jiji</span>
+                                </div>
+                                <div class="bg-[#22D15E] transform -rotate-2 flex items-center justify-between text-white p-4 rounded-2xl mb-4 max-w-[80%]">
+                                    <span>Hi Arash! Please Confirm The Transaction.</span>
+                                    <span class="text-sm ml-auto">16:50</span>
+                                </div>
+                                <div class="flex items-center gap-4 mb-2 justify-end">
+                                    <span class="text-[#1E1E1E] font-semibold">Lana</span>
+                                    <img src="https://i.pravatar.cc/150?img=2" alt="User" class="w-8 h-8 rounded-full" />
+                                </div>
+                                <div class="bg-white transform rotate-2 flex items-center justify-between text-[#1E1E1E] p-4 rounded-2xl mb-4 max-w-[80%] ml-auto border border-[#1E1E1E]/10">
+                                    <span>Hi David! Okay, I'll Confirm Now.</span>
+                                    <span class="text-sm ml-auto">16:50</span>
+                                </div>
+                                <h3 class="text-5xl font-bold text-[#1E1E1E] mt-8 mb-4">chat</h3>
+                                <p class="text-[#1E1E1E]/70">
+                                    The seller must ship the order after payment. The seller must ship the order after payment. The seller must ship the order after payment.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Wallet Box -->
+                        <div class="col-span-4">
+                            <div class="bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-6 text-center border-2 border-[#00FFB73D]/30 relative">
+                                <div class="bg-white transform rotate-2 rounded-2xl p-4 flex flex-col items-center justify-center mb-2">
+                                    <div class="text-5xl font-bold text-[#1E1E1E] mb-4">€450.00</div>
+                                    <div class="flex items-center gap-2 text-black mb-2">
+                                        <Icon name="Wallet" />
+                                        Available Funds
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-4 mb-8">
+                                    <div class="flex-1 transform rotate-2 text-[#FF4747] bg-white rounded-xl py-3 px-6 font-semibold">
+                                        ↑ Withdraw
+                                    </div>
+                                    <div class="flex-1 transform -rotate-3 bg-[#22D15E] text-white rounded-xl py-3 px-6 font-semibold">
+                                        Deposit ↓
+                                    </div>
+                                </div>
+                                <h3 class="text-5xl font-bold text-[#1E1E1E] mb-4">wallet</h3>
+                                <p class="text-[#1E1E1E]/70">
+                                    The seller must ship the order after payment. The seller must ship the order after payment. The seller must ship the order after payment.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Features Box -->
+                        <div class="col-span-4">
+                            <div class="bg-gradient-to-b from-[#51FFE2] to-[#C5FFEF]/10 backdrop-blur-md rounded-full aspect-square p-12 relative flex flex-col items-center justify-center">
+                                <!-- Features Icon -->
+                                <div class="w-32 h-32 mb-2">
+                                    <img 
+                                        src="/images/landing/features/hand-safe.svg" 
+                                        alt="Features Icon"
+                                        class="w-full h-full object-contain"
+                                    />
+                                </div>
+                                <span class="text-3xl font-bold text-[#1E1E1E] mb-4">features</span>
+                                <p class="text-[#1E1E1E]/70 text-center text-xs">
+                                    Either The Buyer Or The Seller Can Create The Transaction.
+                                </p>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-8">
-                        <div v-for="feature in features" :key="feature.id"
-                            class="bg-white/5 backdrop-blur-sm rounded-3xl p-8 border border-white/10 animate-on-scroll">
-                            <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-6"
-                                :style="{ backgroundColor: feature.color + '20' }">
-                                <div :style="{ color: feature.color }">
-                                    <Icon :name="feature.icon" size="2xl" />
-                                </div>
-                            </div>
-                            <h3 class="text-2xl font-bold text-white mb-4">{{ feature.title }}</h3>
-                            <p class="text-white/60">{{ feature.description }}</p>
-                        </div>
+                    <!-- Right Hand -->
+                    <div class="absolute -bottom-[200px] right-0 transform translate-x-1/4">
+                        <img 
+                            src="/images/landing/right-hand.svg" 
+                            alt="Hand"
+                            class="w-[500px] opacity-80"
+                        />
                     </div>
                 </div>
             </section>
