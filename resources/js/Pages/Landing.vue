@@ -224,24 +224,24 @@ onMounted(() => {
             <div class="flex items-center gap-6">
                 <a href="#hero" class="text-white hover:text-ex-success transition-colors">
                     <div class="flex items-center gap-2">
-                        <div class="w-6 h-6 flex items-center justify-center">
-                            <Icon name="home" size="xl" />
+                        <div class="w-6 h-6 flex text-white items-center justify-center">
+                            <Icon name="Home-2" size="xl" />
                         </div>
                         Home
                     </div>
                 </a>
                 <a href="#transaction-path" class="text-white hover:text-ex-success transition-colors">
                     <div class="flex items-center gap-2">
-                        <div class="w-6 h-6 flex items-center justify-center">
-                            <Icon name="roadmap" size="xl" />
+                        <div class="w-6 h-6 flex text-white items-center justify-center">
+                            <Icon name="" size="xl" />
                         </div>
                         Transaction Roadmap
                     </div>
                 </a>
                 <a href="#features" class="text-white hover:text-ex-success transition-colors">
                     <div class="flex items-center gap-2">
-                        <div class="w-6 h-6 flex items-center justify-center">
-                            <Icon name="features" size="xl" />
+                        <div class="w-6 h-6 flex text-white items-center justify-center">
+                            <Icon name="star-6" size="xl" />
                         </div>
                         Features
                     </div>
@@ -259,7 +259,7 @@ onMounted(() => {
                 <Link :href="route('login')" class="text-white hover:text-ex-success transition-colors">
                     <div class="flex items-center gap-2">
                         <div class="w-6 h-6 flex items-center justify-center">
-                            <Icon name="faq" size="xl" />
+                            <Icon name="Faq" size="xl" />
                         </div>
                         FAQ
                     </div>
@@ -267,16 +267,24 @@ onMounted(() => {
                 <Link :href="route('login')" class="text-white hover:text-ex-success transition-colors">
                     <div class="flex items-center gap-2">
                         <div class="w-6 h-6 flex items-center justify-center">
-                            <Icon name="message" size="xl" />
+                            <Icon name="Call-3" size="xl" />
                         </div>
                         Contact Us
                     </div>
                 </Link>
                 <Link :href="route('login', { tab: 'register' })" class="text-white hover:text-ex-success transition-colors">
-                    Sign Up
+                    <div class="flex items-center gap-2">
+                        <div class="w-6 h-6 flex items-center justify-center">
+                            <Icon name="user-add-2" size="xl" />
+                        </div>
+                        Sign Up
+                    </div>
                 </Link>
                 <Link :href="route('login')"
-                    class="bg-ex-success text-white px-6 py-2 rounded-xl hover:bg-ex-success-dark transition-colors">
+                    class="bg-ex-success flex items-center gap-2 text-white px-6 py-2 rounded-xl hover:bg-ex-success-dark transition-colors">
+                    <div class="w-6 h-6 flex items-center justify-center mt-1">
+                        <Icon name="Login-3" size="xl" />
+                    </div>
                     Sign In
                 </Link>
             </div>
