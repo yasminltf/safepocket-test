@@ -11,6 +11,25 @@ export default {
         privacyPolicy: 'Политика конфиденциальности',
         signOut: 'Выйти'
     },
+    toast: {
+        success: 'Успех',
+        error: 'Ошибка',
+        warning: 'Предупреждение',
+        info: 'Информация',
+        close: 'Закрыть',
+        phoneVerificationSent: 'Код подтверждения отправлен на ваш телефон',
+        phoneVerificationSuccess: 'Номер телефона успешно подтвержден',
+        phoneVerificationError: 'Не удалось подтвердить номер телефона',
+        phoneUpdateSuccess: 'Номер телефона успешно обновлен',
+        nameUpdateSuccess: 'Имя успешно обновлено',
+        dobUpdateSuccess: 'Дата рождения успешно обновлена',
+        genderUpdateSuccess: 'Пол успешно обновлен',
+        profileImageUpdateSuccess: 'Изображение профиля успешно обновлено',
+        genericError: 'Произошла ошибка. Пожалуйста, попробуйте еще раз.',
+        sessionTerminated: 'Сессия успешно завершена',
+        passwordChanged: 'Пароль успешно изменен',
+        pinChanged: 'PIN-код успешно изменен'
+    },
     settings: {
         darkMode: 'Темный режим',
         language: 'Язык',

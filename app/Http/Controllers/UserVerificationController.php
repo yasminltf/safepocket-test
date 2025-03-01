@@ -4,9 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\UserVerification;
+use App\Models\PhoneVerification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class UserVerificationController extends Controller
@@ -106,7 +109,7 @@ class UserVerificationController extends Controller
     {
         $request->validate([
             'id_front' => 'required|image|max:5120', // 5MB max
-            'selfie_video' => 'required|file|mimes:mp4,mov,avi|max:20480', // 20MB max
+            'selfie_video' => 'required|file|mimes:mp4,mov,avi,webm|max:20480', // 20MB max
         ]);
 
         $user = Auth::user();
@@ -243,6 +246,133 @@ class UserVerificationController extends Controller
             'status' => $verification->verification_status,
             'method' => $verification->verification_method,
             'user_level' => $user->user_level
+        ]);
+    }
+
+    /**
+     * Send a verification code to the user's phone number
+     */
+    public function sendPhoneVerificationCode(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'phoneNumber' => 'required|string|max:20',
+            'countryCode' => 'required|string|max:5',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $user = Auth::user();
+        $phoneNumber = $request->phoneNumber;
+        $countryCode = $request->countryCode;
+        
+        // Generate a random 6-digit code
+        $code = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        
+        // Store the code in the database
+        PhoneVerification::updateOrCreate(
+            ['user_id' => $user->id],
+            [
+                'phone_number' => $phoneNumber,
+                'country_code' => $countryCode,
+                'verification_code' => $code,
+                'expires_at' => now()->addMinutes(10), // Code expires in 10 minutes
+                'verified' => false
+            ]
+        );
+        
+        // In a real application, you would send an SMS here
+        // For demo purposes, we'll just log the code
+        \Log::info("Phone verification code for user {$user->id}: {$code}");
+        
+        return response()->json(['message' => 'Verification code sent successfully']);
+    }
+
+    /**
+     * Verify the phone number with the provided OTP code
+     */
+    public function verifyPhoneNumber(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'phoneNumber' => 'required|string|max:20',
+            'countryCode' => 'required|string|max:5',
+            'otp' => 'required|string|size:6',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $user = Auth::user();
+        $phoneNumber = $request->phoneNumber;
+        $countryCode = $request->countryCode;
+        $otp = $request->otp;
+        
+        // Find the verification record
+        $verification = PhoneVerification::where('user_id', $user->id)
+            ->where('phone_number', $phoneNumber)
+            ->where('country_code', $countryCode)
+            ->first();
+        
+        if (!$verification) {
+            throw ValidationException::withMessages([
+                'otp' => ['No verification code found for this phone number.'],
+            ]);
+        }
+        
+        // Check if the code has expired
+        if (now()->isAfter($verification->expires_at)) {
+            throw ValidationException::withMessages([
+                'otp' => ['Verification code has expired. Please request a new one.'],
+            ]);
+        }
+        
+        // Check if the code matches
+        if ($verification->verification_code !== $otp) {
+            throw ValidationException::withMessages([
+                'otp' => ['Invalid verification code.'],
+            ]);
+        }
+        
+        // Mark the phone as verified
+        $verification->update([
+            'verified' => true,
+        ]);
+        
+        // Update the user's phone number
+        $user->update([
+            'phone_number' => $phoneNumber,
+            'country_code' => $countryCode,
+            'phone_verified_at' => now(),
+        ]);
+        
+        // Update user verification status
+        $userVerification = $user->verification;
+        
+        if (!$userVerification) {
+            $userVerification = UserVerification::create([
+                'user_id' => $user->id,
+                'stage' => 1,
+                'max_transactions' => 3
+            ]);
+        }
+        
+        $userVerification->update([
+            'phone_number' => $phoneNumber,
+            'phone_verified' => true
+        ]);
+        
+        // Update user level
+        $userVerification->updateUserLevel();
+        
+        return response()->json([
+            'message' => 'Phone number verified successfully',
+            'user' => [
+                'phoneNumber' => $phoneNumber,
+                'countryCode' => $countryCode,
+                'phoneVerified' => true
+            ]
         ]);
     }
 } 

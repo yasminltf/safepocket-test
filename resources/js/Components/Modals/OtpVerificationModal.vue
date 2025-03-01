@@ -1,0 +1,158 @@
+<script setup>
+import { ref, watch } from 'vue';
+import BaseModal from './BaseModal.vue';
+import Icon from '@/Components/Icon.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
+
+const props = defineProps({
+    show: Boolean,
+    phoneNumber: String,
+    countryCode: String,
+    isLoading: Boolean,
+    error: String
+});
+
+const emit = defineEmits(['update:show', 'verify', 'resend']);
+
+const otpDigits = ref(['', '', '', '', '', '']);
+const activeIndex = ref(0);
+
+// Watch for show prop changes to reset the form
+watch(() => props.show, (newVal) => {
+    if (newVal) {
+        otpDigits.value = ['', '', '', '', '', ''];
+        activeIndex.value = 0;
+    }
+});
+
+const handleInput = (index, event) => {
+    const value = event.target.value;
+    
+    // Only allow numbers
+    if (!/^\d*$/.test(value)) {
+        event.target.value = otpDigits.value[index];
+        return;
+    }
+    
+    // If the user enters multiple digits at once (paste), distribute them
+    if (value.length > 1) {
+        const digits = value.split('');
+        for (let i = 0; i < digits.length && index + i < otpDigits.value.length; i++) {
+            otpDigits.value[index + i] = digits[i];
+        }
+        
+        // Move focus to the next empty input or the last input
+        const nextEmptyIndex = otpDigits.value.findIndex(d => d === '');
+        activeIndex.value = nextEmptyIndex !== -1 ? nextEmptyIndex : otpDigits.value.length - 1;
+        
+        // Focus the next input
+        if (nextEmptyIndex !== -1) {
+            document.getElementById(`otp-input-${nextEmptyIndex}`).focus();
+        }
+        
+        return;
+    }
+    
+    // Handle single digit input
+    otpDigits.value[index] = value;
+    
+    // Auto-focus next input
+    if (value && index < otpDigits.value.length - 1) {
+        activeIndex.value = index + 1;
+        document.getElementById(`otp-input-${index + 1}`).focus();
+    }
+};
+
+const handleKeydown = (index, event) => {
+    // Handle backspace
+    if (event.key === 'Backspace') {
+        if (!otpDigits.value[index] && index > 0) {
+            // If current input is empty, move to previous input
+            activeIndex.value = index - 1;
+            document.getElementById(`otp-input-${index - 1}`).focus();
+        } else {
+            // Clear current input
+            otpDigits.value[index] = '';
+        }
+    }
+    
+    // Handle left arrow
+    if (event.key === 'ArrowLeft' && index > 0) {
+        activeIndex.value = index - 1;
+        document.getElementById(`otp-input-${index - 1}`).focus();
+    }
+    
+    // Handle right arrow
+    if (event.key === 'ArrowRight' && index < otpDigits.value.length - 1) {
+        activeIndex.value = index + 1;
+        document.getElementById(`otp-input-${index + 1}`).focus();
+    }
+};
+
+const verify = () => {
+    const otp = otpDigits.value.join('');
+    if (otp.length === 6) {
+        emit('verify', otp);
+    }
+};
+
+const resendCode = () => {
+    emit('resend');
+};
+</script>
+
+<template>
+    <BaseModal :show="show" :title="t('settings.enterCode')" @update:show="$emit('update:show', $event)">
+        <div class="text-gray-400 mb-4">
+            {{ t('settings.enterVerificationCode') }} 
+            <span class="font-semibold text-ex-black1 dark:text-dark-ex-black1">
+                +{{ countryCode }} {{ phoneNumber }}
+            </span>
+        </div>
+
+        <div class="flex justify-between gap-2 mb-6">
+            <template v-for="(digit, index) in otpDigits" :key="index">
+                <input
+                    :id="`otp-input-${index}`"
+                    type="text"
+                    maxlength="1"
+                    class="w-12 h-12 text-center text-xl font-bold border-2 border-ex-gray3 dark:border-dark-ex-gray3 rounded-lg focus:border-ex-success dark:focus:border-ex-success focus:outline-none"
+                    :class="{ 'border-ex-success dark:border-ex-success': index === activeIndex }"
+                    v-model="otpDigits[index]"
+                    @input="handleInput(index, $event)"
+                    @keydown="handleKeydown(index, $event)"
+                    @focus="activeIndex = index"
+                />
+            </template>
+        </div>
+
+        <div v-if="error" class="text-ex-danger text-center mb-4">
+            {{ error }}
+        </div>
+
+        <button 
+            @click="verify"
+            :disabled="otpDigits.some(d => d === '') || isLoading"
+            class="w-full bg-ex-success text-white rounded-xl py-4 mb-4 flex items-center justify-center gap-2"
+            :class="{ 'opacity-50 cursor-not-allowed': otpDigits.some(d => d === '') || isLoading }"
+        >
+            <div v-if="isLoading" class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white"></div>
+            <template v-else>
+                <Icon name="check" size="xl" />
+                {{ t('common.verify') }}
+            </template>
+        </button>
+
+        <button 
+            @click="resendCode"
+            :disabled="isLoading"
+            class="w-full bg-transparent text-ex-black1 dark:text-dark-ex-black1 border border-ex-gray3 dark:border-dark-ex-gray3 rounded-xl py-4 flex items-center justify-center gap-2"
+            :class="{ 'opacity-50 cursor-not-allowed': isLoading }"
+        >
+            <Icon name="refresh" size="xl" />
+            {{ t('common.resendCode') }}
+        </button>
+    </BaseModal>
+</template> 

@@ -17,6 +17,7 @@ const mediaRecorder = ref(null);
 const recordedChunks = ref([]);
 const isRecording = ref(false);
 const recordedVideoUrl = ref(null);
+const recordedVideoFile = ref(null);
 const isVideoPlaying = ref(false);
 const recordedVideoRef = ref(null);
 const availableCameras = ref([]);
@@ -107,6 +108,18 @@ const getBrowser = () => {
 // Function to get supported MIME type based on browser
 const getSupportedMimeType = () => {
     const browser = getBrowser();
+
+    // Try MP4 first for better compatibility with server validation
+    const mp4Types = [
+        'video/mp4;codecs=h264,aac',
+        'video/mp4'
+    ];
+    
+    for (const type of mp4Types) {
+        if (MediaRecorder.isTypeSupported(type)) {
+            return type;
+        }
+    }
 
     if (browser === 'safari') {
         const types = [
@@ -307,6 +320,16 @@ const startRecording = async () => {
                 URL.revokeObjectURL(recordedVideoUrl.value);
             }
             recordedVideoUrl.value = URL.createObjectURL(blob);
+            
+            // Create a File object from the Blob
+            const fileExtension = mimeType.startsWith('video/mp4') ? 'mp4' : 'webm';
+            recordedVideoFile.value = new File([blob], `selfie_video.${fileExtension}`, { type: mimeType });
+            
+            // Debug the created file
+            console.log('Selfie video file created:', recordedVideoFile.value);
+            console.log('Selfie video file size:', recordedVideoFile.value.size);
+            console.log('Selfie video file type:', recordedVideoFile.value.type);
+            
             showCamera.value = false;
             showRecordedVideo.value = true;
             isRecording.value = false;
@@ -334,13 +357,22 @@ const retryRecording = () => {
         recordedVideoUrl.value = null;
     }
     recordedChunks.value = [];
+    recordedVideoFile.value = null;
     showRecordedVideo.value = false;
     isRecording.value = false;
     openCamera();
 };
 
 const acceptAndUpload = () => {
-    emit('complete', recordedVideoUrl.value);
+    // Make sure we have a file before emitting
+    if (!recordedVideoFile.value) {
+        console.error('Video file is not ready yet');
+        alert(t('common.pleaseWait'));
+        return;
+    }
+    
+    console.log('Emitting video file:', recordedVideoFile.value);
+    emit('complete', recordedVideoFile.value);
 };
 
 const startVerification = () => {

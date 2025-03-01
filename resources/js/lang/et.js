@@ -11,6 +11,25 @@ export default {
         privacyPolicy: 'Privaatsuspoliitika',
         signOut: 'Logi välja'
     },
+    toast: {
+        success: 'Õnnestus',
+        error: 'Viga',
+        warning: 'Hoiatus',
+        info: 'Teave',
+        close: 'Sulge',
+        phoneVerificationSent: 'Kinnituskood saadeti teie telefonile',
+        phoneVerificationSuccess: 'Telefoninumber kinnitatud edukalt',
+        phoneVerificationError: 'Telefoninumbri kinnitamine ebaõnnestus',
+        phoneUpdateSuccess: 'Telefoninumber uuendatud edukalt',
+        nameUpdateSuccess: 'Nimi uuendatud edukalt',
+        dobUpdateSuccess: 'Sünniaeg uuendatud edukalt',
+        genderUpdateSuccess: 'Sugu uuendatud edukalt',
+        profileImageUpdateSuccess: 'Profiilipilt uuendatud edukalt',
+        genericError: 'Tekkis viga. Palun proovige uuesti.',
+        sessionTerminated: 'Seanss lõpetatud edukalt',
+        passwordChanged: 'Parool muudetud edukalt',
+        pinChanged: 'PIN-kood muudetud edukalt'
+    },
     settings: {
         darkMode: 'Tume režiim',
         language: 'Keel',

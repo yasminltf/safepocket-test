@@ -63,6 +63,11 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/profile/update-language', [ProfileController::class, 'updateLanguage'])->name('profile.update-language');
     Route::post('/profile/devices/{deviceId}/terminate', [ProfileController::class, 'terminateSession'])->name('profile.devices.terminate');
     
+    // Toast demo route
+    Route::get('/toast-demo', function () {
+        return Inertia::render('ToastDemo');
+    })->name('toast.demo');
+    
     // Legal routes
     Route::get('/agreement', [PageController::class, 'agreement'])->name('agreement');
     Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
@@ -72,6 +77,10 @@ Route::middleware(['auth'])->group(function () {
         ->name('user.level');
     Route::post('/verification/phone', [UserVerificationController::class, 'updatePhoneNumber'])
         ->name('verification.phone');
+    Route::post('/verification/phone/send-code', [UserVerificationController::class, 'sendPhoneVerificationCode'])
+        ->name('verification.phone.send-code');
+    Route::post('/verification/phone/verify', [UserVerificationController::class, 'verifyPhoneNumber'])
+        ->name('verification.phone.verify');
     Route::post('/verification/address', [UserVerificationController::class, 'updateAddress'])
         ->name('verification.address');
     Route::post('/verification/passport', [UserVerificationController::class, 'submitPassportVerification'])

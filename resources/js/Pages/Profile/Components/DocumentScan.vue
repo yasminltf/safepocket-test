@@ -14,8 +14,7 @@ const videoStream = ref(null);
 const videoRef = ref(null);
 const availableCameras = ref([]);
 const selectedCameraId = ref(null);
-
-
+const documentFile = ref(null);
 
 onMounted(() => {
     openCamera();
@@ -165,21 +164,44 @@ const handleCapture = () => {
         const context = canvas.getContext('2d');
         context.drawImage(video, 0, 0, canvas.width, canvas.height);
 
+        // Store the data URL for preview
         documentImage.value = canvas.toDataURL('image/jpeg');
-        stopCamera();
-        showCamera.value = false;
-        showCapturedImage.value = true;
+        
+        // Convert canvas to blob and then to file using a Promise
+        return new Promise((resolve) => {
+            canvas.toBlob((blob) => {
+                const file = new File([blob], 'passport_front.jpg', { type: 'image/jpeg' });
+                documentFile.value = file;
+                console.log('Document file created:', file);
+                console.log('Document file size:', file.size);
+                console.log('Document file type:', file.type);
+                
+                stopCamera();
+                showCamera.value = false;
+                showCapturedImage.value = true;
+                resolve();
+            }, 'image/jpeg', 0.95);
+        });
     }
 };
 
 const retryCapture = () => {
     documentImage.value = null;
+    documentFile.value = null;
     showCapturedImage.value = false;
     openCamera();
 };
 
 const acceptAndContinue = () => {
-    emit('complete', documentImage.value);
+    // Make sure we have a file before emitting
+    if (!documentFile.value) {
+        console.error('Document file is not ready yet');
+        alert(t('common.pleaseWait'));
+        return;
+    }
+    
+    console.log('Emitting document file:', documentFile.value);
+    emit('complete', documentFile.value);
 };
 </script>
 

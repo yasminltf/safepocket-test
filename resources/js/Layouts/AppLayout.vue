@@ -5,6 +5,7 @@ import { Link } from '@inertiajs/vue3';
 import { useDarkMode } from '@/composables/useDarkMode';
 import { useI18n } from 'vue-i18n';
 import UpdatePrompt from '@/Components/UpdatePrompt.vue';
+import ToastContainer from '@/Components/ToastContainer.vue';
 
 const { t } = useI18n();
 
@@ -102,5 +103,6 @@ const menuItems = [
         </main>
 
         <UpdatePrompt />
+        <ToastContainer />
     </div>
 </template>

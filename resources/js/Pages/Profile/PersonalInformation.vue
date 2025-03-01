@@ -1,5 +1,6 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
+import { router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
@@ -7,52 +8,243 @@ import NameModal from '@/Components/Modals/NameModal.vue';
 import PhoneModal from '@/Components/Modals/PhoneModal.vue';
 import DateOfBirthModal from '@/Components/Modals/DateOfBirthModal.vue';
 import GenderModal from '@/Components/Modals/GenderModal.vue';
+import OtpVerificationModal from '@/Components/Modals/OtpVerificationModal.vue';
 import { useI18n } from 'vue-i18n';
+import { useToast } from '@/Composables/useToast';
 
 const { t } = useI18n();
+const { showSuccess, showError } = useToast();
+
+const props = defineProps({
+    userData: {
+        type: Object,
+        required: true
+    }
+});
 
 const showNameModal = ref(false);
 const showPhoneModal = ref(false);
 const showDateOfBirthModal = ref(false);
 const showGenderModal = ref(false);
+const showOtpModal = ref(false);
 
 const userData = ref({
-    email: 'saeed@example.com',
-    firstName: 'Saeed nourzaie',
-    middleName: '',
-    lastName: '',
-    phoneNumber: '',
-    countryCode: '',
-    dateOfBirth: {
+    email: props.userData.email || '',
+    firstName: props.userData.firstName || '',
+    middleName: props.userData.middleName || '',
+    lastName: props.userData.lastName || '',
+    phoneNumber: props.userData.phoneNumber || '',
+    countryCode: props.userData.countryCode || 'EE',
+    dateOfBirth: props.userData.dateOfBirth || {
         day: '',
         month: '',
         year: ''
     },
-    gender: ''
+    gender: props.userData.gender || '',
+    profileImage: props.userData.profileImage || ''
 });
 
+// Loading and error states
+const isLoading = ref(false);
+const phoneError = ref('');
+const otpError = ref('');
+const pendingPhoneData = ref(null);
+
 const saveName = (data) => {
-    userData.value.firstName = data.firstName;
-    userData.value.middleName = data.middleName;
-    userData.value.lastName = data.lastName;
+    isLoading.value = true;
+    
+    router.post(route('profile.update-personal-info'), {
+        firstName: data.firstName,
+        middleName: data.middleName,
+        lastName: data.lastName
+    }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            userData.value.firstName = data.firstName;
+            userData.value.middleName = data.middleName;
+            userData.value.lastName = data.lastName;
+            showSuccess(t('toast.nameUpdateSuccess'));
+            isLoading.value = false;
+            showNameModal.value = false;
+        },
+        onError: (errors) => {
+            console.error('Error updating name:', errors);
+            showError(t('toast.genericError'));
+            isLoading.value = false;
+        }
+    });
 };
 
-const savePhone = (data) => {
-    userData.value.countryCode = data.countryCode;
-    userData.value.phoneNumber = data.phoneNumber;
+const sendPhoneVerificationCode = (data) => {
+    isLoading.value = true;
+    phoneError.value = '';
+    
+    // Store the pending phone data for later use
+    pendingPhoneData.value = data;
+    
+    // Send request to backend to send verification code
+    router.post(route('verification.phone.send-code'), {
+        phoneNumber: data.phoneNumber,
+        countryCode: data.countryCode
+    }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            isLoading.value = false;
+            showPhoneModal.value = false;
+            showOtpModal.value = true;
+            showSuccess(t('toast.phoneVerificationSent'));
+        },
+        onError: (errors) => {
+            console.error('Error sending verification code:', errors);
+            isLoading.value = false;
+            phoneError.value = errors.phoneNumber || t('profile.sendCodeFailed');
+            showError(errors.phoneNumber || t('toast.genericError'));
+        }
+    });
+};
+
+const verifyPhoneNumber = (otp) => {
+    if (!pendingPhoneData.value) {
+        otpError.value = t('profile.invalidPhoneData');
+        showError(t('profile.invalidPhoneData'));
+        return;
+    }
+    
+    isLoading.value = true;
+    otpError.value = '';
+    
+    router.post(route('verification.phone.verify'), {
+        phoneNumber: pendingPhoneData.value.phoneNumber,
+        countryCode: pendingPhoneData.value.countryCode,
+        otp: otp
+    }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            userData.value.phoneNumber = pendingPhoneData.value.phoneNumber;
+            userData.value.countryCode = pendingPhoneData.value.countryCode;
+            pendingPhoneData.value = null;
+            isLoading.value = false;
+            showOtpModal.value = false;
+            showSuccess(t('toast.phoneVerificationSuccess'));
+        },
+        onError: (errors) => {
+            console.error('Error verifying phone number:', errors);
+            isLoading.value = false;
+            otpError.value = errors.otp || t('profile.verificationFailed');
+            showError(errors.otp || t('toast.phoneVerificationError'));
+        }
+    });
+};
+
+const resendVerificationCode = () => {
+    if (!pendingPhoneData.value) {
+        otpError.value = t('profile.invalidPhoneData');
+        showError(t('profile.invalidPhoneData'));
+        return;
+    }
+    
+    isLoading.value = true;
+    otpError.value = '';
+    
+    router.post(route('verification.phone.send-code'), {
+        phoneNumber: pendingPhoneData.value.phoneNumber,
+        countryCode: pendingPhoneData.value.countryCode
+    }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            isLoading.value = false;
+            showSuccess(t('toast.phoneVerificationSent'));
+        },
+        onError: (errors) => {
+            console.error('Error resending verification code:', errors);
+            isLoading.value = false;
+            otpError.value = errors.phoneNumber || t('profile.sendCodeFailed');
+            showError(errors.phoneNumber || t('toast.genericError'));
+        }
+    });
 };
 
 const saveDateOfBirth = (data) => {
-    userData.value.dateOfBirth = data;
+    isLoading.value = true;
+    
+    router.post(route('profile.update-personal-info'), {
+        dateOfBirth: data
+    }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            userData.value.dateOfBirth = data;
+            isLoading.value = false;
+            showDateOfBirthModal.value = false;
+            showSuccess(t('toast.dobUpdateSuccess'));
+        },
+        onError: (errors) => {
+            console.error('Error updating date of birth:', errors);
+            isLoading.value = false;
+            showError(t('toast.genericError'));
+        }
+    });
 };
 
 const saveGender = (data) => {
-    userData.value.gender = data.gender;
+    isLoading.value = true;
+    
+    router.post(route('profile.update-personal-info'), {
+        gender: data.gender
+    }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            userData.value.gender = data.gender;
+            isLoading.value = false;
+            showGenderModal.value = false;
+            showSuccess(t('toast.genderUpdateSuccess'));
+        },
+        onError: (errors) => {
+            console.error('Error updating gender:', errors);
+            isLoading.value = false;
+            showError(t('toast.genericError'));
+        }
+    });
+};
+
+const updateProfileImage = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    // Check file type
+    if (!file.type.includes('image/')) {
+        showError(t('profile.invalidImageType'));
+        return;
+    }
+    
+    // Check file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+        showError(t('profile.imageTooLarge'));
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('profileImage', file);
+    
+    isLoading.value = true;
+    
+    router.post(route('profile.update-profile-image'), formData, {
+        preserveScroll: true,
+        onSuccess: (response) => {
+            userData.value.profileImage = response.props.profileImage;
+            isLoading.value = false;
+            showSuccess(t('toast.profileImageUpdateSuccess'));
+        },
+        onError: (errors) => {
+            console.error('Error updating profile image:', errors);
+            isLoading.value = false;
+            showError(t('toast.genericError'));
+        }
+    });
 };
 
 const getFullName = () => {
     if (!userData.value.firstName && !userData.value.middleName && !userData.value.lastName) {
-        return 'Not Set';
+        return t('profile.notSet');
     }
     return [userData.value.firstName, userData.value.middleName, userData.value.lastName]
         .filter(Boolean)
@@ -61,14 +253,19 @@ const getFullName = () => {
 
 const getFormattedDateOfBirth = () => {
     const { day, month, year } = userData.value.dateOfBirth;
-    if (!day && !month && !year) return null;
+    if (!day && !month && !year) return t('profile.notSet');
     return `${day}/${month}/${year}`;
+};
+
+const getFormattedGender = () => {
+    if (!userData.value.gender) return t('profile.notSet');
+    return t(`profile.genderModal.${userData.value.gender.toLowerCase()}`);
 };
 </script>
 
 <template>
     <AppLayout :hide-bottom-nav="true">
-        <ProfileLayout :title="$t('profile.personalInformation')">
+        <ProfileLayout :title="t('profile.personalInformation')">
             <!-- Email -->
             <div class="bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center">
                 <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
@@ -89,7 +286,7 @@ const getFormattedDateOfBirth = () => {
                     </div>
                     <div class="flex flex-col items-start">
                         <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.fullName') }}</div>
-                        <div v-if="userData.firstName" class="text-ex-black1 dark:text-dark-ex-black1">{{ getFullName() }}</div>
+                        <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFullName() }}</div>
                     </div>
                 </div>
                 <div class="text-ex-gray4 dark:text-dark-ex-gray4">
@@ -109,6 +306,9 @@ const getFormattedDateOfBirth = () => {
                         <div v-if="userData.phoneNumber" class="text-ex-black1 dark:text-dark-ex-black1">
                             +{{ userData.countryCode }} {{ userData.phoneNumber }}
                         </div>
+                        <div v-else class="text-ex-black1 dark:text-dark-ex-black1">
+                            {{ t('profile.notSet') }}
+                        </div>
                     </div>
                 </div>
                 <div class="text-ex-gray4 dark:text-dark-ex-gray4">
@@ -125,7 +325,7 @@ const getFormattedDateOfBirth = () => {
                     </div>
                     <div class="flex flex-col items-start">
                         <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.dateOfBirth') }}</div>
-                        <div v-if="userData.dateOfBirth" class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedDateOfBirth() }}</div>
+                        <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedDateOfBirth() }}</div>
                     </div>
                 </div>
                 <div class="text-ex-gray4 dark:text-dark-ex-gray4">
@@ -142,49 +342,75 @@ const getFormattedDateOfBirth = () => {
                     </div>
                     <div class="flex flex-col items-start">
                         <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.gender') }}</div>
-                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">{{ t('profile.genderModal.male') }}</div>
-                        <div v-if="userData.gender" class="dark:text-dark-ex-black1 text-ex-black1">{{ userData.gender }}</div>
+                        <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedGender() }}</div>
                     </div>
                 </div>
-                <div class="dark:text-dark-ex-gray4 text-ex-gray4">
+                <div class="text-ex-gray4 dark:text-dark-ex-gray4">
                     <Icon :name="userData.gender ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
                 </div>
             </button>
 
             <!-- Profile Image -->
-            <button
-                class="w-full dark:bg-dark-ex-white bg-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+            <div class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="dark:text-dark-ex-gray5 text-ex-gray5 mr-3">
-                        <img src="https://i.pravatar.cc/150?img=1" alt="Profile"
-                            class="w-8 h-8 rounded-full object-cover p-1" />
+                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <img :src="userData.profileImage || '/images/default-avatar.png'" alt="Profile"
+                            class="w-8 h-8 rounded-full object-cover" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="dark:text-dark-ex-gray5 text-ex-gray5 font-bold text-sm">{{ t('profile.profileImage') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.profileImage') }}</div>
                     </div>
                 </div>
-                <div class="dark:text-dark-ex-gray4 text-ex-gray4">
-                    <Icon :name="userData.gender ? 'Edit' : 'Plus-3'" size="2xl" />
-                </div>
-            </button>
+                <label class="text-ex-gray4 dark:text-dark-ex-gray4 cursor-pointer">
+                    <input type="file" class="hidden" accept="image/*" @change="updateProfileImage" />
+                    <Icon name="Edit-Square-3" size="2xl" />
+                </label>
+            </div>
         </ProfileLayout>
 
         <!-- Modals -->
-        <NameModal v-model:show="showNameModal" :initial-data="{
-            firstName: userData.firstName,
-            middleName: userData.middleName,
-            lastName: userData.lastName
-        }" @save="saveName" />
+        <NameModal 
+            v-model:show="showNameModal" 
+            :initial-data="{
+                firstName: userData.firstName,
+                middleName: userData.middleName,
+                lastName: userData.lastName
+            }" 
+            @save="saveName" 
+        />
 
-        <PhoneModal v-model:show="showPhoneModal" :initial-data="{
-            countryCode: userData.countryCode,
-            phoneNumber: userData.phoneNumber
-        }" @save="savePhone" />
+        <PhoneModal 
+            v-model:show="showPhoneModal" 
+            :initial-data="{
+                countryCode: userData.countryCode,
+                phoneNumber: userData.phoneNumber
+            }" 
+            :is-loading="isLoading"
+            :error="phoneError"
+            @sendCode="sendPhoneVerificationCode" 
+        />
 
-        <DateOfBirthModal v-model:show="showDateOfBirthModal" :initial-data="userData.dateOfBirth"
-            @save="saveDateOfBirth" />
+        <OtpVerificationModal
+            v-model:show="showOtpModal"
+            :phone-number="pendingPhoneData?.phoneNumber"
+            :country-code="pendingPhoneData?.countryCode"
+            :is-loading="isLoading"
+            :error="otpError"
+            @verify="verifyPhoneNumber"
+            @resend="resendVerificationCode"
+        />
 
-        <GenderModal v-model:show="showGenderModal" :initial-data="{ gender: userData.gender }" @save="saveGender" />
+        <DateOfBirthModal 
+            v-model:show="showDateOfBirthModal" 
+            :initial-data="userData.dateOfBirth"
+            @save="saveDateOfBirth" 
+        />
+
+        <GenderModal 
+            v-model:show="showGenderModal" 
+            :initial-data="{ gender: userData.gender }" 
+            @save="saveGender" 
+        />
     </AppLayout>
 </template>
 

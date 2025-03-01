@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import BaseModal from '@/Components/BaseModal.vue';
+import BaseModal from '@/Components/Modals/BaseModal.vue';
 import Lottie from '@/Components/LottieAnimation.vue';
 import { useI18n } from 'vue-i18n';
 

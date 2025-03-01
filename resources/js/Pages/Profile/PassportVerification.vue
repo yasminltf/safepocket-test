@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayoutWithTabs from '@/Layouts/ProfileLayoutWithTabs.vue';
 import DocumentScan from './Components/DocumentScan.vue';
@@ -7,15 +7,17 @@ import SelfieVideo from './Components/SelfieVideo.vue';
 import WaitingConfirmation from './Components/WaitingConfirmation.vue';
 import Lottie from '@/Components/LottieAnimation.vue';
 import Icon from '@/Components/Icon.vue';
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import axios from 'axios';
 
 const { t } = useI18n();
+const page = usePage();
 
 const activeTab = ref('document');
 const showWaitingConfirmation = ref(false);
-const documentImage = ref(null);
-const selfieVideo = ref(null);
+const documentFile = ref(null);
+const selfieFile = ref(null);
 const showInitialState = ref(true);
 const isSubmitting = ref(false);
 
@@ -32,13 +34,13 @@ const tabs = [
     }
 ];
 
-const handleDocumentComplete = (image) => {
-    documentImage.value = image;
+const handleDocumentComplete = (file) => {
+    documentFile.value = file;
     activeTab.value = 'selfie';
 };
 
-const handleSelfieComplete = (video) => {
-    selfieVideo.value = video;
+const handleSelfieComplete = (file) => {
+    selfieFile.value = file;
     submitVerification();
 };
 
@@ -46,55 +48,155 @@ const submitVerification = () => {
     if (isSubmitting.value) return;
     isSubmitting.value = true;
     
-    // Convert base64 data to Blob
-    const documentBlob = dataURLtoBlob(documentImage.value);
-    const videoBlob = dataURLtoBlob(selfieVideo.value);
-    
-    // Create FormData
-    const formData = new FormData();
-    formData.append('id_front', documentBlob, 'passport_front.jpg');
-    formData.append('selfie_video', videoBlob, 'selfie_video.mp4');
-    
-    // Submit to backend
-    router.post(route('verification.passport'), formData, {
-        onSuccess: () => {
+    try {
+        if (!documentFile.value || !selfieFile.value) {
+            throw new Error('Document or selfie file is missing');
+        }
+        
+        // Validate files
+        if (!(documentFile.value instanceof File) || documentFile.value.size === 0) {
+            throw new Error('Invalid document file');
+        }
+        
+        if (!(selfieFile.value instanceof File) || selfieFile.value.size === 0) {
+            throw new Error('Invalid selfie file');
+        }
+        
+        // Debug file objects
+        console.log('Document file:', documentFile.value);
+        console.log('Document file type:', documentFile.value.type);
+        console.log('Document file size:', documentFile.value.size);
+        
+        console.log('Selfie file:', selfieFile.value);
+        console.log('Selfie file type:', selfieFile.value.type);
+        console.log('Selfie file size:', selfieFile.value.size);
+        
+        // Create FormData
+        const formData = new FormData();
+        formData.append('id_front', documentFile.value, 'passport_front.jpg');
+        
+        // Use the correct file extension based on the MIME type
+        const videoFileExtension = selfieFile.value.type.startsWith('video/mp4') ? 'mp4' : 'webm';
+        formData.append('selfie_video', selfieFile.value, `selfie_video.${videoFileExtension}`);
+
+        // Debug FormData contents
+        console.log('Form data created with:');
+        for (const pair of formData.entries()) {
+            console.log(pair[0], pair[1], 'type:', pair[1].type, 'size:', pair[1].size);
+        }
+        
+        // Try using axios directly instead of Inertia
+        const routeUrl = route('verification.passport');
+        const fullUrl = routeUrl.startsWith('http') ? routeUrl : `${page.props.ziggy.url}${routeUrl}`;
+        console.log('Submitting with axios to:', fullUrl);
+        
+        // Get CSRF token from cookie if available
+        const getCookie = (name) => {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+            return null;
+        };
+        
+        // Try to get CSRF token from various sources
+        let csrfToken = getCookie('XSRF-TOKEN');
+        
+        if (!csrfToken) {
+            // Try to get from meta tag
+            const metaToken = document.querySelector('meta[name="csrf-token"]');
+            if (metaToken) {
+                csrfToken = metaToken.getAttribute('content');
+            }
+        }
+        
+        if (!csrfToken && page.props.csrf) {
+            // Try to get from page props
+            csrfToken = page.props.csrf;
+        }
+        
+        console.log('CSRF Token:', csrfToken);
+        
+        const headers = {
+            'Content-Type': 'multipart/form-data',
+        };
+        
+        if (csrfToken) {
+            headers['X-XSRF-TOKEN'] = csrfToken;
+        }
+        
+        axios.post(fullUrl, formData, {
+            headers,
+            withCredentials: true
+        })
+        .then(response => {
+            console.log('Axios submission successful:', response);
             showWaitingConfirmation.value = true;
             isSubmitting.value = false;
-        },
-        onError: (errors) => {
-            console.error('Verification submission failed:', errors);
+        })
+        .catch(error => {
+            console.error('Axios submission failed:', error);
             isSubmitting.value = false;
             alert(t('verification.submissionFailed'));
-        }
-    });
-};
-
-// Helper function to convert data URL to Blob
-const dataURLtoBlob = (dataURL) => {
-    if (!dataURL) return null;
-    
-    // For video data URLs, they might be object URLs
-    if (typeof dataURL === 'object' && dataURL instanceof Blob) {
-        return dataURL;
+        });
+        
+        /* 
+        // Use Inertia's router with the direct path
+        console.log('Submitting to:', '/verification/passport');
+        router.post('/verification/passport', formData, {
+            forceFormData: true,
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+            onSuccess: (page) => {
+                console.log('Submission successful', page);
+                showWaitingConfirmation.value = true;
+                isSubmitting.value = false;
+            },
+            onError: (errors) => {
+                console.error('Submission failed with errors:', errors);
+                isSubmitting.value = false;
+                alert(t('verification.submissionFailed'));
+            },
+            onFinish: () => {
+                console.log('Submission finished');
+                isSubmitting.value = false;
+            },
+            onCancel: () => {
+                console.log('Submission cancelled');
+                isSubmitting.value = false;
+            }
+        });
+        */
+    } catch (error) {
+        console.error('Error processing verification data:', error);
+        isSubmitting.value = false;
+        alert(t('verification.submissionFailed'));
     }
-    
-    // Handle base64 data URLs
-    const arr = dataURL.split(',');
-    const mime = arr[0].match(/:(.*?);/)[1];
-    const bstr = atob(arr[1]);
-    let n = bstr.length;
-    const u8arr = new Uint8Array(n);
-    
-    while (n--) {
-        u8arr[n] = bstr.charCodeAt(n);
-    }
-    
-    return new Blob([u8arr], { type: mime });
 };
 
 const startVerification = () => {
     showInitialState.value = false;
 };
+
+// Log important information on mount
+onMounted(() => {
+    console.log('App URL:', window.location.origin);
+    console.log('Page props:', page.props);
+    console.log('Ziggy routes:', page.props.ziggy);
+    console.log('Base URL:', page.props.ziggy.url);
+    
+    // Check if the route exists
+    try {
+        const routeExists = route().has('verification.passport');
+        console.log('Route verification.passport exists:', routeExists);
+        console.log('Route URL:', route('verification.passport'));
+    } catch (error) {
+        console.log('Error checking route:', error);
+    }
+    
+    // Configure axios to use the CSRF token
+    axios.defaults.withCredentials = true;
+});
 </script>
 
 <template>
@@ -137,9 +239,9 @@ const startVerification = () => {
                     />
                     
                     <!-- Loading Indicator -->
-                    <div v-if="isSubmitting" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                        <div class="bg-white p-6 rounded-xl">
-                            <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-ex-success mx-auto"></div>
+                    <div v-if="isSubmitting" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50">
+                        <div class="bg-ex-white dark:bg-dark-ex-white p-6 rounded-xl">
+                            <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-ex-success dark:border-dark-ex-success mx-auto"></div>
                             <p class="mt-4 text-center">{{ t('verification.submitting') }}</p>
                         </div>
                     </div>

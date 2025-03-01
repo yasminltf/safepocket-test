@@ -11,6 +11,25 @@ export default {
         privacyPolicy: 'Privacy And Policy',
         signOut: 'Sign Out'
     },
+    toast: {
+        success: 'Success',
+        error: 'Error',
+        warning: 'Warning',
+        info: 'Information',
+        close: 'Close',
+        phoneVerificationSent: 'Verification code sent to your phone',
+        phoneVerificationSuccess: 'Phone number verified successfully',
+        phoneVerificationError: 'Failed to verify phone number',
+        phoneUpdateSuccess: 'Phone number updated successfully',
+        nameUpdateSuccess: 'Name updated successfully',
+        dobUpdateSuccess: 'Date of birth updated successfully',
+        genderUpdateSuccess: 'Gender updated successfully',
+        profileImageUpdateSuccess: 'Profile image updated successfully',
+        genericError: 'An error occurred. Please try again.',
+        sessionTerminated: 'Session terminated successfully',
+        passwordChanged: 'Password changed successfully',
+        pinChanged: 'PIN code changed successfully'
+    },
     settings: {
         darkMode: 'Dark Mode',
         language: 'Language',

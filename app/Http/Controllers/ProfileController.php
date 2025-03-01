@@ -68,7 +68,7 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
         $verification = $user->verification;
-        
+
         // Create verification record if it doesn't exist
         if (!$verification) {
             $verification = UserVerification::create([
@@ -77,11 +77,11 @@ class ProfileController extends Controller
                 'max_transactions' => 3
             ]);
         }
-        
+
         return Inertia::render('Profile/Index', [
             'user' => [
                 'id' => $user->id,
-                'name' => $user->name,
+                'name' => $user->first_name ? $user->first_name . ' ' . $user->middle_name . ' ' . $user->last_name : $user->name,
                 'email' => $user->email,
                 'avatar' => $user->profile_image ?? $user->avatar,
                 'user_level' => $user->user_level,
@@ -95,7 +95,7 @@ class ProfileController extends Controller
     public function personalInformation()
     {
         $user = Auth::user();
-        
+
         return Inertia::render('Profile/PersonalInformation', [
             'userData' => [
                 'email' => $user->email,
@@ -117,7 +117,7 @@ class ProfileController extends Controller
     public function updatePersonalInfo(Request $request)
     {
         $user = Auth::user();
-        
+
         $validated = $request->validate([
             'firstName' => 'nullable|string|max:255',
             'middleName' => 'nullable|string|max:255',
@@ -129,7 +129,7 @@ class ProfileController extends Controller
             'dateOfBirth.year' => 'required_with:dateOfBirth|numeric|min:1900|max:' . date('Y'),
             'gender' => 'nullable|in:male,female',
         ]);
-        
+
         $updateData = [
             'first_name' => $validated['firstName'] ?? $user->first_name,
             'middle_name' => $validated['middleName'] ?? $user->middle_name,
@@ -137,16 +137,16 @@ class ProfileController extends Controller
             'phone_number' => $validated['phoneNumber'] ?? $user->phone_number,
             'gender' => $validated['gender'] ?? $user->gender,
         ];
-        
+
         // Format date of birth if provided
         if (isset($validated['dateOfBirth'])) {
             $dob = $validated['dateOfBirth'];
             $updateData['date_of_birth'] = "{$dob['year']}-{$dob['month']}-{$dob['day']}";
         }
-        
+
         // Update user data
         User::where('id', $user->id)->update($updateData);
-        
+
         // Update phone verification status if phone number is provided
         if (isset($validated['phoneNumber']) && $validated['phoneNumber']) {
             $verification = $user->verification;
@@ -158,31 +158,31 @@ class ProfileController extends Controller
                 $verification->updateUserLevel();
             }
         }
-        
+
         return back()->with('success', 'Personal information updated successfully');
     }
-    
+
     public function updateProfileImage(Request $request)
     {
         $request->validate([
             'profile_image' => 'required|image|max:5120', // 5MB max
         ]);
-        
+
         $user = Auth::user();
-        
+
         // Delete old profile image if it exists
         if ($user->profile_image && Storage::disk('public')->exists($user->profile_image)) {
             Storage::disk('public')->delete($user->profile_image);
         }
-        
+
         // Store new profile image
         $imagePath = $request->file('profile_image')->store('profile-images', 'public');
-        
+
         // Update user data
         User::where('id', $user->id)->update([
             'profile_image' => $imagePath
         ]);
-        
+
         return back()->with('success', 'Profile image updated successfully');
     }
 
@@ -190,7 +190,7 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
         $verification = $user->verification;
-        
+
         if (!$verification) {
             $verification = UserVerification::create([
                 'user_id' => $user->id,
@@ -198,7 +198,7 @@ class ProfileController extends Controller
                 'max_transactions' => 3
             ]);
         }
-        
+
         return Inertia::render('Profile/Level', [
             'userLevel' => $user->user_level,
             'verificationStatus' => [
@@ -213,7 +213,7 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
         $verification = $user->verification;
-        
+
         if (!$verification) {
             $verification = UserVerification::create([
                 'user_id' => $user->id,
@@ -221,7 +221,7 @@ class ProfileController extends Controller
                 'max_transactions' => 3
             ]);
         }
-        
+
         $verificationData = [
             'passport_verified' => false,
             'passport_pending' => false,
@@ -233,12 +233,12 @@ class ProfileController extends Controller
             'driving_license_pending' => false,
             'driving_license_rejected' => false,
         ];
-        
+
         // Update verification method status if it exists
         if ($verification->verification_method && $verification->verification_status) {
             $method = $verification->verification_method;
             $status = $verification->verification_status;
-            
+
             if ($method === 'passport') {
                 if ($status === 'approved') {
                     $verificationData['passport_verified'] = true;
@@ -265,7 +265,7 @@ class ProfileController extends Controller
                 }
             }
         }
-        
+
         return Inertia::render('Profile/Verification', [
             'verificationMethod' => $request->verificationMethod ?? $verification->verification_method,
             'status' => $request->status ?? $verification->verification_status,
@@ -278,7 +278,7 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
         $verification = $user->verification;
-        
+
         return Inertia::render('Profile/Address', [
             'address' => $verification ? $verification->address : null,
             'addressVerified' => $verification ? $verification->address_verified : false,
@@ -290,10 +290,10 @@ class ProfileController extends Controller
         $request->validate([
             'address' => 'required|string|max:255',
         ]);
-        
+
         $user = Auth::user();
         $verification = $user->verification;
-        
+
         if (!$verification) {
             $verification = UserVerification::create([
                 'user_id' => $user->id,
@@ -301,14 +301,14 @@ class ProfileController extends Controller
                 'max_transactions' => 3
             ]);
         }
-        
+
         $verification->update([
             'address' => $request->address,
             'address_verified' => true
         ]);
-        
+
         $verification->updateUserLevel();
-        
+
         return back()->with('success', 'Address updated successfully');
     }
 
@@ -347,7 +347,7 @@ class ProfileController extends Controller
     public function security()
     {
         $user = Auth::user();
-        
+
         return Inertia::render('Profile/Security', [
             'twoFactorEnabled' => $user->two_factor_enabled,
             'pinEnabled' => $user->pin_enabled,
@@ -408,7 +408,7 @@ class ProfileController extends Controller
     {
         // TODO: Implement actual session termination logic
         // This could involve revoking tokens, updating session status, etc.
-        
+
         return back()->with('message', 'Session terminated successfully');
     }
 
@@ -425,7 +425,7 @@ class ProfileController extends Controller
 
         app()->setLocale($request->language);
         session()->put('locale', $request->language);
-        
+
         return Inertia::location(url()->previous());
     }
 }

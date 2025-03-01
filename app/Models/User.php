@@ -33,6 +33,8 @@ class User extends Authenticatable implements FilamentUser
         'middle_name',
         'last_name',
         'phone_number',
+        'country_code',
+        'phone_verified_at',
         'date_of_birth',
         'gender',
         'profile_image',
@@ -61,6 +63,7 @@ class User extends Authenticatable implements FilamentUser
     {
         return [
             'email_verified_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
             'password' => 'hashed',
             'date_of_birth' => 'date',
             'two_factor_enabled' => 'boolean',
@@ -76,6 +79,11 @@ class User extends Authenticatable implements FilamentUser
     public function verification()
     {
         return $this->hasOne(UserVerification::class);
+    }
+
+    public function phoneVerification()
+    {
+        return $this->hasOne(PhoneVerification::class);
     }
 
     public function supportTickets()

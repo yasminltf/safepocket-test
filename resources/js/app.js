@@ -9,6 +9,7 @@ import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 import { Ziggy } from './ziggy';
 import i18n from './i18n';
 import './registerServiceWorker';
+import ToastContainer from '@/Components/ToastContainer.vue';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -36,6 +37,9 @@ createInertiaApp({
                 }
             }
         );
+        
+        // Register global components
+        app.component('ToastContainer', ToastContainer);
         
         return app
             .use(plugin)
