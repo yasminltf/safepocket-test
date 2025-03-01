@@ -116,14 +116,36 @@ const submitVerification = () => {
         
         console.log('CSRF Token:', csrfToken);
         
-        const headers = {
-            'Content-Type': 'multipart/form-data',
-        };
+        // Use Inertia's router for form submission - this handles redirects properly
+        console.log('Submitting with Inertia to:', route('verification.passport'));
+        router.post(route('verification.passport'), formData, {
+            forceFormData: true,
+            onSuccess: () => {
+                console.log('Submission successful');
+                showWaitingConfirmation.value = true;
+                isSubmitting.value = false;
+            },
+            onError: (errors) => {
+                console.error('Submission failed with errors:', errors);
+                
+                // Display validation errors if any
+                if (Object.keys(errors).length > 0) {
+                    const errorMessages = Object.values(errors).flat().join('\n');
+                    alert(errorMessages);
+                } else {
+                    alert(t('verification.submissionFailed'));
+                }
+                
+                isSubmitting.value = false;
+            },
+            onFinish: () => {
+                console.log('Submission finished');
+                isSubmitting.value = false;
+            }
+        });
         
-        if (csrfToken) {
-            headers['X-XSRF-TOKEN'] = csrfToken;
-        }
-        
+        /* 
+        // Axios approach - removed because it doesn't handle Laravel redirects well
         axios.post(fullUrl, formData, {
             headers,
             withCredentials: true
@@ -137,34 +159,6 @@ const submitVerification = () => {
             console.error('Axios submission failed:', error);
             isSubmitting.value = false;
             alert(t('verification.submissionFailed'));
-        });
-        
-        /* 
-        // Use Inertia's router with the direct path
-        console.log('Submitting to:', '/verification/passport');
-        router.post('/verification/passport', formData, {
-            forceFormData: true,
-            headers: {
-                'Content-Type': 'multipart/form-data',
-            },
-            onSuccess: (page) => {
-                console.log('Submission successful', page);
-                showWaitingConfirmation.value = true;
-                isSubmitting.value = false;
-            },
-            onError: (errors) => {
-                console.error('Submission failed with errors:', errors);
-                isSubmitting.value = false;
-                alert(t('verification.submissionFailed'));
-            },
-            onFinish: () => {
-                console.log('Submission finished');
-                isSubmitting.value = false;
-            },
-            onCancel: () => {
-                console.log('Submission cancelled');
-                isSubmitting.value = false;
-            }
         });
         */
     } catch (error) {
