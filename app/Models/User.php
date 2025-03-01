@@ -29,6 +29,17 @@ class User extends Authenticatable implements FilamentUser
         'google_id',
         'avatar',
         'social_provider',
+        'first_name',
+        'middle_name',
+        'last_name',
+        'phone_number',
+        'date_of_birth',
+        'gender',
+        'profile_image',
+        'user_level',
+        'two_factor_enabled',
+        'pin',
+        'pin_enabled',
     ];
 
     /**
@@ -51,6 +62,9 @@ class User extends Authenticatable implements FilamentUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'date_of_birth' => 'date',
+            'two_factor_enabled' => 'boolean',
+            'pin_enabled' => 'boolean',
         ];
     }
 
@@ -67,5 +81,15 @@ class User extends Authenticatable implements FilamentUser
     public function supportTickets()
     {
         return $this->hasMany(SupportTicket::class);
+    }
+    
+    /**
+     * Get the full name of the user.
+     *
+     * @return string
+     */
+    public function getFullNameAttribute()
+    {
+        return trim(implode(' ', array_filter([$this->first_name, $this->middle_name, $this->last_name])));
     }
 }

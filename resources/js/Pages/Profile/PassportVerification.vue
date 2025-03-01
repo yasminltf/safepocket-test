@@ -17,6 +17,7 @@ const showWaitingConfirmation = ref(false);
 const documentImage = ref(null);
 const selfieVideo = ref(null);
 const showInitialState = ref(true);
+const isSubmitting = ref(false);
 
 const tabs = [
     {
@@ -38,19 +39,57 @@ const handleDocumentComplete = (image) => {
 
 const handleSelfieComplete = (video) => {
     selfieVideo.value = video;
-    // Navigate back to verification page with status
-    router.visit(route('profile.verification'), {
-        method: 'get',
-        data: { 
-            verificationMethod: 'passport',
-            status: 'pending'
-        },
-        preserveState: true,
-        preserveScroll: true,
+    submitVerification();
+};
+
+const submitVerification = () => {
+    if (isSubmitting.value) return;
+    isSubmitting.value = true;
+    
+    // Convert base64 data to Blob
+    const documentBlob = dataURLtoBlob(documentImage.value);
+    const videoBlob = dataURLtoBlob(selfieVideo.value);
+    
+    // Create FormData
+    const formData = new FormData();
+    formData.append('id_front', documentBlob, 'passport_front.jpg');
+    formData.append('selfie_video', videoBlob, 'selfie_video.mp4');
+    
+    // Submit to backend
+    router.post(route('verification.passport'), formData, {
         onSuccess: () => {
             showWaitingConfirmation.value = true;
+            isSubmitting.value = false;
+        },
+        onError: (errors) => {
+            console.error('Verification submission failed:', errors);
+            isSubmitting.value = false;
+            alert(t('verification.submissionFailed'));
         }
     });
+};
+
+// Helper function to convert data URL to Blob
+const dataURLtoBlob = (dataURL) => {
+    if (!dataURL) return null;
+    
+    // For video data URLs, they might be object URLs
+    if (typeof dataURL === 'object' && dataURL instanceof Blob) {
+        return dataURL;
+    }
+    
+    // Handle base64 data URLs
+    const arr = dataURL.split(',');
+    const mime = arr[0].match(/:(.*?);/)[1];
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    
+    while (n--) {
+        u8arr[n] = bstr.charCodeAt(n);
+    }
+    
+    return new Blob([u8arr], { type: mime });
 };
 
 const startVerification = () => {
@@ -96,6 +135,14 @@ const startVerification = () => {
                         v-if="!showInitialState && activeTab === 'selfie'"
                         @complete="handleSelfieComplete"
                     />
+                    
+                    <!-- Loading Indicator -->
+                    <div v-if="isSubmitting" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                        <div class="bg-white p-6 rounded-xl">
+                            <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-ex-success mx-auto"></div>
+                            <p class="mt-4 text-center">{{ t('verification.submitting') }}</p>
+                        </div>
+                    </div>
                 </div>
             </ProfileLayoutWithTabs>
 

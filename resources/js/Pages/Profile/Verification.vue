@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
@@ -18,6 +18,11 @@ const props = defineProps({
     status: {
         type: String,
         required: false
+    },
+    verificationMethods: {
+        type: Object,
+        required: false,
+        default: () => ({})
     }
 });
 
@@ -27,117 +32,152 @@ const showIntro = ref(true);
 const verificationMethods = ref([
     {
         id: 'passport',
-        name: t('verification.passport.title'),
+        name: t('verification.methods.passport'),
         icon: 'personalcard',
-        status: null, // null, 'pending', 'verified'
+        status: null, // null, 'pending', 'verified', 'rejected'
+        route: 'profile.passport-verification'
     },
     {
         id: 'national_id',
-        name: t('verification.nationalId'),
+        name: t('verification.methods.nationalId'),
         icon: 'user-rectangle',
         status: null,
+        route: 'profile.national-id-verification'
     },
     {
-        id: 'driver_license',
-        name: t('verification.drivingLicense'),
+        id: 'driving_license',
+        name: t('verification.methods.drivingLicense'),
         icon: 'car',
         status: null,
+        route: 'profile.driver-license-verification'
     }
 ]);
 
+onMounted(() => {
+    // Update verification statuses from user data if available
+    if (props.verificationMethods) {
+        if (props.verificationMethods.passport_verified) {
+            updateMethodStatus('passport', 'verified');
+        } else if (props.verificationMethods.passport_pending) {
+            updateMethodStatus('passport', 'pending');
+        } else if (props.verificationMethods.passport_rejected) {
+            updateMethodStatus('passport', 'rejected');
+        }
+        
+        if (props.verificationMethods.national_id_verified) {
+            updateMethodStatus('national_id', 'verified');
+        } else if (props.verificationMethods.national_id_pending) {
+            updateMethodStatus('national_id', 'pending');
+        } else if (props.verificationMethods.national_id_rejected) {
+            updateMethodStatus('national_id', 'rejected');
+        }
+        
+        if (props.verificationMethods.driving_license_verified) {
+            updateMethodStatus('driving_license', 'verified');
+        } else if (props.verificationMethods.driving_license_pending) {
+            updateMethodStatus('driving_license', 'pending');
+        } else if (props.verificationMethods.driving_license_rejected) {
+            updateMethodStatus('driving_license', 'rejected');
+        }
+    }
+});
+
 // Update status when props change
 if (props.verificationMethod && props.status) {
-    const method = verificationMethods.value.find(m => m.id === props.verificationMethod);
-    if (method) {
-        method.status = props.status;
+    updateMethodStatus(props.verificationMethod, props.status);
+    if (props.status === 'pending') {
         showWaitingConfirmation.value = true;
+    }
+}
+
+function updateMethodStatus(methodId, status) {
+    const method = verificationMethods.value.find(m => m.id === methodId);
+    if (method) {
+        method.status = status;
     }
 }
 
 const handleMethodClick = (methodId) => {
     const method = verificationMethods.value.find(m => m.id === methodId);
-    // Don't proceed if method is pending
-    if (method && method.status === 'pending') return;
+    // Don't proceed if method is pending or verified
+    if (method && (method.status === 'pending' || method.status === 'verified')) return;
 
-    if (methodId === 'passport') {
-        router.visit(route('profile.passport-verification'));
-    } else if (methodId === 'national_id') {
-        router.visit(route('profile.national-id-verification'));
-    } else if (methodId === 'driver_license') {
-        router.visit(route('profile.driver-license-verification'));
+    router.visit(route(method.route));
+};
+
+const getStatusClass = (status) => {
+    switch (status) {
+        case 'verified': return 'text-ex-success';
+        case 'pending': return 'text-ex-warning';
+        case 'rejected': return 'text-ex-danger';
+        default: return 'text-ex-black3 dark:text-dark-ex-black3';
     }
 };
 
-const handleVerificationComplete = (methodId) => {
-    const method = verificationMethods.value.find(m => m.id === methodId);
-    if (method) {
-        method.status = 'pending';
-    }
-    showWaitingConfirmation.value = true;
+const getStatusText = (status) => {
+    if (!status) return '';
+    return t(`verification.status.${status}`);
 };
 </script>
 
 <template>
     <AppLayout :hide-bottom-nav="true">
         <div class="min-h-screen">
-            <ProfileLayout :title="$t('verification.title')">
+            <ProfileLayout :title="t('verification.title')">
                 <div class="space-y-6">
                     <!-- Welcome Section with Animation -->
-                    <div v-if="showIntro" class="p-6 text-center">
-                        <div class="w-72 h-72 mb-6 mx-auto bg-white dark:bg-dark-ex-white rounded-2xl">
-                            <Lottie 
-                                path="/lottie-files/verification.json"
-                                :loop="true"
-                            />
-                        </div>
-                        <h2 class="text-2xl font-bold text-ex-black1 dark:text-dark-ex-black1 mb-2">{{ $t('verification.welcome') }}</h2>
-                        <p class="text-ex-black1 dark:text-dark-ex-black1">{{ $t('verification.welcomeDescription') }}</p>
-                        
-                        <div class="flex justify-around mt-8">
-                            <div class="text-center">
-                                <div class="text-ex-black1 dark:text-dark-ex-black1">
-                                    <Icon name="Camera-3" size="2xl" />
-                                </div>
-                                <p class="text-ex-black1 dark:text-dark-ex-black1 font-bold">{{ $t('verification.smpRearCamera') }}</p>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-ex-black1 dark:text-dark-ex-black1">
-                                    <Icon name="transform" size="2xl" />
-                                </div>
-                                <p class="text-ex-black1 dark:text-dark-ex-black1 font-bold">{{ $t('verification.smpRearCamera') }}</p>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-ex-black1 dark:text-dark-ex-black1">
-                                    <Icon name="flash-light" size="2xl" />
-                                </div>
-                                <p class="text-ex-black1 dark:text-dark-ex-black1 font-bold">{{ $t('verification.smpRearCamera') }}</p>
-                            </div>
+                    <div v-if="showIntro" class="p-6 space-y-6 dark:bg-dark-ex-white bg-ex-white rounded-2xl">
+                        <div class="text-center space-y-4">
+                            <h2 class="text-2xl font-bold dark:text-dark-ex-black3 text-ex-black3">{{ t('verification.title') }}</h2>
+                            <p class="dark:text-dark-ex-black3 text-ex-black3 font-semibold text-sm">{{ t('verification.description') }}</p>
                         </div>
 
-                        <button @click="showIntro = false" class="w-full mt-8 py-4 bg-ex-success dark:bg-dark-ex-success text-white rounded-xl font-semibold hover:opacity-90">
-                            {{ $t('common.continue') }}
+                        <div class="w-full aspect-[4/3] mb-6 mx-auto dark:bg-dark-ex-white bg-ex-black1 rounded-2xl flex items-center justify-center">
+                            <Lottie path="/lottie-files/verification.json" :loop="true" />
+                        </div>
+
+                        <button @click="showIntro = false" class="w-full bg-ex-success text-white rounded-xl py-4 font-semibold">
+                            {{ t('common.continue') }}
                         </button>
                     </div>
 
                     <!-- Verification Methods -->
-                    <div v-if="!showIntro" class="space-y-2">
-                        <h3 class="text-xl text-ex-black1 dark:text-dark-ex-black1 px-2">{{ $t('verification.selectMethod') }}</h3>
+                    <div v-if="!showIntro" class="space-y-4">
                         <div v-for="method in verificationMethods" 
                             :key="method.id"
                             @click="handleMethodClick(method.id)"
-                            :class="{ 'cursor-pointer': !method.status, 'opacity-75 cursor-not-allowed': method.status === 'pending' }"
-                            class="w-full bg-white dark:bg-dark-ex-white rounded-xl p-4 flex items-center justify-between">
+                            :class="{ 
+                                'cursor-pointer hover:bg-ex-black1/5 dark:hover:bg-dark-ex-black1/5': !method.status || method.status === 'rejected', 
+                                'opacity-90 cursor-not-allowed': method.status === 'pending',
+                                'opacity-90 cursor-default': method.status === 'verified'
+                            }"
+                            class="w-full bg-white dark:bg-dark-ex-white rounded-xl p-4 flex items-center justify-between transition-colors">
                             <div class="flex items-center gap-4">
-                                <div class="text-ex-black1 dark:text-dark-ex-black1">
-                                    <Icon :name="method.icon" size="2xl" />
+                                <div class="w-12 h-12 rounded-full bg-ex-black1/10 dark:bg-dark-ex-black1/10 flex items-center justify-center">
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">
+                                        <Icon :name="method.icon" size="xl" />
+                                    </div>
                                 </div>
-                                <span class="text-ex-black1 dark:text-dark-ex-black1 text-lg">{{ method.name }}</span>
+                                <span class="text-ex-black3 dark:text-dark-ex-black3 text-lg font-medium">{{ method.name }}</span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <span v-if="method.status === 'pending'" class="text-ex-warning">{{ $t('common.pending') }}</span>
-                                <span v-else-if="method.status === 'verified'" class="text-ex-success">{{ $t('common.verified') }}</span>
-                                <div v-if="!method.status" class="text-ex-black1 dark:text-dark-ex-black1">
-                                    <Icon name="Plus-3" size="xl" />
+                                <span v-if="method.status" :class="getStatusClass(method.status)" class="text-sm font-medium">
+                                    {{ getStatusText(method.status) }}
+                                </span>
+                                <div v-if="!method.status || method.status === 'rejected'" class="w-8 h-8 rounded-full bg-ex-black1/10 dark:bg-dark-ex-black1/10 flex items-center justify-center">
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">
+                                        <Icon name="arrow-right" size="md" />
+                                    </div>
+                                </div>
+                                <div v-else-if="method.status === 'verified'" class="w-8 h-8 rounded-full bg-ex-success/10 flex items-center justify-center">
+                                    <div class="text-ex-success">
+                                        <Icon name="check" size="md" />
+                                    </div>
+                                </div>
+                                <div v-else-if="method.status === 'pending'" class="w-8 h-8 rounded-full bg-ex-warning/10 flex items-center justify-center">
+                                    <div class="text-ex-warning">
+                                        <Icon name="clock" size="md" />
+                                    </div>
                                 </div>
                             </div>
                         </div>

@@ -1,35 +1,41 @@
 <script setup>
 import { ref } from 'vue';
-import BaseModal from '@/Components/Modals/BaseModal.vue';
+import BaseModal from '@/Components/BaseModal.vue';
 import Lottie from '@/Components/LottieAnimation.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = defineProps({
-    show: Boolean
+    show: {
+        type: Boolean,
+        default: false
+    }
 });
 
 const emit = defineEmits(['update:show']);
+
+const closeModal = () => {
+    emit('update:show', false);
+};
 </script>
 
 <template>
     <BaseModal 
         :show="show" 
-        @update:show="$emit('update:show', $event)"
+        @close="closeModal"
+        :title="t('verification.waitingConfirmation.title')"
     >
-        <div class="text-center py-8">
-            <div class="w-full h-64 mb-6">
-                <Lottie 
-                    path="/lottie-files/waiting-confirm.json"
-                    :loop="true"
-                />
+        <div class="p-4 space-y-6">
+            <div class="w-full aspect-square mb-6 mx-auto">
+                <Lottie path="/lottie-files/waiting.json" :loop="true" />
             </div>
             
-            <h2 class="text-2xl font-bold text-ex-warning mb-4">{{ $t('verification.waitingForConfirmation') }}</h2>
-            
-            <p class="dark:text-dark-ex-black4 text-ex-black4 mb-2">{{ $t('verification.waitingForConfirmationDescription') }}</p>
-            
-            <p class="dark:text-dark-ex-black4 text-ex-black4 mb-2">{{ $t('verification.waitingForConfirmationDescription2') }}</p>
-            
-            <p class="dark:text-dark-ex-black4 text-ex-black4">{{ $t('verification.waitingForConfirmationDescription3') }}</p>
+            <div class="space-y-4 text-center">
+                <p class="dark:text-dark-ex-black3 text-ex-black3 text-sm">
+                    {{ t('verification.waitingConfirmation.description') }}
+                </p>
+            </div>
         </div>
     </BaseModal>
 </template> 

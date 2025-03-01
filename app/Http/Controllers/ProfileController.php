@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\User;
+use App\Models\UserVerification;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -63,32 +66,250 @@ class ProfileController extends Controller
 
     public function index()
     {
+        $user = Auth::user();
+        $verification = $user->verification;
+        
+        // Create verification record if it doesn't exist
+        if (!$verification) {
+            $verification = UserVerification::create([
+                'user_id' => $user->id,
+                'stage' => 1,
+                'max_transactions' => 3
+            ]);
+        }
+        
         return Inertia::render('Profile/Index', [
-            'user' => Auth::user()
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'avatar' => $user->profile_image ?? $user->avatar,
+                'user_level' => $user->user_level,
+                'phone_verified' => $verification->phone_verified,
+                'address_verified' => $verification->address_verified,
+                'biometric_verified' => $verification->biometric_verified,
+            ]
         ]);
     }
 
     public function personalInformation()
     {
-        return Inertia::render('Profile/PersonalInformation');
+        $user = Auth::user();
+        
+        return Inertia::render('Profile/PersonalInformation', [
+            'userData' => [
+                'email' => $user->email,
+                'firstName' => $user->first_name,
+                'middleName' => $user->middle_name,
+                'lastName' => $user->last_name,
+                'phoneNumber' => $user->phone_number,
+                'dateOfBirth' => $user->date_of_birth ? [
+                    'day' => $user->date_of_birth->format('d'),
+                    'month' => $user->date_of_birth->format('m'),
+                    'year' => $user->date_of_birth->format('Y'),
+                ] : null,
+                'gender' => $user->gender,
+                'profileImage' => $user->profile_image ?? $user->avatar,
+            ]
+        ]);
+    }
+
+    public function updatePersonalInfo(Request $request)
+    {
+        $user = Auth::user();
+        
+        $validated = $request->validate([
+            'firstName' => 'nullable|string|max:255',
+            'middleName' => 'nullable|string|max:255',
+            'lastName' => 'nullable|string|max:255',
+            'phoneNumber' => 'nullable|string|max:20',
+            'dateOfBirth' => 'nullable|array',
+            'dateOfBirth.day' => 'required_with:dateOfBirth|numeric|min:1|max:31',
+            'dateOfBirth.month' => 'required_with:dateOfBirth|numeric|min:1|max:12',
+            'dateOfBirth.year' => 'required_with:dateOfBirth|numeric|min:1900|max:' . date('Y'),
+            'gender' => 'nullable|in:male,female',
+        ]);
+        
+        $updateData = [
+            'first_name' => $validated['firstName'] ?? $user->first_name,
+            'middle_name' => $validated['middleName'] ?? $user->middle_name,
+            'last_name' => $validated['lastName'] ?? $user->last_name,
+            'phone_number' => $validated['phoneNumber'] ?? $user->phone_number,
+            'gender' => $validated['gender'] ?? $user->gender,
+        ];
+        
+        // Format date of birth if provided
+        if (isset($validated['dateOfBirth'])) {
+            $dob = $validated['dateOfBirth'];
+            $updateData['date_of_birth'] = "{$dob['year']}-{$dob['month']}-{$dob['day']}";
+        }
+        
+        // Update user data
+        User::where('id', $user->id)->update($updateData);
+        
+        // Update phone verification status if phone number is provided
+        if (isset($validated['phoneNumber']) && $validated['phoneNumber']) {
+            $verification = $user->verification;
+            if ($verification) {
+                $verification->update([
+                    'phone_number' => $validated['phoneNumber'],
+                    'phone_verified' => true
+                ]);
+                $verification->updateUserLevel();
+            }
+        }
+        
+        return back()->with('success', 'Personal information updated successfully');
+    }
+    
+    public function updateProfileImage(Request $request)
+    {
+        $request->validate([
+            'profile_image' => 'required|image|max:5120', // 5MB max
+        ]);
+        
+        $user = Auth::user();
+        
+        // Delete old profile image if it exists
+        if ($user->profile_image && Storage::disk('public')->exists($user->profile_image)) {
+            Storage::disk('public')->delete($user->profile_image);
+        }
+        
+        // Store new profile image
+        $imagePath = $request->file('profile_image')->store('profile-images', 'public');
+        
+        // Update user data
+        User::where('id', $user->id)->update([
+            'profile_image' => $imagePath
+        ]);
+        
+        return back()->with('success', 'Profile image updated successfully');
     }
 
     public function level()
     {
-        return Inertia::render('Profile/Level');
+        $user = Auth::user();
+        $verification = $user->verification;
+        
+        if (!$verification) {
+            $verification = UserVerification::create([
+                'user_id' => $user->id,
+                'stage' => 1,
+                'max_transactions' => 3
+            ]);
+        }
+        
+        return Inertia::render('Profile/Level', [
+            'userLevel' => $user->user_level,
+            'verificationStatus' => [
+                'phone' => $verification->phone_verified,
+                'biometric' => $verification->biometric_verified,
+                'address' => $verification->address_verified,
+            ]
+        ]);
     }
 
     public function verification(Request $request)
     {
+        $user = Auth::user();
+        $verification = $user->verification;
+        
+        if (!$verification) {
+            $verification = UserVerification::create([
+                'user_id' => $user->id,
+                'stage' => 1,
+                'max_transactions' => 3
+            ]);
+        }
+        
+        $verificationData = [
+            'passport_verified' => false,
+            'passport_pending' => false,
+            'passport_rejected' => false,
+            'national_id_verified' => false,
+            'national_id_pending' => false,
+            'national_id_rejected' => false,
+            'driving_license_verified' => false,
+            'driving_license_pending' => false,
+            'driving_license_rejected' => false,
+        ];
+        
+        // Update verification method status if it exists
+        if ($verification->verification_method && $verification->verification_status) {
+            $method = $verification->verification_method;
+            $status = $verification->verification_status;
+            
+            if ($method === 'passport') {
+                if ($status === 'approved') {
+                    $verificationData['passport_verified'] = true;
+                } elseif ($status === 'pending') {
+                    $verificationData['passport_pending'] = true;
+                } elseif ($status === 'rejected') {
+                    $verificationData['passport_rejected'] = true;
+                }
+            } elseif ($method === 'national_id') {
+                if ($status === 'approved') {
+                    $verificationData['national_id_verified'] = true;
+                } elseif ($status === 'pending') {
+                    $verificationData['national_id_pending'] = true;
+                } elseif ($status === 'rejected') {
+                    $verificationData['national_id_rejected'] = true;
+                }
+            } elseif ($method === 'driver_license') {
+                if ($status === 'approved') {
+                    $verificationData['driving_license_verified'] = true;
+                } elseif ($status === 'pending') {
+                    $verificationData['driving_license_pending'] = true;
+                } elseif ($status === 'rejected') {
+                    $verificationData['driving_license_rejected'] = true;
+                }
+            }
+        }
+        
         return Inertia::render('Profile/Verification', [
-            'verificationMethod' => $request->verificationMethod,
-            'status' => $request->status
+            'verificationMethod' => $request->verificationMethod ?? $verification->verification_method,
+            'status' => $request->status ?? $verification->verification_status,
+            'verificationMethods' => $verificationData,
+            'biometricVerified' => $verification->biometric_verified,
         ]);
     }
 
     public function address()
     {
-        return Inertia::render('Profile/Address');
+        $user = Auth::user();
+        $verification = $user->verification;
+        
+        return Inertia::render('Profile/Address', [
+            'address' => $verification ? $verification->address : null,
+            'addressVerified' => $verification ? $verification->address_verified : false,
+        ]);
+    }
+
+    public function updateAddress(Request $request)
+    {
+        $request->validate([
+            'address' => 'required|string|max:255',
+        ]);
+        
+        $user = Auth::user();
+        $verification = $user->verification;
+        
+        if (!$verification) {
+            $verification = UserVerification::create([
+                'user_id' => $user->id,
+                'stage' => 1,
+                'max_transactions' => 3
+            ]);
+        }
+        
+        $verification->update([
+            'address' => $request->address,
+            'address_verified' => true
+        ]);
+        
+        $verification->updateUserLevel();
+        
+        return back()->with('success', 'Address updated successfully');
     }
 
     public function addressDetail($id)

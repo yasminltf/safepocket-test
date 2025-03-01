@@ -46,9 +46,12 @@ Route::middleware(['auth'])->group(function () {
     // Profile routes
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::get('/profile/personal-information', [ProfileController::class, 'personalInformation'])->name('profile.personal-information');
+    Route::post('/profile/personal-information', [ProfileController::class, 'updatePersonalInfo'])->name('profile.update-personal-info');
+    Route::post('/profile/profile-image', [ProfileController::class, 'updateProfileImage'])->name('profile.update-profile-image');
     Route::get('/profile/level', [ProfileController::class, 'level'])->name('profile.level');
     Route::get('/profile/verification', [ProfileController::class, 'verification'])->name('profile.verification');
     Route::get('/profile/address', [ProfileController::class, 'address'])->name('profile.address');
+    Route::post('/profile/address', [ProfileController::class, 'updateAddress'])->name('profile.update-address');
     Route::get('/profile/address/{id}', [ProfileController::class, 'addressDetail'])->name('profile.address.detail');
     Route::get('/profile/bank', [ProfileController::class, 'bank'])->name('profile.bank');
     Route::get('/profile/passport-verification', [ProfileController::class, 'passportVerification'])->name('profile.passport-verification');
@@ -71,10 +74,12 @@ Route::middleware(['auth'])->group(function () {
         ->name('verification.phone');
     Route::post('/verification/address', [UserVerificationController::class, 'updateAddress'])
         ->name('verification.address');
-    Route::post('/verification/id-documents', [UserVerificationController::class, 'uploadIdDocuments'])
-        ->name('verification.id-documents');
-    Route::post('/verification/selfie', [UserVerificationController::class, 'uploadSelfie'])
-        ->name('verification.selfie');
+    Route::post('/verification/passport', [UserVerificationController::class, 'submitPassportVerification'])
+        ->name('verification.passport');
+    Route::post('/verification/national-id', [UserVerificationController::class, 'submitNationalIdVerification'])
+        ->name('verification.national-id');
+    Route::post('/verification/driver-license', [UserVerificationController::class, 'submitDriverLicenseVerification'])
+        ->name('verification.driver-license');
     Route::get('/verification/status', [UserVerificationController::class, 'getVerificationStatus'])
         ->name('verification.status');
 

@@ -2,20 +2,59 @@
 import { Link } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import MenuModal from '@/Components/Modals/MenuModal.vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
 
-const userLevel = ref(2);
-
 const showMenuModal = ref(false);
 
-defineProps({
+const props = defineProps({
     user: {
         type: Object,
         required: true
+    }
+});
+
+// Compute user level text based on user_level property
+const userLevelText = computed(() => {
+    switch(props.user.user_level) {
+        case 'starter': return t('profile.starter');
+        case 'intermediate': return t('profile.intermediate');
+        case 'advanced': return t('profile.advanced');
+        case 'trusted_merchant': return t('profile.trustedMerchant');
+        default: return t('profile.starter');
+    }
+});
+
+// Compute verification status text and class
+const verificationStatus = computed(() => {
+    if (props.user.biometric_verified) {
+        return {
+            text: t('verification.status.verified'),
+            class: 'text-ex-success dark:text-ex-success'
+        };
+    } else {
+        return {
+            text: t('profile.notVerified'),
+            class: 'text-ex-gray4'
+        };
+    }
+});
+
+// Compute address status text and class
+const addressStatus = computed(() => {
+    if (props.user.address_verified) {
+        return {
+            text: t('verification.status.verified'),
+            class: 'text-ex-success dark:text-ex-success'
+        };
+    } else {
+        return {
+            text: t('profile.notSet'),
+            class: 'text-ex-gray4'
+        };
     }
 });
 </script>
@@ -36,7 +75,7 @@ defineProps({
                         <Icon name="Arrow---Left-3" size="2xl" />
                     </Link>
                     <div class="text-ex-success dark:text-ex-success">
-                        {{ t('profile.userId') }}: 501213
+                        {{ t('profile.userId') }}: {{ user.id }}
                     </div>
                     <button @click="showMenuModal = true" class="text-ex-black1 dark:text-white bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-full p-3">
                         <Icon name="menu" size="2xl" />
@@ -47,13 +86,13 @@ defineProps({
                 <div class="flex flex-col items-center mt-4">
                     <div class="relative">
                         <img 
-                            src="https://i.pravatar.cc/150?img=1" 
+                            :src="user.avatar || 'https://i.pravatar.cc/150?img=1'" 
                             alt="Profile" 
                             class="w-20 h-20 rounded-full object-cover p-1 border-2 border-ex-gray2 dark:border-dark-ex-gray2"
                         />
                     </div>
-                    <h1 class="text-ex-black3 dark:text-dark-ex-black3 text-2xl font-bold mt-4">Emma Wantson</h1>
-                    <p class="text-ex-gray5 dark:text-dark-ex-gray5">Maximdesign2020@Gmail.Com</p>
+                    <h1 class="text-ex-black3 dark:text-dark-ex-black3 text-2xl font-bold mt-4">{{ user.name }}</h1>
+                    <p class="text-ex-gray5 dark:text-dark-ex-gray5">{{ user.email }}</p>
                 </div>
 
                 <!-- Stats -->
@@ -107,7 +146,7 @@ defineProps({
                     <span class="text-ex-black1 dark:text-white text-lg">{{ t('profile.level') }}</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-ex-warning dark:text-dark-ex-warning">{{ t('profile.starter') }}</span>
+                    <span class="text-ex-warning dark:text-dark-ex-warning">{{ userLevelText }}</span>
                     <div class="text-ex-black3 dark:text-dark-ex-black3 ml-2 mt-2">
                         <Icon name="arrow-right-1" size="xl" />
                     </div>
@@ -122,7 +161,7 @@ defineProps({
                     <span class="text-ex-black1 dark:text-white text-lg">{{ t('profile.verification') }}</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-ex-gray4">{{ t('profile.notVerified') }}</span>
+                    <span :class="verificationStatus.class">{{ verificationStatus.text }}</span>
                     <div class="text-ex-black3 dark:text-dark-ex-black3 ml-2 mt-2">
                         <Icon name="arrow-right-1" size="xl" />
                     </div>
@@ -137,7 +176,7 @@ defineProps({
                     <span class="text-ex-black1 dark:text-white text-lg">{{ t('profile.address') }}</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-ex-gray4">{{ t('profile.notSet') }}</span>
+                    <span :class="addressStatus.class">{{ addressStatus.text }}</span>
                     <div class="text-ex-black3 dark:text-dark-ex-black3 ml-2 mt-2">
                         <Icon name="arrow-right-1" size="xl" />
                     </div>

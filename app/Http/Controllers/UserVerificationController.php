@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Models\UserVerification;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
@@ -11,11 +13,12 @@ class UserVerificationController extends Controller
 {
     public function showUserLevel()
     {
-        $verification = auth()->user()->verification;
+        $user = Auth::user();
+        $verification = $user->verification;
         
         if (!$verification) {
             $verification = UserVerification::create([
-                'user_id' => auth()->id(),
+                'user_id' => Auth::id(),
                 'stage' => 1,
                 'max_transactions' => 3
             ]);
@@ -44,13 +47,31 @@ class UserVerificationController extends Controller
             'phone_number' => 'required|string|max:20'
         ]);
 
-        $verification = auth()->user()->verification;
+        $user = Auth::user();
+        $verification = $user->verification;
+        
+        if (!$verification) {
+            $verification = UserVerification::create([
+                'user_id' => $user->id,
+                'stage' => 1,
+                'max_transactions' => 3
+            ]);
+        }
+        
         $verification->update([
             'phone_number' => $request->phone_number,
             'phone_verified' => true
         ]);
+        
+        // Update user's phone number as well
+        User::where('id', $user->id)->update([
+            'phone_number' => $request->phone_number
+        ]);
+        
+        // Update user level
+        $verification->updateUserLevel();
 
-        return back()->with('success', 'Phone number updated successfully');
+        return back()->with('success', 'Phone number verified successfully');
     }
 
     public function updateAddress(Request $request)
@@ -59,74 +80,169 @@ class UserVerificationController extends Controller
             'address' => 'required|string|max:255'
         ]);
 
-        $verification = auth()->user()->verification;
+        $user = Auth::user();
+        $verification = $user->verification;
+        
+        if (!$verification) {
+            $verification = UserVerification::create([
+                'user_id' => $user->id,
+                'stage' => 1,
+                'max_transactions' => 3
+            ]);
+        }
+
         $verification->update([
             'address' => $request->address,
             'address_verified' => true
         ]);
+        
+        // Update user level
+        $verification->updateUserLevel();
 
-        return back()->with('success', 'Address updated successfully');
+        return back()->with('success', 'Address verified successfully');
     }
 
-    public function uploadIdDocuments(Request $request)
+    public function submitPassportVerification(Request $request)
     {
         $request->validate([
-            'id_type' => 'required|in:passport,drivers_license,national_id',
             'id_front' => 'required|image|max:5120', // 5MB max
-            'id_back' => 'required|image|max:5120',
+            'selfie_video' => 'required|file|mimes:mp4,mov,avi|max:20480', // 20MB max
         ]);
 
-        $verification = auth()->user()->verification;
-
-        // Store front ID image
-        $frontPath = $request->file('id_front')->store('id-documents', 'private');
+        $user = Auth::user();
+        $verification = $user->verification;
         
-        // Store back ID image
-        $backPath = $request->file('id_back')->store('id-documents', 'private');
-
-        $verification->update([
-            'id_type' => $request->id_type,
-            'id_front_path' => $frontPath,
-            'id_back_path' => $backPath,
-        ]);
-
-        return back()->with('success', 'ID documents uploaded successfully');
-    }
-
-    public function uploadSelfie(Request $request)
-    {
-        $request->validate([
-            'selfie' => 'required|image|max:5120',
-        ]);
-
-        $verification = auth()->user()->verification;
-        
-        // Store selfie image
-        $selfiePath = $request->file('selfie')->store('selfies', 'private');
-
-        $verification->update([
-            'selfie_path' => $selfiePath,
-            'biometric_verified' => true
-        ]);
-
-        // Check if all stage 1 verifications are complete
-        if ($verification->phone_verified && $verification->address_verified && $verification->biometric_verified) {
-            $verification->update(['stage' => 2]);
+        if (!$verification) {
+            $verification = UserVerification::create([
+                'user_id' => $user->id,
+                'stage' => 1,
+                'max_transactions' => 3
+            ]);
         }
 
-        return back()->with('success', 'Biometric verification completed successfully');
+        // Store passport image
+        $frontPath = $request->file('id_front')->store('id-documents', 'private');
+        
+        // Store selfie video
+        $videoPath = $request->file('selfie_video')->store('selfie-videos', 'private');
+
+        $verification->update([
+            'id_type' => 'passport',
+            'verification_method' => 'passport',
+            'id_front_path' => $frontPath,
+            'selfie_video_path' => $videoPath,
+            'verification_status' => 'pending',
+            'biometric_verified' => false // Will be set to true after admin approval
+        ]);
+
+        return redirect()->route('profile.verification', [
+            'verificationMethod' => 'passport',
+            'status' => 'pending'
+        ])->with('success', 'Passport verification submitted successfully. Waiting for admin approval.');
+    }
+
+    public function submitNationalIdVerification(Request $request)
+    {
+        $request->validate([
+            'id_front' => 'required|image|max:5120', // 5MB max
+            'id_back' => 'required|image|max:5120', // 5MB max
+            'selfie_video' => 'required|file|mimes:mp4,mov,avi|max:20480', // 20MB max
+        ]);
+
+        $user = Auth::user();
+        $verification = $user->verification;
+        
+        if (!$verification) {
+            $verification = UserVerification::create([
+                'user_id' => $user->id,
+                'stage' => 1,
+                'max_transactions' => 3
+            ]);
+        }
+
+        // Store ID images
+        $frontPath = $request->file('id_front')->store('id-documents', 'private');
+        $backPath = $request->file('id_back')->store('id-documents', 'private');
+        
+        // Store selfie video
+        $videoPath = $request->file('selfie_video')->store('selfie-videos', 'private');
+
+        $verification->update([
+            'id_type' => 'national_id',
+            'verification_method' => 'national_id',
+            'id_front_path' => $frontPath,
+            'id_back_path' => $backPath,
+            'selfie_video_path' => $videoPath,
+            'verification_status' => 'pending',
+            'biometric_verified' => false // Will be set to true after admin approval
+        ]);
+
+        return redirect()->route('profile.verification', [
+            'verificationMethod' => 'national_id',
+            'status' => 'pending'
+        ])->with('success', 'National ID verification submitted successfully. Waiting for admin approval.');
+    }
+
+    public function submitDriverLicenseVerification(Request $request)
+    {
+        $request->validate([
+            'id_front' => 'required|image|max:5120', // 5MB max
+            'id_back' => 'required|image|max:5120', // 5MB max
+            'selfie_video' => 'required|file|mimes:mp4,mov,avi|max:20480', // 20MB max
+        ]);
+
+        $user = Auth::user();
+        $verification = $user->verification;
+        
+        if (!$verification) {
+            $verification = UserVerification::create([
+                'user_id' => $user->id,
+                'stage' => 1,
+                'max_transactions' => 3
+            ]);
+        }
+
+        // Store license images
+        $frontPath = $request->file('id_front')->store('id-documents', 'private');
+        $backPath = $request->file('id_back')->store('id-documents', 'private');
+        
+        // Store selfie video
+        $videoPath = $request->file('selfie_video')->store('selfie-videos', 'private');
+
+        $verification->update([
+            'id_type' => 'driver_license',
+            'verification_method' => 'driver_license',
+            'id_front_path' => $frontPath,
+            'id_back_path' => $backPath,
+            'selfie_video_path' => $videoPath,
+            'verification_status' => 'pending',
+            'biometric_verified' => false // Will be set to true after admin approval
+        ]);
+
+        return redirect()->route('profile.verification', [
+            'verificationMethod' => 'driver_license',
+            'status' => 'pending'
+        ])->with('success', 'Driver License verification submitted successfully. Waiting for admin approval.');
     }
 
     public function getVerificationStatus()
     {
-        $verification = auth()->user()->verification;
+        $user = Auth::user();
+        $verification = $user->verification;
+        
+        if (!$verification) {
+            return response()->json([
+                'verified' => false,
+                'status' => null,
+                'method' => null
+            ]);
+        }
         
         return response()->json([
-            'stage' => $verification->stage,
-            'phone_verified' => $verification->phone_verified,
-            'address_verified' => $verification->address_verified,
-            'biometric_verified' => $verification->biometric_verified,
-            'max_transactions' => $verification->max_transactions
+            'verified' => $verification->biometric_verified,
+            'status' => $verification->verification_status,
+            'method' => $verification->verification_method,
+            'user_level' => $user->user_level
         ]);
     }
 } 

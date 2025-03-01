@@ -192,7 +192,10 @@ export default {
         userAgreement: 'User Agreement',
         privacyPolicy: 'Privacy and Policy',
         collapse: 'Collapse',
-        cameraInUse: 'Camera is currently in use by another application. Please close other apps that might be using the camera.'
+        cameraInUse: 'Camera is currently in use by another application. Please close other apps that might be using the camera.',
+        delete: 'Delete',
+        confirm: 'Confirm',
+        back: 'Back'
     },
     auth: {
         login: 'Login',
@@ -214,41 +217,44 @@ export default {
         didntReceiveEmail: "Didn't receive the email? Try again"
     },
     verification: {
-        passport: 'Passport',
-        nationalId: 'National ID',
-        drivingLicense: 'Driving License',
-        selfie: 'Selfie',
-        front: 'Front',
-        back: 'Back',
-        pending: 'Pending',
-        verified: 'Verified',
-        incomplete: 'Incomplete',
-        document: 'Document',
-        countriesSupported: 'countries supported',
         title: 'Verification',
-        selectMethod: 'Please Select One Of The Verification Methods.',
-        welcome: 'Improve Your Account To New Stage',
-        welcomeDescription: 'You Can Experience More Open Transactions With Your Authentication',
-        smpRearCamera: 'SMP Rear Camera',
-        waitingForConfirmation: 'Waiting For Confirmation',
-        waitingForConfirmationDescription: 'Thank You For Completing Our Verification Process.',
-        waitingForConfirmationDescription2: 'This Process May Take Some Time. Please Be Patient While Your Account Is Upgraded To A Higher Level.',
-        waitingForConfirmationDescription3: 'We Appreciate Your Cooperation!',
-        passport: {
-            title: 'Passport',
-            welcomeDescription: 'Take A Clear Photo Of The Front Of Your Passport. Camera Capture With A Mobile Device Will Improve Photo Quality',
-            document: 'Identity Doc',
-            selfie: 'Selfie',
+        description: 'Complete verification to unlock all features',
+        methods: {
+            passport: 'Passport',
+            nationalId: 'National ID',
+            drivingLicense: 'Driving License'
         },
-        selfie: {
-            title: 'Selfie',
-            welcomeDescription: 'Please record a clear video of your face and say the requested sentence. Using a mobile device will improve video quality',
-            context: 'Context',
-            shoutOut1: 'The Weather Is Rainy Today.',
-            shoutOut2: 'I Love Sunny Days In Summer.',
-            shoutOut3: 'The Mountains Are Beautiful.',
-            shoutOut4: 'The Ocean Is Very Blue Today.',
-            shoutOut5: 'Birds Are Singing In The Trees.'
+        status: {
+            notVerified: 'Not Verified',
+            pending: 'Pending',
+            verified: 'Verified',
+            rejected: 'Rejected'
+        },
+        passport: {
+            title: 'Passport Verification',
+            welcomeDescription: 'Take a clear photo of your passport. Camera capture with a mobile device will improve photo quality.',
+            document: 'Passport',
+            selfie: 'Selfie'
+        },
+        nationalId: {
+            title: 'National ID Verification',
+            welcomeDescription: 'Take clear photos of both sides of your National ID card. Camera capture with a mobile device will improve photo quality.',
+            front: 'Front Side',
+            back: 'Back Side',
+            selfie: 'Selfie'
+        },
+        drivingLicense: {
+            title: 'Driving License Verification',
+            welcomeDescription: 'Take a clear photo of your driving license. Camera capture with a mobile device will improve photo quality.',
+            front: 'Front Side',
+            back: 'Back Side',
+            selfie: 'Selfie'
+        },
+        submitting: 'Submitting your verification...',
+        submissionFailed: 'Verification submission failed. Please try again.',
+        waitingConfirmation: {
+            title: 'Verification in Progress',
+            description: 'Your verification is being processed. This usually takes 24-48 hours. We will notify you once it\'s complete.'
         }
     },
     bank: {
