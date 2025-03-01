@@ -55,13 +55,22 @@ class SignUpController extends Controller
         );
 
         // Send verification email
-        $brevoMailService->sendVerificationEmail(
+        $result = $brevoMailService->sendVerificationEmail(
             $request->email,
             $request->full_name,
             $verificationUrl
         );
 
-        return back()->with('status', 'verification-link-sent');
+        if (!$result['success']) {
+            return back()->withErrors(['email' => 'Failed to send verification email. Please try again.']);
+        }
+
+        // For Inertia requests, return an Inertia response
+        return Inertia::render('Auth/Login', [
+            'status' => 'verification-link-sent',
+            'email' => $request->email,
+            'activeTab' => 'signup'
+        ]);
     }
 
     /**

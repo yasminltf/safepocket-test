@@ -1,6 +1,6 @@
 <script setup>
-import { ref, onMounted } from 'vue';
-import { Link, useForm } from '@inertiajs/vue3';
+import { ref, onMounted, watch } from 'vue';
+import { Link, useForm, router, usePage } from '@inertiajs/vue3';
 import Icon from '@/Components/Icon.vue';
 import TextInput from '@/Components/TextInput.vue';
 import PWAInstallPrompt from '@/Components/PWAInstallPrompt.vue';
@@ -8,6 +8,7 @@ import PWAInstallPrompt from '@/Components/PWAInstallPrompt.vue';
 const props = defineProps({
     canResetPassword: Boolean,
     status: String,
+    email: String,
     activeTab: {
         type: String,
         default: 'login'
@@ -16,7 +17,10 @@ const props = defineProps({
 
 const activeTabState = ref(props.activeTab);
 const showVerificationMessage = ref(false);
-const verificationEmail = ref('');
+const verificationEmail = ref(props.email || '');
+
+// Get the CSRF token from page props
+const page = usePage();
 
 onMounted(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -27,8 +31,32 @@ onMounted(() => {
     
     // If we have a status from the server, show the verification message
     if (props.status === 'verification-link-sent') {
-        verificationEmail.value = signupForm.email;
         showVerificationMessage.value = true;
+        activeTabState.value = 'signup';
+        
+        // Update email if provided
+        if (props.email) {
+            verificationEmail.value = props.email;
+        }
+        
+        // Reset the signup form
+        signupForm.reset();
+    }
+    
+    console.log('Props on mount:', props);
+});
+
+// Watch for status changes from the server
+watch(() => props.status, (newStatus) => {
+    if (newStatus === 'verification-link-sent') {
+        showVerificationMessage.value = true;
+    }
+});
+
+// Watch for email changes from the server
+watch(() => props.email, (newEmail) => {
+    if (newEmail) {
+        verificationEmail.value = newEmail;
     }
 });
 
@@ -54,17 +82,39 @@ const checkCantSubmit = () => {
 
 const loginSubmit = () => {
     loginForm.post(route('login'), {
-        onFinish: () => loginForm.reset('password'),
+        onSuccess: () => {
+            // Force redirect to dashboard on successful login
+            window.location.href = route('dashboard');
+        },
+        onError: () => {
+            loginForm.reset('password');
+        }
     });
 };
 
 const signupSubmit = () => {
+    // Set the verification email to the current form email
     verificationEmail.value = signupForm.email;
+    
+    console.log('Submitting signup form:', signupForm.data());
+    
+    // Show verification message immediately to provide instant feedback
+    showVerificationMessage.value = true;
+    
+    // Submit the form
     signupForm.post(route('signup.store'), {
+        preserveScroll: true,
         onSuccess: () => {
-            showVerificationMessage.value = true;
-            signupForm.reset();
+            console.log('Signup success');
+            // Form will be reset automatically since we're getting a fresh page
         },
+        onError: (errors) => {
+            console.error('Signup errors:', errors);
+            // If there are errors, hide the verification message
+            showVerificationMessage.value = false;
+            // Keep the form data on error, just reset sensitive fields
+            signupForm.reset('password', 'password_confirmation');
+        }
     });
 };
 
@@ -230,10 +280,14 @@ const togglePasswordVisibility = (inputId) => {
             <!-- Signup Section -->
             <div v-if="activeTabState === 'signup'">
                 <!-- Verification Message -->
-                <div v-if="showVerificationMessage" class="py-4">
+                <div v-if="showVerificationMessage" class="py-4 min-h-[50vh]">
                     <div class="text-center py-8">
-                        <h2 class="text-xl font-semibold text-ex-black3 dark:text-ex-white mb-4">Link Sent to Your Email</h2>
-                        <p class="text-ex-gray5 mb-8">We've sent a verification link to <span class="text-ex-info">{{ verificationEmail }}</span>. Please check your email and click the link to complete your registration.</p>
+                        <h2 class="text-xl font-semibold text-ex-black3 dark:text-ex-white mb-4">Verification Link Sent</h2>
+                        <p class="text-ex-black1 dark:text-ex-white mb-8">
+                            We've sent a verification link to 
+                            <span class="text-ex-info">{{ verificationEmail || signupForm.email }}</span>. 
+                            Please check your email and click the link to complete your registration.
+                        </p>
                         <div class="mt-8">
                             <button @click="backToSignup" class="text-ex-info">
                                 Didn't receive the email? Try again
@@ -245,6 +299,9 @@ const togglePasswordVisibility = (inputId) => {
                 <!-- Signup Form -->
                 <div v-else>
                     <form @submit.prevent="signupSubmit" class="space-y-6">
+                        <!-- CSRF Token Field (hidden) -->
+                        <input type="hidden" name="_token" :value="$page.props.csrf_token">
+                        
                         <!-- Full Name Field -->
                         <div class="space-y-2">
                             <label class="block text-ex-black1 dark:text-ex-white text-lg">Full Name</label>

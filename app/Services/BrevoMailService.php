@@ -50,6 +50,9 @@ class BrevoMailService
             ]);
 
             if ($response->successful()) {
+                Log::info('Email sent successfully', [
+                    'message_id' => $response->json('messageId'),
+                ]);
                 return [
                     'success' => true,
                     'message_id' => $response->json('messageId'),

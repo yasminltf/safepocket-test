@@ -110,17 +110,8 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::middleware('guest')->group(function () {
-    Route::get('signup', [SignUpController::class, 'create'])
-        ->name('signup');
-
-    Route::post('signup', [SignUpController::class, 'store'])
-        ->name('signup.request');
-
-    Route::get('signup/verify/{token}', [SignUpController::class, 'verify'])
-        ->name('signup.verify');
-
-    Route::post('signup/complete', [SignUpController::class, 'complete'])
-        ->name('signup.complete');
+    // Signup routes are defined in auth.php
+    // Remove duplicate routes to avoid conflicts
 });
 
 Route::get('/offline', function () {
