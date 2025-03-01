@@ -1,0 +1,115 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Laravel\Socialite\Facades\Socialite;
+
+class SocialiteController extends Controller
+{
+    /**
+     * Redirect the user to the Google authentication page.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function redirectToGoogle()
+    {
+        Log::info('Redirecting to Google OAuth');
+        try {
+            return Socialite::driver('google')->redirect();
+        } catch (\Exception $e) {
+            Log::error('Error redirecting to Google: ' . $e->getMessage());
+            return redirect()->route('login')->with('error', 'Error redirecting to Google: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Obtain the user information from Google.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function handleGoogleCallback()
+    {
+        Log::info('Handling Google callback');
+        try {
+            $googleUser = Socialite::driver('google')->user();
+            Log::info('Google user retrieved', ['email' => $googleUser->getEmail()]);
+
+            // Check if user already exists with this Google ID
+            $user = User::where('google_id', $googleUser->getId())->first();
+
+            // If not found with Google ID, try to find by email
+            if (!$user) {
+                $user = User::where('email', $googleUser->getEmail())->first();
+
+                if ($user) {
+                    Log::info('Updating existing user with Google info', ['user_id' => $user->id]);
+                    // Update existing user with Google info
+                    $user->update([
+                        'google_id' => $googleUser->getId(),
+                        'avatar' => $googleUser->getAvatar(),
+                        'social_provider' => 'google',
+                        'email_verified_at' => now(), // Google accounts are already verified
+                        'name' => $googleUser->getName(),
+                    ]);
+                } else {
+                    Log::info('Creating new user from Google info', ['email' => $googleUser->getEmail()]);
+                    // Generate a username from the email
+                    $username = explode('@', $googleUser->getEmail())[0];
+                    // Make sure username is unique
+                    $baseUsername = $username;
+                    $i = 1;
+                    while (User::where('username', $username)->exists()) {
+                        $username = $baseUsername . $i;
+                        $i++;
+                    }
+
+                    // Create a new user
+                    $user = User::create([
+                        'name' => $googleUser->getName(),
+                        'username' => $username,
+                        'email' => $googleUser->getEmail(),
+                        'password' => Hash::make(Str::random(24)),
+                        'email_verified_at' => now(), // Google accounts are already verified
+                        'google_id' => $googleUser->getId(),
+                        'avatar' => $googleUser->getAvatar(),
+                        'social_provider' => 'google',
+                    ]);
+                }
+            } else {
+                Log::info('Found existing user with Google ID', ['user_id' => $user->id]);
+                Log::info('Updating existing user with Google info', ['user_id' => $user->id]);
+                // Update existing user with Google info
+                $user->update([
+                    'google_id' => $googleUser->getId(),
+                    'avatar' => $googleUser->getAvatar(),
+                    'social_provider' => 'google',
+                    'email_verified_at' => now(), // Google accounts are already verified
+                    'name' => $googleUser->getName(),
+                ]);
+
+                Log::info($user);
+
+                Log::info('User updated successfully', ['user_id' => $user->id]);
+            }
+
+            // Login the user
+            Auth::login($user);
+            Log::info('User logged in successfully', ['user_id' => $user->id]);
+
+            // Redirect to dashboard
+            return redirect()->route('dashboard');
+
+        } catch (\Exception $e) {
+            Log::error('Error in Google callback: ' . $e->getMessage());
+            // If there's an error, redirect back with error message
+            return redirect()->route('login')->with('error', 'Google authentication failed: ' . $e->getMessage());
+        }
+    }
+}

@@ -169,6 +169,11 @@ const togglePasswordVisibility = (inputId) => {
     const input = document.getElementById(inputId);
     input.type = input.type === 'password' ? 'text' : 'password';
 };
+
+// Function to handle Google SSO
+const handleGoogleAuth = () => {
+    window.location.href = route('auth.google');
+};
 </script>
 
 <template>
@@ -309,7 +314,7 @@ const togglePasswordVisibility = (inputId) => {
                             </div>
                             <span>{{ lang.auth.loginWithFacebook }}</span>
                         </button>
-                        <button type="button"
+                        <button type="button" @click="handleGoogleAuth"
                             class="flex items-center justify-center gap-2 bg-ex-black2 text-ex-white rounded-2xl py-4 px-4 border border-ex-black1">
                             <div>
                                 <img src="/images/social-media/google.svg" alt="Google" class="w-6 h-6" />
@@ -428,7 +433,7 @@ const togglePasswordVisibility = (inputId) => {
                                 </div>
                                 <span>{{ lang.auth.signupWithFacebook }}</span>
                             </button>
-                            <button type="button"
+                            <button type="button" @click="handleGoogleAuth"
                                 class="flex items-center justify-center gap-2 bg-ex-black2 text-ex-white rounded-2xl py-4 px-4 border border-ex-black1">
                                 <div>
                                     <img src="/images/social-media/google.svg" alt="Google" class="w-6 h-6" />
