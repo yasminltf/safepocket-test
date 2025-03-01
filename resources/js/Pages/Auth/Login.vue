@@ -5,6 +5,11 @@ import Icon from '@/Components/Icon.vue';
 import TextInput from '@/Components/TextInput.vue';
 import PWAInstallPrompt from '@/Components/PWAInstallPrompt.vue';
 
+// Add language imports
+import enLang from '@/lang/en.js';
+import etLang from '@/lang/et.js';
+import ruLang from '@/lang/ru.js';
+
 const props = defineProps({
     canResetPassword: Boolean,
     status: String,
@@ -18,6 +23,44 @@ const props = defineProps({
 const activeTabState = ref(props.activeTab);
 const showVerificationMessage = ref(false);
 const verificationEmail = ref(props.email || '');
+
+// Language related refs
+const currentLanguage = ref(localStorage.getItem('language') || 'en');
+const showLanguageSelector = ref(false);
+const languages = [
+    { code: 'en', name: 'English', flag: '/images/flags/us-flag.svg' },
+    { code: 'et', name: 'Estonian', flag: '/images/flags/et-flag.svg' },
+    { code: 'ru', name: 'Russian', flag: '/images/flags/ru-flag.svg' }
+];
+
+// Get the current language object
+const getLang = () => {
+    switch (currentLanguage.value) {
+        case 'et': return etLang;
+        case 'ru': return ruLang;
+        default: return enLang;
+    }
+};
+
+const lang = ref(getLang());
+
+// Update language when currentLanguage changes
+watch(currentLanguage, (newLang) => {
+    localStorage.setItem('language', newLang);
+    lang.value = getLang();
+});
+
+// Function to select language
+const selectLanguage = (langCode) => {
+    currentLanguage.value = langCode;
+    showLanguageSelector.value = false;
+};
+
+// Get the current language flag
+const getCurrentLanguageFlag = () => {
+    const language = languages.find(l => l.code === currentLanguage.value);
+    return language ? language.flag : '/images/flags/us-flag.svg';
+};
 
 // Get the CSRF token from page props
 const page = usePage();
@@ -165,24 +208,24 @@ const togglePasswordVisibility = (inputId) => {
                 <button @click="activeTabState = 'login'; showVerificationMessage = false"
                     class="flex-1 py-4 rounded-2xl text-lg font-semibold transition-all duration-300"
                     :class="activeTabState === 'login' ? 'bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white' : 'text-ex-gray5'">
-                    Login
+                    {{ lang.auth.login }}
                 </button>
                 <button @click="activeTabState = 'signup'; showVerificationMessage = activeTabState === 'signup' ? showVerificationMessage : false"
                     class="flex-1 py-4 rounded-2xl text-lg font-semibold transition-all duration-300"
                     :class="activeTabState === 'signup' ? 'bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white' : 'text-ex-gray5'">
-                    Signup
+                    {{ lang.auth.signup }}
                 </button>
             </div>
 
             <!-- Login Form -->
             <div v-if="activeTabState === 'login'">
                 <form @submit.prevent="loginSubmit" class="space-y-6">
-                    <h2 class="text-2xl font-bold text-center mb-8">Hi, Welcome Back! 👋</h2>
+                    <h2 class="text-2xl font-bold text-center mb-8">{{ lang.auth.welcomeBack }}</h2>
 
                     <div class="space-y-6">
                         <!-- Email Field -->
                         <div class="space-y-2">
-                            <label class="block text-ex-black1 dark:text-ex-white text-lg">Email</label>
+                            <label class="block text-ex-black1 dark:text-ex-white text-lg">{{ lang.profile.email }}</label>
                             <div class="relative">
                                 <div class="absolute left-4 top-1/2 -translate-y-1/2">
                                     <div class="text-ex-gray5">
@@ -192,7 +235,7 @@ const togglePasswordVisibility = (inputId) => {
                                 <input 
                                     v-model="loginForm.email" 
                                     type="email" 
-                                    placeholder="Enter Your Email" 
+                                    :placeholder="lang.auth.enterEmail" 
                                     class="w-full bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-4 py-4 placeholder-ex-gray5 border border-ex-black1 focus:outline-none focus:border-ex-info"
                                     required
                                 />
@@ -204,7 +247,7 @@ const togglePasswordVisibility = (inputId) => {
 
                         <!-- Password Field -->
                         <div class="space-y-2">
-                            <label class="block text-ex-black1 dark:text-ex-white text-lg">Password</label>
+                            <label class="block text-ex-black1 dark:text-ex-white text-lg">{{ lang.settings.password }}</label>
                             <div class="relative">
                                 <div class="absolute left-4 top-1/2 -translate-y-1/2">
                                     <div class="text-ex-gray5">
@@ -214,7 +257,7 @@ const togglePasswordVisibility = (inputId) => {
                                 <input 
                                     v-model="loginForm.password" 
                                     type="password" 
-                                    placeholder="Enter Your Password" 
+                                    :placeholder="lang.auth.enterPassword" 
                                     class="w-full bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-4 py-4 placeholder-ex-gray5 border border-ex-black1 focus:outline-none focus:border-ex-info"
                                     required
                                 />
@@ -237,16 +280,16 @@ const togglePasswordVisibility = (inputId) => {
                                     class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white opacity-0 peer-checked:opacity-100 transition-opacity"
                                     size="sm" />
                             </div>
-                            <span class="text-ex-black1 dark:text-ex-white">Remember Me</span>
+                            <span class="text-ex-black1 dark:text-ex-white">{{ lang.auth.rememberMe }}</span>
                         </label>
                         <Link :href="route('password.request')" class="text-ex-error">
-                            Forgot Password?
+                            {{ lang.auth.forgotPassword }}
                         </Link>
                     </div>
 
                     <button type="submit" class="w-full bg-ex-gray2 dark:bg-dark-ex-gray2 text-ex-white rounded-2xl py-4 font-semibold mt-8"
                         :disabled="loginForm.processing">
-                        Login
+                        {{ lang.auth.login }}
                     </button>
                 </form>
 
@@ -254,24 +297,24 @@ const togglePasswordVisibility = (inputId) => {
                 <div class="mt-8">
                     <div class="flex items-center gap-4 mb-6">
                         <hr class="flex-1 border-ex-black2" />
-                        <span class="text-ex-gray5">Or With</span>
+                        <span class="text-ex-gray5">{{ lang.common.or }}</span>
                         <hr class="flex-1 border-ex-black2" />
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
                         <button type="button"
                             class="flex items-center justify-center gap-2 bg-ex-black2 text-ex-white rounded-2xl py-4 px-4 border border-ex-black1">
-                            <div class="text-[#1877F2]">
-                                <Icon name="Facebook" size="xl" />
+                            <div>
+                                <img src="/images/social-media/facebook.svg" alt="Facebook" class="w-6 h-6" />
                             </div>
-                            <span>Login With Facebook</span>
+                            <span>{{ lang.auth.loginWithFacebook }}</span>
                         </button>
                         <button type="button"
                             class="flex items-center justify-center gap-2 bg-ex-black2 text-ex-white rounded-2xl py-4 px-4 border border-ex-black1">
                             <div>
-                                <Icon name="Google" size="xl" />
+                                <img src="/images/social-media/google.svg" alt="Google" class="w-6 h-6" />
                             </div>
-                            <span>Login With Google</span>
+                            <span>{{ lang.auth.loginWithGoogle }}</span>
                         </button>
                     </div>
                 </div>
@@ -282,15 +325,15 @@ const togglePasswordVisibility = (inputId) => {
                 <!-- Verification Message -->
                 <div v-if="showVerificationMessage" class="py-4 min-h-[50vh]">
                     <div class="text-center py-8">
-                        <h2 class="text-xl font-semibold text-ex-black3 dark:text-ex-white mb-4">Verification Link Sent</h2>
+                        <h2 class="text-xl font-semibold text-ex-black3 dark:text-ex-white mb-4">{{ lang.auth.verificationLinkSent }}</h2>
                         <p class="text-ex-black1 dark:text-ex-white mb-8">
-                            We've sent a verification link to 
+                            {{ lang.auth.verificationEmailSent }}
                             <span class="text-ex-info">{{ verificationEmail || signupForm.email }}</span>. 
-                            Please check your email and click the link to complete your registration.
+                            {{ lang.auth.checkEmailAndClick }}
                         </p>
                         <div class="mt-8">
                             <button @click="backToSignup" class="text-ex-info">
-                                Didn't receive the email? Try again
+                                {{ lang.auth.didntReceiveEmail }}
                             </button>
                         </div>
                     </div>
@@ -304,7 +347,7 @@ const togglePasswordVisibility = (inputId) => {
                         
                         <!-- Full Name Field -->
                         <div class="space-y-2">
-                            <label class="block text-ex-black1 dark:text-ex-white text-lg">Full Name</label>
+                            <label class="block text-ex-black1 dark:text-ex-white text-lg">{{ lang.profile.fullName }}</label>
                             <div class="relative">
                                 <div class="absolute left-4 top-1/2 -translate-y-1/2">
                                     <div class="text-ex-gray5">
@@ -314,7 +357,7 @@ const togglePasswordVisibility = (inputId) => {
                                 <input 
                                     v-model="signupForm.full_name" 
                                     type="text" 
-                                    placeholder="Enter Your Full Name" 
+                                    :placeholder="lang.auth.enterFullName" 
                                     class="w-full bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-4 py-4 placeholder-ex-gray5 border border-ex-black1 focus:outline-none focus:border-ex-info"
                                     required
                                 />
@@ -326,7 +369,7 @@ const togglePasswordVisibility = (inputId) => {
 
                         <!-- Email Field -->
                         <div class="space-y-2">
-                            <label class="block text-ex-black1 dark:text-ex-white text-lg">Email</label>
+                            <label class="block text-ex-black1 dark:text-ex-white text-lg">{{ lang.profile.email }}</label>
                             <div class="relative">
                                 <div class="absolute left-4 top-1/2 -translate-y-1/2">
                                     <div class="text-ex-gray5">
@@ -336,7 +379,7 @@ const togglePasswordVisibility = (inputId) => {
                                 <input 
                                     v-model="signupForm.email" 
                                     type="email" 
-                                    placeholder="Enter Your Email" 
+                                    :placeholder="lang.auth.enterEmail" 
                                     class="w-full bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-4 py-4 placeholder-ex-gray5 border border-ex-black1 focus:outline-none focus:border-ex-info"
                                     required
                                 />
@@ -357,7 +400,7 @@ const togglePasswordVisibility = (inputId) => {
                                     class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white opacity-0 peer-checked:opacity-100 transition-opacity"
                                     size="sm" />
                             </div>
-                            <span class="text-ex-black1 dark:text-ex-white font-semibold text-sm">I Accept Terms Of Use & Privacy Policy</span>
+                            <span class="text-ex-black1 dark:text-ex-white font-semibold text-sm">{{ lang.auth.acceptTerms }}</span>
                         </label>
                         <div v-if="signupForm.errors.accept_terms" class="text-ex-error text-sm mt-1">
                             {{ signupForm.errors.accept_terms }}
@@ -365,7 +408,7 @@ const togglePasswordVisibility = (inputId) => {
 
                         <button type="submit" class="w-full bg-ex-success text-ex-white rounded-xl py-3 font-semibold disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-ex-gray2 dark:disabled:bg-dark-ex-gray2"
                             :disabled="signupForm.processing || checkCantSubmit()">
-                            Signup
+                            {{ lang.auth.signup }}
                         </button>
                     </form>
 
@@ -373,24 +416,24 @@ const togglePasswordVisibility = (inputId) => {
                     <div class="mt-8">
                         <div class="flex items-center gap-4 mb-6">
                             <hr class="flex-1 border-ex-black2" />
-                            <span class="text-ex-gray5">Or With</span>
+                            <span class="text-ex-gray5">{{ lang.common.or }}</span>
                             <hr class="flex-1 border-ex-black2" />
                         </div>
 
                         <div class="grid grid-cols-2 gap-4">
                             <button type="button"
                                 class="flex items-center justify-center gap-2 bg-ex-black2 text-ex-white rounded-2xl py-4 px-4 border border-ex-black1">
-                                <div class="text-[#1877F2]">
-                                    <Icon name="Facebook" size="xl" />
+                                <div>
+                                    <img src="/images/social-media/facebook.svg" alt="Facebook" class="w-6 h-6" />
                                 </div>
-                                <span>Login With Facebook</span>
+                                <span>{{ lang.auth.signupWithFacebook }}</span>
                             </button>
                             <button type="button"
                                 class="flex items-center justify-center gap-2 bg-ex-black2 text-ex-white rounded-2xl py-4 px-4 border border-ex-black1">
                                 <div>
-                                    <Icon name="Google" size="xl" />
+                                    <img src="/images/social-media/google.svg" alt="Google" class="w-6 h-6" />
                                 </div>
-                                <span>Login With Google</span>
+                                <span>{{ lang.auth.signupWithGoogle }}</span>
                             </button>
                         </div>
                     </div>
@@ -398,11 +441,34 @@ const togglePasswordVisibility = (inputId) => {
             </div>
 
             <!-- Language Selector - Always visible -->
-            <div class="flex justify-center items-center gap-1 mt-8 pb-4">
-                <span class="text-ex-black1 dark:text-ex-white">Language</span>
-                <div class="flex items-center gap-1 text-ex-black1 dark:text-ex-white">
+            <div class="flex justify-center items-center gap-1 mt-8 pb-4 relative">
+                <span class="text-ex-black1 dark:text-ex-white">{{ lang.language.title }}</span>
+                <div 
+                    @click="showLanguageSelector = !showLanguageSelector" 
+                    class="flex items-center gap-1 text-ex-black1 dark:text-ex-white cursor-pointer"
+                >
                     <Icon name="arrow-down" />
-                    <img src="/images/us-flag.svg" alt="US" class="w-6 h-4" />
+                    <img :src="getCurrentLanguageFlag()" :alt="currentLanguage.toUpperCase()" class="w-6 h-4" />
+                </div>
+                
+                <!-- Language Dropdown -->
+                <div 
+                    v-if="showLanguageSelector" 
+                    class="absolute bottom-full mb-2 bg-ex-white dark:bg-dark-ex-white rounded-xl shadow-lg p-2 w-40 z-50"
+                >
+                    <div 
+                        v-for="language in languages" 
+                        :key="language.code"
+                        @click="selectLanguage(language.code)"
+                        class="flex items-center justify-between p-2 hover:bg-ex-gray1 dark:hover:bg-dark-ex-gray1 rounded-lg cursor-pointer"
+                        :class="{'bg-ex-gray1 dark:bg-dark-ex-gray1': currentLanguage === language.code}"
+                    >
+                        <div class="flex items-center gap-2">
+                            <img :src="language.flag" :alt="language.code.toUpperCase()" class="w-6 h-4" />
+                            <span class="text-ex-black1 dark:text-ex-white">{{ language.name }}</span>
+                        </div>
+                        <div v-if="currentLanguage === language.code" class="w-3 h-3 bg-ex-success rounded-full"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -413,43 +479,4 @@ const togglePasswordVisibility = (inputId) => {
 </template>
 
 <style scoped>
-.animated-gradients {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    z-index: 0;
-}
-
-.gradient-circle {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(80px);
-}
-
-.blue {
-    background: radial-gradient(circle, rgba(59, 130, 246, 0.5) 0%, rgba(37, 99, 235, 0.2) 100%);
-    animation: float 8s ease-in-out infinite;
-}
-
-.green {
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.5) 0%, rgba(5, 150, 105, 0.2) 100%);
-    animation: float 10s ease-in-out infinite 1s;
-}
-
-.red {
-    background: radial-gradient(circle, rgba(239, 68, 68, 0.5) 0%, rgba(220, 38, 38, 0.2) 100%);
-    animation: float 9s ease-in-out infinite 0.5s;
-}
-
-@keyframes float {
-    0%, 100% {
-        transform: translateY(0);
-    }
-    50% {
-        transform: translateY(-20px);
-    }
-}
 </style>

@@ -170,6 +170,7 @@ export default {
         verified: 'Verified',
         off: 'Off',
         on: 'On',
+        or: 'Or With',
         acceptAndActivate: 'Accept And Activate',
         unableToAccessCamera: 'Unable to access camera. Please ensure camera permissions are granted.',
         acceptAndContinue: 'Accept And Continue',
@@ -199,7 +200,18 @@ export default {
         loginWithFacebook: 'Login with Facebook',
         loginWithGoogle: 'Login with Google',
         signupWithFacebook: 'Signup with Facebook',
-        signupWithGoogle: 'Signup with Google'
+        signupWithGoogle: 'Signup with Google',
+        welcomeBack: 'Hi, Welcome Back! 👋',
+        enterEmail: 'Enter Your Email',
+        enterPassword: 'Enter Your Password',
+        enterFullName: 'Enter Your Full Name',
+        rememberMe: 'Remember Me',
+        forgotPassword: 'Forgot Password?',
+        acceptTerms: 'I Accept Terms Of Use & Privacy Policy',
+        verificationLinkSent: 'Verification Link Sent',
+        verificationEmailSent: "We've sent a verification link to",
+        checkEmailAndClick: 'Please check your email and click the link to complete your registration.',
+        didntReceiveEmail: "Didn't receive the email? Try again"
     },
     verification: {
         passport: 'Passport',

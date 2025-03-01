@@ -144,7 +144,8 @@ export default {
         verified: 'Kinnitatud',
         off: 'Väljas',
         on: 'Sisse',
-        acceptAndActivate: 'Kinnita ja aktiveeri',
+        or: 'Või',
+        acceptAndActivate: 'Nõustu ja aktiveeri',
         unableToAccessCamera: 'Kaamerale juurdepääs ebaõnnestus. Palun kontrollige kaamera õigusi seadetes.',
         cameraPermissionDenied: 'Kaamera juurdepääs keelati. Jätkamiseks lubage kaamera õigused seadetes.',
         noCameraFound: 'Teie seadmest ei leitud kaamerat.',
@@ -171,12 +172,23 @@ export default {
         cameraInUse: 'Kaamera on praegu teise rakenduse poolt kasutusel. Palun sulgege teised rakendused, mis võivad kaamerat kasutada.'
     },
     auth: {
-        login: 'Logi Sisse',
+        login: 'Logi sisse',
         signup: 'Registreeri',
-        loginWithFacebook: 'Logi Sisse Facebookiga',
-        loginWithGoogle: 'Logi Sisse Google\'ga',
+        loginWithFacebook: 'Logi sisse Facebookiga',
+        loginWithGoogle: 'Logi sisse Google\'iga',
         signupWithFacebook: 'Registreeri Facebookiga',
-        signupWithGoogle: 'Registreeri Google\'ga'
+        signupWithGoogle: 'Registreeri Google\'iga',
+        welcomeBack: 'Tere tulemast tagasi! 👋',
+        enterEmail: 'Sisesta oma e-post',
+        enterPassword: 'Sisesta oma parool',
+        enterFullName: 'Sisesta oma täisnimi',
+        rememberMe: 'Jäta mind meelde',
+        forgotPassword: 'Unustasid parooli?',
+        acceptTerms: 'Nõustun kasutustingimuste ja privaatsuspoliitikaga',
+        verificationLinkSent: 'Kinnituslink saadetud',
+        verificationEmailSent: 'Saatsime kinnituslingi aadressile',
+        checkEmailAndClick: 'Palun kontrolli oma e-posti ja kliki lingil, et registreerimine lõpetada.',
+        didntReceiveEmail: 'Ei saanud e-kirja? Proovi uuesti'
     },
     verification: {
         passport: 'Pass',
