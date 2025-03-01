@@ -14,7 +14,7 @@ const props = defineProps({
     }
 });
 
-const activeTab = ref('login');
+const activeTabState = ref(props.activeTab);
 const showVerificationMessage = ref(false);
 const verificationEmail = ref('');
 
@@ -22,7 +22,7 @@ onMounted(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const tabParam = urlParams.get('tab');
     if (tabParam === 'register' || tabParam === 'signup') {
-        activeTab.value = 'signup';
+        activeTabState.value = 'signup';
     }
     
     // If we have a status from the server, show the verification message
@@ -110,121 +110,141 @@ const togglePasswordVisibility = (inputId) => {
 
         <!-- Login/Signup Container with Rounded Top Corners -->
         <div class="bg-ex-white dark:bg-dark-ex-white rounded-t-[32px] px-6 pt-6 pb-4 relative -mt-4 xs:w-full md:w-2/3 lg:w-1/3 mx-auto">
-            <!-- Verification Message Screen -->
-            <div v-if="showVerificationMessage" class="py-8">
-                <div class="flex items-center mb-6">
-                    <button @click="backToSignup" class="flex items-center text-ex-black3 dark:text-ex-white">
-                        <Icon name="Arrow---Left-3" size="xl" />
-                        <span class="ml-2 text-xl font-semibold">Verification Code</span>
+            <!-- Tabs - Always visible -->
+            <div class="bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-2xl p-1 flex mb-8">
+                <button @click="activeTabState = 'login'; showVerificationMessage = false"
+                    class="flex-1 py-4 rounded-2xl text-lg font-semibold transition-all duration-300"
+                    :class="activeTabState === 'login' ? 'bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white' : 'text-ex-gray5'">
+                    Login
+                </button>
+                <button @click="activeTabState = 'signup'; showVerificationMessage = activeTabState === 'signup' ? showVerificationMessage : false"
+                    class="flex-1 py-4 rounded-2xl text-lg font-semibold transition-all duration-300"
+                    :class="activeTabState === 'signup' ? 'bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white' : 'text-ex-gray5'">
+                    Signup
+                </button>
+            </div>
+
+            <!-- Login Form -->
+            <div v-if="activeTabState === 'login'">
+                <form @submit.prevent="loginSubmit" class="space-y-6">
+                    <h2 class="text-2xl font-bold text-center mb-8">Hi, Welcome Back! 👋</h2>
+
+                    <div class="space-y-6">
+                        <!-- Email Field -->
+                        <div class="space-y-2">
+                            <label class="block text-ex-black1 dark:text-ex-white text-lg">Email</label>
+                            <div class="relative">
+                                <div class="absolute left-4 top-1/2 -translate-y-1/2">
+                                    <div class="text-ex-gray5">
+                                        <Icon name="Message-3" size="2xl" />
+                                    </div>
+                                </div>
+                                <input 
+                                    v-model="loginForm.email" 
+                                    type="email" 
+                                    placeholder="Enter Your Email" 
+                                    class="w-full bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-4 py-4 placeholder-ex-gray5 border border-ex-black1 focus:outline-none focus:border-ex-info"
+                                    required
+                                />
+                            </div>
+                            <div v-if="loginForm.errors.email" class="text-ex-error text-sm mt-1">
+                                {{ loginForm.errors.email }}
+                            </div>
+                        </div>
+
+                        <!-- Password Field -->
+                        <div class="space-y-2">
+                            <label class="block text-ex-black1 dark:text-ex-white text-lg">Password</label>
+                            <div class="relative">
+                                <div class="absolute left-4 top-1/2 -translate-y-1/2">
+                                    <div class="text-ex-gray5">
+                                        <Icon name="lock-7" size="2xl" />
+                                    </div>
+                                </div>
+                                <input 
+                                    v-model="loginForm.password" 
+                                    type="password" 
+                                    placeholder="Enter Your Password" 
+                                    class="w-full bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-4 py-4 placeholder-ex-gray5 border border-ex-black1 focus:outline-none focus:border-ex-info"
+                                    required
+                                />
+                            </div>
+                            <div v-if="loginForm.errors.password" class="text-ex-error text-sm mt-1">
+                                {{ loginForm.errors.password }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center">
+                        <label class="flex items-center gap-2">
+                            <div class="relative w-5 h-5">
+                                <input type="checkbox" v-model="loginForm.remember"
+                                    class="peer absolute opacity-0 w-5 h-5" />
+                                <div
+                                    class="w-5 h-5 border-2 border-ex-gray5 rounded-md peer-checked:bg-ex-info peer-checked:border-ex-info transition-all">
+                                </div>
+                                <Icon name="check-mark"
+                                    class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white opacity-0 peer-checked:opacity-100 transition-opacity"
+                                    size="sm" />
+                            </div>
+                            <span class="text-ex-black1 dark:text-ex-white">Remember Me</span>
+                        </label>
+                        <Link :href="route('password.request')" class="text-ex-error">
+                            Forgot Password?
+                        </Link>
+                    </div>
+
+                    <button type="submit" class="w-full bg-ex-gray2 dark:bg-dark-ex-gray2 text-ex-white rounded-2xl py-4 font-semibold mt-8"
+                        :disabled="loginForm.processing">
+                        Login
                     </button>
-                </div>
-                
-                <div class="text-center py-12">
-                    <h2 class="text-xl font-semibold text-ex-black3 dark:text-ex-white mb-4">Link Sent Your Email....</h2>
-                    <p class="text-ex-gray5 mb-8">We've sent a verification link to <span class="text-ex-info">{{ verificationEmail }}</span>. Please check your email and click the link to complete your registration.</p>
-                    <div class="mt-8">
-                        <button @click="backToSignup" class="text-ex-info">
-                            Didn't receive the email? Try again
+                </form>
+
+                <!-- Social Login Section for Login -->
+                <div class="mt-8">
+                    <div class="flex items-center gap-4 mb-6">
+                        <hr class="flex-1 border-ex-black2" />
+                        <span class="text-ex-gray5">Or With</span>
+                        <hr class="flex-1 border-ex-black2" />
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <button type="button"
+                            class="flex items-center justify-center gap-2 bg-ex-black2 text-ex-white rounded-2xl py-4 px-4 border border-ex-black1">
+                            <div class="text-[#1877F2]">
+                                <Icon name="Facebook" size="xl" />
+                            </div>
+                            <span>Login With Facebook</span>
+                        </button>
+                        <button type="button"
+                            class="flex items-center justify-center gap-2 bg-ex-black2 text-ex-white rounded-2xl py-4 px-4 border border-ex-black1">
+                            <div>
+                                <Icon name="Google" size="xl" />
+                            </div>
+                            <span>Login With Google</span>
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- Regular Login/Signup Forms -->
-            <div v-else>
-                <!-- Tabs -->
-                <div class="bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-2xl p-1 flex mb-8">
-                    <button @click="activeTab = 'login'"
-                        class="flex-1 py-4 rounded-2xl text-lg font-semibold transition-all duration-300"
-                        :class="activeTab === 'login' ? 'bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white' : 'text-ex-gray5'">
-                        Login
-                    </button>
-                    <button @click="activeTab = 'signup'"
-                        class="flex-1 py-4 rounded-2xl text-lg font-semibold transition-all duration-300"
-                        :class="activeTab === 'signup' ? 'bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white' : 'text-ex-gray5'">
-                        Signup
-                    </button>
+            <!-- Signup Section -->
+            <div v-if="activeTabState === 'signup'">
+                <!-- Verification Message -->
+                <div v-if="showVerificationMessage" class="py-4">
+                    <div class="text-center py-8">
+                        <h2 class="text-xl font-semibold text-ex-black3 dark:text-ex-white mb-4">Link Sent to Your Email</h2>
+                        <p class="text-ex-gray5 mb-8">We've sent a verification link to <span class="text-ex-info">{{ verificationEmail }}</span>. Please check your email and click the link to complete your registration.</p>
+                        <div class="mt-8">
+                            <button @click="backToSignup" class="text-ex-info">
+                                Didn't receive the email? Try again
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Forms Container -->
-                <div>
-                    <!-- Login Form -->
-                    <form v-if="activeTab === 'login'" @submit.prevent="loginSubmit" class="space-y-6">
-                        <h2 class="text-2xl font-bold text-center mb-8">Hi, Welcome Back! 👋</h2>
-
-                        <div class="space-y-6">
-                            <!-- Email Field -->
-                            <div class="space-y-2">
-                                <label class="block text-ex-black1 dark:text-ex-white text-lg">Email</label>
-                                <div class="relative">
-                                    <div class="absolute left-4 top-1/2 -translate-y-1/2">
-                                        <div class="text-ex-gray5">
-                                            <Icon name="Message-3" size="2xl" />
-                                        </div>
-                                    </div>
-                                    <input 
-                                        v-model="loginForm.email" 
-                                        type="email" 
-                                        placeholder="Enter Your Email" 
-                                        class="w-full bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-4 py-4 placeholder-ex-gray5 border border-ex-black1 focus:outline-none focus:border-ex-info"
-                                        required
-                                    />
-                                </div>
-                                <div v-if="loginForm.errors.email" class="text-ex-error text-sm mt-1">
-                                    {{ loginForm.errors.email }}
-                                </div>
-                            </div>
-
-                            <!-- Password Field -->
-                            <div class="space-y-2">
-                                <label class="block text-ex-black1 dark:text-ex-white text-lg">Password</label>
-                                <div class="relative">
-                                    <div class="absolute left-4 top-1/2 -translate-y-1/2">
-                                        <div class="text-ex-gray5">
-                                            <Icon name="lock-7" size="2xl" />
-                                        </div>
-                                    </div>
-                                    <input 
-                                        v-model="loginForm.password" 
-                                        type="password" 
-                                        placeholder="Enter Your Password" 
-                                        class="w-full bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-4 py-4 placeholder-ex-gray5 border border-ex-black1 focus:outline-none focus:border-ex-info"
-                                        required
-                                    />
-                                </div>
-                                <div v-if="loginForm.errors.password" class="text-ex-error text-sm mt-1">
-                                    {{ loginForm.errors.password }}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex justify-between items-center">
-                            <label class="flex items-center gap-2">
-                                <div class="relative w-5 h-5">
-                                    <input type="checkbox" v-model="loginForm.remember"
-                                        class="peer absolute opacity-0 w-5 h-5" />
-                                    <div
-                                        class="w-5 h-5 border-2 border-ex-gray5 rounded-md peer-checked:bg-ex-info peer-checked:border-ex-info transition-all">
-                                    </div>
-                                    <Icon name="check-mark"
-                                        class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white opacity-0 peer-checked:opacity-100 transition-opacity"
-                                        size="sm" />
-                                </div>
-                                <span class="text-ex-black1 dark:text-ex-white">Remember Me</span>
-                            </label>
-                            <Link :href="route('password.request')" class="text-ex-error">
-                                Forgot Password?
-                            </Link>
-                        </div>
-
-                        <button type="submit" class="w-full bg-ex-gray2 dark:bg-dark-ex-gray2 text-ex-white rounded-2xl py-4 font-semibold mt-8"
-                            :disabled="loginForm.processing">
-                            Login
-                        </button>
-                    </form>
-
-                    <!-- Signup Form -->
-                    <form v-else @submit.prevent="signupSubmit" class="space-y-6">
+                <!-- Signup Form -->
+                <div v-else>
+                    <form @submit.prevent="signupSubmit" class="space-y-6">
                         <!-- Full Name Field -->
                         <div class="space-y-2">
                             <label class="block text-ex-black1 dark:text-ex-white text-lg">Full Name</label>
@@ -292,7 +312,7 @@ const togglePasswordVisibility = (inputId) => {
                         </button>
                     </form>
 
-                    <!-- Social Login Section -->
+                    <!-- Social Login Section for Signup -->
                     <div class="mt-8">
                         <div class="flex items-center gap-4 mb-6">
                             <hr class="flex-1 border-ex-black2" />
@@ -317,15 +337,15 @@ const togglePasswordVisibility = (inputId) => {
                             </button>
                         </div>
                     </div>
+                </div>
+            </div>
 
-                    <!-- Language Selector -->
-                    <div class="flex justify-center items-center gap-1 mt-8 pb-4">
-                        <span class="text-ex-black1 dark:text-ex-white">Language</span>
-                        <div class="flex items-center gap-1 text-ex-black1 dark:text-ex-white">
-                            <Icon name="arrow-down" />
-                            <img src="/images/us-flag.svg" alt="US" class="w-6 h-4" />
-                        </div>
-                    </div>
+            <!-- Language Selector - Always visible -->
+            <div class="flex justify-center items-center gap-1 mt-8 pb-4">
+                <span class="text-ex-black1 dark:text-ex-white">Language</span>
+                <div class="flex items-center gap-1 text-ex-black1 dark:text-ex-white">
+                    <Icon name="arrow-down" />
+                    <img src="/images/us-flag.svg" alt="US" class="w-6 h-4" />
                 </div>
             </div>
         </div>
@@ -350,5 +370,29 @@ const togglePasswordVisibility = (inputId) => {
     position: absolute;
     border-radius: 50%;
     filter: blur(80px);
+}
+
+.blue {
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.5) 0%, rgba(37, 99, 235, 0.2) 100%);
+    animation: float 8s ease-in-out infinite;
+}
+
+.green {
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.5) 0%, rgba(5, 150, 105, 0.2) 100%);
+    animation: float 10s ease-in-out infinite 1s;
+}
+
+.red {
+    background: radial-gradient(circle, rgba(239, 68, 68, 0.5) 0%, rgba(220, 38, 38, 0.2) 100%);
+    animation: float 9s ease-in-out infinite 0.5s;
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-20px);
+    }
 }
 </style>
