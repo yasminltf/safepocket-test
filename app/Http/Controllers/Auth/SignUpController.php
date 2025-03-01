@@ -4,23 +4,33 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\BrevoMailService;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
-use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Facades\Mail;
-use App\Mail\SignUpVerification;
+use Illuminate\Support\Facades\Log;
 
 class SignUpController extends Controller
 {
+    /**
+     * Display the signup view.
+     */
     public function create()
     {
-        return Inertia::render('Auth/SignUp');
+        return Inertia::render('Auth/Login', [
+            'activeTab' => 'signup'
+        ]);
     }
 
-    public function store(Request $request)
+    /**
+     * Handle an incoming signup request.
+     */
+    public function store(Request $request, BrevoMailService $brevoMailService)
     {
         $request->validate([
             'full_name' => 'required|string|max:255',
@@ -28,38 +38,41 @@ class SignUpController extends Controller
             'accept_terms' => 'required|accepted',
         ]);
 
-        // Create a temporary token
+        // Generate a unique token for this signup
         $token = Str::random(64);
 
-        // Store the signup data in cache for 24 hours
-        cache()->put("signup_{$token}", [
+        // Store the signup data in cache for 1 hour
+        Cache::put("signup_{$token}", [
             'full_name' => $request->full_name,
             'email' => $request->email,
-        ], now()->addHours(24));
+        ], now()->addHour());
 
-        // Generate signed URL for email verification
+        // Generate a signed URL for verification
         $verificationUrl = URL::temporarySignedRoute(
             'signup.verify',
-            now()->addHours(24),
+            now()->addMinutes(30),
             ['token' => $token]
         );
 
         // Send verification email
-        Mail::to($request->email)->send(new SignUpVerification($verificationUrl));
+        $brevoMailService->sendVerificationEmail(
+            $request->email,
+            $request->full_name,
+            $verificationUrl
+        );
 
         return back()->with('status', 'verification-link-sent');
     }
 
+    /**
+     * Verify the signup token and show the complete signup form.
+     */
     public function verify(Request $request, $token)
     {
-        if (!$request->hasValidSignature()) {
-            abort(401);
-        }
+        $signupData = Cache::get("signup_{$token}");
 
-        $signupData = cache()->get("signup_{$token}");
-        
         if (!$signupData) {
-            abort(404);
+            return redirect()->route('signup')->with('error', 'Invalid or expired verification link.');
         }
 
         return Inertia::render('Auth/CompleteSignUp', [
@@ -68,6 +81,9 @@ class SignUpController extends Controller
         ]);
     }
 
+    /**
+     * Complete the signup process and create the user.
+     */
     public function complete(Request $request)
     {
         $request->validate([
@@ -76,24 +92,25 @@ class SignUpController extends Controller
             'token' => 'required|string',
         ]);
 
-        $signupData = cache()->get("signup_{$request->token}");
-        
+        $signupData = Cache::get("signup_{$request->token}");
+
         if (!$signupData) {
-            abort(404);
+            return redirect()->route('signup')->with('error', 'Invalid or expired token.');
         }
 
+        // Create the user
         $user = User::create([
             'name' => $signupData['full_name'],
-            'username' => $request->username,
             'email' => $signupData['email'],
+            'username' => $request->username,
             'password' => Hash::make($request->password),
         ]);
 
-        event(new Registered($user));
+        // Remove the signup data from cache
+        Cache::forget("signup_{$request->token}");
 
-        auth()->login($user);
-
-        cache()->forget("signup_{$request->token}");
+        // Log the user in
+        Auth::login($user);
 
         return redirect()->route('dashboard');
     }

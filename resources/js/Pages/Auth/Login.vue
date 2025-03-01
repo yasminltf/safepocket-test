@@ -5,6 +5,15 @@ import Icon from '@/Components/Icon.vue';
 import TextInput from '@/Components/TextInput.vue';
 import PWAInstallPrompt from '@/Components/PWAInstallPrompt.vue';
 
+const props = defineProps({
+    canResetPassword: Boolean,
+    status: String,
+    activeTab: {
+        type: String,
+        default: 'login'
+    }
+});
+
 const activeTab = ref('login');
 const showVerificationMessage = ref(false);
 const verificationEmail = ref('');
@@ -14,6 +23,12 @@ onMounted(() => {
     const tabParam = urlParams.get('tab');
     if (tabParam === 'register' || tabParam === 'signup') {
         activeTab.value = 'signup';
+    }
+    
+    // If we have a status from the server, show the verification message
+    if (props.status === 'verification-link-sent') {
+        verificationEmail.value = signupForm.email;
+        showVerificationMessage.value = true;
     }
 });
 
@@ -45,14 +60,11 @@ const loginSubmit = () => {
 
 const signupSubmit = () => {
     verificationEmail.value = signupForm.email;
-    signupForm.post(route('signup.request'), {
+    signupForm.post(route('signup.store'), {
         onSuccess: () => {
             showVerificationMessage.value = true;
-            signupForm.reset('full_name', 'email', 'password', 'password_confirmation', 'accept_terms');
+            signupForm.reset();
         },
-        onError: (errors) => {
-            console.error('Signup errors:', errors);
-        }
     });
 };
 
