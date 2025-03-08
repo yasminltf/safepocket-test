@@ -3,18 +3,28 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class TransactionController extends Controller
 {
     public function index()
     {
-        return Inertia::render('Transaction/Index');
+        $user = Auth::user();
+
+        return Inertia::render('Transaction/Index', [
+            'canCreateTransaction' => $user->canCreateTransaction(),
+            'transactions' => [],
+        ]);
     }
 
     public function create()
     {
-        return Inertia::render('Transaction/Create');
+        $user = Auth::user();
+
+        return Inertia::render('Transaction/Create', [
+            'canCreateTransaction' => $user->canCreateTransaction(),
+        ]);
     }
 
     public function store(Request $request)
