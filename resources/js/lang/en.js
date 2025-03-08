@@ -346,7 +346,10 @@ export default {
             pending: 'Pending',
             filters: 'Filters',
             deposit: 'Deposit',
-            withdraw: 'Withdraw'
+            withdraw: 'Withdraw',
+            noTransactions: 'You don\'t have any transactions yet',
+            noPendingTransactions: 'You don\'t have any pending transactions yet',
+            noCompletedTransactions: 'You don\'t have any completed transactions yet'
         }
     },
     navigation: {

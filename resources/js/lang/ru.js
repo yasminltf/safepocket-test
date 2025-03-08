@@ -279,7 +279,10 @@ export default {
             pending: 'В Ожидании',
             filters: 'Фильтры',
             deposit: 'Пополнение',
-            withdraw: 'Вывод'
+            withdraw: 'Вывод',
+            noTransactions: 'У вас пока нет транзакций',
+            noPendingTransactions: 'У вас пока нет ожидающих транзакций',
+            noCompletedTransactions: 'У вас пока нет завершенных транзакций'
         }
     },
     navigation: {

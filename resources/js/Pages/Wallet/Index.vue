@@ -6,51 +6,58 @@ import PageHeader from '@/Components/PageHeader.vue';
 import { Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
-const balance = '450.00';
+const props = defineProps({
+    balance: Number,
+    transactions: Array
+});
+
+const balance = props.balance;
 const showFilters = ref(false);
 
 const handleFilter = (filters) => {
-    // TODO: Implement filter logic
     console.log('Filters:', filters);
 };
 
-const pendingTransactions = [
-    {
-        id: 1,
-        name: 'Arsin',
-        phone: '+989336670092',
-        date: '2024 29 December 21:54',
-        amount: '450',
-        type: 'deposit'
-    },
-    {
-        id: 2,
-        name: 'Arash',
-        phone: '+989336670092',
-        date: '2024 29 December 21:54',
-        amount: '360',
-        type: 'withdraw'
-    }
-];
+const pendingTransactions = props.transactions.filter(tx => tx.status === 'pending');
+const completedTransactions = props.transactions.filter(tx => tx.status === 'completed');
 
-const completedTransactions = [
-    {
-        id: 3,
-        name: 'Ariyan',
-        phone: '+989336670092',
-        date: '2024 29 December 21:54',
-        amount: '650',
-        type: 'deposit'
-    },
-    {
-        id: 4,
-        name: 'Arash',
-        phone: '+989336670092',
-        date: '2024 29 December 21:54',
-        amount: '999',
-        type: 'withdraw'
-    }
-];
+// const pendingTransactions = [
+//     {
+//         id: 1,
+//         name: 'Arsin',
+//         phone: '+989336670092',
+//         date: '2024 29 December 21:54',
+//         amount: '450',
+//         type: 'deposit'
+//     },
+//     {
+//         id: 2,
+//         name: 'Arash',
+//         phone: '+989336670092',
+//         date: '2024 29 December 21:54',
+//         amount: '360',
+//         type: 'withdraw'
+//     }
+// ];
+
+// const completedTransactions = [
+//     {
+//         id: 3,
+//         name: 'Ariyan',
+//         phone: '+989336670092',
+//         date: '2024 29 December 21:54',
+//         amount: '650',
+//         type: 'deposit'
+//     },
+//     {
+//         id: 4,
+//         name: 'Arash',
+//         phone: '+989336670092',
+//         date: '2024 29 December 21:54',
+//         amount: '999',
+//         type: 'withdraw'
+//     }
+// ];
 
 const toggleFilters = () => {
     showFilters.value = !showFilters.value;
@@ -97,7 +104,7 @@ const toggleFilters = () => {
             </div>
 
             <!-- Transactions Section -->
-            <div class="bg-white dark:bg-dark-ex-white rounded-3xl p-6">
+            <div v-if="transactions.length > 0" class="bg-white dark:bg-dark-ex-white rounded-3xl p-6">
                 <div class="flex justify-between items-center mb-6">
                     <div class="flex flex-row items-center justify-between w-full">
                         <div class="flex items-center">
@@ -116,7 +123,7 @@ const toggleFilters = () => {
                 </div>
 
                 <!-- Pending Transactions -->
-                <div class="mb-6">
+                <div v-if="pendingTransactions.length > 0" class="mb-6">
                     <h3 class="text-ex-warning mb-4">{{ $t('wallet.index.pendingTransactions') }}</h3>
                     <div class="space-y-3">
                         <div v-for="tx in pendingTransactions" :key="tx.id"
@@ -142,9 +149,12 @@ const toggleFilters = () => {
                         </div>
                     </div>
                 </div>
+                <div v-else class="p-4 flex flex-col gap-4 items-center justify-center text-ex-gray5 rounded-xl">
+                    <p>{{ $t('wallet.index.noPendingTransactions') }}</p>
+                </div>
 
                 <!-- Completed Transactions -->
-                <div>
+                <div v-if="completedTransactions.length > 0">
                     <h3 class="text-ex-black1 dark:text-white mb-4">{{ $t('wallet.index.completedTransactions') }}</h3>
                     <div class="space-y-3">
                         <div v-for="tx in completedTransactions" :key="tx.id"
@@ -167,7 +177,23 @@ const toggleFilters = () => {
                         </div>
                     </div>
                 </div>
+                <div v-else class="p-4 flex flex-col gap-4 items-center justify-center text-ex-gray5 rounded-xl">
+                    <p>{{ $t('wallet.index.noCompletedTransactions') }}</p>
+                </div>
             </div>
+            <div v-else class="p-4 flex flex-col gap-4 items-center justify-center text-ex-gray5 rounded-xl">
+                        <p>{{ $t('wallet.index.noTransactions') }}</p>
+                        <i>
+                            <svg width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M75 150C116.421 150 150 116.421 150 75C150 33.5786 116.421 0 75 0C33.5786 0 0 33.5786 0 75C0 116.421 33.5786 150 75 150Z" fill="#6184FF" fill-opacity="0.1"/>
+                                <path d="M120 150H30V53C34.242 52.9952 38.3089 51.308 41.3084 48.3085C44.308 45.3089 45.9952 41.242 46 37H104C103.996 39.1014 104.408 41.1828 105.213 43.1238C106.018 45.0648 107.2 46.8268 108.691 48.308C110.172 49.7991 111.934 50.9816 113.875 51.787C115.817 52.5924 117.898 53.0047 120 53V150Z" fill="#1A1A1A"/>
+                                <path d="M75 102C88.2548 102 99 91.2548 99 78C99 64.7452 88.2548 54 75 54C61.7452 54 51 64.7452 51 78C51 91.2548 61.7452 102 75 102Z" fill="#6184FF"/>
+                                <path d="M83.4853 89.3139L75 80.8286L66.5147 89.3139L63.6863 86.4854L72.1716 78.0002L63.6863 69.5149L66.5147 66.6865L75 75.1717L83.4853 66.6865L86.3137 69.5149L77.8284 78.0002L86.3137 86.4854L83.4853 89.3139Z" fill="#1A1A1A"/>
+                                <path d="M88 108H62C60.3431 108 59 109.343 59 111C59 112.657 60.3431 114 62 114H88C89.6569 114 91 112.657 91 111C91 109.343 89.6569 108 88 108Z" fill="#6184FF"/>
+                                <path d="M97 120H53C51.3431 120 50 121.343 50 123C50 124.657 51.3431 126 53 126H97C98.6569 126 100 124.657 100 123C100 121.343 98.6569 120 97 120Z" fill="#6184FF"/>
+                            </svg>
+                        </i>
+                    </div>
         </div>
 
         <FilterModal :show="showFilters" @update:show="showFilters = $event" @filter="handleFilter" />

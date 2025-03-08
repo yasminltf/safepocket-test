@@ -280,7 +280,10 @@ export default {
             pending: 'Ootel',
             filters: 'Filtrid',
             deposit: 'Sissemakse',
-            withdraw: 'Väljamakse'
+            withdraw: 'Väljamakse',
+            noTransactions: 'Teil pole veel tehinguid',
+            noPendingTransactions: 'Teil pole veel ootel tehinguid',
+            noCompletedTransactions: 'Teil pole veel lõpetatud tehinguid'
         }
     },
     navigation: {

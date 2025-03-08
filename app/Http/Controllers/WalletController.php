@@ -3,55 +3,53 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class WalletController extends Controller
 {
+    /**
+     * Index - This is the wallet index page.
+     * 
+     * @return \Inertia\Response
+     */
     public function index()
     {
-        return Inertia::render('Wallet/Index');
+        $user = Auth::user();
+        return Inertia::render('Wallet/Index', [
+            'balance' => $user->balance,
+            'transactions' => []
+        ]);
     }
 
-    public function create()
-    {
-        return Inertia::render('Wallet/Create');
-    }
-
-    public function store(Request $request)
-    {
-        // Will implement later
-    }
-
-    public function show($id)
-    {
-        return Inertia::render('Wallet/Show');
-    }
-
-    public function edit($id)
-    {
-        return Inertia::render('Wallet/Edit');
-    }
-
-    public function update(Request $request, $id)
-    {
-        // Will implement later
-    }
-
-    public function destroy($id)
-    {
-        // Will implement later
-    }
-
+    /**
+     * Deposit - This is the deposit page.
+     * 
+     * @return \Inertia\Response
+     */
     public function deposit()
     {
         return Inertia::render('Wallet/Deposit');
     }
 
+    /**
+     * Withdraw - This is the withdrawal page.
+     * 
+     * @return \Inertia\Response
+     */
     public function withdraw()
     {
-        return Inertia::render('Wallet/Withdraw');
+        return Inertia::render('Wallet/Withdraw', [
+            'balance' => Auth::user()->balance,
+        ]);
     }
 
+    /**
+     * Pre Withdraw - This is the first step of the withdrawal process.
+     * 
+     * @param Request $request
+     * @return \Inertia\Response
+     */
     public function preWithdraw(Request $request)
     {
         $withdrawData = $request->validate([
@@ -68,6 +66,12 @@ class WalletController extends Controller
         ]);
     }
 
+    /**
+     * Withdraw Success - This is the final step of the withdrawal process.
+     * 
+     * @param Request $request
+     * @return \Inertia\Response
+     */
     public function withdrawSuccess(Request $request)
     {
         $withdrawData = $request->validate([
