@@ -83,7 +83,7 @@ class ProfileController extends Controller
                 'id' => $user->id,
                 'name' => $user->first_name ? $user->first_name . ' ' . $user->middle_name . ' ' . $user->last_name : $user->name,
                 'email' => $user->email,
-                'avatar' => $user->profile_image ?? $user->avatar,
+                'avatar' => $user->profile_image ? '/storage/' . $user->profile_image : $user->avatar,
                 'user_level' => $user->user_level,
                 'phone_verified' => $verification->phone_verified,
                 'address_verified' => $verification->address_verified,
@@ -109,7 +109,7 @@ class ProfileController extends Controller
                     'year' => $user->date_of_birth->format('Y'),
                 ] : null,
                 'gender' => $user->gender,
-                'profileImage' => $user->profile_image ?? $user->avatar,
+                'profileImage' => $user->profile_image ? '/storage/' . $user->profile_image : $user->avatar ?? null,
             ]
         ]);
     }

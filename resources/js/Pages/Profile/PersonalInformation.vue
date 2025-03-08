@@ -54,7 +54,7 @@ const pendingPhoneData = ref(null);
 
 const saveName = (data) => {
     isLoading.value = true;
-    
+
     router.post(route('profile.update-personal-info'), {
         firstName: data.firstName,
         middleName: data.middleName,
@@ -80,10 +80,10 @@ const saveName = (data) => {
 const sendPhoneVerificationCode = (data) => {
     isLoading.value = true;
     phoneError.value = '';
-    
+
     // Store the pending phone data for later use
     pendingPhoneData.value = data;
-    
+
     // Send request to backend to send verification code
     router.post(route('verification.phone.send-code'), {
         phoneNumber: data.phoneNumber,
@@ -111,10 +111,10 @@ const verifyPhoneNumber = (otp) => {
         showError(t('profile.invalidPhoneData'));
         return;
     }
-    
+
     isLoading.value = true;
     otpError.value = '';
-    
+
     router.post(route('verification.phone.verify'), {
         phoneNumber: pendingPhoneData.value.phoneNumber,
         countryCode: pendingPhoneData.value.countryCode,
@@ -144,10 +144,10 @@ const resendVerificationCode = () => {
         showError(t('profile.invalidPhoneData'));
         return;
     }
-    
+
     isLoading.value = true;
     otpError.value = '';
-    
+
     router.post(route('verification.phone.send-code'), {
         phoneNumber: pendingPhoneData.value.phoneNumber,
         countryCode: pendingPhoneData.value.countryCode
@@ -168,7 +168,7 @@ const resendVerificationCode = () => {
 
 const saveDateOfBirth = (data) => {
     isLoading.value = true;
-    
+
     router.post(route('profile.update-personal-info'), {
         dateOfBirth: data
     }, {
@@ -189,7 +189,7 @@ const saveDateOfBirth = (data) => {
 
 const saveGender = (data) => {
     isLoading.value = true;
-    
+
     router.post(route('profile.update-personal-info'), {
         gender: data.gender
     }, {
@@ -210,24 +210,24 @@ const saveGender = (data) => {
 
 const updateProfileImage = (file) => {
     if (!file) return;
-    
+
     // Check file type
     if (!file.type.includes('image/')) {
         showError(t('profile.profileImageModal.invalidImageType'));
         return;
     }
-    
+
     // Check file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
         showError(t('profile.profileImageModal.imageTooLarge'));
         return;
     }
-    
+
     const formData = new FormData();
     formData.append('profileImage', file);
-    
+
     isLoading.value = true;
-    
+
     router.post(route('profile.update-profile-image'), formData, {
         preserveScroll: true,
         onSuccess: (response) => {
@@ -374,25 +374,25 @@ const getFormattedGender = () => {
         </ProfileLayout>
 
         <!-- Modals -->
-        <NameModal 
-            v-model:show="showNameModal" 
+        <NameModal
+            v-model:show="showNameModal"
             :initial-data="{
                 firstName: userData.firstName,
                 middleName: userData.middleName,
                 lastName: userData.lastName
-            }" 
-            @save="saveName" 
+            }"
+            @save="saveName"
         />
 
-        <PhoneModal 
-            v-model:show="showPhoneModal" 
+        <PhoneModal
+            v-model:show="showPhoneModal"
             :initial-data="{
                 countryCode: userData.countryCode,
                 phoneNumber: userData.phoneNumber
-            }" 
+            }"
             :is-loading="isLoading"
             :error="phoneError"
-            @sendCode="sendPhoneVerificationCode" 
+            @sendCode="sendPhoneVerificationCode"
         />
 
         <OtpVerificationModal
@@ -405,16 +405,16 @@ const getFormattedGender = () => {
             @resend="resendVerificationCode"
         />
 
-        <DateOfBirthModal 
-            v-model:show="showDateOfBirthModal" 
+        <DateOfBirthModal
+            v-model:show="showDateOfBirthModal"
             :initial-data="userData.dateOfBirth"
-            @save="saveDateOfBirth" 
+            @save="saveDateOfBirth"
         />
 
-        <GenderModal 
-            v-model:show="showGenderModal" 
-            :initial-data="{ gender: userData.gender }" 
-            @save="saveGender" 
+        <GenderModal
+            v-model:show="showGenderModal"
+            :initial-data="{ gender: userData.gender }"
+            @save="saveGender"
         />
 
         <ProfileImageModal
