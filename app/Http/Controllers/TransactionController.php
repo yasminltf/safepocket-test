@@ -22,9 +22,51 @@ class TransactionController extends Controller
         // Will implement later
     }
 
-    public function show($id)
+    public function show($id, Request $request)
     {
-        return Inertia::render('Transaction/Show');
+        // Get the active tab from the request, default to 'product'
+        $activeTab = $request->input('tab', 'product');
+        
+        // In a real implementation, you would fetch the transaction from the database
+        // For now, we'll just render the Details page with a mock transaction
+        return Inertia::render('Transaction/Details', [
+            'transaction' => [
+                'id' => $id,
+                'type' => 'buy',
+                'status' => 'pending_join',
+                'creator' => [
+                    'name' => 'Arash.Sh',
+                    'phone' => '+989336670092',
+                    'avatar' => 'https://i.pravatar.cc/300?img=1',
+                    'isMe' => false
+                ],
+                'product' => [
+                    'name' => 'MacBook Air 13-Inch With M2 Chip',
+                    'category' => 'Laptop',
+                    'url' => 'Apple.Com/Shop/Buy-Mac/Macbook-Air/13...',
+                    'price' => '999.00'
+                ],
+                'delivery' => [
+                    'address' => '123 Main St, New York, NY 10001',
+                    'shipping' => [
+                        'payer' => 'buyer',
+                        'timeToPost' => '2h',
+                        'provider' => 'DHL',
+                        'cost' => '25.00'
+                    ],
+                    'timeToConfirm' => '24h'
+                ],
+                'description' => 'Brand new MacBook Air with M2 chip, 8GB RAM, 256GB SSD, Space Gray color.',
+                'fees' => [
+                    'productPrice' => '999.00',
+                    'shippingCost' => '25.00',
+                    'platformFee' => '15.00',
+                    'total' => '1039.00'
+                ],
+                'created_at' => '2024-04-15 16:30'
+            ],
+            'activeTab' => $activeTab
+        ]);
     }
 
     public function edit($id)

@@ -40,6 +40,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/transaction', [TransactionController::class, 'index'])->name('transaction.index');
     Route::get('/transaction/create', [TransactionController::class, 'create'])->name('transaction.create');
     Route::get('/transaction/success', [TransactionController::class, 'success'])->name('transaction.success');
+    Route::get('/transaction/{id}', [TransactionController::class, 'show'])->name('transaction.show');
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     Route::get('/chat/{id}', [ChatController::class, 'show'])->name('chat.show');
     
