@@ -10,7 +10,7 @@ import DateOfBirthModal from '@/Components/Modals/DateOfBirthModal.vue';
 import GenderModal from '@/Components/Modals/GenderModal.vue';
 import OtpVerificationModal from '@/Components/Modals/OtpVerificationModal.vue';
 import { useI18n } from 'vue-i18n';
-import { useToast } from '@/Composables/useToast';
+import { useToast } from '@/composables/useToast';
 
 const { t } = useI18n();
 const { showSuccess, showError } = useToast();
