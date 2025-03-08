@@ -1,2 +1,5 @@
 User-agent: *
-Disallow:
+Disallow: /
+
+# Prevent all search engines from indexing the site for now
+# Remove or modify these rules when the site is ready for production

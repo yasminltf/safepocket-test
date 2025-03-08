@@ -3,13 +3,17 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class HomeController extends Controller
 {
     public function index()
     {
-        $user = auth()->user();
+        /**
+         * @var \App\Models\User $user
+         */
+        $user = Auth::user();
         if ($user->level !== 'starter') {
             // $transactions = $user->transactions()->orderBy('created_at', 'desc')->get();
             // $transactionStats = [
