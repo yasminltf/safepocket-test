@@ -80,6 +80,7 @@ class SocialiteController extends Controller
                         'google_id' => $googleUser->getId(),
                         'avatar' => $googleUser->getAvatar(),
                         'social_provider' => 'google',
+                        'level' => 'starter',
                     ]);
                 }
             } else {

@@ -44,7 +44,7 @@ const emit = defineEmits(['close']);
                 </p>
 
                 <Link
-                    href="/profile/personal-info"
+                    href="/profile/personal-information"
                     class="block w-full py-4 px-6 bg-ex-success hover:bg-[#1ea34d] text-white text-xl font-bold rounded-2xl transition-colors duration-200"
                 >
                     Personal Information

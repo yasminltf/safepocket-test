@@ -7,89 +7,18 @@ import Icon from '@/Components/Icon.vue';
 import CreateTransactionModal from '@/Components/CreateTransactionModal.vue';
 import NewTransactionButton from '@/Components/NewTransactionButton.vue';
 
+const props = defineProps({
+    balance: Number,
+    transactions: Array,
+    transactionStats: Object,
+    canCreateTransaction: Boolean
+});
+
 const isCollapsed = inject('isCollapsed');
 
-const transactionStats = {
-    total: 16,
-    successful: 13,
-    pending: 2,
-    canceled: 1
-};
-
-// const transactionStats = {
-//     total: 0,
-//     successful: 0,
-//     pending: 0,
-//     canceled: 0
-// };
-
-const balance = ref(0)
-
-const transactions = [
-    {
-        id: '501213',
-        type: 'Buy',
-        requestTo: 'Navidmj',
-        phone: '+989336670092',
-        amount: 999.00,
-        product: 'MacBook Air 13-Inch With M2 Chip',
-        category: 'Laptop',
-        url: 'Apple.Com/Shop/Buy-Mac/Macbook-Air/13-Inch-M2',
-        status: 'Successful',
-        avatar: 'https://i.pravatar.cc/150?img=9',
-        steps: [
-            {
-                id: 1,
-                title: 'Confirmation',
-                status: 'Successful',
-                time: '16:50'
-            },
-            {
-                id: 2,
-                title: 'Buyer Payment',
-                status: 'Successful',
-                time: '16:50'
-            },
-            {
-                id: 3,
-                title: 'Seller Send',
-                status: 'Successful',
-                time: '16:50'
-            },
-            {
-                id: 4,
-                title: 'Buyer Received',
-                status: 'Successful',
-                time: '16:50'
-            }
-        ]
-    },
-    {
-        id: '501213',
-        type: 'Buy',
-        requestTo: 'Navidmj',
-        phone: '+989336670092',
-        amount: 999.00,
-        product: 'MacBook Air 13-Inch With M2 Chip',
-        category: 'Laptop',
-        url: 'Apple.Com/Shop/Buy-Mac/Macbook-Air/13-Inch-M2',
-        status: 'Successful',
-        avatar: 'https://i.pravatar.cc/150?img=1'
-    },
-    {
-        id: '501213',
-        type: 'Buy',
-        requestTo: 'Navidmj',
-        phone: '+989336670092',
-        amount: 999.00,
-        product: 'MacBook Air 13-Inch With M2 Chip',
-        category: 'Laptop',
-        url: 'Apple.Com/Shop/Buy-Mac/Macbook-Air/13-Inch-M2',
-        status: 'Successful',
-        avatar: 'https://i.pravatar.cc/150?img=5'
-    }
-];
-
+const balance = ref(props.balance);
+const transactions = ref(props.transactions);
+const transactionStats = ref(props.transactionStats);
 const expandedTransactions = ref(new Set());
 const expandedSteps = ref(new Set());
 
@@ -128,7 +57,7 @@ const closeCreateTransactionModal = () => {
     showCreateTransactionModal.value = false;
 };
 
-const canCreateTransaction = ref(true); // This should be set based on your eligibility check logic
+const canCreateTransaction = ref(props.canCreateTransaction);
 </script>
 
 <template>

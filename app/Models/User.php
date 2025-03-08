@@ -42,6 +42,7 @@ class User extends Authenticatable implements FilamentUser
         'two_factor_enabled',
         'pin',
         'pin_enabled',
+        'balance',
     ];
 
     /**
@@ -64,10 +65,10 @@ class User extends Authenticatable implements FilamentUser
         return [
             'email_verified_at' => 'datetime',
             'phone_verified_at' => 'datetime',
-            'password' => 'hashed',
             'date_of_birth' => 'date',
             'two_factor_enabled' => 'boolean',
             'pin_enabled' => 'boolean',
+            'balance' => 'float',
         ];
     }
 
@@ -90,6 +91,20 @@ class User extends Authenticatable implements FilamentUser
     {
         return $this->hasMany(SupportTicket::class);
     }
+
+    public function canCreateTransaction()
+    {
+        return $this->email_verified_at !== null && $this->phone_verified_at !== null && $this->isPersonalInfoComplete();
+    }
+
+    public function isPersonalInfoComplete()
+    {
+        return $this->first_name !== null && $this->last_name !== null && $this->date_of_birth !== null && $this->gender !== null;
+    }
+
+    public function name() {
+        return $this->getFullNameAttribute() ?? $this->name;
+    }
     
     /**
      * Get the full name of the user.
@@ -98,6 +113,9 @@ class User extends Authenticatable implements FilamentUser
      */
     public function getFullNameAttribute()
     {
-        return trim(implode(' ', array_filter([$this->first_name, $this->middle_name, $this->last_name])));
+        if ($this->first_name && $this->last_name) {
+            return trim(implode(' ', array_filter([$this->first_name, $this->middle_name, $this->last_name])));
+        }
+        return null;
     }
 }

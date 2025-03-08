@@ -109,7 +109,7 @@ class ProfileController extends Controller
                     'year' => $user->date_of_birth->format('Y'),
                 ] : null,
                 'gender' => $user->gender,
-                'profileImage' => $user->profile_image ? '/storage/' . $user->profile_image : $user->avatar ?? null,
+                'profileImage' => $user->profile_image ? '/storage/' . $user->profile_image : $user->avatar ?? 'https://ui-avatars.com/api/?name=' . $user->name . '&background=22D15E',
             ]
         ]);
     }

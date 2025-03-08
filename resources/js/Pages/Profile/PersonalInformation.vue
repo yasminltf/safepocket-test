@@ -357,7 +357,7 @@ const getFormattedGender = () => {
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
                     <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
-                        <img :src="userData.profileImage || '/images/default-avatar.png'" alt="Profile"
+                        <img :src="userData.profileImage || 'https://ui-avatars.com/api/?name=' + userData.name + '&background=22D15E'" alt="Profile"
                             class="w-8 h-8 rounded-full object-cover" />
                     </div>
                     <div class="flex flex-col items-start">

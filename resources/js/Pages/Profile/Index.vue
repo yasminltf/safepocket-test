@@ -86,7 +86,7 @@ const addressStatus = computed(() => {
                 <div class="flex flex-col items-center mt-4">
                     <div class="relative">
                         <img 
-                            :src="user.avatar || 'https://i.pravatar.cc/150?img=1'" 
+                            :src="user.avatar || 'https://ui-avatars.com/api/?name=' + user.name + '&background=22D15E'" 
                             alt="Profile" 
                             class="w-20 h-20 rounded-full object-cover p-1 border-2 border-ex-gray2 dark:border-dark-ex-gray2"
                         />

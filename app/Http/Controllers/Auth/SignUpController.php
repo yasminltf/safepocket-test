@@ -113,6 +113,7 @@ class SignUpController extends Controller
             'email' => $signupData['email'],
             'username' => $request->username,
             'password' => Hash::make($request->password),
+            'level' => 'starter',
         ]);
 
         // Remove the signup data from cache
