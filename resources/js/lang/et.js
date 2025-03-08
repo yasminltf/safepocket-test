@@ -112,6 +112,18 @@ export default {
             male: 'Mees',
             female: 'Naine',
             other: 'Muu'
+        },
+        profileImageModal: {
+            title: 'Profiilipilt',
+            description: 'Laadi üles profiilipilt, et isikupärastada oma kontot. See pilt on nähtav teistele kasutajatele.',
+            dragAndDrop: 'Lohista oma pilt siia või',
+            browseFiles: 'Sirvi faile',
+            maxSize: 'Maksimaalne faili suurus: 5MB',
+            uploadButton: 'Laadi pilt üles',
+            invalidImageType: 'Vale failitüüp. Palun laadige üles pilt.',
+            imageTooLarge: 'Pilt on liiga suur. Maksimaalne suurus on 5MB.',
+            changeImage: 'Muuda pilti',
+            addImage: 'Lisa pilt'
         }
     },
     address: {

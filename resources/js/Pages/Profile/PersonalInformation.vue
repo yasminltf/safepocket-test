@@ -9,6 +9,7 @@ import PhoneModal from '@/Components/Modals/PhoneModal.vue';
 import DateOfBirthModal from '@/Components/Modals/DateOfBirthModal.vue';
 import GenderModal from '@/Components/Modals/GenderModal.vue';
 import OtpVerificationModal from '@/Components/Modals/OtpVerificationModal.vue';
+import ProfileImageModal from '@/Components/Modals/ProfileImageModal.vue';
 import { useI18n } from 'vue-i18n';
 import { useToast } from '@/composables/useToast';
 
@@ -27,6 +28,7 @@ const showPhoneModal = ref(false);
 const showDateOfBirthModal = ref(false);
 const showGenderModal = ref(false);
 const showOtpModal = ref(false);
+const showProfileImageModal = ref(false);
 
 const userData = ref({
     email: props.userData.email || '',
@@ -206,19 +208,18 @@ const saveGender = (data) => {
     });
 };
 
-const updateProfileImage = (event) => {
-    const file = event.target.files[0];
+const updateProfileImage = (file) => {
     if (!file) return;
     
     // Check file type
     if (!file.type.includes('image/')) {
-        showError(t('profile.invalidImageType'));
+        showError(t('profile.profileImageModal.invalidImageType'));
         return;
     }
     
     // Check file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
-        showError(t('profile.imageTooLarge'));
+        showError(t('profile.profileImageModal.imageTooLarge'));
         return;
     }
     
@@ -232,6 +233,7 @@ const updateProfileImage = (event) => {
         onSuccess: (response) => {
             userData.value.profileImage = response.props.profileImage;
             isLoading.value = false;
+            showProfileImageModal.value = false;
             showSuccess(t('toast.profileImageUpdateSuccess'));
         },
         onError: (errors) => {
@@ -351,7 +353,8 @@ const getFormattedGender = () => {
             </button>
 
             <!-- Profile Image -->
-            <div class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+            <button @click="showProfileImageModal = true"
+                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
                     <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
                         <img :src="userData.profileImage || '/images/default-avatar.png'" alt="Profile"
@@ -359,13 +362,15 @@ const getFormattedGender = () => {
                     </div>
                     <div class="flex flex-col items-start">
                         <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.profileImage') }}</div>
+                        <div class="text-ex-black1 dark:text-dark-ex-black1">
+                            {{ userData.profileImage ? t('profile.profileImageModal.changeImage') : t('profile.profileImageModal.addImage') }}
+                        </div>
                     </div>
                 </div>
-                <label class="text-ex-gray4 dark:text-dark-ex-gray4 cursor-pointer">
-                    <input type="file" class="hidden" accept="image/*" @change="updateProfileImage" />
-                    <Icon name="Edit-Square-3" size="2xl" />
-                </label>
-            </div>
+                <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <Icon :name="userData.profileImage ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
+                </div>
+            </button>
         </ProfileLayout>
 
         <!-- Modals -->
@@ -410,6 +415,13 @@ const getFormattedGender = () => {
             v-model:show="showGenderModal" 
             :initial-data="{ gender: userData.gender }" 
             @save="saveGender" 
+        />
+
+        <ProfileImageModal
+            v-model:show="showProfileImageModal"
+            :initial-image="userData.profileImage"
+            :is-loading="isLoading"
+            @upload="updateProfileImage"
         />
     </AppLayout>
 </template>

@@ -94,6 +94,18 @@ export default {
             lastName: 'Last Name',
             nameDescription: 'Please enter your full name. This information will be used to identify you in the system.'
         },
+        profileImageModal: {
+            title: 'Profile Image',
+            description: 'Upload a profile image to personalize your account. This image will be visible to other users.',
+            dragAndDrop: 'Drag and drop your image here, or',
+            browseFiles: 'Browse Files',
+            maxSize: 'Maximum file size: 5MB',
+            uploadButton: 'Upload Image',
+            invalidImageType: 'Invalid file type. Please upload an image.',
+            imageTooLarge: 'Image is too large. Maximum size is 5MB.',
+            changeImage: 'Change Image',
+            addImage: 'Add Image'
+        },
         phoneModal: {
             phoneDescription: 'Please enter your phone number. This information will be used to identify you in the system.',
             phoneNumber: 'Phone Number',
