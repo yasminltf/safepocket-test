@@ -46,7 +46,8 @@ const handleSignOut = (remember) => {
     router.post(route('logout'));
 };
 
-const version = 'V23.8.2/2023';
+
+const version = new Date().getFullYear();
 </script>
 
 <template>
