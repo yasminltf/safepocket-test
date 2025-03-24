@@ -116,7 +116,9 @@ export default {
             day: 'Day',
             month: 'Month',
             year: 'Year',
-            save: 'Save'
+            save: 'Save',
+            ageError: 'You must be at least 18 years old to use this service',
+            ageRequirement: 'You must be at least 18 years old'
         },
         genderModal: {
             title: 'Gender',
