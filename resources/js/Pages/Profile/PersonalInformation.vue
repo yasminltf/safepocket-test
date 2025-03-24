@@ -12,7 +12,7 @@ import OtpVerificationModal from '@/Components/Modals/OtpVerificationModal.vue';
 import ProfileImageModal from '@/Components/Modals/ProfileImageModal.vue';
 import { useI18n } from 'vue-i18n';
 import { useToast } from '@/composables/useToast';
-
+import axios from 'axios';
 const { t } = useI18n();
 const { showSuccess, showError } = useToast();
 
@@ -85,23 +85,19 @@ const sendPhoneVerificationCode = (data) => {
     pendingPhoneData.value = data;
 
     // Send request to backend to send verification code
-    router.post(route('verification.phone.send-code'), {
+    axios.post(route('verification.phone.send-code'), {
         phoneNumber: data.phoneNumber,
         countryCode: data.countryCode
-    }, {
-        preserveScroll: true,
-        onSuccess: () => {
-            isLoading.value = false;
-            showPhoneModal.value = false;
-            showOtpModal.value = true;
-            showSuccess(t('toast.phoneVerificationSent'));
-        },
-        onError: (errors) => {
-            console.error('Error sending verification code:', errors);
-            isLoading.value = false;
-            phoneError.value = errors.phoneNumber || t('profile.sendCodeFailed');
-            showError(errors.phoneNumber || t('toast.genericError'));
-        }
+    }).then(() => { 
+        isLoading.value = false;
+        showPhoneModal.value = false;
+        showOtpModal.value = true;
+        showSuccess(t('toast.phoneVerificationSent'));
+    }).catch((error) => {
+        console.error('Error sending verification code:', error);
+        isLoading.value = false;
+        phoneError.value = error.response.data.errors.phoneNumber || t('profile.sendCodeFailed');
+        showError(error.response.data.errors.phoneNumber || t('toast.genericError'));
     });
 };
 
@@ -115,25 +111,59 @@ const verifyPhoneNumber = (otp) => {
     isLoading.value = true;
     otpError.value = '';
 
-    router.post(route('verification.phone.verify'), {
+    // Use axios consistently instead of router to match the sendPhoneVerificationCode function
+    axios.post(route('verification.phone.verify'), {
         phoneNumber: pendingPhoneData.value.phoneNumber,
         countryCode: pendingPhoneData.value.countryCode,
         otp: otp
-    }, {
-        preserveScroll: true,
-        onSuccess: () => {
-            userData.value.phoneNumber = pendingPhoneData.value.phoneNumber;
-            userData.value.countryCode = pendingPhoneData.value.countryCode;
-            pendingPhoneData.value = null;
-            isLoading.value = false;
-            showOtpModal.value = false;
-            showSuccess(t('toast.phoneVerificationSuccess'));
-        },
-        onError: (errors) => {
-            console.error('Error verifying phone number:', errors);
-            isLoading.value = false;
-            otpError.value = errors.otp || t('profile.verificationFailed');
-            showError(errors.otp || t('toast.phoneVerificationError'));
+    }).then((response) => {
+        userData.value.phoneNumber = pendingPhoneData.value.phoneNumber;
+        userData.value.countryCode = pendingPhoneData.value.countryCode;
+        pendingPhoneData.value = null;
+        isLoading.value = false;
+        showOtpModal.value = false;
+        showSuccess(t('toast.phoneVerificationSuccess'));
+    }).catch((error) => {
+        console.error('Error verifying phone number:', error);
+        isLoading.value = false;
+        // Better error handling for network errors
+        if (error.response) {
+            // Server responded with a status code outside of 2xx range
+            if (typeof error.response.data === 'string') {
+                // Handle plain string error response
+                otpError.value = error.response.data;
+                showError(otpError.value);
+            } else if (error.response.data.message) {
+                // Handle error format: { message: "Invalid verification code." }
+                const errorMessage = error.response.data.message;
+                if (errorMessage.includes('Invalid verification code')) {
+                    otpError.value = t('profile.invalidVerificationCode');
+                } else {
+                    otpError.value = errorMessage;
+                }
+                showError(otpError.value);
+            } else if (error.response.data.errors && error.response.data.errors.otp) {
+                // Handle error format: { errors: { otp: "Error message" } }
+                const errorMessage = error.response.data.errors.otp;
+                if (errorMessage.includes('Invalid verification code')) {
+                    otpError.value = t('profile.invalidVerificationCode');
+                } else {
+                    otpError.value = errorMessage;
+                }
+                showError(otpError.value);
+            } else {
+                // Fallback to translation
+                otpError.value = t('profile.verificationFailed');
+                showError(t('profile.verificationFailed'));
+            }
+        } else if (error.request) {
+            // The request was made but no response was received
+            otpError.value = t('profile.networkError');
+            showError(t('profile.networkError'));
+        } else {
+            // Something happened in setting up the request
+            otpError.value = t('profile.verificationFailed');
+            showError(t('profile.verificationFailed'));
         }
     });
 };
@@ -148,20 +178,44 @@ const resendVerificationCode = () => {
     isLoading.value = true;
     otpError.value = '';
 
-    router.post(route('verification.phone.send-code'), {
+    // Use axios consistently instead of router
+    axios.post(route('verification.phone.send-code'), {
         phoneNumber: pendingPhoneData.value.phoneNumber,
         countryCode: pendingPhoneData.value.countryCode
-    }, {
-        preserveScroll: true,
-        onSuccess: () => {
-            isLoading.value = false;
-            showSuccess(t('toast.phoneVerificationSent'));
-        },
-        onError: (errors) => {
-            console.error('Error resending verification code:', errors);
-            isLoading.value = false;
-            otpError.value = errors.phoneNumber || t('profile.sendCodeFailed');
-            showError(errors.phoneNumber || t('toast.genericError'));
+    }).then(() => {
+        isLoading.value = false;
+        showSuccess(t('toast.phoneVerificationSent'));
+    }).catch((error) => {
+        console.error('Error resending verification code:', error);
+        isLoading.value = false;
+        // Better error handling for network errors
+        if (error.response) {
+            // Server responded with a status code outside of 2xx range
+            if (typeof error.response.data === 'string') {
+                // Handle plain string error response
+                otpError.value = error.response.data;
+                showError(otpError.value);
+            } else if (error.response.data.message) {
+                // Handle error format: { message: "Error message" }
+                otpError.value = error.response.data.message;
+                showError(otpError.value);
+            } else if (error.response.data.errors && error.response.data.errors.phoneNumber) {
+                // Handle error format: { errors: { phoneNumber: "Error message" } }
+                otpError.value = error.response.data.errors.phoneNumber;
+                showError(otpError.value);
+            } else {
+                // Fallback to translation
+                otpError.value = t('profile.sendCodeFailed');
+                showError(t('profile.sendCodeFailed'));
+            }
+        } else if (error.request) {
+            // The request was made but no response was received
+            otpError.value = t('profile.networkError');
+            showError(t('profile.networkError'));
+        } else {
+            // Something happened in setting up the request
+            otpError.value = t('profile.sendCodeFailed');
+            showError(t('profile.sendCodeFailed'));
         }
     });
 };

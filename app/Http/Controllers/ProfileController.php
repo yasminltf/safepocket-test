@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\CountryCodes;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\User;
 use App\Models\UserVerification;
@@ -67,9 +68,9 @@ class ProfileController extends Controller
     public function index()
     {
         $user = Auth::user();
+
         $verification = $user->verification;
 
-        // Create verification record if it doesn't exist
         if (!$verification) {
             $verification = UserVerification::create([
                 'user_id' => $user->id,
@@ -78,6 +79,8 @@ class ProfileController extends Controller
             ]);
         }
 
+        $phoneVerification = $user->phoneVerification()->where('verified', true)->exists();
+
         return Inertia::render('Profile/Index', [
             'user' => [
                 'id' => $user->id,
@@ -85,7 +88,7 @@ class ProfileController extends Controller
                 'email' => $user->email,
                 'avatar' => $user->profile_image ? '/storage/' . $user->profile_image : $user->avatar,
                 'user_level' => $user->user_level,
-                'phone_verified' => $verification->phone_verified,
+                'phone_verified' => $phoneVerification,
                 'address_verified' => $verification->address_verified,
                 'biometric_verified' => $verification->biometric_verified,
             ]
@@ -95,6 +98,7 @@ class ProfileController extends Controller
     public function personalInformation()
     {
         $user = Auth::user();
+        $phoneVerification = $user->phoneVerification()->where('verified', true)->first();
 
         return Inertia::render('Profile/PersonalInformation', [
             'userData' => [
@@ -102,7 +106,8 @@ class ProfileController extends Controller
                 'firstName' => $user->first_name,
                 'middleName' => $user->middle_name,
                 'lastName' => $user->last_name,
-                'phoneNumber' => $user->phone_number,
+                'phoneNumber' => $phoneVerification ? $phoneVerification->phone_number : null,
+                'countryCode' => $phoneVerification ? 372 : null,
                 'dateOfBirth' => $user->date_of_birth ? [
                     'day' => $user->date_of_birth->format('d'),
                     'month' => $user->date_of_birth->format('m'),

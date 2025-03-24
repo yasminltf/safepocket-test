@@ -47,4 +47,11 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', '/auth/google/callback'),
     ],
 
+    'messenger' => [
+        'url' => env('MESSENGER_API_URL', 'https://api.messenger.ee/api'),
+        'api_token' => env('MESSENGER_API_TOKEN', 'HgUckGimcIZQg6zlSX26y3H8zXTXqdH9Zk4nyp82B525Us04B8ZmPfviVjIT'),
+        'sender' => env('MESSENGER_SENDER', 'SafePocket'),
+        'test_mode' => env('MESSENGER_TEST_MODE', true),
+    ],
+
 ];

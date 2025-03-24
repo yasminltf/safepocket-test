@@ -107,10 +107,27 @@ export default {
             addImage: 'Add Image'
         },
         phoneModal: {
-            phoneDescription: 'Please enter your phone number. This information will be used to identify you in the system.',
+            title: 'Phone Verification',
+            phoneDescription: 'Please enter your phone number. We will send a verification code to this number.',
             phoneNumber: 'Phone Number',
-            sendCode: 'Send Code'
+            sendCode: 'Send Code',
+            invalidEstonianNumber: 'Please enter a valid Estonian mobile number starting with 5',
+            invalidNumberDev: 'Please enter at least 5 digits',
+            verificationInfo: 'Only Estonian mobile numbers are supported at this time. A verification code will be sent via SMS.',
+            verificationInfoDev: 'Test mode is active. No actual SMS will be sent, but the code will be logged in your server logs.'
         },
+        otpModal: {
+            title: 'Verify Code',
+            enterVerificationCode: 'Enter the verification code sent to',
+            verify: 'Verify',
+            resend: 'Resend Code',
+            codeValidTime: 'Verification code is valid for 10 minutes'
+        },
+        invalidPhoneData: 'Invalid phone data. Please try again.',
+        sendCodeFailed: 'Failed to send verification code. Please try again.',
+        verificationFailed: 'Verification failed. Please check the code and try again.',
+        networkError: 'Network error. Please check your internet connection and try again.',
+        invalidVerificationCode: 'Invalid verification code. Please try again.',
         dateOfBirthModal: {
             title: 'Date Of Birth',
             day: 'Day',

@@ -96,16 +96,35 @@ export default {
             nameDescription: 'Palun sisestage oma täisnimi. Seda teavet kasutatakse teie tuvastamiseks süsteemis.'
         },
         phoneModal: {
-            phoneDescription: 'Palun sisestage oma telefoninumber. Seda teavet kasutatakse teie tuvastamiseks süsteemis.',
+            title: 'Telefoni Kinnitamine',
+            phoneDescription: 'Palun sisesta oma telefoninumber. Saadame sellele numbrile kinnituskoodi.',
             phoneNumber: 'Telefoninumber',
-            sendCode: 'Saada kood'
+            sendCode: 'Saada Kood',
+            invalidEstonianNumber: 'Palun sisesta kehtiv Eesti mobiiltelefoni number, mis algab 5-ga',
+            invalidNumberDev: 'Palun sisesta vähemalt 5 numbrit',
+            verificationInfo: 'Praegu toetame ainult Eesti mobiiltelefoni numbreid. Kinnituskood saadetakse SMS-i teel.',
+            verificationInfoDev: 'Testrežiim on aktiivne. Tegelikku SMS-i ei saadeta, kuid kood logitakse serveri logidesse.'
         },
+        otpModal: {
+            title: 'Kinnita Kood',
+            enterVerificationCode: 'Sisesta kinnituskood, mis saadeti numbrile',
+            verify: 'Kinnita',
+            resend: 'Saada Kood Uuesti',
+            codeValidTime: 'Kinnituskood kehtib 10 minutit'
+        },
+        invalidPhoneData: 'Vigased telefoninumbri andmed. Palun proovi uuesti.',
+        sendCodeFailed: 'Kinnituskoodi saatmine ebaõnnestus. Palun proovi uuesti.',
+        verificationFailed: 'Kinnitamine ebaõnnestus. Palun kontrolli koodi ja proovi uuesti.',
+        networkError: 'Võrgu viga. Palun kontrolli oma internetiühendust ja proovi uuesti.',
+        invalidVerificationCode: 'Vale kinnituskood. Palun proovi uuesti.',
         dateOfBirthModal: {
             title: 'Sünniaeg',
             day: 'Päev',
             month: 'Kuu',
             year: 'Aasta',
-            save: 'Salvesta'
+            save: 'Salvesta',
+            ageError: 'Sa pead olema vähemalt 18-aastane, et seda teenust kasutada',
+            ageRequirement: 'Sa pead olema vähemalt 18-aastane'
         },
         genderModal: {
             title: 'Sugu',

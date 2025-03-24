@@ -104,9 +104,9 @@ const resendCode = () => {
 </script>
 
 <template>
-    <BaseModal :show="show" :title="t('settings.enterCode')" @update:show="$emit('update:show', $event)">
-        <div class="text-gray-400 mb-4">
-            {{ t('settings.enterVerificationCode') }} 
+    <BaseModal :show="show" :title="t('profile.otpModal.title')" @update:show="$emit('update:show', $event)">
+        <div class="text-ex-gray4 dark:text-dark-ex-gray4 mb-4">
+            {{ t('profile.otpModal.enterVerificationCode') }} 
             <span class="font-semibold text-ex-black1 dark:text-dark-ex-black1">
                 +{{ countryCode }} {{ phoneNumber }}
             </span>
@@ -118,7 +118,7 @@ const resendCode = () => {
                     :id="`otp-input-${index}`"
                     type="text"
                     maxlength="1"
-                    class="w-12 h-12 text-center text-xl font-bold border-2 border-ex-gray3 dark:border-dark-ex-gray3 rounded-lg focus:border-ex-success dark:focus:border-ex-success focus:outline-none"
+                    class="w-12 h-12 bg-ex-white dark:bg-dark-ex-white text-center text-xl font-bold border-2 border-ex-gray3 dark:border-dark-ex-gray3 rounded-lg focus:border-ex-success dark:focus:border-ex-success focus:outline-none text-ex-black1 dark:text-dark-ex-black1"
                     :class="{ 'border-ex-success dark:border-ex-success': index === activeIndex }"
                     v-model="otpDigits[index]"
                     @input="handleInput(index, $event)"
@@ -128,20 +128,26 @@ const resendCode = () => {
             </template>
         </div>
 
-        <div v-if="error" class="text-ex-danger text-center mb-4">
+        <div v-if="error" class="text-ex-error dark:text-dark-ex-error text-center mb-4">
             {{ error }}
+        </div>
+
+        <div class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm text-center mb-4">
+            {{ t('profile.otpModal.codeValidTime') }}
         </div>
 
         <button 
             @click="verify"
             :disabled="otpDigits.some(d => d === '') || isLoading"
-            class="w-full bg-ex-success text-white rounded-xl py-4 mb-4 flex items-center justify-center gap-2"
-            :class="{ 'opacity-50 cursor-not-allowed': otpDigits.some(d => d === '') || isLoading }"
+            class="w-full bg-ex-success text-ex-white dark:text-dark-ex-black5 rounded-xl py-4 mb-4 flex items-center justify-center gap-2"
+            :class="{ 'opacity-50': otpDigits.some(d => d === '') || isLoading }"
         >
-            <div v-if="isLoading" class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white"></div>
+            <div v-if="isLoading" class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-ex-white dark:border-dark-ex-black5"></div>
             <template v-else>
-                <Icon name="check" size="xl" />
-                {{ t('common.verify') }}
+                <div class="text-ex-white dark:text-dark-ex-black5">
+                    <Icon name="Tick-Square-3" size="xl" />
+                </div>
+                {{ t('profile.otpModal.verify') }}
             </template>
         </button>
 
@@ -149,10 +155,12 @@ const resendCode = () => {
             @click="resendCode"
             :disabled="isLoading"
             class="w-full bg-transparent text-ex-black1 dark:text-dark-ex-black1 border border-ex-gray3 dark:border-dark-ex-gray3 rounded-xl py-4 flex items-center justify-center gap-2"
-            :class="{ 'opacity-50 cursor-not-allowed': isLoading }"
+            :class="{ 'opacity-50': isLoading }"
         >
-            <Icon name="refresh" size="xl" />
-            {{ t('common.resendCode') }}
+            <div class="text-ex-black1 dark:text-dark-ex-black1">
+                <Icon name="Send" size="xl" />
+            </div>
+            {{ t('profile.otpModal.resend') }}
         </button>
     </BaseModal>
 </template> 

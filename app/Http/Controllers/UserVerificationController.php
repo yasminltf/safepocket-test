@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\UserVerification;
 use App\Models\PhoneVerification;
+use App\Services\SmsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -252,7 +253,7 @@ class UserVerificationController extends Controller
     /**
      * Send a verification code to the user's phone number
      */
-    public function sendPhoneVerificationCode(Request $request)
+    public function sendPhoneVerificationCode(Request $request, SmsService $smsService)
     {
         $validator = Validator::make($request->all(), [
             'phoneNumber' => 'required|string|max:20',
@@ -266,6 +267,13 @@ class UserVerificationController extends Controller
         $user = Auth::user();
         $phoneNumber = $request->phoneNumber;
         $countryCode = $request->countryCode;
+        
+        // Check that the country code is Estonia (372) in production only
+        if (config('app.env') === 'production' && $countryCode !== '372') {
+            return response()->json([
+                'errors' => ['phoneNumber' => ['Only Estonian phone numbers are supported at this time.']]
+            ], 422);
+        }
         
         // Generate a random 6-digit code
         $code = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
@@ -282,9 +290,18 @@ class UserVerificationController extends Controller
             ]
         );
         
-        // In a real application, you would send an SMS here
-        // For demo purposes, we'll just log the code
-        \Log::info("Phone verification code for user {$user->id}: {$code}");
+        // Format full phone number with country code
+        $fullPhoneNumber = '+' . $countryCode . $phoneNumber;
+        
+        // Send SMS using SmsService
+        $result = $smsService->sendVerificationCode($fullPhoneNumber, $code);
+        
+        if (!$result['success']) {
+            \Log::error('SMS Sending Failed: ' . $result['message']);
+            return response()->json([
+                'errors' => ['phoneNumber' => ['Failed to send verification code. Please try again later.']]
+            ], 500);
+        }
         
         return response()->json(['message' => 'Verification code sent successfully']);
     }
@@ -338,13 +355,6 @@ class UserVerificationController extends Controller
         // Mark the phone as verified
         $verification->update([
             'verified' => true,
-        ]);
-        
-        // Update the user's phone number
-        $user->update([
-            'phone_number' => $phoneNumber,
-            'country_code' => $countryCode,
-            'phone_verified_at' => now(),
         ]);
         
         // Update user verification status

@@ -32,9 +32,6 @@ class User extends Authenticatable implements FilamentUser
         'first_name',
         'middle_name',
         'last_name',
-        'phone_number',
-        'country_code',
-        'phone_verified_at',
         'date_of_birth',
         'gender',
         'profile_image',
@@ -64,7 +61,6 @@ class User extends Authenticatable implements FilamentUser
     {
         return [
             'email_verified_at' => 'datetime',
-            'phone_verified_at' => 'datetime',
             'date_of_birth' => 'date',
             'two_factor_enabled' => 'boolean',
             'pin_enabled' => 'boolean',
@@ -94,7 +90,8 @@ class User extends Authenticatable implements FilamentUser
 
     public function canCreateTransaction()
     {
-        return $this->email_verified_at !== null && $this->phone_verified_at !== null && $this->isPersonalInfoComplete();
+        $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
+        return $this->email_verified_at !== null && $phoneVerified && $this->isPersonalInfoComplete();
     }
 
     public function isPersonalInfoComplete()
