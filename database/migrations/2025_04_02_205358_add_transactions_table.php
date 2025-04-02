@@ -19,7 +19,7 @@ return new class extends Migration
             $table->enum('type', ['private', 'public']);
             $table->tinyInteger('status');
             $table->text('delivery_address')->nullable();
-            $table->foreignId('shipping_company_id')->constrained('shipping_companies');
+            $table->foreignId('shipping_company_id');
             $table->enum('shipping_cost_on', ['buyer', 'seller'])->default('seller');
             $table->integer('shipping_time')->nullable();
             $table->integer('offer_deadline')->nullable();
