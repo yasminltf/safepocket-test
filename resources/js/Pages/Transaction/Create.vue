@@ -62,7 +62,7 @@ const goToStep = (step) => {
 const canProceed = computed(() => {
     switch (currentStep.value) {
         case 'product':
-            return productData.value.category && 
+            return productData.value.categoryId && 
                    productData.value.title && 
                    productData.value.price;
         case 'parties':

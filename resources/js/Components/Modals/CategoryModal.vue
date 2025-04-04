@@ -3,6 +3,7 @@ import { ref, computed } from 'vue';
 import BaseModal from './BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import axios from 'axios';
+import BasePopup from '../Popups/BasePopup.vue';
 const props = defineProps({
     show: Boolean,
     initialData: {
@@ -51,7 +52,7 @@ const toggleSubcategories = (categoryId) => {
 </script>
 
 <template>
-    <BaseModal :show="show" title="Category" @update:show="$emit('update:show', $event)">
+    <BasePopup :show="show" title="Category" @update:show="$emit('update:show', $event)">
         <!-- loading -->
         <div v-if="loading" class="flex justify-center items-center h-full">
             <div
@@ -88,8 +89,11 @@ const toggleSubcategories = (categoryId) => {
                     >
                         <div v-if="category.showSubcategories" class="mt-7 mx-4 overflow-hidden">
                             <div v-for="subcategory in category.subcategories" :key="subcategory.id" 
-                                class="mt-3 bg-ex-white dark:bg-dark-ex-white rounded-2xl p-5 cursor-pointer border border-ex-gray2 dark:border-dark-ex-gray2"
-                                :class="{ 'border-2 border-ex-success dark:border-dark-ex-success': selectedCategory?.id === subcategory.id }"
+                                class="mt-3 rounded-2xl p-5 cursor-pointer border border-ex-gray2 dark:border-dark-ex-gray2"
+                                :class="{ 
+                                    'bg-ex-success dark:bg-dark-ex-success': selectedCategory?.id === subcategory.id,
+                                    'bg-ex-white dark:bg-dark-ex-white': selectedCategory?.id !== subcategory.id
+                                }"
                                 @click.stop="selectedCategory = subcategory">
                                 <span class="text-white">{{ subcategory.name }}</span>
                             </div>
@@ -104,5 +108,5 @@ const toggleSubcategories = (categoryId) => {
             :disabled="!selectedCategory">
             Done
         </button>
-    </BaseModal>
+    </BasePopup>
 </template>
