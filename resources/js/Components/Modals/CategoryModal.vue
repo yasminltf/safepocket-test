@@ -75,17 +75,26 @@ const toggleSubcategories = (categoryId) => {
                         <i :class="category.icon" class="text-ex-gray5 dark:text-dark-ex-gray5"></i>
                         <span class="text-white">{{ category.name }}</span>
                         <Icon name="arrow-down" :class="{ 'rotate-180': category.showSubcategories }" size="xl"
-                            class="ml-auto text-ex-gray5 dark:text-dark-ex-gray5" />
+                            class="ml-auto text-ex-gray5 dark:text-dark-ex-gray5 transition-transform duration-300" />
                     </div>
 
-                    <div v-if="category.showSubcategories" class="mt-7 mx-4">
-                        <div v-for="subcategory in category.subcategories" :key="subcategory.id" class="mt-3 bg-ex-white dark:bg-dark-ex-white rounded-2xl
-                             p-5 cursor-pointer border border-ex-gray2 dark:border-dark-ex-gray2"
-                            :class="{ 'border-2 border-ex-success dark:border-dark-ex-success': selectedCategory === subcategory.id }"
-                            @click="selectedCategory = subcategory">
-                            <span class="text-white">{{ subcategory.name }}</span>
+                    <transition
+                        enter-active-class="transition-all duration-300 ease-out"
+                        leave-active-class="transition-all duration-200 ease-in"
+                        enter-from-class="opacity-0 max-h-0"
+                        enter-to-class="opacity-100 max-h-[500px]"
+                        leave-from-class="opacity-100 max-h-[500px]"
+                        leave-to-class="opacity-0 max-h-0"
+                    >
+                        <div v-if="category.showSubcategories" class="mt-7 mx-4 overflow-hidden">
+                            <div v-for="subcategory in category.subcategories" :key="subcategory.id" 
+                                class="mt-3 bg-ex-white dark:bg-dark-ex-white rounded-2xl p-5 cursor-pointer border border-ex-gray2 dark:border-dark-ex-gray2"
+                                :class="{ 'border-2 border-ex-success dark:border-dark-ex-success': selectedCategory?.id === subcategory.id }"
+                                @click.stop="selectedCategory = subcategory">
+                                <span class="text-white">{{ subcategory.name }}</span>
+                            </div>
                         </div>
-                    </div>
+                    </transition>
                 </div>
             </div>
         </div>
