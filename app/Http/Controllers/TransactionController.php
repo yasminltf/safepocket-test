@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
-
+use App\Models\Category;
 class TransactionController extends Controller
 {
     public function index()
@@ -22,8 +22,11 @@ class TransactionController extends Controller
     {
         $user = Auth::user();
 
+        $categories = Category::all();
+
         return Inertia::render('Transaction/Create', [
             'canCreateTransaction' => $user->canCreateTransaction(),
+            'categories' => $categories,
         ]);
     }
 

@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue';
 import BaseModal from './BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
-
+import axios from 'axios';
 const props = defineProps({
     show: Boolean,
     initialData: {
@@ -15,80 +15,80 @@ const props = defineProps({
 
 const emit = defineEmits(['update:show', 'save']);
 
+const loading = ref(false);
 const searchQuery = ref('');
 const selectedCategory = ref(props.initialData.category);
 
-const categories = [
-    {
-        id: 'digital-goods',
-        name: 'Digital Goods',
-        icon: 'Digital-2',
-        subcategories: ['Software', 'Games', 'E-books', 'Music']
-    },
-    {
-        id: 'home-kitchen',
-        name: 'Home And Kitchen',
-        icon: 'Kitchen',
-        subcategories: ['Appliances', 'Cookware', 'Furniture']
-    },
-    {
-        id: 'entertainment',
-        name: 'Entertainment',
-        icon: 'Entertainment',
-        subcategories: ['Movies', 'Music', 'Books']
-    },
-    {
-        id: 'musical-instruments',
-        name: 'Musical Instruments',
-        icon: 'Music',
-        subcategories: ['Guitar', 'Piano', 'Drums']
-    },
-    {
-        id: 'games',
-        name: 'Games',
-        icon: 'Game',
-        subcategories: ['Video Games', 'Board Games', 'Card Games']
-    }
-];
+const categories = ref([]);
+
+const fetchCategories = async () => {
+    loading.value = true;
+    const response = await axios.get('/api/categories');
+    categories.value = response.data;
+    loading.value = false;
+};
+
+fetchCategories();
 
 const filteredCategories = computed(() => {
-    if (!searchQuery.value) return categories;
+    if (!searchQuery.value) return categories.value;
     const query = searchQuery.value.toLowerCase();
-    return categories.filter(category => 
+    return categories.value.filter(category => 
         category.name.toLowerCase().includes(query) ||
-        category.subcategories.some(sub => sub.toLowerCase().includes(query))
+        category.subcategories.some(sub => sub.name.toLowerCase().includes(query))
     );
 });
 
 const save = () => {
-    emit('save', { category: selectedCategory.value });
+    emit('save', { categoryId: selectedCategory.value.id, categoryName: selectedCategory.value.name });
     emit('update:show', false);
+};
+
+const toggleSubcategories = (categoryId) => {
+    const category = categories.value.find(category => category.id === categoryId);
+    category.showSubcategories = !category.showSubcategories;
 };
 </script>
 
 <template>
     <BaseModal :show="show" title="Category" @update:show="$emit('update:show', $event)">
-        <div class="space-y-4">
+        <!-- loading -->
+        <div v-if="loading" class="flex justify-center items-center h-full">
+            <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-ex-success dark:border-dark-ex-success"></div>
+        </div>
+        <div v-else class="space-y-4">
             <div class="relative">
                 <Icon name="Search" class="absolute left-4 top-1/2 -translate-y-1/2 text-ex-gray5 dark:text-dark-ex-gray5" size="xl" />
                 <input
                     v-model="searchQuery"
                     type="text"
                     placeholder="Search"
-                    class="w-full bg-ex-black1 dark:bg-dark-ex-gray1 text-white rounded-xl pl-12 pr-4 py-4 placeholder-ex-gray5 dark:placeholder-dark-ex-gray5"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white text-white rounded-xl pl-12 pr-4 py-4 placeholder-ex-gray5 dark:placeholder-dark-ex-gray5"
                 />
             </div>
 
             <div class="space-y-2 max-h-[60vh] overflow-y-auto">
                 <div v-for="category in filteredCategories" :key="category.id"
-                    class="bg-ex-black1 dark:bg-dark-ex-gray1 rounded-xl p-4 cursor-pointer"
-                    :class="{ 'border-2 border-ex-success dark:border-dark-ex-success': selectedCategory === category.id }"
-                    @click="selectedCategory = category.id"
+                    class="bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer"
+                    @click="toggleSubcategories(category.id)"
                 >
                     <div class="flex items-center gap-4">
-                        <Icon :name="category.icon" size="2xl" class="text-ex-gray5 dark:text-dark-ex-gray5" />
+                        <div class="bg-ex-gray3 dark:bg-dark-ex-gray3">
+                            <Icon :name="category.icon" size="2xl" />
+                        </div>
                         <span class="text-white">{{ category.name }}</span>
-                        <Icon name="arrow-down" size="xl" class="ml-auto text-ex-gray5 dark:text-dark-ex-gray5" />
+                        <Icon name="arrow-down" :class="{ 'rotate-180': category.showSubcategories }" size="xl" class="ml-auto text-ex-gray5 dark:text-dark-ex-gray5" />
+                    </div>
+
+                    <div v-if="category.showSubcategories" class="mt-5 mx-4">
+                        <div v-for="subcategory in category.subcategories" :key="subcategory.id"
+                            class="mt-3 bg-ex-white dark:bg-dark-ex-white rounded-2xl
+                             p-4 cursor-pointer border border-ex-gray2 dark:border-dark-ex-gray2"
+                            :class="{ 'border-2 border-ex-success dark:border-dark-ex-success': selectedCategory === subcategory.id }"
+                            @click="selectedCategory = subcategory"
+                        >
+                            <span class="text-white">{{ subcategory.name }}</span>
+                        </div>
                     </div>
                 </div>
             </div>

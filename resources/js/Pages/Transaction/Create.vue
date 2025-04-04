@@ -20,7 +20,8 @@ const steps = [
 
 const currentStep = ref('product');
 const productData = ref({
-    category: '',
+    categoryName: '',
+    categoryId: '',
     title: '',
     productLink: '',
     price: ''
@@ -125,7 +126,8 @@ const showDescriptionPopup = ref(false);
 
 // Add modal handlers
 const handleCategorySelect = (data) => {
-    productData.value.category = data.category;
+    productData.value.categoryName = data.categoryName;
+    productData.value.categoryId = data.categoryId;
 };
 
 const handleBuyerSelect = (data) => {
@@ -183,10 +185,10 @@ const formatPrice = () => {
                                 <Icon name="Category-3" size="2xl" class="text-gray-400" />
                                 <div>
                                     <div class="text-ex-black3 dark:text-dark-ex-black3">Category</div>
-                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ productData.category || 'Please Specify The Product Category Type.' }}</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ productData.categoryName || 'Please Specify The Product Category Type.' }}</div>
                                 </div>
                             </div>
-                            <div :class="productData.category ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <div :class="productData.categoryId ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
