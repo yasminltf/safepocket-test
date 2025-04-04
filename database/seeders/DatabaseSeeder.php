@@ -21,5 +21,6 @@ class DatabaseSeeder extends Seeder
 //        ]);
 
         $this->call(CreateAdminUserSeeder::class);
+        $this->call(CategorySeeder::class);
     }
 }
