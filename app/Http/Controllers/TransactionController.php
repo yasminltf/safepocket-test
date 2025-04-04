@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use App\Models\Category;
+use App\Models\User;
+
 class TransactionController extends Controller
 {
     public function index()
@@ -96,16 +98,6 @@ class TransactionController extends Controller
         return Inertia::render('Transaction/Edit');
     }
 
-    public function update(Request $request, $id)
-    {
-        // Will implement later
-    }
-
-    public function destroy($id)
-    {
-        // Will implement later
-    }
-
     public function success(Request $request)
     {
         return Inertia::render('Transaction/TransactionSuccess', [
@@ -113,5 +105,39 @@ class TransactionController extends Controller
             'buyerName' => $request->buyerName,
             'timeToConfirm' => $request->timeToConfirm
         ]);
+    }
+
+    public function recentUsers()
+    {
+        // First try to get the authenticated user
+        $currentUser = Auth::user();
+        
+        if (!$currentUser) {
+            return response()->json(['error' => 'User not authenticated'], 401);
+        }
+        
+        try {
+            $users = User::where('id', '!=', $currentUser->id)
+                         ->orderBy('created_at', 'desc')
+                         ->limit(5)
+                         ->get();
+                         
+            $result = [];
+    
+            foreach ($users as $user) {
+                $result[] = [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'username' => '@' . $user->username,
+                    'avatar' => $user->avatar,
+                    'verified' => $user->verified
+                ];
+            }
+    
+            return response()->json($result);
+        } catch (\Exception $e) {
+            \Log::error('Error fetching recent users: ' . $e->getMessage());
+            return response()->json(['error' => 'Error fetching users'], 500);
+        }
     }
 } 

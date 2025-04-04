@@ -2,5 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\TransactionController;
 
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+
+Route::middleware(['web', 'auth'])->group(function () {
+    Route::get('/transactions/recent-users', [TransactionController::class, 'recentUsers'])->name('transactions.recent-users');
+});
