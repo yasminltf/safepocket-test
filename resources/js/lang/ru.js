@@ -406,6 +406,7 @@ export default {
         requestTo: 'Запрос к',
         details: 'Детали транзакции',
         id: 'ID транзакции',
+        recent_transactions: 'Люди, с которыми вы в последнее время совершили транзакцию.',
         tabs: {
             product: 'Продукт',
             parties: 'Участники',

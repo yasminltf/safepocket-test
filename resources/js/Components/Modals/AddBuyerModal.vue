@@ -55,7 +55,7 @@ const save = () => {
 <template>
     <BaseModal 
         :show="show" 
-        title="Add Buyer User" 
+        :title="`Add ${role} User`" 
         @update:show="$emit('update:show', $event)"
     >
         <div class="space-y-4">
@@ -77,7 +77,7 @@ const save = () => {
                     <div>
                         <Icon name="time--quarter" size="xl" />
                     </div>
-                    <span>People You Have Transaction With Recently.</span>
+                    <span>{{ $t('transaction.recent_transactions') }}</span>
                 </div>
 
                 <div class="space-y-3">

@@ -24,9 +24,18 @@ class TransactionController extends Controller
 
         $categories = Category::all();
 
+        $userData = [
+            'id' => $user->id,
+            'name' => $user->name,
+            'username' => '@' . $user->username,
+            'avatar' => $user->avatar,
+            'verified' => $user->verified
+        ];
+
         return Inertia::render('Transaction/Create', [
             'canCreateTransaction' => $user->canCreateTransaction(),
             'categories' => $categories,
+            'user' => $userData
         ]);
     }
 

@@ -403,6 +403,7 @@ export default {
         requestTo: 'Päring',
         details: 'Tehingu üksikasjad',
         id: 'Tehingu ID',
+        recent_transactions: 'Tehingud, mida sa oled tehinguga läbi viinud',
         tabs: {
             product: 'Toode',
             parties: 'Osapooled',

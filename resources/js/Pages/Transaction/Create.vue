@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch, defineProps } from 'vue';
 import Icon from '@/Components/Icon.vue';
 import CategoryModal from '@/Components/Modals/CategoryModal.vue';
 import AddBuyerModal from '@/Components/Modals/AddBuyerModal.vue';
@@ -12,13 +12,17 @@ import TimeToConfirmPopup from '@/Components/Popups/Transaction/TimeToConfirmPop
 import DescriptionPopup from '@/Components/Popups/Transaction/DescriptionPopup.vue';
 import { router } from '@inertiajs/vue3';
 
+const props = defineProps({
+    user: Object
+});
+
 const steps = [
     { id: 'product', name: 'Product', icon: 'box-tick' },
     { id: 'parties', name: 'Parties', icon: 'profile-2user' },
     { id: 'delivery', name: 'Delivery', icon: 'truck-time' }
 ];
 
-const currentStep = ref('product');
+const currentStep = ref('parties');
 const productData = ref({
     categoryName: '',
     categoryId: '',
@@ -31,13 +35,7 @@ const productData = ref({
 const partiesData = ref({
     role: 'seller',
     buyer: null,
-    seller: {
-        id: 1,
-        name: 'Emma Stone',
-        username: '@Emmastone',
-        avatar: 'https://i.pravatar.cc/300?img=1',
-        verified: true
-    },
+    seller: null,
     isPublic: false
 });
 
@@ -68,7 +66,8 @@ const canProceed = computed(() => {
                    productData.value.price;
         case 'parties':
             return partiesData.value.role && 
-                   (partiesData.value.isPublic || partiesData.value.buyer);
+                   ((partiesData.value.role === 'buyer' && partiesData.value.seller) || 
+                    (partiesData.value.role === 'seller' && (partiesData.value.isPublic || partiesData.value.buyer)));
         case 'delivery':
             return deliveryData.value.address && 
                    deliveryData.value.shipping.provider &&
@@ -165,6 +164,41 @@ const formatPrice = () => {
             productData.value.price = formattedPrice;
         }
     }
+};
+
+// Update the current user data
+const currentUser = ref(props.user);
+
+// Watch for role changes to update the current user's position
+watch(() => partiesData.value.role, (newRole) => {
+    // Create a copy of the current user data to avoid reference issues
+    const userData = {
+        id: currentUser.value.id,
+        name: currentUser.value.name,
+        username: currentUser.value.username,
+        avatar: currentUser.value.avatar,
+        verified: currentUser.value.verified
+    };
+    
+    // Reset both parties
+    partiesData.value.buyer = null;
+    partiesData.value.seller = null;
+    
+    // Set current user in the appropriate role
+    if (newRole === 'buyer') {
+        partiesData.value.buyer = userData;
+    } else {
+        partiesData.value.seller = userData;
+    }
+});
+
+// Initialize the current user as seller (since that's the default role)
+partiesData.value.seller = {
+    id: currentUser.value.id,
+    name: currentUser.value.name,
+    username: currentUser.value.username,
+    avatar: currentUser.value.avatar,
+    verified: currentUser.value.verified
 };
 </script>
 
@@ -312,15 +346,17 @@ const formatPrice = () => {
                         <!-- Current User Section -->
                         <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-3xl p-4 border border-ex-black1 dark:border-dark-ex-gray2">
                             <div class="flex items-center gap-4">
-                                <img :src="partiesData.seller.avatar" :alt="partiesData.seller.name" class="w-12 h-12 rounded-full border border-ex-black1 dark:border-dark-ex-gray2 p-0.5" />
+                                <img :src="partiesData.role === 'buyer' ? partiesData.buyer?.avatar : partiesData.seller?.avatar" 
+                                    :alt="partiesData.role === 'buyer' ? partiesData.buyer?.name : partiesData.seller?.name" 
+                                    class="w-12 h-12 rounded-full border border-ex-black1 dark:border-dark-ex-gray2 p-0.5" />
                                 <div>
                                     <div class="flex items-center gap-2">
-                                        <span class="font-medium text-white">{{ partiesData.seller.name }}</span>
+                                        <span class="font-medium text-white">{{ partiesData.role === 'buyer' ? partiesData.buyer?.name : partiesData.seller?.name }}</span>
                                         <div class="text-ex-success dark:text-dark-ex-success">
-                                            <Icon v-if="partiesData.seller.verified" name="verify" size="sm" />
+                                            <Icon v-if="partiesData.role === 'buyer' ? partiesData.buyer?.verified : partiesData.seller?.verified" name="verify" size="sm" />
                                         </div>
                                     </div>
-                                    <div class="text-sm text-gray-400">{{ partiesData.seller.username }}</div>
+                                    <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">{{ partiesData.role === 'buyer' ? partiesData.buyer?.username : partiesData.seller?.username }}</div>
                                 </div>
                                 <div class="ml-auto text-ex-success">{{ partiesData.role === 'buyer' ? 'Buyer' : 'Seller' }}</div>
                             </div>
@@ -479,8 +515,7 @@ const formatPrice = () => {
                 <button 
                     v-if="currentStep !== steps[0].id"
                     @click="handlePrevious"
-                    class="flex-1 font-bold rounded-xl py-4 flex items-center justify-center gap-2"
-                    :class="canProceed ? 'bg-ex-success dark:bg-dark-ex-success text-white' : 'bg-ex-gray1 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray4'"
+                    class="flex-1 font-bold rounded-xl py-4 flex items-center justify-center gap-2 bg-ex-success dark:bg-dark-ex-success text-white"
                 >
                     <Icon name="arrow-left" size="xl" />
                     Previous

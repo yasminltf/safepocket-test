@@ -498,6 +498,7 @@ export default {
         requestTo: 'Request To',
         details: 'Transaction Details',
         id: 'Transaction ID',
+        recent_transactions: 'People you had transaction with recently.',
         tabs: {
             product: 'Product',
             parties: 'Parties',

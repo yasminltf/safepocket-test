@@ -116,4 +116,9 @@ class User extends Authenticatable implements FilamentUser
         }
         return null;
     }
+
+    public function getVerifiedAttribute()
+    {
+        return $this->email_verified_at !== null && $this->phoneVerification && $this->phoneVerification->verified && $this->isPersonalInfoComplete();
+    }
 }
