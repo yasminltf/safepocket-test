@@ -24,7 +24,8 @@ const productData = ref({
     categoryId: '',
     title: '',
     productLink: '',
-    price: ''
+    price: '',
+    condition: 'used'
 });
 
 const partiesData = ref({
@@ -214,6 +215,33 @@ const formatPrice = () => {
                             label="Title"
                             placeholder="Enter product title"
                         />
+                        
+                        <!-- Divider -->
+                        <div class="h-[1px] bg-ex-gray2 dark:bg-dark-ex-gray2 my-4"></div>
+
+                        <!-- Product Condition -->
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-2">
+                                <Icon name="box-tick" size="lg" class="text-ex-gray5 dark:text-dark-ex-gray5" />
+                                <span class="text-ex-gray5 dark:text-dark-ex-gray5">Type</span>
+                            </div>
+                            <div class="flex gap-1 ml-auto bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-1">
+                                <button 
+                                    class="py-1 px-4 rounded-xl text-sm"
+                                    :class="productData.condition === 'new' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : 'text-ex-gray5 dark:text-dark-ex-gray5'"
+                                    @click="productData.condition = 'new'"
+                                >
+                                    New
+                                </button>
+                                <button 
+                                    class="py-1 px-4 rounded-xl text-sm"
+                                    :class="productData.condition === 'used' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : 'text-ex-gray5 dark:text-dark-ex-gray5'"
+                                    @click="productData.condition = 'used'"
+                                >
+                                    Used
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4">
