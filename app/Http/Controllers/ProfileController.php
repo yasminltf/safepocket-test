@@ -139,7 +139,7 @@ class ProfileController extends Controller
             'first_name' => $validated['firstName'] ?? $user->first_name,
             'middle_name' => $validated['middleName'] ?? $user->middle_name,
             'last_name' => $validated['lastName'] ?? $user->last_name,
-            'phone_number' => $validated['phoneNumber'] ?? $user->phone_number,
+            // 'phone_number' => $validated['phoneNumber'] ?? $user->phone_number,
             'gender' => $validated['gender'] ?? $user->gender,
         ];
 

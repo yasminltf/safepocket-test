@@ -40,6 +40,7 @@ class User extends Authenticatable implements FilamentUser
         'pin',
         'pin_enabled',
         'balance',
+        'email_verified_at',
     ];
 
     /**

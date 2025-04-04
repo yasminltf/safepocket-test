@@ -38,4 +38,9 @@ class Transaction extends Model
     {
         return $this->shippingCompany->price;
     }
+
+    public function paymentDetails()
+    {
+        return $this->hasOne(PaymentDetails::class);
+    }
 }
