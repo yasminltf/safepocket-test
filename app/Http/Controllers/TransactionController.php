@@ -107,20 +107,26 @@ class TransactionController extends Controller
         ]);
     }
 
-    public function recentUsers()
+    public function recentUsers(Request $request)
     {
-        // First try to get the authenticated user
         $currentUser = Auth::user();
-        
+        $search = $request->input('search');
         if (!$currentUser) {
             return response()->json(['error' => 'User not authenticated'], 401);
         }
         
         try {
-            $users = User::where('id', '!=', $currentUser->id)
-                         ->orderBy('created_at', 'desc')
-                         ->limit(5)
-                         ->get();
+            $query = User::where('id', '!=', $currentUser->id)
+                         ->orderBy('created_at', 'desc');
+            
+            if ($search) {
+                $query->where('name', 'like', '%' . $search . '%')
+                      ->orWhere('username', 'like', '%' . $search . '%')
+                    //   ->orWhere('phone', 'like', '%' . $search . '%')
+                      ->orWhere('email', 'like', '%' . $search . '%');
+            }
+            
+            $users = $query->limit(5)->get();
                          
             $result = [];
     

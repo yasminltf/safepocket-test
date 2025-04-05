@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import BaseModal from './BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import TextInput from '@/Components/TextInput.vue';
@@ -18,10 +18,24 @@ const selectedUser = ref(null);
 const recentUsers = ref([]);
 const loading = ref(false);
 
+watch(searchQuery, () => {
+    if (searchQuery.value.length > 3) {
+        fetchRecentUsers();
+    }
+
+    if (searchQuery.value.length === 0) {
+        fetchRecentUsers();
+    }
+});
+
 const fetchRecentUsers = async () => {
     loading.value = true;
     try {
-        const response = await axios.get('/api/transactions/recent-users');
+        const response = await axios.get('/api/transactions/recent-users', {
+            params: {
+                search: searchQuery.value
+            }
+        });
         recentUsers.value = response.data;
     } catch (error) {
         console.error('Error fetching recent users:', error);
@@ -58,7 +72,7 @@ const save = () => {
             </div>
 
             <div class="mt-6">
-                <div class="flex items-center gap-2 mb-6 text-ex-black1 dark:text-dark-ex-black1">
+                <div v-if="searchQuery.length <= 3" class="flex items-center gap-2 mb-6 text-ex-black1 dark:text-dark-ex-black1">
                     <div>
                         <Icon name="time--quarter" size="xl" />
                     </div>
