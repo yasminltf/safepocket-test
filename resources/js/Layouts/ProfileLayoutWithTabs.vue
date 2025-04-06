@@ -23,13 +23,13 @@ defineProps({
 </script>
 
 <template>
-    <div class="dark:bg-dark-ex-gray1 bg-ex-black1 h-screen lg:w-[40%] mx-auto">
+    <div class="dark:bg-dark-ex-white bg-ex-white h-screen lg:w-[40%] mx-auto">
         <!-- Header -->
-        <div class="dark:bg-dark-ex-white bg-ex-black1 flex items-center mt-12 px-6 pb-12 pt-4 border-b dark:border-dark-ex-gray2 border-ex-black1">
-            <Link :href="backButtonRoute ? backButtonRoute : route('profile.index')" class="text-white">
+        <div class="dark:bg-dark-ex-white bg-ex-white flex items-center mt-12 px-6 pb-12 pt-4 border-b dark:border-dark-ex-gray2 border-ex-black1">
+            <Link :href="backButtonRoute ? backButtonRoute : route('profile.index')" class="text-ex-black1 dark:text-dark-ex-black1">
                 <Icon name="arrow-left-2" size="2xl" />
             </Link>
-            <h1 class="text-white text-xl ml-4">{{ title }}</h1>
+            <h1 class="text-ex-black1 dark:text-dark-ex-black1 text-xl ml-4">{{ title }}</h1>
         </div>
 
         <!-- Tabs if provided -->

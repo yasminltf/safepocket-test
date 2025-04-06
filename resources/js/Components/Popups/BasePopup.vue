@@ -39,15 +39,15 @@ defineEmits(['close']);
             <!-- Content wrapper -->
             <div class="flex min-h-screen p-4" :class="floating ? 'items-center justify-center p-4' : 'items-end'">
                 <div 
-                    class="relative rounded-3xl bg-ex-black3 dark:bg-dark-ex-white transform transition-all duration-150 w-full overflow-hidden flex flex-col"
+                    class="relative rounded-3xl bg-ex-gray1 dark:bg-dark-ex-white transform transition-all duration-150 w-full overflow-hidden flex flex-col"
                     :class="floating ? 'max-w-lg m-4' : 'max-h-[85vh]'"
                 >
                     <div class="flex justify-between items-center p-6 flex-shrink-0">
                         <div>
-                            <h3 class="text-xl font-bold text-ex-white dark:text-dark-ex-black3">{{ title }}</h3>
+                            <h3 class="text-xl font-bold text-ex-black1 dark:text-dark-ex-black1">{{ title }}</h3>
                             <p v-if="subtitle" class="text-ex-gray5 dark:text-dark-ex-gray5 font-bold text-sm">{{ subtitle }}</p>
                         </div>
-                        <button @click="$emit('close')" class="text-ex-gray4 hover:text-ex-gray3 transition-colors">
+                        <button @click="$emit('close')" class="text-ex-gray4 dark:text-dark-ex-gray4 hover:text-ex-gray3 dark:hover:text-dark-ex-gray3 transition-colors">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                             </svg>

@@ -74,7 +74,7 @@ const toggleSubcategories = (categoryId) => {
                     @click="toggleSubcategories(category.id)">
                     <div class="flex items-center gap-4">
                         <i :class="category.icon" class="text-ex-gray5 dark:text-dark-ex-gray5"></i>
-                        <span class="text-white">{{ category.name }}</span>
+                        <span class="text-ex-black1 dark:text-dark-ex-black1">{{ category.name }}</span>
                         <Icon name="arrow-down" :class="{ 'rotate-180': category.showSubcategories }" size="xl"
                             class="ml-auto text-ex-gray5 dark:text-dark-ex-gray5 transition-transform duration-300" />
                     </div>
@@ -95,7 +95,7 @@ const toggleSubcategories = (categoryId) => {
                                     'bg-ex-white dark:bg-dark-ex-white': selectedCategory?.id !== subcategory.id
                                 }"
                                 @click.stop="selectedCategory = subcategory">
-                                <span class="text-white">{{ subcategory.name }}</span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black1">{{ subcategory.name }}</span>
                             </div>
                         </div>
                     </transition>

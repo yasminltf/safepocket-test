@@ -22,7 +22,7 @@ const steps = [
     { id: 'delivery', name: 'Delivery', icon: 'truck-time' }
 ];
 
-const currentStep = ref('parties');
+const currentStep = ref('product');
 const productData = ref({
     categoryName: '',
     categoryId: '',
@@ -209,12 +209,12 @@ partiesData.value.seller = {
         :activeTab="currentStep"
         :backButtonRoute="$page.props.prevUrl || route('dashboard')"
     >
-        <div class="min-h-screen bg-ex-black1 dark:bg-dark-ex-gray1 text-white">
+        <div class="min-h-screen bg-ex-white dark:bg-dark-ex-gray1 text-ex-black1 dark:text-dark-ex-black1">
             <!-- Content -->
             <div class="p-4 overflow-y-auto h-[calc(100vh-180px)]">
                 <!-- Product Step -->
                 <div v-show="isCurrentStep('product')" class="space-y-4 pb-20">
-                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showCategoryModal = true">
+                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showCategoryModal = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="Category-3" size="2xl" class="text-gray-400" />
@@ -230,7 +230,7 @@ partiesData.value.seller = {
                     </div>
 
                     
-                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4">
+                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
                         <div class="flex items-center justify-between mb-4">
                             <div class="flex items-center gap-4">
                                 <Icon name="Edit-Square-3" size="2xl" class="text-gray-400" />
@@ -278,7 +278,7 @@ partiesData.value.seller = {
                         </div>
                     </div>
 
-                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4">
+                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
                         <div class="flex items-center justify-between mb-4">
                             <div class="flex items-center gap-4">
                                 <Icon name="link-1" size="2xl" class="text-gray-400" />
@@ -299,7 +299,7 @@ partiesData.value.seller = {
                         />                        
                     </div>
 
-                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4">
+                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
                         <div class="flex items-center justify-between mb-4">
                             <div class="flex items-center gap-4">
                                 <Icon name="money" size="2xl" class="text-gray-400" />
@@ -322,9 +322,9 @@ partiesData.value.seller = {
 
                 <!-- Parties Step -->
                 <div v-show="isCurrentStep('parties')" class="space-y-4 pb-20">
-                    <div class="space-y-4 bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4">
+                    <div class="space-y-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
                         <h2 class="text-sm font-semibold">My Role</h2>
-                        <div class="flex gap-4 bg-ex-black1 dark:bg-dark-ex-gray1 rounded-xl p-1">
+                        <div class="flex gap-4 bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-1">
                             <button 
                                 class="flex-1 py-3 rounded-xl text-center"
                                 :class="partiesData.role === 'buyer' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : ''"
@@ -344,7 +344,7 @@ partiesData.value.seller = {
                         <div class="w-full h-[1px] bg-ex-black1 dark:bg-dark-ex-gray2"></div>
 
                         <!-- Current User Section -->
-                        <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-3xl p-4 border border-ex-black1 dark:border-dark-ex-gray2">
+                        <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-3xl p-4 border border-ex-black1 dark:border-dark-ex-gray2">
                             <div class="flex items-center gap-4">
                                 <img :src="partiesData.role === 'buyer' ? partiesData.buyer?.avatar : partiesData.seller?.avatar" 
                                     :alt="partiesData.role === 'buyer' ? partiesData.buyer?.name : partiesData.seller?.name" 
@@ -414,9 +414,9 @@ partiesData.value.seller = {
                                     </div>
                                 </button>
 
-                                <div class="w-[90%] h-[1px] bg-ex-black1 dark:bg-dark-ex-gray2 mx-auto"></div>
+                                <div class="w-[90%] h-[1px] bg-ex-gray1 dark:bg-dark-ex-gray2 mx-auto"></div>
 
-                                <div class="flex gap-4 w-full items-center justify-center bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4">
+                                <div class="flex gap-4 w-full items-center justify-center bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
                                     <button 
                                         class="w-12 h-6 rounded-full relative"
                                         :class="partiesData.isPublic ? 'bg-ex-success dark:bg-dark-ex-success' : 'bg-ex-black2 dark:bg-dark-ex-gray1'"
@@ -439,7 +439,7 @@ partiesData.value.seller = {
 
                 <!-- Delivery Step -->
                 <div v-show="isCurrentStep('delivery')" class="space-y-4 pb-20">
-                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDeliveryAddressPopup = true">
+                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDeliveryAddressPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="routing" size="2xl" class="text-gray-400" />
@@ -456,7 +456,7 @@ partiesData.value.seller = {
                         </div>
                     </div>
 
-                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showShippingPopup = true">
+                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showShippingPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="truck-time" size="2xl" class="text-gray-400" />
@@ -474,7 +474,7 @@ partiesData.value.seller = {
                         </div>
                     </div>
 
-                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showTimeToConfirmPopup = true">
+                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showTimeToConfirmPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="stopwatch-fast" size="2xl" class="text-gray-400" />
@@ -491,7 +491,7 @@ partiesData.value.seller = {
                         </div>
                     </div>
 
-                    <div class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDescriptionPopup = true">
+                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDescriptionPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="Edit-Square-3" size="2xl" class="text-gray-400" />
@@ -511,7 +511,7 @@ partiesData.value.seller = {
             </div>
 
             <!-- Footer -->
-            <div class="fixed lg:w-[40%] mx-auto bottom-0 left-0 right-0 p-4 rounded-t-3xl flex gap-4 bg-ex-black1 dark:bg-dark-ex-white">
+            <div class="fixed lg:w-[40%] mx-auto bottom-0 left-0 right-0 p-4 rounded-t-3xl flex gap-4 bg-ex-gray1 dark:bg-dark-ex-white">
                 <button 
                     v-if="currentStep !== steps[0].id"
                     @click="handlePrevious"
