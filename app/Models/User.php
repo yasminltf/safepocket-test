@@ -92,7 +92,8 @@ class User extends Authenticatable implements FilamentUser
     public function canCreateTransaction()
     {
         $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
-        return $this->email_verified_at !== null && $phoneVerified && $this->isPersonalInfoComplete();
+        $addressVerified = $this->addresses->where('status', 'verified')->count() > 0;
+        return $this->email_verified_at !== null && $phoneVerified && $this->isPersonalInfoComplete() && $addressVerified;
     }
 
     public function isPersonalInfoComplete()
@@ -119,7 +120,7 @@ class User extends Authenticatable implements FilamentUser
 
     public function getVerifiedAttribute()
     {
-        return $this->email_verified_at !== null && $this->phoneVerification && $this->phoneVerification->verified && $this->isPersonalInfoComplete();
+        return $this->email_verified_at !== null && $this->phoneVerification && $this->phoneVerification->verified && $this->isPersonalInfoComplete() && $this->addresses->where('status', 'verified')->count() > 0;
     }
 
     public function addresses()

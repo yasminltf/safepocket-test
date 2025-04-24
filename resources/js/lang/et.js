@@ -404,6 +404,10 @@ export default {
         details: 'Tehingu üksikasjad',
         id: 'Tehingu ID',
         recent_transactions: 'Tehingud, mida sa oled tehinguga läbi viinud',
+        deliveryAddressPopup: {
+            newAddress: 'Uus aadress',
+            savedAddress: 'Salvestatud aadress'
+        },
         tabs: {
             product: 'Toode',
             parties: 'Osapooled',

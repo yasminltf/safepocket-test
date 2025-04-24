@@ -22,7 +22,7 @@ const steps = [
     { id: 'delivery', name: 'Delivery', icon: 'truck-time' }
 ];
 
-const currentStep = ref('product');
+const currentStep = ref('delivery');
 const productData = ref({
     categoryName: '',
     categoryId: '',
@@ -551,6 +551,8 @@ partiesData.value.seller = {
     <DeliveryAddressPopup 
         :show="showDeliveryAddressPopup"
         :initial-data="{ address: deliveryData.address }"
+        :role="partiesData.role"
+        :parties-id="partiesData.role === 'buyer' ? partiesData.buyer?.id : partiesData.seller?.id"
         @close="showDeliveryAddressPopup = false"
         @save="handleAddressSelect"
     />

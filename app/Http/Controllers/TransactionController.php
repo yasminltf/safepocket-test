@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use App\Models\Category;
 use App\Models\User;
-
+use App\Models\Address;
 class TransactionController extends Controller
 {
     public function index()
@@ -145,5 +145,18 @@ class TransactionController extends Controller
             \Log::error('Error fetching recent users: ' . $e->getMessage());
             return response()->json(['error' => 'Error fetching users'], 500);
         }
+    }
+
+    public function getAddresses($role, $partiesId)
+    {
+        if ($role === 'buyer') {
+            $addresses = Address::where('user_id', $partiesId)->where('status', 'verified')->get();
+        } else {
+            $addresses = Address::where('user_id', $partiesId)->where('status', 'verified')->get();
+        }
+
+        return response()->json([
+            'addresses' => $addresses ?? []
+        ]);
     }
 } 

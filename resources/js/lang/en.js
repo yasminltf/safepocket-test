@@ -499,6 +499,10 @@ export default {
         details: 'Transaction Details',
         id: 'Transaction ID',
         recent_transactions: 'People you had transaction with recently.',
+        deliveryAddressPopup: {
+            newAddress: 'New Address',
+            savedAddress: 'Saved Address'
+        },
         tabs: {
             product: 'Product',
             parties: 'Parties',

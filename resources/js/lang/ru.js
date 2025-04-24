@@ -407,6 +407,10 @@ export default {
         details: 'Детали транзакции',
         id: 'ID транзакции',
         recent_transactions: 'Люди, с которыми вы в последнее время совершили транзакцию.',
+        deliveryAddressPopup: {
+            newAddress: 'Новый адрес',
+            savedAddress: 'Сохраненный адрес'
+        },
         tabs: {
             product: 'Продукт',
             parties: 'Участники',
