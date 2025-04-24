@@ -411,6 +411,10 @@ export default {
             newAddress: 'Новый адрес',
             savedAddress: 'Сохраненный адрес'
         },
+        addBuyerModal: {
+            title: 'Добавить Покупателя',
+            subtitle: 'Пожалуйста, укажите пользователя, которого вы хотите добавить.'
+        },
         tabs: {
             product: 'Продукт',
             parties: 'Участники',

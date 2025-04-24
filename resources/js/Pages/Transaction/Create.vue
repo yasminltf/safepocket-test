@@ -543,7 +543,7 @@ partiesData.value.seller = {
     <AddBuyerModal 
         v-model:show="showAddBuyerModal"
         :role="partiesData.role === 'buyer' ? 'Seller' : 'Buyer'"
-        subtitle="Please Specify The User You Want To Add."
+        :subtitle="$t('transaction.addBuyerModal.subtitle')"
         @save="handleBuyerSelect"
     />
 

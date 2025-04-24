@@ -499,6 +499,10 @@ export default {
         details: 'Transaction Details',
         id: 'Transaction ID',
         recent_transactions: 'People you had transaction with recently.',
+        addBuyerModal: {
+            title: 'Add Buyer',
+            subtitle: 'Please Specify The User You Want To Add.'
+        },
         deliveryAddressPopup: {
             newAddress: 'New Address',
             savedAddress: 'Saved Address'

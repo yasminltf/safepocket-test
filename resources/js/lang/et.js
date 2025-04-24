@@ -408,6 +408,10 @@ export default {
             newAddress: 'Uus aadress',
             savedAddress: 'Salvestatud aadress'
         },
+        addBuyerModal: {
+            title: 'Lisa Ostja',
+            subtitle: 'Palun määra, kellega soovid tehingu läbi viida.'
+        },
         tabs: {
             product: 'Toode',
             parties: 'Osapooled',
