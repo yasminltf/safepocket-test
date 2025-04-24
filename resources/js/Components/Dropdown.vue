@@ -1,6 +1,5 @@
 <script setup>
 import { ref } from 'vue'
-import { XMarkIcon } from '@heroicons/vue/24/outline'
 import Icon from '@/Components/Icon.vue'
 
 const props = defineProps({

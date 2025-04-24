@@ -1,23 +1,17 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, defineProps } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import AddressModal from './Components/AddressModal.vue';
 
-const showEditModal = ref(false);
-const address = ref({
-    id: 1,
-    title: 'Office',
-    recipient: 'Arash Shahnazi',
-    phone: '+372 5811 1950',
-    country: 'Estonia',
-    state: 'Pärnu',
-    city: 'Keila',
-    zipCode: '320116512',
-    streetLine: 'Usa, Arizona, Phoenix, 410 W Cedar Avenue Flagstaff, AZ 86001',
-    status: 'waiting'
+const props = defineProps({
+    address: Object,
+    countries: Array
 });
+
+const showEditModal = ref(false);
+const address = ref(props.address);
 
 const handleAddressUpdate = (updatedData) => {
     address.value = {
@@ -129,6 +123,7 @@ const handleEdit = () => {
                 :edit-mode="true"
                 :initial-data="address"
                 @submit="handleAddressUpdate"
+                :countries="countries"
             />
         </div>
     </AppLayout>

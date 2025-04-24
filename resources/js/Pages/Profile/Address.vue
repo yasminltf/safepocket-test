@@ -1,43 +1,35 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, defineProps } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import AddressModal from './Components/AddressModal.vue';
 import { router } from '@inertiajs/vue3';
 
+const props = defineProps({
+    addresses: Array,
+    countries: Array
+});
+
 const showAddressModal = ref(false);
-const addresses = ref([
-    {
-        id: 1,
-        title: 'Office',
-        recipient: 'Arash Shahnazi',
-        phone: '+372 5811 1950',
-        country: 'Estonia',
-        state: 'Pärnu',
-        city: 'Keila',
-        zipCode: '320116512',
-        streetLine: 'Usa, Arizona, Phoenix, 410 W Cedar Avenue Flagstaff, AZ 86001',
-        status: 'waiting' // 'waiting', 'verified'
-    }
-]);
+const addresses = ref(props.addresses);
 
 const openAddressModal = () => {
     showAddressModal.value = true;
 };
 
 const handleAddressSubmit = (addressData) => {
-    // Add new address to the list
     addresses.value.push({
-        id: Date.now(), // temporary ID
         ...addressData,
-        status: 'waiting'
+        status: 'waiting',
     });
-    showAddressModal.value = false;
+    axios.post('/profile/address', addressData).then(() => {
+        showAddressModal.value = false;
+    });
 };
 
 const goToAddressDetail = (addressId) => {
-    router.visit(route('profile.address.detail', { id: addressId }));
+    router.visit(`/profile/address/${addressId}`);
 };
 </script>
 
@@ -74,7 +66,7 @@ const goToAddressDetail = (addressId) => {
                                         <span class="dark:text-dark-ex-gray5 text-ex-gray5 text-lg">{{ address.title }}</span>
                                     </div>
                                     <div class="text-ex-success">{{ address.recipient }} | {{ address.phone }}</div>
-                                    <div class="text-ex-gray4">{{ address.streetLine }}</div>
+                                    <div class="text-ex-gray4">{{ address.street_line }}, {{ address.city }}, {{ address.state }}, {{ address.zip }}, {{ address.country }}</div>
                                 </div>
                             </div>
                             <div class="flex items-center gap-2">
@@ -90,7 +82,7 @@ const goToAddressDetail = (addressId) => {
             </ProfileLayout>
 
             <!-- Address Modal -->
-            <AddressModal :title="$t('address.delivery.title')" v-model:show="showAddressModal" @submit="handleAddressSubmit" />
+            <AddressModal :title="$t('address.delivery.title')" v-model:show="showAddressModal" @submit="handleAddressSubmit" :countries="countries" />
         </div>
     </AppLayout>
 </template>

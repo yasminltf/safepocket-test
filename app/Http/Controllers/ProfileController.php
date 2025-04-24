@@ -6,6 +6,8 @@ use App\CountryCodes;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\User;
 use App\Models\UserVerification;
+use App\Models\Country;
+use App\Models\Address;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -70,6 +72,7 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         $verification = $user->verification;
+        $addressConfirmed = $user->addresses->where('status', 'confirmed')->count() > 0;
 
         if (!$verification) {
             $verification = UserVerification::create([
@@ -89,7 +92,7 @@ class ProfileController extends Controller
                 'avatar' => $user->profile_image ? '/storage/' . $user->profile_image : $user->avatar,
                 'user_level' => $user->user_level,
                 'phone_verified' => $phoneVerification,
-                'address_verified' => $verification->address_verified,
+                'address_verified' => $addressConfirmed,
                 'biometric_verified' => $verification->biometric_verified,
             ]
         ]);
@@ -282,11 +285,69 @@ class ProfileController extends Controller
     public function address()
     {
         $user = Auth::user();
-        $verification = $user->verification;
+
+        $addresses = $user->addresses;
+
+        $formattedAddresses = $addresses->map(function ($address) {
+            return [
+                'id' => $address->id,
+                'title' => $address->title,
+                'city' => $address->city,
+                'state' => $address->state,
+                'zip' => $address->zip,
+                'country' => $address->country->name,
+                'status' => $address->status,
+                'recipient' => $address->recipient,
+                'phone' => $address->phone,
+                'street_line' => $address->street_line,
+            ];
+        });
+
+        $countries = Country::all()->map(function ($country) {
+            return [
+                'value' => $country->id,
+                'label' => $country->name,
+            ];
+        });
 
         return Inertia::render('Profile/Address', [
-            'address' => $verification ? $verification->address : null,
-            'addressVerified' => $verification ? $verification->address_verified : false,
+            'addresses' => $formattedAddresses,
+            'countries' => $countries,
+        ]);
+    }
+
+    public function storeAddress(Request $request)
+    {
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'recipient' => 'required|string|max:255',
+            'phone' => 'required|string|max:255',
+            'streetLine' => 'required|string|max:255',
+            'city' => 'required|string|max:255',
+            'state' => 'required|string|max:255',
+            'zipCode' => 'required|string|max:255',
+            'country' => 'required|string|max:255',
+        ]);
+
+        logger($request->all());
+
+        $user = Auth::user();
+        $address = new Address();
+        $address->user_id = $user->id;
+        $address->title = $request->title;
+        $address->recipient = $request->recipient;
+        $address->phone = $request->phone;
+        $address->street_line = $request->streetLine;
+        $address->city = $request->city;
+        $address->state = $request->state;
+        $address->zip = $request->zipCode;
+        $address->country_id = $request->country;
+        $address->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Address created successfully',
+            'address' => $address
         ]);
     }
 
@@ -319,8 +380,30 @@ class ProfileController extends Controller
 
     public function addressDetail($id)
     {
+        $address = Address::find($id);
+
+        $formattedAddress = [
+            'id' => $address->id,
+            'title' => $address->title,
+            'city' => $address->city,
+            'state' => $address->state,
+            'zipCode' => $address->zip,
+            'country' => $address->country->name,
+            'status' => $address->status,
+            'recipient' => $address->recipient,
+            'phone' => $address->phone,
+            'streetLine' => $address->street_line,
+        ];
+
+        $countries = Country::all()->map(function ($country) {
+            return [
+                'value' => $country->id,
+                'label' => $country->name,
+            ];
+        });
         return Inertia::render('Profile/AddressDetail', [
-            'id' => $id
+            'address' => $formattedAddress,
+            'countries' => $countries
         ]);
     }
 

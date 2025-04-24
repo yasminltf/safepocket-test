@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
-
+use App\Models\Address;
 class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
@@ -120,5 +120,10 @@ class User extends Authenticatable implements FilamentUser
     public function getVerifiedAttribute()
     {
         return $this->email_verified_at !== null && $this->phoneVerification && $this->phoneVerification->verified && $this->isPersonalInfoComplete();
+    }
+
+    public function addresses()
+    {
+        return $this->hasMany(Address::class);
     }
 }

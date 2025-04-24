@@ -67,6 +67,7 @@
                 ]"
             >
                 {{ label }}
+                <span v-if="required" class="text-ex-error">*</span>
             </label>
 
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">

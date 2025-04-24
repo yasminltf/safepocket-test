@@ -11,12 +11,13 @@ const props = defineProps({
     initialData: {
         type: Object,
         default: () => ({})
+    },
+    countries: {
+        type: Array,
+        default: () => []
     }
 });
 
-const countries = ref([
-    { label: 'Estonia', value: 'EE' },
-]);
 
 const emit = defineEmits(['update:show', 'submit']);
 
@@ -28,7 +29,7 @@ const form = ref({
     state: props.initialData.state || '',
     city: props.initialData.city || '',
     zipCode: props.initialData.zipCode || '',
-    streetLine: props.initialData.streetLine || ''
+    streetLine: props.initialData.streetLine || '',
 });
 
 const handleSubmit = () => {
