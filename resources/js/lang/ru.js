@@ -458,7 +458,54 @@ export default {
         confirm: 'Подтвердить',
         cancel: 'Отмена',
         filter: 'Фильтр',
-        search: 'Поиск транзакций...'
+        search: 'Поиск транзакций...',
+        create: {
+            title: 'Создание Новой Транзакции',
+            product: {
+                title: 'Название',
+                titleDescription: 'Пожалуйста, Укажите Название Продукта.',
+                category: 'Категория',
+                categoryDescription: 'Пожалуйста, Укажите Тип Категории Продукта.',
+                condition: 'Тип',
+                new: 'Новый',
+                used: 'Б/У',
+                link: 'Ссылка на Продукт',
+                linkDescription: 'Пожалуйста, Укажите Ссылку на Продукт.',
+                price: 'Цена',
+                priceDescription: 'Пожалуйста, Укажите Цену Продукта.'
+            },
+            parties: {
+                myRole: 'Моя Роль',
+                buyer: 'Покупатель',
+                seller: 'Продавец',
+                addBuyer: 'Добавить Покупателя',
+                addSeller: 'Добавить Продавца',
+                selectParty: 'Пожалуйста, выберите {role} для транзакции',
+                publicAccess: 'Транзакция с Публичным Доступом',
+                forPublicJoining: 'Для Публичного Присоединения'
+            },
+            delivery: {
+                deliveryAddress: 'Адрес Доставки',
+                deliveryAddressDescription: 'Пожалуйста, Укажите Адрес Доставки.',
+                shipping: 'Доставка/Почта',
+                shippingDescription: 'Пожалуйста, Укажите Службу Доставки.',
+                timeToConfirm: 'Время на Подтверждение Приглашения',
+                timeToConfirmDescription: 'Пожалуйста, Укажите Время на Подтверждение.',
+                descriptionAndFile: 'Описание и Файл',
+                descriptionAndFileDescription: 'Пожалуйста, Добавьте Описание и Файлы.',
+                descriptionAdded: 'Описание Добавлено'
+            },
+            next: 'Далее',
+            previous: 'Назад',
+            create: 'Создать',
+            success: {
+                title: 'Транзакция Успешно Создана',
+                description: 'Ваша транзакция успешно создана. У {buyerName} есть {timeToConfirm} для подтверждения приглашения.',
+                viewTransaction: 'Просмотреть Транзакцию',
+                backToHome: 'Вернуться на Главную'
+            },
+            error: 'Произошла ошибка при создании транзакции'
+        }
     },
     update: {
         title: 'Доступно Обновление',

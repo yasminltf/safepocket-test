@@ -455,7 +455,54 @@ export default {
         confirm: 'Kinnita',
         cancel: 'Tühista',
         filter: 'Filter',
-        search: 'Otsi tehinguid...'
+        search: 'Otsi tehinguid...',
+        create: {
+            title: 'Loo Uus Tehing',
+            product: {
+                title: 'Pealkiri',
+                titleDescription: 'Palun Määra Toote Pealkiri.',
+                category: 'Kategooria',
+                categoryDescription: 'Palun Määra Toote Kategooria Tüüp.',
+                condition: 'Tüüp',
+                new: 'Uus',
+                used: 'Kasutatud',
+                link: 'Toote Link',
+                linkDescription: 'Palun Määra Toote Link.',
+                price: 'Hind',
+                priceDescription: 'Palun Määra Toote Hind.'
+            },
+            parties: {
+                myRole: 'Minu Roll',
+                buyer: 'Ostja',
+                seller: 'Müüja',
+                addBuyer: 'Lisa Ostja',
+                addSeller: 'Lisa Müüja',
+                selectParty: 'Palun vali tehingu jaoks {role}',
+                publicAccess: 'Avalik Juurdepääsuga Tehing',
+                forPublicJoining: 'Avalikuks Liitumiseks'
+            },
+            delivery: {
+                deliveryAddress: 'Tarneaadress',
+                deliveryAddressDescription: 'Palun Määra Tarneaadress.',
+                shipping: 'Saatmine/Post',
+                shippingDescription: 'Palun Määra Transpordiettevõte.',
+                timeToConfirm: 'Aeg Kutse Kinnitamiseks',
+                timeToConfirmDescription: 'Palun Määra Aeg Kinnitamiseks.',
+                descriptionAndFile: 'Kirjeldus ja Fail',
+                descriptionAndFileDescription: 'Palun Lisa Kirjeldus ja Failid.',
+                descriptionAdded: 'Kirjeldus Lisatud'
+            },
+            next: 'Edasi',
+            previous: 'Tagasi',
+            create: 'Loo',
+            success: {
+                title: 'Tehing Edukalt Loodud',
+                description: 'Sinu tehing on edukalt loodud. {buyerName}-l on {timeToConfirm} kutse kinnitamiseks.',
+                viewTransaction: 'Vaata Tehingut',
+                backToHome: 'Tagasi Avavaatele'
+            },
+            error: 'Tehingu loomisel tekkis viga'
+        }
     },
     update: {
         title: 'Uuendus Saadaval',

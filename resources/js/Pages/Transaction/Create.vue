@@ -12,18 +12,20 @@ import TimeToConfirmPopup from '@/Components/Popups/Transaction/TimeToConfirmPop
 import DescriptionPopup from '@/Components/Popups/Transaction/DescriptionPopup.vue';
 import { router } from '@inertiajs/vue3';
 import axios from 'axios';
+import { useI18n } from 'vue-i18n';
 
+const { t } = useI18n();
 const props = defineProps({
     user: Object
 });
 
 const steps = [
-    { id: 'product', name: 'Product', icon: 'box-tick' },
-    { id: 'parties', name: 'Parties', icon: 'profile-2user' },
-    { id: 'delivery', name: 'Delivery', icon: 'truck-time' }
+    { id: 'product', name: t('transaction.tabs.product'), icon: 'box-tick' },
+    { id: 'parties', name: t('transaction.tabs.parties'), icon: 'profile-2user' },
+    { id: 'delivery', name: t('transaction.tabs.delivery'), icon: 'truck-time' }
 ];
 
-const currentStep = ref('delivery');
+const currentStep = ref('product');
 const productData = ref({
     categoryName: '',
     categoryId: '',
@@ -225,7 +227,7 @@ partiesData.value.seller = {
 
 <template>
     <ProfileLayoutWithTabs 
-        :title="'Create New Transaction'" 
+        :title="t('transaction.create.title')" 
         :tabs="steps" 
         :activeTab="currentStep"
         :backButtonRoute="$page.props.prevUrl || route('dashboard')"
@@ -240,8 +242,8 @@ partiesData.value.seller = {
                             <div class="flex items-center gap-4">
                                 <Icon name="Category-3" size="2xl" class="text-gray-400" />
                                 <div>
-                                    <div class="text-ex-black3 dark:text-dark-ex-black3">Category</div>
-                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ productData.categoryName || 'Please Specify The Product Category Type.' }}</div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.product.category') }}</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ productData.categoryName || t('transaction.create.product.categoryDescription') }}</div>
                                 </div>
                             </div>
                             <div :class="productData.categoryId ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
@@ -256,8 +258,8 @@ partiesData.value.seller = {
                             <div class="flex items-center gap-4">
                                 <Icon name="Edit-Square-3" size="2xl" class="text-gray-400" />
                                 <div>
-                                    <div class="text-ex-black3 dark:text-dark-ex-black3">Title</div>
-                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">Please Specify The Product Title.</div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.product.title') }}</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ t('transaction.create.product.titleDescription') }}</div>
                                 </div>
                             </div>
                             <div :class="productData.title ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
@@ -278,7 +280,7 @@ partiesData.value.seller = {
                         <div class="flex items-center gap-3">
                             <div class="flex items-center gap-2">
                                 <Icon name="box-tick" size="lg" class="text-ex-gray5 dark:text-dark-ex-gray5" />
-                                <span class="text-ex-gray5 dark:text-dark-ex-gray5">Type</span>
+                                <span class="text-ex-gray5 dark:text-dark-ex-gray5">{{ t('transaction.create.product.condition') }}</span>
                             </div>
                             <div class="flex gap-1 ml-auto bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-1">
                                 <button 
@@ -286,14 +288,14 @@ partiesData.value.seller = {
                                     :class="productData.condition === 'new' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : 'text-ex-gray5 dark:text-dark-ex-gray5'"
                                     @click="productData.condition = 'new'"
                                 >
-                                    New
+                                    {{ t('transaction.create.product.new') }}
                                 </button>
                                 <button 
                                     class="py-1 px-4 rounded-xl text-sm"
                                     :class="productData.condition === 'used' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : 'text-ex-gray5 dark:text-dark-ex-gray5'"
                                     @click="productData.condition = 'used'"
                                 >
-                                    Used
+                                    {{ t('transaction.create.product.used') }}
                                 </button>
                             </div>
                         </div>
@@ -304,8 +306,8 @@ partiesData.value.seller = {
                             <div class="flex items-center gap-4">
                                 <Icon name="link-1" size="2xl" class="text-gray-400" />
                                 <div>
-                                    <div class="text-ex-black3 dark:text-dark-ex-black3">Product Link</div>
-                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">Please Specify The Product Link.</div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.product.link') }}</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ t('transaction.create.product.linkDescription') }}</div>
                                 </div>
                             </div>
                             <div :class="productData.link ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
@@ -325,8 +327,8 @@ partiesData.value.seller = {
                             <div class="flex items-center gap-4">
                                 <Icon name="money" size="2xl" class="text-gray-400" />
                                 <div>
-                                    <div class="text-ex-black3 dark:text-dark-ex-black3">Price</div>
-                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">Please Specify The Product Price.</div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.product.price') }}</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ t('transaction.create.product.priceDescription') }}</div>
                                 </div>
                             </div>
                             <div :class="productData.price ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
@@ -344,21 +346,21 @@ partiesData.value.seller = {
                 <!-- Parties Step -->
                 <div v-show="isCurrentStep('parties')" class="space-y-4 pb-20">
                     <div class="space-y-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
-                        <h2 class="text-sm font-semibold">My Role</h2>
+                        <h2 class="text-sm font-semibold">{{ t('transaction.create.parties.myRole') }}</h2>
                         <div class="flex gap-4 bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-1">
                             <button 
                                 class="flex-1 py-3 rounded-xl text-center"
                                 :class="partiesData.role === 'buyer' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : ''"
                                 @click="partiesData.role = 'buyer'"
                             >
-                                Buyer
+                                {{ t('transaction.create.parties.buyer') }}
                             </button>
                             <button 
                                 class="flex-1 py-3 rounded-xl text-center"
                                 :class="partiesData.role === 'seller' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : ''"
                                 @click="partiesData.role = 'seller'"
                             >
-                                Seller
+                                {{ t('transaction.create.parties.seller') }}
                             </button>
                         </div>
 
@@ -379,7 +381,7 @@ partiesData.value.seller = {
                                     </div>
                                     <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">{{ partiesData.role === 'buyer' ? partiesData.buyer?.username : partiesData.seller?.username }}</div>
                                 </div>
-                                <div class="ml-auto text-ex-success">{{ partiesData.role === 'buyer' ? 'Buyer' : 'Seller' }}</div>
+                                <div class="ml-auto text-ex-success">{{ partiesData.role === 'buyer' ? t('transaction.role.buyer') : t('transaction.role.seller') }}</div>
                             </div>
                         </div>
                         
@@ -430,8 +432,12 @@ partiesData.value.seller = {
                                         <Icon name="Profile" size="2xl" />
                                     </div>
                                     <div class="flex-1 text-left">
-                                        <div class="text-ex-black1 dark:text-dark-ex-black1">Add {{ partiesData.role === 'buyer' ? 'Seller' : 'Buyer' }}</div>
-                                        <div class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm">Please select a {{ partiesData.role === 'buyer' ? 'seller' : 'buyer' }} for transaction</div>
+                                        <div class="text-ex-black1 dark:text-dark-ex-black1">
+                                            {{ partiesData.role === 'buyer' ? t('transaction.create.parties.addSeller') : t('transaction.create.parties.addBuyer') }}
+                                        </div>
+                                        <div class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm">
+                                            {{ t('transaction.create.parties.selectParty', { role: partiesData.role === 'buyer' ? t('transaction.role.seller').toLowerCase() : t('transaction.role.buyer').toLowerCase() }) }}
+                                        </div>
                                     </div>
                                 </button>
 
@@ -449,8 +455,8 @@ partiesData.value.seller = {
                                         ></div>
                                     </button>
                                     <div>
-                                        <div class="font-medium">Public Access Transaction</div>
-                                        <div class="text-sm text-ex-gray1 dark:text-dark-ex-gray5">For Public Joining</div>
+                                        <div class="font-medium">{{ t('transaction.create.parties.publicAccess') }}</div>
+                                        <div class="text-sm text-ex-gray1 dark:text-dark-ex-gray5">{{ t('transaction.create.parties.forPublicJoining') }}</div>
                                     </div>
                                 </div>
                             </div>
@@ -465,9 +471,9 @@ partiesData.value.seller = {
                             <div class="flex items-center gap-4">
                                 <Icon name="routing" size="2xl" class="text-gray-400" />
                                 <div>
-                                    <div class="text-ex-black3 dark:text-dark-ex-black3">Delivery Address</div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.deliveryAddress') }}</div>
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
-                                        {{ deliveryData.address ? deliveryData.address.address : 'Please Specify The Delivery Address.' }}
+                                        {{ deliveryData.address ? deliveryData.address.address : t('transaction.create.delivery.deliveryAddressDescription') }}
                                     </div>
                                 </div>
                             </div>
@@ -482,10 +488,10 @@ partiesData.value.seller = {
                             <div class="flex items-center gap-4">
                                 <Icon name="truck-time" size="2xl" class="text-gray-400" />
                                 <div>
-                                    <div class="text-ex-black3 dark:text-dark-ex-black3">Shipping/Post</div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.shipping') }}</div>
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
                                         {{ deliveryData.shipping.timeToPost ? deliveryData.shipping.timeToPost + ' | ' : '' }}
-                                        {{ deliveryData.shipping.provider ? deliveryData.shipping.provider.name : 'Please Specify The Shipping Provider.' }}
+                                        {{ deliveryData.shipping.provider ? deliveryData.shipping.provider.name : t('transaction.create.delivery.shippingDescription') }}
                                     </div>
                                 </div>
                             </div>
@@ -500,9 +506,9 @@ partiesData.value.seller = {
                             <div class="flex items-center gap-4">
                                 <Icon name="stopwatch-fast" size="2xl" class="text-gray-400" />
                                 <div>
-                                    <div class="text-ex-black3 dark:text-dark-ex-black3">Time Left To Confirm Invitation</div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.timeToConfirm') }}</div>
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
-                                        {{ deliveryData.timeToConfirm ? `${deliveryData.timeToConfirm}` : 'Please Specify The Time Left To Confirm.' }}
+                                        {{ deliveryData.timeToConfirm ? `${deliveryData.timeToConfirm}` : t('transaction.create.delivery.timeToConfirmDescription') }}
                                     </div>
                                 </div>
                             </div>
@@ -517,9 +523,9 @@ partiesData.value.seller = {
                             <div class="flex items-center gap-4">
                                 <Icon name="Edit-Square-3" size="2xl" class="text-gray-400" />
                                 <div>
-                                    <div class="text-ex-black3 dark:text-dark-ex-black3">Description & File</div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.descriptionAndFile') }}</div>
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
-                                        {{ deliveryData.description ? 'Description Added' : 'Please Add Description & Files.' }}
+                                        {{ deliveryData.description ? t('transaction.create.delivery.descriptionAdded') : t('transaction.create.delivery.descriptionAndFileDescription') }}
                                     </div>
                                 </div>
                             </div>
@@ -540,7 +546,7 @@ partiesData.value.seller = {
                     :disabled="isLoading"
                 >
                     <Icon name="arrow-left" size="xl" />
-                    Previous
+                    {{ t('transaction.create.previous') }}
                 </button>
                 <button 
                     @click="handleNext"
@@ -549,7 +555,7 @@ partiesData.value.seller = {
                     :class="canProceed && !isLoading ? 'bg-ex-success dark:bg-dark-ex-success text-white' : 'bg-ex-gray1 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray4'"
                 >
                     <span v-if="isLoading" class="inline-block w-5 h-5 border-2 border-t-transparent border-white rounded-full animate-spin mr-2"></span>
-                    {{ currentStep === steps[steps.length - 1].id ? 'Create' : 'Next' }}
+                    {{ currentStep === steps[steps.length - 1].id ? t('transaction.create.create') : t('transaction.create.next') }}
                     <Icon name="arrow-right-1" size="xl" v-if="currentStep !== steps[steps.length - 1].id" />
                 </button>
             </div>

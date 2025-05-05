@@ -550,7 +550,54 @@ export default {
         confirm: 'Confirm',
         cancel: 'Cancel',
         filter: 'Filter',
-        search: 'Search transactions...'
+        search: 'Search transactions...',
+        create: {
+            title: 'Create New Transaction',
+            product: {
+                title: 'Title',
+                titleDescription: 'Please Specify The Product Title.',
+                category: 'Category',
+                categoryDescription: 'Please Specify The Product Category Type.',
+                condition: 'Type',
+                new: 'New',
+                used: 'Used',
+                link: 'Product Link',
+                linkDescription: 'Please Specify The Product Link.',
+                price: 'Price',
+                priceDescription: 'Please Specify The Product Price.'
+            },
+            parties: {
+                myRole: 'My Role',
+                buyer: 'Buyer',
+                seller: 'Seller',
+                addBuyer: 'Add Buyer',
+                addSeller: 'Add Seller',
+                selectParty: 'Please select a {role} for transaction',
+                publicAccess: 'Public Access Transaction',
+                forPublicJoining: 'For Public Joining'
+            },
+            delivery: {
+                deliveryAddress: 'Delivery Address',
+                deliveryAddressDescription: 'Please Specify The Delivery Address.',
+                shipping: 'Shipping/Post',
+                shippingDescription: 'Please Specify The Shipping Provider.',
+                timeToConfirm: 'Time Left To Confirm Invitation',
+                timeToConfirmDescription: 'Please Specify The Time Left To Confirm.',
+                descriptionAndFile: 'Description & File',
+                descriptionAndFileDescription: 'Please Add Description & Files.',
+                descriptionAdded: 'Description Added'
+            },
+            next: 'Next',
+            previous: 'Previous',
+            create: 'Create',
+            success: {
+                title: 'Transaction Created Successfully',
+                description: 'Your transaction has been created successfully. {buyerName} has {timeToConfirm} to confirm the invitation.',
+                viewTransaction: 'View Transaction',
+                backToHome: 'Back to Home'
+            },
+            error: 'An error occurred while creating the transaction'
+        }
     },
     update: {
         title: 'Update Available',
