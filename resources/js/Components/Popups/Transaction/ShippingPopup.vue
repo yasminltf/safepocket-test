@@ -1,7 +1,8 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import BasePopup from '@/Components/Popups/BasePopup.vue';
 import Icon from '@/Components/Icon.vue';
+import axios from 'axios';
 
 const props = defineProps({
     show: Boolean,
@@ -13,27 +14,48 @@ const emit = defineEmits(['close', 'save']);
 const payer = ref('buyer');
 const timeToPost = ref('2h');
 const selectedProvider = ref(null);
+const providers = ref([]);
+const isLoading = ref(false);
+const error = ref(null);
 
-const providers = [
-    {
-        id: 1,
-        name: 'Omniva',
-        logo: '/images/shipping/omniva.svg',
-        cost: '2.89 EUR(S)'
-    },
-    {
-        id: 2,
-        name: 'Smartpost',
-        logo: '/images/shipping/smartpost.svg',
-        cost: '3.04 EUR(S)'
-    },
-    {
-        id: 3,
-        name: 'Dpd',
-        logo: '/images/shipping/dpd.svg',
-        cost: '2.49 EUR(S)'
+const fetchShippingProviders = async () => {
+    try {
+        isLoading.value = true;
+        error.value = null;
+        const response = await axios.get(route('transaction.api.shipping-providers'));
+        providers.value = response.data.shippingProviders.map(provider => ({
+            id: provider.id,
+            name: provider.name,
+            logo: provider.image,
+            cost: `${provider.price} EUR(S)`
+        }));
+    } catch (err) {
+        console.error('Error fetching shipping providers:', err);
+        error.value = 'Failed to load shipping providers';
+    } finally {
+        isLoading.value = false;
     }
-];
+};
+
+onMounted(() => {
+    fetchShippingProviders();
+    
+    // Initialize values from props if available
+    if (props.initialData) {
+        payer.value = props.initialData.payer || 'buyer';
+        timeToPost.value = props.initialData.timeToPost || '2h';
+        
+        if (props.initialData.provider) {
+            // We'll set the selected provider when the data is loaded
+            const providerId = props.initialData.provider.id;
+            setTimeout(() => {
+                if (providers.value.length > 0) {
+                    selectedProvider.value = providers.value.find(p => p.id === providerId) || null;
+                }
+            }, 100);
+        }
+    }
+});
 
 const save = () => {
     if (selectedProvider.value) {
@@ -98,7 +120,22 @@ const save = () => {
 
             <div>
                 <h3 class="text-xl font-bold mb-4">Shipping Delivery</h3>
-                <div class="space-y-3">
+                
+                <!-- Loading state -->
+                <div v-if="isLoading" class="flex justify-center items-center py-10">
+                    <div class="w-8 h-8 border-4 border-ex-success dark:border-dark-ex-success border-t-transparent dark:border-t-transparent rounded-full animate-spin"></div>
+                </div>
+                
+                <!-- Error state -->
+                <div v-else-if="error" class="bg-ex-danger bg-opacity-10 text-ex-danger p-4 rounded-xl text-center">
+                    {{ error }}
+                    <button @click="fetchShippingProviders" class="mt-2 bg-ex-success dark:bg-dark-ex-success text-white px-4 py-2 rounded-xl">
+                        Try Again
+                    </button>
+                </div>
+                
+                <!-- Shipping providers list -->
+                <div v-else class="space-y-3">
                     <div v-for="provider in providers" :key="provider.id"
                         class="bg-ex-black1 dark:bg-dark-ex-white rounded-3xl p-4 flex items-center justify-between cursor-pointer border border-ex-gray2 dark:border-dark-ex-gray2"
                         :class="{ 'border-ex-success dark:border-dark-ex-success': selectedProvider?.id === provider.id }"
@@ -126,7 +163,7 @@ const save = () => {
         <button 
             @click="save"
             class="w-full bg-ex-success dark:bg-dark-ex-success text-black font-bold rounded-2xl py-4 mt-8 flex items-center justify-center text-lg"
-            :disabled="!selectedProvider"
+            :disabled="!selectedProvider || isLoading"
         >
             Done
         </button>

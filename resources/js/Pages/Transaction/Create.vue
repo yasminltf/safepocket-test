@@ -11,6 +11,7 @@ import ShippingPopup from '@/Components/Popups/Transaction/ShippingPopup.vue';
 import TimeToConfirmPopup from '@/Components/Popups/Transaction/TimeToConfirmPopup.vue';
 import DescriptionPopup from '@/Components/Popups/Transaction/DescriptionPopup.vue';
 import { router } from '@inertiajs/vue3';
+import axios from 'axios';
 
 const props = defineProps({
     user: Object
@@ -77,6 +78,9 @@ const canProceed = computed(() => {
     }
 });
 
+const isLoading = ref(false);
+const errorMessage = ref('');
+
 const handleNext = () => {
     const currentIndex = steps.findIndex(step => step.id === currentStep.value);
     if (currentIndex < steps.length - 1) {
@@ -94,20 +98,37 @@ const handlePrevious = () => {
     }
 };
 
-const createTransaction = () => {
-    // TODO: Implement transaction creation
-    console.log('Creating transaction with:', {
-        product: productData.value,
-        parties: partiesData.value,
-        delivery: deliveryData.value
-    });
-    
-    // Navigate to success page
-    router.visit(route('transaction.success', {
-        id: '5216216',
-        buyerName: partiesData.value.buyer?.name || 'Arash',
-        timeToConfirm: parseInt(deliveryData.value.timeToConfirm)
-    }));
+const createTransaction = async () => {
+    try {
+        isLoading.value = true;
+        errorMessage.value = '';
+
+        // Prepare the transaction data
+        const transactionData = {
+            product: productData.value,
+            parties: partiesData.value,
+            delivery: deliveryData.value
+        };
+
+        // Submit the transaction data to the backend
+        const response = await axios.post(route('transaction.store'), transactionData);
+        
+        if (response.data.success) {
+            // Navigate to success page with the response data
+            router.visit(route('transaction.success', {
+                id: response.data.id,
+                buyerName: response.data.buyerName,
+                timeToConfirm: response.data.timeToConfirm
+            }));
+        } else {
+            errorMessage.value = response.data.message || 'Failed to create transaction';
+        }
+    } catch (error) {
+        console.error('Transaction creation error:', error);
+        errorMessage.value = error.response?.data?.message || 'An error occurred while creating the transaction';
+    } finally {
+        isLoading.value = false;
+    }
 };
 
 // Add modal states
@@ -516,6 +537,7 @@ partiesData.value.seller = {
                     v-if="currentStep !== steps[0].id"
                     @click="handlePrevious"
                     class="flex-1 font-bold rounded-xl py-4 flex items-center justify-center gap-2 bg-ex-success dark:bg-dark-ex-success text-white"
+                    :disabled="isLoading"
                 >
                     <Icon name="arrow-left" size="xl" />
                     Previous
@@ -523,11 +545,20 @@ partiesData.value.seller = {
                 <button 
                     @click="handleNext"
                     class="flex-1 font-bold rounded-xl py-4 flex items-center justify-center gap-2"
-                    :disabled="!canProceed"
-                    :class="canProceed ? 'bg-ex-success dark:bg-dark-ex-success text-white' : 'bg-ex-gray1 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray4'"
+                    :disabled="!canProceed || isLoading"
+                    :class="canProceed && !isLoading ? 'bg-ex-success dark:bg-dark-ex-success text-white' : 'bg-ex-gray1 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray4'"
                 >
+                    <span v-if="isLoading" class="inline-block w-5 h-5 border-2 border-t-transparent border-white rounded-full animate-spin mr-2"></span>
                     {{ currentStep === steps[steps.length - 1].id ? 'Create' : 'Next' }}
                     <Icon name="arrow-right-1" size="xl" v-if="currentStep !== steps[steps.length - 1].id" />
+                </button>
+            </div>
+
+            <!-- Error Message -->
+            <div v-if="errorMessage" class="fixed bg-ex-danger text-white p-4 rounded-lg shadow-lg bottom-24 left-1/2 transform -translate-x-1/2 max-w-md z-50">
+                {{ errorMessage }}
+                <button @click="errorMessage = ''" class="absolute top-2 right-2 text-white font-bold">
+                    ×
                 </button>
             </div>
         </div>

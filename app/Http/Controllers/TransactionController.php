@@ -8,6 +8,8 @@ use Inertia\Inertia;
 use App\Models\Category;
 use App\Models\User;
 use App\Models\Address;
+use App\Models\ShippingCompany;
+
 class TransactionController extends Controller
 {
     public function index()
@@ -159,4 +161,16 @@ class TransactionController extends Controller
             'addresses' => $addresses ?? []
         ]);
     }
-} 
+
+    /**
+     * Get all shipping providers
+     */
+    public function getShippingProviders()
+    {
+        $shippingProviders = ShippingCompany::where('is_active', true)->get();
+        
+        return response()->json([
+            'shippingProviders' => $shippingProviders
+        ]);
+    }
+}
