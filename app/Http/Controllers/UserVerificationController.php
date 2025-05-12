@@ -266,7 +266,7 @@ class UserVerificationController extends Controller
 
         $user = Auth::user();
         $phoneNumber = $request->phoneNumber;
-        $countryCode = '+372';
+        $countryCode = '372';
         
         // Check that the country code is Estonia (372) in production only
         if (config('app.env') === 'production' && $countryCode !== '372') {
