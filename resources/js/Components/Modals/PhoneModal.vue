@@ -12,7 +12,7 @@ const props = defineProps({
     initialData: {
         type: Object,
         default: () => ({
-            countryCode: 'EE',
+            countryCode: '+372',
             phoneNumber: ''
         })
     },
@@ -22,7 +22,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:show', 'sendCode']);
 
-const countryCode = ref(props.initialData.countryCode || 'EE');
+const countryCode = ref(props.initialData.countryCode || '+372');
 const phoneNumber = ref(props.initialData.phoneNumber || '');
 
 // Check if we're in development mode (for less strict validation)
