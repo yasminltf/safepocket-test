@@ -19,7 +19,7 @@ class UserVerificationController extends Controller
     {
         $user = Auth::user();
         $verification = $user->verification;
-        
+
         if (!$verification) {
             $verification = UserVerification::create([
                 'user_id' => Auth::id(),
@@ -53,7 +53,7 @@ class UserVerificationController extends Controller
 
         $user = Auth::user();
         $verification = $user->verification;
-        
+
         if (!$verification) {
             $verification = UserVerification::create([
                 'user_id' => $user->id,
@@ -61,17 +61,17 @@ class UserVerificationController extends Controller
                 'max_transactions' => 3
             ]);
         }
-        
+
         $verification->update([
             'phone_number' => $request->phone_number,
             'phone_verified' => true
         ]);
-        
+
         // Update user's phone number as well
         User::where('id', $user->id)->update([
             'phone_number' => $request->phone_number
         ]);
-        
+
         // Update user level
         $verification->updateUserLevel();
 
@@ -86,7 +86,7 @@ class UserVerificationController extends Controller
 
         $user = Auth::user();
         $verification = $user->verification;
-        
+
         if (!$verification) {
             $verification = UserVerification::create([
                 'user_id' => $user->id,
@@ -99,7 +99,7 @@ class UserVerificationController extends Controller
             'address' => $request->address,
             'address_verified' => true
         ]);
-        
+
         // Update user level
         $verification->updateUserLevel();
 
@@ -115,7 +115,7 @@ class UserVerificationController extends Controller
 
         $user = Auth::user();
         $verification = $user->verification;
-        
+
         if (!$verification) {
             $verification = UserVerification::create([
                 'user_id' => $user->id,
@@ -126,7 +126,7 @@ class UserVerificationController extends Controller
 
         // Store passport image
         $frontPath = $request->file('id_front')->store('id-documents', 'private');
-        
+
         // Store selfie video
         $videoPath = $request->file('selfie_video')->store('selfie-videos', 'private');
 
@@ -155,7 +155,7 @@ class UserVerificationController extends Controller
 
         $user = Auth::user();
         $verification = $user->verification;
-        
+
         if (!$verification) {
             $verification = UserVerification::create([
                 'user_id' => $user->id,
@@ -167,7 +167,7 @@ class UserVerificationController extends Controller
         // Store ID images
         $frontPath = $request->file('id_front')->store('id-documents', 'private');
         $backPath = $request->file('id_back')->store('id-documents', 'private');
-        
+
         // Store selfie video
         $videoPath = $request->file('selfie_video')->store('selfie-videos', 'private');
 
@@ -197,7 +197,7 @@ class UserVerificationController extends Controller
 
         $user = Auth::user();
         $verification = $user->verification;
-        
+
         if (!$verification) {
             $verification = UserVerification::create([
                 'user_id' => $user->id,
@@ -209,7 +209,7 @@ class UserVerificationController extends Controller
         // Store license images
         $frontPath = $request->file('id_front')->store('id-documents', 'private');
         $backPath = $request->file('id_back')->store('id-documents', 'private');
-        
+
         // Store selfie video
         $videoPath = $request->file('selfie_video')->store('selfie-videos', 'private');
 
@@ -233,7 +233,7 @@ class UserVerificationController extends Controller
     {
         $user = Auth::user();
         $verification = $user->verification;
-        
+
         if (!$verification) {
             return response()->json([
                 'verified' => false,
@@ -241,7 +241,7 @@ class UserVerificationController extends Controller
                 'method' => null
             ]);
         }
-        
+
         return response()->json([
             'verified' => $verification->biometric_verified,
             'status' => $verification->verification_status,
@@ -257,7 +257,6 @@ class UserVerificationController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'phoneNumber' => 'required|string|max:20',
-            // 'countryCode' => 'required|string|max:5',
         ]);
 
         if ($validator->fails()) {
@@ -267,17 +266,10 @@ class UserVerificationController extends Controller
         $user = Auth::user();
         $phoneNumber = $request->phoneNumber;
         $countryCode = '372';
-        
-        // Check that the country code is Estonia (372) in production only
-        if (config('app.env') === 'production' && $countryCode !== '372') {
-            return response()->json([
-                'errors' => ['phoneNumber' => 'Only Estonian phone numbers are supported at this time.']
-            ], 422);
-        }
-        
+
         // Generate a random 6-digit code
         $code = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-        
+
         // Store the code in the database
         PhoneVerification::updateOrCreate(
             ['user_id' => $user->id],
@@ -289,20 +281,20 @@ class UserVerificationController extends Controller
                 'verified' => false
             ]
         );
-        
+
         // Format full phone number with country code
         $fullPhoneNumber = '+' . $countryCode . $phoneNumber;
-        
+
         // Send SMS using SmsService
         $result = $smsService->sendVerificationCode($fullPhoneNumber, $code);
-        
+
         if (!$result['success']) {
             \Log::error('SMS Sending Failed: ' . $result['message']);
             return response()->json([
                 'errors' => ['phoneNumber' => ['Failed to send verification code. Please try again later.']]
             ], 500);
         }
-        
+
         return response()->json(['message' => 'Verification code sent successfully']);
     }
 
@@ -325,41 +317,41 @@ class UserVerificationController extends Controller
         $phoneNumber = $request->phoneNumber;
         $countryCode = $request->countryCode;
         $otp = $request->otp;
-        
+
         // Find the verification record
         $verification = PhoneVerification::where('user_id', $user->id)
             ->where('phone_number', $phoneNumber)
             ->where('country_code', $countryCode)
             ->first();
-        
+
         if (!$verification) {
             throw ValidationException::withMessages([
                 'otp' => ['No verification code found for this phone number.'],
             ]);
         }
-        
+
         // Check if the code has expired
         if (now()->isAfter($verification->expires_at)) {
             throw ValidationException::withMessages([
                 'otp' => ['Verification code has expired. Please request a new one.'],
             ]);
         }
-        
+
         // Check if the code matches
         if ($verification->verification_code !== $otp) {
             throw ValidationException::withMessages([
                 'otp' => ['Invalid verification code.'],
             ]);
         }
-        
+
         // Mark the phone as verified
         $verification->update([
             'verified' => true,
         ]);
-        
+
         // Update user verification status
         $userVerification = $user->verification;
-        
+
         if (!$userVerification) {
             $userVerification = UserVerification::create([
                 'user_id' => $user->id,
@@ -367,15 +359,15 @@ class UserVerificationController extends Controller
                 'max_transactions' => 3
             ]);
         }
-        
+
         $userVerification->update([
             'phone_number' => $phoneNumber,
             'phone_verified' => true
         ]);
-        
+
         // Update user level
         $userVerification->updateUserLevel();
-        
+
         return response()->json([
             'message' => 'Phone number verified successfully',
             'user' => [
@@ -385,4 +377,4 @@ class UserVerificationController extends Controller
             ]
         ]);
     }
-} 
+}
