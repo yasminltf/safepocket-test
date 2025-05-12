@@ -257,7 +257,7 @@ class UserVerificationController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'phoneNumber' => 'required|string|max:20',
-            'countryCode' => 'required|string|max:5',
+            // 'countryCode' => 'required|string|max:5',
         ]);
 
         if ($validator->fails()) {
@@ -266,12 +266,12 @@ class UserVerificationController extends Controller
 
         $user = Auth::user();
         $phoneNumber = $request->phoneNumber;
-        $countryCode = $request->countryCode;
+        $countryCode = '+372';
         
         // Check that the country code is Estonia (372) in production only
         if (config('app.env') === 'production' && $countryCode !== '372') {
             return response()->json([
-                'errors' => ['phoneNumber' => ['Only Estonian phone numbers are supported at this time.']]
+                'errors' => ['phoneNumber' => 'Only Estonian phone numbers are supported at this time.']
             ], 422);
         }
         
