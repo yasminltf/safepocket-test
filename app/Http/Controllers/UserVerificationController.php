@@ -269,11 +269,11 @@ class UserVerificationController extends Controller
         $countryCode = '372';
         
         // Check that the country code is Estonia (372) in production only
-        if (config('app.env') === 'production' && $countryCode !== '372') {
-            return response()->json([
-                'errors' => ['phoneNumber' => 'Only Estonian phone numbers are supported at this time.']
-            ], 422);
-        }
+        // if (config('app.env') === 'production' && $countryCode !== '372') {
+        //     return response()->json([
+        //         'errors' => ['phoneNumber' => 'Only Estonian phone numbers are supported at this time.']
+        //     ], 422);
+        // }
         
         // Generate a random 6-digit code
         $code = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
