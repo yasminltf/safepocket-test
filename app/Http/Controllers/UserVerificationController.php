@@ -305,7 +305,7 @@ class UserVerificationController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'phoneNumber' => 'required|string|max:20',
-            'countryCode' => 'required|string|max:5',
+            // 'countryCode' => 'required|string|max:5',
             'otp' => 'required|string|size:6',
         ]);
 
@@ -315,7 +315,7 @@ class UserVerificationController extends Controller
 
         $user = Auth::user();
         $phoneNumber = $request->phoneNumber;
-        $countryCode = $request->countryCode;
+        $countryCode = '372';
         $otp = $request->otp;
 
         // Find the verification record
