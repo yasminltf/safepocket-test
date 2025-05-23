@@ -68,7 +68,7 @@ const canCreateTransaction = ref(props.canCreateTransaction);
             @toggle-menu="toggleMenu"
         />
 
-        <CreateTransactionModal 
+        <CreateTransactionModal
             :show="showCreateTransactionModal"
             @close="closeCreateTransactionModal"
         />
@@ -134,7 +134,7 @@ const canCreateTransaction = ref(props.canCreateTransaction);
                     </div>
                 </div>
 
-                <NewTransactionButton 
+                <NewTransactionButton
                     v-if="!canCreateTransaction"
                     @click="openCreateTransactionModal"
                     icon="Plus-3"
@@ -143,7 +143,7 @@ const canCreateTransaction = ref(props.canCreateTransaction);
                     {{ $t('dashboard.transactions.createNew') }}
                 </NewTransactionButton>
                 <Link v-else :href="route('transaction.create')">
-                    <NewTransactionButton 
+                    <NewTransactionButton
                         icon="Plus-3"
                         width="w-full sm:w-[300px] mx-auto"
                     >

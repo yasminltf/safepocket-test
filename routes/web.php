@@ -29,7 +29,7 @@ Route::get('/', function () {
 Route::middleware(['auth'])->group(function () {
     // Main routes
     Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');
-    
+
     // Resource routes
     // Route::resource('wallet', WalletController::class);
     Route::get('/wallet', [WalletController::class, 'index'])->name('wallet.index');
@@ -47,7 +47,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/transaction/api/shipping-providers', [TransactionController::class, 'getShippingProviders'])->name('transaction.api.shipping-providers');
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     Route::get('/chat/{id}', [ChatController::class, 'show'])->name('chat.show');
-    
+
     // Profile routes
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::get('/profile/personal-information', [ProfileController::class, 'personalInformation'])->name('profile.personal-information');
@@ -67,12 +67,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profile/devices', [ProfileController::class, 'devices'])->name('profile.devices');
     Route::post('/profile/update-language', [ProfileController::class, 'updateLanguage'])->name('profile.update-language');
     Route::post('/profile/devices/{deviceId}/terminate', [ProfileController::class, 'terminateSession'])->name('profile.devices.terminate');
-    
+
     // Toast demo route
     Route::get('/toast-demo', function () {
         return Inertia::render('ToastDemo');
     })->name('toast.demo');
-    
+
     // Legal routes
     Route::get('/agreement', [PageController::class, 'agreement'])->name('agreement');
     Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
