@@ -64,15 +64,15 @@ const goToStep = (step) => {
 const canProceed = computed(() => {
     switch (currentStep.value) {
         case 'product':
-            return productData.value.categoryId && 
-                   productData.value.title && 
+            return productData.value.categoryId &&
+                   productData.value.title &&
                    productData.value.price;
         case 'parties':
-            return partiesData.value.role && 
-                   ((partiesData.value.role === 'buyer' && partiesData.value.seller) || 
+            return partiesData.value.role &&
+                   ((partiesData.value.role === 'buyer' && partiesData.value.seller) ||
                     (partiesData.value.role === 'seller' && (partiesData.value.isPublic || partiesData.value.buyer)));
         case 'delivery':
-            return deliveryData.value.address && 
+            return deliveryData.value.address &&
                    deliveryData.value.shipping.provider &&
                    deliveryData.value.timeToConfirm;
         default:
@@ -114,7 +114,7 @@ const createTransaction = async () => {
 
         // Submit the transaction data to the backend
         const response = await axios.post(route('transaction.store'), transactionData);
-        
+
         if (response.data.success) {
             // Navigate to success page with the response data
             router.visit(route('transaction.success', {
@@ -202,11 +202,11 @@ watch(() => partiesData.value.role, (newRole) => {
         avatar: currentUser.value.avatar,
         verified: currentUser.value.verified
     };
-    
+
     // Reset both parties
     partiesData.value.buyer = null;
     partiesData.value.seller = null;
-    
+
     // Set current user in the appropriate role
     if (newRole === 'buyer') {
         partiesData.value.buyer = userData;
@@ -226,9 +226,9 @@ partiesData.value.seller = {
 </script>
 
 <template>
-    <ProfileLayoutWithTabs 
-        :title="t('transaction.create.title')" 
-        :tabs="steps" 
+    <ProfileLayoutWithTabs
+        :title="t('transaction.create.title')"
+        :tabs="steps"
         :activeTab="currentStep"
         :backButtonRoute="$page.props.prevUrl || route('dashboard')"
     >
@@ -252,7 +252,7 @@ partiesData.value.seller = {
                         </div>
                     </div>
 
-                    
+
                     <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
                         <div class="flex items-center justify-between mb-4">
                             <div class="flex items-center gap-4">
@@ -272,7 +272,7 @@ partiesData.value.seller = {
                             label="Title"
                             placeholder="Enter product title"
                         />
-                        
+
                         <!-- Divider -->
                         <div class="h-[1px] bg-ex-gray2 dark:bg-dark-ex-gray2 my-4"></div>
 
@@ -283,14 +283,14 @@ partiesData.value.seller = {
                                 <span class="text-ex-gray5 dark:text-dark-ex-gray5">{{ t('transaction.create.product.condition') }}</span>
                             </div>
                             <div class="flex gap-1 ml-auto bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-1">
-                                <button 
+                                <button
                                     class="py-1 px-4 rounded-xl text-sm"
                                     :class="productData.condition === 'new' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : 'text-ex-gray5 dark:text-dark-ex-gray5'"
                                     @click="productData.condition = 'new'"
                                 >
                                     {{ t('transaction.create.product.new') }}
                                 </button>
-                                <button 
+                                <button
                                     class="py-1 px-4 rounded-xl text-sm"
                                     :class="productData.condition === 'used' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : 'text-ex-gray5 dark:text-dark-ex-gray5'"
                                     @click="productData.condition = 'used'"
@@ -319,7 +319,7 @@ partiesData.value.seller = {
                             type="url"
                             label="Product Link"
                             placeholder="Enter product URL"
-                        />                        
+                        />
                     </div>
 
                     <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
@@ -348,14 +348,14 @@ partiesData.value.seller = {
                     <div class="space-y-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
                         <h2 class="text-sm font-semibold">{{ t('transaction.create.parties.myRole') }}</h2>
                         <div class="flex gap-4 bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-1">
-                            <button 
+                            <button
                                 class="flex-1 py-3 rounded-xl text-center"
                                 :class="partiesData.role === 'buyer' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : ''"
                                 @click="partiesData.role = 'buyer'"
                             >
                                 {{ t('transaction.create.parties.buyer') }}
                             </button>
-                            <button 
+                            <button
                                 class="flex-1 py-3 rounded-xl text-center"
                                 :class="partiesData.role === 'seller' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : ''"
                                 @click="partiesData.role = 'seller'"
@@ -369,8 +369,8 @@ partiesData.value.seller = {
                         <!-- Current User Section -->
                         <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-3xl p-4 border border-ex-black1 dark:border-dark-ex-gray2">
                             <div class="flex items-center gap-4">
-                                <img :src="partiesData.role === 'buyer' ? partiesData.buyer?.avatar : partiesData.seller?.avatar" 
-                                    :alt="partiesData.role === 'buyer' ? partiesData.buyer?.name : partiesData.seller?.name" 
+                                <img :src="partiesData.role === 'buyer' ? partiesData.buyer?.avatar : partiesData.seller?.avatar"
+                                    :alt="partiesData.role === 'buyer' ? partiesData.buyer?.name : partiesData.seller?.name"
                                     class="w-12 h-12 rounded-full border border-ex-black1 dark:border-dark-ex-gray2 p-0.5" />
                                 <div>
                                     <div class="flex items-center gap-2">
@@ -384,7 +384,7 @@ partiesData.value.seller = {
                                 <div class="ml-auto text-ex-success">{{ partiesData.role === 'buyer' ? t('transaction.role.buyer') : t('transaction.role.seller') }}</div>
                             </div>
                         </div>
-                        
+
                         <!-- Swap Icon -->
                         <div class="relative -mt-8">
                             <div class="absolute left-1/2 -translate-x-1/2 -translate-y-[65%] z-10">
@@ -395,14 +395,14 @@ partiesData.value.seller = {
 
                             <!-- Other Party Section -->
                             <div class="flex items-center gap-4 flex-col rounded-3xl border border-ex-black1 dark:border-dark-ex-gray2 pt-4 mt-4">
-                                <div v-if="partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer" 
+                                <div v-if="partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer"
                                     class="w-full bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4"
                                 >
                                     <div class="flex items-center justify-between">
                                         <div class="flex items-center gap-4">
-                                            <img :src="(partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).avatar" 
-                                                :alt="(partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).name" 
-                                                class="w-12 h-12 rounded-full border border-ex-black1 dark:border-dark-ex-gray2 p-0.5" 
+                                            <img :src="(partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).avatar"
+                                                :alt="(partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).name"
+                                                class="w-12 h-12 rounded-full border border-ex-black1 dark:border-dark-ex-gray2 p-0.5"
                                             />
                                             <div>
                                                 <div class="flex items-center gap-2">
@@ -416,7 +416,7 @@ partiesData.value.seller = {
                                                 </div>
                                             </div>
                                         </div>
-                                        <button @click="showAddBuyerModal = true" 
+                                        <button @click="showAddBuyerModal = true"
                                             class="text-ex-success dark:text-dark-ex-success"
                                         >
                                             <Icon name="Edit-Square-3" size="2xl" />
@@ -424,8 +424,8 @@ partiesData.value.seller = {
                                     </div>
                                 </div>
 
-                                <button v-else 
-                                    class="w-full bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 flex items-center gap-4" 
+                                <button v-else
+                                    class="w-full bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 flex items-center gap-4"
                                     @click="showAddBuyerModal = true"
                                 >
                                     <div class="w-12 h-12 rounded-full bg-ex-black2 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray5 p-0.5 border border-ex-black1 dark:border-dark-ex-gray2 flex items-center justify-center">
@@ -444,12 +444,12 @@ partiesData.value.seller = {
                                 <div class="w-[90%] h-[1px] bg-ex-gray1 dark:bg-dark-ex-gray2 mx-auto"></div>
 
                                 <div class="flex gap-4 w-full items-center justify-center bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
-                                    <button 
+                                    <button
                                         class="w-12 h-6 rounded-full relative"
                                         :class="partiesData.isPublic ? 'bg-ex-success dark:bg-dark-ex-success' : 'bg-ex-black2 dark:bg-dark-ex-gray1'"
                                         @click="partiesData.isPublic = !partiesData.isPublic"
                                     >
-                                        <div 
+                                        <div
                                             class="absolute w-5 h-5 rounded-full bg-white top-0.5"
                                             :class="partiesData.isPublic ? 'right-0.5' : 'left-0.5'"
                                         ></div>
@@ -539,7 +539,7 @@ partiesData.value.seller = {
 
             <!-- Footer -->
             <div class="fixed lg:w-[40%] mx-auto bottom-0 left-0 right-0 p-4 rounded-t-3xl flex gap-4 bg-ex-gray1 dark:bg-dark-ex-white">
-                <button 
+                <button
                     v-if="currentStep !== steps[0].id"
                     @click="handlePrevious"
                     class="flex-1 font-bold rounded-xl py-4 flex items-center justify-center gap-2 bg-ex-success dark:bg-dark-ex-success text-white"
@@ -548,7 +548,7 @@ partiesData.value.seller = {
                     <Icon name="arrow-left" size="xl" />
                     {{ t('transaction.create.previous') }}
                 </button>
-                <button 
+                <button
                     @click="handleNext"
                     class="flex-1 font-bold rounded-xl py-4 flex items-center justify-center gap-2"
                     :disabled="!canProceed || isLoading"
@@ -571,13 +571,13 @@ partiesData.value.seller = {
     </ProfileLayoutWithTabs>
 
     <!-- Modals -->
-    <CategoryModal 
+    <CategoryModal
         v-model:show="showCategoryModal"
         :initial-data="{ category: productData.category }"
         @save="handleCategorySelect"
     />
 
-    <AddBuyerModal 
+    <AddBuyerModal
         v-model:show="showAddBuyerModal"
         :role="partiesData.role === 'buyer' ? 'Seller' : 'Buyer'"
         :subtitle="$t('transaction.addBuyerModal.subtitle')"
@@ -585,7 +585,7 @@ partiesData.value.seller = {
     />
 
     <!-- Popups -->
-    <DeliveryAddressPopup 
+    <DeliveryAddressPopup
         :show="showDeliveryAddressPopup"
         :initial-data="{ address: deliveryData.address }"
         :role="partiesData.role"
@@ -594,24 +594,24 @@ partiesData.value.seller = {
         @save="handleAddressSelect"
     />
 
-    <ShippingPopup 
+    <ShippingPopup
         :show="showShippingPopup"
         :initial-data="deliveryData.shipping"
         @close="showShippingPopup = false"
         @save="handleShippingSelect"
     />
 
-    <TimeToConfirmPopup 
+    <TimeToConfirmPopup
         :show="showTimeToConfirmPopup"
         :initial-data="{ timeToConfirm: deliveryData.timeToConfirm }"
         @close="showTimeToConfirmPopup = false"
         @save="handleTimeToConfirmSelect"
     />
 
-    <DescriptionPopup 
+    <DescriptionPopup
         :show="showDescriptionPopup"
         :initial-data="{ description: deliveryData.description, files: deliveryData.files }"
         @close="showDescriptionPopup = false"
         @save="handleDescriptionSave"
     />
-</template> 
+</template>
