@@ -170,7 +170,8 @@ export default {
         androidVersion: 'Версия Android',
         location: 'Местоположение',
         lastActive: 'Последняя Активность',
-        terminateSession: 'Завершить Сессию'
+        terminateSession: 'Завершить Сессию',
+        terminating: 'Завершаю...'
     },
     signOut: {
         title: 'Запомнить Данные Для Входа?',

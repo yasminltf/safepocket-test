@@ -171,7 +171,8 @@ export default {
         androidVersion: 'Androidi Versioon',
         location: 'Asukoht',
         lastActive: 'Viimati Aktiivne',
-        terminateSession: 'Lõpeta Sessioon'
+        terminateSession: 'Lõpeta Sessioon',
+        terminating: 'Lõpetan...'
     },
     signOut: {
         title: 'Jäta Sisselogimisinfo Meelde?',

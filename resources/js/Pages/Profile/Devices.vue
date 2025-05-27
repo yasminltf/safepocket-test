@@ -5,6 +5,8 @@ import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import DeviceDetailModal from '@/Components/Modals/DeviceDetailModal.vue';
 import { router } from '@inertiajs/vue3';
+import { useToast } from '@/composables/useToast';
+import axios from 'axios';
 
 const props = defineProps({
     devices: {
@@ -15,19 +17,49 @@ const props = defineProps({
 
 const selectedDevice = ref(null);
 const showDeviceDetail = ref(false);
+const { showSuccess, showError } = useToast();
+const processing = ref(false);
 
 const showDeviceDetails = (device) => {
     selectedDevice.value = device;
     showDeviceDetail.value = true;
 };
 
-const terminateSession = (deviceId) => {
-    router.post(route('profile.settings.devices.terminate', { deviceId }), {}, {
-        preserveScroll: true,
-        onSuccess: () => {
+const terminateSession = async (deviceId) => {
+    if (processing.value) return;
+    
+    processing.value = true;
+    
+    try {
+        const response = await axios.post(route('profile.devices.terminate', { deviceId }));
+        
+        if (response.data.success) {
+            showSuccess('Session terminated successfully');
             showDeviceDetail.value = false;
+            
+            // Remove the device from the local devices list
+            props.devices.splice(props.devices.findIndex(d => d.id === deviceId), 1);
+            
+            // Refresh the page data to get updated device list
+            router.reload({ only: ['devices'] });
+        } else {
+            showError(response.data.message || 'Failed to terminate session');
         }
-    });
+    } catch (error) {
+        console.error('Error terminating session:', error);
+        
+        if (error.response?.data?.message) {
+            showError(error.response.data.message);
+        } else if (error.response?.status === 422) {
+            showError('Invalid request. Please try again.');
+        } else if (error.response?.status === 403) {
+            showError('You cannot terminate your current device session.');
+        } else {
+            showError('Failed to terminate session. Please try again.');
+        }
+    } finally {
+        processing.value = false;
+    }
 };
 </script>
 
@@ -91,6 +123,7 @@ const terminateSession = (deviceId) => {
                 v-if="selectedDevice"
                 :show="showDeviceDetail"
                 :device="selectedDevice"
+                :processing="processing"
                 @update:show="showDeviceDetail = false"
                 @terminate="terminateSession"
             />

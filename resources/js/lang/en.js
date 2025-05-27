@@ -178,7 +178,8 @@ export default {
         androidVersion: 'Android Version',
         location: 'Location',
         lastActive: 'Last Active',
-        terminateSession: 'Terminate Session'
+        terminateSession: 'Terminate Session',
+        terminating: 'Terminating...'
     },
     signOut: {
         title: 'Remember Sign In Info?',

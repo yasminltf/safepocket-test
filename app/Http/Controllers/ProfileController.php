@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Services\DeviceService;
 
 class ProfileController extends Controller
 {
@@ -443,61 +444,32 @@ class ProfileController extends Controller
         ]);
     }
 
-    public function devices()
+    public function devices(DeviceService $deviceService)
     {
-        $devices = [
-            [
-                'id' => 1,
-                'name' => 'Iphone 15 Pro Max',
-                'type' => 'mobile',
-                'date' => '09-09-20 - 20:30',
-                'location' => 'Düsseldorf, Germany',
-                'isCurrentDevice' => true,
-                'details' => [
-                    'os' => 'iOS 17.2',
-                    'location' => 'Düsseldorf, Germany',
-                    'lastActive' => 'Today At 16:50'
-                ]
-            ],
-            [
-                'id' => 2,
-                'name' => 'ASUS H6MXE',
-                'type' => 'desktop',
-                'date' => '09-09-20 - 20:30',
-                'location' => 'Helsinki, Finland',
-                'isCurrentDevice' => false,
-                'details' => [
-                    'os' => 'Windows 11',
-                    'location' => 'Helsinki, Finland',
-                    'lastActive' => 'Today At 16:50'
-                ]
-            ],
-            [
-                'id' => 3,
-                'name' => 'Huawei Y9 Prime 2019',
-                'type' => 'mobile',
-                'date' => '09-09-20 - 20:30',
-                'location' => 'Düsseldorf, Germany',
-                'isCurrentDevice' => false,
-                'details' => [
-                    'os' => 'Android 11.4.2',
-                    'location' => 'Helsinki, Finland',
-                    'lastActive' => 'Today At 16:50'
-                ]
-            ]
-        ];
+        $user = Auth::user();
+        $devices = $deviceService->getUserDevices($user);
 
         return Inertia::render('Profile/Devices', [
             'devices' => $devices
         ]);
     }
 
-    public function terminateSession(Request $request, $deviceId)
+    public function terminateSession(Request $request, $deviceId, DeviceService $deviceService)
     {
-        // TODO: Implement actual session termination logic
-        // This could involve revoking tokens, updating session status, etc.
+        $user = Auth::user();
+        $success = $deviceService->terminateDevice($user, $deviceId);
 
-        return back()->with('message', 'Session terminated successfully');
+        if ($success) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Session terminated successfully'
+            ]);
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to terminate session. Device not found or is current device.'
+            ], 400);
+        }
     }
 
     public function updateLanguage(Request $request)
