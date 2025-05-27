@@ -500,7 +500,7 @@ partiesData.value.seller = {
                                 <div>
                                     <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.deliveryAddress') }}</div>
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
-                                        {{ deliveryData.address ? deliveryData.address.address : t('transaction.create.delivery.deliveryAddressDescription') }}
+                                        {{ deliveryData.address ? (deliveryData.address.title || deliveryData.address) : t('transaction.create.delivery.deliveryAddressDescription') }}
                                     </div>
                                 </div>
                             </div>

@@ -426,7 +426,12 @@ export default {
             waitingPayment: 'Ootan makset',
             successful: 'Edukas',
             canceled: 'Tühistatud',
-            pendingJoin: 'Ootan sinu liitumist'
+            pendingJoin: 'Ootan sinu liitumist',
+            shipped: 'Saadetud',
+            delivered: 'Kättetoimetatud',
+            expired: 'Aegunud',
+            dispute: 'Vaidlus',
+            refunded: 'Tagastatud'
         },
         productInfo: 'Toote informatsioon',
         productName: 'Toote nimi',

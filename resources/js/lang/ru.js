@@ -429,7 +429,12 @@ export default {
             waitingPayment: 'Ожидание оплаты',
             successful: 'Успешно',
             canceled: 'Отменено',
-            pendingJoin: 'Ожидание вашего присоединения'
+            pendingJoin: 'Ожидание вашего присоединения',
+            shipped: 'Отправлено',
+            delivered: 'Доставлено',
+            expired: 'Истекло',
+            dispute: 'Спор',
+            refunded: 'Возвращено'
         },
         productInfo: 'Информация о продукте',
         productName: 'Название продукта',

@@ -29,10 +29,7 @@ class Transaction extends Model
         return $this->belongsTo(User::class, 'seller_id');
     }
 
-    public function getStatusAttribute()
-    {
-        return TransactionStatus::from($this->status)->name;
-    }
+
 
     public function getShippingCostAttribute()
     {

@@ -521,7 +521,12 @@ export default {
             waitingPayment: 'Waiting For Your Payment',
             successful: 'Successful',
             canceled: 'Canceled',
-            pendingJoin: 'Waiting For You To Join'
+            pendingJoin: 'Waiting For You To Join',
+            shipped: 'Shipped',
+            delivered: 'Delivered',
+            expired: 'Expired',
+            dispute: 'Dispute',
+            refunded: 'Refunded'
         },
         productInfo: 'Product Information',
         productName: 'Product Name',
@@ -551,6 +556,48 @@ export default {
         createdAt: 'Created At',
         joinTransaction: 'Join To Transaction',
         joinConfirmation: 'Join Transaction Confirmation',
+        search: 'Search transactions...',
+        filter: 'Filter transactions',
+        create: {
+            title: 'Create Transaction',
+            product: {
+                category: 'Category',
+                categoryDescription: 'Select product category',
+                title: 'Product Title',
+                titleDescription: 'Enter product name',
+                link: 'Product Link',
+                linkDescription: 'Optional product URL',
+                price: 'Price',
+                priceDescription: 'Enter product price',
+                condition: 'Condition',
+                new: 'New',
+                used: 'Used'
+            },
+            parties: {
+                myRole: 'My Role',
+                buyer: 'Buyer',
+                seller: 'Seller',
+                addBuyer: 'Add Buyer',
+                addSeller: 'Add Seller',
+                selectParty: 'Select {role} for this transaction',
+                publicAccess: 'Public Access',
+                forPublicJoining: 'Allow anyone to join this transaction'
+            },
+            delivery: {
+                deliveryAddress: 'Delivery Address',
+                deliveryAddressDescription: 'Select delivery address',
+                shipping: 'Shipping',
+                shippingDescription: 'Select shipping provider',
+                timeToConfirm: 'Time to Confirm',
+                timeToConfirmDescription: 'Time limit for confirmation',
+                descriptionAndFile: 'Description & Files',
+                descriptionAndFileDescription: 'Add optional description and files',
+                descriptionAdded: 'Description added'
+            },
+            next: 'Next',
+                         previous: 'Previous',
+             create: 'Create Transaction'
+         },
         joinConfirmationText: 'By joining this transaction, you agree to the terms and conditions. Once you join, you will be able to chat with the other party and proceed with the transaction.',
         confirm: 'Confirm',
         cancel: 'Cancel',

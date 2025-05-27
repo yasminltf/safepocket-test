@@ -17,9 +17,57 @@ class TransactionController extends Controller
     {
         $user = Auth::user();
 
+        // Get transactions where user is either buyer or seller
+        $transactions = \App\Models\Transaction::with([
+            'product.category',
+            'buyer',
+            'seller',
+            'shippingCompany'
+        ])
+        ->where(function($query) use ($user) {
+            $query->where('buyer_id', $user->id)
+                  ->orWhere('seller_id', $user->id);
+        })
+        ->orderBy('created_at', 'desc')
+        ->get()
+        ->map(function($transaction) use ($user) {
+            // Determine if current user is buyer or seller
+            $isBuyer = $transaction->buyer_id === $user->id;
+            $otherUser = $isBuyer ? $transaction->seller : $transaction->buyer;
+            
+            return [
+                'id' => $transaction->id,
+                'type' => $isBuyer ? 'buy' : 'sell',
+                'status' => $this->mapTransactionStatus($transaction->status),
+                'price' => number_format($transaction->product->price, 2),
+                'created_at' => $transaction->created_at->format('Y-m-d H:i'),
+                'user' => [
+                    'id' => $otherUser->id,
+                    'name' => $otherUser->name,
+                    'phone' => $otherUser->phone_number ?? 'N/A',
+                    'avatar' => $otherUser->avatar ?? 'https://i.pravatar.cc/150?img=' . ($otherUser->id % 10),
+                    'verified' => $otherUser->verified ?? false
+                ],
+                'product' => [
+                    'name' => $transaction->product->title,
+                    'category' => $transaction->product->category->name,
+                    'url' => $transaction->product->link ? $this->shortenUrl($transaction->product->link) : 'N/A',
+                    'condition' => $transaction->product->condition
+                ],
+                'delivery' => [
+                    'address' => $transaction->delivery_address,
+                    'shipping' => [
+                        'provider' => $transaction->shippingCompany->name,
+                        'cost' => $transaction->shippingCompany->price,
+                        'payer' => $transaction->shipping_cost_on
+                    ]
+                ]
+            ];
+        });
+
         return Inertia::render('Transaction/Index', [
             'canCreateTransaction' => $user->canCreateTransaction(),
-            'transactions' => [],
+            'transactions' => $transactions,
         ]);
     }
 
@@ -317,6 +365,58 @@ class TransactionController extends Controller
         }
         
         return 60; // Default to 60 minutes
+    }
+
+    /**
+     * Map transaction status from enum to frontend status
+     */
+    private function mapTransactionStatus($status)
+    {
+        switch ($status) {
+            case \App\TransactionStatus::PENDING->value:
+                return 'pending_join';
+            case \App\TransactionStatus::ACCEPTED->value:
+                return 'waiting_payment';
+            case \App\TransactionStatus::COMPLETED->value:
+                return 'successful';
+            case \App\TransactionStatus::CANCELLED->value:
+            case \App\TransactionStatus::CANCELLED_BY_BUYER->value:
+            case \App\TransactionStatus::CANCELLED_BY_SELLER->value:
+            case \App\TransactionStatus::CANCELLED_BY_ADMIN->value:
+            case \App\TransactionStatus::CANCELLED_BY_SYSTEM->value:
+                return 'canceled';
+            case \App\TransactionStatus::SHIPPED->value:
+                return 'shipped';
+            case \App\TransactionStatus::DELIVERED->value:
+                return 'delivered';
+            case \App\TransactionStatus::EXPIRED->value:
+                return 'expired';
+            case \App\TransactionStatus::DISPUTE->value:
+                return 'dispute';
+            case \App\TransactionStatus::REFUNDED->value:
+                return 'refunded';
+            default:
+                return 'pending_join';
+        }
+    }
+
+    /**
+     * Shorten URL for display
+     */
+    private function shortenUrl($url, $maxLength = 30)
+    {
+        if (strlen($url) <= $maxLength) {
+            return $url;
+        }
+        
+        $parsed = parse_url($url);
+        $domain = $parsed['host'] ?? $url;
+        
+        if (strlen($domain) > $maxLength) {
+            return substr($domain, 0, $maxLength - 3) . '...';
+        }
+        
+        return $domain;
     }
 
     public function recentUsers(Request $request)
