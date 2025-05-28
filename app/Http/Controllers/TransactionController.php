@@ -96,7 +96,7 @@ class TransactionController extends Controller
     {
         try {
             // Handle FormData requests (when files are present)
-            if ($request->hasFile('files') || $request->has('product')) {
+            if ($request->hasFile('files') && $request->has('product')) {
                 // Parse JSON data from FormData
                 $productData = $request->has('product') ? json_decode($request->input('product'), true) : $request->input('product', []);
                 $partiesData = $request->has('parties') ? json_decode($request->input('parties'), true) : $request->input('parties', []);
