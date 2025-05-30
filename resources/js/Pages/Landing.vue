@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import {Link, usePage} from '@inertiajs/vue3';
 import Icon from '@/Components/Icon.vue';
 import { Teleport } from 'vue';
 
@@ -169,6 +169,15 @@ const features = [
     }
 ];
 
+const languages = {
+    'en': '🇺🇸 English',
+    'et': '🇪🇪 Estonian',
+    'ru': '🇷🇺 Russian'
+};
+
+var currentLanguage = ref(usePage().props.locale || 'en');
+const isLangMenuHidden = true;
+
 let carouselInterval;
 
 onMounted(() => {
@@ -262,6 +271,24 @@ onMounted(() => {
 
             <!-- Right Side Links -->
             <div class="hidden md:flex items-center gap-4">
+                <div id="lang-selector-dropdown" class="relative cursor-pointer bg-[#0B2526]/30 text-white px-5 py-4 rounded-[20px] font-mono font-semibold">
+                    <div class="relative flex items-center justify-center gap-x-2.5">
+                        <span class="flex items-center justify-between text-[13px]">
+                            {{ languages[currentLanguage] }}
+                        </span>
+                        <span class="flex items-center justify-between text-[13px]">
+                            <Icon name="chevron-down" class="text-white/60" />
+                        </span>
+                    </div>
+                    <div id="languages-dropdown-options" class="absolute hidden flex flex-col gap-y-2.5 bg-[#0B2526] text-white p-2.5 rounded-[7px] font-mono font-semibold">
+                        <span :class="`flex items-center justify-between text-[13px] py-1.5 px-1 ${currentLanguage == langCode ? 'bg-[#2c62661c]' : 'hover:bg-[#2c62661c]'} rounded-[5px]`"
+                              v-for="(langName, langCode) in languages"
+                              :key="langCode"
+                              @click="currentLanguage = langCode">
+                            {{ langName }}
+                        </span>
+                    </div>
+                </div>
                 <Link :href="route('login')" class="text-white hover:text-ex-success transition-colors">
                     <div class="flex items-center gap-2">
                         <div class="w-6 h-6 flex items-center justify-center">
@@ -879,12 +906,12 @@ onMounted(() => {
 
                                 <!-- Contact Form -->
                                 <form @submit.prevent class="space-y-4 flex-1">
-                                    <input 
-                                        type="email" 
+                                    <input
+                                        type="email"
                                         placeholder="Email Address*"
                                         class="w-full bg-[#F8F8F8] rounded-2xl px-6 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60"
                                     />
-                                    <textarea 
+                                    <textarea
                                         placeholder="Text Message*"
                                         rows="6"
                                         class="w-full bg-[#F8F8F8] rounded-2xl px-6 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60 resize-none"
@@ -903,8 +930,8 @@ onMounted(() => {
                                 <p class="text-[#1E1E1E]/70 max-w-[80%] mb-8">
                                     You can use the following methods to contact us. Share your comments and suggestions with us
                                 </p>
-                                <img 
-                                    src="/images/landing/contact-hands.png" 
+                                <img
+                                    src="/images/landing/contact-hands.png"
                                     alt="Contact"
                                     class="w-[80%] absolute bottom-0"
                                 />
@@ -937,8 +964,8 @@ onMounted(() => {
                                         <span class="text-[#1E1E1E] font-semibold">NEWSLETTER</span>
                                         <span class="text-[#1E1E1E]/60 text-sm ml-2">NO SPAM. NO JUNK. NO JOKE.</span>
                                     </Label>
-                                    <input 
-                                        type="email" 
+                                    <input
+                                        type="email"
                                         placeholder="Email Address*"
                                         class="w-[300px] mt-2 border border-[#1E1E1E]/10 rounded-2xl pl-6 pr-32 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60"
                                     />
@@ -1115,5 +1142,13 @@ select {
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
+}
+
+#lang-selector-dropdown:hover #languages-dropdown-options
+{
+    display: flex;
+    width: 100%;
+    left: 0;
+    right: 0;
 }
 </style>

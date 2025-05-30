@@ -509,5 +509,80 @@ export default {
         message: 'Uus versioon on saadaval. Uuenda kohe, et saada uusimad funktsioonid.',
         update_now: 'Uuenda Kohe',
         later: 'Hiljem'
-    }
-}; 
+    },
+    landing: {
+        navigation: {
+            logo: "SafePocket",
+            home: "Kodu",
+            transactionRoadmap: "Tehinguprotsess",
+            features: "Funktsioonid",
+            faq: "KKK",
+            contactUs: "Võta meiega ühendust",
+            signUp: "Registreeru",
+            signIn: "Logi sisse"
+        },
+        hero: {
+            title: "Ära kunagi osta ega müü veebis ilma SafePocketi kasutamata",
+            sellerOption: "Ma olen müüja",
+            buyerOption: "Ma olen ostja",
+            goodsPlaceholder: "Kauba nimi",
+            pricePlaceholder: "800",
+            createTransaction: "Loo tehing"
+        },
+        transactionPath: {
+            title: "Läbipaistev ja turvaline ostu-müügiprotsess",
+            description: "Escrow.Com on maailma turvalisim makseviis vastaspoolte riski seisukohalt - kaitseb nii ostjat kui müüjat, kõik vahendid hoitakse usalduskontol.",
+            getStarted: "Alusta kohe"
+        },
+        paymentMethods: {
+            title: "Erinevad ja turvalised makseviisid",
+            description: "Tehingu võib luua nii ostja kui müüja.",
+            visaTitle: "Visa/Mastercard",
+            visaDescription: "Müüja peab tellimuse saatma peale makset.",
+            invoiceTitle: "Arve järgi makse",
+            invoiceDescription: "Müüja peab tellimuse saatma peale makset.",
+            bankingTitle: "Internetipangandus",
+            bankingDescription: "Müüja peab tellimuse saatma peale makset."
+        },
+        features: {
+            chat: "vestlus",
+            chatDescription: "Müüja peab tellimuse saatma peale makset. Müüja peab tellimuse saatma peale makset. Müüja peab tellimuse saatma peale makset.",
+            wallet: "rahakott",
+            walletWithdraw: "Väljamakse",
+            walletDeposit: "Sissemakse",
+            walletDescription: "Müüja peab tellimuse saatma peale makset. Müüja peab tellimuse saatma peale makset. Müüja peab tellimuse saatma peale makset.",
+            featuresTitle: "funktsioonid",
+            featuresDescription: "Tehingu võib luua nii ostja kui müüja."
+        },
+        faq: {
+            lowFeesTitle: "Madalad tehingutasud",
+            lowFeesDescription: "Tehingu võib luua nii ostja kui müüja. Tehingu võib luua nii ostja kui müüja. Tehingu võib luua nii ostja kui müüja. Tehingu võib luua nii ostja kui müüja.",
+            title: "Korduma kippuvad küsimused",
+            subtitle: "Kasutajate kõige tavalisemad küsimused"
+        },
+        contact: {
+            phone: "+98216624754",
+            email: "info@safepocket.com",
+            formEmailPlaceholder: "E-posti aadress*",
+            formMessagePlaceholder: "Sõnumi tekst*",
+            sendButton: "SAADA",
+            contactTitle: "Võta meiega ühendust",
+            contactDescription: "Meiega saab ühendust võtta järgmiste meetodite abil. Jaga oma kommentaare ja ettepanekuid"
+        },
+        footer: {
+            tagline: "TURVALISED TEHINGUD",
+            newsletter: "UUDISKIRI",
+            newsletterSubtext: "ILMA RÄMPSPOSTITA. ILMA JAMATA. ILMA NALJATA.",
+            newsletterPlaceholder: "E-posti aadress*",
+            subscribe: "TELLI",
+            support: "TOE",
+            terms: "TINGIMUSED JA REEGLID",
+            about: "MEIST",
+            poweredBy: "ARENDANUD SAFEPOCKETI MEESKOND"
+        },
+        chatSamples: {
+            user1Message: "Tere Arash! Palun kinnitage tehing.",
+            user2Message: "Tere David! Olgu, kinnitan kohe."
+        }
+    },
+};
