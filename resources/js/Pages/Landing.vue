@@ -1,15 +1,48 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import {ref, onMounted, onUnmounted, watch, computed} from 'vue';
 import {Link, usePage} from '@inertiajs/vue3';
 import Icon from '@/Components/Icon.vue';
 import { Teleport } from 'vue';
+import enLang from '@/lang/en.js';
+import etLang from '@/lang/et.js';
+import ruLang from '@/lang/ru.js';
 
 const currentSlide = ref(0);
 const animationState = ref('initial'); // 'initial', 'hands-entering', 'hands-meeting', 'hands-aside', 'content-visible'
 const isMobileMenuOpen = ref(false);
 
+const languages = {
+    'en': '🇺🇸 English',
+    'et': '🇪🇪 Estonian',
+    'ru': '🇷🇺 Russian'
+};
+
+const currentLanguage = ref(localStorage.getItem('language') || 'en');
+
+const getLang = () => {
+    switch (currentLanguage.value)
+    {
+        case 'et': return etLang;
+        case 'ru': return ruLang;
+        default: return enLang;
+    }
+};
+
+const lang = ref(getLang());
+
+// Update language when currentLanguage changes
+watch(currentLanguage, (newLang) => {
+    localStorage.setItem('language', newLang);
+    lang.value = getLang();
+});
+
+// Function to select language
+const selectLanguage = (langCode) => {
+    currentLanguage.value = langCode;
+};
+
 // FAQ Data
-const faqItems = ref([
+const EnFaqItems = ref([
     {
         id: 1,
         question: 'Are there any limits on the ability to withdraw from the wallet?',
@@ -48,11 +81,101 @@ const faqItems = ref([
     }
 ]);
 
+// FAQ Data
+const RuFaqItems = ref(
+    [
+        {
+            id: 1,
+            question: 'Есть ли ограничения на вывод средств из кошелька?',
+            answer: 'Нет. Вы можете вывести любую сумму из вашего кошелька в любое время.',
+            isOpen: true
+        },
+        {
+            id: 2,
+            question: 'Должна ли оплата транзакций производиться только через кошельки?',
+            answer: 'Нет, мы предлагаем несколько способов оплаты, включая кредитные карты, банковские переводы и цифровые кошельки для максимальной гибкости.',
+            isOpen: false
+        },
+        {
+            id: 3,
+            question: 'Каков лимит транзакций для пользовательских аккаунтов?',
+            answer: 'Лимиты транзакций зависят от уровня верификации аккаунта и истории пользователя. Для уточнения деталей обратитесь в поддержку.',
+            isOpen: false
+        },
+        {
+            id: 4,
+            question: 'В каких случаях можно отменить транзакцию?',
+            answer: 'Транзакции можно отменить до того, как продавец подтвердит отправку товара или оказание услуги.',
+            isOpen: false
+        },
+        {
+            id: 5,
+            question: 'Должна ли оплата транзакций производиться только через кошельки?',
+            answer: 'Нет, доступно несколько способов оплаты, включая прямые банковские переводы и кредитные карты.',
+            isOpen: false
+        },
+        {
+            id: 6,
+            question: 'Какие уровни пользователей определены?',
+            answer: 'У нас есть уровни пользователей: Базовый, Верифицированный и Премиум, каждый с разными преимуществами и лимитами транзакций.',
+            isOpen: false
+        }
+    ]
+);
+
+// FAQ Data
+const EtFaqItems = ref(
+    [
+        {
+            id: 1,
+            question: 'Kas rahakotist raha väljavõtmisele on piiranguid?',
+            answer: 'Ei. Saate välja võtta mis tahes summa oma rahakotist igal ajal.',
+            isOpen: true
+        },
+        {
+            id: 2,
+            question: 'Kas tehingute eest tuleb maksta ainult rahakottide kaudu?',
+            answer: 'Ei, pakume mitut makseviisi, sealhulgas krediitkaarte, pangaülekandeid ja digitaalseid rahakotte maksimaalse paindlikkuse saavutamiseks.',
+            isOpen: false
+        },
+        {
+            id: 3,
+            question: 'Millised on kasutajakontode tehingupiirangud?',
+            answer: 'Tehingupiirangud sõltuvad konto verifitseerimistasemest ja kasutaja ajaloost. Konkreetsete detailide saamiseks võtke ühendust klienditoega.',
+            isOpen: false
+        },
+        {
+            id: 4,
+            question: 'Millistel juhtudel on tehingu tühistamine võimalik?',
+            answer: 'Tehinguid saab tühistada enne, kui müüja kinnitab kauba saatmise või teenuse osutamise.',
+            isOpen: false
+        },
+        {
+            id: 5,
+            question: 'Kas tehingute eest tuleb maksta ainult rahakottide kaudu?',
+            answer: 'Ei, saadaval on mitu makseviisi, sealhulgas otsepangaülekanded ja krediitkaardid.',
+            isOpen: false
+        },
+        {
+            id: 6,
+            question: 'Millised kasutajatasemed on määratletud?',
+            answer: 'Meil on kasutajatasemed: Algne, Kinnitatud ja Premium, igaühel erinevad eelised ja tehingupiirangud.',
+            isOpen: false
+        }
+    ]
+);
+
+let faqItems = currentLanguage.value === 'et' ? EtFaqItems : (currentLanguage.value === 'ru' ? RuFaqItems : EnFaqItems);
+
+watch(currentLanguage, (newLang) => {
+    faqItems = newLang === 'et' ? EtFaqItems : (newLang === 'ru' ? RuFaqItems : EnFaqItems);
+});
+
 const toggleFaq = (faqItem) => {
     faqItem.isOpen = !faqItem.isOpen;
 };
 
-const slides = [
+const EnSlides = [
     {
         title: 'Successful Experience.',
         description: 'With Safepocket, Every Transaction Is A Successful Experience.',
@@ -70,7 +193,7 @@ const slides = [
     }
 ];
 
-const transactionSteps = [
+const EnTransactionSteps = [
     {
         id: 1,
         title: 'Buyer And Seller Agree To Terms',
@@ -103,7 +226,7 @@ const transactionSteps = [
     }
 ];
 
-const paymentMethods = [
+const EnPaymentMethods = [
     {
         id: 1,
         title: 'Visa/Mastercard',
@@ -124,7 +247,7 @@ const paymentMethods = [
     }
 ];
 
-const features = [
+const EnFeatures = [
     {
         id: 1,
         title: 'Secure Escrow Service',
@@ -169,14 +292,252 @@ const features = [
     }
 ];
 
-const languages = {
-    'en': '🇺🇸 English',
-    'et': '🇪🇪 Estonian',
-    'ru': '🇷🇺 Russian'
-};
+const EtSlides = [
+    {
+        title: 'Edukas kogemus',
+        description: 'Safepocketiga on iga tehing edukas kogemus.',
+        icon: '/images/landing/carousel/cash.svg'
+    },
+    {
+        title: 'Turvalised tehingud',
+        description: 'Teie tehingud on kaitstud meie eskrooteenusega.',
+        icon: '/images/landing/carousel/safe.svg'
+    },
+    {
+        title: 'Lihtne protsess',
+        description: 'Lihtne ja arusaadav tehinguprotsess.',
+        icon: '/images/landing/carousel/calculator.svg'
+    }
+];
 
-var currentLanguage = ref(usePage().props.locale || 'en');
-const isLangMenuHidden = true;
+const EtTransactionSteps = [
+    {
+        id: 1,
+        title: 'Ostja ja müüja lepivad tingimustes kokku',
+        description: 'Ostja ja müüja peavad esmalt kinnitama loodud tehingu.',
+        icon: '/images/landing/steps/handshake.svg'
+    },
+    {
+        id: 2,
+        title: 'Ostja teostab makse',
+        description: 'Ostja peab maksma tehingus kokku lepitud summa.',
+        icon: '/images/landing/steps/payment.svg'
+    },
+    {
+        id: 3,
+        title: 'Müüja tarnib kauba või teenuse ostjale',
+        description: 'Tehingu võib luua nii ostja kui müüja.',
+        icon: '/images/landing/steps/delivery.svg'
+    },
+    {
+        id: 4,
+        title: 'Ostja kinnitab kauba või teenuse vastuvõtmise',
+        description: 'Müüja peab tellimuse saatma peale makset.',
+        icon: '/images/landing/steps/approve.svg'
+    },
+    {
+        id: 5,
+        title: 'SafePocket vabastab makse müüjale',
+        description: 'Müüja peab tellimuse saatma peale makset.',
+        icon: '/images/landing/steps/release.svg'
+    }
+];
+
+const EtPaymentMethods = [
+    {
+        id: 1,
+        title: 'Visa/Mastercard',
+        description: 'Maksta turvaliselt oma krediit- või deebetkaardiga meie krüpteeritud maksevärava kaudu.',
+        icon: '/images/landing/payment/card.svg'
+    },
+    {
+        id: 2,
+        title: 'Arve järgi makse',
+        description: 'Saage üksikasjalik arve ja makske pangaülekande või muude meetodite abil.',
+        icon: '/images/landing/payment/invoice.svg'
+    },
+    {
+        id: 3,
+        title: 'Internetipangandus',
+        description: 'Ühenduge otse oma pangaga sujuvate ja turvaliste tehingute jaoks.',
+        icon: '/images/landing/payment/bank.svg'
+    }
+];
+
+const EtFeatures = [
+    {
+        id: 1,
+        title: 'Turvaline eskrooteenus',
+        description: 'Teie raha hoitakse turvaliselt kuni mõlemad pooled on tehinguga rahul.',
+        icon: 'shield-tick',
+        color: '#8C52FF'
+    },
+    {
+        id: 2,
+        title: 'Kiire ja lihtne protsess',
+        description: 'Lõpetage oma tehingud kiiresti meie lihtsustatud protsessiga.',
+        icon: 'timer-1',
+        color: '#00D632'
+    },
+    {
+        id: 3,
+        title: 'Mitu makseviisi',
+        description: 'Valige erinevate makseviiside hulgast, mis vastavad teie vajadustele.',
+        icon: 'card-pos',
+        color: '#8C52FF'
+    },
+    {
+        id: 4,
+        title: 'Ostja kaitse',
+        description: 'Ostke kindlalt, teades, et teie ost on kaitstud.',
+        icon: 'shield-security',
+        color: '#00D632'
+    },
+    {
+        id: 5,
+        title: 'Müüja kaitse',
+        description: 'Müüge turvaliselt, kui makse on kohaletoimetamisel garanteeritud.',
+        icon: 'verify',
+        color: '#8C52FF'
+    },
+    {
+        id: 6,
+        title: '24/7 tugi',
+        description: 'Saage abi igal ajal meie spetsiaalse tugimeeskonna käest.',
+        icon: 'headphone',
+        color: '#00D632'
+    }
+];
+
+const RuSlides = [
+    {
+        title: 'Успешный опыт',
+        description: 'С Safepocket каждая транзакция - это успешный опыт.',
+        icon: '/images/landing/carousel/cash.svg'
+    },
+    {
+        title: 'Безопасные транзакции',
+        description: 'Ваши транзакции защищены нашим эскроу-сервисом.',
+        icon: '/images/landing/carousel/safe.svg'
+    },
+    {
+        title: 'Простой процесс',
+        description: 'Простой и понятный процесс проведения транзакций.',
+        icon: '/images/landing/carousel/calculator.svg'
+    }
+];
+
+const RuTransactionSteps = [
+    {
+        id: 1,
+        title: 'Покупатель и продавец согласовывают условия',
+        description: 'Покупатель и продавец должны сначала подтвердить созданную транзакцию.',
+        icon: '/images/landing/steps/handshake.svg'
+    },
+    {
+        id: 2,
+        title: 'Покупатель осуществляет платеж',
+        description: 'Покупатель должен оплатить согласованную в транзакции сумму.',
+        icon: '/images/landing/steps/payment.svg'
+    },
+    {
+        id: 3,
+        title: 'Продавец доставляет товар или услугу покупателю',
+        description: 'Транзакцию может создать как покупатель, так и продавец.',
+        icon: '/images/landing/steps/delivery.svg'
+    },
+    {
+        id: 4,
+        title: 'Покупатель подтверждает получение товара или услуги',
+        description: 'Продавец должен отправить заказ после оплаты.',
+        icon: '/images/landing/steps/approve.svg'
+    },
+    {
+        id: 5,
+        title: 'SafePocket переводит средства продавцу',
+        description: 'Продавец должен отправить заказ после оплаты.',
+        icon: '/images/landing/steps/release.svg'
+    }
+];
+
+const RuPaymentMethods = [
+    {
+        id: 1,
+        title: 'Visa/Mastercard',
+        description: 'Безопасная оплата вашей кредитной или дебетовой картой через наш зашифрованный платежный шлюз.',
+        icon: '/images/landing/payment/card.svg'
+    },
+    {
+        id: 2,
+        title: 'Оплата по счету',
+        description: 'Получите детализированный счет и оплатите через банковский перевод или другими способами.',
+        icon: '/images/landing/payment/invoice.svg'
+    },
+    {
+        id: 3,
+        title: 'Интернет-банкинг',
+        description: 'Подключитесь напрямую к вашему банку для бесперебойных и безопасных транзакций.',
+        icon: '/images/landing/payment/bank.svg'
+    }
+];
+
+const RuFeatures = [
+    {
+        id: 1,
+        title: 'Безопасный эскроу-сервис',
+        description: 'Ваши деньги надежно хранятся до тех пор, пока обе стороны не будут удовлетворены сделкой.',
+        icon: 'shield-tick',
+        color: '#8C52FF'
+    },
+    {
+        id: 2,
+        title: 'Быстрый и простой процесс',
+        description: 'Быстро завершайте транзакции с помощью нашего оптимизированного процесса.',
+        icon: 'timer-1',
+        color: '#00D632'
+    },
+    {
+        id: 3,
+        title: 'Несколько способов оплаты',
+        description: 'Выберите из различных способов оплаты, которые соответствуют вашим потребностям.',
+        icon: 'card-pos',
+        color: '#8C52FF'
+    },
+    {
+        id: 4,
+        title: 'Защита покупателя',
+        description: 'Покупайте с уверенностью, зная, что ваша покупка защищена.',
+        icon: 'shield-security',
+        color: '#00D632'
+    },
+    {
+        id: 5,
+        title: 'Защита продавца',
+        description: 'Продавайте безопасно с гарантированной оплатой после доставки.',
+        icon: 'verify',
+        color: '#8C52FF'
+    },
+    {
+        id: 6,
+        title: 'Поддержка 24/7',
+        description: 'Получайте помощь в любое время от нашей специальной службы поддержки.',
+        icon: 'headphone',
+        color: '#00D632'
+    }
+];
+
+
+let slides = currentLanguage.value === 'et' ? EtSlides : (currentLanguage.value === 'ru' ? RuSlides : EnSlides);
+let transactionSteps = currentLanguage.value === 'et' ? EtTransactionSteps : (currentLanguage.value === 'ru' ? RuTransactionSteps : EnTransactionSteps);
+let paymentMethods = currentLanguage.value === 'et' ? EtPaymentMethods : (currentLanguage.value === 'ru' ? RuPaymentMethods : EnPaymentMethods);
+let Features = currentLanguage.value === 'et' ? EtFeatures : (currentLanguage.value === 'ru' ? RuFeatures : EnFeatures);
+
+watch(currentLanguage, (newLang) => {
+    slides = newLang === 'et' ? EtSlides : (newLang === 'ru' ? RuSlides : EnSlides);
+    transactionSteps = newLang === 'et' ? EtTransactionSteps : (newLang === 'ru' ? RuTransactionSteps : EnTransactionSteps);
+    paymentMethods = newLang === 'et' ? EtPaymentMethods : (newLang === 'ru' ? RuPaymentMethods : EnPaymentMethods);
+    Features = newLang === 'et' ? EtFeatures : (newLang === 'ru' ? RuFeatures : EnFeatures);
+});
 
 let carouselInterval;
 
@@ -232,7 +593,7 @@ onMounted(() => {
         <nav class="fixed top-0 left-0 right-0 z-50 p-4 flex items-center justify-between bg-[#0B3B2D]/80 backdrop-blur">
             <!-- Logo - Left Side on Mobile, Hidden on Desktop -->
             <div class="flex md:hidden items-center gap-2">
-                <img src="/images/logo.svg" alt="SafePocket" class="h-8" />
+                <img src="/images/logo.svg" alt="{{ lang.landing.navigation.logo }}" class="h-8" />
             </div>
 
             <!-- Desktop Links -->
@@ -242,7 +603,7 @@ onMounted(() => {
                         <div class="w-6 h-6 flex text-white items-center justify-center">
                             <Icon name="Home-2" size="xl" />
                         </div>
-                        <span>Home</span>
+                        <span>{{ lang.landing.navigation.home }}</span>
                     </div>
                 </a>
                 <a href="#transaction-path" class="text-white hover:text-ex-success transition-colors">
@@ -250,7 +611,7 @@ onMounted(() => {
                         <div class="w-6 h-6 flex text-white items-center justify-center">
                             <Icon name="roadmap" size="xl" />
                         </div>
-                        <span>Transaction Roadmap</span>
+                        <span>{{ lang.landing.navigation.transactionRoadmap }}</span>
                     </div>
                 </a>
                 <a href="#features" class="text-white hover:text-ex-success transition-colors">
@@ -258,7 +619,7 @@ onMounted(() => {
                         <div class="w-6 h-6 flex text-white items-center justify-center">
                             <Icon name="star-6" size="xl" />
                         </div>
-                        <span>Features</span>
+                        <span>{{ lang.landing.navigation.features }}</span>
                     </div>
                 </a>
             </div>
@@ -266,7 +627,7 @@ onMounted(() => {
             <!-- Center Logo - Desktop Only -->
             <div class="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center gap-2">
                 <img src="/images/logo.svg" alt="SafePocket" class="h-8" />
-                <span class="text-white font-bold text-xl">SafePocket</span>
+                <span class="text-white font-bold text-xl">{{ lang.landing.navigation.logo }}</span>
             </div>
 
             <!-- Right Side Links -->
@@ -284,7 +645,7 @@ onMounted(() => {
                         <span :class="`flex items-center justify-between text-[13px] py-1.5 px-1 ${currentLanguage == langCode ? 'bg-[#2c62661c]' : 'hover:bg-[#2c62661c]'} rounded-[5px]`"
                               v-for="(langName, langCode) in languages"
                               :key="langCode"
-                              @click="currentLanguage = langCode">
+                              @click="selectLanguage(langCode)">
                             {{ langName }}
                         </span>
                     </div>
@@ -294,7 +655,7 @@ onMounted(() => {
                         <div class="w-6 h-6 flex items-center justify-center">
                             <Icon name="Faq" size="xl" />
                         </div>
-                        <span>FAQ</span>
+                        <span>{{ lang.landing.navigation.faq }}</span>
                     </div>
                 </Link>
                 <Link :href="route('login')" class="text-white hover:text-ex-success transition-colors">
@@ -302,7 +663,7 @@ onMounted(() => {
                         <div class="w-6 h-6 flex items-center justify-center">
                             <Icon name="Call-3" size="xl" />
                         </div>
-                        <span>Contact Us</span>
+                        <span>{{ lang.landing.navigation.contactUs }}</span>
                     </div>
                 </Link>
                 <Link :href="route('login', { tab: 'register' })" class="text-white hover:text-ex-success transition-colors">
@@ -310,7 +671,7 @@ onMounted(() => {
                         <div class="w-6 h-6 flex items-center justify-center">
                             <Icon name="user-add-2" size="xl" />
                         </div>
-                        <span>Sign Up</span>
+                        <span>{{ lang.landing.navigation.signUp }}</span>
                     </div>
                 </Link>
                 <Link :href="route('login')"
@@ -318,7 +679,7 @@ onMounted(() => {
                     <div class="w-6 h-6 flex items-center justify-center mt-1">
                         <Icon name="Login-3" size="xl" />
                     </div>
-                    <span>Sign In</span>
+                    <span>{{ lang.landing.navigation.signIn }}</span>
                 </Link>
             </div>
 
@@ -343,8 +704,8 @@ onMounted(() => {
                         <!-- Header -->
                         <div class="flex items-center justify-between mb-8">
                             <div class="flex items-center gap-2">
-                                <img src="/images/logo.svg" alt="SafePocket" class="h-8" />
-                                <span class="text-white font-bold text-xl">SafePocket</span>
+                                <img src="/images/logo.svg" alt="{{ lang.landing.navigation.logo }}" class="h-8" />
+                                <span class="text-white font-bold text-xl">{{ lang.landing.navigation.logo }}</span>
                             </div>
                             <button @click="isMobileMenuOpen = false" class="text-white/80 hover:text-white transition-colors">
                                 <Icon name="close-circle" size="2xl" />
@@ -358,7 +719,7 @@ onMounted(() => {
                                     <div class="w-6 h-6 flex text-white items-center justify-center">
                                         <Icon name="Home-2" size="xl" />
                                     </div>
-                                    <span class="text-xl">Home</span>
+                                    <span class="text-xl">{{ lang.landing.navigation.home }}</span>
                                 </div>
                             </a>
                             <a href="#transaction-path" @click="isMobileMenuOpen = false" class="text-white hover:text-ex-success transition-colors">
@@ -366,7 +727,7 @@ onMounted(() => {
                                     <div class="w-6 h-6 flex text-white items-center justify-center">
                                         <Icon name="roadmap" size="xl" />
                                     </div>
-                                    <span class="text-xl">Transaction Roadmap</span>
+                                    <span class="text-xl">{{ lang.landing.navigation.transactionRoadmap }}</span>
                                 </div>
                             </a>
                             <a href="#features" @click="isMobileMenuOpen = false" class="text-white hover:text-ex-success transition-colors">
@@ -374,7 +735,7 @@ onMounted(() => {
                                     <div class="w-6 h-6 flex text-white items-center justify-center">
                                         <Icon name="star-6" size="xl" />
                                     </div>
-                                    <span class="text-xl">Features</span>
+                                    <span class="text-xl">{{ lang.landing.navigation.features }}</span>
                                 </div>
                             </a>
                             <Link :href="route('login')" @click="isMobileMenuOpen = false" class="text-white hover:text-ex-success transition-colors">
@@ -382,7 +743,7 @@ onMounted(() => {
                                     <div class="w-6 h-6 flex items-center justify-center">
                                         <Icon name="Faq" size="xl" />
                                     </div>
-                                    <span class="text-xl">FAQ</span>
+                                    <span class="text-xl">{{ lang.landing.navigation.faq }}</span>
                                 </div>
                             </Link>
                             <Link :href="route('login')" @click="isMobileMenuOpen = false" class="text-white hover:text-ex-success transition-colors">
@@ -390,7 +751,7 @@ onMounted(() => {
                                     <div class="w-6 h-6 flex items-center justify-center">
                                         <Icon name="Call-3" size="xl" />
                                     </div>
-                                    <span class="text-xl">Contact Us</span>
+                                    <span class="text-xl">{{ lang.landing.navigation.contactUs }}</span>
                                 </div>
                             </Link>
                             <Link :href="route('login', { tab: 'register' })" @click="isMobileMenuOpen = false" class="text-white hover:text-ex-success transition-colors">
@@ -398,7 +759,7 @@ onMounted(() => {
                                     <div class="w-6 h-6 flex items-center justify-center">
                                         <Icon name="user-add-2" size="xl" />
                                     </div>
-                                    <span class="text-xl">Sign Up</span>
+                                    <span class="text-xl">{{ lang.landing.navigation.signUp }}</span>
                                 </div>
                             </Link>
                         </div>
@@ -427,7 +788,7 @@ onMounted(() => {
                     }">
                     <div class="text-center mb-16">
                         <h1 class="text-4xl md:text-7xl font-bold text-white mb-8 md:mb-16 leading-tight tracking-tight">
-                            Never Buy Or Sell Online<br />Without Using SafePocket
+                            {{ lang.landing.hero.title1 }}<br />{{ lang.landing.hero.title2 }}
                         </h1>
                         <!-- Transaction Box -->
                         <div class="relative max-w-4xl mx-auto mb-12 md:mb-24">
@@ -436,19 +797,19 @@ onMounted(() => {
                                 <div class="relative w-full md:w-auto md:flex-shrink-0">
                                     <select
                                         class="w-full md:w-44 appearance-none bg-[#0B2526]/30 text-white px-6 py-4 rounded-[20px] font-semibold border-none">
-                                        <option value="seller">I'm Seller</option>
-                                        <option value="buyer">I'm Buyer</option>
+                                        <option value="seller">{{ lang.landing.hero.sellerOption }}</option>
+                                        <option value="buyer">{{ lang.landing.hero.buyerOption }}</option>
                                     </select>
                                     <div class="absolute right-4 top-1/2 transform -translate-y-1/2 pointer-events-none">
                                         <Icon name="chevron-down" class="text-white/60" />
                                     </div>
                                 </div>
 
-                                <input type="text" placeholder="Goods Name"
+                                <input type="text" :placeholder="lang.landing.hero.goodsPlaceholder"
                                     class="w-full md:flex-1 bg-[#0B2526]/30 text-white px-6 py-4 rounded-[20px] placeholder-white/60 font-semibold border-none" />
 
                                 <div class="relative w-full md:w-auto md:flex-shrink-0 flex items-center">
-                                    <span class="text-white/60 font-semibold absolute left-6">For €</span>
+                                    <span class="text-white/60 font-semibold absolute left-6">{{ lang.landing.hero.pricePlaceholder }}</span>
                                     <input type="number" placeholder="800"
                                         class="w-full md:w-32 bg-[#0B2526]/30 text-white pl-16 pr-6 py-4 rounded-[20px] placeholder-white/60 font-semibold border-none" />
                                 </div>
@@ -496,7 +857,7 @@ onMounted(() => {
                                     <Link :href="route('login')"
                                         class="w-full bg-gradient-to-r from-[#42FF8A] to-[#00E7B1] hover:opacity-90 transition-opacity rounded-[20px] px-8 py-4 text-white font-semibold flex items-center justify-center gap-2">
                                         <Icon name="add-circle" class="text-xl" />
-                                        <span>Create Transaction</span>
+                                        <span>{{ lang.landing.hero.createTransaction }}</span>
                                     </Link>
                                 </div>
                             </div>
@@ -587,12 +948,10 @@ onMounted(() => {
                     <div class="relative z-10">
                         <div class="max-w-3xl mx-auto text-center mb-12 md:mb-20">
                             <h2 class="text-3xl md:text-5xl font-bold text-[#1E1E1E] mb-4">
-                                A transparent and secure path for buying and selling transactions
+                                {{ lang.landing.transactionPath.title }}
                             </h2>
                             <p class="text-base md:text-lg text-[#1E1E1E]/80">
-                                Escrow.Com Is The World's Most Secure Payment Method From A Counterparty Risk
-                                Perspective - Safeguarding Both Buyer And Seller, All Funds Transacted Using Escrow Are
-                                Kept In Trust.
+                                {{ lang.landing.transactionPath.description }}
                             </p>
                         </div>
 
@@ -628,7 +987,7 @@ onMounted(() => {
                         <div class="flex justify-center mt-16">
                             <Link :href="route('login', { tab: 'register' })"
                                 class="bg-[#22D15E] hover:bg-[#1bb850] text-white px-8 py-4 rounded-2xl font-bold text-lg transition-colors flex items-center gap-2">
-                                Get Started Now
+                                {{ lang.landing.transactionPath.getStarted }}
                                 <Icon name="arrow-right" size="xl" />
                             </Link>
                         </div>
@@ -658,11 +1017,10 @@ onMounted(() => {
                                         class="w-full h-full object-contain" />
                                 </div>
                                 <h2 class="text-3xl md:text-4xl font-bold text-[#1E1E1E] mb-4 text-center">
-                                    Various and secure payment methods
+                                    {{ lang.landing.paymentMethods.title }}
                                 </h2>
                                 <p class="text-base md:text-lg text-[#1E1E1E]/80 text-center">
-                                    Either the buyer or the seller can create the transaction. Either the buyer or the seller can
-                                    create the transaction.
+                                    {{ lang.landing.paymentMethods.description }}
                                 </p>
                             </div>
                         </div>
@@ -677,8 +1035,8 @@ onMounted(() => {
                                         <img src="/images/landing/payment-methods/visa.svg" alt="Visa/Mastercard"
                                             class="w-full h-full object-contain" />
                                     </div>
-                                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">Visa/Mastercard</h3>
-                                    <p class="text-[#1E1E1E]/70">The seller must ship the order after payment.</p>
+                                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ lang.landing.paymentMethods.visaTitle }}</h3>
+                                    <p class="text-[#1E1E1E]/70">{{ lang.landing.paymentMethods.visaDescription }}</p>
                                 </div>
 
                                 <div
@@ -687,8 +1045,8 @@ onMounted(() => {
                                         <img src="/images/landing/payment-methods/invoice.svg" alt="Payment By Invoice"
                                             class="w-full h-full object-contain" />
                                     </div>
-                                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">Payment By Invoice</h3>
-                                    <p class="text-[#1E1E1E]/70">The seller must ship the order after payment.</p>
+                                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ lang.landing.paymentMethods.invoiceTitle }}</h3>
+                                    <p class="text-[#1E1E1E]/70">{{ lang.landing.paymentMethods.invoiceDescription }}</p>
                                 </div>
 
                                 <!-- Bottom Row - Centered Card -->
@@ -698,8 +1056,8 @@ onMounted(() => {
                                         <img src="/images/landing/payment-methods/payment.svg" alt="Online Banking"
                                             class="w-full h-full object-contain" />
                                     </div>
-                                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">Online Banking</h3>
-                                    <p class="text-[#1E1E1E]/70">The seller must ship the order after payment.</p>
+                                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ lang.landing.paymentMethods.bankingTitle }}</h3>
+                                    <p class="text-[#1E1E1E]/70">{{ lang.landing.paymentMethods.bankingDescription }}</p>
                                 </div>
                             </div>
                         </div>
@@ -723,7 +1081,7 @@ onMounted(() => {
                                 </div>
                                 <div
                                     class="bg-[#22D15E] transform -rotate-2 flex items-center justify-between text-white p-4 rounded-2xl mb-4 max-w-[80%]">
-                                    <span>Hi Arash! Please Confirm The Transaction.</span>
+                                    <span>{{ lang.landing.chatSamples.user1Message }}</span>
                                     <span class="text-sm ml-auto">16:50</span>
                                 </div>
                                 <div class="flex items-center gap-4 mb-2 justify-end">
@@ -733,14 +1091,12 @@ onMounted(() => {
                                 </div>
                                 <div
                                     class="bg-white transform rotate-2 flex items-center justify-between text-[#1E1E1E] p-4 rounded-2xl mb-4 max-w-[80%] ml-auto border border-[#1E1E1E]/10">
-                                    <span>Hi David! Okay, I'll Confirm Now.</span>
+                                    <span>{{ lang.landing.chatSamples.user2Message }}</span>
                                     <span class="text-sm ml-auto">16:50</span>
                                 </div>
-                                <h3 class="text-5xl font-bold text-[#1E1E1E] mt-8 mb-4">chat</h3>
+                                <h3 class="text-5xl font-bold text-[#1E1E1E] mt-8 mb-4">{{ lang.landing.features.chat }}</h3>
                                 <p class="text-[#1E1E1E]/70">
-                                    The seller must ship the order after payment. The seller must ship the order after
-                                    payment. The
-                                    seller must ship the order after payment.
+                                    {{ lang.landing.features.chatDescription }}
                                 </p>
                             </div>
                         </div>
@@ -754,24 +1110,22 @@ onMounted(() => {
                                     <div class="text-5xl font-bold text-[#1E1E1E] mb-4">€450.00</div>
                                     <div class="flex items-center gap-2 text-black mb-2">
                                         <Icon name="Wallet" />
-                                        Available Funds
+                                        {{ lang.landing.features.availableFunds }}
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-4 mb-8">
                                     <div
                                         class="flex-1 transform rotate-2 text-[#FF4747] bg-white rounded-xl py-3 px-6 font-semibold">
-                                        ↑ Withdraw
+                                        ↑ {{ lang.landing.features.walletWithdraw }}
                                     </div>
                                     <div
                                         class="flex-1 transform -rotate-3 bg-[#22D15E] text-white rounded-xl py-3 px-6 font-semibold">
-                                        Deposit ↓
+                                        {{ lang.landing.features.walletDeposit }} ↓
                                     </div>
                                 </div>
-                                <h3 class="text-5xl font-bold text-[#1E1E1E] mb-4">wallet</h3>
+                                <h3 class="text-5xl font-bold text-[#1E1E1E] mb-4">{{ lang.landing.features.wallet }}</h3>
                                 <p class="text-[#1E1E1E]/70">
-                                    The seller must ship the order after payment. The seller must ship the order after
-                                    payment. The
-                                    seller must ship the order after payment.
+                                    {{ lang.landing.features.walletDescription }}
                                 </p>
                             </div>
                         </div>
@@ -785,9 +1139,9 @@ onMounted(() => {
                                     <img src="/images/landing/features/hand-safe.svg" alt="Features Icon"
                                         class="w-full h-full object-contain" />
                                 </div>
-                                <span class="text-3xl font-bold text-[#1E1E1E] mb-4">features</span>
+                                <span class="text-3xl font-bold text-[#1E1E1E] mb-4">{{ lang.landing.features.featuresTitle }}</span>
                                 <p class="text-[#1E1E1E]/70 text-center text-xs">
-                                    Either The Buyer Or The Seller Can Create The Transaction.
+                                    {{ lang.landing.features.featuresDescription }}
                                 </p>
                             </div>
                         </div>
@@ -812,14 +1166,10 @@ onMounted(() => {
                                 <!-- Content -->
                                 <div class="flex flex-col gap-4 justify-center items-center text-center">
                                     <h2 class="text-3xl font-bold text-[#1E1E1E] mb-4">
-                                        Low transaction Fees
+                                        {{ lang.landing.faq.lowFeesTitle }}
                                     </h2>
                                     <p class="text-[#1E1E1E]/70 text-xs font-semibold">
-                                        Either The Buyer Or The Seller Can Create The Transaction. Either The Buyer Or
-                                        The Seller
-                                        Can Create The Transaction.Either The Buyer Or The Seller Can Create The
-                                        Transaction.Either
-                                        The Buyer Or The Seller Can Create The Transaction.
+                                        {{ lang.landing.faq.lowFeesDescription }}
                                     </p>
                                 </div>
                             </div>
@@ -829,10 +1179,10 @@ onMounted(() => {
                         <div
                             class="md:col-span-7 bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[48px] p-8 md:p-12 border-2 border-[#00FFB73D]/30">
                             <h2 class="text-2xl md:text-3xl font-bold text-[#1E1E1E] mb-4">
-                                Frequently Asked Questions
+                                {{ lang.landing.faq.title }}
                             </h2>
                             <p class="text-base md:text-lg text-[#1E1E1E]/70 mb-8 md:mb-12">
-                                Questions that most users may have
+                                {{ lang.landing.faq.subtitle }}
                             </p>
 
                             <!-- FAQ Items -->
@@ -908,16 +1258,16 @@ onMounted(() => {
                                 <form @submit.prevent class="space-y-4 flex-1">
                                     <input
                                         type="email"
-                                        placeholder="Email Address*"
+                                        :placeholder="lang.landing.contact.formEmailPlaceholder"
                                         class="w-full bg-[#F8F8F8] rounded-2xl px-6 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60"
                                     />
                                     <textarea
-                                        placeholder="Text Message*"
+                                        :placeholder="lang.landing.contact.formMessagePlaceholder"
                                         rows="6"
                                         class="w-full bg-[#F8F8F8] rounded-2xl px-6 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60 resize-none"
                                     ></textarea>
                                     <button class="w-full bg-[#22D15E] text-white rounded-2xl py-4 font-semibold hover:bg-[#1bb850] transition-colors">
-                                        SEND
+                                        {{ lang.landing.contact.sendButton }}
                                     </button>
                                 </form>
                             </div>
@@ -926,9 +1276,9 @@ onMounted(() => {
                         <!-- Right Side - Contact Info -->
                         <div class="md:col-span-6 mt-8 md:mt-0">
                             <div class="bg-gradient-to-b from-[#51FFE2] to-[#51FFE2]/30 backdrop-blur-md rounded-t-full min-h-[calc(100vh-8rem)] flex flex-col items-center justify-start pt-12 text-center relative">
-                                <h2 class="text-4xl md:text-5xl font-bold mt-12 md:mt-20 text-[#1E1E1E] mb-4">Contact us</h2>
+                                <h2 class="text-4xl md:text-5xl font-bold mt-12 md:mt-20 text-[#1E1E1E] mb-4">{{ lang.landing.contact.contactTitle }}</h2>
                                 <p class="text-[#1E1E1E]/70 max-w-[80%] mb-8">
-                                    You can use the following methods to contact us. Share your comments and suggestions with us
+                                    {{ lang.landing.contact.contactDescription }}
                                 </p>
                                 <img
                                     src="/images/landing/contact-hands.png"
@@ -949,10 +1299,10 @@ onMounted(() => {
                                 <img src="/images/logo.svg" alt="SafePocket" class="h-12" />
                                 <div>
                                     <div class="text-[#1E1E1E] font-bold text-xl">
-                                        SAFE<span class="text-[#22D15E]">POCKET</span>
+                                        {{ lang.landing.footer.safe }}<span class="text-[#22D15E]">{{ lang.landing.footer.pocket }}</span>
                                     </div>
                                     <div class="text-[#1E1E1E]/60 text-sm">
-                                        HAVE A SAFE TRANSACTION
+                                        {{ lang.landing.footer.tagline }}
                                     </div>
                                 </div>
                             </div>
@@ -961,32 +1311,32 @@ onMounted(() => {
                             <div class="flex flex-col items-center gap-6 border-b md:border-b-0 md:border-r border-[#1E1E1E]/10 pb-4 md:pb-0 md:px-8">
                                 <div class="relative">
                                     <Label>
-                                        <span class="text-[#1E1E1E] font-semibold">NEWSLETTER</span>
-                                        <span class="text-[#1E1E1E]/60 text-sm ml-2">NO SPAM. NO JUNK. NO JOKE.</span>
+                                        <span class="text-[#1E1E1E] font-semibold">{{ lang.landing.footer.newsletter }}</span>
+                                        <span class="text-[#1E1E1E]/60 text-sm ml-2">{{ lang.landing.footer.newsletterSubtext }}</span>
                                     </Label>
                                     <input
                                         type="email"
-                                        placeholder="Email Address*"
+                                        :placeholder="lang.landing.footer.newsletterPlaceholder"
                                         class="w-[300px] mt-2 border border-[#1E1E1E]/10 rounded-2xl pl-6 pr-32 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60"
                                     />
                                     <button class="absolute right-2 top-1/2 -translate-y-1/2 bg-[#FF9900] text-white rounded-xl px-6 py-2 font-semibold hover:bg-[#e68a00] transition-colors">
-                                        SUBSCRIBE
+                                        {{ lang.landing.footer.subscribe }}
                                     </button>
                                 </div>
                             </div>
 
                             <!-- Right Side - Links -->
                             <div class="flex items-center gap-6 px-8">
-                                <a href="#" class="text-[#1E1E1E]/60 hover:text-[#1E1E1E] transition-colors text-sm font-medium">SUPPORT</a>
-                                <a href="#" class="text-[#1E1E1E]/60 hover:text-[#1E1E1E] transition-colors text-sm font-medium">TERMS & CONDITIONS</a>
-                                <a href="#" class="text-[#1E1E1E]/60 hover:text-[#1E1E1E] transition-colors text-sm font-medium">ABOUT US</a>
+                                <a href="#" class="text-[#1E1E1E]/60 hover:text-[#1E1E1E] transition-colors text-sm font-medium">{{ lang.landing.footer.support }}</a>
+                                <a href="#" class="text-[#1E1E1E]/60 hover:text-[#1E1E1E] transition-colors text-sm font-medium">{{ lang.landing.footer.terms }}</a>
+                                <a href="#" class="text-[#1E1E1E]/60 hover:text-[#1E1E1E] transition-colors text-sm font-medium">{{ lang.landing.footer.about }}</a>
                             </div>
                         </div>
 
                         <div class="h-[1px] my-6 bg-[#1E1E1E]/10 w-full"></div>
                         <!-- Powered By -->
                         <div class="text-center text-[#1E1E1E]/60 text-sm">
-                            POWERED BY SAFEPOCKET TEAM
+                            {{ lang.landing.footer.poweredBy }}
                         </div>
                     </div>
                 </footer>

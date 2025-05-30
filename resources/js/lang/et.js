@@ -532,11 +532,12 @@ export default {
             signIn: "Logi sisse"
         },
         hero: {
-            title: "Ära kunagi osta ega müü veebis ilma SafePocketi kasutamata",
+            title1: "Ära kunagi osta ega müü ",
+            title2: "veebis ilma SafePocketi kasutamata",
             sellerOption: "Ma olen müüja",
             buyerOption: "Ma olen ostja",
             goodsPlaceholder: "Kauba nimi",
-            pricePlaceholder: "800",
+            pricePlaceholder: "Summas €",
             createTransaction: "Loo tehing"
         },
         transactionPath: {
@@ -558,6 +559,7 @@ export default {
             chat: "vestlus",
             chatDescription: "Müüja peab tellimuse saatma peale makset. Müüja peab tellimuse saatma peale makset. Müüja peab tellimuse saatma peale makset.",
             wallet: "rahakott",
+            availableFunds: "Saadaolevad vahendid",
             walletWithdraw: "Väljamakse",
             walletDeposit: "Sissemakse",
             walletDescription: "Müüja peab tellimuse saatma peale makset. Müüja peab tellimuse saatma peale makset. Müüja peab tellimuse saatma peale makset.",
@@ -580,6 +582,8 @@ export default {
             contactDescription: "Meiega saab ühendust võtta järgmiste meetodite abil. Jaga oma kommentaare ja ettepanekuid"
         },
         footer: {
+            safe: "TURVALINE",
+            pocket: "RAHAKOTT",
             tagline: "TURVALISED TEHINGUD",
             newsletter: "UUDISKIRI",
             newsletterSubtext: "ILMA RÄMPSPOSTITA. ILMA JAMATA. ILMA NALJATA.",

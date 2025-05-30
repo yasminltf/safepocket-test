@@ -667,11 +667,12 @@ export default {
             signIn: "Sign In"
         },
         hero: {
-            title: "Never Buy Or Sell Online Without Using SafePocket",
+            title1: "Never Buy Or Sell Online ",
+            title2: "Without Using SafePocket",
             sellerOption: "I'm Seller",
             buyerOption: "I'm Buyer",
             goodsPlaceholder: "Goods Name",
-            pricePlaceholder: "800",
+            pricePlaceholder: "for €",
             createTransaction: "Create Transaction"
         },
         transactionPath: {
@@ -693,6 +694,7 @@ export default {
             chat: "chat",
             chatDescription: "The seller must ship the order after payment. The seller must ship the order after payment. The seller must ship the order after payment.",
             wallet: "wallet",
+            availableFunds: "Available Funds",
             walletWithdraw: "Withdraw",
             walletDeposit: "Deposit",
             walletDescription: "The seller must ship the order after payment. The seller must ship the order after payment. The seller must ship the order after payment.",
@@ -715,6 +717,8 @@ export default {
             contactDescription: "You can use the following methods to contact us. Share your comments and suggestions with us"
         },
         footer: {
+            safe: "SAFE",
+            pocket: "POCKET",
             tagline: "HAVE A SAFE TRANSACTION",
             newsletter: "NEWSLETTER",
             newsletterSubtext: "NO SPAM. NO JUNK. NO JOKE.",

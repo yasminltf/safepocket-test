@@ -535,11 +535,12 @@ export default {
             signIn: "Войти"
         },
         hero: {
-            title: "Никогда не покупайте и не продавайте онлайн без SafePocket",
+            title1: "Никогда не покупайте и не продавайте ",
+            title2: "онлайн без SafePocket",
             sellerOption: "Я продавец",
             buyerOption: "Я покупатель",
             goodsPlaceholder: "Название товара",
-            pricePlaceholder: "800",
+            pricePlaceholder: "На сумму €",
             createTransaction: "Создать транзакцию"
         },
         transactionPath: {
@@ -561,6 +562,7 @@ export default {
             chat: "чат",
             chatDescription: "Продавец должен отправить заказ после оплаты. Продавец должен отправить заказ после оплаты. Продавец должен отправить заказ после оплаты.",
             wallet: "кошелек",
+            availableFunds: "Доступные средства",
             walletWithdraw: "Вывод",
             walletDeposit: "Пополнение",
             walletDescription: "Продавец должен отправить заказ после оплаты. Продавец должен отправить заказ после оплаты. Продавец должен отправить заказ после оплаты.",
@@ -583,6 +585,8 @@ export default {
             contactDescription: "Вы можете использовать следующие методы для связи с нами. Поделитесь своими комментариями и предложениями"
         },
         footer: {
+            safe: "БЕЗОПАСНЫЙ",
+            pocket: "КОШЕЛЁК",
             tagline: "БЕЗОПАСНЫЕ ТРАНЗАКЦИИ",
             newsletter: "РАССЫЛКА",
             newsletterSubtext: "БЕЗ СПАМА. БЕЗ МУСОРА. БЕЗ ШУТОК.",
