@@ -112,9 +112,36 @@ const createTransaction = async () => {
             delivery: deliveryData.value
         };
 
-        // Submit the transaction data to the backend
-        const response = await axios.post(route('transaction.store'), transactionData);
+        let requestData;
+        let headers = {};
 
+        // Check if there are files to upload
+        if (deliveryData.value.files && deliveryData.value.files.length > 0) {
+            // Use FormData for file uploads
+            requestData = new FormData();
+            
+            // Append all non-file data as JSON strings
+            requestData.append('product', JSON.stringify(productData.value));
+            requestData.append('parties', JSON.stringify(partiesData.value));
+            requestData.append('delivery', JSON.stringify({
+                ...deliveryData.value,
+                files: [] // Remove files from delivery data as they'll be sent separately
+            }));
+            
+            // Append files
+            deliveryData.value.files.forEach((file, index) => {
+                requestData.append('files[]', file);
+            });
+
+            // Don't set Content-Type header for FormData, let axios handle it
+        } else {
+            // No files, use regular JSON
+            requestData = transactionData;
+            headers['Content-Type'] = 'application/json';
+        }
+
+        // Submit the transaction data to the backend
+        const response = await axios.post(route('transaction.store'), requestData, { headers });
         if (response.data.success) {
             // Navigate to success page with the response data
             router.visit(route('transaction.success', {
@@ -310,12 +337,12 @@ partiesData.value.seller = {
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ t('transaction.create.product.linkDescription') }}</div>
                                 </div>
                             </div>
-                            <div :class="productData.link ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <div :class="productData.productLink ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
                         <TextInput
-                            v-model="productData.link"
+                            v-model="productData.productLink"
                             type="url"
                             label="Product Link"
                             placeholder="Enter product URL"
@@ -473,7 +500,7 @@ partiesData.value.seller = {
                                 <div>
                                     <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.deliveryAddress') }}</div>
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
-                                        {{ deliveryData.address ? deliveryData.address.address : t('transaction.create.delivery.deliveryAddressDescription') }}
+                                        {{ deliveryData.address ? (deliveryData.address.title || deliveryData.address) : t('transaction.create.delivery.deliveryAddressDescription') }}
                                     </div>
                                 </div>
                             </div>

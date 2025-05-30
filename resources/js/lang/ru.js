@@ -44,12 +44,16 @@ export default {
         deviceDetails: 'Устройство Детали',
         password: 'Пароль',
         changePassword: 'Изменить Пароль',
+        createPassword: 'Создать Пароль',
         oldPassword: 'Старый Пароль',
         newPassword: 'Новый Пароль',
         confirmNewPassword: 'Подтвердите Новый Пароль',
         enterOldPassword: 'Введите ваш старый пароль',
         enterNewPassword: 'Введите ваш новый пароль',
         reEnterNewPassword: 'Повторно введите ваш новый пароль',
+        noPasswordDescription: 'Вы вошли через {provider}. Создайте пароль для защиты вашего аккаунта.',
+        passwordCreatedSuccess: 'Пароль успешно создан',
+        passwordUpdatedSuccess: 'Пароль успешно обновлен',
         twoFactor: '2-х Этапная Верификация',
         enterCode: 'Введите Код',
         enterVerificationCode: 'Введите код подтверждения',
@@ -166,7 +170,8 @@ export default {
         androidVersion: 'Версия Android',
         location: 'Местоположение',
         lastActive: 'Последняя Активность',
-        terminateSession: 'Завершить Сессию'
+        terminateSession: 'Завершить Сессию',
+        terminating: 'Завершаю...'
     },
     signOut: {
         title: 'Запомнить Данные Для Входа?',
@@ -424,7 +429,12 @@ export default {
             waitingPayment: 'Ожидание оплаты',
             successful: 'Успешно',
             canceled: 'Отменено',
-            pendingJoin: 'Ожидание вашего присоединения'
+            pendingJoin: 'Ожидание вашего присоединения',
+            shipped: 'Отправлено',
+            delivered: 'Доставлено',
+            expired: 'Истекло',
+            dispute: 'Спор',
+            refunded: 'Возвращено'
         },
         productInfo: 'Информация о продукте',
         productName: 'Название продукта',

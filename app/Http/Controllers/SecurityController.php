@@ -8,13 +8,23 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Support\Facades\Mail;
+use App\Mail\PasswordChanged;
 use Inertia\Inertia;
 
 class SecurityController extends Controller
 {
     public function showPassword()
     {
-        return Inertia::render('Profile/Password');
+        $user = Auth::user();
+        
+        // Check if user has a password (not a social login user)
+        // Social users have random passwords that they don't know
+        $hasPassword = $user->password && !$user->social_provider;
+        
+        return Inertia::render('Profile/Password', [
+            'hasPassword' => $hasPassword,
+            'socialProvider' => $user->social_provider,
+        ]);
     }
 
     public function showPinCode()
@@ -35,18 +45,43 @@ class SecurityController extends Controller
 
     public function updatePassword(Request $request)
     {
-        $request->validate([
-            'old_password' => ['required', 'current_password'],
-            'new_password' => ['required', Password::defaults(), 'confirmed'],
-            'new_password_confirmation' => ['required'],
-        ]);
-
         $user = Auth::user();
+        // Social users have random passwords that they don't know
+        $hasPassword = $user->password && !$user->social_provider;
+        
+        // Different validation rules based on whether user has password or not
+        if ($hasPassword) {
+            $request->validate([
+                'old_password' => ['required', 'current_password'],
+                'new_password' => ['required', Password::defaults(), 'confirmed'],
+                'new_password_confirmation' => ['required'],
+            ]);
+        } else {
+            $request->validate([
+                'new_password' => ['required', Password::defaults(), 'confirmed'],
+                'new_password_confirmation' => ['required'],
+            ]);
+        }
+
         $user->password = Hash::make($request->new_password);
         $user->save();
 
-        return response()->json(['message' => 'Password updated successfully']);
+        // Send email notification
+        try {
+            $isCreating = !$hasPassword;
+            Mail::to($user->email)->send(new PasswordChanged($user, $isCreating));
+        } catch (\Exception $e) {
+            // Log the error but don't fail the password update
+            \Log::error('Failed to send password notification email: ' . $e->getMessage());
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => $hasPassword ? 'Password updated successfully' : 'Password created successfully'
+        ]);
     }
+
+
 
     public function enable2FA(Request $request)
     {

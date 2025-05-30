@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use App\Models\Category;
 use App\Models\User;
@@ -16,9 +17,57 @@ class TransactionController extends Controller
     {
         $user = Auth::user();
 
+        // Get transactions where user is either buyer or seller
+        $transactions = \App\Models\Transaction::with([
+            'product.category',
+            'buyer',
+            'seller',
+            'shippingCompany'
+        ])
+        ->where(function($query) use ($user) {
+            $query->where('buyer_id', $user->id)
+                  ->orWhere('seller_id', $user->id);
+        })
+        ->orderBy('created_at', 'desc')
+        ->get()
+        ->map(function($transaction) use ($user) {
+            // Determine if current user is buyer or seller
+            $isBuyer = $transaction->buyer_id === $user->id;
+            $otherUser = $isBuyer ? $transaction->seller : $transaction->buyer;
+            
+            return [
+                'id' => $transaction->id,
+                'type' => $isBuyer ? 'buy' : 'sell',
+                'status' => $this->mapTransactionStatus($transaction->status),
+                'price' => number_format($transaction->product->price, 2),
+                'created_at' => $transaction->created_at->format('Y-m-d H:i'),
+                'user' => [
+                    'id' => $otherUser->id,
+                    'name' => $otherUser->name,
+                    'phone' => $otherUser->phone_number ?? 'N/A',
+                    'avatar' => $otherUser->avatar ?? 'https://i.pravatar.cc/150?img=' . ($otherUser->id % 10),
+                    'verified' => $otherUser->verified ?? false
+                ],
+                'product' => [
+                    'name' => $transaction->product->title,
+                    'category' => $transaction->product->category->name,
+                    'url' => $transaction->product->link ? $this->shortenUrl($transaction->product->link) : 'N/A',
+                    'condition' => $transaction->product->condition
+                ],
+                'delivery' => [
+                    'address' => $transaction->delivery_address,
+                    'shipping' => [
+                        'provider' => $transaction->shippingCompany->name,
+                        'cost' => $transaction->shippingCompany->price,
+                        'payer' => $transaction->shipping_cost_on
+                    ]
+                ]
+            ];
+        });
+
         return Inertia::render('Transaction/Index', [
             'canCreateTransaction' => $user->canCreateTransaction(),
-            'transactions' => [],
+            'transactions' => $transactions,
         ]);
     }
 
@@ -45,8 +94,198 @@ class TransactionController extends Controller
 
     public function store(Request $request)
     {
-        // Will implement later
+        try {
+            // Handle FormData requests (when files are present)
+            if ($request->hasFile('files') && $request->has('product')) {
+                // Parse JSON data from FormData
+                $productData = $request->has('product') ? json_decode($request->input('product'), true) : $request->input('product', []);
+                $partiesData = $request->has('parties') ? json_decode($request->input('parties'), true) : $request->input('parties', []);
+                $deliveryData = $request->has('delivery') ? json_decode($request->input('delivery'), true) : $request->input('delivery', []);
+                
+                // Merge data back into request for validation
+                $request->merge([
+                    'product' => $productData,
+                    'parties' => $partiesData,
+                    'delivery' => $deliveryData,
+                ]);
+            }
+
+            // Validate the incoming request
+            $validated = $request->validate([
+                'product.categoryId' => 'required|exists:categories,id',
+                'product.title' => 'required|string|max:255',
+                'product.price' => 'required|numeric|min:0',
+                'product.condition' => 'required|in:new,used',
+                'product.productLink' => 'nullable|url',
+                'parties.role' => 'required|in:buyer,seller',
+                'parties.isPublic' => 'boolean',
+                'parties.buyer.id' => 'nullable|exists:users,id',
+                'parties.seller.id' => 'nullable|exists:users,id',
+                // Address can be either a string or an object with address details
+                'delivery.address' => 'required',
+                'delivery.address.id' => 'nullable|exists:addresses,id',
+                'delivery.address.title' => 'nullable|string',
+                'delivery.address.recipient' => 'nullable|string',
+                'delivery.address.phone' => 'nullable|string',
+                'delivery.address.street_line' => 'nullable|string',
+                'delivery.address.city' => 'nullable|string',
+                'delivery.address.state' => 'nullable|string',
+                'delivery.address.zip' => 'nullable|string',
+                'delivery.address.country' => 'nullable|string',
+                'delivery.shipping.provider.id' => 'required|exists:shipping_companies,id',
+                'delivery.shipping.payer' => 'required|in:buyer,seller',
+                'delivery.shipping.timeToPost' => 'required|string',
+                'delivery.timeToConfirm' => 'required|string',
+                'delivery.description' => 'nullable|string',
+                'files.*' => 'nullable|file|max:5120', // 5MB max per file
+            ]);
+
+            $user = Auth::user();
+            
+            // Check if user can create transaction
+            if (!$user->canCreateTransaction()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You are not eligible to create transactions. Please complete your profile first.'
+                ], 403);
+            }
+
+            // Determine buyer and seller based on role
+            $buyerId = null;
+            $sellerId = null;
+            
+            if ($validated['parties']['role'] === 'buyer') {
+                $buyerId = $user->id;
+                $sellerId = $validated['parties']['seller']['id'] ?? null;
+            } else {
+                $sellerId = $user->id;
+                $buyerId = $validated['parties']['buyer']['id'] ?? null;
+            }
+
+            // Handle file uploads
+            $uploadedFiles = [];
+            if ($request->hasFile('files')) {
+                foreach ($request->file('files') as $file) {
+                    $path = $file->store('transaction-files', 'private');
+                    $uploadedFiles[] = [
+                        'name' => $file->getClientOriginalName(),
+                        'path' => $path,
+                        'size' => $file->getSize(),
+                        'mime_type' => $file->getMimeType(),
+                    ];
+                }
+            }
+
+            // Create product first (without transaction_id)
+            $product = \App\Models\Product::create([
+                'category_id' => $validated['product']['categoryId'],
+                'title' => $validated['product']['title'],
+                'condition' => $validated['product']['condition'],
+                'price' => $validated['product']['price'],
+                'link' => $validated['product']['productLink'] ?? null,
+                'description' => $validated['delivery']['description'] ?? null,
+                'is_active' => true,
+            ]);
+
+            // Convert time strings to hours
+            $timeToPostHours = $this->convertTimeToHours($validated['delivery']['shipping']['timeToPost']);
+            $timeToConfirmHours = $this->convertTimeToHours($validated['delivery']['timeToConfirm']);
+
+            // Process address - handle both string and object formats
+            $deliveryAddress = $validated['delivery']['address'];
+            if (is_array($deliveryAddress) && isset($deliveryAddress['id'])) {
+                // If it's an address object with ID, get the address from database
+                $address = \App\Models\Address::with('country')->find($deliveryAddress['id']);
+                if ($address) {
+                    $formattedAddress = implode(', ', array_filter([
+                        $address->street_line,
+                        $address->city,
+                        $address->state,
+                        $address->zip,
+                        $address->country ? $address->country->name : ''
+                    ]));
+                } else {
+                    $formattedAddress = 'Address not found';
+                }
+            } elseif (is_array($deliveryAddress)) {
+                // If it's an address object without ID, format it
+                $formattedAddress = implode(', ', array_filter([
+                    $deliveryAddress['street_line'] ?? '',
+                    $deliveryAddress['city'] ?? '',
+                    $deliveryAddress['state'] ?? '',
+                    $deliveryAddress['zip'] ?? '',
+                    $deliveryAddress['country'] ?? ''
+                ]));
+            } else {
+                // If it's already a string
+                $formattedAddress = $deliveryAddress;
+            }
+
+            // Create transaction
+            $transaction = \App\Models\Transaction::create([
+                'buyer_id' => $buyerId,
+                'seller_id' => $sellerId,
+                'product_id' => $product->id,
+                'type' => $validated['parties']['isPublic'] ? 'public' : 'private',
+                'status' => \App\TransactionStatus::PENDING->value,
+                'delivery_address' => $formattedAddress,
+                'shipping_company_id' => $validated['delivery']['shipping']['provider']['id'],
+                'shipping_cost_on' => $validated['delivery']['shipping']['payer'],
+                'shipping_time' => $timeToPostHours,
+                'offer_deadline' => $timeToConfirmHours,
+            ]);
+
+            // Update product with transaction_id to establish bidirectional relationship
+            $product->update(['transaction_id' => $transaction->id]);
+
+            // Store uploaded files metadata (you might want to create a separate files table)
+            if (!empty($uploadedFiles)) {
+                // For now, store in product description or create a separate table
+                $product->update([
+                    'description' => $validated['delivery']['description'] . "\n\nFiles: " . json_encode($uploadedFiles)
+                ]);
+            }
+
+            // Return success response
+            return response()->json([
+                'success' => true,
+                'message' => 'Transaction created successfully',
+                'id' => $transaction->id,
+                'buyerName' => $buyerId ? \App\Models\User::find($buyerId)->name : 'Public',
+                'timeToConfirm' => $validated['delivery']['timeToConfirm']
+            ]);
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('Transaction creation failed: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while creating the transaction. Please try again.'
+            ], 500);
+        }
     }
+
+    /**
+     * Convert time string to hours
+     */
+    private function convertTimeToHours($timeString)
+    {
+        if (str_contains($timeString, 'h')) {
+            return (int) str_replace('h', '', $timeString);
+        } elseif (str_contains($timeString, 'd')) {
+            return (int) str_replace('d', '', $timeString) * 24;
+        }
+        
+        return 24; // Default to 24 hours
+    }
+
+
 
     public function show($id, Request $request)
     {
@@ -102,11 +341,82 @@ class TransactionController extends Controller
 
     public function success(Request $request)
     {
+        // Convert time string to minutes for the existing success page
+        $timeInMinutes = $this->convertTimeToMinutes($request->timeToConfirm);
+        
         return Inertia::render('Transaction/TransactionSuccess', [
             'transactionId' => $request->id,
             'buyerName' => $request->buyerName,
-            'timeToConfirm' => $request->timeToConfirm
+            'timeToConfirm' => $timeInMinutes
         ]);
+    }
+
+    /**
+     * Convert time string to minutes
+     */
+    private function convertTimeToMinutes($timeString)
+    {
+        if (str_contains($timeString, 'h')) {
+            return (int) str_replace('h', '', $timeString) * 60;
+        } elseif (str_contains($timeString, 'd')) {
+            return (int) str_replace('d', '', $timeString) * 24 * 60;
+        } elseif (str_contains($timeString, 'm')) {
+            return (int) str_replace('m', '', $timeString);
+        }
+        
+        return 60; // Default to 60 minutes
+    }
+
+    /**
+     * Map transaction status from enum to frontend status
+     */
+    private function mapTransactionStatus($status)
+    {
+        switch ($status) {
+            case \App\TransactionStatus::PENDING->value:
+                return 'pending_join';
+            case \App\TransactionStatus::ACCEPTED->value:
+                return 'waiting_payment';
+            case \App\TransactionStatus::COMPLETED->value:
+                return 'successful';
+            case \App\TransactionStatus::CANCELLED->value:
+            case \App\TransactionStatus::CANCELLED_BY_BUYER->value:
+            case \App\TransactionStatus::CANCELLED_BY_SELLER->value:
+            case \App\TransactionStatus::CANCELLED_BY_ADMIN->value:
+            case \App\TransactionStatus::CANCELLED_BY_SYSTEM->value:
+                return 'canceled';
+            case \App\TransactionStatus::SHIPPED->value:
+                return 'shipped';
+            case \App\TransactionStatus::DELIVERED->value:
+                return 'delivered';
+            case \App\TransactionStatus::EXPIRED->value:
+                return 'expired';
+            case \App\TransactionStatus::DISPUTE->value:
+                return 'dispute';
+            case \App\TransactionStatus::REFUNDED->value:
+                return 'refunded';
+            default:
+                return 'pending_join';
+        }
+    }
+
+    /**
+     * Shorten URL for display
+     */
+    private function shortenUrl($url, $maxLength = 30)
+    {
+        if (strlen($url) <= $maxLength) {
+            return $url;
+        }
+        
+        $parsed = parse_url($url);
+        $domain = $parsed['host'] ?? $url;
+        
+        if (strlen($domain) > $maxLength) {
+            return substr($domain, 0, $maxLength - 3) . '...';
+        }
+        
+        return $domain;
     }
 
     public function recentUsers(Request $request)
@@ -144,7 +454,7 @@ class TransactionController extends Controller
     
             return response()->json($result);
         } catch (\Exception $e) {
-            \Log::error('Error fetching recent users: ' . $e->getMessage());
+            Log::error('Error fetching recent users: ' . $e->getMessage());
             return response()->json(['error' => 'Error fetching users'], 500);
         }
     }

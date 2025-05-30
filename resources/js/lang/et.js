@@ -45,12 +45,16 @@ export default {
         // Security Settings
         password: 'Parool',
         changePassword: 'Muuda Parooli',
+        createPassword: 'Loo Parool',
         oldPassword: 'Vana Parool',
         newPassword: 'Uus Parool',
         confirmNewPassword: 'Kinnita Uus Parool',
         enterOldPassword: 'Sisesta oma vana parool',
         enterNewPassword: 'Sisesta oma uus parool',
         reEnterNewPassword: 'Sisesta uuesti oma uus parool',
+        noPasswordDescription: 'Logisid sisse {provider}ga. Loo parool oma konto turvamiseks.',
+        passwordCreatedSuccess: 'Parool loodud edukalt',
+        passwordUpdatedSuccess: 'Parool uuendatud edukalt',
         twoFactor: '2-Astmeline Kinnitamine',
         enterCode: 'Sisesta Kood',
         enterVerificationCode: 'Sisesta kinnituskood',
@@ -167,7 +171,8 @@ export default {
         androidVersion: 'Androidi Versioon',
         location: 'Asukoht',
         lastActive: 'Viimati Aktiivne',
-        terminateSession: 'Lõpeta Sessioon'
+        terminateSession: 'Lõpeta Sessioon',
+        terminating: 'Lõpetan...'
     },
     signOut: {
         title: 'Jäta Sisselogimisinfo Meelde?',
@@ -421,7 +426,12 @@ export default {
             waitingPayment: 'Ootan makset',
             successful: 'Edukas',
             canceled: 'Tühistatud',
-            pendingJoin: 'Ootan sinu liitumist'
+            pendingJoin: 'Ootan sinu liitumist',
+            shipped: 'Saadetud',
+            delivered: 'Kättetoimetatud',
+            expired: 'Aegunud',
+            dispute: 'Vaidlus',
+            refunded: 'Tagastatud'
         },
         productInfo: 'Toote informatsioon',
         productName: 'Toote nimi',

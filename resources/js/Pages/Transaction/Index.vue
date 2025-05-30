@@ -13,16 +13,23 @@ const props = defineProps({
     transactions: Array,
 });
 
-const transactions = ref(props.transactions);
+const transactions = ref(props.transactions || []);
 
 const getStatusClass = (status) => {
     switch (status) {
         case 'successful':
+        case 'delivered':
             return 'text-ex-success';
         case 'waiting_payment':
+        case 'pending_join':
+        case 'shipped':
             return 'text-ex-warning';
         case 'canceled':
+        case 'expired':
+        case 'refunded':
             return 'text-ex-error';
+        case 'dispute':
+            return 'text-orange-500';
         default:
             return 'text-ex-gray4';
     }
@@ -31,11 +38,20 @@ const getStatusClass = (status) => {
 const getStatusIcon = (status) => {
     switch (status) {
         case 'successful':
+        case 'delivered':
             return 'tick-circle';
         case 'waiting_payment':
+        case 'pending_join':
             return 'timer';
+        case 'shipped':
+            return 'truck-time';
         case 'canceled':
+        case 'expired':
             return 'close-circle';
+        case 'refunded':
+            return 'wallet-minus';
+        case 'dispute':
+            return 'warning-2';
         default:
             return 'info-circle';
     }
@@ -58,7 +74,7 @@ const closeCreateTransactionModal = () => {
         <div
             class="flex items-center justify-between mt-12 px-6 pb-6 pt-4 bg-ex-black dark:bg-dark-ex-white border-b dark:border-dark-ex-gray2 border-ex-black">
             <h1 class="text-ex-black1 dark:text-dark-ex-black4 font-bold text-xl">{{ $t('transaction.title') }}</h1>
-            <Link v-if="canCreateTransaction" :href="route('transaction.create')" @click="showCreateTransactionModal = true">
+            <Link v-if="canCreateTransaction" :href="route('transaction.create')">
                 <NewTransactionButton icon="Plus-3" width="w-full sm:w-[300px]">
                     {{ $t('transaction.newTransaction') }}
                 </NewTransactionButton>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\DeviceService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -34,7 +35,7 @@ class SocialiteController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function handleGoogleCallback()
+    public function handleGoogleCallback(DeviceService $deviceService)
     {
         Log::info('Handling Google callback');
         try {
@@ -103,6 +104,9 @@ class SocialiteController extends Controller
             // Login the user
             Auth::login($user);
             Log::info('User logged in successfully', ['user_id' => $user->id]);
+
+            // Track user device after successful login
+            $deviceService->trackUserDevice($user, request());
 
             // Redirect to dashboard
             return redirect()->route('dashboard');

@@ -15,11 +15,18 @@ const isExpanded = ref(false);
 const getStatusClass = (status) => {
     switch (status) {
         case 'successful':
+        case 'delivered':
             return 'text-ex-success dark:text-dark-ex-success';
         case 'waiting_payment':
+        case 'pending_join':
+        case 'shipped':
             return 'text-ex-warning dark:text-dark-ex-warning';
         case 'canceled':
+        case 'expired':
+        case 'refunded':
             return 'text-ex-error dark:text-dark-ex-error';
+        case 'dispute':
+            return 'text-orange-500 dark:text-orange-400';
         default:
             return 'text-ex-gray4 dark:text-dark-ex-gray4';
     }
@@ -28,11 +35,20 @@ const getStatusClass = (status) => {
 const getStatusIcon = (status) => {
     switch (status) {
         case 'successful':
+        case 'delivered':
             return 'tick-circle';
         case 'waiting_payment':
+        case 'pending_join':
             return 'time-quarter-past';
+        case 'shipped':
+            return 'truck-time';
         case 'canceled':
+        case 'expired':
             return 'close-circle';
+        case 'refunded':
+            return 'wallet-minus';
+        case 'dispute':
+            return 'warning-2';
         default:
             return 'info-circle';
     }
@@ -53,8 +69,8 @@ const toggleExpand = () => {
                     <div class="flex items-center gap-3">
                         <div
                             class="flex items-center gap-2 rounded-full overflow-hidden p-[2px] border border-ex-gray2 dark:border-dark-ex-gray3">
-                            <img src="https://i.pravatar.cc/150?img=1" alt="User Avatar" class="w-8 h-8 rounded-full">
-                            <img src="https://i.pravatar.cc/150?img=3" alt="User Avatar"
+                            <img :src="transaction.user.avatar" :alt="transaction.user.name" class="w-8 h-8 rounded-full">
+                            <img src="https://i.pravatar.cc/150?img=3" alt="Current User Avatar"
                                 class="w-8 h-8 rounded-full ml-[-20px]">
                         </div>
                         <div class="flex items-center gap-2">
