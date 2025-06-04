@@ -400,6 +400,12 @@ export default {
                 reportProblem: 'Teata probleemist',
                 uploadFile: 'Lae fail üles'
             }
+        },
+        tooltips: {
+            report: 'Teata probleemist',
+            chatWith: 'Vestlus ',
+            edit: 'Muuda tehingut',
+            close: 'Sulge tehing'
         }
     },
     transaction: {

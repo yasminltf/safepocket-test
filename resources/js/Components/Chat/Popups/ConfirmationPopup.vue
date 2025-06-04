@@ -39,7 +39,7 @@ const emit = defineEmits(['close', 'confirm', 'refuse']);
     >
         <div class="flex flex-col gap-6">
             <p class="text-ex-black dark:text-dark-ex-black text-center">{{ message }}</p>
-            
+
             <div class="flex items-center justify-center gap-4">
                 <button
                     @click="emit('refuse')"
@@ -56,4 +56,4 @@ const emit = defineEmits(['close', 'confirm', 'refuse']);
             </div>
         </div>
     </BasePopup>
-</template> 
+</template>

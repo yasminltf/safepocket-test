@@ -4,6 +4,7 @@ import Icon from '@/Components/Icon.vue';
 import { ref } from 'vue';
 import TextInput from '@/Components/TextInput.vue';
 import { Link } from '@inertiajs/vue3';
+import ChatOptionsTooltip from "@/Components/Chat/ChatOptionsTooltip.vue";
 const isCollapsed = ref(false);
 const toggleMenu = () => {
     isCollapsed.value = !isCollapsed.value;
@@ -104,6 +105,20 @@ const getStatusClass = (status) => {
             return 'text-ex-gray4'
     }
 }
+
+let activeChatTooltip = ref(null);
+
+const reportProblem = (chatId) => {
+    location.href = route('chat.show', chatId);
+};
+
+const openChat = (chatId) => {
+    location.href = route('chat.show', chatId);
+};
+
+const closeTransaction = () => {
+    console.log('close transaction');
+};
 </script>
 
 <template>
@@ -129,54 +144,62 @@ const getStatusClass = (status) => {
 
             <!-- Chat List -->
             <div class="flex-1 overflow-y-auto px-4 mt-4">
-                <div v-for="chat in chats" :key="chat.id"
-                    class="mb-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 flex gap-2 border border-ex-gray2 dark:border-dark-ex-gray2">
-                    <!-- Left Side -->
-                    <div class="flex flex-col items-center mt-2">
-                        <img :src="chat.avatar" class="w-8 h-8 rounded-full" :alt="chat.name" />
-                        <div class="border-l-2 border-dotted border-ex-gray4 dark:border-dark-ex-gray3 h-full"></div>
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray5">
-                            <Icon name="package-box-01" size="xl"/>
-                        </div>
-                    </div>
-
-                    <!-- Middle Section -->
-                    <div class="flex-1">
-                        <div class="flex justify-between items-center">
-                            <div>
-                                <span class="text-ex-black1 dark:text-dark-ex-black3 font-semibold text-sm">{{ chat.name }}</span>
-                                <div class="flex items-center gap-1 font-bold text-xs text-ex-gray4 dark:text-dark-ex-gray5">
-                                    <span>{{ $t('chat.' + chat.role.toLowerCase()) }}</span>
-                                    <span class="text-ex-gray4 dark:text-dark-ex-gray3">|</span>
-                                    <span>{{ chat.phone }}</span>
-                                </div>
+                <div v-for="chat in chats" :key="chat.id">
+                    <Link :href="route('chat.show', chat.id)"
+                          class="mb-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 flex gap-2 border border-ex-gray2 dark:border-dark-ex-gray2 relative">
+                        <!-- Left Side -->
+                        <div class="flex flex-col items-center mt-2">
+                            <img :src="chat.avatar" class="w-8 h-8 rounded-full" :alt="chat.name" />
+                            <div class="border-l-2 border-dotted border-ex-gray4 dark:border-dark-ex-gray3 h-full"></div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5">
+                                <Icon name="package-box-01" size="xl"/>
                             </div>
                         </div>
-                        <div class="text-ex-black1 dark:text-dark-ex-black1 mt-1">
-                            {{ chat.message }}
-                        </div>
-                        <div class="border-b border-ex-gray4 dark:border-dark-ex-gray2 my-2"></div>
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm font-semibold">
-                            {{ chat.product }}
-                        </div>
-                    </div>
 
-                    <!-- Right Side -->
-                    <div class="flex flex-col items-end justify-between">
-                        <div class="flex items-center gap-3 text-ex-gray4 dark:text-dark-ex-gray5">
-                            <span v-if="chat.status" :class="getStatusClass(chat.status)" class="text-sm font-semibold">
-                                {{ $t('chat.status.' + chat.status.toLowerCase()) }}
-                            </span>
-                            <Link :href="route('chat.show', chat.id)">
-                                <Icon name="more-square" size="xl" />
-                            </Link>
+                        <!-- Middle Section -->
+                        <div class="flex-1">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <span class="text-ex-black1 dark:text-dark-ex-black3 font-semibold text-sm">{{ chat.name }}</span>
+                                    <div class="flex items-center gap-1 font-bold text-xs text-ex-gray4 dark:text-dark-ex-gray5">
+                                        <span>{{ $t('chat.' + chat.role.toLowerCase()) }}</span>
+                                        <span class="text-ex-gray4 dark:text-dark-ex-gray3">|</span>
+                                        <span>{{ chat.phone }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-ex-black1 dark:text-dark-ex-black1 mt-1">
+                                {{ chat.message }}
+                            </div>
+                            <div class="border-b border-ex-gray4 dark:border-dark-ex-gray2 my-2"></div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm font-semibold">
+                                {{ chat.product }}
+                            </div>
                         </div>
-                        <div class="flex items-center gap-1 text-xs text-ex-gray4 dark:text-dark-ex-gray5">
-                            <Icon name="tick-double" size="xl" />
-                            <span class="font-semibold">{{ chat.time }}</span>
+
+                        <!-- Right Side -->
+                        <div class="flex flex-col items-end justify-between">
+                            <div class="flex items-center gap-3 text-ex-gray4 dark:text-dark-ex-gray5">
+                                <span v-if="chat.status" :class="getStatusClass(chat.status)" class="text-sm font-semibold">
+                                    {{ $t('chat.status.' + chat.status.toLowerCase()) }}
+                                </span>
+                                <Icon name="more-square" size="xl"
+                                      @click.prevent="activeChatTooltip === chat.id ? activeChatTooltip = null : activeChatTooltip = chat.id"/>
+                            </div>
+                            <div class="flex items-center gap-1 text-xs text-ex-gray4 dark:text-dark-ex-gray5">
+                                <Icon name="tick-double" size="xl" />
+                                <span class="font-semibold">{{ chat.time }}</span>
+                            </div>
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray5 font-semibold mt-2">${{ chat.price }}</span>
                         </div>
-                        <span class="text-ex-gray4 dark:text-dark-ex-gray5 font-semibold mt-2">${{ chat.price }}</span>
-                    </div>
+
+                        <ChatOptionsTooltip
+                        :show="activeChatTooltip === chat.id"
+                        :username="chat.name"
+                        @report="reportProblem(chat.id)"
+                        @open="openChat(chat.id)"
+                        @closeTransaction="closeTransaction"/>
+                    </Link>
                 </div>
             </div>
         </div>

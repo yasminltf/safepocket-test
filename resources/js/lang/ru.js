@@ -403,7 +403,13 @@ export default {
                 reportProblem: 'Сообщить о проблеме',
                 uploadFile: 'Загрузить файл'
             }
-        }
+        },
+        tooltips: {
+            report: 'Сообщить о проблеме',
+            chatWith: 'Чат с ',
+            edit: 'Редактировать транзакцию',
+            close: 'Закрыть транзакцию'
+        },
     },
     transaction: {
         title: 'Транзакции',
