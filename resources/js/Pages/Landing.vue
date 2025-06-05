@@ -593,7 +593,7 @@ onMounted(() => {
         <nav class="fixed top-0 left-0 right-0 z-50 p-4 flex items-center justify-between bg-[#0B3B2D]/80 backdrop-blur">
             <!-- Logo - Left Side on Mobile, Hidden on Desktop -->
             <div class="flex md:hidden items-center gap-2">
-                <img src="/images/logo.svg" alt="{{ lang.landing.navigation.logo }}" class="h-8" />
+                <img src="/images/logo.svg" :alt="lang.landing.navigation.logo" class="h-8" />
             </div>
 
             <!-- Desktop Links -->
@@ -704,7 +704,7 @@ onMounted(() => {
                         <!-- Header -->
                         <div class="flex items-center justify-between mb-8">
                             <div class="flex items-center gap-2">
-                                <img src="/images/logo.svg" alt="{{ lang.landing.navigation.logo }}" class="h-8" />
+                                <img src="/images/logo.svg" :alt="lang.landing.navigation.logo" class="h-8" />
                                 <span class="text-white font-bold text-xl">{{ lang.landing.navigation.logo }}</span>
                             </div>
                             <button @click="isMobileMenuOpen = false" class="text-white/80 hover:text-white transition-colors">
