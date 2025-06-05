@@ -12,6 +12,7 @@ import ShippingPopup from '@/Components/Chat/Popups/ShippingPopup.vue';
 import ShippingReceiptPopup from '@/Components/Chat/Popups/ShippingReceiptPopup.vue';
 import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
 import { useI18n } from 'vue-i18n';
+import ChatOptionsTooltip from "@/Components/Chat/ChatOptionsTooltip.vue";
 
 const { t } = useI18n();
 
@@ -108,26 +109,26 @@ const getStepClass = (step) => {
 };
 
 const steps = [
-    { 
-        title: t('chat.steps.confirmation'), 
+    {
+        title: t('chat.steps.confirmation'),
         active: false,
         completed: true,
         modal: 'confirmation'
     },
-    { 
-        title: t('chat.steps.buyerPayment'), 
+    {
+        title: t('chat.steps.buyerPayment'),
         active: false,
         completed: true,
         modal: 'payment'
     },
-    { 
-        title: t('chat.steps.sellerSend'), 
+    {
+        title: t('chat.steps.sellerSend'),
         active: false,
         completed: true,
         modal: 'shipping'
     },
-    { 
-        title: t('chat.steps.buyerReceive'), 
+    {
+        title: t('chat.steps.buyerReceive'),
         active: true,
         completed: false,
         modal: 'deliveryConfirmation'
@@ -162,6 +163,20 @@ const handleConfirmation = () => {
     // Add your confirmation logic here
 };
 
+let isTooltipToggled = ref(false);
+
+const reportProblem = (chatId) => {
+    location.href = route('chat.show', chatId);
+};
+
+const editTransaction = () => {
+    console.log('edit transaction');
+};
+
+const closeTransaction = () => {
+    console.log('close transaction');
+};
+
 // Add debug watcher to see modal state changes
 watch(modalState, (newState) => {
     console.log('Modal state changed:', newState);
@@ -194,8 +209,14 @@ watch(modalState, (newState) => {
                         </div>
                     </div>
                     <div class="text-ex-black1 dark:text-dark-ex-black1">
-                        <Icon name="more-square" size="xl" />
+                        <Icon name="more-square" size="xl" @click.prevent="isTooltipToggled = !isTooltipToggled" />
                     </div>
+
+                    <ChatOptionsTooltip
+                        :show="isTooltipToggled"
+                        @report="reportProblem(chat.id)"
+                        @editTransaction="editTransaction"
+                        @closeTransaction="closeTransaction"/>
                 </div>
 
                 <!-- Product Info -->
@@ -237,9 +258,9 @@ watch(modalState, (newState) => {
                                 <!-- User Avatar and Name -->
                                 <div class="flex items-center gap-2 mb-2">
                                     <template v-if="message.sender_id !== chat.id">
-                                        <img 
-                                            :src="message.sender_id === chat.id ? chat.avatar : 'https://i.pravatar.cc/150?img=2'" 
-                                            class="w-8 h-8 rounded-full" 
+                                        <img
+                                            :src="message.sender_id === chat.id ? chat.avatar : 'https://i.pravatar.cc/150?img=2'"
+                                            class="w-8 h-8 rounded-full"
                                             :alt="message.sender_id === chat.id ? chat.name : 'David'"
                                         />
                                         <span class="text-sm text-ex-black1 dark:text-dark-ex-black3">
@@ -250,9 +271,9 @@ watch(modalState, (newState) => {
                                         <span class="text-sm text-ex-black1 dark:text-dark-ex-black3">
                                             {{ message.sender_id === chat.id ? chat.name : 'David' }}
                                         </span>
-                                        <img 
-                                            :src="message.sender_id === chat.id ? chat.avatar : 'https://i.pravatar.cc/150?img=2'" 
-                                            class="w-8 h-8 rounded-full" 
+                                        <img
+                                            :src="message.sender_id === chat.id ? chat.avatar : 'https://i.pravatar.cc/150?img=2'"
+                                            class="w-8 h-8 rounded-full"
                                             :alt="message.sender_id === chat.id ? chat.name : 'David'"
                                         />
                                     </template>
@@ -261,8 +282,8 @@ watch(modalState, (newState) => {
                                 <!-- Message Bubble -->
                                 <div :class="[
                                     'max-w-[70%] rounded-2xl p-4 flex flex-row items-center gap-2',
-                                    message.sender_id === chat.id 
-                                        ? 'bg-ex-black1 dark:bg-dark-ex-white' 
+                                    message.sender_id === chat.id
+                                        ? 'bg-ex-black1 dark:bg-dark-ex-white'
                                         : 'bg-ex-success'
                                 ]">
                                     <div class="text-ex-gray1 dark:text-dark-ex-black3">
@@ -288,9 +309,9 @@ watch(modalState, (newState) => {
                         <div class="overflow-x-auto scrollbar-hide">
                             <div class="flex items-center min-w-max gap-2">
                                 <template v-for="(step, index) in steps" :key="index">
-                                    <button 
+                                    <button
                                         @click="handleStepClick(step)"
-                                        class="flex items-center gap-2 px-4 py-2 rounded-xl cursor-pointer transition-colors bg-ex-black1 dark:bg-dark-ex-white text-ex-black1 hover:bg-opacity-80" 
+                                        class="flex items-center gap-2 px-4 py-2 rounded-xl cursor-pointer transition-colors bg-ex-black1 dark:bg-dark-ex-white text-ex-black1 hover:bg-opacity-80"
                                         :class="getStepClass(step)"
                                     >
                                         <span class="text-xs whitespace-nowrap">{{ step.title }}</span>
@@ -315,7 +336,7 @@ watch(modalState, (newState) => {
                                 :placeholder="$t('chat.messagePlaceholder')"
                                 @keyup.enter="sendMessage"
                             />
-                            <button 
+                            <button
                                 @click="sendMessage"
                                 class="text-ex-black1 dark:text-dark-ex-black1 rotate-45"
                             >
@@ -432,4 +453,4 @@ watch(modalState, (newState) => {
 .scrollbar-hide::-webkit-scrollbar {
     display: none;  /* Chrome, Safari and Opera */
 }
-</style> 
+</style>

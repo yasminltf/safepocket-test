@@ -447,7 +447,13 @@ export default {
                 reportProblem: 'Report Problem',
                 uploadFile: 'Upload File'
             }
-        }
+        },
+        tooltips: {
+            report: 'Report Problem',
+            chatWith: 'Chat With ',
+            edit: 'Edit Transaction',
+            close: 'Close Transaction'
+        },
     },
     support: {
         title: 'Support',
