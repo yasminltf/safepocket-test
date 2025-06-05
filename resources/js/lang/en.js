@@ -183,7 +183,6 @@ export default {
     },
     signOut: {
         title: 'Remember Sign In Info?',
-        description: "You'll Be Able To Sign In Next Time Without Having To Enter Your Username Or Password.",
         rememberAndSignOut: 'Remember And Sign Out',
         signOut: 'Sign Out',
         description: 'You will be able to sign in next time without having to enter your username or password.'
@@ -465,7 +464,6 @@ export default {
         transactions: {
             title: 'Transactions',
             noTransactions: 'You have no transactions yet',
-            createNew: 'Create New Transaction',
             seeDetails: 'See Details',
             successful: 'Successful',
             pending: 'Pending',
@@ -656,5 +654,84 @@ export default {
         message: 'A new version is available. Update now for the latest features.',
         later: 'Later',
         update_now: 'Update Now'
-    }
+    },
+    landing: {
+        navigation: {
+            logo: "SafePocket",
+            home: "Home",
+            transactionRoadmap: "Transaction Roadmap",
+            features: "Features",
+            faq: "FAQ",
+            contactUs: "Contact Us",
+            signUp: "Sign Up",
+            signIn: "Sign In"
+        },
+        hero: {
+            title1: "Never Buy Or Sell Online ",
+            title2: "Without Using SafePocket",
+            sellerOption: "I'm Seller",
+            buyerOption: "I'm Buyer",
+            goodsPlaceholder: "Goods Name",
+            pricePlaceholder: "for €",
+            createTransaction: "Create Transaction"
+        },
+        transactionPath: {
+            title: "A transparent and secure path for buying and selling transactions",
+            description: "Escrow.Com Is The World's Most Secure Payment Method From A Counterparty Risk Perspective - Safeguarding Both Buyer And Seller, All Funds Transacted Using Escrow Are Kept In Trust.",
+            getStarted: "Get Started Now"
+        },
+        paymentMethods: {
+            title: "Various and secure payment methods",
+            description: "Either the buyer or the seller can create the transaction.",
+            visaTitle: "Visa/Mastercard",
+            visaDescription: "The seller must ship the order after payment.",
+            invoiceTitle: "Payment By Invoice",
+            invoiceDescription: "The seller must ship the order after payment.",
+            bankingTitle: "Online Banking",
+            bankingDescription: "The seller must ship the order after payment."
+        },
+        features: {
+            chat: "chat",
+            chatDescription: "The seller must ship the order after payment. The seller must ship the order after payment. The seller must ship the order after payment.",
+            wallet: "wallet",
+            availableFunds: "Available Funds",
+            walletWithdraw: "Withdraw",
+            walletDeposit: "Deposit",
+            walletDescription: "The seller must ship the order after payment. The seller must ship the order after payment. The seller must ship the order after payment.",
+            featuresTitle: "features",
+            featuresDescription: "Either The Buyer Or The Seller Can Create The Transaction."
+        },
+        faq: {
+            lowFeesTitle: "Low transaction Fees",
+            lowFeesDescription: "Either The Buyer Or The Seller Can Create The Transaction. Either The Buyer Or The Seller Can Create The Transaction.Either The Buyer Or The Seller Can Create The Transaction.Either The Buyer Or The Seller Can Create The Transaction.",
+            title: "Frequently Asked Questions",
+            subtitle: "Questions that most users may have"
+        },
+        contact: {
+            phone: "+98216624754",
+            email: "info@safepocket.com",
+            formEmailPlaceholder: "Email Address*",
+            formMessagePlaceholder: "Text Message*",
+            sendButton: "SEND",
+            contactTitle: "Contact us",
+            contactDescription: "You can use the following methods to contact us. Share your comments and suggestions with us"
+        },
+        footer: {
+            safe: "SAFE",
+            pocket: "POCKET",
+            tagline: "HAVE A SAFE TRANSACTION",
+            newsletter: "NEWSLETTER",
+            newsletterSubtext: "NO SPAM. NO JUNK. NO JOKE.",
+            newsletterPlaceholder: "Email Address*",
+            subscribe: "SUBSCRIBE",
+            support: "SUPPORT",
+            terms: "TERMS & CONDITIONS",
+            about: "ABOUT US",
+            poweredBy: "POWERED BY SAFEPOCKET TEAM"
+        },
+        chatSamples: {
+            user1Message: "Hi Arash! Please Confirm The Transaction.",
+            user2Message: "Hi David! Okay, I'll Confirm Now."
+        }
+    },
 };

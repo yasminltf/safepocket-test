@@ -123,4 +123,4 @@ const goToDevices = () => {
             />
         </div>
     </AppLayout>
-</template> 
+</template>
