@@ -126,9 +126,6 @@ RUN chown -R www:www /var/www/html && \
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
-# Copy application files to public volume (ensure build assets are included)
-RUN cp -R /var/www/html/public /tmp/public
-
 USER www
 EXPOSE 9000
 

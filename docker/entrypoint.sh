@@ -21,25 +21,19 @@ wait_for_redis() {
     echo "Redis is ready!"
 }
 
-# Copy public files to volume if running as app container
+# With bind mounts, we don't need to copy public files
+# The entire application directory is already mounted
 if [ "${CONTAINER_ROLE:-app}" = "app" ]; then
-    echo "Setting up public files..."
-    # Always copy public files to ensure built assets are available
-    if [ -d "/tmp/public" ]; then
-        echo "Copying built assets to public volume..."
-        # Ensure the public directory exists and copy all files
-        mkdir -p /var/www/html/public
-        cp -R /tmp/public/* /var/www/html/public/ 2>/dev/null || true
-        # Copy hidden files as well
-        cp -R /tmp/public/.* /var/www/html/public/ 2>/dev/null || true
-        # Ensure proper permissions
-        chown -R www:www /var/www/html/public
-        chmod -R 755 /var/www/html/public
-        echo "Public assets copied successfully"
-        ls -la /var/www/html/public/build 2>/dev/null || echo "No build directory found"
-    else
-        echo "Warning: No /tmp/public directory found"
-    fi
+    echo "Using bind mount setup - application files are already available"
+    
+    # Ensure storage directories exist and are writable
+    mkdir -p storage/logs
+    mkdir -p storage/framework/{cache,sessions,views}
+    mkdir -p storage/app/public
+    mkdir -p bootstrap/cache
+    
+    # Set permissions only for directories we can control
+    chmod -R 755 storage bootstrap/cache 2>/dev/null || echo "Note: Could not set permissions (using bind mounts)"
 fi
 
 # Wait for dependencies
