@@ -27,9 +27,18 @@ if [ "${CONTAINER_ROLE:-app}" = "app" ]; then
     # Always copy public files to ensure built assets are available
     if [ -d "/tmp/public" ]; then
         echo "Copying built assets to public volume..."
+        # Ensure the public directory exists and copy all files
+        mkdir -p /var/www/html/public
         cp -R /tmp/public/* /var/www/html/public/ 2>/dev/null || true
+        # Copy hidden files as well
+        cp -R /tmp/public/.* /var/www/html/public/ 2>/dev/null || true
         # Ensure proper permissions
         chown -R www:www /var/www/html/public
+        chmod -R 755 /var/www/html/public
+        echo "Public assets copied successfully"
+        ls -la /var/www/html/public/build 2>/dev/null || echo "No build directory found"
+    else
+        echo "Warning: No /tmp/public directory found"
     fi
 fi
 

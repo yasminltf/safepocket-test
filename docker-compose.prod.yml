@@ -17,6 +17,7 @@ services:
             - app-storage:/var/www/html/storage
             - app-cache:/var/www/html/bootstrap/cache
             - app-logs:/var/www/html/storage/logs
+            - app-public:/var/www/html/public
         networks:
             - safepocket
         depends_on:
@@ -102,7 +103,7 @@ services:
             - "80:80"
             - "443:443"
         volumes:
-            # Only mount public directory and configs
+            # Mount the entire public directory from app container
             - app-public:/var/www/html/public:ro
             - ./nginx/prod:/etc/nginx/conf.d/:ro
             - ./nginx/ssl:/etc/nginx/ssl/:ro
