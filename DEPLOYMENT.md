@@ -37,6 +37,8 @@ The production setup includes:
    sudo chmod +x /usr/local/bin/docker-compose
    ```
 
+   *Note: Modern Docker installations include Compose as `docker compose` command. You can also install Docker Desktop which includes Compose.*
+
 ## 🚀 Deployment Steps
 
 ### 1. Clone Repository
@@ -90,7 +92,7 @@ chmod +x deploy.sh
 ### 5. SSL Certificate Setup
 ```bash
 # After deployment, set up SSL certificates
-docker-compose -f docker-compose.prod.yml exec certbot certbot certonly \
+docker compose -f docker-compose.prod.yml exec certbot certbot certonly \
   --webroot \
   --webroot-path=/var/www/certbot \
   --email your-email@safepocket.eu \
@@ -100,7 +102,7 @@ docker-compose -f docker-compose.prod.yml exec certbot certbot certonly \
   -d www.safepocket.eu
 
 # Restart nginx to load certificates
-docker-compose -f docker-compose.prod.yml restart webserver
+docker compose -f docker-compose.prod.yml restart webserver
 ```
 
 ## 🔧 Management Commands
@@ -108,44 +110,44 @@ docker-compose -f docker-compose.prod.yml restart webserver
 ### Container Management
 ```bash
 # View container status
-docker-compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml ps
 
 # View logs
-docker-compose -f docker-compose.prod.yml logs -f app
-docker-compose -f docker-compose.prod.yml logs -f webserver
+docker compose -f docker-compose.prod.yml logs -f app
+docker compose -f docker-compose.prod.yml logs -f webserver
 
 # Restart services
-docker-compose -f docker-compose.prod.yml restart app
-docker-compose -f docker-compose.prod.yml restart webserver
+docker compose -f docker-compose.prod.yml restart app
+docker compose -f docker-compose.prod.yml restart webserver
 
 # Execute commands in containers
-docker-compose -f docker-compose.prod.yml exec app php artisan migrate
-docker-compose -f docker-compose.prod.yml exec app php artisan cache:clear
+docker compose -f docker-compose.prod.yml exec app php artisan migrate
+docker compose -f docker-compose.prod.yml exec app php artisan cache:clear
 ```
 
 ### Database Management
 ```bash
 # Run migrations
-docker-compose -f docker-compose.prod.yml exec app php artisan migrate --force
+docker compose -f docker-compose.prod.yml exec app php artisan migrate --force
 
 # Access MySQL console
-docker-compose -f docker-compose.prod.yml exec mysql mysql -u root -p
+docker compose -f docker-compose.prod.yml exec mysql mysql -u root -p
 
 # Manual backup
-docker-compose -f docker-compose.prod.yml exec backup /scripts/backup.sh
+docker compose -f docker-compose.prod.yml exec backup /scripts/backup.sh
 ```
 
 ### Cache Management
 ```bash
 # Clear all caches
-docker-compose -f docker-compose.prod.yml exec app php artisan cache:clear
-docker-compose -f docker-compose.prod.yml exec app php artisan config:clear
-docker-compose -f docker-compose.prod.yml exec app php artisan view:clear
+docker compose -f docker-compose.prod.yml exec app php artisan cache:clear
+docker compose -f docker-compose.prod.yml exec app php artisan config:clear
+docker compose -f docker-compose.prod.yml exec app php artisan view:clear
 
 # Rebuild caches
-docker-compose -f docker-compose.prod.yml exec app php artisan config:cache
-docker-compose -f docker-compose.prod.yml exec app php artisan route:cache
-docker-compose -f docker-compose.prod.yml exec app php artisan view:cache
+docker compose -f docker-compose.prod.yml exec app php artisan config:cache
+docker compose -f docker-compose.prod.yml exec app php artisan route:cache
+docker compose -f docker-compose.prod.yml exec app php artisan view:cache
 ```
 
 ## 📊 Monitoring
@@ -162,9 +164,9 @@ chmod +x monitor.sh
 ### Manual Health Checks
 ```bash
 # Check container health
-docker-compose -f docker-compose.prod.yml exec app php -v
-docker-compose -f docker-compose.prod.yml exec mysql mysqladmin ping
-docker-compose -f docker-compose.prod.yml exec redis redis-cli ping
+docker compose -f docker-compose.prod.yml exec app php -v
+docker compose -f docker-compose.prod.yml exec mysql mysqladmin ping
+docker compose -f docker-compose.prod.yml exec redis redis-cli ping
 
 # Check application status
 curl -I https://safepocket.eu
@@ -229,8 +231,8 @@ git pull origin main
 docker system prune -f
 
 # Update containers
-docker-compose -f docker-compose.prod.yml pull
-docker-compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d
 ```
 
 ### Backup Management
@@ -240,7 +242,7 @@ ls -la backups/
 
 # Restore from backup
 gunzip backups/safepocket_backup_YYYYMMDD_HHMMSS.sql.gz
-docker-compose -f docker-compose.prod.yml exec -T mysql mysql -u root -p safepocket_production < backups/safepocket_backup_YYYYMMDD_HHMMSS.sql
+docker compose -f docker-compose.prod.yml exec -T mysql mysql -u root -p safepocket_production < backups/safepocket_backup_YYYYMMDD_HHMMSS.sql
 ```
 
 ## 🚨 Troubleshooting
@@ -250,16 +252,16 @@ docker-compose -f docker-compose.prod.yml exec -T mysql mysql -u root -p safepoc
 1. **Container Won't Start**:
    ```bash
    # Check logs
-   docker-compose -f docker-compose.prod.yml logs app
+   docker compose -f docker-compose.prod.yml logs app
    
    # Check environment variables
-   docker-compose -f docker-compose.prod.yml config
+   docker compose -f docker-compose.prod.yml config
    ```
 
 2. **Database Connection Issues**:
    ```bash
    # Check MySQL container
-   docker-compose -f docker-compose.prod.yml exec mysql mysqladmin ping
+   docker compose -f docker-compose.prod.yml exec mysql mysqladmin ping
    
    # Check environment variables
    echo $DB_PASSWORD
@@ -268,31 +270,31 @@ docker-compose -f docker-compose.prod.yml exec -T mysql mysql -u root -p safepoc
 3. **SSL Certificate Issues**:
    ```bash
    # Check certificate files
-   docker-compose -f docker-compose.prod.yml exec webserver ls -la /etc/letsencrypt/live/safepocket.eu/
+   docker compose -f docker-compose.prod.yml exec webserver ls -la /etc/letsencrypt/live/safepocket.eu/
    
    # Renew certificates
-   docker-compose -f docker-compose.prod.yml exec certbot certbot renew
+   docker compose -f docker-compose.prod.yml exec certbot certbot renew
    ```
 
 4. **Permission Issues**:
    ```bash
    # Fix Laravel permissions
-   docker-compose -f docker-compose.prod.yml exec app chown -R www:www storage bootstrap/cache
-   docker-compose -f docker-compose.prod.yml exec app chmod -R 775 storage bootstrap/cache
+   docker compose -f docker-compose.prod.yml exec app chown -R www:www storage bootstrap/cache
+   docker compose -f docker-compose.prod.yml exec app chmod -R 775 storage bootstrap/cache
    ```
 
 ### Performance Tuning
 
 1. **Database Optimization**:
-   - Monitor slow query log: `docker-compose -f docker-compose.prod.yml exec mysql tail -f /var/log/mysql/slow.log`
+   - Monitor slow query log: `docker compose -f docker-compose.prod.yml exec mysql tail -f /var/log/mysql/slow.log`
    - Adjust MySQL configuration in `docker-compose.prod.yml`
 
 2. **Cache Optimization**:
-   - Monitor Redis: `docker-compose -f docker-compose.prod.yml exec redis redis-cli info memory`
+   - Monitor Redis: `docker compose -f docker-compose.prod.yml exec redis redis-cli info memory`
    - Adjust Redis memory settings
 
 3. **PHP Optimization**:
-   - Monitor PHP-FPM: `docker-compose -f docker-compose.prod.yml exec app php-fpm -t`
+   - Monitor PHP-FPM: `docker compose -f docker-compose.prod.yml exec app php-fpm -t`
    - Adjust PHP configuration in `docker/php/php.ini`
 
 ## 📞 Support

@@ -35,7 +35,7 @@ echo "====================================="
 # Check Docker services
 echo ""
 print_info "Docker Services Status:"
-docker-compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml ps
 
 # Check container health
 echo ""
@@ -46,7 +46,7 @@ healthy_services=0
 total_services=${#services[@]}
 
 for service in "${services[@]}"; do
-    if docker-compose -f docker-compose.prod.yml exec -T $service echo "OK" >/dev/null 2>&1; then
+    if docker compose -f docker-compose.prod.yml exec -T $service echo "OK" >/dev/null 2>&1; then
         print_status "$service is healthy"
         ((healthy_services++))
     else
@@ -75,7 +75,7 @@ docker system df
 # Check logs for errors (last 100 lines)
 echo ""
 print_info "Recent Error Logs (last 10 errors):"
-docker-compose -f docker-compose.prod.yml logs --tail=100 app 2>/dev/null | grep -i error | tail -10 || echo "No recent errors found"
+docker compose -f docker-compose.prod.yml logs --tail=100 app 2>/dev/null | grep -i error | tail -10 || echo "No recent errors found"
 
 # Check SSL certificate expiry
 echo ""
@@ -97,7 +97,7 @@ fi
 # Check database connections
 echo ""
 print_info "Database Connection Test:"
-if docker-compose -f docker-compose.prod.yml exec -T app php artisan tinker --execute="DB::connection()->getPdo(); echo 'Database OK';" 2>/dev/null | grep -q "Database OK"; then
+if docker compose -f docker-compose.prod.yml exec -T app php artisan tinker --execute="DB::connection()->getPdo(); echo 'Database OK';" 2>/dev/null | grep -q "Database OK"; then
     print_status "Database connection successful"
 else
     print_error "Database connection failed"
@@ -106,7 +106,7 @@ fi
 # Check Redis connection
 echo ""
 print_info "Redis Connection Test:"
-if docker-compose -f docker-compose.prod.yml exec -T app php artisan tinker --execute="Redis::ping(); echo 'Redis OK';" 2>/dev/null | grep -q "Redis OK"; then
+if docker compose -f docker-compose.prod.yml exec -T app php artisan tinker --execute="Redis::ping(); echo 'Redis OK';" 2>/dev/null | grep -q "Redis OK"; then
     print_status "Redis connection successful"
 else
     print_error "Redis connection failed"
@@ -115,7 +115,7 @@ fi
 # Check queue status
 echo ""
 print_info "Queue Status:"
-queue_workers=$(docker-compose -f docker-compose.prod.yml exec -T queue ps aux 2>/dev/null | grep -c "queue:work" || echo "0")
+queue_workers=$(docker compose -f docker-compose.prod.yml exec -T queue ps aux 2>/dev/null | grep -c "queue:work" || echo "0")
 if [ "$queue_workers" -gt 0 ]; then
     print_status "Queue workers running: $queue_workers"
 else
@@ -150,4 +150,4 @@ fi
 
 echo ""
 print_info "For detailed logs, run:"
-echo "docker-compose -f docker-compose.prod.yml logs -f [service_name]" 
+echo "docker compose -f docker-compose.prod.yml logs -f [service_name]" 

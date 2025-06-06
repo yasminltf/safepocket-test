@@ -26,20 +26,27 @@ print_error() {
     echo -e "${RED}[ERROR]${NC} $1"
 }
 
+print_info() {
+    echo -e "${GREEN}[INFO]${NC} $1"
+}
+
 # Check if Docker and Docker Compose are installed
 if ! command -v docker &> /dev/null; then
     print_error "Docker is not installed. Please install Docker first."
     exit 1
 fi
 
-if ! command -v docker compose &> /dev/null; then
-    print_error "Docker Compose is not installed. Please install Docker Compose first."
+# Check if docker compose is available (modern syntax)
+if ! docker compose version &> /dev/null; then
+    print_error "Docker Compose is not available. Please install Docker Compose or update Docker."
     exit 1
 fi
 
+print_info "✓ Docker and Docker Compose are installed"
+
 # Pull the latest changes
 print_status "Pulling latest changes from repository..."
-git pull
+git pull origin master
 
 # Environment setup
 if [ ! -f .env ]; then

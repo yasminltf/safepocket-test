@@ -58,8 +58,8 @@ if ! command -v docker &> /dev/null; then
     exit 1
 fi
 
-if ! command -v docker-compose &> /dev/null; then
-    print_error "Docker Compose is not installed."
+if ! docker compose version &> /dev/null; then
+    print_error "Docker Compose is not available. Please install Docker Compose or update Docker."
     echo "Please install Docker Compose from: https://docs.docker.com/compose/install/"
     exit 1
 fi
@@ -158,7 +158,7 @@ if [[ $DEPLOY_NOW =~ ^[Yy]$ ]]; then
         EMAIL=$(grep MAIL_FROM_ADDRESS .env.production | cut -d'=' -f2)
         
         print_info "Setting up SSL certificates for $DOMAIN..."
-        docker-compose -f docker-compose.prod.yml exec certbot certbot certonly \
+        docker compose -f docker-compose.prod.yml exec certbot certbot certonly \
             --webroot \
             --webroot-path=/var/www/certbot \
             --email $EMAIL \
@@ -168,7 +168,7 @@ if [[ $DEPLOY_NOW =~ ^[Yy]$ ]]; then
             -d www.$DOMAIN
         
         print_info "Restarting nginx to load certificates..."
-        docker-compose -f docker-compose.prod.yml restart webserver
+        docker compose -f docker-compose.prod.yml restart webserver
     fi
 else
     print_info "Deployment skipped. Run './deploy.sh' when ready."
@@ -186,8 +186,8 @@ echo "3. Test your application at your domain"
 echo "4. Set up monitoring with './monitor.sh'"
 echo ""
 print_info "Useful commands:"
-echo "• Check status: docker-compose -f docker-compose.prod.yml ps"
-echo "• View logs: docker-compose -f docker-compose.prod.yml logs -f app"
+echo "• Check status: docker compose -f docker-compose.prod.yml ps"
+echo "• View logs: docker compose -f docker-compose.prod.yml logs -f app"
 echo "• Health check: ./monitor.sh"
 echo "• View deployment guide: cat DEPLOYMENT.md"
 echo ""
