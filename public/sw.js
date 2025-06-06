@@ -1,5 +1,5 @@
 // Cache version
-const CACHE_VERSION = 'v1.2.1';
+const CACHE_VERSION = 'v1.2.2';
 const CACHE_NAME = `safepocket-${CACHE_VERSION}`;
 
 // Routes that should never be cached
@@ -11,11 +11,9 @@ const EXCLUDED_ROUTES = [
     '/'
 ];
 
-// Assets to cache
+// Static assets to cache (excluding Vite build assets which have dynamic names)
 const ASSETS_TO_CACHE = [
     '/offline',
-    '/build/assets/app.css',
-    '/build/assets/app.js',
     '/images/icons/icon-72x72.png',
     '/images/icons/icon-96x96.png',
     '/images/icons/icon-128x128.png',
@@ -102,6 +100,31 @@ self.addEventListener('fetch', (event) => {
         );
     }
 
+    // Special handling for Vite build assets - always fetch fresh but cache for offline
+    if (url.pathname.startsWith('/build/')) {
+        return event.respondWith(
+            fetch(event.request)
+                .then(response => {
+                    if (response && response.status === 200) {
+                        // Cache the response for offline use
+                        const responseToCache = response.clone();
+                        caches.open(CACHE_NAME)
+                            .then((cache) => {
+                                cache.put(event.request, responseToCache);
+                            })
+                            .catch(error => {
+                                console.warn('Failed to cache build asset:', error);
+                            });
+                    }
+                    return response;
+                })
+                .catch(() => {
+                    // Fallback to cache if network fails
+                    return caches.match(event.request);
+                })
+        );
+    }
+
     // For other routes, try cache first, then network
     event.respondWith(
         caches.match(event.request)
@@ -147,21 +170,19 @@ self.addEventListener('message', (event) => {
 });
 
 // Handle update notifications
-self.addEventListener('install', async (event) => {
-    try {
-        // Check if we have permission to show notifications
-        const permission = await Notification.requestPermission();
-
-        if (permission === 'granted') {
-            // Show update notification
-            await self.registration.showNotification('Update Available', {
-                body: 'A new version of SafePocket is available',
-                icon: '/images/icons/icon-192x192.png',
-                badge: '/images/icons/icon-72x72.png',
-                tag: 'update-notification'
-            });
-        }
-    } catch (error) {
-        console.warn('Failed to show notification:', error);
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    
+    if (event.action === 'update') {
+        // Handle update action
+        event.waitUntil(
+            clients.matchAll().then(clients => {
+                clients.forEach(client => {
+                    client.postMessage({
+                        type: 'UPDATE_REQUESTED'
+                    });
+                });
+            })
+        );
     }
 });
