@@ -1,312 +1,255 @@
 # SafePocket Production Deployment Guide
 
-This guide covers the complete production deployment of SafePocket using Docker Compose with all necessary services and configurations.
+This guide covers deploying SafePocket to production using Docker Compose with bind mounts for easy updates.
 
-## 🏗️ Architecture Overview
+## Architecture Overview
 
 The production setup includes:
+- **App Container**: PHP-FPM with Laravel application (bind mounted)
+- **Queue Worker**: Background job processing 
+- **Scheduler**: Laravel task scheduler
+- **Nginx**: Web server and reverse proxy
+- **MySQL**: Database
+- **Redis**: Cache and session store
+- **Certbot**: SSL certificate management
+- **Backup**: Automated database backups
+- **Log Rotation**: Log management
 
-- **App Container**: Main Laravel application (PHP-FPM)
-- **Queue Worker**: Background job processing
-- **Scheduler**: Laravel cron job scheduler
-- **Nginx**: Web server with SSL termination
-- **MySQL**: Database with optimized configuration
-- **Redis**: Caching and session storage
-- **Certbot**: Automatic SSL certificate management
-- **Backup Service**: Automated database backups
-- **Log Rotation**: Automated log management
+## Quick Deployment
 
-## 📋 Prerequisites
+### Prerequisites
 
 1. **Server Requirements**:
-   - Linux server (Ubuntu 20.04+ recommended)
-   - Minimum 2GB RAM, 20GB disk space
+   - Ubuntu/Debian server with root access
    - Docker and Docker Compose installed
+   - At least 2GB RAM, 20GB disk space
    - Domain name pointing to your server
 
-2. **Install Docker**:
-   ```bash
-   curl -fsSL https://get.docker.com -o get-docker.sh
-   sudo sh get-docker.sh
-   sudo usermod -aG docker $USER
-   ```
-
-3. **Install Docker Compose**:
-   ```bash
-   sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-   sudo chmod +x /usr/local/bin/docker-compose
-   ```
-
-   *Note: Modern Docker installations include Compose as `docker compose` command. You can also install Docker Desktop which includes Compose.*
-
-## 🚀 Deployment Steps
-
-### 1. Clone Repository
+2. **Install Dependencies**:
 ```bash
-git clone https://github.com/your-repo/safepocket.git
+# Install Docker
+curl -fsSL https://get.docker.com -o get-docker.sh
+sudo sh get-docker.sh
+
+# Install Docker Compose
+sudo apt-get update
+sudo apt-get install docker-compose-plugin
+```
+
+### Initial Setup
+
+1. **Clone the repository**:
+```bash
+git clone https://github.com/your-org/safepocket.git
 cd safepocket
 ```
 
-### 2. Environment Configuration
+2. **Create production environment file**:
 ```bash
-# Copy environment template
 cp .env.production.example .env.production
+```
 
-# Edit with your actual values
+3. **Edit environment variables**:
+```bash
 nano .env.production
-
-# The deployment script will copy .env.production to .env automatically
 ```
 
-**Environment File Structure**:
-- `.env.production.example` - Template (committed to git)
-- `.env.production` - Your actual production values (NOT in git)
-- `.env` - File Laravel reads (created from .env.production, NOT in git)
+Required settings:
+- `APP_URL`: Your domain (e.g., `https://safepocket.eu`)
+- `DB_ROOT_PASSWORD`: Strong MySQL root password
+- `DB_PASSWORD`: MySQL application password  
+- `REDIS_PASSWORD`: Redis password
+- Database credentials
+- Mail settings
 
-**Required Environment Variables**:
-```env
-APP_KEY=base64:YOUR_32_CHARACTER_APP_KEY_HERE
-DB_PASSWORD=your_secure_database_password
-DB_ROOT_PASSWORD=your_secure_root_password
-REDIS_PASSWORD=your_secure_redis_password
-```
-
-### 3. Generate Application Key
+4. **Start the application**:
 ```bash
-# Generate a new application key
-php artisan key:generate --show
-
-# Or use this command to generate a base64 encoded key
-openssl rand -base64 32
+sudo docker compose -f docker-compose.prod.yml up -d
 ```
 
-### 4. Deploy Application
+5. **Run initial setup**:
 ```bash
-# Make deployment script executable
-chmod +x deploy.sh
+# Copy environment file
+sudo cp .env.production .env
 
-# Run deployment
-./deploy.sh
+# Install dependencies and build assets
+sudo docker compose -f docker-compose.prod.yml exec app composer install --optimize-autoloader --no-dev
+sudo docker compose -f docker-compose.prod.yml exec app npm install
+sudo docker compose -f docker-compose.prod.yml exec app npm run build
+
+# Generate application key
+sudo docker compose -f docker-compose.prod.yml exec app php artisan key:generate
+
+# Run migrations
+sudo docker compose -f docker-compose.prod.yml exec app php artisan migrate --force
+
+# Cache configurations
+sudo docker compose -f docker-compose.prod.yml exec app php artisan config:cache
+sudo docker compose -f docker-compose.prod.yml exec app php artisan route:cache
+sudo docker compose -f docker-compose.prod.yml exec app php artisan view:cache
+
+# Set permissions
+sudo chown -R 1000:1000 storage bootstrap/cache
+sudo chmod -R 755 storage bootstrap/cache
 ```
 
-### 5. SSL Certificate Setup
-```bash
-# After deployment, set up SSL certificates
-docker compose -f docker-compose.prod.yml exec certbot certbot certonly \
-  --webroot \
-  --webroot-path=/var/www/certbot \
-  --email your-email@safepocket.eu \
-  --agree-tos \
-  --no-eff-email \
-  -d safepocket.eu \
-  -d www.safepocket.eu
+## Easy Deployments with Bind Mounts
 
-# Restart nginx to load certificates
-docker compose -f docker-compose.prod.yml restart webserver
+The new setup uses bind mounts, which means your entire application directory is mounted into the containers. This makes deployments extremely simple:
+
+### Simple Deployment Process
+
+1. **Use the automated script**:
+```bash
+sudo ./deploy-simple.sh
 ```
 
-## 🔧 Management Commands
+Or manually:
 
-### Container Management
+2. **Pull latest code**:
 ```bash
-# View container status
-docker compose -f docker-compose.prod.yml ps
+git pull origin master
+```
+
+3. **Update dependencies and rebuild assets**:
+```bash
+sudo docker compose -f docker-compose.prod.yml exec app npm install
+sudo docker compose -f docker-compose.prod.yml exec app npm run build
+```
+
+4. **Run Laravel commands**:
+```bash
+sudo docker compose -f docker-compose.prod.yml exec app php artisan migrate --force
+sudo docker compose -f docker-compose.prod.yml exec app php artisan config:cache
+sudo docker compose -f docker-compose.prod.yml exec app php artisan route:cache
+sudo docker compose -f docker-compose.prod.yml exec app php artisan view:cache
+```
+
+5. **Restart services** (optional, only if needed):
+```bash
+sudo docker compose -f docker-compose.prod.yml restart app queue scheduler
+```
+
+### Benefits of Bind Mount Approach
+
+- ✅ **Instant deployments**: Just `git pull` and restart
+- ✅ **No rebuilding**: Changes are immediately available
+- ✅ **Live debugging**: Can edit files directly on server if needed
+- ✅ **Faster CI/CD**: No Docker image building required
+- ✅ **Easy rollbacks**: Use git to rollback changes
+
+### Files Excluded from Container
+
+The following directories are excluded via anonymous volumes:
+- `node_modules/` - Prevents conflicts with container's node_modules
+- `.git/` - Reduces container size and improves performance
+
+## SSL Configuration
+
+### Automatic SSL with Let's Encrypt
+
+1. **Update your domain in nginx config**:
+```bash
+nano nginx/prod/default.conf
+```
+
+2. **Get SSL certificate**:
+```bash
+sudo docker compose -f docker-compose.prod.yml exec certbot certbot certonly --webroot --webroot-path=/var/www/certbot -d your-domain.com
+```
+
+3. **Enable SSL in nginx** (uncomment SSL sections in nginx config)
+
+4. **Restart nginx**:
+```bash
+sudo docker compose -f docker-compose.prod.yml restart webserver
+```
+
+## Monitoring and Maintenance
+
+### Check Application Status
+```bash
+sudo docker compose -f docker-compose.prod.yml ps
+sudo docker compose -f docker-compose.prod.yml logs app
+```
+
+### Database Backups
+Automated daily backups are stored in `./backups/`:
+```bash
+sudo docker compose -f docker-compose.prod.yml logs backup
+```
+
+### Manual Backup
+```bash
+sudo docker compose -f docker-compose.prod.yml exec mysql mysqldump -u root -p safepocket > backup-$(date +%Y%m%d).sql
+```
+
+### Performance Monitoring
+```bash
+# View resource usage
+sudo docker stats
 
 # View logs
-docker compose -f docker-compose.prod.yml logs -f app
-docker compose -f docker-compose.prod.yml logs -f webserver
-
-# Restart services
-docker compose -f docker-compose.prod.yml restart app
-docker compose -f docker-compose.prod.yml restart webserver
-
-# Execute commands in containers
-docker compose -f docker-compose.prod.yml exec app php artisan migrate
-docker compose -f docker-compose.prod.yml exec app php artisan cache:clear
+sudo docker compose -f docker-compose.prod.yml logs -f app
+sudo docker compose -f docker-compose.prod.yml logs -f webserver
 ```
 
-### Database Management
-```bash
-# Run migrations
-docker compose -f docker-compose.prod.yml exec app php artisan migrate --force
-
-# Access MySQL console
-docker compose -f docker-compose.prod.yml exec mysql mysql -u root -p
-
-# Manual backup
-docker compose -f docker-compose.prod.yml exec backup /scripts/backup.sh
-```
-
-### Cache Management
-```bash
-# Clear all caches
-docker compose -f docker-compose.prod.yml exec app php artisan cache:clear
-docker compose -f docker-compose.prod.yml exec app php artisan config:clear
-docker compose -f docker-compose.prod.yml exec app php artisan view:clear
-
-# Rebuild caches
-docker compose -f docker-compose.prod.yml exec app php artisan config:cache
-docker compose -f docker-compose.prod.yml exec app php artisan route:cache
-docker compose -f docker-compose.prod.yml exec app php artisan view:cache
-```
-
-## 📊 Monitoring
-
-### Health Check Script
-```bash
-# Make monitoring script executable
-chmod +x monitor.sh
-
-# Run health check
-./monitor.sh
-```
-
-### Manual Health Checks
-```bash
-# Check container health
-docker compose -f docker-compose.prod.yml exec app php -v
-docker compose -f docker-compose.prod.yml exec mysql mysqladmin ping
-docker compose -f docker-compose.prod.yml exec redis redis-cli ping
-
-# Check application status
-curl -I https://safepocket.eu
-```
-
-## 🔒 Security Features
-
-### Implemented Security Measures
-1. **Container Security**:
-   - Non-root user in containers
-   - Read-only volumes where possible
-   - Network isolation
-
-2. **Database Security**:
-   - Root password protection
-   - Limited network exposure (localhost only)
-   - Regular automated backups
-
-3. **Web Security**:
-   - SSL/TLS encryption
-   - Security headers in Nginx
-   - HTTPS redirect
-
-4. **Application Security**:
-   - Production-optimized PHP configuration
-   - Secure session settings
-   - Error logging without exposure
-
-## 📁 File Structure
-
-```
-safepocket/
-├── docker/
-│   ├── backup/scripts/        # Backup scripts
-│   ├── entrypoint.sh         # Container entrypoint
-│   ├── logrotate/            # Log rotation config
-│   ├── mysql/init/           # MySQL initialization
-│   └── php/                  # PHP configuration
-├── nginx/
-│   └── prod/                 # Nginx production config
-├── docker-compose.prod.yml   # Production Docker Compose
-├── Dockerfile.prod          # Production Dockerfile
-├── deploy.sh               # Deployment script
-├── monitor.sh             # Monitoring script
-└── .env.production.example # Environment template
-```
-
-## 🔄 Updates and Maintenance
-
-### Application Updates
-```bash
-# Pull latest code
-git pull origin main
-
-# Rebuild and restart
-./deploy.sh
-```
-
-### System Maintenance
-```bash
-# Clean up Docker system
-docker system prune -f
-
-# Update containers
-docker compose -f docker-compose.prod.yml pull
-docker compose -f docker-compose.prod.yml up -d
-```
-
-### Backup Management
-```bash
-# View backups
-ls -la backups/
-
-# Restore from backup
-gunzip backups/safepocket_backup_YYYYMMDD_HHMMSS.sql.gz
-docker compose -f docker-compose.prod.yml exec -T mysql mysql -u root -p safepocket_production < backups/safepocket_backup_YYYYMMDD_HHMMSS.sql
-```
-
-## 🚨 Troubleshooting
+## Troubleshooting
 
 ### Common Issues
 
-1. **Container Won't Start**:
-   ```bash
-   # Check logs
-   docker compose -f docker-compose.prod.yml logs app
-   
-   # Check environment variables
-   docker compose -f docker-compose.prod.yml config
-   ```
+1. **Permission errors**:
+```bash
+sudo chown -R 1000:1000 storage bootstrap/cache
+sudo chmod -R 755 storage bootstrap/cache
+```
 
-2. **Database Connection Issues**:
-   ```bash
-   # Check MySQL container
-   docker compose -f docker-compose.prod.yml exec mysql mysqladmin ping
-   
-   # Check environment variables
-   echo $DB_PASSWORD
-   ```
+2. **Application key missing**:
+```bash
+sudo docker compose -f docker-compose.prod.yml exec app php artisan key:generate
+```
 
-3. **SSL Certificate Issues**:
-   ```bash
-   # Check certificate files
-   docker compose -f docker-compose.prod.yml exec webserver ls -la /etc/letsencrypt/live/safepocket.eu/
-   
-   # Renew certificates
-   docker compose -f docker-compose.prod.yml exec certbot certbot renew
-   ```
+3. **Cache issues**:
+```bash
+sudo docker compose -f docker-compose.prod.yml exec app php artisan config:clear
+sudo docker compose -f docker-compose.prod.yml exec app php artisan cache:clear
+```
 
-4. **Permission Issues**:
-   ```bash
-   # Fix Laravel permissions
-   docker compose -f docker-compose.prod.yml exec app chown -R www:www storage bootstrap/cache
-   docker compose -f docker-compose.prod.yml exec app chmod -R 775 storage bootstrap/cache
-   ```
+4. **Frontend assets not loading**:
+```bash
+sudo docker compose -f docker-compose.prod.yml exec app npm run build
+```
 
-### Performance Tuning
+### Service Management
 
-1. **Database Optimization**:
-   - Monitor slow query log: `docker compose -f docker-compose.prod.yml exec mysql tail -f /var/log/mysql/slow.log`
-   - Adjust MySQL configuration in `docker-compose.prod.yml`
+```bash
+# Start all services
+sudo docker compose -f docker-compose.prod.yml up -d
 
-2. **Cache Optimization**:
-   - Monitor Redis: `docker compose -f docker-compose.prod.yml exec redis redis-cli info memory`
-   - Adjust Redis memory settings
+# Stop all services  
+sudo docker compose -f docker-compose.prod.yml down
 
-3. **PHP Optimization**:
-   - Monitor PHP-FPM: `docker compose -f docker-compose.prod.yml exec app php-fpm -t`
-   - Adjust PHP configuration in `docker/php/php.ini`
+# Restart specific service
+sudo docker compose -f docker-compose.prod.yml restart app
 
-## 📞 Support
+# View service logs
+sudo docker compose -f docker-compose.prod.yml logs -f app
+```
 
-For deployment issues:
-1. Check the monitoring script output: `./monitor.sh`
-2. Review container logs
-3. Verify environment configuration
-4. Check server resources (disk, memory, CPU)
+## Security Considerations
 
-Remember to:
-- Keep regular backups
-- Monitor SSL certificate expiry
-- Update dependencies regularly
-- Monitor application logs for errors 
+- Database and Redis are only accessible from localhost
+- All containers run as non-root users
+- SSL/TLS encryption enabled
+- Regular security updates via automated backups
+- Environment variables are properly secured
+
+## Performance Optimization
+
+- **OPcache enabled** for PHP
+- **Redis caching** for sessions and cache
+- **Asset optimization** with Vite
+- **Database optimization** with proper indexes
+- **Log rotation** to prevent disk space issues
+
+For additional help, see the monitoring script: `./monitor.sh` 

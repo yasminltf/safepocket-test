@@ -13,11 +13,12 @@ services:
             - APP_DEBUG=false
             - CONTAINER_ROLE=app
         volumes:
-            # Only mount necessary writable directories
-            - app-storage:/var/www/html/storage
-            - app-cache:/var/www/html/bootstrap/cache
-            - app-logs:/var/www/html/storage/logs
-            - app-public:/var/www/html/public
+            # Mount entire application directory for easy deployment updates
+            - .:/var/www/html
+            # Exclude node_modules and other development files
+            - /var/www/html/node_modules
+            - /var/www/html/.git
+        working_dir: /var/www/html
         networks:
             - safepocket
         depends_on:
@@ -46,9 +47,11 @@ services:
             - APP_DEBUG=false
             - CONTAINER_ROLE=queue
         volumes:
-            - app-storage:/var/www/html/storage
-            - app-cache:/var/www/html/bootstrap/cache
-            - app-logs:/var/www/html/storage/logs
+            # Mount entire application directory
+            - .:/var/www/html
+            - /var/www/html/node_modules
+            - /var/www/html/.git
+        working_dir: /var/www/html
         networks:
             - safepocket
         depends_on:
@@ -77,9 +80,11 @@ services:
             - APP_DEBUG=false
             - CONTAINER_ROLE=scheduler
         volumes:
-            - app-storage:/var/www/html/storage
-            - app-cache:/var/www/html/bootstrap/cache
-            - app-logs:/var/www/html/storage/logs
+            # Mount entire application directory
+            - .:/var/www/html
+            - /var/www/html/node_modules
+            - /var/www/html/.git
+        working_dir: /var/www/html
         networks:
             - safepocket
         depends_on:
@@ -103,8 +108,8 @@ services:
             - "80:80"
             - "443:443"
         volumes:
-            # Mount the entire public directory from app container
-            - app-public:/var/www/html/public:ro
+            # Mount public directory directly from host
+            - ./public:/var/www/html/public:ro
             - ./nginx/prod:/etc/nginx/conf.d/:ro
             - ./nginx/ssl:/etc/nginx/ssl/:ro
             - ./nginx/certbot/conf:/etc/letsencrypt:ro
@@ -208,7 +213,7 @@ services:
         container_name: safepocket-logrotate
         restart: unless-stopped
         volumes:
-            - app-logs:/var/log/app
+            - ./storage/logs:/var/log/app
             - nginx-logs:/var/log/nginx
             - mysql-logs:/var/log/mysql
             - redis-logs:/var/log/redis
@@ -224,16 +229,6 @@ networks:
                 - subnet: 172.20.0.0/16
 
 volumes:
-    # Application volumes
-    app-storage:
-        driver: local
-    app-cache:
-        driver: local
-    app-public:
-        driver: local
-    app-logs:
-        driver: local
-    
     # Database volumes
     mysql-data:
         driver: local
