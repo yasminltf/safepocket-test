@@ -84,8 +84,8 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist
 # Copy package files for frontend build
 COPY package.json package-lock.json vite.config.js tailwind.config.js postcss.config.js ./
 
-# Install NPM dependencies
-RUN npm ci --only=production
+# Install NPM dependencies (including dev dependencies for build)
+RUN npm ci
 
 # Copy application code
 COPY . .
@@ -98,7 +98,10 @@ COPY docker/supervisor/ /etc/supervisor/conf.d/
 RUN composer dump-autoload --optimize
 
 # Build frontend assets
-RUN npm run build && npm cache clean --force
+RUN npm run build
+
+# Clean up dev dependencies and npm cache
+RUN npm prune --production && npm cache clean --force
 
 # Set up Laravel optimizations
 RUN php artisan config:cache && \
