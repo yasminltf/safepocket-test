@@ -46,7 +46,7 @@ fi
 wait_for_db
 wait_for_redis
 
-# Run migrations if this is the app container
+# Run migrations and optimizations if this is the app container
 if [ "${CONTAINER_ROLE:-app}" = "app" ]; then
     echo "Running database migrations..."
     php artisan migrate --force --no-interaction
@@ -63,6 +63,12 @@ if [ "${CONTAINER_ROLE:-app}" = "app" ]; then
     php artisan config:cache
     php artisan route:cache
     php artisan view:cache
+    
+    # Only cache events if there are any event listeners
+    if php artisan event:list --format=json 2>/dev/null | grep -q '"events"'; then
+        echo "Caching events..."
+        php artisan event:cache
+    fi
 fi
 
 # Execute the main command
