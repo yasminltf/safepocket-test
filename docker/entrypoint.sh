@@ -24,8 +24,12 @@ wait_for_redis() {
 # Copy public files to volume if running as app container
 if [ "${CONTAINER_ROLE:-app}" = "app" ]; then
     echo "Setting up public files..."
-    if [ -d "/tmp/public" ] && [ ! -f "/var/www/html/public/index.php" ]; then
-        cp -R /tmp/public/* /var/www/html/public/
+    # Always copy public files to ensure built assets are available
+    if [ -d "/tmp/public" ]; then
+        echo "Copying built assets to public volume..."
+        cp -R /tmp/public/* /var/www/html/public/ 2>/dev/null || true
+        # Ensure proper permissions
+        chown -R www:www /var/www/html/public
     fi
 fi
 
