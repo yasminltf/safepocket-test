@@ -7,7 +7,11 @@
 /public/storage
 /storage/*.key
 .env
-.env.*
+.env.local
+.env.development
+.env.testing
+.env.example
+# Note: .env.production is included for production builds
 *.log
 
 # Version control
@@ -58,9 +62,4 @@ yarn-debug.log*
 yarn-error.log*
 
 # Coverage reports
-/coverage
-
-# Local configuration
-.env.local
-.env.development
-.env.testing 
+/coverage 
