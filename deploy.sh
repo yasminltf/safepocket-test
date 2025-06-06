@@ -32,7 +32,7 @@ if ! command -v docker &> /dev/null; then
     exit 1
 fi
 
-if ! command -v docker-compose &> /dev/null; then
+if ! command -v docker compose &> /dev/null; then
     print_error "Docker Compose is not installed. Please install Docker Compose first."
     exit 1
 fi
@@ -91,14 +91,14 @@ fi
 
 # Stop existing containers if running
 print_status "Stopping existing containers..."
-docker-compose -f docker-compose.prod.yml down --remove-orphans || true
+docker compose -f docker-compose.prod.yml down --remove-orphans || true
 
 # Build and start the containers
 print_status "Building Docker images..."
-docker-compose -f docker-compose.prod.yml build --no-cache
+docker compose -f docker-compose.prod.yml build --no-cache
 
 print_status "Starting containers..."
-docker-compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml up -d
 
 # Wait for containers to be healthy
 print_status "Waiting for containers to be ready..."
@@ -107,9 +107,9 @@ sleep 30
 # Check container health
 print_status "Checking container health..."
 for service in app mysql redis; do
-    if ! docker-compose -f docker-compose.prod.yml exec -T $service echo "OK" >/dev/null 2>&1; then
+    if ! docker compose -f docker-compose.prod.yml exec -T $service echo "OK" >/dev/null 2>&1; then
         print_error "Service $service is not running properly"
-        docker-compose -f docker-compose.prod.yml logs $service
+        docker compose -f docker-compose.prod.yml logs $service
         exit 1
     fi
 done
@@ -118,26 +118,26 @@ print_status "All containers are running successfully!"
 
 # SSL Certificate setup (only run this manually when needed)
 print_warning "To set up SSL certificates, run the following command manually:"
-echo "docker-compose -f docker-compose.prod.yml exec certbot certbot certonly --webroot --webroot-path=/var/www/certbot --email your-email@safepocket.eu --agree-tos --no-eff-email -d safepocket.eu -d www.safepocket.eu"
+echo "docker compose -f docker-compose.prod.yml exec certbot certbot certonly --webroot --webroot-path=/var/www/certbot --email your-email@safepocket.eu --agree-tos --no-eff-email -d safepocket.eu -d www.safepocket.eu"
 
 # Show container status
 print_status "Container status:"
-docker-compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml ps
 
 # Show logs
 print_status "Recent logs:"
-docker-compose -f docker-compose.prod.yml logs --tail=20 app
+docker compose -f docker-compose.prod.yml logs --tail=20 app
 
 # Useful commands reminder
 echo ""
 print_status "Deployment completed successfully! 🎉"
 echo ""
 echo "Useful commands:"
-echo "• View logs: docker-compose -f docker-compose.prod.yml logs -f [service_name]"
-echo "• Execute commands: docker-compose -f docker-compose.prod.yml exec app php artisan [command]"
-echo "• Restart services: docker-compose -f docker-compose.prod.yml restart [service_name]"
-echo "• Stop all: docker-compose -f docker-compose.prod.yml down"
-echo "• Database backup: docker-compose -f docker-compose.prod.yml exec backup /scripts/backup.sh"
+echo "• View logs: docker compose -f docker-compose.prod.yml logs -f [service_name]"
+echo "• Execute commands: docker compose -f docker-compose.prod.yml exec app php artisan [command]"
+echo "• Restart services: docker compose -f docker-compose.prod.yml restart [service_name]"
+echo "• Stop all: docker compose -f docker-compose.prod.yml down"
+echo "• Database backup: docker compose -f docker-compose.prod.yml exec backup /scripts/backup.sh"
 echo ""
 print_warning "Don't forget to:"
 echo "1. Set up SSL certificates using the command shown above"
