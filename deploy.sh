@@ -39,7 +39,7 @@ fi
 
 # Pull the latest changes
 print_status "Pulling latest changes from repository..."
-git pull origin main
+git pull
 
 # Environment setup
 if [ ! -f .env ]; then
