@@ -41,12 +41,21 @@ class TransactionController extends Controller
                 'status' => $this->mapTransactionStatus($transaction->status),
                 'price' => number_format($transaction->product->price, 2),
                 'created_at' => $transaction->created_at->format('Y-m-d H:i'),
-                'user' => [
-                    'id' => $otherUser->id,
-                    'name' => $otherUser->name,
-                    'phone' => $otherUser->phone_number ?? 'N/A',
-                    'avatar' => $otherUser->avatar ?? 'https://i.pravatar.cc/150?img=' . ($otherUser->id % 10),
-                    'verified' => $otherUser->verified ?? false
+                'buyer' => [
+                    'id' => $transaction->buyer_id,
+                    'name' => $transaction->buyer->name,
+                    'phone' => $transaction->buyer->phone_number ?? 'N/A',
+                    'avatar' => $transaction->buyer->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->buyer->id % 10),
+                    'verified' => $transaction->buyer->verified ?? false,
+                    'isMe' => $transaction->buyer_id === $user->id
+                ],
+                'seller' => [
+                    'id' => $transaction->seller_id,
+                    'name' => $transaction->seller->name,
+                    'phone' => $transaction->seller->phone_number ?? 'N/A',
+                    'avatar' => $transaction->seller->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->seller->id % 10),
+                    'verified' => $transaction->seller->verified ?? false,
+                    'isMe' => $transaction->seller_id === $user->id
                 ],
                 'product' => [
                     'name' => $transaction->product->title,

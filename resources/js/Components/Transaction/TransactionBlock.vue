@@ -69,8 +69,8 @@ const toggleExpand = () => {
                     <div class="flex items-center gap-3">
                         <div
                             class="flex items-center gap-2 rounded-full overflow-hidden p-[2px] border border-ex-gray2 dark:border-dark-ex-gray3">
-                            <img :src="transaction.user.avatar" :alt="transaction.user.name" class="w-8 h-8 rounded-full">
-                            <img src="https://i.pravatar.cc/150?img=3" alt="Current User Avatar"
+                            <img :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="w-8 h-8 rounded-full">
+                            <img :src="transaction.seller.avatar" :alt="transaction.seller.name"
                                 class="w-8 h-8 rounded-full ml-[-20px]">
                         </div>
                         <div class="flex items-center gap-2">
@@ -83,10 +83,10 @@ const toggleExpand = () => {
                                         {{ $t('transaction.requestTo') }}
                                     </span>
                                     <span class="text-ex-black1 dark:text-dark-ex-black3">
-                                        {{ transaction.user.name }}
+                                        {{ transaction.buyer.name }}
                                     </span>
                                     <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
-                                        {{ transaction.user.phone }}
+                                        {{ transaction.buyer.phone }}
                                     </div>
                                 </span>
                             </div>
@@ -143,7 +143,7 @@ const toggleExpand = () => {
         </Link>
 
         <!-- Expandable Steps Section -->
-        <div v-if="transaction.status === 'waiting_payment'" class="overflow-hidden transition-all duration-200"
+        <div class="overflow-hidden transition-all duration-200"
             :class="{ 'h-0': !isExpanded, 'border-t border-ex-gray2 dark:border-dark-ex-gray2': isExpanded }">
             <div class="p-4 relative">
                 <!-- Vertical Line -->
@@ -152,7 +152,9 @@ const toggleExpand = () => {
                 <!-- Steps -->
                 <div class="space-y-6">
                     <div class="flex items-center gap-4">
-                        <div class="w-4 h-4 rounded-full bg-ex-success flex-shrink-0"></div>
+                        <div class="w-4 h-4 rounded-full bg-ex-success flex-shrink-0">
+                            <Icon name="tick-circle" size="xl" class="text-ex-success" />
+                        </div>
                         <div class="flex items-center justify-between flex-1">
                             <span class="text-ex-success font-semibold">{{ $t('chat.steps.confirmation') }}</span>
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5">16:50</span>
