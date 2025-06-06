@@ -1,24 +1,66 @@
+# Dependencies
 /node_modules
+/vendor
+
+# Development files
 /public/hot
 /public/storage
 /storage/*.key
-/vendor
 .env
 .env.*
 *.log
+
+# Version control
 .git
 .gitignore
 .gitattributes
+
+# IDEs and editors
 .idea
 .vscode
 *.sublime-workspace
 *.sublime-project
+
+# OS files
 .DS_Store
 Thumbs.db
-docker-compose*
-README.md
+
+# Development tools
 /tests
 phpunit.xml
 .editorconfig
 .styleci.yml
-.php_cs.cache 
+.php_cs.cache
+
+# Documentation (included in final image but not needed during build)
+README.md
+DEPLOYMENT.md
+
+# Build artifacts
+/public/build
+
+# Development Docker files
+docker-compose.yml
+docker-compose.override.yml
+
+# Backup and log directories (will be created at runtime)
+/backups
+/storage/logs
+
+# Temporary files
+*.tmp
+*.swp
+*.swo
+
+# NPM/Yarn files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Coverage reports
+/coverage
+
+# Local configuration
+.env.local
+.env.development
+.env.testing 

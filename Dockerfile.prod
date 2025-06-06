@@ -1,4 +1,8 @@
+# Base PHP Image with Extensions
 FROM php:8.2-fpm AS base
+
+# Set working directory
+WORKDIR /var/www/html
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
@@ -7,45 +11,120 @@ RUN apt-get update && apt-get install -y \
     libpng-dev \
     libonig-dev \
     libxml2-dev \
+    libzip-dev \
     zip \
     unzip \
     nodejs \
     npm \
+    supervisor \
+    cron \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
 # Install PHP extensions
-RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
+RUN docker-php-ext-install \
+    pdo_mysql \
+    mbstring \
+    exif \
+    pcntl \
+    bcmath \
+    gd \
+    zip \
+    opcache
+
+# Install Redis extension
+RUN pecl install redis && docker-php-ext-enable redis
+
+# Configure PHP for production
+RUN echo 'opcache.memory_consumption=128' >> /usr/local/etc/php/conf.d/opcache.ini \
+    && echo 'opcache.interned_strings_buffer=8' >> /usr/local/etc/php/conf.d/opcache.ini \
+    && echo 'opcache.max_accelerated_files=4000' >> /usr/local/etc/php/conf.d/opcache.ini \
+    && echo 'opcache.revalidate_freq=2' >> /usr/local/etc/php/conf.d/opcache.ini \
+    && echo 'opcache.fast_shutdown=1' >> /usr/local/etc/php/conf.d/opcache.ini \
+    && echo 'opcache.enable_cli=1' >> /usr/local/etc/php/conf.d/opcache.ini
 
 # Get latest Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# Set working directory
-WORKDIR /var/www/html
+# Create non-root user
+RUN groupadd -g 1000 www && \
+    useradd -u 1000 -ms /bin/bash -g www www
 
+# Development Stage
 FROM base AS development
-# Development-specific configurations would go here
-CMD ["php-fpm"]
+# Copy composer files first for better layer caching
+COPY composer.json composer.lock ./
+RUN composer install --no-scripts --no-autoloader
 
-FROM base AS production
-# Copy existing application directory
+# Copy package files
+COPY package.json package-lock.json ./
+RUN npm ci
+
+# Copy application code
 COPY . .
 
-# Install Composer dependencies
-RUN composer install --no-dev --optimize-autoloader --no-interaction
-
-# Install NPM dependencies and build assets
-RUN npm ci && \
-    npm run build && \
-    npm cache clean --force
-
 # Set permissions
-RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+RUN chown -R www:www /var/www/html
 
-# Optimize Laravel
+USER www
+EXPOSE 9000
+CMD ["php-fpm"]
+
+# Production Stage
+FROM base AS production
+
+# Copy composer files first for better layer caching
+COPY composer.json composer.lock ./
+
+# Install production dependencies
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist
+
+# Copy package files for frontend build
+COPY package.json package-lock.json vite.config.js tailwind.config.js postcss.config.js ./
+
+# Install NPM dependencies
+RUN npm ci --only=production
+
+# Copy application code
+COPY . .
+
+# Copy additional configuration files
+COPY docker/php/php.ini /usr/local/etc/php/conf.d/custom.ini
+COPY docker/supervisor/ /etc/supervisor/conf.d/
+
+# Complete composer installation
+RUN composer dump-autoload --optimize
+
+# Build frontend assets
+RUN npm run build && npm cache clean --force
+
+# Set up Laravel optimizations
 RUN php artisan config:cache && \
     php artisan route:cache && \
-    php artisan view:cache
+    php artisan view:cache && \
+    php artisan event:cache
 
+# Create necessary directories and set permissions
+RUN mkdir -p /var/www/html/storage/logs \
+             /var/www/html/storage/framework/cache \
+             /var/www/html/storage/framework/sessions \
+             /var/www/html/storage/framework/views \
+             /var/www/html/bootstrap/cache
+
+# Set proper permissions
+RUN chown -R www:www /var/www/html && \
+    chmod -R 755 /var/www/html && \
+    chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
+
+# Copy entrypoint script
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+# Copy application files to public volume
+RUN cp -R /var/www/html/public /tmp/public
+
+USER www
 EXPOSE 9000
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["php-fpm"] 
