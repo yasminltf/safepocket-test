@@ -11,6 +11,10 @@ const props = defineProps({
 });
 
 const isExpanded = ref(false);
+const isStep1Expanded = ref(false);
+const isStep2Expanded = ref(false);
+const isStep3Expanded = ref(false);
+const isStep4Expanded = ref(false);
 
 const getStatusClass = (status) => {
     switch (status) {
@@ -56,6 +60,21 @@ const getStatusIcon = (status) => {
 
 const toggleExpand = () => {
     isExpanded.value = !isExpanded.value;
+};
+
+const toggleStepExpand = (step) => {
+    if (step === 1) {
+        isStep1Expanded.value = !isStep1Expanded.value;
+    }
+    if (step === 2) {
+        isStep2Expanded.value = !isStep2Expanded.value;
+    }
+    if (step === 3) {
+        isStep3Expanded.value = !isStep3Expanded.value;
+    }
+    if (step === 4) {
+        isStep4Expanded.value = !isStep4Expanded.value;
+    }
 };
 </script>
 
@@ -147,31 +166,59 @@ const toggleExpand = () => {
             :class="{ 'h-0': !isExpanded, 'border-t border-ex-gray2 dark:border-dark-ex-gray2': isExpanded }">
             <div class="p-4 relative">
                 <!-- Vertical Line -->
-                <div class="absolute left-8 top-0 bottom-0 w-px bg-ex-gray4 dark:bg-dark-ex-gray4 opacity-20"></div>
+                <div class="absolute z-1 left-6 top-0 bottom-0 w-px bg-ex-gray4 dark:bg-dark-ex-gray4 opacity-20"></div>
 
                 <!-- Steps -->
                 <div class="space-y-6">
+                    <!-- step 1 -->
                     <div class="flex items-center gap-4">
-                        <div class="w-4 h-4 rounded-full bg-ex-success flex-shrink-0">
-                            <Icon name="tick-circle" size="xl" class="text-ex-success" />
+                        <div class="w-4 h-4 z-2 rounded-full flex-shrink-0" :class="getStatusClass(transaction.status)" style="z-index: 2 !important;">
+                            <Icon name="Tick-Square" size="xl" />
                         </div>
                         <div class="flex items-center justify-between flex-1">
-                            <span class="text-ex-success font-semibold">{{ $t('chat.steps.confirmation') }}</span>
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray5">16:50</span>
+                            <span :class="getStatusClass(transaction.status)" class="font-semibold">{{ $t('chat.steps.confirmation') }}</span>
+                            <div class="flex items-center gap-2">
+                                <span :class="getStatusClass(transaction.status)" class="text-ex-gray4 dark:text-dark-ex-gray5">16:50</span>
+                                <button @click.stop.prevent="toggleStepExpand(1)"
+                                    class="text-ex-black1 dark:text-dark-ex-black3 transform transition-transform duration-200"
+                                    :class="{ 'rotate-180': isStep1Expanded }">
+                                    <Icon name="arrow-down" size="xl" class="text-ex-gray4 dark:text-dark-ex-gray5" />
+                                </button>
+                            </div>
                         </div>
                     </div>
+                    <!-- step content -->
+                    <div class="flex items-center gap-2 ml-10" v-if="isStep1Expanded">
+                        <span class="text-ex-gray4 dark:text-dark-ex-gray5">Buyer and seller must confirm the transaction before 4:00 PM</span>
+                    </div>
 
+                    <!-- step 2 -->
                     <div class="flex items-center gap-4">
-                        <div class="w-4 h-4 rounded-full bg-ex-warning flex-shrink-0"></div>
+                        <div class="w-4 h-4 z-2 rounded-full flex-shrink-0" :class="getStatusClass(transaction.status)" style="z-index: 2 !important;">
+                            <Icon name="Tick-Square" size="xl" />
+                        </div>
                         <div class="flex items-center justify-between flex-1">
                             <div class="flex items-center gap-2">
-                                <span class="text-ex-warning font-semibold">{{ $t('chat.steps.buyerPayment') }}</span>
+                                <span :class="getStatusClass(transaction.status)" class="font-semibold">{{ $t('chat.steps.buyerPayment') }}</span>
                                 <Icon name="timer" size="xl" class="text-ex-warning" />
                             </div>
-                            <span class="text-ex-warning">16:50</span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray5">16:50</span>
+                                <button @click.stop.prevent="toggleStepExpand(2)"
+                                    class="text-ex-black1 dark:text-dark-ex-black3 transform transition-transform duration-200"
+                                    :class="{ 'rotate-180': isStep2Expanded }">
+                                    <Icon name="arrow-down" size="xl" class="text-ex-gray4 dark:text-dark-ex-gray5" />
+                                </button>
+                            </div>
                         </div>
                     </div>
 
+                    <!-- step content -->
+                    <div class="flex items-center gap-2 ml-10" v-if="isStep2Expanded">
+                        <span class="text-ex-gray4 dark:text-dark-ex-gray5">Buyer must pay the transaction before 4:00 PM</span>
+                    </div>
+
+                    <!-- step 3 -->
                     <div class="flex items-center gap-4">
                         <div
                             class="w-4 h-4 rounded-full border-2 border-ex-gray4 dark:border-dark-ex-gray4 flex-shrink-0">
@@ -180,6 +227,7 @@ const toggleExpand = () => {
                             }}</span>
                     </div>
 
+                    <!-- step 4 -->
                     <div class="flex items-center gap-4">
                         <div
                             class="w-4 h-4 rounded-full border-2 border-ex-gray4 dark:border-dark-ex-gray4 flex-shrink-0">

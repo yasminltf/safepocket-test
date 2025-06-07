@@ -436,6 +436,7 @@ export default {
             successful: 'Успешно',
             canceled: 'Отменено',
             pendingJoin: 'Ожидание вашего присоединения',
+            pending_join: 'Ожидание вашего присоединения',
             shipped: 'Отправлено',
             delivered: 'Доставлено',
             expired: 'Истекло',

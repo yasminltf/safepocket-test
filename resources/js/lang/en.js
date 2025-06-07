@@ -526,6 +526,7 @@ export default {
             successful: 'Successful',
             canceled: 'Canceled',
             pendingJoin: 'Waiting For You To Join',
+            pending_join: 'Waiting For You To Join',
             shipped: 'Shipped',
             delivered: 'Delivered',
             expired: 'Expired',

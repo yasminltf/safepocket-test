@@ -433,6 +433,7 @@ export default {
             successful: 'Edukas',
             canceled: 'Tühistatud',
             pendingJoin: 'Ootan sinu liitumist',
+            pending_join: 'Ootan sinu liitumist',
             shipped: 'Saadetud',
             delivered: 'Kättetoimetatud',
             expired: 'Aegunud',
