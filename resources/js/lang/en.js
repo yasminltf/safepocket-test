@@ -249,7 +249,8 @@ export default {
         cameraInUse: 'Camera is currently in use by another application. Please close other apps that might be using the camera.',
         delete: 'Delete',
         confirm: 'Confirm',
-        back: 'Back'
+        back: 'Back',
+        confirmed: 'Confirmed'
     },
     auth: {
         login: 'Login',
@@ -407,7 +408,14 @@ export default {
             buyerPayment: 'Buyer Payment',
             sellerSend: 'Seller Send',
             buyerReceive: 'Buyer Receive',
-            completed: 'Completed'
+            completed: 'Completed',
+            waitingForYourPayment: 'Waiting For Your Payment',
+            buyerAndSellerMustConfirmTransactionBy: 'Buyer and seller must confirm the transaction by',
+            buyerMustPayBy: 'Buyer must pay the transaction by',
+            pay: 'Pay',
+            sellerMustSendBy: 'Seller must send the product by',
+            markAsSent: 'Mark as Sent',
+            confirmDeliveryReceived: 'Please confirm that you have received the product safely.'
         },
         popups: {
             confirmation: {

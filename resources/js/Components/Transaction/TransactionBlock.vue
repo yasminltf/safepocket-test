@@ -76,6 +76,113 @@ const toggleStepExpand = (step) => {
         isStep4Expanded.value = !isStep4Expanded.value;
     }
 };
+
+// Check if step needs action buttons based on transaction status
+const shouldShowActionButtons = (step) => {
+    const status = props.transaction.status;
+    
+    switch (step) {
+        case 1: // Confirmation step
+            return status === 'pending_join' || status === 'waiting_confirmation';
+        case 2: // Payment step
+            return status === 'waiting_payment';
+        case 3: // Shipping step
+            return status === 'waiting_shipping' || status === 'payment_confirmed';
+        case 4: // Delivery step
+            return status === 'shipped' || status === 'waiting_delivery_confirmation';
+        default:
+            return false;
+    }
+};
+
+// Get step status based on transaction status
+const getStepStatus = (step) => {
+    const status = props.transaction.status;
+    
+    switch (step) {
+        case 1: // Confirmation
+            if (['pending_join', 'waiting_confirmation'].includes(status)) return 'pending';
+            if (['waiting_payment', 'payment_confirmed', 'waiting_shipping', 'shipped', 'delivered', 'successful'].includes(status)) return 'completed';
+            return 'inactive';
+        case 2: // Payment
+            if (status === 'waiting_payment') return 'pending';
+            if (['payment_confirmed', 'waiting_shipping', 'shipped', 'delivered', 'successful'].includes(status)) return 'completed';
+            return 'inactive';
+        case 3: // Shipping
+            if (['waiting_shipping', 'payment_confirmed'].includes(status)) return 'pending';
+            if (['shipped', 'delivered', 'successful'].includes(status)) return 'completed';
+            return 'inactive';
+        case 4: // Delivery
+            if (['shipped', 'waiting_delivery_confirmation'].includes(status)) return 'pending';
+            if (['delivered', 'successful'].includes(status)) return 'completed';
+            return 'inactive';
+        default:
+            return 'inactive';
+    }
+};
+
+const getStepIcon = (step) => {
+    // Always return Tick-Square for all steps
+    return 'Tick-Square';
+};
+
+const getStepIconClass = (step) => {
+    const stepStatus = getStepStatus(step);
+    switch (stepStatus) {
+        case 'completed':
+            return 'text-ex-success dark:text-dark-ex-success'; // Green for completed
+        case 'pending':
+            return 'text-ex-warning dark:text-dark-ex-warning'; // Orange for active
+        default:
+            return 'text-ex-gray4 dark:text-dark-ex-gray4'; // Gray for inactive
+    }
+};
+
+const getStepTextClass = (step) => {
+    const stepStatus = getStepStatus(step);
+    switch (stepStatus) {
+        case 'completed':
+            return 'text-ex-success dark:text-dark-ex-success';
+        case 'pending':
+            return 'text-ex-warning dark:text-dark-ex-warning';
+        default:
+            return 'text-ex-gray4 dark:text-dark-ex-gray4';
+    }
+};
+
+// Check if step should be visible (show all steps)
+const shouldShowStep = (step) => {
+    return true; // Show all steps always
+};
+
+// Check if step can be expanded (only current step)
+const canExpandStep = (step) => {
+    const stepStatus = getStepStatus(step);
+    return stepStatus === 'pending';
+};
+
+// Get deadline for each step
+const getStepDeadline = (step) => {
+    // This should come from backend, using mock data for now
+    switch (step) {
+        case 1:
+            return '16:50';
+        case 2:
+            return '16:50';
+        case 3:
+            return '18:00';
+        case 4:
+            return '20:00';
+        default:
+            return '';
+    }
+};
+
+// Check if step has deadline
+const hasDeadline = (step) => {
+    const stepStatus = getStepStatus(step);
+    return stepStatus === 'pending' && getStepDeadline(step);
+};
 </script>
 
 <template>
@@ -148,8 +255,7 @@ const toggleStepExpand = (step) => {
                     <div class="flex items-center gap-2" :class="getStatusClass(transaction.status)">
                         <Icon :name="getStatusIcon(transaction.status)" size="xl" />
                         <span class="font-semibold">
-                            {{ $t(`transaction.status.${transaction.status === 'waiting_payment' ? 'waitingPayment' :
-                                transaction.status}`) }}
+                            {{ $t(`transaction.status.${transaction.status === 'waiting_payment' ? 'waitingPayment' : transaction.status}`) }}
                         </span>
                     </div>
                     <button @click.stop.prevent="toggleExpand"
@@ -170,16 +276,21 @@ const toggleStepExpand = (step) => {
 
                 <!-- Steps -->
                 <div class="space-y-6">
-                    <!-- step 1 -->
-                    <div class="flex items-center gap-4">
-                        <div class="w-4 h-4 z-2 rounded-full flex-shrink-0" :class="getStatusClass(transaction.status)" style="z-index: 2 !important;">
-                            <Icon name="Tick-Square" size="xl" />
+                    <!-- Step 1: Confirmation -->
+                    <div v-if="shouldShowStep(1)" class="flex items-center gap-4">
+                        <div class="w-4 h-4 z-2 rounded-full flex-shrink-0" style="z-index: 2 !important;">
+                            <div :class="getStepIconClass(1)">
+                                <Icon :name="getStepIcon(1)" size="xl" />
+                            </div>
                         </div>
                         <div class="flex items-center justify-between flex-1">
-                            <span :class="getStatusClass(transaction.status)" class="font-semibold">{{ $t('chat.steps.confirmation') }}</span>
+                            <span :class="getStepTextClass(1)" class="font-semibold">{{ $t('chat.steps.confirmation') }}</span>
                             <div class="flex items-center gap-2">
-                                <span :class="getStatusClass(transaction.status)" class="text-ex-gray4 dark:text-dark-ex-gray5">16:50</span>
-                                <button @click.stop.prevent="toggleStepExpand(1)"
+                                <span v-if="hasDeadline(1)" :class="getStepTextClass(1)" class="text-sm">{{ getStepDeadline(1) }}</span>
+                                <div v-if="hasDeadline(1)" :class="getStepIconClass(1)">
+                                    <Icon name="timer" size="xl" />
+                                </div>
+                                <button v-if="canExpandStep(1)" @click.stop.prevent="toggleStepExpand(1)"
                                     class="text-ex-black1 dark:text-dark-ex-black3 transform transition-transform duration-200"
                                     :class="{ 'rotate-180': isStep1Expanded }">
                                     <Icon name="arrow-down" size="xl" class="text-ex-gray4 dark:text-dark-ex-gray5" />
@@ -187,24 +298,64 @@ const toggleStepExpand = (step) => {
                             </div>
                         </div>
                     </div>
-                    <!-- step content -->
-                    <div class="flex items-center gap-2 ml-10" v-if="isStep1Expanded">
-                        <span class="text-ex-gray4 dark:text-dark-ex-gray5">Buyer and seller must confirm the transaction before 4:00 PM</span>
+                    
+                    <!-- Step 1 Content -->
+                    <div v-if="isStep1Expanded && canExpandStep(1)" class="ml-8 space-y-4">
+                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
+                            {{ $t('chat.steps.buyerAndSellerMustConfirmTransactionBy') }} 4:50 PM.
+                        </div>
+                        
+                        <!-- Confirmation Users -->
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-3 bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl">
+                                <div class="flex items-center gap-3">
+                                    <img :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="w-8 h-8 rounded-full">
+                                    <div>
+                                        <div class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.buyer.name }}</div>
+                                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.buyer.phone }}</div>
+                                    </div>
+                                </div>
+                                <span class="text-ex-success dark:text-dark-ex-success font-semibold text-sm">{{ $t('common.confirmed') }}</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl">
+                                <div class="flex items-center gap-3">
+                                    <img :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-8 h-8 rounded-full">
+                                    <div>
+                                        <div class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.seller.name }}</div>
+                                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.seller.phone }}</div>
+                                    </div>
+                                </div>
+                                <span class="text-ex-success dark:text-dark-ex-success font-semibold text-sm">{{ $t('common.confirmed') }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Action buttons for confirmation step -->
+                        <div v-if="shouldShowActionButtons(1)" class="flex gap-2 mt-4">
+                            <button class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl">
+                                {{ $t('chat.popups.confirmation.confirm') }}
+                            </button>
+                            <button class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
+                                {{ $t('chat.popups.confirmation.refuse') }}
+                            </button>
+                        </div>
                     </div>
 
-                    <!-- step 2 -->
-                    <div class="flex items-center gap-4">
-                        <div class="w-4 h-4 z-2 rounded-full flex-shrink-0" :class="getStatusClass(transaction.status)" style="z-index: 2 !important;">
-                            <Icon name="Tick-Square" size="xl" />
+                    <!-- Step 2: Buyer Payment -->
+                    <div v-if="shouldShowStep(2)" class="flex items-center gap-4">
+                        <div class="w-4 h-4 z-2 rounded-full flex-shrink-0" style="z-index: 2 !important;">
+                            <div :class="getStepIconClass(2)">
+                                <Icon :name="getStepIcon(2)" size="xl" />
+                            </div>
                         </div>
                         <div class="flex items-center justify-between flex-1">
+                            <span :class="getStepTextClass(2)" class="font-semibold">{{ $t('chat.steps.buyerPayment') }}</span>
                             <div class="flex items-center gap-2">
-                                <span :class="getStatusClass(transaction.status)" class="font-semibold">{{ $t('chat.steps.buyerPayment') }}</span>
-                                <Icon name="timer" size="xl" class="text-ex-warning" />
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-ex-gray4 dark:text-dark-ex-gray5">16:50</span>
-                                <button @click.stop.prevent="toggleStepExpand(2)"
+                                <span v-if="hasDeadline(2)" :class="getStepTextClass(2)" class="text-sm">{{ getStepDeadline(2) }}</span>
+                                <div v-if="hasDeadline(2)" :class="getStepIconClass(2)">
+                                    <Icon name="timer" size="xl" />
+                                </div>
+                                <button v-if="canExpandStep(2)" @click.stop.prevent="toggleStepExpand(2)"
                                     class="text-ex-black1 dark:text-dark-ex-black3 transform transition-transform duration-200"
                                     :class="{ 'rotate-180': isStep2Expanded }">
                                     <Icon name="arrow-down" size="xl" class="text-ex-gray4 dark:text-dark-ex-gray5" />
@@ -213,27 +364,114 @@ const toggleStepExpand = (step) => {
                         </div>
                     </div>
 
-                    <!-- step content -->
-                    <div class="flex items-center gap-2 ml-10" v-if="isStep2Expanded">
-                        <span class="text-ex-gray4 dark:text-dark-ex-gray5">Buyer must pay the transaction before 4:00 PM</span>
+                    <!-- Step 2 Content -->
+                    <div v-if="isStep2Expanded && canExpandStep(2)" class="ml-8 space-y-4">
+                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
+                            {{ $t('chat.steps.buyerMustPayBy') }} 4:50 PM.
+                        </div>
+                        
+                        <!-- Payment User -->
+                        <div class="p-3 bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-3">
+                                    <img :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="w-8 h-8 rounded-full">
+                                    <div>
+                                        <div class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.buyer.name }}</div>
+                                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.buyer.phone }}</div>
+                                    </div>
+                                </div>
+                                <div v-if="getStepStatus(2) === 'pending'" class="text-ex-warning dark:text-dark-ex-warning">
+                                    <Icon name="timer" size="xl" />
+                                </div>
+                            </div>
+                            
+                            <!-- Payment Buttons -->
+                            <div v-if="shouldShowActionButtons(2)" class="flex gap-2">
+                                <button class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl">
+                                    {{ $t('chat.steps.pay') }} €{{ transaction.price }}
+                                </button>
+                                <button class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
+                                    {{ $t('common.cancel') }}
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- step 3 -->
-                    <div class="flex items-center gap-4">
-                        <div
-                            class="w-4 h-4 rounded-full border-2 border-ex-gray4 dark:border-dark-ex-gray4 flex-shrink-0">
+                    <!-- Step 3: Seller Send -->
+                    <div v-if="shouldShowStep(3)" class="flex items-center gap-4">
+                        <div class="w-4 h-4 z-2 rounded-full flex-shrink-0" style="z-index: 2 !important;">
+                            <div :class="getStepIconClass(3)">
+                                <Icon :name="getStepIcon(3)" size="xl" />
+                            </div>
                         </div>
-                        <span class="text-ex-gray4 dark:text-dark-ex-gray4 font-semibold">{{ $t('chat.steps.sellerSend')
-                            }}</span>
+                        <div class="flex items-center justify-between flex-1">
+                            <span :class="getStepTextClass(3)" class="font-semibold">{{ $t('chat.steps.sellerSend') }}</span>
+                            <div class="flex items-center gap-2">
+                                <span v-if="hasDeadline(3)" :class="getStepTextClass(3)" class="text-sm">{{ getStepDeadline(3) }}</span>
+                                <div v-if="hasDeadline(3)" :class="getStepIconClass(3)">
+                                    <Icon name="timer" size="xl" />
+                                </div>
+                                <button v-if="canExpandStep(3)" @click.stop.prevent="toggleStepExpand(3)"
+                                    class="text-ex-black1 dark:text-dark-ex-black3 transform transition-transform duration-200"
+                                    :class="{ 'rotate-180': isStep3Expanded }">
+                                    <Icon name="arrow-down" size="xl" class="text-ex-gray4 dark:text-dark-ex-gray5" />
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- step 4 -->
-                    <div class="flex items-center gap-4">
-                        <div
-                            class="w-4 h-4 rounded-full border-2 border-ex-gray4 dark:border-dark-ex-gray4 flex-shrink-0">
+                    <!-- Step 3 Content -->
+                    <div v-if="isStep3Expanded && canExpandStep(3)" class="ml-8 space-y-4">
+                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
+                            {{ $t('chat.steps.sellerMustSendBy') }} 6:00 PM.
                         </div>
-                        <span class="text-ex-gray4 dark:text-dark-ex-gray4 font-semibold">{{
-                            $t('chat.steps.buyerReceive') }}</span>
+                        
+                        <!-- Action buttons for shipping step -->
+                        <div v-if="shouldShowActionButtons(3)" class="flex gap-2">
+                            <button class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl">
+                                {{ $t('chat.steps.markAsSent') }}
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Buyer Receive -->
+                    <div v-if="shouldShowStep(4)" class="flex items-center gap-4">
+                        <div class="w-4 h-4 z-2 rounded-full flex-shrink-0" style="z-index: 2 !important;">
+                            <div :class="getStepIconClass(4)">
+                                <Icon :name="getStepIcon(4)" size="xl" />
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between flex-1">
+                            <span :class="getStepTextClass(4)" class="font-semibold">{{ $t('chat.steps.buyerReceive') }}</span>
+                            <div class="flex items-center gap-2">
+                                <span v-if="hasDeadline(4)" :class="getStepTextClass(4)" class="text-sm">{{ getStepDeadline(4) }}</span>
+                                <div v-if="hasDeadline(4)" :class="getStepIconClass(4)">
+                                    <Icon name="timer" size="xl" />
+                                </div>
+                                <button v-if="canExpandStep(4)" @click.stop.prevent="toggleStepExpand(4)"
+                                    class="text-ex-black1 dark:text-dark-ex-black3 transform transition-transform duration-200"
+                                    :class="{ 'rotate-180': isStep4Expanded }">
+                                    <Icon name="arrow-down" size="xl" class="text-ex-gray4 dark:text-dark-ex-gray5" />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 Content -->
+                    <div v-if="isStep4Expanded && canExpandStep(4)" class="ml-8 space-y-4">
+                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
+                            {{ $t('chat.steps.confirmDeliveryReceived') }}
+                        </div>
+                        
+                        <!-- Action buttons for delivery step -->
+                        <div v-if="shouldShowActionButtons(4)" class="flex gap-2">
+                            <button class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl">
+                                {{ $t('chat.popups.deliveryConfirmation.confirm') }}
+                            </button>
+                            <button class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
+                                {{ $t('chat.popups.deliveryConfirmation.reportProblem') }}
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
