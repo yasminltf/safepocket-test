@@ -23,7 +23,7 @@ Route::get('/', function () {
     //     'laravelVersion' => Application::VERSION,
     //     'phpVersion' => PHP_VERSION,
     // ]);
-    return Inertia::render('LandingWithAnimation');
+    return Inertia::render('Landing2');
 });
 
 Route::middleware(['auth'])->group(function () {
