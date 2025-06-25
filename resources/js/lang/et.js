@@ -365,6 +365,7 @@ export default {
             sellerSend: 'Müüja Saatmine',
             buyerReceive: 'Ostja Vastuvõtt',
             completed: 'Lõpetatud',
+            confirmed: 'Kinnitatud',
             waitingForYourPayment: 'Ootan Teie Makset',
             buyerAndSellerMustConfirmTransactionBy: 'Ostja ja müüja peavad tehingu kinnitama',
             buyerMustPayBy: 'Ostja peab tehingu eest maksma',

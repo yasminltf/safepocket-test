@@ -83,7 +83,7 @@ const shouldShowActionButtons = (step) => {
     
     switch (step) {
         case 1: // Confirmation step
-            return status === 'pending_join' || status === 'waiting_confirmation';
+            return shouldShowConfirmationButton();
         case 2: // Payment step
             return status === 'waiting_payment';
         case 3: // Shipping step
@@ -93,6 +93,33 @@ const shouldShowActionButtons = (step) => {
         default:
             return false;
     }
+};
+
+// Check if confirmation button should be shown
+const shouldShowConfirmationButton = () => {
+    const status = props.transaction.status;
+    if (status !== 'pending_join' && status !== 'waiting_confirmation') {
+        return false;
+    }
+    
+    // If buyer created the transaction, seller needs to confirm
+    // If seller created the transaction, buyer needs to confirm
+    const currentUserId = props.transaction.currentUserId; // This should come from backend
+    const createdBy = props.transaction.createdBy; // This should come from backend
+    
+    return currentUserId !== createdBy;
+};
+
+// Check if user has confirmed
+const isUserConfirmed = (userId) => {
+    // This should come from backend - list of users who have confirmed
+    const confirmedUsers = props.transaction.confirmedUsers || [];
+    return confirmedUsers.includes(userId);
+};
+
+// Check if user is the creator
+const isCreator = (userId) => {
+    return userId === props.transaction.createdBy;
 };
 
 // Get step status based on transaction status
@@ -305,28 +332,36 @@ const hasDeadline = (step) => {
                             {{ $t('chat.steps.buyerAndSellerMustConfirmTransactionBy') }} 4:50 PM.
                         </div>
                         
-                        <!-- Confirmation Users -->
+                        <!-- Confirmation Users with Details -->
                         <div class="space-y-3">
-                            <div class="flex items-center justify-between p-3 bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl">
+                            <!-- Buyer -->
+                            <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-3">
-                                    <img :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="w-8 h-8 rounded-full">
+                                    <img :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="w-10 h-10 rounded-full">
                                     <div>
                                         <div class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.buyer.name }}</div>
                                         <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.buyer.phone }}</div>
                                     </div>
                                 </div>
-                                <span class="text-ex-success dark:text-dark-ex-success font-semibold text-sm">{{ $t('common.confirmed') }}</span>
+                                <div v-if="isUserConfirmed(transaction.buyer.id) || isCreator(transaction.buyer.id)" 
+                                     class="text-ex-success dark:text-dark-ex-success font-semibold">
+                                    {{ $t('chat.steps.confirmed') }}
+                                </div>
                             </div>
                             
-                            <div class="flex items-center justify-between p-3 bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl">
+                            <!-- Seller -->
+                            <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-3">
-                                    <img :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-8 h-8 rounded-full">
+                                    <img :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-10 h-10 rounded-full">
                                     <div>
                                         <div class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.seller.name }}</div>
                                         <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.seller.phone }}</div>
                                     </div>
                                 </div>
-                                <span class="text-ex-success dark:text-dark-ex-success font-semibold text-sm">{{ $t('common.confirmed') }}</span>
+                                <div v-if="isUserConfirmed(transaction.seller.id) || isCreator(transaction.seller.id)" 
+                                     class="text-ex-success dark:text-dark-ex-success font-semibold">
+                                    {{ $t('chat.steps.confirmed') }}
+                                </div>
                             </div>
                         </div>
 
