@@ -673,12 +673,13 @@ export default {
             signIn: "Sign In"
         },
         hero: {
+            im: 'I\'m',
             title1: "Never Buy Or Sell Online ",
             title2: "Without Using SafePocket",
-            sellerOption: "I'm Seller",
-            buyerOption: "I'm Buyer",
+            sellerOption: "Seller",
+            buyerOption: "Buyer",
             goodsPlaceholder: "Goods Name",
-            pricePlaceholder: "for €",
+            pricePlaceholder: "For €",
             createTransaction: "Create Transaction"
         },
         transactionPath: {
@@ -688,7 +689,7 @@ export default {
         },
         paymentMethods: {
             title: "Various and secure payment methods",
-            description: "Either the buyer or the seller can create the transaction.",
+            description: "Either the buyer or the seller can create the transaction. Either the buyer or the seller can create the transaction.Either the buyer or the seller can create the transaction.",
             visaTitle: "Visa/Mastercard",
             visaDescription: "The seller must ship the order after payment.",
             invoiceTitle: "Payment By Invoice",
@@ -705,7 +706,7 @@ export default {
             walletDeposit: "Deposit",
             walletDescription: "The seller must ship the order after payment. The seller must ship the order after payment. The seller must ship the order after payment.",
             featuresTitle: "features",
-            featuresDescription: "Either The Buyer Or The Seller Can Create The Transaction."
+            featuresDescription: "Either the buyer or the seller can create the transaction. Either the buyer or the seller can create the transaction.Either the buyer or the seller can create the transaction."
         },
         faq: {
             lowFeesTitle: "Low transaction Fees",

@@ -538,10 +538,11 @@ export default {
             signIn: "Logi sisse"
         },
         hero: {
+            im: 'Ma olen',
             title1: "Ära kunagi osta ega müü ",
             title2: "veebis ilma SafePocketi kasutamata",
-            sellerOption: "Ma olen müüja",
-            buyerOption: "Ma olen ostja",
+            sellerOption: "Müüja",
+            buyerOption: "Ostja",
             goodsPlaceholder: "Kauba nimi",
             pricePlaceholder: "Summas €",
             createTransaction: "Loo tehing"
@@ -553,7 +554,7 @@ export default {
         },
         paymentMethods: {
             title: "Erinevad ja turvalised makseviisid",
-            description: "Tehingu võib luua nii ostja kui müüja.",
+            description: "Tehingu võib luua ostja või müüja. Tehingu võib luua ostja või müüja. Tehingu võib luua ostja või müüja.",
             visaTitle: "Visa/Mastercard",
             visaDescription: "Müüja peab tellimuse saatma peale makset.",
             invoiceTitle: "Arve järgi makse",
@@ -570,7 +571,7 @@ export default {
             walletDeposit: "Sissemakse",
             walletDescription: "Müüja peab tellimuse saatma peale makset. Müüja peab tellimuse saatma peale makset. Müüja peab tellimuse saatma peale makset.",
             featuresTitle: "funktsioonid",
-            featuresDescription: "Tehingu võib luua nii ostja kui müüja."
+            featuresDescription: "Tehingu võib luua nii ostja kui müüja. Tehingu võib luua nii ostja kui müüja. Tehingu võib luua nii ostja kui müüja."
         },
         faq: {
             lowFeesTitle: "Madalad tehingutasud",
