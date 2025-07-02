@@ -140,15 +140,6 @@ const isUserConfirmed = (userId) => {
     // This should come from backend - list of users who have confirmed
     const confirmedUsers = props.transaction.confirmedUsers || [];
     
-    // Debug the structure
-    console.log('confirmedUsers debug:', {
-        confirmedUsers,
-        type: typeof confirmedUsers,
-        isArray: Array.isArray(confirmedUsers),
-        userId,
-        transaction: props.transaction.id
-    });
-    
     // Handle both array and object formats
     if (Array.isArray(confirmedUsers)) {
         return confirmedUsers.includes(userId);
@@ -547,9 +538,10 @@ const hasDeadline = (step) => {
                             
                             <!-- Payment Buttons -->
                             <div v-if="shouldShowActionButtons(2)" class="flex gap-2">
-                                <button class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl">
+                                <Link :href="route('transaction.payment', transaction.id)" 
+                                      class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl text-center">
                                     {{ $t('chat.steps.pay') }} €{{ transaction.price }}
-                                </button>
+                                </Link>
                                 <button class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
                                     {{ $t('common.cancel') }}
                                 </button>

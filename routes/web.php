@@ -42,6 +42,9 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/transaction', [TransactionController::class, 'store'])->name('transaction.store');
     Route::get('/transaction/success', [TransactionController::class, 'success'])->name('transaction.success');
     Route::get('/transaction/{id}', [TransactionController::class, 'show'])->name('transaction.show');
+    Route::get('/transaction/{id}/payment', [TransactionController::class, 'payment'])->name('transaction.payment');
+    Route::post('/transaction/{id}/pay', [TransactionController::class, 'processPayment'])->name('transaction.pay');
+    Route::post('/transaction/payment/success', [TransactionController::class, 'paymentSuccess'])->name('transaction.payment.success');
     Route::post('/transaction/{id}/confirm', [TransactionController::class, 'confirm'])->name('transaction.confirm');
     Route::post('/transaction/{id}/refuse', [TransactionController::class, 'refuse'])->name('transaction.refuse');
     Route::get('/transaction/api/recent-users', [TransactionController::class, 'recentUsers'])->name('transaction.api.recent-users');

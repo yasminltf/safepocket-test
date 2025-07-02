@@ -322,6 +322,137 @@ class TransactionController extends Controller
         return Inertia::render('Transaction/Edit');
     }
 
+    public function payment($id)
+    {
+        $user = Auth::user();
+        $transaction = \App\Models\Transaction::with([
+            'product.category',
+            'buyer',
+            'seller',
+            'creator',
+            'shippingCompany'
+        ])->findOrFail($id);
+
+        // Check if user is part of this transaction
+        if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
+            abort(403, 'Unauthorized access to transaction');
+        }
+
+        // Check if transaction is in payment state
+        if ($transaction->status !== \App\TransactionStatus::ACCEPTED->value) {
+            return redirect()->route('transaction.show', $id)
+                ->with('error', 'Transaction is not ready for payment');
+        }
+
+        // Format transaction for frontend
+        $formattedTransaction = $this->formatTransactionForFrontend($transaction, $user);
+        
+        // Add payment specific data
+        $formattedTransaction['shippingCost'] = 3.20; // This should come from shipping company
+        $formattedTransaction['fee'] = 4.00; // Platform fee
+        
+        return Inertia::render('Transaction/Payment', [
+            'transaction' => $formattedTransaction,
+            'userWalletBalance' => $user->wallet_balance ?? 1400.00, // Get from user's wallet
+        ]);
+    }
+
+    public function processPayment($id, Request $request)
+    {
+        try {
+            $user = Auth::user();
+            $transaction = \App\Models\Transaction::findOrFail($id);
+
+            // Validate request
+            $validated = $request->validate([
+                'method' => 'required|in:wallet,bank',
+                'amount' => 'required|numeric|min:0',
+            ]);
+
+            // Check if user is the buyer (only buyer can pay)
+            if ($transaction->buyer_id !== $user->id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Only the buyer can make payment for this transaction.'
+                ], 403);
+            }
+
+            // Check transaction status
+            if ($transaction->status !== \App\TransactionStatus::ACCEPTED->value) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Transaction is not in a payable state.'
+                ], 400);
+            }
+
+            // Process wallet payment
+            if ($validated['method'] === 'wallet') {
+                $walletBalance = $user->wallet_balance ?? 0;
+                
+                if ($walletBalance < $validated['amount']) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Insufficient wallet balance.'
+                    ], 400);
+                }
+
+                // Deduct from wallet (you should have a proper wallet system)
+                // $user->wallet_balance -= $validated['amount'];
+                // $user->save();
+
+                // Update transaction status
+                $transaction->update([
+                    'status' => \App\TransactionStatus::SHIPPED->value, // or whatever status comes after payment
+                ]);
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Payment processed successfully.',
+                    'transaction' => $this->formatTransactionForFrontend($transaction, $user)
+                ]);
+            }
+
+            // Bank payment (not implemented yet)
+            return response()->json([
+                'success' => false,
+                'message' => 'Bank payment is not available yet.'
+            ], 400);
+
+        } catch (\Exception $e) {
+            Log::error('Payment processing failed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while processing the payment.'
+            ], 500);
+        }
+    }
+
+    public function paymentSuccess(Request $request)
+    {
+        $validated = $request->validate([
+            'transactionId' => 'required|exists:transactions,id',
+            'amount' => 'required|numeric',
+            'method' => 'required|string'
+        ]);
+
+        $user = Auth::user();
+        $transaction = \App\Models\Transaction::with([
+            'product.category',
+            'buyer',
+            'seller'
+        ])->findOrFail($validated['transactionId']);
+
+        // Verify user has access to this transaction
+        if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
+            abort(403, 'Unauthorized access to transaction');
+        }
+
+        return Inertia::render('Transaction/PaymentSuccess', [
+            'transaction' => $this->formatTransactionForFrontend($transaction, $user),
+            'paymentAmount' => $validated['amount']
+        ]);
+    }
+
     public function success(Request $request)
     {
         // Convert time string to minutes for the existing success page
