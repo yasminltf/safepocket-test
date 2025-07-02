@@ -366,6 +366,7 @@ export default {
             buyerReceive: 'Получение Покупателем',
             completed: 'Завершено',
             confirmed: 'Подтверждено',
+            waitingConfirmation: 'Ожидание Подтверждения',
             waitingForYourPayment: 'Ожидание Вашего Платежа',
             buyerAndSellerMustConfirmTransactionBy: 'Покупатель и продавец должны подтвердить транзакцию до',
             buyerMustPayBy: 'Покупатель должен оплатить транзакцию до',

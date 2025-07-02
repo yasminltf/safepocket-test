@@ -1,7 +1,9 @@
 <script setup>
 import Icon from '@/Components/Icon.vue';
+import ConfirmationPopup from '@/Components/Chat/Popups/ConfirmationPopup.vue';
 import { ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import axios from 'axios';
 
 const props = defineProps({
     transaction: {
@@ -15,6 +17,7 @@ const isStep1Expanded = ref(false);
 const isStep2Expanded = ref(false);
 const isStep3Expanded = ref(false);
 const isStep4Expanded = ref(false);
+const showConfirmationModal = ref(false);
 
 const getStatusClass = (status) => {
     switch (status) {
@@ -23,6 +26,7 @@ const getStatusClass = (status) => {
             return 'text-ex-success dark:text-dark-ex-success';
         case 'waiting_payment':
         case 'pending_join':
+        case 'waiting_confirmation':
         case 'shipped':
             return 'text-ex-warning dark:text-dark-ex-warning';
         case 'canceled':
@@ -43,6 +47,7 @@ const getStatusIcon = (status) => {
             return 'tick-circle';
         case 'waiting_payment':
         case 'pending_join':
+        case 'waiting_confirmation':
             return 'time-quarter-past';
         case 'shipped':
             return 'truck-time';
@@ -82,8 +87,6 @@ const shouldShowActionButtons = (step) => {
     const status = props.transaction.status;
     
     switch (step) {
-        case 1: // Confirmation step
-            return shouldShowConfirmationButton();
         case 2: // Payment step
             return status === 'waiting_payment';
         case 3: // Shipping step
@@ -102,12 +105,12 @@ const shouldShowConfirmationButton = () => {
         return false;
     }
     
-    // If buyer created the transaction, seller needs to confirm
-    // If seller created the transaction, buyer needs to confirm
-    const currentUserId = props.transaction.currentUserId; // This should come from backend
-    const createdBy = props.transaction.createdBy; // This should come from backend
+    // Get current user ID from auth or props
+    const currentUserId = props.transaction.currentUserId || props.transaction.auth?.user?.id;
+    const createdBy = props.transaction.createdBy;
     
-    return currentUserId !== createdBy;
+    // Show confirmation button only for the party that didn't create the transaction
+    return currentUserId && createdBy && currentUserId !== createdBy;
 };
 
 // Check if user has confirmed
@@ -120,6 +123,68 @@ const isUserConfirmed = (userId) => {
 // Check if user is the creator
 const isCreator = (userId) => {
     return userId === props.transaction.createdBy;
+};
+
+// Handle confirmation modal
+const openConfirmationModal = () => {
+    showConfirmationModal.value = true;
+};
+
+const closeConfirmationModal = () => {
+    showConfirmationModal.value = false;
+};
+
+const handleConfirmTransaction = async () => {
+    try {
+        const response = await axios.post(route('transaction.confirm', props.transaction.id));
+        
+        if (response.data.success) {
+            // Show success message
+            // You can use a toast notification here
+            console.log('Transaction confirmed successfully');
+            
+            // Refresh the page to show updated data
+            window.location.reload();
+        } else {
+            console.error('Failed to confirm transaction:', response.data.message);
+            alert(response.data.message);
+        }
+    } catch (error) {
+        console.error('Error confirming transaction:', error);
+        if (error.response?.data?.message) {
+            alert(error.response.data.message);
+        } else {
+            alert('An error occurred while confirming the transaction.');
+        }
+    } finally {
+        closeConfirmationModal();
+    }
+};
+
+const handleRefuseTransaction = async () => {
+    try {
+        const response = await axios.post(route('transaction.refuse', props.transaction.id));
+        
+        if (response.data.success) {
+            // Show success message
+            console.log('Transaction refused successfully');
+            
+            // Refresh the page to show updated data
+            window.location.reload();
+        } else {
+            console.error('Failed to refuse transaction:', response.data.message);
+            alert(response.data.message);
+        }
+    } catch (error) {
+        console.error('Error refusing transaction:', error);
+        if (error.response?.data?.message) {
+            alert(error.response.data.message);
+        } else {
+            alert('An error occurred while refusing the transaction.');
+        }
+    } finally {
+        closeConfirmationModal();
+    }
 };
 
 // Get step status based on transaction status
@@ -329,7 +394,7 @@ const hasDeadline = (step) => {
                     <!-- Step 1 Content -->
                     <div v-if="isStep1Expanded && canExpandStep(1)" class="ml-8 space-y-4">
                         <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
-                            {{ $t('chat.steps.buyerAndSellerMustConfirmTransactionBy') }} 4:50 PM.
+                            {{ $t('chat.steps.buyerAndSellerMustConfirmTransactionBy') }} {{ getStepDeadline(1) }}.
                         </div>
                         
                         <!-- Confirmation Users with Details -->
@@ -345,7 +410,12 @@ const hasDeadline = (step) => {
                                 </div>
                                 <div v-if="isUserConfirmed(transaction.buyer.id) || isCreator(transaction.buyer.id)" 
                                      class="text-ex-success dark:text-dark-ex-success font-semibold">
-                                    {{ $t('chat.steps.confirmed') }}
+                                    <div class="text-ex-success dark:text-dark-ex-success">
+                                        <Icon name="tick-circle" size="xl" />
+                                    </div>
+                                </div>
+                                <div v-else class="text-ex-warning dark:text-dark-ex-warning font-semibold">
+                                    {{ $t('chat.steps.waitingConfirmation') }}
                                 </div>
                             </div>
                             
@@ -360,17 +430,22 @@ const hasDeadline = (step) => {
                                 </div>
                                 <div v-if="isUserConfirmed(transaction.seller.id) || isCreator(transaction.seller.id)" 
                                      class="text-ex-success dark:text-dark-ex-success font-semibold">
-                                    {{ $t('chat.steps.confirmed') }}
+                                    <div class="text-ex-success dark:text-dark-ex-success">
+                                        <Icon name="tick-circle" size="xl" />
+                                    </div>
+                                </div>
+                                <div v-else class="text-ex-warning dark:text-dark-ex-warning font-semibold">
+                                    {{ $t('chat.steps.waitingConfirmation') }}
                                 </div>
                             </div>
                         </div>
 
                         <!-- Action buttons for confirmation step -->
-                        <div v-if="shouldShowActionButtons(1)" class="flex gap-2 mt-4">
-                            <button class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl">
+                        <div v-if="shouldShowConfirmationButton()" class="flex gap-2 mt-4">
+                            <button @click="openConfirmationModal" class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl">
                                 {{ $t('chat.popups.confirmation.confirm') }}
                             </button>
-                            <button class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
+                            <button @click="handleRefuseTransaction" class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
                                 {{ $t('chat.popups.confirmation.refuse') }}
                             </button>
                         </div>
@@ -511,5 +586,18 @@ const hasDeadline = (step) => {
                 </div>
             </div>
         </div>
+
+        <!-- Confirmation Modal -->
+        <ConfirmationPopup
+            :show="showConfirmationModal"
+            time="16:50"
+            :title="$t('chat.popups.confirmation.title')"
+            :message="$t('chat.popups.confirmation.message', { time: '16:50' })"
+            :confirm-text="$t('chat.popups.confirmation.confirm')"
+            :refuse-text="$t('chat.popups.confirmation.refuse')"
+            @close="closeConfirmationModal"
+            @confirm="handleConfirmTransaction"
+            @refuse="handleRefuseTransaction"
+        />
     </div>
 </template>

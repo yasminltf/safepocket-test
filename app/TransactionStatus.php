@@ -5,17 +5,18 @@ namespace App;
 enum TransactionStatus: int
 {
     case PENDING = 0;
-    case ACCEPTED = 1;
-    case REJECTED = 2;
-    case CANCELLED = 3;
-    case COMPLETED = 4;
-    case SHIPPED = 5;
-    case DELIVERED = 6;
-    case EXPIRED = 7;
-    case DISPUTE = 8;
-    case REFUNDED = 9;
-    case CANCELLED_BY_SELLER = 10;
-    case CANCELLED_BY_BUYER = 11;
-    case CANCELLED_BY_ADMIN = 12;
-    case CANCELLED_BY_SYSTEM = 13;
+    case WAITING_CONFIRMATION = 1;
+    case ACCEPTED = 2;
+    case REJECTED = 3;
+    case CANCELLED = 4;
+    case COMPLETED = 5;
+    case SHIPPED = 6;
+    case DELIVERED = 7;
+    case EXPIRED = 8;
+    case DISPUTE = 9;
+    case REFUNDED = 10;
+    case CANCELLED_BY_SELLER = 11;
+    case CANCELLED_BY_BUYER = 12;
+    case CANCELLED_BY_ADMIN = 13;
+    case CANCELLED_BY_SYSTEM = 14;
 }

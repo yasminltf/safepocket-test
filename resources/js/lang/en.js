@@ -410,6 +410,7 @@ export default {
             buyerReceive: 'Buyer Receive',
             completed: 'Completed',
             confirmed: 'Confirmed',
+            waitingConfirmation: 'Waiting Confirmation',
             waitingForYourPayment: 'Waiting For Your Payment',
             buyerAndSellerMustConfirmTransactionBy: 'Buyer and seller must confirm the transaction by',
             buyerMustPayBy: 'Buyer must pay the transaction by',

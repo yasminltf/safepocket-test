@@ -22,6 +22,7 @@ class TransactionController extends Controller
             'product.category',
             'buyer',
             'seller',
+            'creator',
             'shippingCompany'
         ])
         ->where(function($query) use ($user) {
@@ -31,47 +32,7 @@ class TransactionController extends Controller
         ->orderBy('created_at', 'desc')
         ->get()
         ->map(function($transaction) use ($user) {
-            // Determine if current user is buyer or seller
-            $isBuyer = $transaction->buyer_id === $user->id;
-            $otherUser = $isBuyer ? $transaction->seller : $transaction->buyer;
-            
-            return [
-                'id' => $transaction->id,
-                'type' => $isBuyer ? 'buy' : 'sell',
-                'status' => $this->mapTransactionStatus($transaction->status),
-                'price' => number_format($transaction->product->price, 2),
-                'created_at' => $transaction->created_at->format('Y-m-d H:i'),
-                'buyer' => [
-                    'id' => $transaction->buyer_id,
-                    'name' => $transaction->buyer->name,
-                    'phone' => $transaction->buyer->phone_number ?? 'N/A',
-                    'avatar' => $transaction->buyer->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->buyer->id % 10),
-                    'verified' => $transaction->buyer->verified ?? false,
-                    'isMe' => $transaction->buyer_id === $user->id
-                ],
-                'seller' => [
-                    'id' => $transaction->seller_id,
-                    'name' => $transaction->seller->name,
-                    'phone' => $transaction->seller->phone_number ?? 'N/A',
-                    'avatar' => $transaction->seller->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->seller->id % 10),
-                    'verified' => $transaction->seller->verified ?? false,
-                    'isMe' => $transaction->seller_id === $user->id
-                ],
-                'product' => [
-                    'name' => $transaction->product->title,
-                    'category' => $transaction->product->category->name,
-                    'url' => $transaction->product->link ? $this->shortenUrl($transaction->product->link) : 'N/A',
-                    'condition' => $transaction->product->condition
-                ],
-                'delivery' => [
-                    'address' => $transaction->delivery_address,
-                    'shipping' => [
-                        'provider' => $transaction->shippingCompany->name,
-                        'cost' => $transaction->shippingCompany->price,
-                        'payer' => $transaction->shipping_cost_on
-                    ]
-                ]
-            ];
+            return $this->formatTransactionForFrontend($transaction, $user);
         });
 
         return Inertia::render('Transaction/Index', [
@@ -230,19 +191,32 @@ class TransactionController extends Controller
                 $formattedAddress = $deliveryAddress;
             }
 
+            // Set confirmation deadline
+            $confirmationDeadline = now()->addHours($timeToConfirmHours);
+
             // Create transaction
             $transaction = \App\Models\Transaction::create([
                 'buyer_id' => $buyerId,
                 'seller_id' => $sellerId,
+                'created_by_user_id' => $user->id,
                 'product_id' => $product->id,
                 'type' => $validated['parties']['isPublic'] ? 'public' : 'private',
-                'status' => \App\TransactionStatus::PENDING->value,
+                'status' => $buyerId && $sellerId ? \App\TransactionStatus::WAITING_CONFIRMATION->value : \App\TransactionStatus::PENDING->value,
                 'delivery_address' => $formattedAddress,
                 'shipping_company_id' => $validated['delivery']['shipping']['provider']['id'],
                 'shipping_cost_on' => $validated['delivery']['shipping']['payer'],
                 'shipping_time' => $timeToPostHours,
                 'offer_deadline' => $timeToConfirmHours,
+                'confirmation_deadline' => $confirmationDeadline,
             ]);
+
+            // Auto-confirm for the creator
+            if ($validated['parties']['role'] === 'buyer') {
+                $transaction->buyer_confirmed_at = now();
+            } else {
+                $transaction->seller_confirmed_at = now();
+            }
+            $transaction->save();
 
             // Update product with transaction_id to establish bidirectional relationship
             $product->update(['transaction_id' => $transaction->id]);
@@ -377,6 +351,172 @@ class TransactionController extends Controller
     }
 
     /**
+     * Confirm transaction by the invited party
+     */
+    public function confirm($id, Request $request)
+    {
+        try {
+            $user = Auth::user();
+            $transaction = \App\Models\Transaction::with(['buyer', 'seller', 'creator'])->findOrFail($id);
+
+            // Check if user is part of this transaction
+            if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You are not authorized to confirm this transaction.'
+                ], 403);
+            }
+
+            // Check if transaction is in the right status
+            if ($transaction->status !== \App\TransactionStatus::WAITING_CONFIRMATION->value) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Transaction is not in a confirmable state.'
+                ], 400);
+            }
+
+            // Check if user is not the creator (creator is auto-confirmed)
+            if ($transaction->created_by_user_id === $user->id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You have already confirmed this transaction.'
+                ], 400);
+            }
+
+            // Check confirmation deadline
+            if ($transaction->confirmation_deadline && $transaction->confirmation_deadline->isPast()) {
+                $transaction->update(['status' => \App\TransactionStatus::EXPIRED->value]);
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Confirmation deadline has passed. Transaction has been expired.'
+                ], 400);
+            }
+
+            // Confirm the transaction for the current user
+            if ($transaction->buyer_id === $user->id) {
+                $transaction->buyer_confirmed_at = now();
+            } else {
+                $transaction->seller_confirmed_at = now();
+            }
+
+            // Check if both parties have confirmed
+            if ($transaction->buyer_confirmed_at && $transaction->seller_confirmed_at) {
+                $transaction->status = \App\TransactionStatus::ACCEPTED->value;
+            }
+
+            $transaction->save();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Transaction confirmed successfully.',
+                'transaction' => $this->formatTransactionForFrontend($transaction, $user)
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Transaction confirmation failed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while confirming the transaction.'
+            ], 500);
+        }
+    }
+
+    /**
+     * Refuse transaction by the invited party
+     */
+    public function refuse($id, Request $request)
+    {
+        try {
+            $user = Auth::user();
+            $transaction = \App\Models\Transaction::with(['buyer', 'seller', 'creator'])->findOrFail($id);
+
+            // Check if user is part of this transaction
+            if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You are not authorized to refuse this transaction.'
+                ], 403);
+            }
+
+            // Check if transaction is in the right status
+            if ($transaction->status !== \App\TransactionStatus::WAITING_CONFIRMATION->value) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Transaction is not in a refusable state.'
+                ], 400);
+            }
+
+            // Check if user is not the creator
+            if ($transaction->created_by_user_id === $user->id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You cannot refuse a transaction you created.'
+                ], 400);
+            }
+
+            // Refuse the transaction
+            $transaction->update(['status' => \App\TransactionStatus::REJECTED->value]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Transaction refused successfully.',
+                'transaction' => $this->formatTransactionForFrontend($transaction, $user)
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Transaction refusal failed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while refusing the transaction.'
+            ], 500);
+        }
+    }
+
+    /**
+     * Format transaction data for frontend
+     */
+    private function formatTransactionForFrontend($transaction, $user)
+    {
+        $isBuyer = $transaction->buyer_id === $user->id;
+        
+        return [
+            'id' => $transaction->id,
+            'type' => $isBuyer ? 'buy' : 'sell',
+            'status' => $this->mapTransactionStatus($transaction->status),
+            'price' => number_format($transaction->product->price, 2),
+            'created_at' => $transaction->created_at->format('Y-m-d H:i'),
+            'createdBy' => $transaction->created_by_user_id,
+            'currentUserId' => $user->id,
+            'confirmedUsers' => array_filter([
+                $transaction->buyer_confirmed_at ? $transaction->buyer_id : null,
+                $transaction->seller_confirmed_at ? $transaction->seller_id : null,
+            ]),
+            'buyer' => [
+                'id' => $transaction->buyer_id,
+                'name' => $transaction->buyer->name,
+                'phone' => $transaction->buyer->phone_number ?? 'N/A',
+                'avatar' => $transaction->buyer->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->buyer->id % 10),
+                'verified' => $transaction->buyer->verified ?? false,
+                'isMe' => $transaction->buyer_id === $user->id
+            ],
+            'seller' => [
+                'id' => $transaction->seller_id,
+                'name' => $transaction->seller->name,
+                'phone' => $transaction->seller->phone_number ?? 'N/A',
+                'avatar' => $transaction->seller->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->seller->id % 10),
+                'verified' => $transaction->seller->verified ?? false,
+                'isMe' => $transaction->seller_id === $user->id
+            ],
+            'product' => [
+                'name' => $transaction->product->title,
+                'category' => $transaction->product->category->name,
+                'url' => $transaction->product->link ? $this->shortenUrl($transaction->product->link) : 'N/A',
+                'condition' => $transaction->product->condition
+            ],
+        ];
+    }
+
+    /**
      * Map transaction status from enum to frontend status
      */
     private function mapTransactionStatus($status)
@@ -384,6 +524,8 @@ class TransactionController extends Controller
         switch ($status) {
             case \App\TransactionStatus::PENDING->value:
                 return 'pending_join';
+            case \App\TransactionStatus::WAITING_CONFIRMATION->value:
+                return 'waiting_confirmation';
             case \App\TransactionStatus::ACCEPTED->value:
                 return 'waiting_payment';
             case \App\TransactionStatus::COMPLETED->value:
@@ -404,6 +546,8 @@ class TransactionController extends Controller
                 return 'dispute';
             case \App\TransactionStatus::REFUNDED->value:
                 return 'refunded';
+            case \App\TransactionStatus::REJECTED->value:
+                return 'canceled';
             default:
                 return 'pending_join';
         }

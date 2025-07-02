@@ -42,6 +42,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/transaction', [TransactionController::class, 'store'])->name('transaction.store');
     Route::get('/transaction/success', [TransactionController::class, 'success'])->name('transaction.success');
     Route::get('/transaction/{id}', [TransactionController::class, 'show'])->name('transaction.show');
+    Route::post('/transaction/{id}/confirm', [TransactionController::class, 'confirm'])->name('transaction.confirm');
+    Route::post('/transaction/{id}/refuse', [TransactionController::class, 'refuse'])->name('transaction.refuse');
     Route::get('/transaction/api/recent-users', [TransactionController::class, 'recentUsers'])->name('transaction.api.recent-users');
     Route::get('/transaction/api/addresses/{role}/{partiesId}', [TransactionController::class, 'getAddresses'])->name('transaction.api.addresses');
     Route::get('/transaction/api/shipping-providers', [TransactionController::class, 'getShippingProviders'])->name('transaction.api.shipping-providers');

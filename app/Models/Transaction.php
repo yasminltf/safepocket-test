@@ -7,7 +7,13 @@ use App\TransactionStatus;
 
 class Transaction extends Model
 {
-    protected $fillable = ['buyer_id', 'seller_id', 'product_id', 'type', 'status', 'delivery_address', 'shipping_company_id', 'shipping_cost_on', 'shipping_time', 'offer_deadline', 'tracking_number'];
+    protected $fillable = ['buyer_id', 'seller_id', 'created_by_user_id', 'product_id', 'type', 'status', 'delivery_address', 'shipping_company_id', 'shipping_cost_on', 'shipping_time', 'offer_deadline', 'tracking_number', 'buyer_confirmed_at', 'seller_confirmed_at', 'confirmation_deadline'];
+
+    protected $casts = [
+        'buyer_confirmed_at' => 'datetime',
+        'seller_confirmed_at' => 'datetime',
+        'confirmation_deadline' => 'datetime',
+    ];
 
     public function product()
     {
@@ -27,6 +33,11 @@ class Transaction extends Model
     public function seller()
     {
         return $this->belongsTo(User::class, 'seller_id');
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by_user_id');
     }
 
 
