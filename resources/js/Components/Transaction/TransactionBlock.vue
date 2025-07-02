@@ -1,8 +1,8 @@
 <script setup>
 import Icon from '@/Components/Icon.vue';
 import ConfirmationPopup from '@/Components/Chat/Popups/ConfirmationPopup.vue';
-import { ref } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { ref, computed } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 
 const props = defineProps({
@@ -11,6 +11,8 @@ const props = defineProps({
         required: true
     }
 });
+
+
 
 const isExpanded = ref(false);
 const isStep1Expanded = ref(false);
@@ -98,6 +100,24 @@ const shouldShowActionButtons = (step) => {
     }
 };
 
+// Get current user ID consistently
+const getCurrentUserId = () => {
+    const page = usePage();
+    return props.transaction.currentUserId || 
+           props.transaction.auth?.user?.id || 
+           page.props.auth?.user?.id ||
+           window.Laravel?.user?.id;
+};
+
+// Computed property for current user ID to make it reactive
+const currentUserId = computed(() => {
+    const page = usePage();
+    return props.transaction.currentUserId || 
+           props.transaction.auth?.user?.id || 
+           page.props.auth?.user?.id ||
+           window.Laravel?.user?.id;
+});
+
 // Check if confirmation button should be shown
 const shouldShowConfirmationButton = () => {
     const status = props.transaction.status;
@@ -105,24 +125,54 @@ const shouldShowConfirmationButton = () => {
         return false;
     }
     
-    // Get current user ID from auth or props
-    const currentUserId = props.transaction.currentUserId || props.transaction.auth?.user?.id;
-    const createdBy = props.transaction.createdBy;
+    // Get current user ID from computed property
+    const userId = currentUserId.value;
+    if (!userId) return false;
     
-    // Show confirmation button only for the party that didn't create the transaction
-    return currentUserId && createdBy && currentUserId !== createdBy;
+    // Show confirmation button only for the user who didn't create the transaction
+    const isCurrentUserCreator = userId === props.transaction.createdBy;
+    
+    return !isCurrentUserCreator;
 };
 
 // Check if user has confirmed
 const isUserConfirmed = (userId) => {
     // This should come from backend - list of users who have confirmed
     const confirmedUsers = props.transaction.confirmedUsers || [];
-    return confirmedUsers.includes(userId);
+    
+    // Debug the structure
+    console.log('confirmedUsers debug:', {
+        confirmedUsers,
+        type: typeof confirmedUsers,
+        isArray: Array.isArray(confirmedUsers),
+        userId,
+        transaction: props.transaction.id
+    });
+    
+    // Handle both array and object formats
+    if (Array.isArray(confirmedUsers)) {
+        return confirmedUsers.includes(userId);
+    } else if (typeof confirmedUsers === 'object') {
+        return Object.values(confirmedUsers).includes(userId);
+    }
+    
+    return false;
 };
 
-// Check if user is the creator
+// Check if user is the creator (using the correct createdBy field from backend)
 const isCreator = (userId) => {
     return userId === props.transaction.createdBy;
+};
+
+
+
+// Check if user should show as confirmed
+const shouldShowAsConfirmed = (userId) => {
+    // User is confirmed if they're in the confirmedUsers array OR if they created the transaction
+    const confirmed = isUserConfirmed(userId);
+    const creator = isCreator(userId);
+    
+    return confirmed || creator;
 };
 
 // Handle confirmation modal
@@ -408,7 +458,7 @@ const hasDeadline = (step) => {
                                         <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.buyer.phone }}</div>
                                     </div>
                                 </div>
-                                <div v-if="isUserConfirmed(transaction.buyer.id) || isCreator(transaction.buyer.id)" 
+                                <div v-if="shouldShowAsConfirmed(transaction.buyer.id)" 
                                      class="text-ex-success dark:text-dark-ex-success font-semibold">
                                     <div class="text-ex-success dark:text-dark-ex-success">
                                         <Icon name="tick-circle" size="xl" />
@@ -428,7 +478,7 @@ const hasDeadline = (step) => {
                                         <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.seller.phone }}</div>
                                     </div>
                                 </div>
-                                <div v-if="isUserConfirmed(transaction.seller.id) || isCreator(transaction.seller.id)" 
+                                <div v-if="shouldShowAsConfirmed(transaction.seller.id)" 
                                      class="text-ex-success dark:text-dark-ex-success font-semibold">
                                     <div class="text-ex-success dark:text-dark-ex-success">
                                         <Icon name="tick-circle" size="xl" />
@@ -440,7 +490,7 @@ const hasDeadline = (step) => {
                             </div>
                         </div>
 
-                        <!-- Action buttons for confirmation step -->
+                                                <!-- Action buttons for confirmation step -->
                         <div v-if="shouldShowConfirmationButton()" class="flex gap-2 mt-4">
                             <button @click="openConfirmationModal" class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl">
                                 {{ $t('chat.popups.confirmation.confirm') }}
