@@ -33,6 +33,34 @@ class WalletController extends Controller
     }
 
     /**
+     * Process deposit - Handle deposit payment processing
+     * 
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function processDeposit(Request $request)
+    {
+        $validated = $request->validate([
+            'amount' => 'required|numeric|min:1',
+            'payment_method' => 'required|in:onlineBanking,card,invoice'
+        ]);
+
+        $user = Auth::user();
+        $amount = (float) $validated['amount'];
+
+        // For now, we'll just add the amount directly to the user's balance
+        // In a real implementation, you would integrate with a payment provider
+        $user->balance += $amount;
+        $user->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Deposit successful!',
+            'new_balance' => $user->balance
+        ]);
+    }
+
+    /**
      * Withdraw - This is the withdrawal page.
      * 
      * @return \Inertia\Response

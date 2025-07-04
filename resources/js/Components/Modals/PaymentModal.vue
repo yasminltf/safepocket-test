@@ -25,10 +25,7 @@ const activeTab = ref('wallet');
 const isProcessing = ref(false);
 
 const totalAmount = computed(() => {
-    const price = parseFloat(props.transaction.price || 0);
-    const shippingCost = parseFloat(props.transaction.shippingCost || 3.20);
-    const fee = parseFloat(props.transaction.fee || 4.00);
-    return price + shippingCost + fee;
+    return props.transaction.paymentBreakdown?.total || parseFloat(props.transaction.price || 0);
 });
 
 const formattedWalletBalance = computed(() => {
@@ -86,6 +83,10 @@ const closeModal = () => {
     activeTab.value = 'wallet';
     isProcessing.value = false;
 };
+
+const goToDeposit = () => {
+    window.location.href = route('wallet.deposit');
+};
 </script>
 
 <template>
@@ -138,7 +139,10 @@ const closeModal = () => {
                     </div>
 
                     <!-- Deposit Button -->
-                    <button class="w-full bg-transparent border-2 border-ex-success text-ex-success font-semibold py-3 px-4 rounded-xl hover:bg-ex-success hover:text-white transition-all duration-200">
+                    <button 
+                        @click="goToDeposit"
+                        class="w-full bg-transparent border-2 border-ex-success text-ex-success font-semibold py-3 px-4 rounded-xl hover:bg-ex-success hover:text-white transition-all duration-200"
+                    >
                         <div class="flex items-center justify-center gap-2">
                             <Icon name="Plus-3" size="lg" />
                             {{ $t('payment.depositToWallet') }}

@@ -25,12 +25,37 @@ const buttonText = computed(() => {
     return `${t('wallet.deposit.totalPay')} ${t('currency.euro')}${(amount + fee).toLocaleString()}`;
 });
 
-const handleNext = () => {
-    // Handle next step logic here
-    console.log('Next step with:', {
-        amount: depositAmount.value,
-        paymentMethod: selectedPaymentMethod.value
-    });
+const handleNext = async () => {
+    if (!depositAmount.value || !selectedPaymentMethod.value) {
+        return;
+    }
+
+    try {
+        const response = await fetch(route('wallet.deposit.process'), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify({
+                amount: depositAmount.value,
+                payment_method: selectedPaymentMethod.value
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            alert(`Deposit successful! Your new balance is €${data.new_balance}`);
+            // Redirect to wallet page
+            window.location.href = route('wallet.index');
+        } else {
+            alert('Deposit failed: ' + data.message);
+        }
+    } catch (error) {
+        console.error('Deposit error:', error);
+        alert('An error occurred while processing your deposit.');
+    }
 };
 </script>
 

@@ -19,29 +19,42 @@ const props = defineProps({
 const showPaymentModal = ref(false);
 
 const productPrice = computed(() => {
-    return parseFloat(props.transaction.price || 999.00);
+    return props.transaction.paymentBreakdown?.productPrice || parseFloat(props.transaction.price || 999.00);
 });
 
 const shippingCost = computed(() => {
-    return parseFloat(props.transaction.shippingCost || 3.20);
+    // Only show shipping cost if current user is paying for it
+    if (!isCurrentUserPayingShipping.value) {
+        return 0;
+    }
+    return props.transaction.paymentBreakdown?.shippingCost || 0;
 });
 
 const fee = computed(() => {
-    return parseFloat(props.transaction.fee || 4.00);
+    return props.transaction.paymentBreakdown?.commission || 0;
 });
 
 const totalAmount = computed(() => {
-    return productPrice.value + shippingCost.value + fee.value;
+    return props.transaction.paymentBreakdown?.total || (productPrice.value + shippingCost.value + fee.value);
 });
 
 const timeLeftToConfirm = computed(() => {
-    // This should come from backend calculation
-    return '4h';
+    return props.transaction.timeLeftToConfirm || '4h';
 });
 
 const deliveryTimeToPost = computed(() => {
-    // This should come from backend
-    return '2h';
+    return props.transaction.deliveryTimeToPost || '2h';
+});
+
+const shippingCostPayer = computed(() => {
+    return props.transaction.shippingCostOn || 'buyer';
+});
+
+const isCurrentUserPayingShipping = computed(() => {
+    // If current user is buyer and shipping cost is on buyer, or if current user is seller and shipping cost is on seller
+    const userType = props.transaction.type; // 'buy' means current user is buyer, 'sell' means current user is seller
+    return (userType === 'buy' && shippingCostPayer.value === 'buyer') || 
+           (userType === 'sell' && shippingCostPayer.value === 'seller');
 });
 
 const openPaymentModal = () => {
@@ -94,19 +107,19 @@ const formatPrice = (price) => {
                         <Icon name="arrow-left" size="xl" />
                     </button>
                     <h1 class="text-ex-white dark:text-dark-ex-black font-bold text-xl">
-                        {{ $t('payment.payment') }}
+                        {{ $t('payment.title') }}
                     </h1>
                 </div>
             </div>
         </div>
 
         <!-- Main Content -->
-        <div class="bg-ex-gray1 dark:bg-dark-ex-gray1 min-h-screen p-6">
-            <div class="max-w-md mx-auto space-y-6">
+        <div class="bg-ex-black dark:bg-dark-ex-white min-h-screen">
+            <div class="max-w-md mx-auto">
                 
                 <!-- Product Summary Section -->
-                <div class="bg-ex-black dark:bg-dark-ex-white rounded-xl p-6">
-                    <div class="flex items-center gap-3 mb-4">
+                <div class="p-6 border-b border-ex-gray2 dark:border-dark-ex-gray2">
+                    <div class="flex items-center gap-3">
                         <div class="bg-ex-gray2 dark:bg-dark-ex-gray2 p-3 rounded-xl">
                             <Icon name="box" size="xl" class="text-ex-black1 dark:text-dark-ex-black1" />
                         </div>
@@ -120,7 +133,7 @@ const formatPrice = (price) => {
                 </div>
 
                 <!-- Transaction Details -->
-                <div class="bg-ex-black dark:bg-dark-ex-white rounded-xl p-6 space-y-6">
+                <div class="p-6 space-y-6">
                     <!-- Product Info -->
                     <div>
                         <h2 class="text-ex-white dark:text-dark-ex-black font-bold text-xl mb-2">
@@ -168,9 +181,6 @@ const formatPrice = (price) => {
                             </span>
                         </div>
 
-                        <!-- Divider -->
-                        <hr class="border-ex-gray2 dark:border-dark-ex-gray2">
-
                         <!-- Total -->
                         <div class="flex items-center justify-between">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('payment.total') }}:</span>
@@ -182,7 +192,7 @@ const formatPrice = (price) => {
                 </div>
 
                 <!-- Delivery Details Section -->
-                <div class="bg-ex-black dark:bg-dark-ex-white rounded-xl p-6">
+                <div class="border-t border-ex-gray2 dark:border-dark-ex-gray2 p-6">
                     <div class="flex items-center gap-3 mb-6">
                         <div class="bg-ex-gray2 dark:bg-dark-ex-gray2 p-3 rounded-xl">
                             <Icon name="box" size="xl" class="text-ex-black1 dark:text-dark-ex-black1" />
@@ -220,7 +230,7 @@ const formatPrice = (price) => {
                             <div class="flex items-center justify-between flex-1">
                                 <div>
                                     <h4 class="text-ex-white dark:text-dark-ex-black font-semibold mb-1">
-                                        {{ $t('payment.timeLeftToConfirmInvitation') }}
+                                        {{ $t('payment.timeLeftToConfirm') }}
                                     </h4>
                                 </div>
                                 <span class="text-ex-white dark:text-dark-ex-black font-bold">
@@ -246,7 +256,7 @@ const formatPrice = (price) => {
                                     {{ $t('payment.shippingDelivery') }}
                                 </span>
                                 <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
-                                    {{ transaction.shipping_company?.name || 'Omniva' }}
+                                    {{ transaction.shippingCompanyName || transaction.shipping_company?.name || 'Omniva' }}
                                 </span>
                             </div>
 
@@ -266,7 +276,8 @@ const formatPrice = (price) => {
                                     {{ $t('payment.shippingCostQuestion') }}
                                 </span>
                                 <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
-                                    {{ $t('payment.buyer') }} ({{ $t('payment.me') }})
+                                    {{ shippingCostPayer === 'buyer' ? $t('payment.buyer') : $t('payment.seller') }}
+                                    {{ isCurrentUserPayingShipping ? `(${$t('payment.me')})` : '' }}
                                 </span>
                             </div>
                         </div>
@@ -274,12 +285,14 @@ const formatPrice = (price) => {
                 </div>
 
                 <!-- Continue to Pay Button -->
-                <button 
-                    @click="openPaymentModal"
-                    class="w-full bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-4 px-6 rounded-xl hover:bg-ex-success/90 transition-all duration-200"
-                >
-                    {{ $t('payment.continueToPay') }}
-                </button>
+                <div class="p-6">
+                    <button 
+                        @click="openPaymentModal"
+                        class="w-full bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-4 px-6 rounded-xl hover:bg-ex-success/90 transition-all duration-200"
+                    >
+                        {{ $t('payment.continueToPay') }}
+                    </button>
+                </div>
             </div>
         </div>
     </AppLayout>

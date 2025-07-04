@@ -10,6 +10,7 @@ use App\Models\Category;
 use App\Models\User;
 use App\Models\Address;
 use App\Models\ShippingCompany;
+use App\Services\CommissionService;
 
 class TransactionController extends Controller
 {
@@ -344,16 +345,22 @@ class TransactionController extends Controller
                 ->with('error', 'Transaction is not ready for payment');
         }
 
+        // Calculate payment breakdown using the service
+        $paymentBreakdown = CommissionService::calculatePaymentBreakdown($transaction, $user);
+
         // Format transaction for frontend
         $formattedTransaction = $this->formatTransactionForFrontend($transaction, $user);
         
-        // Add payment specific data
-        $formattedTransaction['shippingCost'] = 3.20; // This should come from shipping company
-        $formattedTransaction['fee'] = 4.00; // Platform fee
+        // Add accurate payment data
+        $formattedTransaction['paymentBreakdown'] = $paymentBreakdown;
+        $formattedTransaction['shippingCostOn'] = $transaction->shipping_cost_on;
+        $formattedTransaction['shippingCompanyName'] = $transaction->shippingCompany->name;
+        $formattedTransaction['timeLeftToConfirm'] = $this->calculateTimeLeft($transaction->confirmation_deadline);
+        $formattedTransaction['deliveryTimeToPost'] = $this->formatTimeFromHours($transaction->shipping_time);
         
         return Inertia::render('Transaction/Payment', [
             'transaction' => $formattedTransaction,
-            'userWalletBalance' => $user->wallet_balance ?? 1400.00, // Get from user's wallet
+            'userWalletBalance' => $user->balance ?? 0, // Get from user's wallet
         ]);
     }
 
@@ -361,7 +368,10 @@ class TransactionController extends Controller
     {
         try {
             $user = Auth::user();
-            $transaction = \App\Models\Transaction::findOrFail($id);
+            $transaction = \App\Models\Transaction::with([
+                'product',
+                'shippingCompany'
+            ])->findOrFail($id);
 
             // Validate request
             $validated = $request->validate([
@@ -385,11 +395,22 @@ class TransactionController extends Controller
                 ], 400);
             }
 
+            // Calculate and validate payment amount
+            $paymentBreakdown = CommissionService::calculatePaymentBreakdown($transaction, $user);
+            $expectedAmount = $paymentBreakdown['total'];
+
+            if (abs($validated['amount'] - $expectedAmount) > 0.01) { // Allow for small rounding differences
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Payment amount does not match expected total.'
+                ], 400);
+            }
+
             // Process wallet payment
             if ($validated['method'] === 'wallet') {
-                $walletBalance = $user->wallet_balance ?? 0;
+                $walletBalance = $user->balance ?? 0;
                 
-                if ($walletBalance < $validated['amount']) {
+                if ($walletBalance < $expectedAmount) {
                     return response()->json([
                         'success' => false,
                         'message' => 'Insufficient wallet balance.'
@@ -397,7 +418,7 @@ class TransactionController extends Controller
                 }
 
                 // Deduct from wallet (you should have a proper wallet system)
-                // $user->wallet_balance -= $validated['amount'];
+                // $user->balance -= $expectedAmount;
                 // $user->save();
 
                 // Update transaction status
@@ -479,6 +500,50 @@ class TransactionController extends Controller
         }
         
         return 60; // Default to 60 minutes
+    }
+
+    /**
+     * Calculate time left from a deadline
+     */
+    private function calculateTimeLeft($deadline)
+    {
+        if (!$deadline) return '0h';
+        
+        $now = now();
+        $diff = $now->diffInHours($deadline, false);
+        
+        if ($diff <= 0) return '0h';
+        if ($diff < 24) return $diff . 'h';
+        
+        $days = intval($diff / 24);
+        $hours = $diff % 24;
+        
+        if ($hours > 0) {
+            return $days . 'd ' . $hours . 'h';
+        }
+        
+        return $days . 'd';
+    }
+
+    /**
+     * Format time from hours to readable string
+     */
+    private function formatTimeFromHours($hours)
+    {
+        if (!$hours) return '0h';
+        
+        if ($hours < 24) {
+            return $hours . 'h';
+        }
+        
+        $days = intval($hours / 24);
+        $remainingHours = $hours % 24;
+        
+        if ($remainingHours > 0) {
+            return $days . 'd ' . $remainingHours . 'h';
+        }
+        
+        return $days . 'd';
     }
 
     /**
