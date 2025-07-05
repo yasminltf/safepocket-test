@@ -2,6 +2,8 @@
 import { ref, computed } from 'vue';
 import BaseModal from './BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
+import PaymentPinModal from './PaymentPinModal.vue';
+import PaymentConfirmModal from './PaymentConfirmModal.vue';
 import axios from 'axios';
 
 const props = defineProps({
@@ -23,6 +25,8 @@ const emit = defineEmits(['close', 'payment-success']);
 
 const activeTab = ref('wallet');
 const isProcessing = ref(false);
+const showPinModal = ref(false);
+const showConfirmModal = ref(false);
 
 const totalAmount = computed(() => {
     return props.transaction.paymentBreakdown?.total || parseFloat(props.transaction.price || 0);
@@ -46,42 +50,39 @@ const handlePayByWallet = async () => {
         return;
     }
 
-    isProcessing.value = true;
-    
-    try {
-        const response = await axios.post(route('transaction.pay', props.transaction.id), {
-            method: 'wallet',
-            amount: totalAmount.value
-        });
-        
-        if (response.data.success) {
-            emit('payment-success', {
-                method: 'wallet',
-                amount: totalAmount.value,
-                transaction: response.data.transaction
-            });
-            
-            closeModal();
-        } else {
-            console.error('Payment failed:', response.data.message);
-            alert(response.data.message);
-        }
-    } catch (error) {
-        console.error('Payment failed:', error);
-        if (error.response?.data?.message) {
-            alert(error.response.data.message);
-        } else {
-            alert('An error occurred while processing the payment.');
-        }
-    } finally {
-        isProcessing.value = false;
-    }
+    // Show PIN verification modal
+    showPinModal.value = true;
+};
+
+const handlePinVerified = () => {
+    // Close PIN modal and show confirmation modal
+    showPinModal.value = false;
+    showConfirmModal.value = true;
+};
+
+const handlePinError = (error) => {
+    console.error('PIN verification failed:', error);
+    // PIN modal will show the error, no need to do anything else
+};
+
+const handlePaymentSuccess = (paymentData) => {
+    showConfirmModal.value = false;
+    emit('payment-success', paymentData);
+    closeModal();
+};
+
+const handlePaymentError = (errorMessage) => {
+    showConfirmModal.value = false;
+    console.error('Payment failed:', errorMessage);
+    alert(errorMessage);
 };
 
 const closeModal = () => {
     emit('close');
     activeTab.value = 'wallet';
     isProcessing.value = false;
+    showPinModal.value = false;
+    showConfirmModal.value = false;
 };
 
 const goToDeposit = () => {
@@ -269,5 +270,24 @@ const goToDeposit = () => {
                 </div>
             </div>
         </div>
+
+        <!-- PIN Verification Modal -->
+        <PaymentPinModal
+            :show="showPinModal"
+            :amount="totalAmount"
+            @update:show="showPinModal = $event"
+            @pin-verified="handlePinVerified"
+            @pin-error="handlePinError"
+        />
+
+        <!-- Payment Confirmation Modal -->
+        <PaymentConfirmModal
+            :show="showConfirmModal"
+            :amount="totalAmount"
+            :transaction="transaction"
+            @update:show="showConfirmModal = $event"
+            @payment-success="handlePaymentSuccess"
+            @payment-error="handlePaymentError"
+        />
     </BaseModal>
 </template> 

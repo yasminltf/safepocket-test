@@ -417,13 +417,13 @@ class TransactionController extends Controller
                     ], 400);
                 }
 
-                // Deduct from wallet (you should have a proper wallet system)
-                // $user->balance -= $expectedAmount;
-                // $user->save();
+                // Deduct from wallet
+                $user->balance -= $expectedAmount;
+                $user->save();
 
-                // Update transaction status
+                // Update transaction status to COMPLETED (payment successful, waiting for seller to ship)
                 $transaction->update([
-                    'status' => \App\TransactionStatus::SHIPPED->value, // or whatever status comes after payment
+                    'status' => \App\TransactionStatus::COMPLETED->value,
                 ]);
 
                 return response()->json([
