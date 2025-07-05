@@ -290,10 +290,10 @@ const shouldShowStep = (step) => {
     return true; // Show all steps always
 };
 
-// Check if step can be expanded (only current step)
+// Check if step can be expanded (current step OR completed steps with details)
 const canExpandStep = (step) => {
     const stepStatus = getStepStatus(step);
-    return stepStatus === 'pending';
+    return stepStatus === 'pending' || stepStatus === 'completed';
 };
 
 // Get deadline for each step
@@ -332,6 +332,31 @@ const handleShippingSubmitted = (updatedTransaction) => {
     // Handle successful shipping submission
     // You can emit an event or refresh the page
     window.location.reload();
+};
+
+// Handle delivery confirmation
+const handleDeliveryConfirmation = async () => {
+    try {
+        const response = await axios.post(route('transaction.confirm-delivery', props.transaction.id));
+        
+        if (response.data.success) {
+            // Show success message
+            console.log('Delivery confirmed successfully');
+            
+            // Refresh the page to show updated data
+            window.location.reload();
+        } else {
+            console.error('Failed to confirm delivery:', response.data.message);
+            alert(response.data.message);
+        }
+    } catch (error) {
+        console.error('Error confirming delivery:', error);
+        if (error.response?.data?.message) {
+            alert(error.response.data.message);
+        } else {
+            alert('An error occurred while confirming delivery.');
+        }
+    }
 };
 </script>
 
@@ -627,6 +652,39 @@ const handleShippingSubmitted = (updatedTransaction) => {
                                     {{ $t('common.cancel') }}
                                 </button>
                             </div>
+                            
+                            <!-- Shipping details for completed step -->
+                            <div v-if="getStepStatus(3) === 'completed' && transaction.shipping" class="mt-4 p-3 bg-ex-gray2 dark:bg-dark-ex-gray3 rounded-xl">
+                                <div class="text-ex-black1 dark:text-dark-ex-black3 font-semibold mb-2">
+                                    {{ $t('shipping.details') }}
+                                </div>
+                                <div class="space-y-2 text-sm">
+                                    <div class="flex justify-between">
+                                        <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('shipping.trackingCode') }}:</span>
+                                        <span class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.shipping.tracking_code }}</span>
+                                    </div>
+                                    <div v-if="transaction.shipping.website" class="flex justify-between">
+                                        <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('shipping.website') }}:</span>
+                                        <span class="text-ex-black1 dark:text-dark-ex-black3">{{ transaction.shipping.website }}</span>
+                                    </div>
+                                    <div v-if="transaction.shipping.description" class="flex justify-between">
+                                        <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('shipping.description') }}:</span>
+                                        <span class="text-ex-black1 dark:text-dark-ex-black3">{{ transaction.shipping.description }}</span>
+                                    </div>
+                                    <div v-if="transaction.shipping.shipped_at" class="flex justify-between">
+                                        <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('shipping.shippedAt') }}:</span>
+                                        <span class="text-ex-black1 dark:text-dark-ex-black3">{{ transaction.shipping.shipped_at }}</span>
+                                    </div>
+                                    <div v-if="transaction.shipping.receipt_path" class="mt-3">
+                                        <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ $t('shipping.receipt') }}:</span>
+                                        <div class="mt-1">
+                                            <img :src="`/storage/${transaction.shipping.receipt_path}`" 
+                                                 alt="Shipping receipt" 
+                                                 class="max-w-full h-32 object-cover rounded-lg border border-ex-gray3 dark:border-dark-ex-gray4">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -661,7 +719,7 @@ const handleShippingSubmitted = (updatedTransaction) => {
                         
                         <!-- Action buttons for delivery step -->
                         <div v-if="shouldShowActionButtons(4)" class="flex gap-2">
-                            <button class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl">
+                            <button @click="handleDeliveryConfirmation" class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl">
                                 {{ $t('chat.popups.deliveryConfirmation.confirm') }}
                             </button>
                             <button class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">

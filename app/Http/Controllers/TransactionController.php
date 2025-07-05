@@ -25,7 +25,8 @@ class TransactionController extends Controller
             'buyer',
             'seller',
             'creator',
-            'shippingCompany'
+            'shippingCompany',
+            'shipping'
         ])
         ->where(function($query) use ($user) {
             $query->where('buyer_id', $user->id)
@@ -332,7 +333,8 @@ class TransactionController extends Controller
             'buyer',
             'seller',
             'creator',
-            'shippingCompany'
+            'shippingCompany',
+            'shipping'
         ])->findOrFail($id);
 
         // Check if user is part of this transaction
@@ -710,6 +712,13 @@ class TransactionController extends Controller
                 'url' => $transaction->product->link ? $this->shortenUrl($transaction->product->link) : 'N/A',
                 'condition' => $transaction->product->condition
             ],
+            'shipping' => $transaction->shipping ? [
+                'tracking_code' => $transaction->shipping->tracking_code,
+                'website' => $transaction->shipping->website,
+                'description' => $transaction->shipping->description,
+                'receipt_path' => $transaction->shipping->receipt_path,
+                'shipped_at' => $transaction->shipping->shipped_at?->format('Y-m-d H:i'),
+            ] : null,
         ];
     }
 
@@ -909,6 +918,63 @@ class TransactionController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'An error occurred while submitting shipping details.'
+            ], 500);
+        }
+    }
+
+    /**
+     * Handle delivery confirmation by buyer
+     */
+    public function confirmDelivery($id, Request $request)
+    {
+        try {
+            $user = Auth::user();
+            $transaction = \App\Models\Transaction::with([
+                'product',
+                'buyer',
+                'seller',
+                'shipping'
+            ])->findOrFail($id);
+
+            // Check if user is the buyer
+            if ($transaction->buyer_id !== $user->id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Only the buyer can confirm delivery for this transaction.'
+                ], 403);
+            }
+
+            // Check if transaction is in the right status (shipped)
+            if ($transaction->status !== \App\TransactionStatus::SHIPPED->value) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Transaction is not in a deliverable state.'
+                ], 400);
+            }
+
+            // Update transaction status to delivered
+            $transaction->update([
+                'status' => \App\TransactionStatus::DELIVERED->value,
+            ]);
+
+            // Update shipping record with delivered_at timestamp
+            if ($transaction->shipping) {
+                $transaction->shipping->update([
+                    'delivered_at' => now()
+                ]);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Delivery confirmed successfully.',
+                'transaction' => $this->formatTransactionForFrontend($transaction, $user)
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Delivery confirmation failed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while confirming delivery.'
             ], 500);
         }
     }
