@@ -1,6 +1,7 @@
 <script setup>
 import Icon from '@/Components/Icon.vue';
 import ConfirmationPopup from '@/Components/Chat/Popups/ConfirmationPopup.vue';
+import ShippingModal from '@/Components/Modals/ShippingModal.vue';
 import { ref, computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
@@ -20,6 +21,7 @@ const isStep2Expanded = ref(false);
 const isStep3Expanded = ref(false);
 const isStep4Expanded = ref(false);
 const showConfirmationModal = ref(false);
+const showShippingModal = ref(false);
 
 const getStatusClass = (status) => {
     switch (status) {
@@ -316,6 +318,21 @@ const hasDeadline = (step) => {
     const stepStatus = getStepStatus(step);
     return stepStatus === 'pending' && getStepDeadline(step);
 };
+
+// Handle shipping modal
+const openShippingModal = () => {
+    showShippingModal.value = true;
+};
+
+const closeShippingModal = () => {
+    showShippingModal.value = false;
+};
+
+const handleShippingSubmitted = (updatedTransaction) => {
+    // Handle successful shipping submission
+    // You can emit an event or refresh the page
+    window.location.reload();
+};
 </script>
 
 <template>
@@ -388,7 +405,7 @@ const hasDeadline = (step) => {
                     <div class="flex items-center gap-2" :class="getStatusClass(transaction.status)">
                         <Icon :name="getStatusIcon(transaction.status)" size="xl" />
                         <span class="font-semibold">
-                            {{ $t(`transaction.status.${transaction.status === 'waiting_payment' ? 'waitingPayment' : transaction.status}`) }}
+                            {{ $t(`transaction.status.${transaction.status === 'waiting_payment' ? 'waitingPayment' : transaction.status === 'waiting_shipping' ? 'waitingShipping' : transaction.status}`) }}
                         </span>
                     </div>
                     <button @click.stop.prevent="toggleExpand"
@@ -575,14 +592,41 @@ const hasDeadline = (step) => {
                     <!-- Step 3 Content -->
                     <div v-if="isStep3Expanded && canExpandStep(3)" class="ml-8 space-y-4">
                         <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
-                            {{ $t('chat.steps.sellerMustSendBy') }} 6:00 PM.
+                            {{ $t('chat.steps.lastChanceToPost') }} 18:30
                         </div>
                         
-                        <!-- Action buttons for shipping step -->
-                        <div v-if="shouldShowActionButtons(3)" class="flex gap-2">
-                            <button class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl">
-                                {{ $t('chat.steps.markAsSent') }}
+                        <!-- Seller Info -->
+                        <div class="p-3 bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center gap-3">
+                                    <img :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-10 h-10 rounded-full">
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.seller.name }}</span>
+                                            <div v-if="transaction.seller.verified" class="text-ex-success dark:text-dark-ex-success">
+                                                <Icon name="tick-circle" size="lg" />
+                                            </div>
+                                        </div>
+                                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.seller.phone }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Recipient Address Button -->
+                            <button class="w-full mb-4 py-3 px-4 border-2 border-ex-gray3 dark:border-dark-ex-gray3 rounded-xl flex items-center justify-center gap-2 text-ex-gray4 dark:text-dark-ex-gray4">
+                                <Icon name="location" size="lg" />
+                                {{ $t('chat.steps.recipientAddress') }}
                             </button>
+                            
+                            <!-- Action buttons for shipping step -->
+                            <div v-if="shouldShowActionButtons(3)" class="flex gap-2">
+                                <button @click="openShippingModal" class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl">
+                                    {{ $t('chat.steps.iSent') }}
+                                </button>
+                                <button class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
+                                    {{ $t('common.cancel') }}
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -640,6 +684,14 @@ const hasDeadline = (step) => {
             @close="closeConfirmationModal"
             @confirm="handleConfirmTransaction"
             @refuse="handleRefuseTransaction"
+        />
+
+        <!-- Shipping Modal -->
+        <ShippingModal
+            :show="showShippingModal"
+            :transaction="transaction"
+            @close="closeShippingModal"
+            @shipped="handleShippingSubmitted"
         />
     </div>
 </template>

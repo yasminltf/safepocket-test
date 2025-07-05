@@ -373,7 +373,10 @@ export default {
             pay: 'Maksa',
             sellerMustSendBy: 'Müüja peab toote saatma',
             markAsSent: 'Märgi Saadetud',
-            confirmDeliveryReceived: 'Palun kinnitage, et olete toote ohutult kätte saanud.'
+            confirmDeliveryReceived: 'Palun kinnitage, et olete toote ohutult kätte saanud.',
+            lastChanceToPost: 'Viimane võimalus saata:',
+            recipientAddress: 'Saaja aadress',
+            iSent: 'Ma saatsin'
         },
         popups: {
             confirmation: {
@@ -443,6 +446,8 @@ export default {
         },
         status: {
             waitingPayment: 'Ootan makset',
+            paymentConfirmed: 'Makse kinnitatud',
+            waitingShipping: 'Müüja saadab',
             successful: 'Edukas',
             canceled: 'Tühistatud',
             pendingJoin: 'Ootan sinu liitumist',
@@ -656,4 +661,17 @@ export default {
             user2Message: "Tere David! Olgu, kinnitan kohe."
         }
     },
+    shipping: {
+        trackingCode: 'Jälgimiskood',
+        website: 'Veebisait',
+        description: 'Kirjeldus',
+        pleaseUploadPostalReceipt: 'Palun laadige üles postikviitung.',
+        uploadFile: 'Laadi fail üles',
+        postalReceipt: 'Postikviitung',
+        submitting: 'Saatmine',
+        done: 'Valmis',
+        fileTooLarge: 'Faili suurus on liiga suur. Maksimaalselt 5MB.',
+        shippingDetailsSubmitted: 'Saatmise detailid edukalt saadetud!',
+        errorSubmittingShipping: 'Viga saatmise detailide saatmisel. Palun proovige uuesti.'
+    }
 };

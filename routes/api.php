@@ -9,4 +9,5 @@ Route::get('/categories', [CategoryController::class, 'index'])->name('categorie
 Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/transactions/recent-users', [TransactionController::class, 'recentUsers'])->name('transactions.recent-users');
     Route::get('/transactions/address/{role}/{partiesId}', [TransactionController::class, 'getAddresses'])->name('transactions.address');
+    Route::post('/transactions/{id}/ship', [TransactionController::class, 'ship'])->name('transactions.ship');
 });

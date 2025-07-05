@@ -463,7 +463,10 @@ export default {
             pay: 'Pay',
             sellerMustSendBy: 'Seller must send the product by',
             markAsSent: 'Mark as Sent',
-            confirmDeliveryReceived: 'Please confirm that you have received the product safely.'
+            confirmDeliveryReceived: 'Please confirm that you have received the product safely.',
+            lastChanceToPost: 'Last Chance To Post:',
+            recipientAddress: 'Recipient Address',
+            iSent: 'I Sent'
         },
         popups: {
             confirmation: {
@@ -579,6 +582,8 @@ export default {
         },
         status: {
             waitingPayment: 'Waiting For Your Payment',
+            paymentConfirmed: 'Payment Confirmed',
+            waitingShipping: 'Seller Send',
             successful: 'Successful',
             canceled: 'Canceled',
             pendingJoin: 'Waiting For You To Join',
@@ -834,4 +839,17 @@ export default {
             user2Message: "Hi David! Okay, I'll Confirm Now."
         }
     },
+    shipping: {
+        trackingCode: 'Tracking Code',
+        website: 'Website',
+        description: 'Description',
+        pleaseUploadPostalReceipt: 'Please Upload The Postal Receipt.',
+        uploadFile: 'Upload File',
+        postalReceipt: 'Postal Receipt',
+        submitting: 'Submitting',
+        done: 'Done',
+        fileTooLarge: 'File size too large. Maximum 5MB allowed.',
+        shippingDetailsSubmitted: 'Shipping details submitted successfully!',
+        errorSubmittingShipping: 'Error submitting shipping details. Please try again.'
+    }
 };

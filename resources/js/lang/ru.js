@@ -373,7 +373,10 @@ export default {
             pay: 'Оплатить',
             sellerMustSendBy: 'Продавец должен отправить товар до',
             markAsSent: 'Отметить как Отправлено',
-            confirmDeliveryReceived: 'Пожалуйста, подтвердите, что вы безопасно получили товар.'
+            confirmDeliveryReceived: 'Пожалуйста, подтвердите, что вы безопасно получили товар.',
+            lastChanceToPost: 'Последний шанс отправить:',
+            recipientAddress: 'Адрес получателя',
+            iSent: 'Я отправил'
         },
         popups: {
             confirmation: {
@@ -443,6 +446,8 @@ export default {
         },
         status: {
             waitingPayment: 'Ожидание оплаты',
+            paymentConfirmed: 'Оплата подтверждена',
+            waitingShipping: 'Продавец отправляет',
             successful: 'Успешно',
             canceled: 'Отменено',
             pendingJoin: 'Ожидание вашего присоединения',
@@ -656,4 +661,17 @@ export default {
             user2Message: "Привет, Давид! Хорошо, я подтверждаю сейчас."
         }
     },
+    shipping: {
+        trackingCode: 'Трек-код',
+        website: 'Веб-сайт',
+        description: 'Описание',
+        pleaseUploadPostalReceipt: 'Пожалуйста, загрузите почтовую квитанцию.',
+        uploadFile: 'Загрузить файл',
+        postalReceipt: 'Почтовая квитанция',
+        submitting: 'Отправка',
+        done: 'Готово',
+        fileTooLarge: 'Размер файла слишком большой. Максимум 5МБ.',
+        shippingDetailsSubmitted: 'Детали доставки успешно отправлены!',
+        errorSubmittingShipping: 'Ошибка при отправке деталей доставки. Попробуйте еще раз.'
+    }
 };

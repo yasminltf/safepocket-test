@@ -51,4 +51,9 @@ class Transaction extends Model
     {
         return $this->hasOne(PaymentDetails::class);
     }
+
+    public function shipping()
+    {
+        return $this->hasOne(TransactionShipping::class);
+    }
 }

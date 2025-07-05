@@ -1,49 +1,110 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, computed, reactive } from 'vue';
+import { useI18n } from 'vue-i18n';
 import BaseModal from './BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
+import { router } from '@inertiajs/vue3';
+import { useToast } from '../../composables/useToast.js';
+
+const { t } = useI18n();
+const { showToast } = useToast();
 
 const props = defineProps({
-    show: Boolean,
-    initialData: Object
+    show: {
+        type: Boolean,
+        default: false
+    },
+    transaction: {
+        type: Object,
+        required: true
+    }
 });
 
-const emit = defineEmits(['update:show', 'save']);
+const emit = defineEmits(['close', 'shipped']);
 
-const payer = ref('buyer');
-const timeToPost = ref('2h');
-const selectedProvider = ref(null);
+const fileInput = ref(null);
+const isSubmitting = ref(false);
 
-const providers = [
-    {
-        id: 1,
-        name: 'Omniva',
-        logo: '/images/omniva.png',
-        cost: '2.89 EUR(S)'
-    },
-    {
-        id: 2,
-        name: 'Smartpost',
-        logo: '/images/smartpost.png',
-        cost: '3.04 EUR(S)'
-    },
-    {
-        id: 3,
-        name: 'Dpd',
-        logo: '/images/dpd.png',
-        cost: '2.49 EUR(S)'
+const form = reactive({
+    trackingCode: '',
+    website: '',
+    description: '',
+    receipt: null,
+    receiptPreview: null
+});
+
+const canSubmit = computed(() => {
+    return form.trackingCode.trim() && form.receipt;
+});
+
+const handleFileUpload = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+        if (file.size > 5 * 1024 * 1024) { // 5MB limit
+            showToast(t('shipping.fileTooLarge'), 'error');
+            return;
+        }
+
+        form.receipt = file;
+        
+        // Create preview
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            form.receiptPreview = e.target.result;
+        };
+        reader.readAsDataURL(file);
     }
-];
+};
 
-const save = () => {
-    if (selectedProvider.value) {
-        emit('save', {
-            payer: payer.value,
-            timeToPost: timeToPost.value,
-            provider: selectedProvider.value,
-            cost: parseFloat(selectedProvider.value.cost)
+const removeFile = () => {
+    form.receipt = null;
+    form.receiptPreview = null;
+    if (fileInput.value) {
+        fileInput.value.value = '';
+    }
+};
+
+const submitShipping = async () => {
+    if (!canSubmit.value || isSubmitting.value) return;
+
+    isSubmitting.value = true;
+
+    try {
+        const formData = new FormData();
+        formData.append('trackingCode', form.trackingCode);
+        formData.append('website', form.website);
+        formData.append('description', form.description);
+        formData.append('receipt', form.receipt);
+
+        const response = await fetch(`/api/transactions/${props.transaction.id}/ship`, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept': 'application/json'
+            }
         });
-        emit('update:show', false);
+
+        const data = await response.json();
+
+        if (data.success) {
+            showToast(t('shipping.shippingDetailsSubmitted'), 'success');
+            emit('shipped', data.transaction);
+            emit('close');
+            
+            // Reset form
+            form.trackingCode = '';
+            form.website = '';
+            form.description = '';
+            removeFile();
+        } else {
+            showToast(data.message || t('shipping.errorSubmittingShipping'), 'error');
+        }
+    } catch (error) {
+        console.error('Shipping submission error:', error);
+        showToast(t('shipping.errorSubmittingShipping'), 'error');
+    } finally {
+        isSubmitting.value = false;
     }
 };
 </script>
@@ -51,79 +112,102 @@ const save = () => {
 <template>
     <BaseModal 
         :show="show" 
-        title="Shipping/Post"
-        subtitle="Please Specify The Product Category Type."
-        @update:show="$emit('update:show', $event)"
+        @close="$emit('close')"
+        title="Delivery To Post Office"
+        :showCloseButton="true"
     >
-        <div class="space-y-8">
+        <div class="space-y-6">
+            <!-- Tracking Code -->
             <div>
-                <h3 class="text-xl font-bold mb-4">Shipping Cost?</h3>
-                <div class="flex gap-4 bg-ex-black1 dark:bg-dark-ex-gray1 rounded-xl p-1">
-                    <button 
-                        class="flex-1 py-3 rounded-xl text-center"
-                        :class="payer === 'buyer' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : ''"
-                        @click="payer = 'buyer'"
-                    >
-                        Buyer (Me)
-                    </button>
-                    <button 
-                        class="flex-1 py-3 rounded-xl text-center"
-                        :class="payer === 'seller' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : ''"
-                        @click="payer = 'seller'"
-                    >
-                        Seller
-                    </button>
-                </div>
-                <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5 mt-2">The Shipping Cost Is On Me.</div>
+                <label class="block text-white text-sm font-medium mb-2">
+                    {{ $t('shipping.trackingCode') }}
+                </label>
+                <input
+                    v-model="form.trackingCode"
+                    type="text"
+                    :placeholder="$t('shipping.trackingCode')"
+                    class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                />
             </div>
 
+            <!-- Website -->
             <div>
-                <h3 class="text-xl font-bold mb-4">Delivery Time To Post</h3>
-                <div class="flex gap-4">
-                    <button v-for="time in ['1h', '2h', '4h', '6h', '8h']" :key="time"
-                        class="flex-1 py-3 px-2 rounded-xl text-center"
-                        :class="timeToPost === time ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : 'bg-ex-black1 dark:bg-dark-ex-gray1'"
-                        @click="timeToPost = time"
-                    >
-                        {{ time }}
-                    </button>
-                </div>
-                <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5 mt-2">The Shipping Cost Is On Me.</div>
+                <label class="block text-white text-sm font-medium mb-2">
+                    {{ $t('shipping.website') }}
+                </label>
+                <input
+                    v-model="form.website"
+                    type="text"
+                    :placeholder="$t('shipping.website')"
+                    class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                />
             </div>
 
+            <!-- Description -->
             <div>
-                <h3 class="text-xl font-bold mb-4">Shipping Delivery</h3>
-                <div class="space-y-3">
-                    <div v-for="provider in providers" :key="provider.id"
-                        class="bg-ex-black1 dark:bg-dark-ex-white rounded-3xl p-4 flex items-center justify-between cursor-pointer border border-ex-gray2 dark:border-dark-ex-gray2"
-                        :class="{ 'border-ex-success dark:border-dark-ex-success': selectedProvider?.id === provider.id }"
-                        @click="selectedProvider = provider"
-                    >
-                        <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 rounded-full bg-ex-black2 dark:bg-dark-ex-gray2 p-0.5 border border-ex-black1 dark:border-dark-ex-gray2 flex items-center justify-center overflow-hidden">
-                                <img :src="provider.logo" :alt="provider.name" class="w-full h-full object-cover rounded-full" />
-                            </div>
-                            <div>
-                                <div class="font-medium text-white">{{ provider.name }}</div>
-                                <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">{{ provider.cost }}</div>
-                            </div>
+                <label class="block text-white text-sm font-medium mb-2">
+                    {{ $t('shipping.description') }}
+                </label>
+                <textarea
+                    v-model="form.description"
+                    :placeholder="$t('shipping.description')"
+                    rows="4"
+                    class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
+                ></textarea>
+            </div>
+
+            <!-- Upload Receipt -->
+            <div>
+                <label class="block text-white text-sm font-medium mb-4">
+                    {{ $t('shipping.pleaseUploadPostalReceipt') }}
+                </label>
+                
+                <!-- Upload Button -->
+                <div class="mb-4">
+                    <label class="cursor-pointer inline-flex items-center px-6 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white hover:bg-gray-700 transition-colors">
+                        <div class="w-5 h-5 mr-2">
+                            <Icon name="Upload" />
                         </div>
-                        <div class="w-6 h-6 flex items-center justify-center"
-                            :class="selectedProvider?.id === provider.id ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-black1 dark:text-dark-ex-gray3'"
-                        >
-                            <Icon name="Tick-Square" size="2xl" />
-                        </div>
-                    </div>
+                        {{ $t('shipping.uploadFile') }}
+                        <input
+                            ref="fileInput"
+                            type="file"
+                            accept="image/*"
+                            @change="handleFileUpload"
+                            class="hidden"
+                        />
+                    </label>
                 </div>
+
+                <!-- File Preview -->
+                <div v-if="form.receipt" class="relative">
+                    <img
+                        :src="form.receiptPreview"
+                        :alt="$t('shipping.postalReceipt')"
+                        class="w-full max-w-md mx-auto rounded-lg border border-gray-700"
+                    />
+                    <button
+                        @click="removeFile"
+                        class="absolute top-2 right-2 w-8 h-8 bg-red-600 rounded-full flex items-center justify-center text-white hover:bg-red-700 transition-colors"
+                    >
+                        <div class="w-4 h-4 text-red-300">
+                            <Icon name="Trash" />
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="pt-4">
+                <button
+                    @click="submitShipping"
+                    :disabled="!canSubmit || isSubmitting"
+                    class="w-full py-4 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 disabled:bg-gray-600 disabled:cursor-not-allowed transition-colors"
+                >
+                    <span v-if="isSubmitting">{{ $t('shipping.submitting') }}...</span>
+                    <span v-else>{{ $t('shipping.done') }}</span>
+                </button>
             </div>
         </div>
-
-        <button 
-            @click="save"
-            class="w-full bg-ex-success dark:bg-dark-ex-success text-black font-bold rounded-2xl py-4 mt-8 flex items-center justify-center text-lg"
-            :disabled="!selectedProvider"
-        >
-            Done
-        </button>
     </BaseModal>
 </template> 

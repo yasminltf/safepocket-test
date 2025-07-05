@@ -10,6 +10,7 @@ use App\Models\Category;
 use App\Models\User;
 use App\Models\Address;
 use App\Models\ShippingCompany;
+use App\Models\TransactionShipping;
 use App\Services\CommissionService;
 
 class TransactionController extends Controller
@@ -725,7 +726,7 @@ class TransactionController extends Controller
             case \App\TransactionStatus::ACCEPTED->value:
                 return 'waiting_payment';
             case \App\TransactionStatus::COMPLETED->value:
-                return 'successful';
+                return 'waiting_shipping'; // Payment completed, waiting for seller to ship
             case \App\TransactionStatus::CANCELLED->value:
             case \App\TransactionStatus::CANCELLED_BY_BUYER->value:
             case \App\TransactionStatus::CANCELLED_BY_SELLER->value:
@@ -831,5 +832,84 @@ class TransactionController extends Controller
         return response()->json([
             'shippingProviders' => $shippingProviders
         ]);
+    }
+
+    /**
+     * Handle shipping submission by seller
+     */
+    public function ship($id, Request $request)
+    {
+        try {
+            $user = Auth::user();
+            $transaction = \App\Models\Transaction::with([
+                'product',
+                'buyer',
+                'seller',
+                'shippingCompany'
+            ])->findOrFail($id);
+
+            // Check if user is the seller
+            if ($transaction->seller_id !== $user->id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Only the seller can submit shipping details for this transaction.'
+                ], 403);
+            }
+
+            // Check if transaction is in the right status (waiting for shipping)
+            if ($transaction->status !== \App\TransactionStatus::COMPLETED->value) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Transaction is not in a shippable state.'
+                ], 400);
+            }
+
+            // Validate the request
+            $validated = $request->validate([
+                'trackingCode' => 'required|string|max:255',
+                'website' => 'nullable|string|max:255',
+                'description' => 'nullable|string|max:1000',
+                'receipt' => 'required|file|image|max:5120', // 5MB max
+            ]);
+
+            // Handle file upload
+            $receiptPath = null;
+            if ($request->hasFile('receipt')) {
+                $receiptPath = $request->file('receipt')->store('shipping-receipts', 'private');
+            }
+
+            // Create shipping record
+            $transaction->shipping()->create([
+                'tracking_code' => $validated['trackingCode'],
+                'website' => $validated['website'],
+                'description' => $validated['description'],
+                'receipt_path' => $receiptPath,
+                'shipped_at' => now(),
+            ]);
+
+            // Update transaction status
+            $transaction->update([
+                'status' => \App\TransactionStatus::SHIPPED->value,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Shipping details submitted successfully.',
+                'transaction' => $this->formatTransactionForFrontend($transaction, $user)
+            ]);
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('Shipping submission failed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while submitting shipping details.'
+            ], 500);
+        }
     }
 }
