@@ -5,6 +5,7 @@ import BaseModal from './BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import { router } from '@inertiajs/vue3';
 import { useToast } from '../../composables/useToast.js';
+import axios from 'axios';
 
 const { t } = useI18n();
 const { showToast } = useToast();
@@ -76,20 +77,15 @@ const submitShipping = async () => {
         formData.append('description', form.description);
         formData.append('receipt', form.receipt);
 
-        const response = await fetch(`/api/transactions/${props.transaction.id}/ship`, {
-            method: 'POST',
-            body: formData,
+        const response = await axios.post(`/api/transactions/${props.transaction.id}/ship`, formData, {
             headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                'Accept': 'application/json'
+                'Content-Type': 'multipart/form-data',
             }
         });
 
-        const data = await response.json();
-
-        if (data.success) {
+        if (response.data.success) {
             showToast(t('shipping.shippingDetailsSubmitted'), 'success');
-            emit('shipped', data.transaction);
+            emit('shipped', response.data.transaction);
             emit('close');
             
             // Reset form
@@ -98,11 +94,20 @@ const submitShipping = async () => {
             form.description = '';
             removeFile();
         } else {
-            showToast(data.message || t('shipping.errorSubmittingShipping'), 'error');
+            showToast(response.data.message || t('shipping.errorSubmittingShipping'), 'error');
         }
     } catch (error) {
         console.error('Shipping submission error:', error);
-        showToast(t('shipping.errorSubmittingShipping'), 'error');
+        
+        if (error.response?.data?.message) {
+            showToast(error.response.data.message, 'error');
+        } else if (error.response?.data?.errors) {
+            // Handle validation errors
+            const firstError = Object.values(error.response.data.errors)[0][0];
+            showToast(firstError, 'error');
+        } else {
+            showToast(t('shipping.errorSubmittingShipping'), 'error');
+        }
     } finally {
         isSubmitting.value = false;
     }

@@ -3,6 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
         <meta name="theme-color" content="#1E1E1E" media="(prefers-color-scheme: dark)">
         <meta name="description" content="Secure and easy-to-use digital wallet">
