@@ -370,6 +370,8 @@ export default {
             waitingForYourPayment: 'Ootan Teie Makset',
             buyerAndSellerMustConfirmTransactionBy: 'Ostja ja müüja peavad tehingu kinnitama',
             buyerMustPayBy: 'Ostja peab tehingu eest maksma',
+            buyerMustPay: 'Ostja Peab Maksma',
+            by: 'Kuni',
             pay: 'Maksa',
             sellerMustSendBy: 'Müüja peab toote saatma',
             markAsSent: 'Märgi Saadetud',

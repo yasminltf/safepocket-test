@@ -89,14 +89,15 @@ const toggleStepExpand = (step) => {
 // Check if step needs action buttons based on transaction status
 const shouldShowActionButtons = (step) => {
     const status = props.transaction.status;
+    const userId = currentUserId.value;
     
     switch (step) {
-        case 2: // Payment step
-            return status === 'waiting_payment';
-        case 3: // Shipping step
-            return status === 'waiting_shipping' || status === 'payment_confirmed';
-        case 4: // Delivery step
-            return status === 'shipped' || status === 'waiting_delivery_confirmation';
+        case 2: // Payment step - only show to buyer
+            return status === 'waiting_payment' && userId === props.transaction.buyer.id;
+        case 3: // Shipping step - only show to seller
+            return (status === 'waiting_shipping' || status === 'payment_confirmed') && userId === props.transaction.seller.id;
+        case 4: // Delivery step - only show to buyer
+            return (status === 'shipped' || status === 'waiting_delivery_confirmation') && userId === props.transaction.buyer.id;
         default:
             return false;
     }
@@ -298,16 +299,15 @@ const canExpandStep = (step) => {
 
 // Get deadline for each step
 const getStepDeadline = (step) => {
-    // This should come from backend, using mock data for now
     switch (step) {
         case 1:
-            return '16:50';
+            return props.transaction.confirmation_deadline || '16:50';
         case 2:
-            return '16:50';
+            return props.transaction.confirmation_deadline || '16:50';
         case 3:
-            return '18:00';
+            return '18:00'; // This would come from shipping deadline
         case 4:
-            return '20:00';
+            return '20:00'; // This would come from delivery deadline
         default:
             return '';
     }
@@ -487,19 +487,32 @@ const handleDeliveryConfirmation = async () => {
                                 <div class="flex items-center gap-3">
                                     <img :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="w-10 h-10 rounded-full">
                                     <div>
-                                        <div class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.buyer.name }}</div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.buyer.name }}</span>
+                                            <div v-if="transaction.buyer.verified" class="text-ex-success dark:text-dark-ex-success">
+                                                <Icon name="tick-circle" size="sm" />
+                                            </div>
+                                        </div>
                                         <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.buyer.phone }}</div>
                                     </div>
                                 </div>
                                 <div v-if="shouldShowAsConfirmed(transaction.buyer.id)" 
                                      class="text-ex-success dark:text-dark-ex-success font-semibold">
-                                    <div class="text-ex-success dark:text-dark-ex-success">
-                                        <Icon name="tick-circle" size="xl" />
-                                    </div>
+                                    {{ $t('common.confirmed') }}
                                 </div>
-                                <div v-else class="text-ex-warning dark:text-dark-ex-warning font-semibold">
-                                    {{ $t('chat.steps.waitingConfirmation') }}
-                                </div>
+                            </div>
+                            
+                            <!-- Buyer Action Buttons (if not confirmed and needs confirmation) -->
+                            <div v-if="!shouldShowAsConfirmed(transaction.buyer.id) && shouldShowConfirmationButton() && currentUserId === transaction.buyer.id" 
+                                 class="flex gap-2 ml-13 justify-center">
+                                <button @click="openConfirmationModal" 
+                                        class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
+                                    {{ $t('common.confirmed') }}
+                                </button>
+                                <button @click="handleRefuseTransaction" 
+                                        class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
+                                    {{ $t('common.cancel') }}
+                                </button>
                             </div>
                             
                             <!-- Seller -->
@@ -507,30 +520,33 @@ const handleDeliveryConfirmation = async () => {
                                 <div class="flex items-center gap-3">
                                     <img :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-10 h-10 rounded-full">
                                     <div>
-                                        <div class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.seller.name }}</div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.seller.name }}</span>
+                                            <div v-if="transaction.seller.verified" class="text-ex-success dark:text-dark-ex-success">
+                                                <Icon name="tick-circle" size="sm" />
+                                            </div>
+                                        </div>
                                         <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.seller.phone }}</div>
                                     </div>
                                 </div>
                                 <div v-if="shouldShowAsConfirmed(transaction.seller.id)" 
                                      class="text-ex-success dark:text-dark-ex-success font-semibold">
-                                    <div class="text-ex-success dark:text-dark-ex-success">
-                                        <Icon name="tick-circle" size="xl" />
-                                    </div>
-                                </div>
-                                <div v-else class="text-ex-warning dark:text-dark-ex-warning font-semibold">
-                                    {{ $t('chat.steps.waitingConfirmation') }}
+                                    {{ $t('common.confirmed') }}
                                 </div>
                             </div>
-                        </div>
-
-                                                <!-- Action buttons for confirmation step -->
-                        <div v-if="shouldShowConfirmationButton()" class="flex gap-2 mt-4">
-                            <button @click="openConfirmationModal" class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl">
-                                {{ $t('chat.popups.confirmation.confirm') }}
-                            </button>
-                            <button @click="handleRefuseTransaction" class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
-                                {{ $t('chat.popups.confirmation.refuse') }}
-                            </button>
+                            
+                            <!-- Seller Action Buttons (if not confirmed and needs confirmation) -->
+                            <div v-if="!shouldShowAsConfirmed(transaction.seller.id) && shouldShowConfirmationButton() && currentUserId === transaction.seller.id" 
+                                 class="flex gap-2 ml-13 justify-center">
+                                <button @click="openConfirmationModal" 
+                                        class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
+                                    {{ $t('common.confirmed') }}
+                                </button>
+                                <button @click="handleRefuseTransaction" 
+                                        class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
+                                    {{ $t('common.cancel') }}
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -560,29 +576,31 @@ const handleDeliveryConfirmation = async () => {
                     <!-- Step 2 Content -->
                     <div v-if="isStep2Expanded && canExpandStep(2)" class="ml-8 space-y-4">
                         <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
-                            {{ $t('chat.steps.buyerMustPayBy') }} 4:50 PM.
+                            {{ $t('chat.steps.buyerMustPay') }} ${{ transaction.price }} {{ $t('chat.steps.by') }} {{ getStepDeadline(2) }}.
                         </div>
                         
                         <!-- Payment User -->
                         <div class="p-3 bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl">
                             <div class="flex items-center justify-between mb-4">
                                 <div class="flex items-center gap-3">
-                                    <img :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="w-8 h-8 rounded-full">
+                                    <img :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="w-10 h-10 rounded-full">
                                     <div>
-                                        <div class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.buyer.name }}</div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.buyer.name }}</span>
+                                            <div v-if="transaction.buyer.verified" class="text-ex-success dark:text-dark-ex-success">
+                                                <Icon name="tick-circle" size="lg" />
+                                            </div>
+                                        </div>
                                         <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.buyer.phone }}</div>
                                     </div>
-                                </div>
-                                <div v-if="getStepStatus(2) === 'pending'" class="text-ex-warning dark:text-dark-ex-warning">
-                                    <Icon name="timer" size="xl" />
                                 </div>
                             </div>
                             
                             <!-- Payment Buttons -->
-                            <div v-if="shouldShowActionButtons(2)" class="flex gap-2">
+                            <div v-if="shouldShowActionButtons(2)" class="flex gap-2 justify-center">
                                 <Link :href="route('transaction.payment', transaction.id)" 
-                                      class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl text-center">
-                                    {{ $t('chat.steps.pay') }} €{{ transaction.price }}
+                                      class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl text-center">
+                                    {{ $t('chat.steps.pay') }} ${{ transaction.price }}
                                 </Link>
                                 <button class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
                                     {{ $t('common.cancel') }}
@@ -617,7 +635,7 @@ const handleDeliveryConfirmation = async () => {
                     <!-- Step 3 Content -->
                     <div v-if="isStep3Expanded && canExpandStep(3)" class="ml-8 space-y-4">
                         <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
-                            {{ $t('chat.steps.lastChanceToPost') }} 18:30
+                            {{ $t('chat.steps.lastChanceToPost') }} {{ getStepDeadline(3) }}
                         </div>
                         
                         <!-- Seller Info -->
@@ -644,8 +662,8 @@ const handleDeliveryConfirmation = async () => {
                             </button>
                             
                             <!-- Action buttons for shipping step -->
-                            <div v-if="shouldShowActionButtons(3)" class="flex gap-2">
-                                <button @click="openShippingModal" class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl">
+                            <div v-if="shouldShowActionButtons(3)" class="flex gap-2 justify-center">
+                                <button @click="openShippingModal" class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
                                     {{ $t('chat.steps.iSent') }}
                                 </button>
                                 <button class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
@@ -718,8 +736,8 @@ const handleDeliveryConfirmation = async () => {
                         </div>
                         
                         <!-- Action buttons for delivery step -->
-                        <div v-if="shouldShowActionButtons(4)" class="flex gap-2">
-                            <button @click="handleDeliveryConfirmation" class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl">
+                        <div v-if="shouldShowActionButtons(4)" class="flex gap-2 justify-center">
+                            <button @click="handleDeliveryConfirmation" class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
                                 {{ $t('chat.popups.deliveryConfirmation.confirm') }}
                             </button>
                             <button class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
@@ -734,9 +752,9 @@ const handleDeliveryConfirmation = async () => {
         <!-- Confirmation Modal -->
         <ConfirmationPopup
             :show="showConfirmationModal"
-            time="16:50"
+            :time="transaction.confirmation_deadline || '16:50'"
             :title="$t('chat.popups.confirmation.title')"
-            :message="$t('chat.popups.confirmation.message', { time: '16:50' })"
+            :message="$t('chat.popups.confirmation.message', { time: transaction.confirmation_deadline || '16:50' })"
             :confirm-text="$t('chat.popups.confirmation.confirm')"
             :refuse-text="$t('chat.popups.confirmation.refuse')"
             @close="closeConfirmationModal"

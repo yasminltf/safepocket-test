@@ -460,6 +460,8 @@ export default {
             waitingForYourPayment: 'Waiting For Your Payment',
             buyerAndSellerMustConfirmTransactionBy: 'Buyer and seller must confirm the transaction by',
             buyerMustPayBy: 'Buyer must pay the transaction by',
+            buyerMustPay: 'Buyer Must Pay',
+            by: 'By',
             pay: 'Pay',
             sellerMustSendBy: 'Seller must send the product by',
             markAsSent: 'Mark as Sent',

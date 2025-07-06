@@ -370,6 +370,8 @@ export default {
             waitingForYourPayment: 'Ожидание Вашего Платежа',
             buyerAndSellerMustConfirmTransactionBy: 'Покупатель и продавец должны подтвердить транзакцию до',
             buyerMustPayBy: 'Покупатель должен оплатить транзакцию до',
+            buyerMustPay: 'Покупатель Должен Оплатить',
+            by: 'До',
             pay: 'Оплатить',
             sellerMustSendBy: 'Продавец должен отправить товар до',
             markAsSent: 'Отметить как Отправлено',

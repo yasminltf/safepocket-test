@@ -686,6 +686,7 @@ class TransactionController extends Controller
             'created_at' => $transaction->created_at->format('Y-m-d H:i'),
             'createdBy' => $transaction->created_by_user_id,
             'currentUserId' => $user->id,
+            'confirmation_deadline' => $transaction->confirmation_deadline?->format('H:i'),
             'confirmedUsers' => array_filter([
                 $transaction->buyer_confirmed_at ? $transaction->buyer_id : null,
                 $transaction->seller_confirmed_at ? $transaction->seller_id : null,
