@@ -1,0 +1,141 @@
+<script setup>
+import Icon from '@/Components/Icon.vue';
+import { computed } from 'vue';
+import { usePage } from '@inertiajs/vue3';
+import axios from 'axios';
+
+const props = defineProps({
+    transaction: {
+        type: Object,
+        required: true
+    },
+    stepStatus: {
+        type: String,
+        required: true
+    },
+    isExpanded: {
+        type: Boolean,
+        default: false
+    }
+});
+
+const emit = defineEmits(['toggle-expand', 'transaction-updated']);
+
+// Get current user ID
+const currentUserId = computed(() => {
+    const page = usePage();
+    return props.transaction.currentUserId || 
+           props.transaction.auth?.user?.id || 
+           page.props.auth?.user?.id ||
+           window.Laravel?.user?.id;
+});
+
+// Check if step needs action buttons - only show to buyer
+const shouldShowActionButtons = () => {
+    const status = props.transaction.status;
+    const userId = currentUserId.value;
+    return (status === 'shipped' || status === 'waiting_delivery_confirmation') && userId === props.transaction.buyer.id;
+};
+
+// Get deadline for delivery step
+const getStepDeadline = () => {
+    return '20:00'; // This would come from delivery deadline
+};
+
+// Handle delivery confirmation
+const handleDeliveryConfirmation = async () => {
+    try {
+        const response = await axios.post(route('transaction.confirm-delivery', props.transaction.id));
+        
+        if (response.data.success) {
+            console.log('Delivery confirmed successfully');
+            emit('transaction-updated');
+        } else {
+            console.error('Failed to confirm delivery:', response.data.message);
+            alert(response.data.message);
+        }
+    } catch (error) {
+        console.error('Error confirming delivery:', error);
+        if (error.response?.data?.message) {
+            alert(error.response.data.message);
+        } else {
+            alert('An error occurred while confirming delivery.');
+        }
+    }
+};
+
+// Get step classes
+const getStepIconClass = () => {
+    switch (props.stepStatus) {
+        case 'completed':
+            return 'text-ex-success dark:text-dark-ex-success';
+        case 'pending':
+            return 'text-ex-warning dark:text-dark-ex-warning';
+        default:
+            return 'text-ex-gray4 dark:text-dark-ex-gray4';
+    }
+};
+
+const getStepTextClass = () => {
+    switch (props.stepStatus) {
+        case 'completed':
+            return 'text-ex-success dark:text-dark-ex-success';
+        case 'pending':
+            return 'text-ex-warning dark:text-dark-ex-warning';
+        default:
+            return 'text-ex-gray4 dark:text-dark-ex-gray4';
+    }
+};
+
+const hasDeadline = () => {
+    return props.stepStatus === 'pending' && getStepDeadline();
+};
+
+const canExpandStep = () => {
+    return props.stepStatus === 'pending' || props.stepStatus === 'completed';
+};
+</script>
+
+<template>
+    <div>
+        <!-- Step Header -->
+        <div class="flex items-center gap-4">
+            <div class="w-4 h-4 z-2 rounded-full flex-shrink-0" style="z-index: 2 !important;">
+                <div :class="getStepIconClass()">
+                    <Icon name="Tick-Square" size="xl" />
+                </div>
+            </div>
+            <div class="flex items-center justify-between flex-1">
+                <span :class="getStepTextClass()" class="font-semibold">{{ $t('chat.steps.buyerReceive') }}</span>
+                <div class="flex items-center gap-2">
+                    <span v-if="hasDeadline()" :class="getStepTextClass()" class="text-sm">{{ getStepDeadline() }}</span>
+                    <div v-if="hasDeadline()" :class="getStepIconClass()">
+                        <Icon name="timer" size="xl" />
+                    </div>
+                    <button v-if="canExpandStep()" @click.stop.prevent="$emit('toggle-expand')"
+                        class="text-ex-black1 dark:text-dark-ex-black3 transform transition-transform duration-200"
+                        :class="{ 'rotate-180': isExpanded }">
+                        <Icon name="arrow-down" size="xl" class="text-ex-gray4 dark:text-dark-ex-gray5" />
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step Content -->
+        <div v-if="isExpanded && canExpandStep()" class="ml-8 space-y-4">
+            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
+                {{ $t('chat.steps.confirmDeliveryReceived') }}
+            </div>
+            
+            <!-- Action buttons for delivery step -->
+            <div v-if="shouldShowActionButtons()" class="flex gap-2 justify-center">
+                <button @click="handleDeliveryConfirmation" class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
+                    {{ $t('chat.popups.deliveryConfirmation.confirm') }}
+                </button>
+                <button class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
+                    {{ $t('chat.popups.deliveryConfirmation.reportProblem') }}
+                </button>
+            </div>
+        </div>
+    </div>
+</template> 

@@ -5,16 +5,96 @@ import TextInput from '@/Components/TextInput.vue';
 import TransactionBlock from '@/Components/Transaction/TransactionBlock.vue';
 import NewTransactionButton from '@/Components/NewTransactionButton.vue';
 import CreateTransactionModal from '@/Components/CreateTransactionModal.vue';
-import { ref } from 'vue';
+import FilterModal from '@/Components/Modals/FilterModal.vue';
+import { ref, onMounted, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import { useTransactions } from '@/composables/useTransactions';
+import { debounce } from 'lodash';
 
 const props = defineProps({
     canCreateTransaction: Boolean,
-    transactions: Array,
+    transactions: Array, // Initial transactions from server
 });
 
-const transactions = ref(props.transactions || []);
+// Use the transactions composable
+const {
+    transactions,
+    loading,
+    error,
+    searchQuery,
+    filters,
+    currentPage,
+    totalPages,
+    totalCount,
+    hasTransactions,
+    hasNextPage,
+    hasPreviousPage,
+    isFiltered,
+    fetchTransactions,
+    searchTransactions,
+    applyFilters,
+    clearFilters,
+    nextPage,
+    previousPage,
+    refresh
+} = useTransactions();
 
+// UI state
+const showCreateTransactionModal = ref(false);
+const showFilterModal = ref(false);
+const searchInput = ref('');
+
+// Initialize with server-side data if available
+onMounted(async () => {
+    if (props.transactions && props.transactions.length > 0) {
+        transactions.value = props.transactions;
+    } else {
+        await fetchTransactions();
+    }
+});
+
+// Debounced search
+const debouncedSearch = debounce(async (query) => {
+    await searchTransactions(query);
+}, 300);
+
+// Watch search input
+watch(searchInput, (newValue) => {
+    debouncedSearch(newValue);
+});
+
+// Handle filter application
+const handleApplyFilters = async (newFilters) => {
+    await applyFilters(newFilters);
+    showFilterModal.value = false;
+};
+
+// Handle filter clearing
+const handleClearFilters = async () => {
+    searchInput.value = '';
+    await clearFilters();
+    showFilterModal.value = false;
+};
+
+// Handle transaction updates
+const handleTransactionUpdated = async () => {
+    await refresh();
+};
+
+// Modal handlers
+const closeCreateTransactionModal = () => {
+    showCreateTransactionModal.value = false;
+};
+
+const openFilterModal = () => {
+    showFilterModal.value = true;
+};
+
+const closeFilterModal = () => {
+    showFilterModal.value = false;
+};
+
+// Status helpers (moved from old component)
 const getStatusClass = (status) => {
     switch (status) {
         case 'successful':
@@ -56,23 +136,27 @@ const getStatusIcon = (status) => {
             return 'info-circle';
     }
 };
-
-const showCreateTransactionModal = ref(false);
-
-const closeCreateTransactionModal = () => {
-    showCreateTransactionModal.value = false;
-};
 </script>
 
 <template>
     <AppLayout>
+        <!-- Create Transaction Modal -->
         <CreateTransactionModal 
             :show="showCreateTransactionModal"
             @close="closeCreateTransactionModal"
         />
+
+        <!-- Filter Modal -->
+        <FilterModal
+            :show="showFilterModal"
+            :current-filters="filters"
+            @apply="handleApplyFilters"
+            @clear="handleClearFilters"
+            @close="closeFilterModal"
+        />
+
         <!-- Header -->
-        <div
-            class="flex items-center justify-between mt-12 px-6 pb-6 pt-4 bg-ex-black dark:bg-dark-ex-white border-b dark:border-dark-ex-gray2 border-ex-black">
+        <div class="flex items-center justify-between mt-12 px-6 pb-6 pt-4 bg-ex-black dark:bg-dark-ex-white border-b dark:border-dark-ex-gray2 border-ex-black">
             <h1 class="text-ex-black1 dark:text-dark-ex-black4 font-bold text-xl">{{ $t('transaction.title') }}</h1>
             <Link v-if="canCreateTransaction" :href="route('transaction.create')">
                 <NewTransactionButton icon="Plus-3" width="w-full sm:w-[300px]">
@@ -87,39 +171,144 @@ const closeCreateTransactionModal = () => {
             >
                 {{ $t('dashboard.transactions.createNew') }}
             </NewTransactionButton>
-
         </div>
 
-        <!-- Search Section -->
+        <!-- Search and Filter Section -->
         <div class="bg-ex-black dark:bg-dark-ex-white px-6 py-6">
             <div class="flex items-center gap-4">
-                <TextInput :placeholder="$t('transaction.search')" :label="$t('transaction.search')" icon="Search-3" icon-size="xl" class="flex-1" />
-                <div class="border border-ex-gray2 dark:border-dark-ex-gray2 p-3 rounded-xl"
-                    :title="$t('transaction.filter')">
+                <TextInput 
+                    v-model="searchInput"
+                    :placeholder="$t('transaction.search')" 
+                    :label="$t('transaction.search')" 
+                    icon="Search-3" 
+                    icon-size="xl" 
+                    class="flex-1" 
+                />
+                <button 
+                    @click="openFilterModal"
+                    class="border border-ex-gray2 dark:border-dark-ex-gray2 p-3 rounded-xl relative"
+                    :title="$t('transaction.filter')"
+                >
                     <Icon name="Filter" size="xl" class="text-ex-black1 dark:text-dark-ex-black4" />
-                </div>
+                    <!-- Filter indicator -->
+                    <div v-if="isFiltered" class="absolute -top-1 -right-1 w-3 h-3 bg-ex-info rounded-full"></div>
+                </button>
+            </div>
+
+            <!-- Active Filters Display -->
+            <div v-if="isFiltered" class="mt-4 flex items-center gap-2 flex-wrap">
+                <span class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('transaction.activeFilters') }}:</span>
+                
+                <span v-if="searchQuery" class="inline-flex items-center gap-1 px-2 py-1 bg-ex-info text-white text-sm rounded-lg">
+                    Search: "{{ searchQuery }}"
+                    <button @click="searchInput = ''; searchTransactions('')" class="hover:bg-white hover:bg-opacity-20 rounded">
+                        <Icon name="close" size="sm" />
+                    </button>
+                </span>
+                
+                <span v-if="filters.status" class="inline-flex items-center gap-1 px-2 py-1 bg-ex-info text-white text-sm rounded-lg">
+                    Status: {{ filters.status }}
+                    <button @click="applyFilters({ status: '' })" class="hover:bg-white hover:bg-opacity-20 rounded">
+                        <Icon name="close" size="sm" />
+                    </button>
+                </span>
+                
+                <span v-if="filters.type" class="inline-flex items-center gap-1 px-2 py-1 bg-ex-info text-white text-sm rounded-lg">
+                    Type: {{ filters.type }}
+                    <button @click="applyFilters({ type: '' })" class="hover:bg-white hover:bg-opacity-20 rounded">
+                        <Icon name="close" size="sm" />
+                    </button>
+                </span>
+                
+                <button @click="handleClearFilters" class="text-ex-error hover:underline text-sm">
+                    {{ $t('common.clearAll') }}
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div v-if="loading" class="bg-ex-gray1 dark:bg-dark-ex-gray1 min-h-screen p-6">
+            <div class="flex items-center justify-center py-12">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-ex-info"></div>
+                <span class="ml-3 text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('common.loading') }}...</span>
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <div v-else-if="error" class="bg-ex-gray1 dark:bg-dark-ex-gray1 min-h-screen p-6">
+            <div class="flex flex-col items-center justify-center py-12">
+                <Icon name="warning-2" size="3xl" class="text-ex-error mb-4" />
+                <p class="text-ex-error mb-4">{{ error }}</p>
+                <button @click="refresh" class="px-4 py-2 bg-ex-info text-white rounded-lg hover:bg-ex-info-dark">
+                    {{ $t('common.retry') }}
+                </button>
             </div>
         </div>
 
         <!-- Transactions List -->
-        <div v-if="transactions.length > 0" class="bg-ex-gray1 dark:bg-dark-ex-gray1 min-h-screen p-6">
+        <div v-else-if="hasTransactions" class="bg-ex-gray1 dark:bg-dark-ex-gray1 min-h-screen p-6">
+            <!-- Results Summary -->
+            <div class="mb-4 text-sm text-ex-gray4 dark:text-dark-ex-gray5">
+                {{ $t('transaction.showingResults', { 
+                    from: (currentPage - 1) * 10 + 1, 
+                    to: Math.min(currentPage * 10, totalCount), 
+                    total: totalCount 
+                }) }}
+            </div>
+
+            <!-- Transaction Blocks -->
             <div class="space-y-4">
-                <TransactionBlock v-for="transaction in transactions" :key="transaction.id"
-                    :transaction="transaction" />
+                <TransactionBlock 
+                    v-for="transaction in transactions" 
+                    :key="transaction.id"
+                    :transaction="transaction"
+                    @transaction-updated="handleTransactionUpdated"
+                />
+            </div>
+
+            <!-- Pagination -->
+            <div v-if="totalPages > 1" class="flex items-center justify-center gap-4 mt-8">
+                <button 
+                    @click="previousPage"
+                    :disabled="!hasPreviousPage"
+                    class="px-4 py-2 border border-ex-gray3 dark:border-dark-ex-gray3 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray2"
+                >
+                    {{ $t('common.previous') }}
+                </button>
+                
+                <span class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">
+                    {{ $t('common.pageOf', { current: currentPage, total: totalPages }) }}
+                </span>
+                
+                <button 
+                    @click="nextPage"
+                    :disabled="!hasNextPage"
+                    class="px-4 py-2 border border-ex-gray3 dark:border-dark-ex-gray3 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray2"
+                >
+                    {{ $t('common.next') }}
+                </button>
             </div>
         </div>
-        <div v-else class="p-4 flex flex-col gap-4 items-center justify-center text-ex-gray5 rounded-xl">
-                        <p>{{ $t('dashboard.transactions.noTransactions') }}</p>
-                        <i>
-                            <svg width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M75 150C116.421 150 150 116.421 150 75C150 33.5786 116.421 0 75 0C33.5786 0 0 33.5786 0 75C0 116.421 33.5786 150 75 150Z" fill="#6184FF" fill-opacity="0.1"/>
-                                <path d="M120 150H30V53C34.242 52.9952 38.3089 51.308 41.3084 48.3085C44.308 45.3089 45.9952 41.242 46 37H104C103.996 39.1014 104.408 41.1828 105.213 43.1238C106.018 45.0648 107.2 46.8268 108.691 48.308C110.172 49.7991 111.934 50.9816 113.875 51.787C115.817 52.5924 117.898 53.0047 120 53V150Z" fill="#1A1A1A"/>
-                                <path d="M75 102C88.2548 102 99 91.2548 99 78C99 64.7452 88.2548 54 75 54C61.7452 54 51 64.7452 51 78C51 91.2548 61.7452 102 75 102Z" fill="#6184FF"/>
-                                <path d="M83.4853 89.3139L75 80.8286L66.5147 89.3139L63.6863 86.4854L72.1716 78.0002L63.6863 69.5149L66.5147 66.6865L75 75.1717L83.4853 66.6865L86.3137 69.5149L77.8284 78.0002L86.3137 86.4854L83.4853 89.3139Z" fill="#1A1A1A"/>
-                                <path d="M88 108H62C60.3431 108 59 109.343 59 111C59 112.657 60.3431 114 62 114H88C89.6569 114 91 112.657 91 111C91 109.343 89.6569 108 88 108Z" fill="#6184FF"/>
-                                <path d="M97 120H53C51.3431 120 50 121.343 50 123C50 124.657 51.3431 126 53 126H97C98.6569 126 100 124.657 100 123C100 121.343 98.6569 120 97 120Z" fill="#6184FF"/>
-                            </svg>
-                        </i>
-                    </div>
+
+        <!-- Empty State -->
+        <div v-else class="bg-ex-gray1 dark:bg-dark-ex-gray1 min-h-screen p-6">
+            <div class="p-4 flex flex-col gap-4 items-center justify-center text-ex-gray5 rounded-xl">
+                <p>{{ isFiltered ? $t('transaction.noFilteredResults') : $t('dashboard.transactions.noTransactions') }}</p>
+                <i>
+                    <svg width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M75 150C116.421 150 150 116.421 150 75C150 33.5786 116.421 0 75 0C33.5786 0 0 33.5786 0 75C0 116.421 33.5786 150 75 150Z" fill="#6184FF" fill-opacity="0.1"/>
+                        <path d="M120 150H30V53C34.242 52.9952 38.3089 51.308 41.3084 48.3085C44.308 45.3089 45.9952 41.242 46 37H104C103.996 39.1014 104.408 41.1828 105.213 43.1238C106.018 45.0648 107.2 46.8268 108.691 48.308C110.172 49.7991 111.934 50.9816 113.875 51.787C115.817 52.5924 117.898 53.0047 120 53V150Z" fill="#1A1A1A"/>
+                        <path d="M75 102C88.2548 102 99 91.2548 99 78C99 64.7452 88.2548 54 75 54C61.7452 54 51 64.7452 51 78C51 91.2548 61.7452 102 75 102Z" fill="#6184FF"/>
+                        <path d="M83.4853 89.3139L75 80.8286L66.5147 89.3139L63.6863 86.4854L72.1716 78.0002L63.6863 69.5149L66.5147 66.6865L75 75.1717L83.4853 66.6865L86.3137 69.5149L77.8284 78.0002L86.3137 86.4854L83.4853 89.3139Z" fill="#1A1A1A"/>
+                        <path d="M88 108H62C60.3431 108 59 109.343 59 111C59 112.657 60.3431 114 62 114H88C89.6569 114 91 112.657 91 111C91 109.343 89.6569 108 88 108Z" fill="#6184FF"/>
+                    </svg>
+                </i>
+                <div v-if="isFiltered" class="mt-4">
+                    <button @click="handleClearFilters" class="px-4 py-2 bg-ex-info text-white rounded-lg hover:bg-ex-info-dark">
+                        {{ $t('transaction.clearFiltersAndShowAll') }}
+                    </button>
+                </div>
+            </div>
+        </div>
     </AppLayout>
 </template>

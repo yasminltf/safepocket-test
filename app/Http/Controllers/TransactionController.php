@@ -979,4 +979,115 @@ class TransactionController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * API endpoint to get transactions with search and filter support
+     */
+    public function apiIndex(Request $request)
+    {
+        $user = Auth::user();
+        
+        $query = \App\Models\Transaction::with([
+            'product.category',
+            'buyer',
+            'seller',
+            'creator',
+            'shippingCompany',
+            'shipping'
+        ])
+        ->where(function($q) use ($user) {
+            $q->where('buyer_id', $user->id)
+              ->orWhere('seller_id', $user->id);
+        });
+
+        // Apply search
+        if ($request->filled('search')) {
+            $search = $request->get('search');
+            $query->where(function($q) use ($search) {
+                $q->whereHas('product', function($productQuery) use ($search) {
+                    $productQuery->where('name', 'like', "%{$search}%");
+                })
+                ->orWhereHas('buyer', function($userQuery) use ($search) {
+                    $userQuery->where('name', 'like', "%{$search}%");
+                })
+                ->orWhereHas('seller', function($userQuery) use ($search) {
+                    $userQuery->where('name', 'like', "%{$search}%");
+                })
+                ->orWhere('id', 'like', "%{$search}%");
+            });
+        }
+
+        // Apply status filter
+        if ($request->filled('status')) {
+            $query->where('status', $request->get('status'));
+        }
+
+        // Apply type filter
+        if ($request->filled('type')) {
+            $type = $request->get('type');
+            if ($type === 'buy') {
+                $query->where('buyer_id', $user->id);
+            } elseif ($type === 'sell') {
+                $query->where('seller_id', $user->id);
+            }
+        }
+
+        // Apply date range filter
+        if ($request->filled('date_from')) {
+            $query->whereDate('created_at', '>=', $request->get('date_from'));
+        }
+        if ($request->filled('date_to')) {
+            $query->whereDate('created_at', '<=', $request->get('date_to'));
+        }
+
+        // Order by latest first
+        $query->orderBy('created_at', 'desc');
+
+        // Paginate
+        $perPage = $request->get('per_page', 10);
+        $transactions = $query->paginate($perPage);
+
+        // Format transactions for frontend
+        $formattedTransactions = $transactions->getCollection()->map(function($transaction) use ($user) {
+            return $this->formatTransactionForFrontend($transaction, $user);
+        });
+
+        return response()->json([
+            'data' => $formattedTransactions,
+            'current_page' => $transactions->currentPage(),
+            'last_page' => $transactions->lastPage(),
+            'per_page' => $transactions->perPage(),
+            'total' => $transactions->total(),
+            'from' => $transactions->firstItem(),
+            'to' => $transactions->lastItem(),
+        ]);
+    }
+
+    /**
+     * API endpoint to get a single transaction
+     */
+    public function apiShow($id)
+    {
+        $user = Auth::user();
+        
+        $transaction = \App\Models\Transaction::with([
+            'product.category',
+            'buyer',
+            'seller',
+            'creator',
+            'shippingCompany',
+            'shipping'
+        ])->findOrFail($id);
+
+        // Check if user is part of this transaction
+        if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
+            return response()->json([
+                'error' => 'Unauthorized access to transaction'
+            ], 403);
+        }
+
+        return response()->json([
+            'transaction' => $this->formatTransactionForFrontend($transaction, $user)
+        ]);
+    }
 }

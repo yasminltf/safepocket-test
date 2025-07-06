@@ -343,7 +343,9 @@ export default {
             buy: 'Покупка',
             sell: 'Продажа',
             status: {
-                successful: 'Успешно'
+                successful: 'Успешно',
+                pending: 'В Ожидании',
+                canceled: 'Отменено'
             },
             steps: {
                 confirmation: 'Подтверждение',

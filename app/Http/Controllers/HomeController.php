@@ -14,29 +14,52 @@ class HomeController extends Controller
          * @var \App\Models\User $user
          */
         $user = Auth::user();
+        
         if ($user->level !== 'starter') {
-            // $transactions = $user->transactions()->orderBy('created_at', 'desc')->get();
-            // $transactionStats = [
-            //     'total' => $transactions->count(),
-            //     'successful' => $transactions->where('status', 'successful')->count(),
-            //     'pending' => $transactions->where('status', 'pending')->count(),
-            //     'canceled' => $transactions->where('status', 'canceled')->count(),
-            // ];
-
-            $transactions = [];
+            // Get user's transactions
+            $allTransactions = $user->transactions()
+                ->with(['product.category', 'buyer', 'seller', 'creator'])
+                ->orderBy('created_at', 'desc')
+                ->get();
+            
+            // Calculate transaction stats
             $transactionStats = [
-                'total' => 0,
-                'successful' => 0,
-                'pending' => 0,
-                'canceled' => 0,
+                'total' => $allTransactions->count(),
+                'successful' => $allTransactions->whereIn('status', [
+                    \App\TransactionStatus::DELIVERED->value,
+                    \App\TransactionStatus::COMPLETED->value
+                ])->count(),
+                'pending' => $allTransactions->whereIn('status', [
+                    \App\TransactionStatus::PENDING->value,
+                    \App\TransactionStatus::WAITING_CONFIRMATION->value,
+                    \App\TransactionStatus::ACCEPTED->value,
+                    \App\TransactionStatus::SHIPPED->value
+                ])->count(),
+                'canceled' => $allTransactions->whereIn('status', [
+                    \App\TransactionStatus::CANCELLED->value,
+                    \App\TransactionStatus::CANCELLED_BY_BUYER->value,
+                    \App\TransactionStatus::CANCELLED_BY_SELLER->value,
+                    \App\TransactionStatus::CANCELLED_BY_ADMIN->value,
+                    \App\TransactionStatus::CANCELLED_BY_SYSTEM->value,
+                    \App\TransactionStatus::REJECTED->value,
+                    \App\TransactionStatus::EXPIRED->value,
+                    \App\TransactionStatus::REFUNDED->value
+                ])->count(),
             ];
+            
+            // Get latest 5 transactions for display
+            $latestTransactions = $allTransactions->take(5)->map(function($transaction) use ($user) {
+                return $this->formatTransactionForFrontend($transaction, $user);
+            });
+            
             return Inertia::render('Dashboard', [
                 'canCreateTransaction' => $user->canCreateTransaction(),
                 'balance' => $user->balance,
-                'transactions' => $transactions,
+                'transactions' => $latestTransactions,
                 'transactionStats' => $transactionStats,
             ]);
         }
+        
         return Inertia::render('Dashboard', [
             'canCreateTransaction' => $user->canCreateTransaction(),
             'balance' => $user->balance,
@@ -48,5 +71,111 @@ class HomeController extends Controller
                 'canceled' => 0,
             ],
         ]);
+    }
+    
+    /**
+     * Map transaction status to frontend format
+     */
+    private function mapTransactionStatus($status)
+    {
+        switch ($status) {
+            case \App\TransactionStatus::PENDING->value:
+                return 'pending_join';
+            case \App\TransactionStatus::WAITING_CONFIRMATION->value:
+                return 'waiting_confirmation';
+            case \App\TransactionStatus::ACCEPTED->value:
+                return 'waiting_payment';
+            case \App\TransactionStatus::COMPLETED->value:
+                return 'waiting_shipping'; // Payment completed, waiting for seller to ship
+            case \App\TransactionStatus::CANCELLED->value:
+            case \App\TransactionStatus::CANCELLED_BY_BUYER->value:
+            case \App\TransactionStatus::CANCELLED_BY_SELLER->value:
+            case \App\TransactionStatus::CANCELLED_BY_ADMIN->value:
+            case \App\TransactionStatus::CANCELLED_BY_SYSTEM->value:
+                return 'canceled';
+            case \App\TransactionStatus::SHIPPED->value:
+                return 'shipped';
+            case \App\TransactionStatus::DELIVERED->value:
+                return 'delivered';
+            case \App\TransactionStatus::EXPIRED->value:
+                return 'expired';
+            case \App\TransactionStatus::DISPUTE->value:
+                return 'dispute';
+            case \App\TransactionStatus::REFUNDED->value:
+                return 'refunded';
+            case \App\TransactionStatus::REJECTED->value:
+                return 'canceled';
+            default:
+                return 'pending_join';
+        }
+    }
+
+
+    private function formatTransactionForFrontend($transaction, $user)
+    {
+        $isBuyer = $transaction->buyer_id === $user->id;
+        
+        return [
+            'id' => $transaction->id,
+            'type' => $isBuyer ? 'buy' : 'sell',
+            'status' => $this->mapTransactionStatus($transaction->status),
+            'price' => number_format($transaction->product->price, 2),
+            'created_at' => $transaction->created_at->format('Y-m-d H:i'),
+            'createdBy' => $transaction->created_by_user_id,
+            'currentUserId' => $user->id,
+            'confirmation_deadline' => $transaction->confirmation_deadline?->format('H:i'),
+            'confirmedUsers' => array_filter([
+                $transaction->buyer_confirmed_at ? $transaction->buyer_id : null,
+                $transaction->seller_confirmed_at ? $transaction->seller_id : null,
+            ]),
+            'buyer' => [
+                'id' => $transaction->buyer_id,
+                'name' => $transaction->buyer->name,
+                'phone' => $transaction->buyer->phone_number ?? 'N/A',
+                'avatar' => $transaction->buyer->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->buyer->id % 10),
+                'verified' => $transaction->buyer->verified ?? false,
+                'isMe' => $transaction->buyer_id === $user->id
+            ],
+            'seller' => [
+                'id' => $transaction->seller_id,
+                'name' => $transaction->seller->name,
+                'phone' => $transaction->seller->phone_number ?? 'N/A',
+                'avatar' => $transaction->seller->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->seller->id % 10),
+                'verified' => $transaction->seller->verified ?? false,
+                'isMe' => $transaction->seller_id === $user->id
+            ],
+            'product' => [
+                'name' => $transaction->product->title,
+                'category' => $transaction->product->category->name,
+                'url' => $transaction->product->link ? $this->shortenUrl($transaction->product->link) : 'N/A',
+                'condition' => $transaction->product->condition
+            ],
+            'shipping' => $transaction->shipping ? [
+                'tracking_code' => $transaction->shipping->tracking_code,
+                'website' => $transaction->shipping->website,
+                'description' => $transaction->shipping->description,
+                'receipt_path' => $transaction->shipping->receipt_path,
+                'shipped_at' => $transaction->shipping->shipped_at?->format('Y-m-d H:i'),
+            ] : null,
+        ];
+    }
+
+    /**
+     * Shorten URL for display
+     */
+    private function shortenUrl($url, $maxLength = 30)
+    {
+        if (strlen($url) <= $maxLength) {
+            return $url;
+        }
+        
+        $parsed = parse_url($url);
+        $domain = $parsed['host'] ?? $url;
+        
+        if (strlen($domain) > $maxLength) {
+            return substr($domain, 0, $maxLength - 3) . '...';
+        }
+        
+        return $domain;
     }
 } 

@@ -296,7 +296,12 @@ export default {
         delete: 'Delete',
         confirm: 'Confirm',
         back: 'Back',
-        confirmed: 'Confirmed'
+        confirmed: 'Confirmed',
+        clearAll: 'Clear All',
+        loading: 'Loading',
+        retry: 'Retry',
+        previous: 'Previous',
+        pageOf: 'Page {current} of {total}'
     },
     auth: {
         login: 'Login',
@@ -552,7 +557,9 @@ export default {
             buy: 'Buy',
             sell: 'Sell',
             status: {
-                successful: 'Successful'
+                successful: 'Successful',
+                pending: 'Pending',
+                canceled: 'Canceled'
             },
             steps: {
                 confirmation: 'Confirmation',
@@ -626,6 +633,10 @@ export default {
         joinConfirmation: 'Join Transaction Confirmation',
         search: 'Search transactions...',
         filter: 'Filter transactions',
+        activeFilters: 'Active Filters',
+        noFilteredResults: 'No transactions found matching your filters',
+        clearFiltersAndShowAll: 'Clear Filters & Show All',
+        showingResults: 'Showing {from}-{to} of {total} results',
         create: {
             title: 'Create Transaction',
             product: {

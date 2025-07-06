@@ -6,6 +6,7 @@ import PageHeader from '@/Components/PageHeader.vue';
 import Icon from '@/Components/Icon.vue';
 import CreateTransactionModal from '@/Components/CreateTransactionModal.vue';
 import NewTransactionButton from '@/Components/NewTransactionButton.vue';
+import TransactionBlock from '@/Components/Transaction/TransactionBlock.vue';
 
 const props = defineProps({
     balance: Number,
@@ -58,6 +59,12 @@ const closeCreateTransactionModal = () => {
 };
 
 const canCreateTransaction = ref(props.canCreateTransaction);
+
+// Handle transaction updates
+const handleTransactionUpdated = () => {
+    // Optionally refresh the page or fetch new data
+    window.location.reload();
+};
 </script>
 
 <template>
@@ -109,13 +116,13 @@ const canCreateTransaction = ref(props.canCreateTransaction);
                             <span class="text-xl font-bold text-ex-black1 dark:text-dark-ex-black4">{{ $t('dashboard.transactions.noTransactions') }}</span>
                         </div>
                     </div>
-                    <a v-if="transactionStats.total > 0" href="#" class="text-ex-gray0 hover:text-ex-white transition-colors">{{ $t('dashboard.transactions.seeDetails') }}</a>
+                    <Link v-if="transactionStats.total > 0" :href="route('transaction.index')" class="text-ex-gray0 hover:text-ex-white transition-colors">{{ $t('dashboard.transactions.seeDetails') }}</Link>
                 </div>
 
-                <div class="flex h-2 rounded-full overflow-hidden mb-6">
-                    <div v-if="transactionStats.total > 0" class="bg-ex-success" :style="{ width: (transactionStats.successful / transactionStats.total * 100) + '%' }"></div>
-                    <div v-if="transactionStats.total > 0" class="bg-ex-warning" :style="{ width: (transactionStats.pending / transactionStats.total * 100) + '%' }"></div>
-                    <div v-if="transactionStats.total > 0" class="bg-ex-error" :style="{ width: (transactionStats.canceled / transactionStats.total * 100) + '%' }"></div>
+                <div class="flex h-2 gap-2 rounded-full overflow-hidden mb-6">
+                    <div v-if="transactionStats.total > 0" class="bg-ex-success rounded-full" :style="{ width: (transactionStats.successful / transactionStats.total * 100) + '%' }"></div>
+                    <div v-if="transactionStats.total > 0" class="bg-ex-warning rounded-full" :style="{ width: (transactionStats.pending / transactionStats.total * 100) + '%' }"></div>
+                    <div v-if="transactionStats.total > 0" class="bg-ex-error rounded-full" :style="{ width: (transactionStats.canceled / transactionStats.total * 100) + '%' }"></div>
                     <div v-else class="bg-ex-black0 w-full"></div>
                 </div>
 
@@ -190,84 +197,19 @@ const canCreateTransaction = ref(props.canCreateTransaction);
                         </div>
                         <span class="text-xl text-ex-black1 dark:text-dark-ex-black4">{{ $t('dashboard.history.title') }}</span>
                     </div>
-                    <a href="#" class="text-ex-gray5 hover:text-ex-white transition-colors">{{ $t('dashboard.history.seeDetails') }}</a>
+                    <Link v-if="transactionStats.total > 0" :href="route('transaction.index')" class="text-ex-gray5 hover:text-ex-white transition-colors">{{ $t('dashboard.history.seeDetails') }}</Link>
                 </div>
 
                 <hr class="border-ex-black1">
 
                 <div class="space-y-4 mt-4">
-                    <div v-if="transactionStats.total > 0" v-for="tx in transactions" :key="tx.id" class="bg-ex-black2 rounded-xl overflow-hidden">
-                        <div class="p-4">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-4">
-                                    <img :src="tx.avatar" :alt="tx.requestTo" class="w-12 h-12 rounded-xl object-cover bg-ex-black3">
-                                    <div>
-                                        <div class="flex items-center gap-2">
-                                            <span class="text-blue-500">{{ $t(`dashboard.history.${tx.type.toLowerCase()}`) }}</span>
-                                            <span class="text-ex-black1 dark:text-dark-ex-black4">{{ $t('dashboard.history.requestTo') }} {{ tx.requestTo }}</span>
-                                        </div>
-                                        <div class="text-ex-black1 dark:text-dark-ex-black4">{{ tx.phone }}</div>
-                                    </div>
-                                </div>
-                                <div class="flex items-center gap-4">
-                                    <span class="text-2xl font-bold text-ex-black1 dark:text-dark-ex-black4">{{ $t('currency.euro') }}{{ tx.amount.toFixed(2) }}</span>
-                                    <button class="p-2 hover:bg-ex-black3 rounded-xl transition-colors">
-                                        <Icon name="More-Square-3" size="2xl" class="w-6 h-6 text-ex-gray0" />
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="px-4 pb-4 border-t border-ex-black3">
-                            <div class="flex items-end justify-between py-3">
-                                <div>
-                                    <h3 class="text-lg text-ex-black1 dark:text-dark-ex-black4 mb-1">{{ tx.product }}</h3>
-                                    <div class="text-sm text-ex-black1 dark:text-dark-ex-black4">{{ $t('dashboard.history.transactionId') }}: {{ tx.id }}</div>
-                                    <div class="mt-4 flex items-center gap-1">
-                                        <Icon name="Tick-Square-3" size="3xl" class="text-ex-success" />
-                                        <span class="text-ex-success">{{ $t('dashboard.history.status.successful') }}</span>
-                                    </div>
-                                </div>
-                                <button @click="toggleTransaction(tx.id)"
-                                        class="p-2 hover:bg-ex-black3 rounded-xl transition-transform"
-                                        :class="{ 'rotate-180': expandedTransactions.has(tx.id) }">
-                                    <Icon name="Arrow---Down-3" size="2xl" class="w-5 h-5 text-ex-gray0" />
-                                </button>
-                            </div>
-
-                            <div v-if="expandedTransactions.has(tx.id)" class="pt-2">
-                                <div class="flex gap-4 mb-4">
-                                    <span class="px-3 py-1 bg-ex-black3 rounded-lg text-ex-black1 dark:text-dark-ex-black4 text-sm">{{ tx.category }}</span>
-                                    <a :href="tx.url" class="text-ex-black1 dark:text-dark-ex-black4 text-sm hover:text-ex-white truncate">{{ tx.url }}</a>
-                                </div>
-
-                                <div class="space-y-2">
-                                    <div v-for="step in tx.steps" :key="step.id"
-                                         class="bg-ex-black3 rounded-xl overflow-hidden">
-                                        <div class="flex items-center justify-between p-4">
-                                            <div class="flex items-center gap-3">
-                                                <Icon name="check-circle" class="text-ex-success" />
-                                                <span class="text-ex-black1 dark:text-dark-ex-black4">{{ $t(`dashboard.history.steps.${step.title.toLowerCase().replace(' ', '')}`) }}</span>
-                                            </div>
-                                            <div class="flex items-center gap-3">
-                                                <span class="text-ex-black1 dark:text-dark-ex-black4">{{ step.time }}</span>
-                                                <button @click="toggleStep(tx.id, step.id)"
-                                                        class="p-2 hover:bg-ex-black2 rounded-xl transition-transform"
-                                                        :class="{ 'rotate-180': isStepExpanded(tx.id, step.id) }">
-                                                    <Icon name="Arrow---Down-3" class="w-5 h-5 text-ex-black1 dark:text-dark-ex-black4" />
-                                                </button>
-                                            </div>
-                                        </div>
-                                        <div v-if="isStepExpanded(tx.id, step.id)"
-                                             class="px-4 pb-4 border-t border-ex-black2">
-                                            <div class="pt-3">
-                                                <p class="text-ex-black1 dark:text-dark-ex-black4">{{ $t('dashboard.history.stepDetails') }}</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                    <div v-if="transactionStats.total > 0" class="space-y-4">
+                        <TransactionBlock 
+                            v-for="transaction in transactions" 
+                            :key="transaction.id"
+                            :transaction="transaction"
+                            @transaction-updated="handleTransactionUpdated"
+                        />
                     </div>
                     <div v-else class="p-4 flex flex-col gap-4 items-center justify-center text-ex-gray5 rounded-xl">
                         <p>{{ $t('dashboard.transactions.noTransactions') }}</p>

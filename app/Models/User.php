@@ -132,4 +132,38 @@ class User extends Authenticatable implements FilamentUser
     {
         return $this->hasMany(UserDevice::class);
     }
+
+    /**
+     * Get all transactions where user is either buyer or seller
+     */
+    public function transactions()
+    {
+        return Transaction::where('buyer_id', $this->id)
+                          ->orWhere('seller_id', $this->id)
+                          ->orderBy('created_at', 'desc');
+    }
+
+    /**
+     * Get transactions where user is the buyer
+     */
+    public function buyerTransactions()
+    {
+        return $this->hasMany(Transaction::class, 'buyer_id');
+    }
+
+    /**
+     * Get transactions where user is the seller
+     */
+    public function sellerTransactions()
+    {
+        return $this->hasMany(Transaction::class, 'seller_id');
+    }
+
+    /**
+     * Get transactions created by this user
+     */
+    public function createdTransactions()
+    {
+        return $this->hasMany(Transaction::class, 'created_by_user_id');
+    }
 }
