@@ -147,6 +147,13 @@ export default {
             imageTooLarge: 'Pilt on liiga suur. Maksimaalne suurus on 5MB.',
             changeImage: 'Muuda pilti',
             addImage: 'Lisa pilt'
+        },
+        delivery: {
+            title: 'Tarneaadress',
+            title2: 'Pealkiri',
+            description: 'Palun lisage oma tarneaadress.',
+            recipientName: 'Saaja täisnimi',
+            recipientPhone: 'Saaja mobiiltelefon'
         }
     },
     address: {

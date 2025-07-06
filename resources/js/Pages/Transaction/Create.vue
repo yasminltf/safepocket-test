@@ -16,7 +16,8 @@ import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
 const props = defineProps({
-    user: Object
+    user: Object,
+    countries: Array
 });
 
 const steps = [
@@ -617,6 +618,7 @@ partiesData.value.seller = {
         :initial-data="{ address: deliveryData.address }"
         :role="partiesData.role"
         :parties-id="partiesData.role === 'buyer' ? partiesData.buyer?.id : partiesData.seller?.id"
+        :countries="props.countries"
         @close="showDeliveryAddressPopup = false"
         @save="handleAddressSelect"
     />

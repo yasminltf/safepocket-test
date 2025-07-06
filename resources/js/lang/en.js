@@ -165,10 +165,10 @@ export default {
         detailTitle: 'Address Detail',
         delivery: {
             title: 'Delivery Address',
-            title2: 'Address title',
-            description: 'Please enter your delivery address',
-            recipientName: "Recipient's Full Name",
-            recipientPhone: "Recipient's Mobile Number",
+            title2: 'Title',
+            description: 'Please add your delivery address.',
+            recipientName: 'Recipient\'s Full Name',
+            recipientPhone: 'Recipient\'s Mobile Number'
         }
     },
     devices: {

@@ -49,6 +49,13 @@ class TransactionController extends Controller
         $user = Auth::user();
 
         $categories = Category::all();
+        
+        $countries = \App\Models\Country::all()->map(function ($country) {
+            return [
+                'value' => $country->id,
+                'label' => $country->name,
+            ];
+        });
 
         $userData = [
             'id' => $user->id,
@@ -61,6 +68,7 @@ class TransactionController extends Controller
         return Inertia::render('Transaction/Create', [
             'canCreateTransaction' => $user->canCreateTransaction(),
             'categories' => $categories,
+            'countries' => $countries,
             'user' => $userData
         ]);
     }
@@ -862,10 +870,13 @@ class TransactionController extends Controller
 
     public function getAddresses($role, $partiesId)
     {
+        // For transactions, we allow both verified and unverified addresses
+        // since address verification is not required for transaction delivery
         if ($role === 'buyer') {
-            $addresses = Address::where('user_id', $partiesId)->where('status', 'verified')->get();
+            $addresses = Address::where('user_id', $partiesId)->get();
         } else {
-            $addresses = Address::where('user_id', $partiesId)->where('status', 'verified')->get();
+            // Seller can only view buyer's addresses, not create new ones
+            $addresses = Address::where('user_id', $partiesId)->get();
         }
 
         return response()->json([
