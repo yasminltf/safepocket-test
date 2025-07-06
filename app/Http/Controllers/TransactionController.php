@@ -783,22 +783,63 @@ class TransactionController extends Controller
     {
         $currentUser = Auth::user();
         $search = $request->input('search');
+        
         if (!$currentUser) {
             return response()->json(['error' => 'User not authenticated'], 401);
         }
         
         try {
-            $query = User::where('id', '!=', $currentUser->id)
-                         ->orderBy('created_at', 'desc');
+            // Get users that the current user has had transactions with recently
+            $recentTransactionUserIds = \App\Models\Transaction::where(function($query) use ($currentUser) {
+                $query->where('buyer_id', $currentUser->id)
+                      ->orWhere('seller_id', $currentUser->id);
+            })
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function($transaction) use ($currentUser) {
+                // Return the other party's user ID
+                return $transaction->buyer_id === $currentUser->id 
+                    ? $transaction->seller_id 
+                    : $transaction->buyer_id;
+            })
+            ->filter() // Remove null values
+            ->unique()
+            ->take(10) // Get top 10 recent transaction partners
+            ->values();
+
+            $query = User::whereIn('id', $recentTransactionUserIds);
             
+            // Apply search filter if provided
             if ($search) {
-                $query->where('name', 'like', '%' . $search . '%')
+                $query->where(function($q) use ($search) {
+                    $q->where('name', 'like', '%' . $search . '%')
                       ->orWhere('username', 'like', '%' . $search . '%')
-                    //   ->orWhere('phone', 'like', '%' . $search . '%')
                       ->orWhere('email', 'like', '%' . $search . '%');
+                });
             }
             
+            // If no recent transaction partners or search doesn't match, show some general users
             $users = $query->limit(5)->get();
+            
+            // If we don't have enough users from recent transactions, fill with other users
+            if ($users->count() < 5) {
+                $additionalUsersQuery = User::where('id', '!=', $currentUser->id)
+                    ->whereNotIn('id', $recentTransactionUserIds->toArray());
+                
+                if ($search) {
+                    $additionalUsersQuery->where(function($q) use ($search) {
+                        $q->where('name', 'like', '%' . $search . '%')
+                          ->orWhere('username', 'like', '%' . $search . '%')
+                          ->orWhere('email', 'like', '%' . $search . '%');
+                    });
+                }
+                
+                $additionalUsers = $additionalUsersQuery
+                    ->limit(5 - $users->count())
+                    ->get();
+                
+                $users = $users->concat($additionalUsers);
+            }
                          
             $result = [];
     
@@ -807,8 +848,8 @@ class TransactionController extends Controller
                     'id' => $user->id,
                     'name' => $user->name,
                     'username' => '@' . $user->username,
-                    'avatar' => $user->avatar,
-                    'verified' => $user->verified
+                    'avatar' => $user->avatar ?? 'https://i.pravatar.cc/150?img=' . ($user->id % 10),
+                    'verified' => $user->verified ?? false
                 ];
             }
     

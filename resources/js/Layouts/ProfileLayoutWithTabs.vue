@@ -1,8 +1,9 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import Icon from '@/Components/Icon.vue';
+import { ref, computed, onMounted, nextTick, watch } from 'vue';
 
-defineProps({
+const props = defineProps({
     title: {
         type: String,
         required: true
@@ -20,6 +21,47 @@ defineProps({
         default: null
     }
 });
+
+const tabsContainer = ref(null);
+const tabRefs = ref([]);
+const underlineStyle = ref({ left: '0px', width: '0px' });
+
+const updateUnderlinePosition = () => {
+    nextTick(() => {
+        if (!tabsContainer.value || !tabRefs.value.length) return;
+        
+        const activeTabIndex = props.tabs.findIndex(tab => tab.id === props.activeTab);
+        if (activeTabIndex === -1) return;
+        
+        const activeTabElement = tabRefs.value[activeTabIndex];
+        if (!activeTabElement) return;
+        
+        const containerRect = tabsContainer.value.getBoundingClientRect();
+        const tabRect = activeTabElement.getBoundingClientRect();
+        
+        const left = tabRect.left - containerRect.left;
+        const width = tabRect.width;
+        
+        underlineStyle.value = {
+            left: `${left}px`,
+            width: `${width}px`
+        };
+    });
+};
+
+// Watch for activeTab changes
+watch(() => props.activeTab, updateUnderlinePosition);
+
+// Update position on mount
+onMounted(() => {
+    updateUnderlinePosition();
+});
+
+const setTabRef = (el, index) => {
+    if (el) {
+        tabRefs.value[index] = el;
+    }
+};
 </script>
 
 <template>
@@ -34,13 +76,17 @@ defineProps({
 
         <!-- Tabs if provided -->
         <div v-if="tabs.length > 0" class="top-[88px] left-0 right-0 z-30 overflow-x-auto scrollbar-hide">
-            <div class="flex items-center gap-4 h-16 dark:bg-dark-ex-white bg-ex-white relative">
+            <div ref="tabsContainer" class="flex items-center gap-4 h-16 dark:bg-dark-ex-white bg-ex-white relative px-4">
                 <template v-for="(tab, index) in tabs" :key="tab.id">
-                    <div class="flex items-center justify-center gap-2 flex-1 px-4" :class="activeTab === tab.id ? 'text-ex-success' : 'dark:text-dark-ex-black3 text-ex-black1'">
+                    <div 
+                        :ref="(el) => setTabRef(el, index)"
+                        class="flex items-center justify-center gap-2 flex-1" 
+                        :class="activeTab === tab.id ? 'text-ex-success' : 'dark:text-dark-ex-black3 text-ex-black1'"
+                    >
                         <div :class="activeTab === tab.id ? 'text-ex-success' : 'dark:text-dark-ex-black3 text-ex-black3'">
                             <Icon :name="tab.icon" size="2xl" />
                         </div>
-                        <span class="whitespace-nowrap">{{ tab.name }}</span>
+                        <span class="whitespace-nowrap text-sm font-medium">{{ tab.name }}</span>
                     </div>
                     <div v-if="index < tabs.length - 1" class="dark:text-dark-ex-gray5 text-ex-gray5">
                         <Icon name="arrow-right-1" size="xl" />
@@ -48,11 +94,8 @@ defineProps({
                 </template>
                 <!-- Active indicator line -->
                 <div 
-                    class="absolute bottom-0 h-0.5 bg-ex-success transition-all duration-300"
-                    :style="{ 
-                        left: `${2 + (tabs.findIndex(tab => tab.id === activeTab) * (90 / tabs.length))}%`,
-                        width: `${90 / tabs.length}%`
-                    }"
+                    class="absolute bottom-0 h-0.5 bg-ex-success transition-all duration-300 rounded-full"
+                    :style="underlineStyle"
                 ></div>
             </div>
             <div class="h-[1px] w-full dark:bg-dark-ex-gray2 bg-ex-black1"></div>

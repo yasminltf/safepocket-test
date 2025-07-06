@@ -50,7 +50,7 @@ const deliveryData = ref({
         provider: null,
         cost: 0
     },
-    timeToConfirm: '1h',
+    timeToConfirm: null,
     description: '',
     files: []
 });
