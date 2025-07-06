@@ -42,8 +42,8 @@ watch(() => props.show, (newValue) => {
         fetchAddresses();
         resetForm();
         selectedAddress.value = null;
-        // Set default tab based on role
-        activeTab.value = props.role === 'seller' ? 'saved' : 'saved';
+        // Set default tab based on role - sellers always see address list, buyers see saved addresses
+        activeTab.value = 'saved';
     }
 });
 
@@ -139,13 +139,12 @@ onMounted(() => {
         :floating="false"
     >
         <div class="space-y-6">
-            <!-- Tab Navigation -->
-            <div class="flex gap-4 bg-ex-black1 dark:bg-dark-ex-gray1 rounded-xl p-1">
+            <!-- Tab Navigation - Only show for buyers -->
+            <div v-if="props.role === 'buyer'" class="flex gap-4 bg-ex-black1 dark:bg-dark-ex-gray1 rounded-xl p-1">
                 <button 
                     class="flex-1 py-3 rounded-xl text-center font-medium transition-all"
                     :class="activeTab === 'new' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white dark:text-dark-ex-black3' : 'text-ex-gray5 dark:text-dark-ex-gray5'"
                     @click="activeTab = 'new'"
-                    :disabled="props.role === 'seller'"
                 >
                     New Address
                 </button>
@@ -163,8 +162,8 @@ onMounted(() => {
                 <div class="w-8 h-8 border-4 border-ex-success dark:border-dark-ex-success border-t-transparent dark:border-t-transparent rounded-full animate-spin"></div>
             </div>
 
-            <!-- New Address Tab -->
-            <div v-else-if="activeTab === 'new'" class="space-y-4">
+            <!-- New Address Tab - Only for buyers -->
+            <div v-else-if="props.role === 'buyer' && activeTab === 'new'" class="space-y-4">
                 <form @submit.prevent="handleNewAddressSubmit" class="space-y-4">
                     <TextInput
                         v-model="form.title"
@@ -256,13 +255,15 @@ onMounted(() => {
                 </form>
             </div>
 
-            <!-- Saved Address Tab -->
-            <div v-else-if="activeTab === 'saved'" class="space-y-4">
+            <!-- Address List - For buyers (saved tab) and sellers (always shown) -->
+            <div v-else-if="(props.role === 'buyer' && activeTab === 'saved') || props.role === 'seller'" class="space-y-4">
                 <div v-if="addresses.length === 0" class="text-center py-10">
                     <div class="text-ex-gray5 dark:text-dark-ex-gray5 mb-4">
                         <Icon name="Location-3" size="4xl" />
                     </div>
-                    <p class="text-ex-gray5 dark:text-dark-ex-gray5">No saved addresses found</p>
+                    <p class="text-ex-gray5 dark:text-dark-ex-gray5">
+                        {{ props.role === 'seller' ? 'No buyer addresses found' : 'No saved addresses found' }}
+                    </p>
                     <button 
                         v-if="props.role === 'buyer'"
                         @click="activeTab = 'new'"
@@ -295,7 +296,7 @@ onMounted(() => {
                                 </div>
                             </div>
                         </div>
-                        <div class="text-ex-black3 dark:text-dark-ex-black3">
+                        <div v-if="props.role === 'buyer'" class="text-ex-black3 dark:text-dark-ex-black3">
                             <Icon name="more-square" size="xl" />
                         </div>
                     </div>
