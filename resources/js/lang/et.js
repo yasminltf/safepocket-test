@@ -500,6 +500,11 @@ export default {
         cancel: 'Tühista',
         filter: 'Filter',
         search: 'Otsi tehinguid...',
+        tabs: {
+            product: 'Toode',
+            parties: 'Osapooled',
+            delivery: 'Tarne'
+        },
         create: {
             title: 'Loo Uus Tehing',
             product: {
@@ -527,14 +532,15 @@ export default {
             },
             delivery: {
                 deliveryAddress: 'Tarneaadress',
-                deliveryAddressDescription: 'Palun Määra Tarneaadress.',
+                deliveryAddressDescription: 'Palun määrake tarneaadress.',
                 shipping: 'Saatmine/Post',
-                shippingDescription: 'Palun Määra Transpordiettevõte.',
-                timeToConfirm: 'Aeg Kutse Kinnitamiseks',
-                timeToConfirmDescription: 'Palun Määra Aeg Kinnitamiseks.',
-                descriptionAndFile: 'Kirjeldus ja Fail',
-                descriptionAndFileDescription: 'Palun Lisa Kirjeldus ja Failid.',
-                descriptionAdded: 'Kirjeldus Lisatud'
+                shippingDescription: 'Palun määrake saatmispakkuja.',
+                timeToConfirm: 'Aeg Kinnituse Saamiseks',
+                timeToConfirmDescription: 'Palun määrake kinnitusaeg.',
+                paymentDeadline: 'Maksetähtaeg',
+                paymentDeadlineDescription: 'Palun määrake aeg, mis ostjal on maksmiseks.',
+                description: 'Kirjeldus ja Fail',
+                descriptionDescription: 'Palun lisage kirjeldus ja failid.'
             },
             next: 'Edasi',
             previous: 'Tagasi',

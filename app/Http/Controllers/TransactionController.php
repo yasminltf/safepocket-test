@@ -117,9 +117,18 @@ class TransactionController extends Controller
                 'delivery.shipping.payer' => 'required|in:buyer,seller',
                 'delivery.shipping.timeToPost' => 'required|string',
                 'delivery.timeToConfirm' => 'required|string',
+                'delivery.paymentDeadline' => 'nullable|string', // Only required for sellers
                 'delivery.description' => 'nullable|string',
                 'files.*' => 'nullable|file|max:5120', // 5MB max per file
             ]);
+
+            // Additional validation: if seller is creating, payment deadline is required
+            if ($validated['parties']['role'] === 'seller' && empty($validated['delivery']['paymentDeadline'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Payment deadline is required when seller creates a transaction.'
+                ], 422);
+            }
 
             $user = Auth::user();
             
@@ -171,6 +180,12 @@ class TransactionController extends Controller
             // Convert time strings to hours
             $timeToPostHours = $this->convertTimeToHours($validated['delivery']['shipping']['timeToPost']);
             $timeToConfirmHours = $this->convertTimeToHours($validated['delivery']['timeToConfirm']);
+            
+            // Convert payment deadline to hours (only for seller-created transactions)
+            $paymentDeadlineHours = null;
+            if ($validated['parties']['role'] === 'seller' && !empty($validated['delivery']['paymentDeadline'])) {
+                $paymentDeadlineHours = $this->convertTimeToHours($validated['delivery']['paymentDeadline']);
+            }
 
             // Process address - handle both string and object formats
             $deliveryAddress = $validated['delivery']['address'];
@@ -204,6 +219,12 @@ class TransactionController extends Controller
 
             // Set confirmation deadline
             $confirmationDeadline = now()->addHours($timeToConfirmHours);
+            
+            // Set payment deadline (only for seller-created transactions)
+            $paymentDeadline = null;
+            if ($paymentDeadlineHours) {
+                $paymentDeadline = now()->addHours($paymentDeadlineHours);
+            }
 
             // Create transaction
             $transaction = \App\Models\Transaction::create([
@@ -219,6 +240,7 @@ class TransactionController extends Controller
                 'shipping_time' => $timeToPostHours,
                 'offer_deadline' => $timeToConfirmHours,
                 'confirmation_deadline' => $confirmationDeadline,
+                'payment_deadline' => $paymentDeadline,
             ]);
 
             // Auto-confirm for the creator

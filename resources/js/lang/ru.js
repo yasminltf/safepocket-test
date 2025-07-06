@@ -502,6 +502,11 @@ export default {
         cancel: 'Отмена',
         filter: 'Фильтр',
         search: 'Поиск транзакций...',
+        tabs: {
+            product: 'Товар',
+            parties: 'Стороны',
+            delivery: 'Доставка'
+        },
         create: {
             title: 'Создание Новой Транзакции',
             product: {
@@ -528,15 +533,16 @@ export default {
                 forPublicJoining: 'Для Публичного Присоединения'
             },
             delivery: {
-                deliveryAddress: 'Адрес Доставки',
-                deliveryAddressDescription: 'Пожалуйста, Укажите Адрес Доставки.',
+                deliveryAddress: 'Адрес доставки',
+                deliveryAddressDescription: 'Пожалуйста, укажите адрес доставки.',
                 shipping: 'Доставка/Почта',
-                shippingDescription: 'Пожалуйста, Укажите Службу Доставки.',
-                timeToConfirm: 'Время на Подтверждение Приглашения',
-                timeToConfirmDescription: 'Пожалуйста, Укажите Время на Подтверждение.',
-                descriptionAndFile: 'Описание и Файл',
-                descriptionAndFileDescription: 'Пожалуйста, Добавьте Описание и Файлы.',
-                descriptionAdded: 'Описание Добавлено'
+                shippingDescription: 'Пожалуйста, укажите поставщика доставки.',
+                timeToConfirm: 'Время для подтверждения',
+                timeToConfirmDescription: 'Пожалуйста, укажите время для подтверждения.',
+                paymentDeadline: 'Срок оплаты',
+                paymentDeadlineDescription: 'Пожалуйста, укажите время, которое есть у покупателя для оплаты.',
+                description: 'Описание и файл',
+                descriptionDescription: 'Пожалуйста, добавьте описание и файлы.'
             },
             next: 'Далее',
             previous: 'Назад',

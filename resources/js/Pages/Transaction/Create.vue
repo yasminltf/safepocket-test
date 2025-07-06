@@ -9,6 +9,7 @@ import ProfileLayoutWithTabs from '@/Layouts/ProfileLayoutWithTabs.vue';
 import DeliveryAddressPopup from '@/Components/Popups/Transaction/DeliveryAddressPopup.vue';
 import ShippingPopup from '@/Components/Popups/Transaction/ShippingPopup.vue';
 import TimeToConfirmPopup from '@/Components/Popups/Transaction/TimeToConfirmPopup.vue';
+import PaymentDeadlinePopup from '@/Components/Popups/Transaction/PaymentDeadlinePopup.vue';
 import DescriptionPopup from '@/Components/Popups/Transaction/DescriptionPopup.vue';
 import { router } from '@inertiajs/vue3';
 import axios from 'axios';
@@ -26,7 +27,7 @@ const steps = [
     { id: 'delivery', name: t('transaction.tabs.delivery'), icon: 'truck-time' }
 ];
 
-const currentStep = ref('parties');
+const currentStep = ref('delivery');
 const productData = ref({
     categoryName: '',
     categoryId: '',
@@ -52,6 +53,7 @@ const deliveryData = ref({
         cost: 0
     },
     timeToConfirm: null,
+    paymentDeadline: null,
     description: '',
     files: []
 });
@@ -73,9 +75,16 @@ const canProceed = computed(() => {
                    ((partiesData.value.role === 'buyer' && partiesData.value.seller) ||
                     (partiesData.value.role === 'seller' && (partiesData.value.isPublic || partiesData.value.buyer)));
         case 'delivery':
-            return deliveryData.value.address &&
-                   deliveryData.value.shipping.provider &&
-                   deliveryData.value.timeToConfirm;
+            const baseRequirements = deliveryData.value.address &&
+                                   deliveryData.value.shipping.provider &&
+                                   deliveryData.value.timeToConfirm;
+            
+            // If seller is creating the transaction, also require payment deadline
+            if (partiesData.value.role === 'seller') {
+                return baseRequirements && deliveryData.value.paymentDeadline;
+            }
+            
+            return baseRequirements;
         default:
             return false;
     }
@@ -173,6 +182,7 @@ const showDescriptionModal = ref(false);
 const showDeliveryAddressPopup = ref(false);
 const showShippingPopup = ref(false);
 const showTimeToConfirmPopup = ref(false);
+const showPaymentDeadlinePopup = ref(false);
 const showDescriptionPopup = ref(false);
 
 // Add modal handlers
@@ -199,6 +209,10 @@ const handleAddressSelect = (data) => {
 
 const handleTimeToConfirmSelect = (data) => {
     deliveryData.value.timeToConfirm = data.timeToConfirm;
+};
+
+const handlePaymentDeadlineSelect = (data) => {
+    deliveryData.value.paymentDeadline = data.paymentDeadline;
 };
 
 const handleDescriptionSave = (data) => {
@@ -536,7 +550,7 @@ partiesData.value.seller = {
                                 <div>
                                     <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.timeToConfirm') }}</div>
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
-                                        {{ deliveryData.timeToConfirm ? `${deliveryData.timeToConfirm}` : t('transaction.create.delivery.timeToConfirmDescription') }}
+                                        {{ deliveryData.timeToConfirm ? deliveryData.timeToConfirm : t('transaction.create.delivery.timeToConfirmDescription') }}
                                     </div>
                                 </div>
                             </div>
@@ -546,14 +560,32 @@ partiesData.value.seller = {
                         </div>
                     </div>
 
+                    <!-- Payment Deadline - Only for sellers -->
+                    <div v-if="partiesData.role === 'seller'" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showPaymentDeadlinePopup = true">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <Icon name="stopwatch-fast" size="2xl" class="text-gray-400" />
+                                <div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.paymentDeadline') }}</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
+                                        {{ deliveryData.paymentDeadline ? deliveryData.paymentDeadline : t('transaction.create.delivery.paymentDeadlineDescription') }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div :class="deliveryData.paymentDeadline ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                                <Icon name="Tick-Square" size="2xl" />
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDescriptionPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
-                                <Icon name="Edit-Square-3" size="2xl" class="text-gray-400" />
+                                <Icon name="Document-3" size="2xl" class="text-gray-400" />
                                 <div>
-                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.descriptionAndFile') }}</div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.description') }}</div>
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
-                                        {{ deliveryData.description ? t('transaction.create.delivery.descriptionAdded') : t('transaction.create.delivery.descriptionAndFileDescription') }}
+                                        {{ deliveryData.description ? deliveryData.description.substring(0, 50) + '...' : t('transaction.create.delivery.descriptionDescription') }}
                                     </div>
                                 </div>
                             </div>
@@ -635,6 +667,13 @@ partiesData.value.seller = {
         :initial-data="{ timeToConfirm: deliveryData.timeToConfirm }"
         @close="showTimeToConfirmPopup = false"
         @save="handleTimeToConfirmSelect"
+    />
+
+    <PaymentDeadlinePopup
+        :show="showPaymentDeadlinePopup"
+        :initial-data="{ paymentDeadline: deliveryData.paymentDeadline }"
+        @close="showPaymentDeadlinePopup = false"
+        @save="handlePaymentDeadlineSelect"
     />
 
     <DescriptionPopup

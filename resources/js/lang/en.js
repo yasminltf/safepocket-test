@@ -637,46 +637,11 @@ export default {
         noFilteredResults: 'No transactions found matching your filters',
         clearFiltersAndShowAll: 'Clear Filters & Show All',
         showingResults: 'Showing {from}-{to} of {total} results',
-        create: {
-            title: 'Create Transaction',
-            product: {
-                category: 'Category',
-                categoryDescription: 'Select product category',
-                title: 'Product Title',
-                titleDescription: 'Enter product name',
-                link: 'Product Link',
-                linkDescription: 'Optional product URL',
-                price: 'Price',
-                priceDescription: 'Enter product price',
-                condition: 'Condition',
-                new: 'New',
-                used: 'Used'
-            },
-            parties: {
-                myRole: 'My Role',
-                buyer: 'Buyer',
-                seller: 'Seller',
-                addBuyer: 'Add Buyer',
-                addSeller: 'Add Seller',
-                selectParty: 'Select {role} for this transaction',
-                publicAccess: 'Public Access',
-                forPublicJoining: 'Allow anyone to join this transaction'
-            },
-            delivery: {
-                deliveryAddress: 'Delivery Address',
-                deliveryAddressDescription: 'Select delivery address',
-                shipping: 'Shipping',
-                shippingDescription: 'Select shipping provider',
-                timeToConfirm: 'Time to Confirm',
-                timeToConfirmDescription: 'Time limit for confirmation',
-                descriptionAndFile: 'Description & Files',
-                descriptionAndFileDescription: 'Add optional description and files',
-                descriptionAdded: 'Description added'
-            },
-            next: 'Next',
-                         previous: 'Previous',
-             create: 'Create Transaction'
-         },
+        tabs: {
+            product: 'Product',
+            parties: 'Parties',
+            delivery: 'Delivery'
+        },
         joinConfirmationText: 'By joining this transaction, you agree to the terms and conditions. Once you join, you will be able to chat with the other party and proceed with the transaction.',
         confirm: 'Confirm',
         cancel: 'Cancel',
@@ -714,8 +679,10 @@ export default {
                 shippingDescription: 'Please Specify The Shipping Provider.',
                 timeToConfirm: 'Time Left To Confirm Invitation',
                 timeToConfirmDescription: 'Please Specify The Time Left To Confirm.',
-                descriptionAndFile: 'Description & File',
-                descriptionAndFileDescription: 'Please Add Description & Files.',
+                paymentDeadline: 'Payment Deadline',
+                paymentDeadlineDescription: 'Please Specify The Time Buyer Has To Pay.',
+                description: 'Description & File',
+                descriptionDescription: 'Please Add Description & Files.',
                 descriptionAdded: 'Description Added'
             },
             next: 'Next',
