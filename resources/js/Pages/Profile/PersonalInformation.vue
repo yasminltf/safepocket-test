@@ -278,14 +278,18 @@ const updateProfileImage = (file) => {
     }
 
     const formData = new FormData();
-    formData.append('profileImage', file);
+    formData.append('profile_image', file);
 
     isLoading.value = true;
 
     router.post(route('profile.update-profile-image'), formData, {
         preserveScroll: true,
-        onSuccess: (response) => {
-            userData.value.profileImage = response.props.profileImage;
+        onSuccess: (page) => {
+            // Update the profile image URL from the flash data
+            const flashProfileImage = page.props.flash?.profileImage;
+            if (flashProfileImage) {
+                userData.value.profileImage = flashProfileImage;
+            }
             isLoading.value = false;
             showProfileImageModal.value = false;
             showSuccess(t('toast.profileImageUpdateSuccess'));

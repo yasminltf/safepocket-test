@@ -192,7 +192,10 @@ class ProfileController extends Controller
             'profile_image' => $imagePath
         ]);
 
-        return back()->with('success', 'Profile image updated successfully');
+        return back()->with([
+            'success' => 'Profile image updated successfully',
+            'profileImage' => '/storage/' . $imagePath
+        ]);
     }
 
     public function level()
