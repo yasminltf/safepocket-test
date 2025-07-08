@@ -169,7 +169,20 @@ const getStatusIcon = (status) => {
                         <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 px-2 rounded-xl text-ex-black1 dark:text-dark-ex-black1">
                             {{ transaction.product.category }}
                         </div>
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                        <a 
+                            v-if="transaction.product.fullUrl && transaction.product.fullUrl !== 'N/A'" 
+                            :href="transaction.product.fullUrl" 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm hover:underline"
+                            @click.stop
+                        >
+                            {{ transaction.product.url }}
+                        </a>
+                        <div 
+                            v-else 
+                            class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm"
+                        >
                             {{ transaction.product.url }}
                         </div>
                     </div>

@@ -784,6 +784,7 @@ class TransactionController extends Controller
                 'name' => $transaction->product->title,
                 'category' => $transaction->product->category->name,
                 'url' => $transaction->product->link ? $this->shortenUrl($transaction->product->link) : 'N/A',
+                'fullUrl' => $transaction->product->link,
                 'condition' => $transaction->product->condition
             ],
             'delivery_address' => $transaction->delivery_address,
@@ -868,17 +869,31 @@ class TransactionController extends Controller
     /**
      * Shorten URL for display
      */
-    private function shortenUrl($url, $maxLength = 30)
+    private function shortenUrl($url, $maxLength = 40)
     {
         if (strlen($url) <= $maxLength) {
             return $url;
         }
         
         $parsed = parse_url($url);
-        $domain = $parsed['host'] ?? $url;
+        $domain = $parsed['host'] ?? '';
+        $path = $parsed['path'] ?? '';
         
+        // Remove www. prefix for cleaner display
+        $domain = preg_replace('/^www\./', '', $domain);
+        
+        // If domain alone is too long, truncate it
         if (strlen($domain) > $maxLength) {
             return substr($domain, 0, $maxLength - 3) . '...';
+        }
+        
+        // Try to include some path if there's room
+        $availableSpace = $maxLength - strlen($domain);
+        if ($availableSpace > 5 && !empty($path)) { // Need at least 5 chars for meaningful path
+            $shortenedPath = strlen($path) > $availableSpace - 3 
+                ? substr($path, 0, $availableSpace - 3) . '...' 
+                : $path;
+            return $domain . $shortenedPath;
         }
         
         return $domain;
