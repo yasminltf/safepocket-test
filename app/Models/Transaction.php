@@ -57,4 +57,9 @@ class Transaction extends Model
     {
         return $this->hasOne(TransactionShipping::class);
     }
+
+    public function deliveryDetails()
+    {
+        return $this->hasOne(TransactionDeliveryDetails::class);
+    }
 }

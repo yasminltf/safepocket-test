@@ -385,7 +385,13 @@ export default {
             confirmDeliveryReceived: 'Palun kinnitage, et olete toote ohutult kätte saanud.',
             lastChanceToPost: 'Viimane võimalus saata:',
             recipientAddress: 'Saaja aadress',
-            iSent: 'Ma saatsin'
+            iSent: 'Ma saatsin',
+            noDeliveryAddress: 'Tarneaadress puudub',
+            shippingCompany: 'Transpordiettevõte',
+            shippingCost: 'Transpordikulu',
+            shippingPaidBy: 'Transpordi maksja',
+            shippingPhone: 'Transpordi telefon',
+            shippingWebsite: 'Transpordi veebileht'
         },
         popups: {
             confirmation: {
@@ -465,7 +471,8 @@ export default {
             delivered: 'Kättetoimetatud',
             expired: 'Aegunud',
             dispute: 'Vaidlus',
-            refunded: 'Tagastatud'
+            refunded: 'Tagastatud',
+            waiting_confirmation: 'Ootan Kinnitust'
         },
         productInfo: 'Toote informatsioon',
         productName: 'Toote nimi',

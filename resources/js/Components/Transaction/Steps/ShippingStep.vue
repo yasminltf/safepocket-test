@@ -1,8 +1,12 @@
 <script setup>
 import Icon from '@/Components/Icon.vue';
 import ShippingModal from '@/Components/Modals/ShippingModal.vue';
+import BaseModal from '@/Components/Modals/BaseModal.vue';
 import { ref, computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = defineProps({
     transaction: {
@@ -22,6 +26,8 @@ const props = defineProps({
 const emit = defineEmits(['toggle-expand', 'transaction-updated']);
 
 const showShippingModal = ref(false);
+const showShippingReceiptModal = ref(false);
+const showAddressModal = ref(false);
 
 // Get current user ID
 const currentUserId = computed(() => {
@@ -39,9 +45,59 @@ const shouldShowActionButtons = () => {
     return (status === 'waiting_shipping' || status === 'payment_confirmed') && userId === props.transaction.seller.id;
 };
 
+// Check if cancel button should be shown - not if payment is confirmed
+const shouldShowCancelButton = () => {
+    const status = props.transaction.status;
+    return !['payment_confirmed', 'waiting_shipping', 'shipped', 'delivered', 'successful'].includes(status);
+};
+
+// Get shipping status text
+const getShippingStatus = () => {
+    const status = props.transaction.status;
+    switch (status) {
+        case 'waiting_shipping':
+        case 'payment_confirmed':
+            return 'Waiting';
+        case 'shipped':
+        case 'delivered':
+        case 'successful':
+            return 'Sent';
+        case 'canceled':
+        case 'expired':
+            return 'Cancelled To Send';
+        default:
+            return 'Waiting';
+    }
+};
+
+// Get shipping status color
+const getShippingStatusClass = () => {
+    const status = props.transaction.status;
+    switch (status) {
+        case 'shipped':
+        case 'delivered':
+        case 'successful':
+            return 'text-ex-success dark:text-dark-ex-success';
+        case 'waiting_shipping':
+        case 'payment_confirmed':
+            return 'text-ex-warning dark:text-dark-ex-warning';
+        case 'canceled':
+        case 'expired':
+            return 'text-ex-error dark:text-dark-ex-error';
+        default:
+            return 'text-ex-gray4 dark:text-dark-ex-gray4';
+    }
+};
+
+// Check if recipient address should show arrow
+const shouldShowAddressArrow = () => {
+    const status = props.transaction.status;
+    return ['shipped', 'delivered', 'successful', 'canceled', 'expired'].includes(status);
+};
+
 // Get deadline for shipping step
 const getStepDeadline = () => {
-    return '18:00'; // This would come from shipping deadline
+    return '18:30'; // This would come from shipping deadline
 };
 
 // Handle shipping modal
@@ -55,6 +111,24 @@ const closeShippingModal = () => {
 
 const handleShippingSubmitted = (updatedTransaction) => {
     emit('transaction-updated');
+};
+
+// Handle shipping receipt modal
+const openShippingReceiptModal = () => {
+    showShippingReceiptModal.value = true;
+};
+
+const closeShippingReceiptModal = () => {
+    showShippingReceiptModal.value = false;
+};
+
+// Handle address modal
+const openAddressModal = () => {
+    showAddressModal.value = true;
+};
+
+const closeAddressModal = () => {
+    showAddressModal.value = false;
 };
 
 // Get step classes
@@ -121,67 +195,78 @@ const canExpandStep = () => {
             </div>
             
             <!-- Seller Info -->
-            <div class="p-3 bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl">
-                <div class="flex items-center justify-between mb-4">
-                    <div class="flex items-center gap-3">
-                        <img :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-10 h-10 rounded-full">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.seller.name }}</span>
-                                <div v-if="transaction.seller.verified" class="text-ex-success dark:text-dark-ex-success">
-                                    <Icon name="tick-circle" size="lg" />
-                                </div>
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <img :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-10 h-10 rounded-full">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.seller.name }}</span>
+                            <div v-if="transaction.seller.verified" class="text-ex-success dark:text-dark-ex-success">
+                                <Icon name="tick-circle" size="sm" />
                             </div>
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.seller.phone }}</div>
                         </div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.seller.phone }}</div>
                     </div>
                 </div>
-                
-                <!-- Recipient Address Button -->
-                <button class="w-full mb-4 py-3 px-4 border-2 border-ex-gray3 dark:border-dark-ex-gray3 rounded-xl flex items-center justify-center gap-2 text-ex-gray4 dark:text-dark-ex-gray4">
+                <div class="font-semibold" :class="getShippingStatusClass()">
+                    {{ getShippingStatus() }}
+                </div>
+            </div>
+            
+            <!-- Recipient Address Button -->
+            <div class="mt-4 flex justify-center">
+                <button @click="openAddressModal" class="w-full sm:w-auto sm:px-8 py-3 px-4 border border-ex-gray3 dark:border-dark-ex-gray3 rounded-xl flex items-center justify-center gap-2 text-ex-gray4 dark:text-dark-ex-gray4">
                     <Icon name="location" size="lg" />
-                    {{ $t('chat.steps.recipientAddress') }}
+                    <span>{{ $t('chat.steps.recipientAddress') }}</span>
+                    <Icon v-if="shouldShowAddressArrow()" name="arrow-right" size="lg" class="ml-auto" />
                 </button>
-                
-                <!-- Action buttons for shipping step -->
-                <div v-if="shouldShowActionButtons()" class="flex gap-2 justify-center">
-                    <button @click="openShippingModal" class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
-                        {{ $t('chat.steps.iSent') }}
-                    </button>
-                    <button class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
-                        {{ $t('common.cancel') }}
-                    </button>
+            </div>
+            
+            <!-- Action buttons for shipping step - Only for seller -->
+            <div v-if="shouldShowActionButtons()" class="flex flex-col sm:flex-row gap-3 mt-4 sm:justify-center">
+                <button @click="openShippingModal" class="w-full sm:w-auto sm:px-8 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
+                    {{ $t('chat.steps.iSent') }}
+                </button>
+                <button v-if="shouldShowCancelButton()" class="w-full sm:w-auto sm:px-8 py-3 border border-ex-error dark:border-dark-ex-error text-ex-error dark:text-dark-ex-error font-semibold rounded-xl">
+                    {{ $t('common.cancel') }}
+                </button>
+            </div>
+
+            <!-- Show Shipping Receipt Button for completed shipments -->
+            <div v-if="stepStatus === 'completed'" class="text-center mt-4">
+                <button @click="openShippingReceiptModal" class="px-6 py-3 border-2 border-ex-gray3 dark:border-dark-ex-gray3 text-ex-black1 dark:text-dark-ex-black1 font-semibold rounded-xl">
+                    Show Shipping Receipt
+                </button>
+            </div>
+            
+            <!-- Shipping details for completed step -->
+            <div v-if="stepStatus === 'completed' && transaction.shipping" class="mt-4 p-3 bg-ex-gray2 dark:bg-dark-ex-gray3 rounded-xl">
+                <div class="text-ex-black1 dark:text-dark-ex-black3 font-semibold mb-2">
+                    {{ $t('shipping.details') }}
                 </div>
-                
-                <!-- Shipping details for completed step -->
-                <div v-if="stepStatus === 'completed' && transaction.shipping" class="mt-4 p-3 bg-ex-gray2 dark:bg-dark-ex-gray3 rounded-xl">
-                    <div class="text-ex-black1 dark:text-dark-ex-black3 font-semibold mb-2">
-                        {{ $t('shipping.details') }}
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('shipping.trackingCode') }}:</span>
+                        <span class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.shipping.tracking_code }}</span>
                     </div>
-                    <div class="space-y-2 text-sm">
-                        <div class="flex justify-between">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('shipping.trackingCode') }}:</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.shipping.tracking_code }}</span>
-                        </div>
-                        <div v-if="transaction.shipping.website" class="flex justify-between">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('shipping.website') }}:</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black3">{{ transaction.shipping.website }}</span>
-                        </div>
-                        <div v-if="transaction.shipping.description" class="flex justify-between">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('shipping.description') }}:</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black3">{{ transaction.shipping.description }}</span>
-                        </div>
-                        <div v-if="transaction.shipping.shipped_at" class="flex justify-between">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('shipping.shippedAt') }}:</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black3">{{ transaction.shipping.shipped_at }}</span>
-                        </div>
-                        <div v-if="transaction.shipping.receipt_path" class="mt-3">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ $t('shipping.receipt') }}:</span>
-                            <div class="mt-1">
-                                <img :src="`/storage/${transaction.shipping.receipt_path}`" 
-                                     alt="Shipping receipt" 
-                                     class="max-w-full h-32 object-cover rounded-lg border border-ex-gray3 dark:border-dark-ex-gray4">
-                            </div>
+                    <div v-if="transaction.shipping.website" class="flex justify-between">
+                        <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('shipping.website') }}:</span>
+                        <span class="text-ex-black1 dark:text-dark-ex-black3">{{ transaction.shipping.website }}</span>
+                    </div>
+                    <div v-if="transaction.shipping.description" class="flex justify-between">
+                        <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('shipping.description') }}:</span>
+                        <span class="text-ex-black1 dark:text-dark-ex-black3">{{ transaction.shipping.description }}</span>
+                    </div>
+                    <div v-if="transaction.shipping.shipped_at" class="flex justify-between">
+                        <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('shipping.shippedAt') }}:</span>
+                        <span class="text-ex-black1 dark:text-dark-ex-black3">{{ transaction.shipping.shipped_at }}</span>
+                    </div>
+                    <div v-if="transaction.shipping.receipt_path" class="mt-3">
+                        <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ $t('shipping.receipt') }}:</span>
+                        <div class="mt-1">
+                            <img :src="`/storage/${transaction.shipping.receipt_path}`" 
+                                 alt="Shipping receipt" 
+                                 class="max-w-full h-32 object-cover rounded-lg border border-ex-gray3 dark:border-dark-ex-gray4">
                         </div>
                     </div>
                 </div>
@@ -195,5 +280,226 @@ const canExpandStep = () => {
             @close="closeShippingModal"
             @shipped="handleShippingSubmitted"
         />
+
+        <!-- Shipping Receipt Modal -->
+        <BaseModal 
+            :show="showShippingReceiptModal" 
+            title="Shipping Receipt"
+            @close="closeShippingReceiptModal"
+        >
+            <div class="space-y-4">
+                <!-- Shipping Details -->
+                <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl p-4">
+                    <div class="text-center mb-4">
+                        <div class="text-ex-success dark:text-dark-ex-success mb-2">
+                            <Icon name="truck-time" size="3xl" />
+                        </div>
+                        <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-1">
+                            Package Shipped
+                        </h3>
+                        <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
+                            Transaction ID: {{ transaction.id }}
+                        </p>
+                    </div>
+                    
+                    <!-- Shipping Details -->
+                    <div class="space-y-3" v-if="transaction.shipping">
+                        <div class="flex justify-between items-center">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">Tracking Code:</span>
+                            <span class="font-semibold text-ex-black1 dark:text-dark-ex-black1">
+                                {{ transaction.shipping.tracking_code || 'N/A' }}
+                            </span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center" v-if="transaction.shipping.website">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">Shipping Website:</span>
+                            <span class="text-ex-black1 dark:text-dark-ex-black1">{{ transaction.shipping.website }}</span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">Shipped By:</span>
+                            <div class="flex items-center gap-2">
+                                <img :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-6 h-6 rounded-full">
+                                <span class="text-ex-black1 dark:text-dark-ex-black1">{{ transaction.seller.name }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center" v-if="transaction.shipping.shipped_at">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">Shipping Date:</span>
+                            <span class="text-ex-black1 dark:text-dark-ex-black1">
+                                {{ new Date(transaction.shipping.shipped_at).toLocaleDateString() }}
+                            </span>
+                        </div>
+                        
+                        <div class="h-px bg-ex-gray2 dark:bg-dark-ex-gray3 my-3"></div>
+                        
+                        <div class="flex justify-between items-center">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">Product:</span>
+                            <span class="text-ex-black1 dark:text-dark-ex-black1">{{ transaction.product?.name || 'Product' }}</span>
+                        </div>
+
+                        <div class="flex justify-between items-center" v-if="transaction.shipping.description">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">Description:</span>
+                            <span class="text-ex-black1 dark:text-dark-ex-black1">{{ transaction.shipping.description }}</span>
+                        </div>
+
+                        <!-- Shipping Receipt Image -->
+                        <div v-if="transaction.shipping.receipt_path" class="mt-4">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm block mb-2">Shipping Receipt:</span>
+                            <img :src="`/storage/${transaction.shipping.receipt_path}`" 
+                                 alt="Shipping receipt" 
+                                 class="w-full max-h-48 object-cover rounded-lg border border-ex-gray3 dark:border-dark-ex-gray4">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Close Button -->
+                <div class="text-center">
+                    <button @click="closeShippingReceiptModal" 
+                            class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </BaseModal>
+
+        <!-- Address Modal -->
+        <BaseModal 
+            :show="showAddressModal" 
+            title="Recipient Address"
+            @close="closeAddressModal"
+        >
+            <div class="space-y-4">
+                <!-- Address Details -->
+                <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl p-4">
+                    <div class="text-center mb-4">
+                        <div class="text-ex-primary dark:text-dark-ex-primary mb-2">
+                            <Icon name="location" size="3xl" />
+                        </div>
+                        <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-1">
+                            Delivery Address
+                        </h3>
+                        <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
+                            Transaction ID: {{ transaction.id }}
+                        </p>
+                    </div>
+                    
+                    <!-- Address Details -->
+                    <div class="space-y-4" v-if="transaction.delivery_details">
+                        <!-- Recipient Information -->
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('profile.address.recipient') }}:</span>
+                                <span class="font-semibold text-ex-black1 dark:text-dark-ex-black1">
+                                    {{ transaction.delivery_details.recipient_name }}
+                                </span>
+                            </div>
+                            
+                            <div class="flex justify-between items-center">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('profile.address.phone') }}:</span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black1">
+                                    {{ transaction.delivery_details.recipient_phone }}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <!-- Divider -->
+                        <div class="h-px bg-ex-gray2 dark:bg-dark-ex-gray3"></div>
+                        
+                        <!-- Address Information -->
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center" v-if="transaction.delivery_details.address_title">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('profile.address.title') }}:</span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black1">
+                                    {{ transaction.delivery_details.address_title }}
+                                </span>
+                            </div>
+                            
+                            <div class="text-center">
+                                <div class="text-ex-black1 dark:text-dark-ex-black1 font-medium">
+                                    {{ transaction.delivery_details.formatted_address }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Divider -->
+                        <div class="h-px bg-ex-gray2 dark:bg-dark-ex-gray3"></div>
+                        
+                        <!-- Shipping Information -->
+                        <div class="space-y-3" v-if="transaction.delivery_details.shipping_company">
+                            <div class="flex justify-between items-center">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('chat.steps.shippingCompany') }}:</span>
+                                <div class="flex items-center gap-2">
+                                    <img v-if="transaction.delivery_details.shipping_company.image" 
+                                         :src="transaction.delivery_details.shipping_company.image" 
+                                         :alt="transaction.delivery_details.shipping_company.name"
+                                         class="w-6 h-6 object-contain">
+                                    <span class="text-ex-black1 dark:text-dark-ex-black1 font-medium">
+                                        {{ transaction.delivery_details.shipping_company.name }}
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-between items-center">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('chat.steps.shippingCost') }}:</span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black1">
+                                    €{{ transaction.delivery_details.shipping_company.price }}
+                                </span>
+                            </div>
+                            
+                            <div class="flex justify-between items-center">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('chat.steps.shippingPaidBy') }}:</span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black1 capitalize">
+                                    {{ transaction.delivery_details.shipping_cost_on }}
+                                </span>
+                            </div>
+                            
+                            <div class="flex justify-between items-center" v-if="transaction.delivery_details.shipping_company.phone">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('chat.steps.shippingPhone') }}:</span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black1">
+                                    {{ transaction.delivery_details.shipping_company.phone }}
+                                </span>
+                            </div>
+                            
+                            <div class="flex justify-between items-center" v-if="transaction.delivery_details.shipping_company.website">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('chat.steps.shippingWebsite') }}:</span>
+                                <a :href="transaction.delivery_details.shipping_company.website" 
+                                   target="_blank"
+                                   class="text-ex-primary dark:text-dark-ex-primary hover:underline">
+                                    {{ transaction.delivery_details.shipping_company.website }}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Fallback to old delivery address -->
+                    <div v-else-if="transaction.delivery_address" class="space-y-3">
+                        <div class="text-center">
+                            <div class="text-ex-black1 dark:text-dark-ex-black1 font-medium text-lg">
+                                {{ transaction.delivery_address }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- No Address Available -->
+                    <div v-else class="text-center py-4">
+                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 mb-2">
+                            <Icon name="location" size="xl" />
+                        </div>
+                        <p class="text-ex-gray4 dark:text-dark-ex-gray4">
+                            {{ $t('chat.steps.noDeliveryAddress') }}
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Close Button -->
+                <div class="text-center">
+                    <button @click="closeAddressModal" 
+                            class="px-6 py-3 bg-ex-primary dark:bg-dark-ex-primary text-white font-semibold rounded-xl">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </BaseModal>
     </div>
 </template> 

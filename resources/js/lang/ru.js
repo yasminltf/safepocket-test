@@ -387,7 +387,13 @@ export default {
             confirmDeliveryReceived: 'Пожалуйста, подтвердите, что вы безопасно получили товар.',
             lastChanceToPost: 'Последний шанс отправить:',
             recipientAddress: 'Адрес получателя',
-            iSent: 'Я отправил'
+            iSent: 'Я отправил',
+            noDeliveryAddress: 'Адрес доставки недоступен',
+            shippingCompany: 'Транспортная компания',
+            shippingCost: 'Стоимость доставки',
+            shippingPaidBy: 'Доставку оплачивает',
+            shippingPhone: 'Телефон доставки',
+            shippingWebsite: 'Сайт доставки'
         },
         popups: {
             confirmation: {
@@ -467,7 +473,8 @@ export default {
             delivered: 'Доставлено',
             expired: 'Истекло',
             dispute: 'Спор',
-            refunded: 'Возвращено'
+            refunded: 'Возвращено',
+            waiting_confirmation: 'Ожидание Подтверждения'
         },
         productInfo: 'Информация о продукте',
         productName: 'Название продукта',

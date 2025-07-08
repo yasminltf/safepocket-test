@@ -26,7 +26,8 @@ class TransactionController extends Controller
             'seller',
             'creator',
             'shippingCompany',
-            'shipping'
+            'shipping',
+            'deliveryDetails.shippingCompany'
         ])
         ->where(function($query) use ($user) {
             $query->where('buyer_id', $user->id)
@@ -189,10 +190,23 @@ class TransactionController extends Controller
 
             // Process address - handle both string and object formats
             $deliveryAddress = $validated['delivery']['address'];
+            $addressData = null;
+            $formattedAddress = '';
+            
             if (is_array($deliveryAddress) && isset($deliveryAddress['id'])) {
                 // If it's an address object with ID, get the address from database
                 $address = \App\Models\Address::with('country')->find($deliveryAddress['id']);
                 if ($address) {
+                    $addressData = [
+                        'recipient_name' => $address->recipient,
+                        'recipient_phone' => $address->phone,
+                        'address_title' => $address->title,
+                        'street_line' => $address->street_line,
+                        'city' => $address->city,
+                        'state' => $address->state,
+                        'zip_code' => $address->zip,
+                        'country' => $address->country ? $address->country->name : '',
+                    ];
                     $formattedAddress = implode(', ', array_filter([
                         $address->street_line,
                         $address->city,
@@ -205,6 +219,16 @@ class TransactionController extends Controller
                 }
             } elseif (is_array($deliveryAddress)) {
                 // If it's an address object without ID, format it
+                $addressData = [
+                    'recipient_name' => $deliveryAddress['recipient'] ?? '',
+                    'recipient_phone' => $deliveryAddress['phone'] ?? '',
+                    'address_title' => $deliveryAddress['title'] ?? '',
+                    'street_line' => $deliveryAddress['street_line'] ?? '',
+                    'city' => $deliveryAddress['city'] ?? '',
+                    'state' => $deliveryAddress['state'] ?? '',
+                    'zip_code' => $deliveryAddress['zip'] ?? '',
+                    'country' => $deliveryAddress['country'] ?? '',
+                ];
                 $formattedAddress = implode(', ', array_filter([
                     $deliveryAddress['street_line'] ?? '',
                     $deliveryAddress['city'] ?? '',
@@ -250,6 +274,24 @@ class TransactionController extends Controller
                 $transaction->seller_confirmed_at = now();
             }
             $transaction->save();
+
+            // Create delivery details if we have address data
+            if ($addressData) {
+                \App\Models\TransactionDeliveryDetails::create([
+                    'transaction_id' => $transaction->id,
+                    'recipient_name' => $addressData['recipient_name'],
+                    'recipient_phone' => $addressData['recipient_phone'],
+                    'address_title' => $addressData['address_title'],
+                    'street_line' => $addressData['street_line'],
+                    'city' => $addressData['city'],
+                    'state' => $addressData['state'],
+                    'zip_code' => $addressData['zip_code'],
+                    'country' => $addressData['country'],
+                    'shipping_company_id' => $validated['delivery']['shipping']['provider']['id'],
+                    'shipping_cost_on' => $validated['delivery']['shipping']['payer'],
+                    'shipping_time_hours' => $timeToPostHours,
+                ]);
+            }
 
             // Update product with transaction_id to establish bidirectional relationship
             $product->update(['transaction_id' => $transaction->id]);
@@ -364,7 +406,8 @@ class TransactionController extends Controller
             'seller',
             'creator',
             'shippingCompany',
-            'shipping'
+            'shipping',
+            'deliveryDetails.shippingCompany'
         ])->findOrFail($id);
 
         // Check if user is part of this transaction
@@ -743,6 +786,38 @@ class TransactionController extends Controller
                 'url' => $transaction->product->link ? $this->shortenUrl($transaction->product->link) : 'N/A',
                 'condition' => $transaction->product->condition
             ],
+            'delivery_address' => $transaction->delivery_address,
+            'delivery_details' => $transaction->deliveryDetails ? [
+                'recipient_name' => $transaction->deliveryDetails->recipient_name,
+                'recipient_phone' => $transaction->deliveryDetails->recipient_phone,
+                'address_title' => $transaction->deliveryDetails->address_title,
+                'street_line' => $transaction->deliveryDetails->street_line,
+                'city' => $transaction->deliveryDetails->city,
+                'state' => $transaction->deliveryDetails->state,
+                'zip_code' => $transaction->deliveryDetails->zip_code,
+                'country' => $transaction->deliveryDetails->country,
+                'formatted_address' => $transaction->deliveryDetails->formatted_address,
+                'shipping_company' => $transaction->deliveryDetails->shippingCompany ? [
+                    'id' => $transaction->deliveryDetails->shippingCompany->id,
+                    'name' => $transaction->deliveryDetails->shippingCompany->name,
+                    'image' => $transaction->deliveryDetails->shippingCompany->image,
+                    'price' => $transaction->deliveryDetails->shippingCompany->price,
+                    'phone' => $transaction->deliveryDetails->shippingCompany->phone,
+                    'email' => $transaction->deliveryDetails->shippingCompany->email,
+                    'website' => $transaction->deliveryDetails->shippingCompany->website,
+                ] : null,
+                'shipping_cost_on' => $transaction->deliveryDetails->shipping_cost_on,
+                'shipping_time_hours' => $transaction->deliveryDetails->shipping_time_hours,
+            ] : null,
+            'shipping_company' => $transaction->shippingCompany ? [
+                'id' => $transaction->shippingCompany->id,
+                'name' => $transaction->shippingCompany->name,
+                'image' => $transaction->shippingCompany->image,
+                'price' => $transaction->shippingCompany->price,
+                'phone' => $transaction->shippingCompany->phone,
+                'email' => $transaction->shippingCompany->email,
+                'website' => $transaction->shippingCompany->website,
+            ] : null,
             'shipping' => $transaction->shipping ? [
                 'tracking_code' => $transaction->shipping->tracking_code,
                 'website' => $transaction->shipping->website,
@@ -1067,7 +1142,8 @@ class TransactionController extends Controller
             'seller',
             'creator',
             'shippingCompany',
-            'shipping'
+            'shipping',
+            'deliveryDetails.shippingCompany'
         ])
         ->where(function($q) use ($user) {
             $q->where('buyer_id', $user->id)
@@ -1150,7 +1226,8 @@ class TransactionController extends Controller
             'seller',
             'creator',
             'shippingCompany',
-            'shipping'
+            'shipping',
+            'deliveryDetails.shippingCompany'
         ])->findOrFail($id);
 
         // Check if user is part of this transaction

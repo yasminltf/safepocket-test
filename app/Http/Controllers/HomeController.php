@@ -18,7 +18,7 @@ class HomeController extends Controller
         if ($user->level !== 'starter') {
             // Get user's transactions
             $allTransactions = $user->transactions()
-                ->with(['product.category', 'buyer', 'seller', 'creator'])
+                ->with(['product.category', 'buyer', 'seller', 'creator', 'deliveryDetails.shippingCompany'])
                 ->orderBy('created_at', 'desc')
                 ->get();
             
@@ -144,6 +144,29 @@ class HomeController extends Controller
                 'verified' => $transaction->seller->verified ?? false,
                 'isMe' => $transaction->seller_id === $user->id
             ],
+            'delivery_address' => $transaction->delivery_address,
+            'delivery_details' => $transaction->deliveryDetails ? [
+                'recipient_name' => $transaction->deliveryDetails->recipient_name,
+                'recipient_phone' => $transaction->deliveryDetails->recipient_phone,
+                'address_title' => $transaction->deliveryDetails->address_title,
+                'street_line' => $transaction->deliveryDetails->street_line,
+                'city' => $transaction->deliveryDetails->city,
+                'state' => $transaction->deliveryDetails->state,
+                'zip_code' => $transaction->deliveryDetails->zip_code,
+                'country' => $transaction->deliveryDetails->country,
+                'formatted_address' => $transaction->deliveryDetails->formatted_address,
+                'shipping_company' => $transaction->deliveryDetails->shippingCompany ? [
+                    'id' => $transaction->deliveryDetails->shippingCompany->id,
+                    'name' => $transaction->deliveryDetails->shippingCompany->name,
+                    'image' => $transaction->deliveryDetails->shippingCompany->image,
+                    'price' => $transaction->deliveryDetails->shippingCompany->price,
+                    'phone' => $transaction->deliveryDetails->shippingCompany->phone,
+                    'email' => $transaction->deliveryDetails->shippingCompany->email,
+                    'website' => $transaction->deliveryDetails->shippingCompany->website,
+                ] : null,
+                'shipping_cost_on' => $transaction->deliveryDetails->shipping_cost_on,
+                'shipping_time_hours' => $transaction->deliveryDetails->shipping_time_hours,
+            ] : null,
             'product' => [
                 'name' => $transaction->product->title,
                 'category' => $transaction->product->category->name,

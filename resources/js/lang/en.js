@@ -473,7 +473,13 @@ export default {
             confirmDeliveryReceived: 'Please confirm that you have received the product safely.',
             lastChanceToPost: 'Last Chance To Post:',
             recipientAddress: 'Recipient Address',
-            iSent: 'I Sent'
+            iSent: 'I Sent',
+            noDeliveryAddress: 'No delivery address available',
+            shippingCompany: 'Shipping Company',
+            shippingCost: 'Shipping Cost',
+            shippingPaidBy: 'Shipping Paid By',
+            shippingPhone: 'Shipping Phone',
+            shippingWebsite: 'Shipping Website'
         },
         popups: {
             confirmation: {
@@ -601,7 +607,8 @@ export default {
             delivered: 'Delivered',
             expired: 'Expired',
             dispute: 'Dispute',
-            refunded: 'Refunded'
+            refunded: 'Refunded',
+            waiting_confirmation: 'Waiting Confirmation'
         },
         productInfo: 'Product Information',
         productName: 'Product Name',
