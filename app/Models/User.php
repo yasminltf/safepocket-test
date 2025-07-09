@@ -71,7 +71,10 @@ class User extends Authenticatable implements FilamentUser
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->email === 'skhammari@safepocket.eu';
+        return in_array($this->email, [
+            'skhammari@safepocket.eu',
+            'admin@safepocket.eu'
+        ]);
     }
 
     public function verification()
