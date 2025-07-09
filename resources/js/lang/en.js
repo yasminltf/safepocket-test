@@ -711,7 +711,10 @@ export default {
         createdDate: 'Created Date',
         price: 'Price',
         new: 'New',
-        used: 'Used'
+        used: 'Used',
+        buyer: 'Buyer',
+        seller: 'Seller',
+        me: 'Me'
     },
     payment: {
         title: 'Payment',

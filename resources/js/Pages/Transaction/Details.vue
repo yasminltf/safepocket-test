@@ -255,36 +255,76 @@ const getStatusIcon = (status) => {
 
         <!-- Parties Tab Content -->
         <div v-if="activeTab === 'parties'" class="space-y-4">
-            <div class="bg-ex-black dark:bg-dark-ex-white p-4 rounded-xl">
-                <div class="flex items-center justify-between p-3 bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl mb-3">
+            <!-- Buyer Section -->
+            <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                        <Icon name="Edit-Square-3" size="lg" />
+                    </div>
+                    <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
+                        {{ $t('transaction.buyer') }}
+                    </span>
+                </div>
+                <!-- divider -->
+                <div class="h-px bg-ex-gray3 dark:bg-dark-ex-gray3 my-3"></div>
+                <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-full overflow-hidden">
-                            <img :src="transaction.creator.avatar" alt="Creator Avatar" class="w-full h-full object-cover" />
+                        <div class="w-12 h-12 rounded-full border border-ex-gray3 dark:border-dark-ex-gray3 p-1 overflow-hidden">
+                            <img :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="w-full h-full rounded-full object-cover" />
                         </div>
                         <div>
-                            <div class="text-ex-black1 dark:text-dark-ex-black4 font-medium">{{ transaction.creator.name }}</div>
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.creator.phone }}</div>
-                        </div>
-                    </div>
-                    <div class="bg-ex-info dark:bg-dark-ex-info bg-opacity-10 px-3 py-1 rounded-xl">
-                        <span class="text-ex-info dark:text-dark-ex-info font-medium">{{ $t(`transaction.role.${isCreator ? 'seller' : 'buyer'}`) }}</span>
-                    </div>
-                </div>
-                
-                <div class="flex items-center justify-between p-3 bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl">
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-full overflow-hidden bg-ex-gray2 dark:bg-dark-ex-gray3 flex items-center justify-center">
-                            <div class="flex items-center justify-center">
-                                <Icon name="profile" size="2xl" class="text-ex-gray4 dark:text-dark-ex-gray5" />
+                            <div class="text-ex-white dark:text-dark-ex-black4 font-medium text-base">
+                                {{ transaction.buyer.name }}
+                            </div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                                {{ transaction.buyer.phone }}
                             </div>
                         </div>
+                    </div>
+                    <div v-if="transaction.buyer.isMe" class="">
+                        <span class="text-ex-black1 dark:text-dark-ex-black4 text-sm font-medium">
+                            {{ $t('transaction.me') }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seller Section -->
+            <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                        <Icon name="Edit-Square-3" size="lg" />
+                    </div>
+                    <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
+                        {{ $t('transaction.seller') }}
+                    </span>
+                </div>
+                <!-- divider -->
+                <div class="h-px bg-ex-gray3 dark:bg-dark-ex-gray3 my-3"></div>
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full border border-ex-gray3 dark:border-dark-ex-gray3 p-1 overflow-hidden">
+                            <img :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-full h-full rounded-full object-cover" />
+                        </div>
                         <div>
-                            <div class="text-ex-black1 dark:text-dark-ex-black4 font-medium">{{ $t('transaction.waitingForYou') }}</div>
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ $t('transaction.joinToComplete') }}</div>
+                            <div class="text-ex-white dark:text-dark-ex-black4 font-medium text-base">
+                                {{ transaction.seller.name }}
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-ex-success dark:text-dark-ex-success text-sm">
+                                    ID: {{ transaction.id }}
+                                </span>
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">|</span>
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                                    {{ transaction.seller.phone }}
+                                </span>
+                            </div>
                         </div>
                     </div>
-                    <div class="bg-ex-warning dark:bg-dark-ex-warning bg-opacity-10 px-3 py-1 rounded-xl">
-                        <span class="text-ex-warning dark:text-dark-ex-warning font-medium">{{ $t(`transaction.role.${!isCreator ? 'seller' : 'buyer'}`) }}</span>
+                    <div v-if="transaction.seller.isMe" class="">
+                        <span class="text-ex-black1 dark:text-dark-ex-black4 text-sm font-medium">
+                            {{ $t('transaction.me') }}
+                        </span>
                     </div>
                 </div>
             </div>

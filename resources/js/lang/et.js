@@ -569,6 +569,9 @@ export default {
         price: 'Hind',
         new: 'Uus',
         used: 'Kasutatud',
+        buyer: 'Ostja',
+        seller: 'Müüja',
+        me: 'Mina',
     },
     payment: {
         title: 'Makse',

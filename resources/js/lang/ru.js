@@ -571,6 +571,9 @@ export default {
         price: 'Цена',
         new: 'Новый',
         used: 'Б/у',
+        buyer: 'Покупатель',
+        seller: 'Продавец',
+        me: 'Я',
     },
     payment: {
         title: 'Оплата',
