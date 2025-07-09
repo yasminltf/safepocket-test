@@ -378,16 +378,17 @@ export default {
     wallet: {
         deposit: {
             title: 'Deposit',
-            amount: 'Deposit Amount',
-            amountDescription: 'Please Enter The Deposit Amount',
+            amount: 'Amount',
+            amountDescription: 'Please Enter The Amount You Want To Deposit.',
             paymentMethod: 'Payment Method',
             fee: 'Fee',
-            onlineBanking: 'Online Banking',
-            card: 'Visa/Mastercard',
-            invoice: 'Payment By Invoice',
+            totalPay: 'Total Pay',
             next: 'Next',
-            pay: 'Pay',
-            totalPay: 'Total Pay'
+            comingSoon: 'Coming Soon',
+            onlyInvoiceAllowed: 'Only payment by invoice is currently available.',
+            invoiceSent: 'Invoice has been sent to your email address: {email}',
+            invoiceFailed: 'Failed to create invoice',
+            invoiceError: 'An error occurred while creating the invoice.'
         },
         withdraw: {
             title: 'Withdraw',

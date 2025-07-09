@@ -272,16 +272,17 @@ export default {
     wallet: {
         deposit: {
             title: 'Sissemakse',
-            amount: 'Sissemakse Summa',
-            amountDescription: 'Palun Sisesta Sissemakse Summa',
+            amount: 'Summa',
+            amountDescription: 'Palun sisestage summa, mida soovite sissemaksta.',
             paymentMethod: 'Makseviis',
             fee: 'Tasu',
-            onlineBanking: 'Internetipank',
-            card: 'Visa/Mastercard',
-            invoice: 'Arve Alusel Maksmine',
+            totalPay: 'Maksta kokku',
             next: 'Edasi',
-            pay: 'Maksa',
-            totalPay: 'Kokku Maksta'
+            comingSoon: 'Tuleb varsti',
+            onlyInvoiceAllowed: 'Praegu on saadaval ainult arve makseviis.',
+            invoiceSent: 'Arve on saadetud teie e-posti aadressile: {email}',
+            invoiceFailed: 'Arve loomine ebaõnnestus',
+            invoiceError: 'Arve loomisel tekkis viga.'
         },
         withdraw: {
             title: 'Väljamakse',

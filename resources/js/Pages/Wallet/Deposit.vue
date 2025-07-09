@@ -12,9 +12,9 @@ const depositAmount = ref('');
 const selectedPaymentMethod = ref(null);
 
 const paymentMethods = [
-    { id: 'onlineBanking', name: 'Online Banking', icon: 'bank', fee: 1 },
-    { id: 'card', name: 'Visa/Mastercard', icon: 'card', fee: 1 },
-    { id: 'invoice', name: 'Payment By Invoice', icon: 'document-text', fee: 0 }
+    { id: 'onlineBanking', name: 'Online Banking', icon: 'bank', fee: 1, disabled: true },
+    { id: 'card', name: 'Visa/Mastercard', icon: 'card', fee: 1, disabled: true },
+    { id: 'invoice', name: 'Payment By Invoice', icon: 'document-text', fee: 0, disabled: false }
 ];
 
 const buttonText = computed(() => {
@@ -30,8 +30,14 @@ const handleNext = async () => {
         return;
     }
 
+    // Only allow invoice payment for now
+    if (selectedPaymentMethod.value !== 'invoice') {
+        alert(t('wallet.deposit.onlyInvoiceAllowed'));
+        return;
+    }
+
     try {
-        const response = await fetch(route('wallet.deposit.process'), {
+        const response = await fetch(route('wallet.deposit.invoice'), {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -46,15 +52,15 @@ const handleNext = async () => {
         const data = await response.json();
 
         if (data.success) {
-            alert(`Deposit successful! Your new balance is €${data.new_balance}`);
+            alert(t('wallet.deposit.invoiceSent', { email: data.email }));
             // Redirect to wallet page
             window.location.href = route('wallet.index');
         } else {
-            alert('Deposit failed: ' + data.message);
+            alert(t('wallet.deposit.invoiceFailed') + ': ' + data.message);
         }
     } catch (error) {
-        console.error('Deposit error:', error);
-        alert('An error occurred while processing your deposit.');
+        console.error('Invoice creation error:', error);
+        alert(t('wallet.deposit.invoiceError'));
     }
 };
 </script>
@@ -91,30 +97,45 @@ const handleNext = async () => {
                         <div
                             v-for="method in paymentMethods"
                             :key="method.id"
-                            class="flex items-center justify-between p-4 rounded-xl border border-ex-gray2 dark:border-ex-black2 cursor-pointer"
+                            class="flex items-center justify-between p-4 rounded-xl border border-ex-gray2 dark:border-ex-black2 transition-all duration-200"
                             :class="{
-                                'border-ex-success dark:border-dark-ex-success': selectedPaymentMethod === method.id,
-                                'bg-white dark:bg-dark-ex-white hover:bg-ex-gray1 dark:hover:bg-dark-ex-gray1': selectedPaymentMethod !== method.id
+                                'border-ex-success dark:border-dark-ex-success': selectedPaymentMethod === method.id && !method.disabled,
+                                'bg-white dark:bg-dark-ex-white hover:bg-ex-gray1 dark:hover:bg-dark-ex-gray1 cursor-pointer': !method.disabled,
+                                'bg-ex-gray1 dark:bg-dark-ex-gray2 opacity-50 cursor-not-allowed': method.disabled
                             }"
-                            @click="selectedPaymentMethod = method.id"
+                            @click="!method.disabled && (selectedPaymentMethod = method.id)"
                         >
                             <div class="flex items-center space-x-4">
-                                <div :class="{'text-ex-gray5 dark:text-ex-gray0': selectedPaymentMethod !== method.id, 'text-ex-success dark:text-dark-ex-success': selectedPaymentMethod === method.id}">
+                                <div :class="{
+                                    'text-ex-gray5 dark:text-ex-gray0': selectedPaymentMethod !== method.id && !method.disabled,
+                                    'text-ex-success dark:text-dark-ex-success': selectedPaymentMethod === method.id && !method.disabled,
+                                    'text-ex-gray4 dark:text-dark-ex-gray4': method.disabled
+                                }">
                                     <Icon :name="method.icon" size="2xl" />
                                 </div>
-                                <span class="text-ex-black1 dark:text-ex-white">{{ method.name }}</span>
+                                <div class="flex flex-col">
+                                    <span :class="{
+                                        'text-ex-black1 dark:text-ex-white': !method.disabled,
+                                        'text-ex-gray4 dark:text-dark-ex-gray4': method.disabled
+                                    }">{{ method.name }}</span>
+                                    <span v-if="method.disabled" class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('wallet.deposit.comingSoon') }}</span>
+                                </div>
                             </div>
                             <div class="flex items-center space-x-2">
-                                <span class="text-ex-gray5 dark:text-dark-ex-gray5 mr-2">{{ $t('wallet.deposit.fee') }} {{ $t('currency.euro') }}{{ method.fee }}</span>
+                                <span :class="{
+                                    'text-ex-gray5 dark:text-dark-ex-gray5': !method.disabled,
+                                    'text-ex-gray4 dark:text-dark-ex-gray4': method.disabled
+                                }" class="mr-2">{{ $t('wallet.deposit.fee') }} {{ $t('currency.euro') }}{{ method.fee }}</span>
                                 <div 
                                     class="w-6 h-6 rounded-full border-2 flex items-center justify-center"
                                     :class="{
-                                        'border-ex-success dark:border-dark-ex-success': selectedPaymentMethod === method.id,
-                                        'border-ex-gray2 dark:border-ex-black2': selectedPaymentMethod !== method.id
+                                        'border-ex-success dark:border-dark-ex-success': selectedPaymentMethod === method.id && !method.disabled,
+                                        'border-ex-gray2 dark:border-ex-black2': selectedPaymentMethod !== method.id || method.disabled,
+                                        'border-ex-gray4 dark:border-dark-ex-gray4': method.disabled
                                     }"
                                 >
                                     <div
-                                        v-if="selectedPaymentMethod === method.id"
+                                        v-if="selectedPaymentMethod === method.id && !method.disabled"
                                         class="w-3 h-3 rounded-full bg-ex-success dark:bg-dark-ex-success"
                                     ></div>
                                 </div>

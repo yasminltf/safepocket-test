@@ -758,5 +758,19 @@ export default {
         fileTooLarge: 'Размер файла слишком большой. Максимум 5МБ.',
         shippingDetailsSubmitted: 'Детали доставки успешно отправлены!',
         errorSubmittingShipping: 'Ошибка при отправке деталей доставки. Попробуйте еще раз.'
+    },
+    deposit: {
+        title: 'Пополнение',
+        amount: 'Сумма',
+        amountDescription: 'Пожалуйста, введите сумму, которую хотите внести.',
+        paymentMethod: 'Способ оплаты',
+        fee: 'Комиссия',
+        totalPay: 'Итого к оплате',
+        next: 'Далее',
+        comingSoon: 'Скоро будет доступно',
+        onlyInvoiceAllowed: 'В настоящее время доступна только оплата по счету.',
+        invoiceSent: 'Счет отправлен на ваш email: {email}',
+        invoiceFailed: 'Не удалось создать счет',
+        invoiceError: 'Произошла ошибка при создании счета.'
     }
 };

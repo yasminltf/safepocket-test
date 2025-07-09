@@ -9,6 +9,9 @@ use App\Models\WalletTransaction;
 use App\Models\Transaction;
 use App\TransactionStatus;
 use Illuminate\Support\Facades\DB;
+use App\Models\WalletInvoice;
+use App\Mail\WalletInvoiceMail;
+use Illuminate\Support\Facades\Mail;
 
 class WalletController extends Controller
 {
@@ -293,5 +296,59 @@ class WalletController extends Controller
             'withdrawData' => $withdrawData,
             'transactionId' => $withdrawalData['transaction_id']
         ]);
+    }
+
+    /**
+     * Create and send invoice for wallet deposit
+     */
+    public function createInvoice(Request $request)
+    {
+        try {
+            $user = Auth::user();
+            
+            $validated = $request->validate([
+                'amount' => 'required|numeric|min:1|max:10000',
+                'payment_method' => 'required|string|in:invoice'
+            ]);
+
+            // Create the invoice
+            $invoice = WalletInvoice::create([
+                'user_id' => $user->id,
+                'amount' => $validated['amount'],
+                'invoice_number' => WalletInvoice::generateInvoiceNumber(),
+                'status' => 'pending',
+                'payment_method' => $validated['payment_method'],
+                'expires_at' => now()->addDays(30), // Invoice expires in 30 days
+                'sent_at' => now(),
+                'metadata' => [
+                    'user_email' => $user->email,
+                    'user_name' => $user->name(),
+                    'created_via' => 'web_interface'
+                ]
+            ]);
+
+            // Send email to user
+            Mail::to($user->email)->send(new WalletInvoiceMail($invoice));
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Invoice created and sent successfully',
+                'invoice_number' => $invoice->invoice_number,
+                'email' => $user->email
+            ]);
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            \Log::error('Invoice creation failed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to create invoice. Please try again.'
+            ], 500);
+        }
     }
 }
