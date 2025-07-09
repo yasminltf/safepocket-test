@@ -70,15 +70,21 @@ class TransactionResource extends Resource
 
                         Forms\Components\Select::make('status')
                             ->options([
-                                'pending' => 'Pending',
-                                'payment' => 'Payment',
-                                'confirmation' => 'Confirmation',
-                                'shipping' => 'Shipping',
-                                'delivery' => 'Delivery',
-                                'successful' => 'Successful',
-                                'canceled' => 'Canceled',
-                                'expired' => 'Expired',
-                                'refunded' => 'Refunded',
+                                0 => 'Pending',
+                                1 => 'Waiting Confirmation',
+                                2 => 'Accepted',
+                                3 => 'Rejected',
+                                4 => 'Cancelled',
+                                5 => 'Completed',
+                                6 => 'Shipped',
+                                7 => 'Delivered',
+                                8 => 'Expired',
+                                9 => 'Dispute',
+                                10 => 'Refunded',
+                                11 => 'Cancelled by Seller',
+                                12 => 'Cancelled by Buyer',
+                                13 => 'Cancelled by Admin',
+                                14 => 'Cancelled by System',
                             ])
                             ->required(),
                     ])
@@ -178,17 +184,36 @@ class TransactionResource extends Resource
 
                 Tables\Columns\TextColumn::make('status')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => ucfirst($state))
-                    ->color(fn (string $state): string => match ($state) {
-                        'pending' => 'gray',
-                        'payment' => 'warning',
-                        'confirmation' => 'info',
-                        'shipping' => 'info',
-                        'delivery' => 'info',
-                        'successful' => 'success',
-                        'canceled' => 'danger',
-                        'expired' => 'danger',
-                        'refunded' => 'warning',
+                    ->formatStateUsing(fn ($state) => match ($state) {
+                        0 => 'Pending',
+                        1 => 'Waiting Confirmation',
+                        2 => 'Accepted',
+                        3 => 'Rejected',
+                        4 => 'Cancelled',
+                        5 => 'Completed',
+                        6 => 'Shipped',
+                        7 => 'Delivered',
+                        8 => 'Expired',
+                        9 => 'Dispute',
+                        10 => 'Refunded',
+                        11 => 'Cancelled by Seller',
+                        12 => 'Cancelled by Buyer',
+                        13 => 'Cancelled by Admin',
+                        14 => 'Cancelled by System',
+                        default => 'Unknown',
+                    })
+                    ->color(fn ($state) => match ($state) {
+                        0 => 'gray', // Pending
+                        1 => 'warning', // Waiting Confirmation
+                        2 => 'success', // Accepted
+                        3 => 'danger', // Rejected
+                        4, 11, 12, 13, 14 => 'danger', // All cancellations
+                        5 => 'success', // Completed
+                        6 => 'info', // Shipped
+                        7 => 'success', // Delivered
+                        8 => 'danger', // Expired
+                        9 => 'warning', // Dispute
+                        10 => 'warning', // Refunded
                         default => 'gray',
                     }),
 
@@ -214,15 +239,21 @@ class TransactionResource extends Resource
             ->filters([
                 SelectFilter::make('status')
                     ->options([
-                        'pending' => 'Pending',
-                        'payment' => 'Payment',
-                        'confirmation' => 'Confirmation',
-                        'shipping' => 'Shipping',
-                        'delivery' => 'Delivery',
-                        'successful' => 'Successful',
-                        'canceled' => 'Canceled',
-                        'expired' => 'Expired',
-                        'refunded' => 'Refunded',
+                        0 => 'Pending',
+                        1 => 'Waiting Confirmation',
+                        2 => 'Accepted',
+                        3 => 'Rejected',
+                        4 => 'Cancelled',
+                        5 => 'Completed',
+                        6 => 'Shipped',
+                        7 => 'Delivered',
+                        8 => 'Expired',
+                        9 => 'Dispute',
+                        10 => 'Refunded',
+                        11 => 'Cancelled by Seller',
+                        12 => 'Cancelled by Buyer',
+                        13 => 'Cancelled by Admin',
+                        14 => 'Cancelled by System',
                     ]),
 
                 SelectFilter::make('type')
