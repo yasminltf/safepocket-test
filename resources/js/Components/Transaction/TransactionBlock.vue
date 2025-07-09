@@ -55,27 +55,23 @@ const handleTransactionUpdated = () => {
 
 // Tooltip handlers
 const reportProblem = () => {
-    showTooltip.value = false;
-    // Navigate to support or report functionality
     console.log('Report problem for transaction:', props.transaction.id);
+    // TODO: Implement report problem functionality
 };
 
-const openTransaction = () => {
-    showTooltip.value = false;
-    // Navigate to transaction details
-    window.location.href = route('transaction.show', props.transaction.id);
+const startChat = () => {
+    // Redirect to chat for this transaction
+    window.location.href = route('chat.transaction', props.transaction.id);
 };
 
 const editTransaction = () => {
-    showTooltip.value = false;
-    // Navigate to transaction edit
-    window.location.href = route('transaction.edit', props.transaction.id);
+    console.log('Edit transaction:', props.transaction.id);
+    // TODO: Implement edit transaction functionality
 };
 
 const closeTransaction = () => {
-    showTooltip.value = false;
-    // Handle transaction closure
     console.log('Close transaction:', props.transaction.id);
+    // TODO: Implement close transaction functionality
 };
 
 // Get other party name for tooltip
@@ -216,7 +212,7 @@ const getStatusIcon = (status) => {
                                 :show="showTooltip"
                                 :username="getOtherPartyName()"
                                 @report="reportProblem"
-                                @open="openTransaction"
+                                @chat="startChat"
                                 @editTransaction="editTransaction"
                                 @closeTransaction="closeTransaction"
                             />

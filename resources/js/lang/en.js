@@ -436,14 +436,28 @@ export default {
     },
     chat: {
         title: 'Chat',
-        searchPlaceholder: 'Search',
+        searchPlaceholder: 'Search chats...',
+        filter: 'Filter',
+        noChats: 'No chats available',
+        noChatsDescription: 'Start a transaction to begin chatting with other users',
         messagePlaceholder: 'Type your message...',
         buyer: 'Buyer',
         seller: 'Seller',
         status: {
             completed: 'Completed',
             canceled: 'Canceled',
-            pending: 'Pending'
+            pending: 'Pending',
+            successful: 'Successful',
+            delivered: 'Delivered',
+            expired: 'Expired',
+            pending_join: 'Pending Join',
+            waiting_confirmation: 'Waiting Confirmation',
+            waiting_payment: 'Waiting Payment',
+            payment_confirmed: 'Payment Confirmed',
+            waiting_shipping: 'Waiting Shipping',
+            shipped: 'Shipped',
+            refunded: 'Refunded',
+            dispute: 'Dispute'
         },
         filter: 'Filter',
         messages: {
@@ -729,7 +743,7 @@ export default {
         shippingCostQuestion: 'Shipping Cost?',
         tooltips: {
             report: 'Report Problem',
-            viewTransaction: 'View Transaction with',
+            chatWith: 'Chat with',
             edit: 'Edit Transaction',
             close: 'Close Transaction'
         }

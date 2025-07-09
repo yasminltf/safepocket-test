@@ -14,7 +14,7 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['report', 'open', 'editTransaction', 'closeTransaction']);
+const emit = defineEmits(['report', 'chat', 'editTransaction', 'closeTransaction']);
 
 let items = [
     {
@@ -43,8 +43,8 @@ let items = [
             '<rect width="22" height="22" fill="white"/>\n' +
             '</g>\n' +
             '</svg>\n',
-        text: t('transaction.tooltips.viewTransaction') + (props.username ? ` ${props.username}` : ''),
-        event: 'open',
+        text: t('transaction.tooltips.chatWith') + (props.username ? ` ${props.username}` : ''),
+        event: 'chat',
     },
     {
         icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\n' +

@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Inertia\Middleware;
 use App\Models\WalletTransaction;
 use App\Models\Transaction;
+use App\Models\Message;
 use App\TransactionStatus;
 
 class HandleInertiaRequests extends Middleware
@@ -49,7 +50,7 @@ class HandleInertiaRequests extends Middleware
             'badges' => $user ? [
                 'wallet' => $this->getWalletBadgeCount($user),
                 'transactions' => $this->getTransactionsBadgeCount($user),
-                'chat' => 5, // Skip chat badge for now as requested
+                'chat' => $this->getChatBadgeCount($user),
             ] : [
                 'wallet' => 0,
                 'transactions' => 0,
@@ -122,5 +123,22 @@ class HandleInertiaRequests extends Middleware
         ->count();
 
         return $openTransactions;
+    }
+
+    /**
+     * Get chat badge count (unread messages)
+     */
+    private function getChatBadgeCount($user): int
+    {
+        // Count unread messages in transactions where user is participant
+        $unreadMessages = Message::whereHas('transaction', function($query) use ($user) {
+            $query->where('buyer_id', $user->id)
+                  ->orWhere('seller_id', $user->id);
+        })
+        ->where('sender_id', '!=', $user->id) // Not sent by current user
+        ->where('is_read', false)
+        ->count();
+
+        return $unreadMessages;
     }
 }

@@ -62,4 +62,30 @@ class Transaction extends Model
     {
         return $this->hasOne(TransactionDeliveryDetails::class);
     }
+
+    public function messages()
+    {
+        return $this->hasMany(Message::class);
+    }
+
+    /**
+     * Get the other party in the transaction for a given user
+     */
+    public function getOtherParty($userId)
+    {
+        if ($this->buyer_id == $userId) {
+            return $this->seller;
+        } elseif ($this->seller_id == $userId) {
+            return $this->buyer;
+        }
+        return null;
+    }
+
+    /**
+     * Check if transaction is active (not completed, cancelled, or expired)
+     */
+    public function isActive()
+    {
+        return !in_array($this->status, ['successful', 'canceled', 'expired', 'refunded']);
+    }
 }

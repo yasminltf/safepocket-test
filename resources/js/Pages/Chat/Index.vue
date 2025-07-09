@@ -10,96 +10,24 @@ const toggleMenu = () => {
     isCollapsed.value = !isCollapsed.value;
 };
 
-const chats = ref([
-    {
-        id: 1,
-        name: 'Arash',
-        role: 'Buyer',
-        phone: '+989336670092',
-        time: '16:50',
-        avatar: 'https://i.pravatar.cc/150?img=1',
-        product: 'MacBook Air 13-Inch With M2 Chip',
-        price: '999.00',
-        message: 'Hi Arash! Please Pay The Amount S...',
-    },
-    {
-        id: 2,
-        name: 'Sina',
-        role: 'Buyer',
-        phone: '+989336670092',
-        time: '16:50',
-        avatar: 'https://i.pravatar.cc/150?img=2',
-        product: 'MacBook Air 13-Inch With M2 Chip',
-        price: '999.00',
-        message: 'I Have Confirmed The Transacti...',
-    },
-    {
-        id: 3,
-        name: 'David',
-        role: 'Buyer',
-        phone: '+989336670092',
-        time: '16:50',
-        avatar: 'https://i.pravatar.cc/150?img=3',
-        product: 'MacBook Air 13-Inch With M2 Chip',
-        price: '999.00',
-        message: 'Hi Arash! Please Pay The Amou...',
-        status: 'Completed'
-    },
-    {
-        id: 4,
-        name: 'Hamed',
-        role: 'Seller',
-        phone: '+989336670092',
-        time: '16:50',
-        avatar: 'https://i.pravatar.cc/150?img=4',
-        product: 'MacBook Air 13-Inch With M2 Chip',
-        price: '999.00',
-        message: 'Hi Arash! Please Pay The Amount S...',
-        status: 'Canceled'
-    },
-    {
-        id: 5,
-        name: 'Mohammad',
-        role: 'Buyer',
-        phone: '+989336670092',
-        time: '16:50',
-        avatar: 'https://i.pravatar.cc/150?img=5',
-        product: 'MacBook Air 13-Inch With M2 Chip',
-        price: '999.00',
-        message: 'Hi Arash! Please Pay The Amount S...',
-        status: 'Completed'
-    },
-    {
-        id: 6,
-        name: 'Ali',
-        role: 'Seller',
-        phone: '+989336670092',
-        time: '16:50',
-        avatar: 'https://i.pravatar.cc/150?img=6',
-        product: 'MacBook Air 13-Inch With M2 Chip',
-        price: '999.00',
-        message: 'Hi Arash! Please Pay The Amount S...',
-        status: 'Canceled'
-    },
-    {
-        id: 7,
-        name: 'Reza',
-        role: 'Seller',
-        phone: '+989336670092',
-        time: '16:50',
-        avatar: 'https://i.pravatar.cc/150?img=7',
-        product: 'MacBook Air 13-Inch With M2 Chip',
-        price: '999.00',
-        message: 'Hi Arash! Please Pay The Amount S...',
-        status: 'Completed'
-    },
-])
+const props = defineProps({
+    chats: {
+        type: Array,
+        default: () => []
+    }
+});
 
 const getStatusClass = (status) => {
+    if (!status || typeof status !== 'string') {
+        return 'text-ex-gray4';
+    }
+    
     switch (status.toLowerCase()) {
-        case 'completed':
+        case 'successful':
+        case 'delivered':
             return 'text-ex-success'
         case 'canceled':
+        case 'expired':
             return 'text-ex-error'
         default:
             return 'text-ex-gray4'
@@ -144,7 +72,15 @@ const closeTransaction = () => {
 
             <!-- Chat List -->
             <div class="flex-1 overflow-y-auto px-4 mt-4">
-                <div v-for="chat in chats" :key="chat.id">
+                <div v-if="props.chats.length === 0" class="text-center py-8">
+                    <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-lg">
+                        {{ $t('chat.noChats') }}
+                    </div>
+                    <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mt-2">
+                        {{ $t('chat.noChatsDescription') }}
+                    </div>
+                </div>
+                <div v-for="chat in props.chats" :key="chat.id">
                     <Link :href="route('chat.show', chat.id)"
                           class="mb-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 flex gap-2 border border-ex-gray2 dark:border-dark-ex-gray2 relative">
                         <!-- Left Side -->
@@ -180,8 +116,8 @@ const closeTransaction = () => {
                         <!-- Right Side -->
                         <div class="flex flex-col items-end justify-between">
                             <div class="flex items-center gap-3 text-ex-gray4 dark:text-dark-ex-gray5">
-                                <span v-if="chat.status" :class="getStatusClass(chat.status)" class="text-sm font-semibold">
-                                    {{ $t('chat.status.' + chat.status.toLowerCase()) }}
+                                <span v-if="chat.status && typeof chat.status === 'string'" :class="getStatusClass(chat.status)" class="text-sm font-semibold">
+                                    {{ $t('chat.status.' + chat.status.toLowerCase(), chat.status) }}
                                 </span>
                                 <Icon name="more-square" size="xl"
                                       @click.prevent="activeChatTooltip === chat.id ? activeChatTooltip = null : activeChatTooltip = chat.id"/>

@@ -362,10 +362,29 @@ export default {
     },
     chat: {
         title: 'Vestlus',
-        searchPlaceholder: 'Otsi',
-        messagePlaceholder: 'Kirjuta sõnum...',
+        searchPlaceholder: 'Otsi vestlusi...',
+        filter: 'Filter',
+        noChats: 'Vestlusi pole saadaval',
+        noChatsDescription: 'Alusta tehingut, et teiste kasutajatega vestlema hakata',
+        messagePlaceholder: 'Kirjuta oma sõnum...',
         buyer: 'Ostja',
         seller: 'Müüja',
+        status: {
+            completed: 'Lõpetatud',
+            canceled: 'Tühistatud',
+            pending: 'Ootel',
+            successful: 'Edukas',
+            delivered: 'Kohaletoimetatud',
+            expired: 'Aegunud',
+            pending_join: 'Ootel Liitumine',
+            waiting_confirmation: 'Ootab Kinnitust',
+            waiting_payment: 'Ootab Makset',
+            payment_confirmed: 'Makse Kinnitatud',
+            waiting_shipping: 'Ootab Saatmist',
+            shipped: 'Saadetud',
+            refunded: 'Tagasimakstud',
+            dispute: 'Vaidlus'
+        },
         steps: {
             confirmation: 'Kinnitus',
             buyerPayment: 'Ostja Makse',
@@ -586,7 +605,7 @@ export default {
         shippingCostQuestion: 'Saatmiskulu?',
         tooltips: {
             report: 'Probleem teatada',
-            viewTransaction: 'Vaata tehingut kasutajaga',
+            chatWith: 'Vestle kasutajaga',
             edit: 'Muuda tehingut',
             close: 'Sulge tehing'
         }

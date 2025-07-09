@@ -364,10 +364,29 @@ export default {
     },
     chat: {
         title: 'Чат',
-        searchPlaceholder: 'Поиск',
-        messagePlaceholder: 'Введите сообщение...',
+        searchPlaceholder: 'Поиск чатов...',
+        filter: 'Фильтр',
+        noChats: 'Нет доступных чатов',
+        noChatsDescription: 'Начните транзакцию, чтобы начать общение с другими пользователями',
+        messagePlaceholder: 'Введите ваше сообщение...',
         buyer: 'Покупатель',
         seller: 'Продавец',
+        status: {
+            completed: 'Завершено',
+            canceled: 'Отменено',
+            pending: 'В ожидании',
+            successful: 'Успешно',
+            delivered: 'Доставлено',
+            expired: 'Истекло',
+            pending_join: 'Ожидает присоединения',
+            waiting_confirmation: 'Ожидает подтверждения',
+            waiting_payment: 'Ожидает оплаты',
+            payment_confirmed: 'Оплата подтверждена',
+            waiting_shipping: 'Ожидает отправки',
+            shipped: 'Отправлено',
+            refunded: 'Возвращено',
+            dispute: 'Спор'
+        },
         steps: {
             confirmation: 'Подтверждение',
             buyerPayment: 'Оплата Покупателем',
@@ -588,7 +607,7 @@ export default {
         shippingCostQuestion: 'Стоимость доставки?',
         tooltips: {
             report: 'Сообщить о проблеме',
-            viewTransaction: 'Просмотреть транзакцию с',
+            chatWith: 'Чат с',
             edit: 'Редактировать транзакцию',
             close: 'Закрыть транзакцию'
         }

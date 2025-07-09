@@ -87,15 +87,29 @@ const addresses = [
 
 const sendMessage = () => {
     if (!newMessage.value.trim()) return;
-    // append a new message to the messages array
-    props.messages.push({
-        id: props.messages.length + 1,
-        type: 'message',
-        content: newMessage.value,
-        sender_id: props.chat.id,
-        time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }).replace(/:\d{2}$/, '')
+    
+    // Send message via API
+    fetch(route('chat.send', props.chat.transaction_id), {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        },
+        body: JSON.stringify({
+            content: newMessage.value
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.message) {
+            // Add the new message to the messages array
+            props.messages.push(data.message);
+            newMessage.value = '';
+        }
+    })
+    .catch(error => {
+        console.error('Error sending message:', error);
     });
-    newMessage.value = '';
 };
 
 const getStepClass = (step) => {
@@ -253,28 +267,28 @@ watch(modalState, (newState) => {
                         <div v-else class="mb-8">
                             <div :class="[
                                 'flex flex-col',
-                                message.sender_id === chat.id ? 'items-end' : 'items-start'
+                                message.is_mine ? 'items-end' : 'items-start'
                             ]">
                                 <!-- User Avatar and Name -->
                                 <div class="flex items-center gap-2 mb-2">
-                                    <template v-if="message.sender_id !== chat.id">
+                                    <template v-if="!message.is_mine">
                                         <img
-                                            :src="message.sender_id === chat.id ? chat.avatar : 'https://i.pravatar.cc/150?img=2'"
+                                            :src="chat.avatar"
                                             class="w-8 h-8 rounded-full"
-                                            :alt="message.sender_id === chat.id ? chat.name : 'David'"
+                                            :alt="chat.name"
                                         />
                                         <span class="text-sm text-ex-black1 dark:text-dark-ex-black3">
-                                            {{ message.sender_id === chat.id ? chat.name : 'David' }}
+                                            {{ chat.name }}
                                         </span>
                                     </template>
                                     <template v-else>
                                         <span class="text-sm text-ex-black1 dark:text-dark-ex-black3">
-                                            {{ message.sender_id === chat.id ? chat.name : 'David' }}
+                                            You
                                         </span>
                                         <img
-                                            :src="message.sender_id === chat.id ? chat.avatar : 'https://i.pravatar.cc/150?img=2'"
+                                            :src="$page.props.auth.user.avatar"
                                             class="w-8 h-8 rounded-full"
-                                            :alt="message.sender_id === chat.id ? chat.name : 'David'"
+                                            :alt="$page.props.auth.user.name"
                                         />
                                     </template>
                                 </div>
@@ -282,19 +296,21 @@ watch(modalState, (newState) => {
                                 <!-- Message Bubble -->
                                 <div :class="[
                                     'max-w-[70%] rounded-2xl p-4 flex flex-row items-center gap-2',
-                                    message.sender_id === chat.id
-                                        ? 'bg-ex-black1 dark:bg-dark-ex-white'
-                                        : 'bg-ex-success'
+                                    message.is_mine
+                                        ? 'bg-ex-success'
+                                        : 'bg-ex-black1 dark:bg-dark-ex-white'
                                 ]">
-                                    <div class="text-ex-gray1 dark:text-dark-ex-black3">
+                                    <div :class="[
+                                        message.is_mine ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-gray1 dark:text-dark-ex-black3'
+                                    ]">
                                         {{ message.content }}
                                     </div>
                                     <div :class="[
                                         'text-xs text-right mt-1',
-                                        message.sender_id === chat.id ? 'text-ex-white dark:text-dark-ex-black3' : 'text-ex-black3 dark:text-dark-ex-black3'
+                                        message.is_mine ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-white dark:text-dark-ex-black3'
                                     ]">
                                         {{ message.time }}
-                                        <Icon v-if="message.sender_id !== chat.id" name="tick-double" size="sm" class="ml-1" />
+                                        <Icon v-if="message.is_mine" name="tick-double" size="sm" class="ml-1" />
                                     </div>
                                 </div>
                             </div>

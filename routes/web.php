@@ -53,7 +53,9 @@ Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSucce
     Route::get('/transaction/api/addresses/{role}/{partiesId}', [TransactionController::class, 'getAddresses'])->name('transaction.api.addresses');
     Route::get('/transaction/api/shipping-providers', [TransactionController::class, 'getShippingProviders'])->name('transaction.api.shipping-providers');
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
-    Route::get('/chat/{id}', [ChatController::class, 'show'])->name('chat.show');
+    Route::get('/chat/{transactionId}', [ChatController::class, 'show'])->name('chat.show');
+    Route::post('/chat/{transactionId}/message', [ChatController::class, 'sendMessage'])->name('chat.send');
+    Route::get('/chat/transaction/{transactionId}', [ChatController::class, 'createOrGetChat'])->name('chat.transaction');
 
     // Profile routes
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
