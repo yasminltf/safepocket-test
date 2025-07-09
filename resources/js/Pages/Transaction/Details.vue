@@ -332,33 +332,122 @@ const getStatusIcon = (status) => {
 
         <!-- Delivery Tab Content -->
         <div v-if="activeTab === 'delivery'" class="space-y-4">
-            <div class="bg-ex-black dark:bg-dark-ex-white p-4 rounded-xl">
-                <div class="space-y-4">
-                    <div>
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">{{ $t('transaction.deliveryAddress') }}</div>
-                        <div class="text-ex-black1 dark:text-dark-ex-black4">{{ transaction.delivery.address }}</div>
+            <!-- Delivery Address -->
+            <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                        <Icon name="truck-time" size="lg" />
                     </div>
-                    
-                    <div>
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">{{ $t('transaction.shippingProvider') }}</div>
-                        <div class="text-ex-black1 dark:text-dark-ex-black4">{{ transaction.delivery.shipping.provider }}</div>
-                    </div>
-                    
-                    <div>
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">{{ $t('transaction.shippingPayer') }}</div>
-                        <div class="text-ex-black1 dark:text-dark-ex-black4">
-                            {{ $t(`transaction.${transaction.delivery.shipping.payer}Pays`) }}
+                    <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
+                        {{ $t('transaction.deliveryAddress') }}
+                    </span>
+                </div>
+                
+                <!-- Address Fields -->
+                <div class="space-y-4 p-2">
+                    <!-- Recipient's Full Name -->
+                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-lg">
+                        <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="profile-circle" size="lg" />
+                        </div>
+                        <div class="flex-1">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
+                                {{ $t('transaction.recipientFullName') }}
+                            </div>
+                            <div class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                                {{ transaction.delivery_details?.recipient_name || transaction.buyer.name }}
+                            </div>
                         </div>
                     </div>
-                    
-                    <div>
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">{{ $t('transaction.timeToPost') }}</div>
-                        <div class="text-ex-black1 dark:text-dark-ex-black4">{{ transaction.delivery.shipping.timeToPost }}</div>
+
+                    <!-- Recipient's Mobile Number -->
+                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-lg">
+                        <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="Call-3" size="lg" />
+                        </div>
+                        <div class="flex-1">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
+                                {{ $t('transaction.recipientMobileNumber') }}
+                            </div>
+                            <div class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                                {{ transaction.delivery_details?.recipient_phone || transaction.buyer.phone }}
+                            </div>
+                        </div>
                     </div>
-                    
-                    <div>
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">{{ $t('transaction.timeToConfirm') }}</div>
-                        <div class="text-ex-black1 dark:text-dark-ex-black4">{{ transaction.delivery.timeToConfirm }}</div>
+
+                    <!-- Country -->
+                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-lg">
+                        <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="Location-3" size="lg" />
+                        </div>
+                        <div class="flex-1">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
+                                {{ $t('transaction.country') }}
+                            </div>
+                            <div class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                                {{ transaction.delivery_details?.country || 'N/A' }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- State -->
+                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-lg">
+                        <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="Location-3" size="lg" />
+                        </div>
+                        <div class="flex-1">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
+                                {{ $t('transaction.state') }}
+                            </div>
+                            <div class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                                {{ transaction.delivery_details?.state || 'N/A' }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- City -->
+                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-lg">
+                        <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="Location-3" size="lg" />
+                        </div>
+                        <div class="flex-1">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
+                                {{ $t('transaction.city') }}
+                            </div>
+                            <div class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                                {{ transaction.delivery_details?.city || 'N/A' }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Zip/Postal Code -->
+                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-lg">
+                        <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="Location-3" size="lg" />
+                        </div>
+                        <div class="flex-1">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
+                                {{ $t('transaction.zipPostalCode') }}
+                            </div>
+                            <div class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                                {{ transaction.delivery_details?.zip_code || 'N/A' }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Street Line -->
+                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-lg">
+                        <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="Location-3" size="lg" />
+                        </div>
+                        <div class="flex-1">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
+                                {{ $t('transaction.streetLine') }}
+                            </div>
+                            <div class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                                {{ transaction.delivery_details?.street_line || transaction.delivery.address || 'N/A' }}
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

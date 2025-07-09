@@ -572,6 +572,13 @@ export default {
         buyer: 'Ostja',
         seller: 'Müüja',
         me: 'Mina',
+        recipientFullName: 'Saaja täisnimi',
+        recipientMobileNumber: 'Saaja mobiiltelefon',
+        country: 'Riik',
+        state: 'Osariik',
+        city: 'Linn',
+        zipPostalCode: 'Postiindeks',
+        streetLine: 'Tänav',
     },
     payment: {
         title: 'Makse',

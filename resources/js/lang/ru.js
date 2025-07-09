@@ -574,6 +574,13 @@ export default {
         buyer: 'Покупатель',
         seller: 'Продавец',
         me: 'Я',
+        recipientFullName: 'Полное имя получателя',
+        recipientMobileNumber: 'Мобильный номер получателя',
+        country: 'Страна',
+        state: 'Штат/Область',
+        city: 'Город',
+        zipPostalCode: 'Почтовый индекс',
+        streetLine: 'Адрес улицы',
     },
     payment: {
         title: 'Оплата',

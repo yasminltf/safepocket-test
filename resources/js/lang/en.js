@@ -714,7 +714,14 @@ export default {
         used: 'Used',
         buyer: 'Buyer',
         seller: 'Seller',
-        me: 'Me'
+        me: 'Me',
+        recipientFullName: "Recipient's Full Name",
+        recipientMobileNumber: "Recipient's Mobile Number",
+        country: 'Country',
+        state: 'State',
+        city: 'City',
+        zipPostalCode: 'Zip/Postal Code',
+        streetLine: 'Street Line'
     },
     payment: {
         title: 'Payment',
