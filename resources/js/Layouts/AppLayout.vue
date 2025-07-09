@@ -1,13 +1,14 @@
 <script setup>
 import { ref, provide } from 'vue';
 import Icon from '@/Components/Icon.vue';
-import { Link, router } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { useDarkMode } from '@/composables/useDarkMode';
 import { useI18n } from 'vue-i18n';
 import UpdatePrompt from '@/Components/UpdatePrompt.vue';
 import ToastContainer from '@/Components/ToastContainer.vue';
 
 const { t } = useI18n();
+const $page = usePage();
 
 const props = defineProps({
     hideBottomNav: {
@@ -28,9 +29,9 @@ const { isDark } = useDarkMode();
 
 const menuItems = [
     { name: t('common.home'), icon: 'Home-2', route: route('dashboard'), url: '/dashboard', activeIcon: 'Component', showOnMobile: true, showOnDesktop: true },
-    { name: t('common.wallet'), icon: 'Wallet-3', badge: '3', route: route('wallet.index'), url: '/wallet', activeIcon: 'Wallet', showOnMobile: true, showOnDesktop: true },
-    { name: t('common.transaction'), icon: 'Swap-3', badge: '1', route: route('transaction.index'), url: '/transactions', activeIcon: 'Swap', showOnMobile: true, showOnDesktop: true },
-    { name: t('common.chat'), icon: 'Chat-3', badge: '5', route: route('chat.index'), url: '/chat', activeIcon: 'Chat', showOnMobile: true, showOnDesktop: true },
+    { name: t('common.wallet'), icon: 'Wallet-3', badge: $page.props.badges?.wallet || 0, route: route('wallet.index'), url: '/wallet', activeIcon: 'Wallet', showOnMobile: true, showOnDesktop: true },
+    { name: t('common.transaction'), icon: 'Swap-3', badge: $page.props.badges?.transactions || 0, route: route('transaction.index'), url: '/transactions', activeIcon: 'Swap', showOnMobile: true, showOnDesktop: true },
+    { name: t('common.chat'), icon: 'Chat-3', badge: $page.props.badges?.chat || 0, route: route('chat.index'), url: '/chat', activeIcon: 'Chat', showOnMobile: true, showOnDesktop: true },
     { name: t('common.profile'), icon: 'Profile-3', route: route('profile.index'), url: '/profile', activeIcon: 'Profile', showOnMobile: true, showOnDesktop: false },
     { name: t('menu.settings'), icon: 'Setting-3', route: route('profile.settings'), url: '/settings', activeIcon: 'Setting', showOnMobile: false, showOnDesktop: true }
 ];
