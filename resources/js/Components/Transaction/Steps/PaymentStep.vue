@@ -54,7 +54,7 @@ const getPaymentStatus = () => {
         case 'shipped':
         case 'delivered':
         case 'successful':
-            return `$${props.transaction.product?.price || props.transaction.price}.00 Payed`;
+            return `$${props.transaction.product?.price || props.transaction.price} Paid`;
         case 'canceled':
         case 'expired':
             return 'Cancelled To Pay';
@@ -166,7 +166,7 @@ const canExpandStep = () => {
                         <div class="flex items-center gap-2">
                             <span class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.buyer.name }}</span>
                             <div v-if="transaction.buyer.verified" class="text-ex-success dark:text-dark-ex-success">
-                                <Icon name="tick-circle" size="sm" />
+                                <Icon name="verify" size="sm" />
                             </div>
                         </div>
                         <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.buyer.phone }}</div>
@@ -222,7 +222,7 @@ const canExpandStep = () => {
                         <div class="flex justify-between items-center">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4">Amount Paid:</span>
                             <span class="font-semibold text-ex-black1 dark:text-dark-ex-black1">
-                                ${{ transaction.product?.price || transaction.price }}.00
+                                ${{ transaction.product?.price || transaction.price }}
                             </span>
                         </div>
                         

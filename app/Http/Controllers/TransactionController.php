@@ -311,7 +311,7 @@ class TransactionController extends Controller
                 'success' => true,
                 'message' => 'Transaction created successfully',
                 'id' => $transaction->id,
-                'buyerName' => $buyerId ? \App\Models\User::find($buyerId)->name : 'Public',
+                'buyerName' => $buyerId ? \App\Models\User::find($buyerId)->name() : 'Public',
                 'timeToConfirm' => $validated['delivery']['timeToConfirm']
             ]);
 
@@ -375,7 +375,7 @@ class TransactionController extends Controller
         
         // Add creator information that's needed for Details page
         $formattedTransaction['creator'] = [
-            'name' => $transaction->creator->name,
+            'name' => $transaction->creator->name(),
             'phone' => $transaction->creator->phoneVerification?->phone_number ?? 'N/A',
             'avatar' => $transaction->creator->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->creator->id % 10),
             'isMe' => $transaction->created_by_user_id === $user->id
@@ -821,7 +821,7 @@ class TransactionController extends Controller
             ]),
             'buyer' => [
                 'id' => $transaction->buyer_id,
-                'name' => $transaction->buyer->name,
+                'name' => $transaction->buyer->name(),
                 'phone' => $transaction->buyer->phoneVerification?->phone_number ?? 'N/A',
                 'avatar' => $transaction->buyer->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->buyer->id % 10),
                 'verified' => $transaction->buyer->verified ?? false,
@@ -829,7 +829,7 @@ class TransactionController extends Controller
             ],
             'seller' => [
                 'id' => $transaction->seller_id,
-                'name' => $transaction->seller->name,
+                'name' => $transaction->seller->name(),
                 'phone' => $transaction->seller->phoneVerification?->phone_number ?? 'N/A',
                 'avatar' => $transaction->seller->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->seller->id % 10),
                 'verified' => $transaction->seller->verified ?? false,
@@ -1021,7 +1021,7 @@ class TransactionController extends Controller
             foreach ($users as $user) {
                 $result[] = [
                     'id' => $user->id,
-                    'name' => $user->name,
+                    'name' => $user->name(),
                     'username' => '@' . $user->username,
                     'avatar' => $user->avatar ?? 'https://i.pravatar.cc/150?img=' . ($user->id % 10),
                     'verified' => $user->verified ?? false

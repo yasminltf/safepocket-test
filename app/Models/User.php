@@ -104,7 +104,7 @@ class User extends Authenticatable implements FilamentUser
     public function name() {
         return $this->getFullNameAttribute() ?? $this->name;
     }
-    
+
     /**
      * Get the full name of the user.
      *
@@ -135,12 +135,12 @@ class User extends Authenticatable implements FilamentUser
         if ($this->profile_image) {
             return '/storage/' . $this->profile_image;
         }
-        
+
         // Otherwise, use social auth avatar if available
         if ($value) {
             return $value;
         }
-        
+
         // Fallback to generated avatar
         return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=22D15E';
     }
