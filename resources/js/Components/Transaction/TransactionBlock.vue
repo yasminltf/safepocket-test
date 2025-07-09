@@ -1,10 +1,11 @@
 <script setup>
 import Icon from '@/Components/Icon.vue';
+import TransactionOptionsTooltip from './TransactionOptionsTooltip.vue';
 import ConfirmationStep from './Steps/ConfirmationStep.vue';
 import PaymentStep from './Steps/PaymentStep.vue';
 import ShippingStep from './Steps/ShippingStep.vue';
 import DeliveryStep from './Steps/DeliveryStep.vue';
-import { ref } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import { Link } from '@inertiajs/vue3';
 
 const props = defineProps({
@@ -25,6 +26,9 @@ const expandedSteps = ref({
     4: false
 });
 
+// Tooltip state
+const showTooltip = ref(false);
+
 // Toggle main expansion
 const toggleExpand = () => {
     isExpanded.value = !isExpanded.value;
@@ -35,12 +39,65 @@ const toggleStepExpand = (step) => {
     expandedSteps.value[step] = !expandedSteps.value[step];
 };
 
+// Toggle tooltip
+const toggleTooltip = (event) => {
+    event.stopPropagation();
+    event.preventDefault();
+    showTooltip.value = !showTooltip.value;
+};
+
 // Handle transaction updates from step components
 const handleTransactionUpdated = () => {
     emit('transaction-updated');
     // Optionally refresh the page or update local state
     window.location.reload();
 };
+
+// Tooltip handlers
+const reportProblem = () => {
+    showTooltip.value = false;
+    // Navigate to support or report functionality
+    console.log('Report problem for transaction:', props.transaction.id);
+};
+
+const openTransaction = () => {
+    showTooltip.value = false;
+    // Navigate to transaction details
+    window.location.href = route('transaction.show', props.transaction.id);
+};
+
+const editTransaction = () => {
+    showTooltip.value = false;
+    // Navigate to transaction edit
+    window.location.href = route('transaction.edit', props.transaction.id);
+};
+
+const closeTransaction = () => {
+    showTooltip.value = false;
+    // Handle transaction closure
+    console.log('Close transaction:', props.transaction.id);
+};
+
+// Get other party name for tooltip
+const getOtherPartyName = () => {
+    return props.transaction.type === 'buy' ? props.transaction.seller.name : props.transaction.buyer.name;
+};
+
+// Click outside handler
+const handleClickOutside = (event) => {
+    if (showTooltip.value && !event.target.closest('.tooltip-container')) {
+        showTooltip.value = false;
+    }
+};
+
+// Add click outside listener
+onMounted(() => {
+    document.addEventListener('click', handleClickOutside);
+});
+
+onUnmounted(() => {
+    document.removeEventListener('click', handleClickOutside);
+});
 
 // Get step status based on transaction status
 const getStepStatus = (step) => {
@@ -149,8 +206,20 @@ const getStatusIcon = (status) => {
                         <span class="text-md font-semibold" :class="transaction.status === 'successful' ? 'text-ex-black3 dark:text-dark-ex-black3' : ' text-ex-black1 dark:text-dark-ex-gray4'">
                             {{ $t('currency.euro') }}{{ transaction.price }}
                         </span>
-                        <div class="text-ex-black1 dark:text-dark-ex-black1 mt-1">
-                            <Icon name="more-square" size="xl" />
+                        <div class="text-ex-black1 dark:text-dark-ex-black1 mt-1 relative tooltip-container">
+                            <button @click="toggleTooltip" class="p-1">
+                                <Icon name="more-square" size="xl" />
+                            </button>
+                            
+                            <!-- Tooltip -->
+                            <TransactionOptionsTooltip
+                                :show="showTooltip"
+                                :username="getOtherPartyName()"
+                                @report="reportProblem"
+                                @open="openTransaction"
+                                @editTransaction="editTransaction"
+                                @closeTransaction="closeTransaction"
+                            />
                         </div>
                     </div>
                 </div>

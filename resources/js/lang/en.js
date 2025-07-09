@@ -726,7 +726,13 @@ export default {
         shippingPost: 'Shipping/Post',
         shippingDelivery: 'Shipping Delivery',
         deliveryTimeToPost: 'Delivery Time To Post',
-        shippingCostQuestion: 'Shipping Cost?'
+        shippingCostQuestion: 'Shipping Cost?',
+        tooltips: {
+            report: 'Report Problem',
+            viewTransaction: 'View Transaction with',
+            edit: 'Edit Transaction',
+            close: 'Close Transaction'
+        }
     },
     payment: {
         title: 'Payment',

@@ -14,7 +14,7 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['report', 'open', 'editTransaction','closeTranaction']);
+const emit = defineEmits(['report', 'open', 'editTransaction','closeTransaction']);
 let page = '';
 
 let items = [

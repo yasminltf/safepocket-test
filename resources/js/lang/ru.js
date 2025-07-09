@@ -586,6 +586,12 @@ export default {
         shippingDelivery: 'Доставка',
         deliveryTimeToPost: 'Время до отправки',
         shippingCostQuestion: 'Стоимость доставки?',
+        tooltips: {
+            report: 'Сообщить о проблеме',
+            viewTransaction: 'Просмотреть транзакцию с',
+            edit: 'Редактировать транзакцию',
+            close: 'Закрыть транзакцию'
+        }
     },
     payment: {
         title: 'Оплата',

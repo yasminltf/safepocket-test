@@ -584,6 +584,12 @@ export default {
         shippingDelivery: 'Saatmine',
         deliveryTimeToPost: 'Saatmise aeg',
         shippingCostQuestion: 'Saatmiskulu?',
+        tooltips: {
+            report: 'Probleem teatada',
+            viewTransaction: 'Vaata tehingut kasutajaga',
+            edit: 'Muuda tehingut',
+            close: 'Sulge tehing'
+        }
     },
     payment: {
         title: 'Makse',
