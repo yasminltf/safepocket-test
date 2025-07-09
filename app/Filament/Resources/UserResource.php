@@ -9,16 +9,25 @@ use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
+use Filament\Infolists;
+use Filament\Infolists\Infolist;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
+use Filament\Support\Enums\FontWeight;
+use Filament\Support\Colors\Color;
+use Filament\Tables\Actions\ActionGroup;
 
 class UserResource extends Resource
 {
     protected static ?string $model = User::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationIcon = 'heroicon-o-users';
+
+    protected static ?string $navigationGroup = 'User Management';
+
+    protected static ?int $navigationSort = 1;
 
     public static function getNavigationBadge(): ?string
     {
@@ -27,35 +36,89 @@ class UserResource extends Resource
 
     public static function getNavigationBadgeColor(): ?string
     {
-        return 'primary';
+        return 'success';
     }
 
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
-                Forms\Components\TextInput::make('name')
-                    ->required()
-                    ->maxLength(255),
-                Forms\Components\TextInput::make('email')
-                    ->email()
-                    ->required()
-                    ->maxLength(255),
-                Forms\Components\TextInput::make('password')
-                    ->password()
-                    ->required()
-                    ->maxLength(255),
-                Forms\Components\TextInput::make('password_confirmation')
-                    ->password()
-                    ->required()
-                    ->confirmed()
-                    ->maxLength(255),
-                Forms\Components\Select::make('roles')
-                    ->multiple()
-                    ->relationship('roles', 'name')
-                    ->preload()
-                    ->searchable()
-                    ->columnSpanFull(),
+                Forms\Components\Section::make('Basic Information')
+                    ->schema([
+                        Forms\Components\TextInput::make('name')
+                            ->required()
+                            ->maxLength(255),
+                        Forms\Components\TextInput::make('username')
+                            ->unique(ignoreRecord: true)
+                            ->maxLength(255),
+                        Forms\Components\TextInput::make('email')
+                            ->email()
+                            ->required()
+                            ->unique(ignoreRecord: true)
+                            ->maxLength(255),
+                        Forms\Components\TextInput::make('password')
+                            ->password()
+                            ->dehydrateStateUsing(fn ($state) => bcrypt($state))
+                            ->dehydrated(fn ($state) => filled($state))
+                            ->required(fn (string $context): bool => $context === 'create')
+                            ->maxLength(255),
+                    ])
+                    ->columns(2),
+
+                Forms\Components\Section::make('Personal Information')
+                    ->schema([
+                        Forms\Components\TextInput::make('first_name')
+                            ->maxLength(255),
+                        Forms\Components\TextInput::make('middle_name')
+                            ->maxLength(255),
+                        Forms\Components\TextInput::make('last_name')
+                            ->maxLength(255),
+                        Forms\Components\DatePicker::make('date_of_birth'),
+                        Forms\Components\Select::make('gender')
+                            ->options([
+                                'male' => 'Male',
+                                'female' => 'Female',
+                                'other' => 'Other',
+                            ]),
+                        Forms\Components\Select::make('locale')
+                            ->options([
+                                'en' => 'English',
+                                'et' => 'Estonian',
+                                'ru' => 'Russian',
+                            ])
+                            ->default('en'),
+                    ])
+                    ->columns(3),
+
+                Forms\Components\Section::make('Security & Settings')
+                    ->schema([
+                        Forms\Components\Toggle::make('two_factor_enabled')
+                            ->label('Two Factor Authentication'),
+                        Forms\Components\Toggle::make('pin_enabled')
+                            ->label('PIN Enabled'),
+                        Forms\Components\TextInput::make('balance')
+                            ->numeric()
+                            ->prefix('€')
+                            ->step(0.01),
+                        Forms\Components\Select::make('user_level')
+                            ->options([
+                                'starter' => 'Starter',
+                                'intermediate' => 'Intermediate',
+                                'advanced' => 'Advanced',
+                            ])
+                            ->default('starter'),
+                    ])
+                    ->columns(2),
+
+                Forms\Components\Section::make('Roles & Permissions')
+                    ->schema([
+                        Forms\Components\Select::make('roles')
+                            ->multiple()
+                            ->relationship('roles', 'name')
+                            ->preload()
+                            ->searchable()
+                            ->columnSpanFull(),
+                    ]),
             ]);
     }
 
@@ -63,33 +126,288 @@ class UserResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name'),
-                Tables\Columns\TextColumn::make('email'),
-                Tables\Columns\TextColumn::make('created_at'),
+                Tables\Columns\ImageColumn::make('avatar')
+                    ->circular()
+                    ->size(40)
+                    ->defaultImageUrl(fn($record) => $record->avatar),
+                
+                Tables\Columns\TextColumn::make('name')
+                    ->searchable()
+                    ->sortable()
+                    ->weight(FontWeight::Bold),
+                
+                Tables\Columns\TextColumn::make('email')
+                    ->searchable()
+                    ->sortable()
+                    ->copyable(),
+                
+                Tables\Columns\TextColumn::make('full_name')
+                    ->label('Full Name')
+                    ->getStateUsing(fn($record) => $record->getFullNameAttribute())
+                    ->searchable(['first_name', 'last_name'])
+                    ->toggleable(),
+
+                Tables\Columns\TextColumn::make('user_level')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'starter' => 'gray',
+                        'intermediate' => 'warning',
+                        'advanced' => 'success',
+                        default => 'gray',
+                    }),
+
                 Tables\Columns\IconColumn::make('email_verified_at')
                     ->label('Email Verified')
-                    ->icon(fn ($state) => $state ? 'heroicon-o-check' : 'heroicon-o-x-mark'),
-                Tables\Columns\TextColumn::make('roles')
+                    ->boolean()
+                    ->icon(fn ($state) => $state ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
+                    ->color(fn ($state) => $state ? 'success' : 'danger'),
+
+                Tables\Columns\IconColumn::make('phone_verified')
+                    ->label('Phone Verified')
+                    ->getStateUsing(fn($record) => $record->phoneVerification?->verified ?? false)
+                    ->boolean()
+                    ->icon(fn ($state) => $state ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
+                    ->color(fn ($state) => $state ? 'success' : 'danger'),
+
+                Tables\Columns\IconColumn::make('biometric_verified')
+                    ->label('Biometric')
+                    ->getStateUsing(fn($record) => $record->verification?->biometric_verified ?? false)
+                    ->boolean()
+                    ->icon(fn ($state) => $state ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
+                    ->color(fn ($state) => $state ? 'success' : 'danger')
+                    ->toggleable(),
+
+                Tables\Columns\TextColumn::make('balance')
+                    ->money('EUR')
+                    ->sortable()
+                    ->color('success')
+                    ->weight(FontWeight::Bold),
+
+                Tables\Columns\TextColumn::make('transactions_count')
+                    ->label('Transactions')
+                    ->getStateUsing(fn($record) => $record->buyerTransactions()->count() + $record->sellerTransactions()->count())
                     ->badge()
-                    ->separator(', '),
+                    ->color('info'),
+
+                Tables\Columns\TextColumn::make('created_at')
+                    ->dateTime('M j, Y')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('roles.name')
+                    ->badge()
+                    ->separator(', ')
+                    ->toggleable(),
             ])
             ->filters([
-                //
+                SelectFilter::make('user_level')
+                    ->options([
+                        'starter' => 'Starter',
+                        'intermediate' => 'Intermediate', 
+                        'advanced' => 'Advanced',
+                    ]),
+                
+                TernaryFilter::make('email_verified_at')
+                    ->label('Email Verified')
+                    ->nullable(),
+
+                TernaryFilter::make('phone_verified')
+                    ->label('Phone Verified')
+                    ->queries(
+                        true: fn (Builder $query) => $query->whereHas('phoneVerification', fn ($q) => $q->where('verified', true)),
+                        false: fn (Builder $query) => $query->whereDoesntHave('phoneVerification')->orWhereHas('phoneVerification', fn ($q) => $q->where('verified', false)),
+                    ),
+
+                TernaryFilter::make('biometric_verified')
+                    ->label('Biometric Verified')
+                    ->queries(
+                        true: fn (Builder $query) => $query->whereHas('verification', fn ($q) => $q->where('biometric_verified', true)),
+                        false: fn (Builder $query) => $query->whereDoesntHave('verification')->orWhereHas('verification', fn ($q) => $q->where('biometric_verified', false)),
+                    ),
+
+                SelectFilter::make('roles')
+                    ->relationship('roles', 'name')
+                    ->multiple()
+                    ->preload(),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
+                ActionGroup::make([
+                    Tables\Actions\ViewAction::make(),
+                    Tables\Actions\EditAction::make(),
+                ])
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
+            ])
+            ->defaultSort('created_at', 'desc');
+    }
+
+    public static function infolist(Infolist $infolist): Infolist
+    {
+        return $infolist
+            ->schema([
+                Infolists\Components\Section::make('User Information')
+                    ->schema([
+                        Infolists\Components\Split::make([
+                            Infolists\Components\Grid::make(2)
+                                ->schema([
+                                    Infolists\Components\Group::make([
+                                        Infolists\Components\TextEntry::make('name')
+                                            ->weight(FontWeight::Bold),
+                                        Infolists\Components\TextEntry::make('email')
+                                            ->copyable(),
+                                        Infolists\Components\TextEntry::make('username'),
+                                        Infolists\Components\TextEntry::make('full_name')
+                                            ->getStateUsing(fn($record) => $record->getFullNameAttribute() ?: 'Not provided'),
+                                    ]),
+                                    Infolists\Components\Group::make([
+                                        Infolists\Components\TextEntry::make('user_level')
+                                            ->badge()
+                                            ->color(fn (string $state): string => match ($state) {
+                                                'starter' => 'gray',
+                                                'intermediate' => 'warning', 
+                                                'advanced' => 'success',
+                                                default => 'gray',
+                                            }),
+                                        Infolists\Components\TextEntry::make('balance')
+                                            ->money('EUR')
+                                            ->color('success'),
+                                        Infolists\Components\TextEntry::make('locale'),
+                                        Infolists\Components\TextEntry::make('date_of_birth')
+                                            ->date(),
+                                    ]),
+                                ]),
+                            Infolists\Components\ImageEntry::make('avatar')
+                                ->circular()
+                                ->size(80)
+                                ->grow(false),
+                        ]),
+                    ]),
+
+                Infolists\Components\Section::make('Verification Status')
+                    ->schema([
+                        Infolists\Components\Grid::make(4)
+                            ->schema([
+                                Infolists\Components\IconEntry::make('email_verified_at')
+                                    ->label('Email Verified')
+                                    ->boolean()
+                                    ->icon(fn ($state) => $state ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
+                                    ->color(fn ($state) => $state ? 'success' : 'danger'),
+                                
+                                Infolists\Components\IconEntry::make('phone_verified')
+                                    ->label('Phone Verified')
+                                    ->getStateUsing(fn($record) => $record->phoneVerification?->verified ?? false)
+                                    ->boolean()
+                                    ->icon(fn ($state) => $state ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
+                                    ->color(fn ($state) => $state ? 'success' : 'danger'),
+
+                                Infolists\Components\IconEntry::make('biometric_verified')
+                                    ->label('Biometric Verified')
+                                    ->getStateUsing(fn($record) => $record->verification?->biometric_verified ?? false)
+                                    ->boolean()
+                                    ->icon(fn ($state) => $state ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
+                                    ->color(fn ($state) => $state ? 'success' : 'danger'),
+
+                                Infolists\Components\IconEntry::make('address_verified')
+                                    ->label('Address Verified')
+                                    ->getStateUsing(fn($record) => $record->verification?->address_verified ?? false)
+                                    ->boolean()
+                                    ->icon(fn ($state) => $state ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
+                                    ->color(fn ($state) => $state ? 'success' : 'danger'),
+                            ]),
+                    ]),
+
+                Infolists\Components\Section::make('Personal Information')
+                    ->schema([
+                        Infolists\Components\Grid::make(3)
+                            ->schema([
+                                Infolists\Components\TextEntry::make('first_name'),
+                                Infolists\Components\TextEntry::make('middle_name'),
+                                Infolists\Components\TextEntry::make('last_name'),
+                                Infolists\Components\TextEntry::make('date_of_birth')
+                                    ->date(),
+                                Infolists\Components\TextEntry::make('gender')
+                                    ->formatStateUsing(fn ($state) => ucfirst($state)),
+                                Infolists\Components\TextEntry::make('locale')
+                                    ->formatStateUsing(fn ($state) => match($state) {
+                                        'en' => 'English',
+                                        'et' => 'Estonian', 
+                                        'ru' => 'Russian',
+                                        default => $state
+                                    }),
+                            ]),
+                    ])
+                    ->collapsible(),
+
+                Infolists\Components\Section::make('Security Settings')
+                    ->schema([
+                        Infolists\Components\Grid::make(2)
+                            ->schema([
+                                Infolists\Components\IconEntry::make('two_factor_enabled')
+                                    ->label('Two Factor Authentication')
+                                    ->boolean(),
+                                Infolists\Components\IconEntry::make('pin_enabled')
+                                    ->label('PIN Enabled')
+                                    ->boolean(),
+                            ]),
+                    ])
+                    ->collapsible(),
+
+                Infolists\Components\Section::make('Statistics')
+                    ->schema([
+                        Infolists\Components\Grid::make(4)
+                            ->schema([
+                                Infolists\Components\TextEntry::make('buyer_transactions_count')
+                                    ->label('As Buyer')
+                                    ->getStateUsing(fn($record) => $record->buyerTransactions()->count())
+                                    ->badge()
+                                    ->color('info'),
+                                
+                                Infolists\Components\TextEntry::make('seller_transactions_count')
+                                    ->label('As Seller')
+                                    ->getStateUsing(fn($record) => $record->sellerTransactions()->count())
+                                    ->badge()
+                                    ->color('warning'),
+
+                                Infolists\Components\TextEntry::make('wallet_transactions_count')
+                                    ->label('Wallet Transactions')
+                                    ->getStateUsing(fn($record) => $record->walletTransactions()->count())
+                                    ->badge()
+                                    ->color('success'),
+
+                                Infolists\Components\TextEntry::make('support_tickets_count')
+                                    ->label('Support Tickets')
+                                    ->getStateUsing(fn($record) => $record->supportTickets()->count())
+                                    ->badge()
+                                    ->color('gray'),
+                            ]),
+                    ])
+                    ->collapsible(),
+
+                Infolists\Components\Section::make('Timestamps')
+                    ->schema([
+                        Infolists\Components\Grid::make(2)
+                            ->schema([
+                                Infolists\Components\TextEntry::make('created_at')
+                                    ->dateTime(),
+                                Infolists\Components\TextEntry::make('updated_at')
+                                    ->dateTime(),
+                            ]),
+                    ])
+                    ->collapsible()
+                    ->collapsed(),
             ]);
     }
 
     public static function getRelations(): array
     {
         return [
-            //
+            RelationManagers\AddressesRelationManager::class,
+            RelationManagers\TransactionsRelationManager::class,
+            RelationManagers\WalletTransactionsRelationManager::class,
+            RelationManagers\BankAccountsRelationManager::class,
         ];
     }
 
@@ -98,6 +416,7 @@ class UserResource extends Resource
         return [
             'index' => Pages\ListUsers::route('/'),
             'create' => Pages\CreateUser::route('/create'),
+            'view' => Pages\ViewUser::route('/{record}'),
             'edit' => Pages\EditUser::route('/{record}/edit'),
         ];
     }

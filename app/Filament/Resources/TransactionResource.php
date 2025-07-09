@@ -1,0 +1,409 @@
+<?php
+
+namespace App\Filament\Resources;
+
+use App\Filament\Resources\TransactionResource\Pages;
+use App\Models\Transaction;
+use Filament\Forms;
+use Filament\Forms\Form;
+use Filament\Resources\Resource;
+use Filament\Tables;
+use Filament\Tables\Table;
+use Filament\Infolists;
+use Filament\Infolists\Infolist;
+use Illuminate\Database\Eloquent\Builder;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\Filter;
+use Filament\Support\Enums\FontWeight;
+use Filament\Tables\Actions\ActionGroup;
+
+class TransactionResource extends Resource
+{
+    protected static ?string $model = Transaction::class;
+
+    protected static ?string $navigationIcon = 'heroicon-o-credit-card';
+
+    protected static ?string $navigationGroup = 'Transaction Management';
+
+    protected static ?int $navigationSort = 1;
+
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::count();
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
+    }
+
+    public static function form(Form $form): Form
+    {
+        return $form
+            ->schema([
+                Forms\Components\Section::make('Transaction Details')
+                    ->schema([
+                        Forms\Components\Select::make('buyer_id')
+                            ->relationship('buyer', 'name')
+                            ->searchable()
+                            ->preload()
+                            ->required(),
+                        
+                        Forms\Components\Select::make('seller_id')
+                            ->relationship('seller', 'name')
+                            ->searchable()
+                            ->preload()
+                            ->required(),
+
+                        Forms\Components\Select::make('created_by_user_id')
+                            ->label('Created By')
+                            ->relationship('creator', 'name')
+                            ->searchable()
+                            ->preload(),
+
+                        Forms\Components\Select::make('type')
+                            ->options([
+                                'buy' => 'Buy',
+                                'sell' => 'Sell',
+                            ])
+                            ->required(),
+
+                        Forms\Components\Select::make('status')
+                            ->options([
+                                'pending' => 'Pending',
+                                'payment' => 'Payment',
+                                'confirmation' => 'Confirmation',
+                                'shipping' => 'Shipping',
+                                'delivery' => 'Delivery',
+                                'successful' => 'Successful',
+                                'canceled' => 'Canceled',
+                                'expired' => 'Expired',
+                                'refunded' => 'Refunded',
+                            ])
+                            ->required(),
+                    ])
+                    ->columns(2),
+
+                Forms\Components\Section::make('Product Information')
+                    ->schema([
+                        Forms\Components\Select::make('product_id')
+                            ->relationship('product', 'title')
+                            ->searchable()
+                            ->preload()
+                            ->required(),
+                    ]),
+
+                Forms\Components\Section::make('Shipping & Delivery')
+                    ->schema([
+                        Forms\Components\Textarea::make('delivery_address')
+                            ->rows(3),
+                        
+                        Forms\Components\Select::make('shipping_company_id')
+                            ->relationship('shippingCompany', 'name')
+                            ->searchable()
+                            ->preload(),
+
+                        Forms\Components\Select::make('shipping_cost_on')
+                            ->options([
+                                'buyer' => 'Buyer',
+                                'seller' => 'Seller',
+                            ]),
+
+                        Forms\Components\TextInput::make('shipping_time')
+                            ->numeric()
+                            ->suffix('hours'),
+
+                        Forms\Components\TextInput::make('tracking_number')
+                            ->maxLength(255),
+                    ])
+                    ->columns(2),
+
+                Forms\Components\Section::make('Deadlines')
+                    ->schema([
+                        Forms\Components\DateTimePicker::make('offer_deadline'),
+                        Forms\Components\DateTimePicker::make('confirmation_deadline'),
+                        Forms\Components\DateTimePicker::make('payment_deadline'),
+                        Forms\Components\DateTimePicker::make('buyer_confirmed_at'),
+                        Forms\Components\DateTimePicker::make('seller_confirmed_at'),
+                    ])
+                    ->columns(2),
+            ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                Tables\Columns\TextColumn::make('id')
+                    ->label('ID')
+                    ->searchable()
+                    ->sortable()
+                    ->weight(FontWeight::Bold),
+
+                Tables\Columns\TextColumn::make('product.title')
+                    ->label('Product')
+                    ->searchable()
+                    ->limit(30)
+                    ->tooltip(function (Tables\Columns\TextColumn $column): ?string {
+                        $state = $column->getState();
+                        return strlen($state) > 30 ? $state : null;
+                    }),
+
+                Tables\Columns\TextColumn::make('product.price')
+                    ->label('Price')
+                    ->money('EUR')
+                    ->sortable()
+                    ->weight(FontWeight::Bold)
+                    ->color('success'),
+
+                Tables\Columns\TextColumn::make('buyer.name')
+                    ->label('Buyer')
+                    ->getStateUsing(fn($record) => $record->buyer?->name())
+                    ->searchable()
+                    ->sortable(),
+
+                Tables\Columns\TextColumn::make('seller.name')
+                    ->label('Seller')
+                    ->getStateUsing(fn($record) => $record->seller?->name())
+                    ->searchable()
+                    ->sortable(),
+
+                Tables\Columns\TextColumn::make('type')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'buy' => 'success',
+                        'sell' => 'warning',
+                        default => 'gray',
+                    }),
+
+                Tables\Columns\TextColumn::make('status')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => ucfirst($state))
+                    ->color(fn (string $state): string => match ($state) {
+                        'pending' => 'gray',
+                        'payment' => 'warning',
+                        'confirmation' => 'info',
+                        'shipping' => 'info',
+                        'delivery' => 'info',
+                        'successful' => 'success',
+                        'canceled' => 'danger',
+                        'expired' => 'danger',
+                        'refunded' => 'warning',
+                        default => 'gray',
+                    }),
+
+                Tables\Columns\TextColumn::make('shippingCompany.name')
+                    ->label('Shipping')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('tracking_number')
+                    ->label('Tracking')
+                    ->copyable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('created_at')
+                    ->dateTime('M j, Y H:i')
+                    ->sortable()
+                    ->toggleable(),
+
+                Tables\Columns\TextColumn::make('payment_deadline')
+                    ->dateTime('M j, Y H:i')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->filters([
+                SelectFilter::make('status')
+                    ->options([
+                        'pending' => 'Pending',
+                        'payment' => 'Payment',
+                        'confirmation' => 'Confirmation',
+                        'shipping' => 'Shipping',
+                        'delivery' => 'Delivery',
+                        'successful' => 'Successful',
+                        'canceled' => 'Canceled',
+                        'expired' => 'Expired',
+                        'refunded' => 'Refunded',
+                    ]),
+
+                SelectFilter::make('type')
+                    ->options([
+                        'buy' => 'Buy',
+                        'sell' => 'Sell',
+                    ]),
+
+                SelectFilter::make('buyer_id')
+                    ->label('Buyer')
+                    ->relationship('buyer', 'name')
+                    ->searchable()
+                    ->preload(),
+
+                SelectFilter::make('seller_id')
+                    ->label('Seller')
+                    ->relationship('seller', 'name')
+                    ->searchable()
+                    ->preload(),
+
+                SelectFilter::make('shipping_company_id')
+                    ->label('Shipping Company')
+                    ->relationship('shippingCompany', 'name')
+                    ->preload(),
+
+                Filter::make('has_tracking')
+                    ->label('Has Tracking Number')
+                    ->query(fn (Builder $query): Builder => $query->whereNotNull('tracking_number')),
+
+                Filter::make('overdue_payment')
+                    ->label('Overdue Payment')
+                    ->query(fn (Builder $query): Builder => $query->where('payment_deadline', '<', now())->where('status', '!=', 'successful')),
+            ])
+            ->actions([
+                Tables\Actions\EditAction::make(),
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make(),
+                ]),
+            ])
+            ->defaultSort('created_at', 'desc');
+    }
+
+    public static function infolist(Infolist $infolist): Infolist
+    {
+        return $infolist
+            ->schema([
+                Infolists\Components\Section::make('Transaction Overview')
+                    ->schema([
+                        Infolists\Components\Split::make([
+                            Infolists\Components\Grid::make(2)
+                                ->schema([
+                                    Infolists\Components\Group::make([
+                                        Infolists\Components\TextEntry::make('id')
+                                            ->label('Transaction ID')
+                                            ->weight(FontWeight::Bold),
+                                        Infolists\Components\TextEntry::make('type')
+                                            ->badge()
+                                            ->color(fn (string $state): string => match ($state) {
+                                                'buy' => 'success',
+                                                'sell' => 'warning',
+                                                default => 'gray',
+                                            }),
+                                        Infolists\Components\TextEntry::make('status')
+                                            ->badge()
+                                            ->color(fn (string $state): string => match ($state) {
+                                                'pending' => 'gray',
+                                                'payment' => 'warning',
+                                                'confirmation' => 'info',
+                                                'shipping' => 'info',
+                                                'delivery' => 'info',
+                                                'successful' => 'success',
+                                                'canceled' => 'danger',
+                                                'expired' => 'danger',
+                                                'refunded' => 'warning',
+                                                default => 'gray',
+                                            }),
+                                        Infolists\Components\TextEntry::make('created_at')
+                                            ->dateTime(),
+                                    ]),
+                                    Infolists\Components\Group::make([
+                                        Infolists\Components\TextEntry::make('product.title')
+                                            ->label('Product'),
+                                        Infolists\Components\TextEntry::make('product.price')
+                                            ->label('Price')
+                                            ->money('EUR')
+                                            ->color('success')
+                                            ->weight(FontWeight::Bold),
+                                        Infolists\Components\TextEntry::make('product.condition')
+                                            ->label('Condition'),
+                                        Infolists\Components\TextEntry::make('product.category.name')
+                                            ->label('Category'),
+                                    ]),
+                                ]),
+                        ]),
+                    ]),
+
+                Infolists\Components\Section::make('Participants')
+                    ->schema([
+                        Infolists\Components\Grid::make(3)
+                            ->schema([
+                                                                        Infolists\Components\TextEntry::make('buyer.name')
+                                            ->label('Buyer')
+                                            ->getStateUsing(fn($record) => $record->buyer?->name()),
+                                        Infolists\Components\TextEntry::make('seller.name')
+                                            ->label('Seller')
+                                            ->getStateUsing(fn($record) => $record->seller?->name()),
+                                        Infolists\Components\TextEntry::make('creator.name')
+                                            ->label('Created By')
+                                            ->getStateUsing(fn($record) => $record->creator?->name()),
+                            ]),
+                    ]),
+
+                Infolists\Components\Section::make('Shipping & Delivery')
+                    ->schema([
+                        Infolists\Components\Grid::make(2)
+                            ->schema([
+                                Infolists\Components\TextEntry::make('shippingCompany.name')
+                                    ->label('Shipping Company'),
+                                Infolists\Components\TextEntry::make('shipping_cost_on')
+                                    ->label('Shipping Cost Paid By')
+                                    ->formatStateUsing(fn ($state) => ucfirst($state)),
+                                Infolists\Components\TextEntry::make('shipping_time')
+                                    ->label('Shipping Time')
+                                    ->suffix(' hours'),
+                                Infolists\Components\TextEntry::make('tracking_number')
+                                    ->label('Tracking Number')
+                                    ->copyable(),
+                            ]),
+                        Infolists\Components\TextEntry::make('delivery_address')
+                            ->label('Delivery Address')
+                            ->columnSpanFull(),
+                    ])
+                    ->collapsible(),
+
+                Infolists\Components\Section::make('Timeline & Deadlines')
+                    ->schema([
+                        Infolists\Components\Grid::make(2)
+                            ->schema([
+                                Infolists\Components\TextEntry::make('offer_deadline')
+                                    ->dateTime(),
+                                Infolists\Components\TextEntry::make('payment_deadline')
+                                    ->dateTime(),
+                                Infolists\Components\TextEntry::make('confirmation_deadline')
+                                    ->dateTime(),
+                                Infolists\Components\TextEntry::make('buyer_confirmed_at')
+                                    ->dateTime(),
+                                Infolists\Components\TextEntry::make('seller_confirmed_at')
+                                    ->dateTime(),
+                            ]),
+                    ])
+                    ->collapsible(),
+
+                Infolists\Components\Section::make('Timestamps')
+                    ->schema([
+                        Infolists\Components\Grid::make(2)
+                            ->schema([
+                                Infolists\Components\TextEntry::make('created_at')
+                                    ->dateTime(),
+                                Infolists\Components\TextEntry::make('updated_at')
+                                    ->dateTime(),
+                            ]),
+                    ])
+                    ->collapsible()
+                    ->collapsed(),
+            ]);
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            //
+        ];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ListTransactions::route('/'),
+            'edit' => Pages\EditTransaction::route('/{record}/edit'),
+        ];
+    }
+} 
