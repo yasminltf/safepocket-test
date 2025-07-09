@@ -1,65 +1,53 @@
-# Dependencies
-/node_modules
-/vendor
-
-# Development files
-/public/hot
-/public/storage
-/storage/*.key
-.env
-.env.local
-.env.development
-.env.testing
-.env.example
-# Note: .env.production is included for production builds
-*.log
-
-# Version control
+# Git version control files
 .git
 .gitignore
 .gitattributes
 
-# IDEs and editors
-.idea
-.vscode
-*.sublime-workspace
-*.sublime-project
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Development tools
-/tests
-phpunit.xml
-.editorconfig
-.styleci.yml
-.php_cs.cache
-
-# Documentation (included in final image but not needed during build)
-README.md
-DEPLOYMENT.md
-
-# Build artifacts
-/public/build
-
-# Development Docker files
+# Docker-related files
+# These control the runtime, they don't need to be IN the image.
+Dockerfile
+.dockerignore
 docker-compose.yml
-docker-compose.override.yml
+docker-compose.prod.yml
+README.md
 
-# Backup and log directories (will be created at runtime)
-/backups
-/storage/logs
+# Local environment configuration - CRITICAL
+# Never copy your local .env file into a production image.
+.env
+.env.prod
+.env.backup
+.env.example
 
-# Temporary files
-*.tmp
+# Composer dependencies - These should be installed via `composer install`
+# inside the Dockerfile to ensure they are built for the correct
+# platform (Linux) and to leverage build caching.
+vendor/
+
+# Node.js dependencies - Same reason as Composer.
+# The multi-stage build will handle this.
+node_modules/
+
+# Files and directories generated at runtime by Laravel.
+# Your production container will generate these as needed.
+# The storage directory should be a mounted volume in production.
+storage/
+public/storage
+bootstrap/cache/*.php
+bootstrap/cache/services.php
+
+# Local development tooling and logs
+Homestead.yaml
+Vagrantfile
+npm-debug.log
+yarn-error.log
+
+# IDE and editor directories
+.idea/
+.vscode/
 *.swp
 *.swo
 
-# NPM/Yarn files
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Coverage reports
-/coverage 
+# Testing files - Optional, but keeps the production image smaller
+tests/
+phpunit.xml
+docker-workflow.cmd
