@@ -579,6 +579,11 @@ export default {
         city: 'Linn',
         zipPostalCode: 'Postiindeks',
         streetLine: 'Tänav',
+        timeLeftToConfirmInvitation: 'Aeg kutse kinnitamiseks',
+        shippingPost: 'Saatmine/Post',
+        shippingDelivery: 'Saatmine',
+        deliveryTimeToPost: 'Saatmise aeg',
+        shippingCostQuestion: 'Saatmiskulu?',
     },
     payment: {
         title: 'Makse',

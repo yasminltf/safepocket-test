@@ -721,7 +721,12 @@ export default {
         state: 'State',
         city: 'City',
         zipPostalCode: 'Zip/Postal Code',
-        streetLine: 'Street Line'
+        streetLine: 'Street Line',
+        timeLeftToConfirmInvitation: 'Time Left To Confirm Invitation',
+        shippingPost: 'Shipping/Post',
+        shippingDelivery: 'Shipping Delivery',
+        deliveryTimeToPost: 'Delivery Time To Post',
+        shippingCostQuestion: 'Shipping Cost?'
     },
     payment: {
         title: 'Payment',

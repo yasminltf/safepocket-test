@@ -581,6 +581,11 @@ export default {
         city: 'Город',
         zipPostalCode: 'Почтовый индекс',
         streetLine: 'Адрес улицы',
+        timeLeftToConfirmInvitation: 'Время на подтверждение приглашения',
+        shippingPost: 'Доставка/Почта',
+        shippingDelivery: 'Доставка',
+        deliveryTimeToPost: 'Время до отправки',
+        shippingCostQuestion: 'Стоимость доставки?',
     },
     payment: {
         title: 'Оплата',

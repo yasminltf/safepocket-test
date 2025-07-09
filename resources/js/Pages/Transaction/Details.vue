@@ -346,7 +346,7 @@ const getStatusIcon = (status) => {
                 <!-- Address Fields -->
                 <div class="space-y-4 p-2">
                     <!-- Recipient's Full Name -->
-                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-lg">
+                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
                             <Icon name="profile-circle" size="lg" />
                         </div>
@@ -361,7 +361,7 @@ const getStatusIcon = (status) => {
                     </div>
 
                     <!-- Recipient's Mobile Number -->
-                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-lg">
+                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
                             <Icon name="Call-3" size="lg" />
                         </div>
@@ -376,7 +376,7 @@ const getStatusIcon = (status) => {
                     </div>
 
                     <!-- Country -->
-                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-lg">
+                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
                             <Icon name="Location-3" size="lg" />
                         </div>
@@ -391,7 +391,7 @@ const getStatusIcon = (status) => {
                     </div>
 
                     <!-- State -->
-                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-lg">
+                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
                             <Icon name="Location-3" size="lg" />
                         </div>
@@ -406,7 +406,7 @@ const getStatusIcon = (status) => {
                     </div>
 
                     <!-- City -->
-                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-lg">
+                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
                             <Icon name="Location-3" size="lg" />
                         </div>
@@ -421,7 +421,7 @@ const getStatusIcon = (status) => {
                     </div>
 
                     <!-- Zip/Postal Code -->
-                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-lg">
+                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
                             <Icon name="Location-3" size="lg" />
                         </div>
@@ -436,7 +436,7 @@ const getStatusIcon = (status) => {
                     </div>
 
                     <!-- Street Line -->
-                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-lg">
+                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
                             <Icon name="Location-3" size="lg" />
                         </div>
@@ -448,6 +448,68 @@ const getStatusIcon = (status) => {
                                 {{ transaction.delivery_details?.street_line || transaction.delivery.address || 'N/A' }}
                             </div>
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Time Left To Confirm Invitation -->
+            <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="timer" size="lg" />
+                        </div>
+                        <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
+                            {{ $t('transaction.timeLeftToConfirmInvitation') }}
+                        </span>
+                    </div>
+                    <span class="text-ex-white dark:text-dark-ex-black4 font-medium text-lg">
+                        {{ transaction.confirmation_deadline || 'N/A' }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Shipping/Post -->
+            <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                        <Icon name="truck-time" size="lg" />
+                    </div>
+                    <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
+                        {{ $t('transaction.shippingPost') }}
+                    </span>
+                </div>
+                
+                <!-- Content -->
+                <div class="space-y-4 p-2">
+                    <!-- Shipping Delivery -->
+                    <div class="flex items-center justify-between border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                        <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                            {{ $t('transaction.shippingDelivery') }}
+                        </span>
+                        <span class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                            {{ transaction.delivery_details?.shipping_company?.name || transaction.shipping_company?.name || 'N/A' }}
+                        </span>
+                    </div>
+
+                    <!-- Delivery Time To Post -->
+                    <div class="flex items-center justify-between border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                        <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                            {{ $t('transaction.deliveryTimeToPost') }}
+                        </span>
+                        <span class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                            {{ transaction.delivery_details?.shipping_time_hours ? transaction.delivery_details.shipping_time_hours + 'h' : 'N/A' }}
+                        </span>
+                    </div>
+
+                    <!-- Shipping Cost -->
+                    <div class="flex items-center justify-between border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                        <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                            {{ $t('transaction.shippingCostQuestion') }}
+                        </span>
+                        <span class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                            {{ transaction.delivery_details?.shipping_cost_on === 'buyer' ? $t('transaction.buyer') + ' (' + $t('transaction.me') + ')' : $t('transaction.seller') }}
+                        </span>
                     </div>
                 </div>
             </div>
