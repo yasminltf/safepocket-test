@@ -177,18 +177,18 @@ const getStatusIcon = (status) => {
                     <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                         {{ $t('transaction.createdDate') }}: {{ transaction.created_at }}
                     </span>
-                </div>
-
+                    </div>
+                    
                 <!-- Category and URL on same line -->
                 <div class="flex items-center gap-4 mb-4">
                     <div class="bg-ex-gray3 dark:bg-dark-ex-gray3 px-2 py-1 rounded text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
-                        {{ transaction.product.category }}
+                            {{ transaction.product.category }}
                     </div>
                     <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
-                        {{ transaction.product.url }}
+                            {{ transaction.product.url }}
+                        </div>
                     </div>
-                </div>
-
+                    
                 <!-- Price -->
                 <div class="border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-4">
                     <div class="flex items-center justify-between">
@@ -239,7 +239,7 @@ const getStatusIcon = (status) => {
                             @toggle-expand="() => toggleStepExpand(3)"
                             @transaction-updated="handleTransactionUpdated"
                         />
-                                
+                    
                         <!-- Step 4: Delivery -->
                         <DeliveryStep
                             :transaction="transaction"
@@ -286,9 +286,9 @@ const getStatusIcon = (status) => {
                             {{ $t('transaction.me') }}
                         </span>
                     </div>
+                    </div>
                 </div>
-            </div>
-
+                
             <!-- Seller Section -->
             <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="flex items-center gap-3 mb-3">
@@ -389,7 +389,7 @@ const getStatusIcon = (status) => {
                             </div>
                         </div>
                     </div>
-
+                    
                     <!-- State -->
                     <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
@@ -404,7 +404,7 @@ const getStatusIcon = (status) => {
                             </div>
                         </div>
                     </div>
-
+                    
                     <!-- City -->
                     <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
@@ -419,7 +419,7 @@ const getStatusIcon = (status) => {
                             </div>
                         </div>
                     </div>
-
+                    
                     <!-- Zip/Postal Code -->
                     <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
@@ -434,7 +434,7 @@ const getStatusIcon = (status) => {
                             </div>
                         </div>
                     </div>
-
+                    
                     <!-- Street Line -->
                     <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
@@ -466,7 +466,7 @@ const getStatusIcon = (status) => {
                     <span class="text-ex-white dark:text-dark-ex-black4 font-medium text-lg">
                         {{ transaction.confirmation_deadline || 'N/A' }}
                     </span>
-                </div>
+        </div>
             </div>
 
             <!-- Shipping/Post -->
@@ -474,12 +474,12 @@ const getStatusIcon = (status) => {
                 <div class="flex items-center gap-3 mb-3">
                     <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
                         <Icon name="truck-time" size="lg" />
-                    </div>
+        </div>
                     <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
                         {{ $t('transaction.shippingPost') }}
                     </span>
-                </div>
-                
+        </div>
+
                 <!-- Content -->
                 <div class="space-y-4 p-2">
                     <!-- Shipping Delivery -->

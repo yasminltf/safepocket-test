@@ -23,14 +23,9 @@ const formData = ref({
 });
 
 const save = () => {
-    emit('save', {
-        id: Date.now(),
-        name: formData.value.accountName,
-        bank: formData.value.bankName,
-        iban: formData.value.iban,
-        logo: null
-    });
-    emit('update:show', false);
+    // Emit the raw form data
+    emit('save', formData.value);
+    
     // Reset form
     formData.value = {
         country: '',

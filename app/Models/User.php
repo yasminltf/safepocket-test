@@ -204,4 +204,12 @@ class User extends Authenticatable implements FilamentUser
     {
         return $this->hasMany(WalletInvoice::class);
     }
+
+    /**
+     * Get bank accounts for this user
+     */
+    public function bankAccounts()
+    {
+        return $this->hasMany(BankAccount::class);
+    }
 }
