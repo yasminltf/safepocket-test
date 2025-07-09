@@ -1,6 +1,6 @@
 <script setup>
 import Icon from '@/Components/Icon.vue';
-import BaseModal from '@/Components/Modals/BaseModal.vue';
+import PaymentReceiptModal from '@/Components/Modals/PaymentReceiptModal.vue';
 import { computed, ref } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -48,18 +48,18 @@ const getPaymentStatus = () => {
     const status = props.transaction.status;
     switch (status) {
         case 'waiting_payment':
-            return 'Waiting';
+            return t('payment.waiting');
         case 'payment_confirmed':
         case 'waiting_shipping':
         case 'shipped':
         case 'delivered':
         case 'successful':
-            return `$${props.transaction.product?.price || props.transaction.price} Paid`;
+            return `$${props.transaction.product?.price || props.transaction.price} ${t('payment.paid')}`;
         case 'canceled':
         case 'expired':
-            return 'Cancelled To Pay';
+            return t('payment.cancelledToPay');
         default:
-            return 'Waiting';
+            return t('payment.waiting');
     }
 };
 
@@ -191,78 +191,16 @@ const canExpandStep = () => {
             <!-- Show Payment Receipt Button for completed payments -->
             <div v-if="stepStatus === 'completed'" class="text-center mt-4">
                 <button @click="openPaymentReceiptModal" class="px-6 py-3 border-2 border-ex-gray3 dark:border-dark-ex-gray3 text-ex-black1 dark:text-dark-ex-black1 font-semibold rounded-xl">
-                    Show Payment Receipt
+                    {{ $t('payment.showPaymentReceipt') }}
                 </button>
             </div>
         </div>
 
         <!-- Payment Receipt Modal -->
-        <BaseModal 
+        <PaymentReceiptModal 
             :show="showPaymentReceiptModal" 
-            title="Payment Receipt"
+            :transaction="transaction"
             @close="closePaymentReceiptModal"
-        >
-            <div class="space-y-4">
-                <!-- Transaction Details -->
-                <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl p-4">
-                    <div class="text-center mb-4">
-                        <div class="text-ex-success dark:text-dark-ex-success mb-2">
-                            <Icon name="tick-circle" size="3xl" />
-                        </div>
-                        <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-1">
-                            Payment Successful
-                        </h3>
-                        <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
-                            Transaction ID: {{ transaction.id }}
-                        </p>
-                    </div>
-                    
-                    <!-- Payment Details -->
-                    <div class="space-y-3">
-                        <div class="flex justify-between items-center">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">Amount Paid:</span>
-                            <span class="font-semibold text-ex-black1 dark:text-dark-ex-black1">
-                                ${{ transaction.product?.price || transaction.price }}
-                            </span>
-                        </div>
-                        
-                        <div class="flex justify-between items-center">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">Payment Method:</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1">Wallet</span>
-                        </div>
-                        
-                        <div class="flex justify-between items-center">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">Paid By:</span>
-                            <div class="flex items-center gap-2">
-                                <img :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="w-6 h-6 rounded-full">
-                                <span class="text-ex-black1 dark:text-dark-ex-black1">{{ transaction.buyer.name }}</span>
-                            </div>
-                        </div>
-                        
-                        <div class="flex justify-between items-center">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">Payment Date:</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1">
-                                {{ new Date().toLocaleDateString() }}
-                            </span>
-                        </div>
-                        
-                        <div class="h-px bg-ex-gray2 dark:bg-dark-ex-gray3 my-3"></div>
-                        
-                        <div class="flex justify-between items-center">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">Product:</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1">{{ transaction.product?.name || 'Product' }}</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Close Button -->
-                <div class="text-center">
-                    <button @click="closePaymentReceiptModal" 
-                            class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
-                        Close
-                    </button>
-                </div>
-            </div>
-        </BaseModal>
+        />
     </div>
 </template> 

@@ -619,7 +619,16 @@ export default {
         paymentByWallet: 'Makse rahakotiga',
         enterYourPin: 'Sisesta oma PIN 1',
         verifyingPin: 'PIN-i kontrollimine...',
-        walletDeductionNote: 'Maksenuppu vajutades arvatakse {amount} teie rahakotist maha.'
+        walletDeductionNote: 'Maksenupu vajutamisel arvatakse teie rahakotist maha {amount}.',
+        paymentReceipt: 'Makse kviitung',
+        amountPaid: 'Makstud summa',
+        paidBy: 'Maksis',
+        paymentDate: 'Makse kuupäev',
+        showPaymentReceipt: 'Näita makse kviitungit',
+        waiting: 'Ootab',
+        paid: 'Makstud',
+        cancelledToPay: 'Tühistatud maksmine',
+        wallet: 'Rahakott',
     },
     update: {
         title: 'Uuendus Saadaval',

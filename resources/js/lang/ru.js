@@ -621,7 +621,16 @@ export default {
         paymentByWallet: 'Оплата кошельком',
         enterYourPin: 'Введите ваш PIN 1',
         verifyingPin: 'Проверка PIN...',
-        walletDeductionNote: 'Нажав кнопку оплаты, {amount} будет списано с вашего кошелька.'
+        walletDeductionNote: 'При нажатии кнопки оплаты {amount} будет списано с вашего кошелька.',
+        paymentReceipt: 'Квитанция об оплате',
+        amountPaid: 'Сумма оплаты',
+        paidBy: 'Оплачено',
+        paymentDate: 'Дата оплаты',
+        showPaymentReceipt: 'Показать квитанцию об оплате',
+        waiting: 'Ожидание',
+        paid: 'Оплачено',
+        cancelledToPay: 'Отменено к оплате',
+        wallet: 'Кошелек',
     },
     update: {
         title: 'Доступно Обновление',

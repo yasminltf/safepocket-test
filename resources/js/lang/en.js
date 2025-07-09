@@ -762,7 +762,16 @@ export default {
         paymentByWallet: 'Payment By Wallet',
         enterYourPin: 'Enter Your Pin 1',
         verifyingPin: 'Verifying PIN...',
-        walletDeductionNote: 'By Selecting The Payment Button, {amount} Will Be Deducted From Your Wallet.'
+        walletDeductionNote: 'By Selecting The Payment Button, {amount} Will Be Deducted From Your Wallet.',
+        paymentReceipt: 'Payment Receipt',
+        amountPaid: 'Amount Paid',
+        paidBy: 'Paid By',
+        paymentDate: 'Payment Date',
+        showPaymentReceipt: 'Show Payment Receipt',
+        waiting: 'Waiting',
+        paid: 'Paid',
+        cancelledToPay: 'Cancelled To Pay',
+        wallet: 'Wallet'
     },
     update: {
         title: 'Update Available',
