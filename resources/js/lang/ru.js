@@ -462,19 +462,21 @@ export default {
             delivery: 'Доставка'
         },
         status: {
-            waitingPayment: 'Ожидание оплаты',
+            title: 'Последний статус транзакции',
+            latestTransactionStatus: 'Последний статус транзакции',
+            waitingPayment: 'Оплата покупателя',
             paymentConfirmed: 'Оплата подтверждена',
             waitingShipping: 'Продавец отправляет',
             successful: 'Успешно',
             canceled: 'Отменено',
-            pendingJoin: 'Ожидание вашего присоединения',
-            pending_join: 'Ожидание вашего присоединения',
+            pendingJoin: 'Подтверждение',
+            pending_join: 'Подтверждение',
             shipped: 'Отправлено',
             delivered: 'Доставлено',
             expired: 'Истекло',
             dispute: 'Спор',
             refunded: 'Возвращено',
-            waiting_confirmation: 'Ожидание Подтверждения'
+            waiting_confirmation: 'Ожидает подтверждения'
         },
         productInfo: 'Информация о продукте',
         productName: 'Название продукта',

@@ -460,19 +460,21 @@ export default {
             delivery: 'Tarne'
         },
         status: {
-            waitingPayment: 'Ootan makset',
+            title: 'Viimane tehingu olek',
+            latestTransactionStatus: 'Viimane tehingu olek',
+            waitingPayment: 'Ostja makse',
             paymentConfirmed: 'Makse kinnitatud',
             waitingShipping: 'Müüja saadab',
             successful: 'Edukas',
             canceled: 'Tühistatud',
-            pendingJoin: 'Ootan sinu liitumist',
-            pending_join: 'Ootan sinu liitumist',
+            pendingJoin: 'Kinnitus',
+            pending_join: 'Kinnitus',
             shipped: 'Saadetud',
-            delivered: 'Kättetoimetatud',
+            delivered: 'Kohaletoimetatud',
             expired: 'Aegunud',
             dispute: 'Vaidlus',
-            refunded: 'Tagastatud',
-            waiting_confirmation: 'Ootan Kinnitust'
+            refunded: 'Tagasimakstud',
+            waiting_confirmation: 'Ootab kinnitust'
         },
         productInfo: 'Toote informatsioon',
         productName: 'Toote nimi',

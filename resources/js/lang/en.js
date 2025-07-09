@@ -596,13 +596,15 @@ export default {
             delivery: 'Delivery'
         },
         status: {
-            waitingPayment: 'Waiting For Your Payment',
+            title: 'Latest Transaction Status',
+            latestTransactionStatus: 'Latest Transaction Status',
+            waitingPayment: 'Buyer Payment',
             paymentConfirmed: 'Payment Confirmed',
             waitingShipping: 'Seller Send',
             successful: 'Successful',
             canceled: 'Canceled',
-            pendingJoin: 'Waiting For You To Join',
-            pending_join: 'Waiting For You To Join',
+            pendingJoin: 'Confirmation',
+            pending_join: 'Confirmation',
             shipped: 'Shipped',
             delivered: 'Delivered',
             expired: 'Expired',

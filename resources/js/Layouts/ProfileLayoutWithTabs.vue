@@ -19,8 +19,14 @@ const props = defineProps({
     backButtonRoute: {
         type: String,
         default: null
+    },
+    clickableTabs: {
+        type: Boolean,
+        default: false
     }
 });
+
+const emit = defineEmits(['tab-change']);
 
 const tabsContainer = ref(null);
 const tabRefs = ref([]);
@@ -62,6 +68,12 @@ const setTabRef = (el, index) => {
         tabRefs.value[index] = el;
     }
 };
+
+const handleTabClick = (tabId) => {
+    if (props.clickableTabs) {
+        emit('tab-change', tabId);
+    }
+};
 </script>
 
 <template>
@@ -81,7 +93,11 @@ const setTabRef = (el, index) => {
                     <div 
                         :ref="(el) => setTabRef(el, index)"
                         class="flex items-center justify-center gap-2 flex-1" 
-                        :class="activeTab === tab.id ? 'text-ex-success' : 'dark:text-dark-ex-black3 text-ex-black1'"
+                        :class="[
+                            activeTab === tab.id ? 'text-ex-success' : 'dark:text-dark-ex-black3 text-ex-black1',
+                            clickableTabs ? 'cursor-pointer' : ''
+                        ]"
+                        @click="handleTabClick(tab.id)"
                     >
                         <div :class="activeTab === tab.id ? 'text-ex-success' : 'dark:text-dark-ex-black3 text-ex-black3'">
                             <Icon :name="tab.icon" size="2xl" />

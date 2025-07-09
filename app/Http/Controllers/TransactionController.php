@@ -349,47 +349,78 @@ class TransactionController extends Controller
 
     public function show($id, Request $request)
     {
+        $user = Auth::user();
+        
         // Get the active tab from the request, default to 'product'
         $activeTab = $request->input('tab', 'product');
         
-        // In a real implementation, you would fetch the transaction from the database
-        // For now, we'll just render the Details page with a mock transaction
+        // Fetch the transaction from the database with all necessary relationships
+        $transaction = \App\Models\Transaction::with([
+            'product.category',
+            'buyer',
+            'seller',
+            'creator',
+            'shippingCompany',
+            'shipping',
+            'deliveryDetails.shippingCompany'
+        ])->findOrFail($id);
+
+        // Check if user is part of this transaction
+        if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
+            abort(403, 'Unauthorized access to transaction');
+        }
+
+        // Format transaction for frontend using the existing method
+        $formattedTransaction = $this->formatTransactionForFrontend($transaction, $user);
+        
+        // Add creator information that's needed for Details page
+        $formattedTransaction['creator'] = [
+            'name' => $transaction->creator->name,
+            'phone' => $transaction->creator->phone_number ?? 'N/A',
+            'avatar' => $transaction->creator->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->creator->id % 10),
+            'isMe' => $transaction->created_by_user_id === $user->id
+        ];
+        
+        // Add additional data needed for the Details page
+        $formattedTransaction['description'] = $transaction->product->description ?? 'No description provided.';
+        
+        // Calculate payment breakdown for fees
+        $paymentBreakdown = CommissionService::calculatePaymentBreakdown($transaction, $user);
+        $formattedTransaction['fees'] = [
+            'productPrice' => number_format($paymentBreakdown['productPrice'], 2),
+            'shippingCost' => number_format($paymentBreakdown['shippingCost'], 2),
+            'platformFee' => number_format($paymentBreakdown['commission'], 2),
+            'total' => number_format($paymentBreakdown['total'], 2)
+        ];
+        
+        // Add delivery information
+        if ($transaction->deliveryDetails) {
+            $formattedTransaction['delivery'] = [
+                'address' => $transaction->deliveryDetails->formatted_address ?? $transaction->delivery_address,
+                'shipping' => [
+                    'payer' => $transaction->shipping_cost_on,
+                    'timeToPost' => $this->formatTimeFromHours($transaction->shipping_time),
+                    'provider' => $transaction->shippingCompany->name ?? 'N/A',
+                    'cost' => number_format($transaction->shippingCompany->price ?? 0, 2)
+                ],
+                'timeToConfirm' => $this->formatTimeFromHours($transaction->offer_deadline)
+            ];
+        } else {
+            // Fallback if no delivery details
+            $formattedTransaction['delivery'] = [
+                'address' => $transaction->delivery_address ?? 'No delivery address provided',
+                'shipping' => [
+                    'payer' => $transaction->shipping_cost_on ?? 'buyer',
+                    'timeToPost' => $this->formatTimeFromHours($transaction->shipping_time ?? 24),
+                    'provider' => $transaction->shippingCompany->name ?? 'N/A',
+                    'cost' => number_format($transaction->shippingCompany->price ?? 0, 2)
+                ],
+                'timeToConfirm' => $this->formatTimeFromHours($transaction->offer_deadline ?? 24)
+            ];
+        }
+        
         return Inertia::render('Transaction/Details', [
-            'transaction' => [
-                'id' => $id,
-                'type' => 'buy',
-                'status' => 'pending_join',
-                'creator' => [
-                    'name' => 'Arash.Sh',
-                    'phone' => '+989336670092',
-                    'avatar' => 'https://i.pravatar.cc/300?img=1',
-                    'isMe' => false
-                ],
-                'product' => [
-                    'name' => 'MacBook Air 13-Inch With M2 Chip',
-                    'category' => 'Laptop',
-                    'url' => 'Apple.Com/Shop/Buy-Mac/Macbook-Air/13...',
-                    'price' => '999.00'
-                ],
-                'delivery' => [
-                    'address' => '123 Main St, New York, NY 10001',
-                    'shipping' => [
-                        'payer' => 'buyer',
-                        'timeToPost' => '2h',
-                        'provider' => 'DHL',
-                        'cost' => '25.00'
-                    ],
-                    'timeToConfirm' => '24h'
-                ],
-                'description' => 'Brand new MacBook Air with M2 chip, 8GB RAM, 256GB SSD, Space Gray color.',
-                'fees' => [
-                    'productPrice' => '999.00',
-                    'shippingCost' => '25.00',
-                    'platformFee' => '15.00',
-                    'total' => '1039.00'
-                ],
-                'created_at' => '2024-04-15 16:30'
-            ],
+            'transaction' => $formattedTransaction,
             'activeTab' => $activeTab
         ]);
     }
