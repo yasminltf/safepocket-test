@@ -189,12 +189,22 @@ class WalletController extends Controller
     {
         $withdrawData = $request->validate([
             'amount' => 'required|numeric|min:1',
+            'bank_account_id' => 'required|integer|exists:bank_accounts,id',
             'bankName' => 'required|string',
             'iban' => 'required|string',
             'fullName' => 'required|string',
             'fee' => 'required|numeric',
             'amountToReceive' => 'required|numeric'
         ]);
+
+        // Verify the bank account belongs to the authenticated user
+        $bankAccount = \App\Models\BankAccount::where('id', $withdrawData['bank_account_id'])
+                                              ->where('user_id', Auth::id())
+                                              ->first();
+
+        if (!$bankAccount) {
+            return redirect()->back()->withErrors(['error' => 'Invalid bank account selected']);
+        }
 
         return Inertia::render('Wallet/PreWithdraw', [
             'withdrawData' => $withdrawData
@@ -211,6 +221,7 @@ class WalletController extends Controller
     {
         $validated = $request->validate([
             'amount' => 'required|numeric|min:1',
+            'bank_account_id' => 'required|integer|exists:bank_accounts,id',
             'bankName' => 'required|string',
             'iban' => 'required|string',
             'fullName' => 'required|string',
@@ -222,6 +233,18 @@ class WalletController extends Controller
         $totalAmount = (float) $validated['amount']; // Total amount including fees
         $netAmount = (float) $validated['amountToReceive']; // Amount user will receive
         $fee = (float) $validated['fee'];
+
+        // Verify the bank account belongs to the authenticated user
+        $bankAccount = \App\Models\BankAccount::where('id', $validated['bank_account_id'])
+                                              ->where('user_id', Auth::id())
+                                              ->first();
+
+        if (!$bankAccount) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid bank account selected'
+            ], 400);
+        }
 
         // Check if user has sufficient balance
         if ($user->balance < $totalAmount) {
@@ -245,6 +268,7 @@ class WalletController extends Controller
                 'status' => 'pending', // Withdrawals start as pending
                 'description' => 'Withdrawal to ' . $validated['bankName'] . ' (' . substr($validated['iban'], -4) . ')',
                 'metadata' => [
+                    'bank_account_id' => $validated['bank_account_id'],
                     'bank_name' => $validated['bankName'],
                     'iban' => $validated['iban'],
                     'full_name' => $validated['fullName'],
@@ -277,6 +301,7 @@ class WalletController extends Controller
     {
         $withdrawData = $request->validate([
             'amount' => 'required|numeric|min:1',
+            'bank_account_id' => 'required|integer|exists:bank_accounts,id',
             'bankName' => 'required|string',
             'iban' => 'required|string',
             'fullName' => 'required|string',

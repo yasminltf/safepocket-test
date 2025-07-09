@@ -302,6 +302,8 @@ export default {
             addBank: 'Lisa Pangakonto',
             confirmToReceive: 'Kinnita Saamine',
             yourBalance: 'Teie Saldo',
+            loadingBankAccounts: 'Laen pangakontosid...',
+            noBankAccounts: 'Pangakontosid ei leitud. Palun lisage esmalt üks.',
             successTitle: 'Edukas Väljamakse Taotlus',
             successDescription: 'Saate 1 Kuni 3 Tööpäeva Jooksul.'
         },

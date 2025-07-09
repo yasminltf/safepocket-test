@@ -297,6 +297,8 @@ export default {
             addBank: 'Добавить банковский счет',
             confirmToReceive: 'Подтвердить получение',
             yourBalance: 'Ваш баланс',
+            loadingBankAccounts: 'Загрузка банковских счетов...',
+            noBankAccounts: 'Банковские счета не найдены. Пожалуйста, сначала добавьте один.',
             successTitle: 'Успешный Запрос На Вывод',
             successDescription: 'Вы Получите В Течение 1-3 Рабочих Дней.'
         },

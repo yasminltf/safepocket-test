@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import { Link, router } from '@inertiajs/vue3';
@@ -7,24 +7,54 @@ import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import textInput from '@/Components/TextInput.vue';
 import { useI18n } from 'vue-i18n';
 import WithdrawVerificationModal from '@/Components/Modals/WithdrawVerificationModal.vue';
+import { useToast } from '@/composables/useToast.js';
+
+const props = defineProps({
+    balance: {
+        type: Number,
+        default: 0
+    }
+});
 
 const { t } = useI18n();
+const { showToast } = useToast();
 const withdrawAmount = ref('');
 const selectedBankAccount = ref(null);
 const showVerificationModal = ref(false);
 const fee = 3;
 
-const yourBalance = ref(1500);
+const yourBalance = ref(props.balance);
+const bankAccounts = ref([]);
+const loading = ref(true);
 
-const bankAccounts = [
-    {
-        id: 1,
-        name: 'Arash Shahnazi',
-        iban: 'EE610433773417362',
-        bank: 'SEB',
-        image: '/images/banks/seb.png'
+// Fetch bank accounts from API
+const fetchBankAccounts = async () => {
+    try {
+        loading.value = true;
+        const response = await fetch('/api/bank-accounts', {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        });
+        
+        if (response.ok) {
+            bankAccounts.value = await response.json();
+        } else {
+            showToast('error', 'Failed to load bank accounts');
+        }
+    } catch (error) {
+        console.error('Error fetching bank accounts:', error);
+        showToast('error', 'Failed to load bank accounts');
+    } finally {
+        loading.value = false;
     }
-];
+};
+
+// Load bank accounts on component mount
+onMounted(() => {
+    fetchBankAccounts();
+});
 
 const theAmountYouReceive = computed(() => {
     if (!withdrawAmount.value) return 0;
@@ -38,16 +68,27 @@ const handleContinue = () => {
 };
 
 const handleVerification = () => {
-    const selectedBank = bankAccounts.find(account => account.id === selectedBankAccount.value);
+    const selectedBank = bankAccounts.value.find(account => account.id === selectedBankAccount.value);
+    
+    if (!selectedBank) {
+        showToast('error', 'Please select a bank account');
+        return;
+    }
     
     router.get(route('wallet.withdraw.preview'), {
         amount: withdrawAmount.value,
-        bankName: selectedBank.bank,
+        bank_account_id: selectedBank.id,
+        bankName: selectedBank.bank_name,
         iban: selectedBank.iban,
-        fullName: selectedBank.name,
+        fullName: selectedBank.account_name,
         fee: fee,
         amountToReceive: theAmountYouReceive.value
     });
+};
+
+// Navigate to add bank account
+const handleAddBankAccount = () => {
+    router.get(route('profile.bank'));
 };
 </script>
 
@@ -124,6 +165,21 @@ const handleVerification = () => {
 
                     <div class="space-y-1">
                         <div
+                            v-if="loading"
+                            class="flex items-center justify-center p-4 rounded-xl border border-ex-gray2 dark:border-ex-black2"
+                        >
+                            <Icon name="Loader-2" size="xl" class="animate-spin" />
+                            <span class="ml-2">{{ $t('wallet.withdraw.loadingBankAccounts') }}</span>
+                        </div>
+                        <div
+                            v-else-if="bankAccounts.length === 0"
+                            class="flex items-center justify-center p-4 rounded-xl border border-ex-gray2 dark:border-ex-black2 text-ex-gray5 dark:text-ex-gray0"
+                        >
+                            <Icon name="Bank-3" size="xl" />
+                            <span class="ml-2">{{ $t('wallet.withdraw.noBankAccounts') }}</span>
+                        </div>
+                        <div
+                            v-else
                             v-for="account in bankAccounts"
                             :key="account.id"
                             class="flex items-center justify-between p-4 rounded-xl border border-ex-gray2 dark:border-ex-black2 cursor-pointer"
@@ -135,12 +191,17 @@ const handleVerification = () => {
                         >
                             <div class="flex items-center space-x-4">
                                 <div :class="{'text-ex-gray5 dark:text-ex-gray0': selectedBankAccount !== account.id, 'text-ex-success dark:text-dark-ex-success': selectedBankAccount === account.id}">
-                                    <img :src="account.image" :alt="account.bank" class="w-10 h-10" />
+                                    <div v-if="account.image" class="w-10 h-10">
+                                        <img :src="account.image" :alt="account.bank_name" class="w-10 h-10" />
+                                    </div>
+                                    <div v-else class="w-10 h-10 rounded-full bg-[#97C93D] text-sm flex items-center justify-center uppercase text-white font-semibold">
+                                        {{ account.bank_name.substring(0, 3) }}
+                                    </div>
                                 </div>
                                 <div>
-                                    <span class="text-ex-black1 dark:text-ex-gray5">{{ account.name }}</span>
+                                    <span class="text-ex-black1 dark:text-ex-gray5">{{ account.account_name }}</span>
                                     <div class="text-ex-black1 dark:text-dark-ex-black4 text-sm">
-                                        <span>{{ account.bank }}</span>
+                                        <span>{{ account.bank_name }}</span>
                                         <span class="text-ex-gray5 dark:text-dark-ex-gray2 mx-1">|</span>
                                         <span>{{ account.iban }}</span>
                                     </div>
@@ -162,7 +223,7 @@ const handleVerification = () => {
                                 <Icon name="more-square" size="xl" />
                             </div>
                         </div>
-                        <button class="flex items-center justify-center space-x-2 p-4 rounded-xl text-ex-success dark:text-ex-success">
+                        <button class="flex items-center justify-center space-x-2 p-4 rounded-xl text-ex-success dark:text-ex-success" @click="handleAddBankAccount">
                             <Icon name="Plus-3" size="xl" />
                             <span>{{ $t('wallet.withdraw.addBank') }}</span>
                         </button>

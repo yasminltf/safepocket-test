@@ -408,6 +408,8 @@ export default {
             addBank: 'Add Bank Account',
             confirmToReceive: 'Confirm to receive',
             yourBalance: 'Your Balance',
+            loadingBankAccounts: 'Loading bank accounts...',
+            noBankAccounts: 'No bank accounts found. Please add one first.',
             successTitle: 'Successful Withdrawal Request',
             successDescription: 'You Will Receive Between 1 And 3 Business Days.'
         },
