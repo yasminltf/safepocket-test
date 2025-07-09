@@ -561,7 +561,14 @@ export default {
                 backToHome: 'Tagasi Avavaatele'
             },
             error: 'Tehingu loomisel tekkis viga'
-        }
+        },
+        type: 'Tüüp',
+        buy: 'Osta',
+        sell: 'Müü',
+        createdDate: 'Loomise kuupäev',
+        price: 'Hind',
+        new: 'Uus',
+        used: 'Kasutatud',
     },
     payment: {
         title: 'Makse',

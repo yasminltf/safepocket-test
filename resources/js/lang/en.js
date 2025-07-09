@@ -704,7 +704,14 @@ export default {
                 backToHome: 'Back to Home'
             },
             error: 'An error occurred while creating the transaction'
-        }
+        },
+        type: 'Type',
+        buy: 'Buy',
+        sell: 'Sell',
+        createdDate: 'Created Date',
+        price: 'Price',
+        new: 'New',
+        used: 'Used'
     },
     payment: {
         title: 'Payment',

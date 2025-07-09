@@ -155,59 +155,55 @@ const getStatusIcon = (status) => {
         <!-- Product Tab Content -->
         <div v-if="activeTab === 'product'" class="space-y-4">
             <!-- Transaction Info Block -->
-            <div class="bg-ex-black dark:bg-dark-ex-white p-4 rounded-xl">
-                <!-- Transaction Header -->
-                <div class="flex items-center justify-between mb-4">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
-                        {{ $t('transaction.id') }}: {{ transaction.id }}
-                    </div>
-                    <div class="text-ex-black1 dark:text-dark-ex-black4 font-bold text-lg">
-                        {{ formatCurrency(transaction.fees.total) }}
+            <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+                <!-- Transaction ID -->
+                <div class="flex items-center justify-between mb-3">
+                    <div class="text-ex-success dark:text-dark-ex-success text-sm font-medium">
+                        ID: {{ transaction.id }}
                     </div>
                 </div>
 
-                <!-- Product Info -->
-                <div class="mb-4">
-                    <div class="text-ex-black1 dark:text-dark-ex-black4 font-semibold text-lg mb-2">
-                        {{ transaction.product.name }}
-                    </div>
-                    <div class="flex items-center gap-2 mb-2">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
-                            {{ $t('transaction.category') }}:
-                        </div>
-                        <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 px-2 py-1 rounded-lg text-ex-black1 dark:text-dark-ex-black1 text-xs">
-                            {{ transaction.product.category }}
-                        </div>
+                <!-- Product Name -->
+                <div class="text-ex-white dark:text-dark-ex-black4 font-bold text-xl mb-3">
+                    {{ transaction.product.name }}
+                </div>
+
+                <!-- Type and Created Date -->
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="text-ex-white dark:text-dark-ex-black4 text-sm">
+                        {{ $t('transaction.type') }}: {{ $t(`transaction.${transaction.product.condition}`) }}
+                    </span>
+                    <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">|</span>
+                    <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                        {{ $t('transaction.createdDate') }}: {{ transaction.created_at }}
+                    </span>
+                </div>
+
+                <!-- Category and URL on same line -->
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="bg-ex-gray3 dark:bg-dark-ex-gray3 px-2 py-1 rounded text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                        {{ transaction.product.category }}
                     </div>
                     <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                         {{ transaction.product.url }}
                     </div>
                 </div>
 
-                <!-- Current Status -->
-                <div class="border-t border-ex-gray2 dark:border-dark-ex-gray2 pt-4">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-2">
-                        {{ $t('transaction.status.title') }}
-                    </div>
-                    <div class="flex items-center gap-2" :class="getStatusClass(transaction.status)">
-                        <div class="flex items-center justify-center">
-                            <Icon :name="getStatusIcon(transaction.status)" size="lg" />
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="font-semibold">
-                                {{ $t(`transaction.status.${transaction.status === 'waiting_payment' ? 'waitingPayment' : transaction.status === 'waiting_shipping' ? 'waitingShipping' : transaction.status}`) }}
-                            </span>
-                            <span v-if="transaction.status === 'waiting_payment'" class="text-sm">16:50</span>
-                            <div v-if="transaction.status === 'waiting_payment'" class="flex items-center justify-center">
-                                <Icon name="timer" size="sm" />
-                            </div>
-                        </div>
+                <!-- Price -->
+                <div class="border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
+                            {{ $t('transaction.price') }}:
+                        </span>
+                        <span class="text-ex-white dark:text-dark-ex-black4 font-bold text-xl">
+                            ${{ transaction.product.price || transaction.price }}
+                        </span>
                     </div>
                 </div>
             </div>
 
             <!-- Transaction Status Steps -->
-            <div class="bg-ex-black dark:bg-dark-ex-white p-4 rounded-xl">
+            <div class="bg-ex-black dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="text-ex-black1 dark:text-dark-ex-black4 font-semibold text-lg mb-4">
                     {{ $t('transaction.status.latestTransactionStatus') }}
                 </div>
@@ -325,13 +321,6 @@ const getStatusIcon = (status) => {
                         <div class="text-ex-black1 dark:text-dark-ex-black4">{{ transaction.delivery.timeToConfirm }}</div>
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <!-- Transaction Date -->
-        <div class="bg-ex-black dark:bg-dark-ex-white p-4 rounded-xl">
-            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm text-center">
-                {{ $t('transaction.createdAt') }}: {{ transaction.created_at }}
             </div>
         </div>
     </ProfileLayoutWithTabs>
