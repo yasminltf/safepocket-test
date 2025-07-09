@@ -22,6 +22,7 @@ class ChatController extends Controller
                   ->orWhere('seller_id', $user->id);
         })
         ->where('status', '!=', 'pending_join') // Exclude pending join transactions
+        ->whereHas('messages') // Only include transactions that have messages
         ->with([
             'buyer.phoneVerification',
             'seller.phoneVerification',
