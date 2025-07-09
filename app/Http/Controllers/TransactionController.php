@@ -24,9 +24,9 @@ class TransactionController extends Controller
         // Get transactions where user is either buyer or seller
         $transactions = \App\Models\Transaction::with([
             'product.category',
-            'buyer',
-            'seller',
-            'creator',
+            'buyer.phoneVerification',
+            'seller.phoneVerification',
+            'creator.phoneVerification',
             'shippingCompany',
             'shipping',
             'deliveryDetails.shippingCompany'
@@ -357,9 +357,9 @@ class TransactionController extends Controller
         // Fetch the transaction from the database with all necessary relationships
         $transaction = \App\Models\Transaction::with([
             'product.category',
-            'buyer',
-            'seller',
-            'creator',
+            'buyer.phoneVerification',
+            'seller.phoneVerification',
+            'creator.phoneVerification',
             'shippingCompany',
             'shipping',
             'deliveryDetails.shippingCompany'
@@ -376,7 +376,7 @@ class TransactionController extends Controller
         // Add creator information that's needed for Details page
         $formattedTransaction['creator'] = [
             'name' => $transaction->creator->name,
-            'phone' => $transaction->creator->phone_number ?? 'N/A',
+            'phone' => $transaction->creator->phoneVerification?->phone_number ?? 'N/A',
             'avatar' => $transaction->creator->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->creator->id % 10),
             'isMe' => $transaction->created_by_user_id === $user->id
         ];
@@ -822,7 +822,7 @@ class TransactionController extends Controller
             'buyer' => [
                 'id' => $transaction->buyer_id,
                 'name' => $transaction->buyer->name,
-                'phone' => $transaction->buyer->phone_number ?? 'N/A',
+                'phone' => $transaction->buyer->phoneVerification?->phone_number ?? 'N/A',
                 'avatar' => $transaction->buyer->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->buyer->id % 10),
                 'verified' => $transaction->buyer->verified ?? false,
                 'isMe' => $transaction->buyer_id === $user->id
@@ -830,7 +830,7 @@ class TransactionController extends Controller
             'seller' => [
                 'id' => $transaction->seller_id,
                 'name' => $transaction->seller->name,
-                'phone' => $transaction->seller->phone_number ?? 'N/A',
+                'phone' => $transaction->seller->phoneVerification?->phone_number ?? 'N/A',
                 'avatar' => $transaction->seller->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->seller->id % 10),
                 'verified' => $transaction->seller->verified ?? false,
                 'isMe' => $transaction->seller_id === $user->id
@@ -1208,9 +1208,9 @@ class TransactionController extends Controller
         
         $query = \App\Models\Transaction::with([
             'product.category',
-            'buyer',
-            'seller',
-            'creator',
+            'buyer.phoneVerification',
+            'seller.phoneVerification',
+            'creator.phoneVerification',
             'shippingCompany',
             'shipping',
             'deliveryDetails.shippingCompany'
@@ -1292,9 +1292,9 @@ class TransactionController extends Controller
         
         $transaction = \App\Models\Transaction::with([
             'product.category',
-            'buyer',
-            'seller',
-            'creator',
+            'buyer.phoneVerification',
+            'seller.phoneVerification',
+            'creator.phoneVerification',
             'shippingCompany',
             'shipping',
             'deliveryDetails.shippingCompany'
