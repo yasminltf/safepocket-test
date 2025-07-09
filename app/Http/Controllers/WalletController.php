@@ -5,6 +5,10 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use App\Models\WalletTransaction;
+use App\Models\Transaction;
+use App\TransactionStatus;
+use Illuminate\Support\Facades\DB;
 
 class WalletController extends Controller
 {
@@ -16,10 +20,89 @@ class WalletController extends Controller
     public function index()
     {
         $user = Auth::user();
+        
+        // Get pending transactions (deals waiting for payment from this user)
+        $pendingDeals = Transaction::with(['buyer', 'seller.phoneVerification', 'product'])
+            ->where('buyer_id', $user->id)
+            ->where('status', TransactionStatus::ACCEPTED->value) // waiting for payment
+            ->get()
+            ->map(function($transaction) {
+                return [
+                    'id' => 'deal_' . $transaction->id,
+                    'name' => $transaction->seller->name,
+                    'phone' => $transaction->seller->phoneVerification?->phone_number ?? 'N/A',
+                    'date' => $transaction->created_at->format('Y M d H:i'),
+                    'amount' => number_format($transaction->product->price, 2),
+                    'type' => 'deal_payment',
+                    'status' => 'pending',
+                    'product_name' => $transaction->product->title
+                ];
+            });
+
+        // Get pending wallet transactions (pending withdrawals)
+        $pendingWalletTransactions = WalletTransaction::where('user_id', $user->id)
+            ->where('status', 'pending')
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function($walletTx) {
+                return [
+                    'id' => 'wallet_' . $walletTx->id,
+                    'name' => $this->getWalletTransactionName($walletTx),
+                    'phone' => '',
+                    'date' => $walletTx->created_at->format('Y M d H:i'),
+                    'amount' => number_format(abs($walletTx->amount), 2),
+                    'type' => $walletTx->type,
+                    'status' => 'pending',
+                    'description' => $walletTx->description
+                ];
+            });
+
+        // Get completed wallet transactions (deposits and withdrawals)
+        $completedWalletTransactions = WalletTransaction::where('user_id', $user->id)
+            ->where('status', 'completed')
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function($walletTx) {
+                return [
+                    'id' => 'wallet_' . $walletTx->id,
+                    'name' => $this->getWalletTransactionName($walletTx),
+                    'phone' => '',
+                    'date' => $walletTx->created_at->format('Y M d H:i'),
+                    'amount' => number_format(abs($walletTx->amount), 2),
+                    'type' => $walletTx->type,
+                    'status' => 'completed',
+                    'description' => $walletTx->description
+                ];
+            });
+
+        // Combine and format all transactions
+        $allTransactions = $pendingDeals->concat($pendingWalletTransactions)->concat($completedWalletTransactions)->sortByDesc('date')->values();
+
         return Inertia::render('Wallet/Index', [
             'balance' => $user->balance,
-            'transactions' => []
+            'transactions' => $allTransactions
         ]);
+    }
+
+    /**
+     * Get the display name for wallet transactions
+     */
+    private function getWalletTransactionName($walletTx)
+    {
+        switch($walletTx->type) {
+            case 'deposit':
+                return 'Wallet Deposit';
+            case 'withdraw':
+                return 'Wallet Withdrawal';
+            case 'transaction_payment':
+                return $walletTx->relatedTransaction ? 
+                    'Payment to ' . $walletTx->relatedTransaction->seller->name : 
+                    'Transaction Payment';
+            case 'transaction_refund':
+                return 'Transaction Refund';
+            default:
+                return 'Wallet Transaction';
+        }
     }
 
     /**
@@ -48,16 +131,37 @@ class WalletController extends Controller
         $user = Auth::user();
         $amount = (float) $validated['amount'];
 
-        // For now, we'll just add the amount directly to the user's balance
-        // In a real implementation, you would integrate with a payment provider
-        $user->balance += $amount;
-        $user->save();
+        return DB::transaction(function () use ($user, $amount, $validated) {
+            $balanceBefore = $user->balance;
+            $balanceAfter = $balanceBefore + $amount;
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Deposit successful!',
-            'new_balance' => $user->balance
-        ]);
+            // Create wallet transaction record
+            $walletTransaction = WalletTransaction::create([
+                'user_id' => $user->id,
+                'type' => 'deposit',
+                'amount' => $amount,
+                'balance_before' => $balanceBefore,
+                'balance_after' => $balanceAfter,
+                'status' => 'completed', // For now, mark as completed immediately
+                'description' => 'Wallet deposit via ' . $validated['payment_method'],
+                'metadata' => [
+                    'payment_method' => $validated['payment_method'],
+                    'processed_instantly' => true
+                ],
+                'processed_at' => now()
+            ]);
+
+            // Update user balance
+            $user->balance = $balanceAfter;
+            $user->save();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Deposit successful!',
+                'new_balance' => $user->balance,
+                'transaction_id' => $walletTransaction->id
+            ]);
+        });
     }
 
     /**
@@ -95,6 +199,72 @@ class WalletController extends Controller
     }
 
     /**
+     * Process withdrawal - Handle the actual withdrawal processing
+     * 
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function processWithdrawal(Request $request)
+    {
+        $validated = $request->validate([
+            'amount' => 'required|numeric|min:1',
+            'bankName' => 'required|string',
+            'iban' => 'required|string',
+            'fullName' => 'required|string',
+            'fee' => 'required|numeric',
+            'amountToReceive' => 'required|numeric'
+        ]);
+
+        $user = Auth::user();
+        $totalAmount = (float) $validated['amount']; // Total amount including fees
+        $netAmount = (float) $validated['amountToReceive']; // Amount user will receive
+        $fee = (float) $validated['fee'];
+
+        // Check if user has sufficient balance
+        if ($user->balance < $totalAmount) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Insufficient balance for withdrawal'
+            ], 400);
+        }
+
+        return DB::transaction(function () use ($user, $totalAmount, $netAmount, $fee, $validated) {
+            $balanceBefore = $user->balance;
+            $balanceAfter = $balanceBefore - $totalAmount;
+
+            // Create wallet transaction record
+            $walletTransaction = WalletTransaction::create([
+                'user_id' => $user->id,
+                'type' => 'withdraw',
+                'amount' => $totalAmount,
+                'balance_before' => $balanceBefore,
+                'balance_after' => $balanceAfter,
+                'status' => 'pending', // Withdrawals start as pending
+                'description' => 'Withdrawal to ' . $validated['bankName'] . ' (' . substr($validated['iban'], -4) . ')',
+                'metadata' => [
+                    'bank_name' => $validated['bankName'],
+                    'iban' => $validated['iban'],
+                    'full_name' => $validated['fullName'],
+                    'gross_amount' => $totalAmount,
+                    'net_amount' => $netAmount,
+                    'fee' => $fee
+                ]
+            ]);
+
+            // Update user balance immediately (deduct the amount)
+            $user->balance = $balanceAfter;
+            $user->save();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Withdrawal request submitted successfully!',
+                'new_balance' => $user->balance,
+                'transaction_id' => $walletTransaction->id
+            ]);
+        });
+    }
+
+    /**
      * Withdraw Success - This is the final step of the withdrawal process.
      * 
      * @param Request $request
@@ -111,11 +281,17 @@ class WalletController extends Controller
             'amountToReceive' => 'required|numeric'
         ]);
 
-        // Here you would typically process the withdrawal in your backend
-        // For now, we'll just show the success page
+        // Process the withdrawal and create transaction record
+        $withdrawalResult = $this->processWithdrawal($request);
+        $withdrawalData = $withdrawalResult->getData(true);
+
+        if (!$withdrawalData['success']) {
+            return redirect()->back()->withErrors(['error' => $withdrawalData['message']]);
+        }
 
         return Inertia::render('Wallet/WithdrawSuccess', [
-            'withdrawData' => $withdrawData
+            'withdrawData' => $withdrawData,
+            'transactionId' => $withdrawalData['transaction_id']
         ]);
     }
 }

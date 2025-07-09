@@ -5,12 +5,14 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use App\Models\Category;
 use App\Models\User;
 use App\Models\Address;
 use App\Models\ShippingCompany;
 use App\Models\TransactionShipping;
+use App\Models\WalletTransaction;
 use App\Services\CommissionService;
 
 class TransactionController extends Controller
@@ -484,29 +486,51 @@ class TransactionController extends Controller
 
             // Process wallet payment
             if ($validated['method'] === 'wallet') {
-                $walletBalance = $user->balance ?? 0;
-                
-                if ($walletBalance < $expectedAmount) {
+                return DB::transaction(function () use ($user, $expectedAmount, $transaction) {
+                    $walletBalance = $user->balance ?? 0;
+                    
+                    if ($walletBalance < $expectedAmount) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'Insufficient wallet balance.'
+                        ], 400);
+                    }
+
+                    $balanceBefore = $user->balance;
+                    $balanceAfter = $balanceBefore - $expectedAmount;
+
+                    // Create wallet transaction record
+                    WalletTransaction::create([
+                        'user_id' => $user->id,
+                        'type' => 'transaction_payment',
+                        'amount' => $expectedAmount,
+                        'balance_before' => $balanceBefore,
+                        'balance_after' => $balanceAfter,
+                        'status' => 'completed',
+                        'description' => 'Payment for transaction #' . $transaction->id . ' - ' . $transaction->product->title,
+                        'related_transaction_id' => $transaction->id,
+                        'metadata' => [
+                            'payment_breakdown' => CommissionService::calculatePaymentBreakdown($transaction, $user),
+                            'payment_method' => 'wallet'
+                        ],
+                        'processed_at' => now()
+                    ]);
+
+                    // Deduct from wallet
+                    $user->balance = $balanceAfter;
+                    $user->save();
+
+                    // Update transaction status to COMPLETED (payment successful, waiting for seller to ship)
+                    $transaction->update([
+                        'status' => \App\TransactionStatus::COMPLETED->value,
+                    ]);
+
                     return response()->json([
-                        'success' => false,
-                        'message' => 'Insufficient wallet balance.'
-                    ], 400);
-                }
-
-                // Deduct from wallet
-                $user->balance -= $expectedAmount;
-                $user->save();
-
-                // Update transaction status to COMPLETED (payment successful, waiting for seller to ship)
-                $transaction->update([
-                    'status' => \App\TransactionStatus::COMPLETED->value,
-                ]);
-
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Payment processed successfully.',
-                    'transaction' => $this->formatTransactionForFrontend($transaction, $user)
-                ]);
+                        'success' => true,
+                        'message' => 'Payment processed successfully.',
+                        'transaction' => $this->formatTransactionForFrontend($transaction, $user)
+                    ]);
+                });
             }
 
             // Bank payment (not implemented yet)
