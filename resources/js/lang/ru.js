@@ -153,7 +153,7 @@ export default {
             description: 'Пожалуйста, добавьте ваш адрес доставки.',
             recipientName: 'Полное имя получателя',
             recipientPhone: 'Мобильный телефон получателя'
-        }
+        },
     },
     address: {
         title: 'Адрес',

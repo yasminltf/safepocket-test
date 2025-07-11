@@ -145,7 +145,8 @@ export default {
             male: 'Male',
             female: 'Female',
             other: 'Other'
-        }
+        },
+        support: 'Support',
     },
     address: {
         title: 'Address',
@@ -212,6 +213,8 @@ export default {
         verification: 'Verification'
     },
     payment: {
+        paymentWasSuccessful: 'Payment Was Successful.',
+        paymentSuccessDetail: 'By Selecting The Payment Button, {amount} Will Be Deducted From Your Wallet.',
         payment: 'Payment',
         title: 'Payment',
         paymentMethod: 'Payment Method',
