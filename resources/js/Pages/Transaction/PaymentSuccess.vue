@@ -171,60 +171,17 @@ const transactionCreatedAtRelative = computed(() => {
 </template>
 
 <style scoped>
-.animated-gradients {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    z-index: 0;
+.animate-spin-slow {
+    animation: spin 15s linear infinite;
 }
 
-.gradient-circle {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(50px);
-    animation: move 15s infinite alternate;
-}
-
-.gradient-circle.blue {
-    background-color: #3b82f6;
-    top: 10%;
-    left: 5%;
-    width: 30%;
-    height: 30%;
-    animation-duration: 20s;
-}
-
-.gradient-circle.green {
-    background-color: #10b981;
-    bottom: 10%;
-    right: 5%;
-    width: 40%;
-    height: 40%;
-    animation-duration: 25s;
-}
-
-.gradient-circle.red {
-    background-color: #ef4444;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 20%;
-    height: 20%;
-    animation-duration: 18s;
-}
-
-@keyframes move {
-    0% {
-        transform: translateY(0) translateX(0) scale(1);
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
     }
-    50% {
-        transform: translateY(20px) translateX(10px) scale(1.1);
-    }
-    100% {
-        transform: translateY(0) translateX(0) scale(1);
+
+    to {
+        transform: rotate(360deg);
     }
 }
 </style> 
