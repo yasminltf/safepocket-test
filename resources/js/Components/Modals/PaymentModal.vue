@@ -94,7 +94,7 @@ const goToDeposit = () => {
     <BaseModal :show="show" @close="closeModal" :title="$t('payment.paymentMethod')">
         <div class="space-y-6">
             <!-- Payment Method Tabs -->
-            <div class="flex bg-ex-gray2 dark:bg-dark-ex-gray2 rounded-xl p-1">
+            <div class="flex bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-1">
                 <button 
                     @click="activeTab = 'wallet'"
                     :class="[
@@ -122,7 +122,7 @@ const goToDeposit = () => {
             <!-- Wallet Tab Content -->
             <div v-if="activeTab === 'wallet'" class="space-y-6">
                 <!-- Wallet Balance -->
-                <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl p-6">
+                <div class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6">
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-3">
                             <div class="bg-ex-success dark:bg-dark-ex-success p-3 rounded-xl">
@@ -193,11 +193,11 @@ const goToDeposit = () => {
             <!-- Bank Tab Content -->
             <div v-if="activeTab === 'bank'" class="space-y-6">
                 <!-- Online Banking -->
-                <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl p-4">
+                <div class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6 bg-ex-gray1 dark:bg-dark-ex-gray2 opacity-50 cursor-not-allowed">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
-                            <div class="bg-ex-info dark:bg-dark-ex-info p-3 rounded-xl">
-                                <Icon name="Bank" size="xl" class="text-white" />
+                            <div class="">
+                                <Icon name="bank" size="2xl" class="text-ex-black1 dark:text-dark-ex-black1" />
                             </div>
                             <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
                                 {{ $t('payment.onlineBanking') }}
@@ -205,19 +205,18 @@ const goToDeposit = () => {
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">$3</span>
+                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€3</span>
                             <div class="w-6 h-6 rounded-full border-2 border-ex-gray3 dark:border-dark-ex-gray3"></div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Visa/Mastercard -->
-                <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl p-4">
+                <div class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6 bg-ex-gray1 dark:bg-dark-ex-gray2 opacity-50 cursor-not-allowed">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
-                            <div class="flex items-center">
-                                <div class="w-8 h-5 bg-blue-600 rounded-sm mr-1"></div>
-                                <div class="w-8 h-5 bg-red-500 rounded-sm"></div>
+                            <div class="mt-2">
+                                <Icon name="master-card" size="2xl" class="text-ex-black1 dark:text-dark-ex-black1" />
                             </div>
                             <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
                                 {{ $t('payment.visaMastercard') }}
@@ -225,18 +224,18 @@ const goToDeposit = () => {
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">$3</span>
+                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€3</span>
                             <div class="w-6 h-6 rounded-full border-2 border-ex-gray3 dark:border-dark-ex-gray3"></div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Payment by Invoice -->
-                <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl p-4">
+                <div class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
-                            <div class="bg-ex-gray4 dark:bg-dark-ex-gray4 p-3 rounded-xl">
-                                <Icon name="receipt-2" size="xl" class="text-white" />
+                            <div class="">
+                                <Icon name="receipt-2" size="2xl" class="text-ex-black1 dark:text-dark-ex-black1" />
                             </div>
                             <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
                                 {{ $t('payment.paymentByInvoice') }}
@@ -244,7 +243,7 @@ const goToDeposit = () => {
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">$0</span>
+                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€0</span>
                             <div class="w-6 h-6 rounded-full border-2 border-ex-gray3 dark:border-dark-ex-gray3"></div>
                         </div>
                     </div>
