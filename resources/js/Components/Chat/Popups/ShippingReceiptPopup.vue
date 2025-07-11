@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue';
 import BasePopup from '@/Components/Popups/BasePopup.vue';
 import Icon from '@/Components/Icon.vue';
 
