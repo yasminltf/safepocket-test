@@ -550,9 +550,12 @@ export default {
                 refuse: 'Cancel'
             },
             shipping: {
-                title: 'Shipping Information',
-                message: 'Please Wait For {sellerName} To Send The Product. The Seller Has Until {time} To Send The Package.',
-                close: 'Close'
+                title: 'Seller Send',
+                message: 'It\'s time to send the package to the buyer, {sellerName}. You have {time} to send the package.'
+            },
+            waitForShipping: {
+                title: 'Waiting for Shipment',
+                message: 'The seller, {sellerName}, has been notified to ship the item. Please wait for the shipping details.'
             },
             shippingReceipt: {
                 title: 'Shipping Receipt',

@@ -284,7 +284,7 @@ class ChatController extends Controller
             case \App\TransactionStatus::ACCEPTED->value:
                 return 'waiting_payment';
             case \App\TransactionStatus::COMPLETED->value:
-                return 'payment_confirmed';
+                return 'waiting_shipping';
             case \App\TransactionStatus::CANCELLED->value:
             case \App\TransactionStatus::CANCELLED_BY_BUYER->value:
             case \App\TransactionStatus::CANCELLED_BY_SELLER->value:
