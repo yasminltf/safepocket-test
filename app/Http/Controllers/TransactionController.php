@@ -1335,7 +1335,7 @@ class TransactionController extends Controller
             // Handle file upload
             $receiptPath = null;
             if ($request->hasFile('receipt')) {
-                $receiptPath = $request->file('receipt')->store('shipping-receipts', 'private');
+                $receiptPath = $request->file('receipt')->store('shipping-receipts', 'public');
             }
 
             // Create shipping record

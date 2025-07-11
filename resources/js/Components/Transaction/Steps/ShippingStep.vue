@@ -240,7 +240,7 @@ const canExpandStep = () => {
             </div>
             
             <!-- Shipping details for completed step -->
-            <div v-if="stepStatus === 'completed' && transaction.shipping" class="mt-4 p-3 bg-ex-gray2 dark:bg-dark-ex-gray3 rounded-xl">
+            <!-- <div v-if="stepStatus === 'completed' && transaction.shipping" class="mt-4 p-3 bg-ex-gray2 dark:bg-dark-ex-gray3 rounded-xl">
                 <div class="text-ex-black1 dark:text-dark-ex-black3 font-semibold mb-2">
                     {{ $t('shipping.details') }}
                 </div>
@@ -270,7 +270,7 @@ const canExpandStep = () => {
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> -->
         </div>
 
         <!-- Shipping Modal -->
