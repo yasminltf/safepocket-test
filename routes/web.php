@@ -145,6 +145,10 @@ Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSucce
     Route::get('/support/{ticket}', [SupportController::class, 'show'])->name('support.show');
     Route::put('/support/{ticket}', [SupportController::class, 'update'])->name('support.update');
     Route::post('/support/{ticket}/reply', [SupportController::class, 'reply'])->name('support.reply');
+
+    // Transaction Actions from Chat
+    Route::post('/transaction/{id}/ship', [TransactionController::class, 'ship'])->name('transaction.ship');
+    Route::post('/transaction/{id}/confirm-delivery', [TransactionController::class, 'confirmDelivery'])->name('transaction.confirm-delivery');
 });
 
 Route::middleware('guest')->group(function () {

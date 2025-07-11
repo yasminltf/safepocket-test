@@ -124,24 +124,24 @@ const submitShipping = async () => {
     >
         <div class="space-y-6">
             <TextInput
-                v-model="form.trackingCode"
+                    v-model="form.trackingCode"
                 :label="$t('shipping.trackingCode')"
-                :placeholder="$t('shipping.trackingCode')"
+                    :placeholder="$t('shipping.trackingCode')"
                 icon="ticket"
                 :required="true"
-            />
+                />
 
             <TextInput
-                v-model="form.website"
+                    v-model="form.website"
                 :label="$t('shipping.website')"
-                :placeholder="$t('shipping.website')"
+                    :placeholder="$t('shipping.website')"
                 icon="global"
-            />
+                />
 
             <TextInput
-                v-model="form.description"
+                    v-model="form.description"
                 :label="$t('shipping.description')"
-                :placeholder="$t('shipping.description')"
+                    :placeholder="$t('shipping.description')"
                 type="textarea"
                 icon="message-text"
                 :rows="4"
