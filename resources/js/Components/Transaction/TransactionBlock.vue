@@ -153,6 +153,7 @@ const getStatusClass = (status) => {
         case 'waiting_payment':
         case 'pending_join':
         case 'waiting_confirmation':
+        case 'waiting_shipping':
         case 'shipped':
             return 'text-ex-warning dark:text-dark-ex-warning';
         case 'canceled':
