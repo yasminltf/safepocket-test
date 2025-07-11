@@ -33,11 +33,11 @@ const totalAmount = computed(() => {
 });
 
 const formattedWalletBalance = computed(() => {
-    return `$${props.userWalletBalance.toFixed(2)}`;
+    return `€${props.userWalletBalance.toFixed(2)}`;
 });
 
 const formattedTotalAmount = computed(() => {
-    return `$${totalAmount.value.toFixed(2)}`;
+    return `€${totalAmount.value.toFixed(2)}`;
 });
 
 const canPayByWallet = computed(() => {
@@ -125,8 +125,8 @@ const goToDeposit = () => {
                 <div class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6">
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-3">
-                            <div class="bg-ex-success dark:bg-dark-ex-success p-3 rounded-xl">
-                                <Icon name="Wallet-3" size="xl" class="text-white" />
+                            <div class="mt-1">
+                                <Icon name="Wallet-3" size="2xl" class="text-white" />
                             </div>
                             <div>
                                 <h3 class="text-ex-black1 dark:text-dark-ex-black1 font-semibold text-lg">
@@ -152,7 +152,7 @@ const goToDeposit = () => {
                 </div>
 
                 <!-- Payment Info -->
-                <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl p-4">
+                <div class="rounded-xl p-4">
                     <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm text-center">
                         {{ $t('payment.walletPaymentNote', { amount: formattedTotalAmount }) }}
                     </p>
@@ -249,24 +249,43 @@ const goToDeposit = () => {
                     </div>
                 </div>
 
+                <button 
+                    @click="handlePayByWallet"
+                    :disabled="!canPayByWallet || isProcessing"
+                    :class="[
+                        'w-full py-4 px-6 rounded-xl font-semibold text-lg transition-all duration-200',
+                        canPayByWallet && !isProcessing
+                            ? 'bg-ex-success dark:bg-dark-ex-success text-white hover:bg-ex-success/90'
+                            : 'bg-ex-gray3 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray4 cursor-not-allowed'
+                    ]"
+                >
+                    <div v-if="isProcessing" class="flex items-center justify-center gap-2">
+                        <div class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        {{ $t('payment.processing') }}
+                    </div>
+                    <div v-else>
+                        {{ $t('payment.totalAmount') }} {{ formattedTotalAmount }}
+                    </div>
+                </button>
+
                 <!-- Total Amount -->
-                <div class="bg-ex-black dark:bg-dark-ex-white rounded-xl p-6">
+                <!-- <div class="bg-ex-black dark:bg-dark-ex-white rounded-xl p-6">
                     <div class="text-center">
                         <h3 class="text-ex-white dark:text-dark-ex-black text-xl font-bold">
                             {{ $t('payment.totalAmount') }} {{ formattedTotalAmount }}
                         </h3>
                     </div>
-                </div>
+                </div> -->
 
                 <!-- Coming Soon Message -->
-                <div class="bg-ex-warning/10 border border-ex-warning rounded-xl p-4">
+                <!-- <div class="bg-ex-warning/10 border border-ex-warning rounded-xl p-4">
                     <div class="text-center">
                         <p class="text-ex-warning font-semibold">{{ $t('payment.bankPaymentComingSoon') }}</p>
                         <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm mt-1">
                             {{ $t('payment.useWalletForNow') }}
                         </p>
                     </div>
-                </div>
+                </div> -->
             </div>
         </div>
 
