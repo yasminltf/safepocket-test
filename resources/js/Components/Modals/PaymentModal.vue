@@ -27,6 +27,7 @@ const activeTab = ref('wallet');
 const isProcessing = ref(false);
 const showPinModal = ref(false);
 const showConfirmModal = ref(false);
+const selectedBankMethod = ref('invoice'); // Default to invoice
 
 const totalAmount = computed(() => {
     return props.transaction.paymentBreakdown?.total || parseFloat(props.transaction.price || 0);
@@ -52,6 +53,17 @@ const handlePayByWallet = async () => {
 
     // Show PIN verification modal
     showPinModal.value = true;
+};
+
+const handlePayByBank = async () => {
+    // Only allow invoice payment
+    if (selectedBankMethod.value !== 'invoice') {
+        alert('Only payment by invoice is currently available');
+        return;
+    }
+
+    // Handle invoice payment logic here
+    console.log('Processing invoice payment...');
 };
 
 const handlePinVerified = () => {
@@ -83,6 +95,7 @@ const closeModal = () => {
     isProcessing.value = false;
     showPinModal.value = false;
     showConfirmModal.value = false;
+    selectedBankMethod.value = 'invoice';
 };
 
 const goToDeposit = () => {
@@ -193,49 +206,63 @@ const goToDeposit = () => {
             <!-- Bank Tab Content -->
             <div v-if="activeTab === 'bank'" class="space-y-6">
                 <!-- Online Banking -->
-                <div class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6 bg-ex-gray1 dark:bg-dark-ex-gray2 opacity-50 cursor-not-allowed">
+                <div 
+                    class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6 bg-ex-gray1 dark:bg-dark-ex-gray2 opacity-50 cursor-not-allowed"
+                    @click="selectedBankMethod = 'onlineBanking'"
+                >
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
                             <div class="">
-                                <Icon name="bank" size="2xl" class="text-ex-black1 dark:text-dark-ex-black1" />
+                                <Icon name="bank" size="2xl" class="text-ex-gray4 dark:text-dark-ex-gray4" />
                             </div>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4 font-semibold">
                                 {{ $t('payment.onlineBanking') }}
                             </span>
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€3</span>
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4 font-semibold">€3</span>
                             <div class="w-6 h-6 rounded-full border-2 border-ex-gray3 dark:border-dark-ex-gray3"></div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Visa/Mastercard -->
-                <div class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6 bg-ex-gray1 dark:bg-dark-ex-gray2 opacity-50 cursor-not-allowed">
+                <div 
+                    class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6 bg-ex-gray1 dark:bg-dark-ex-gray2 opacity-50 cursor-not-allowed"
+                    @click="selectedBankMethod = 'card'"
+                >
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
                             <div class="mt-2">
-                                <Icon name="master-card" size="2xl" class="text-ex-black1 dark:text-dark-ex-black1" />
+                                <Icon name="master-card" size="2xl" class="text-ex-gray4 dark:text-dark-ex-gray4" />
                             </div>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4 font-semibold">
                                 {{ $t('payment.visaMastercard') }}
                             </span>
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€3</span>
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4 font-semibold">€3</span>
                             <div class="w-6 h-6 rounded-full border-2 border-ex-gray3 dark:border-dark-ex-gray3"></div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Payment by Invoice -->
-                <div class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6">
+                <div 
+                    class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6 cursor-pointer transition-all duration-200"
+                    :class="{
+                        'border-ex-success dark:border-dark-ex-success': selectedBankMethod === 'invoice',
+                        'hover:bg-ex-gray1 dark:hover:bg-dark-ex-gray1': selectedBankMethod !== 'invoice'
+                    }"
+                    @click="selectedBankMethod = 'invoice'"
+                >
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
                             <div class="">
-                                <Icon name="receipt-2" size="2xl" class="text-ex-black1 dark:text-dark-ex-black1" />
+                                <Icon name="receipt-2" size="2xl" 
+                                    :class="selectedBankMethod === 'invoice' ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-black1 dark:text-dark-ex-black1'" />
                             </div>
                             <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
                                 {{ $t('payment.paymentByInvoice') }}
@@ -244,17 +271,28 @@ const goToDeposit = () => {
                         <div class="flex items-center gap-2">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
                             <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€0</span>
-                            <div class="w-6 h-6 rounded-full border-2 border-ex-gray3 dark:border-dark-ex-gray3"></div>
+                            <div 
+                                class="w-6 h-6 rounded-full border-2 flex items-center justify-center"
+                                :class="{
+                                    'border-ex-success dark:border-dark-ex-success': selectedBankMethod === 'invoice',
+                                    'border-ex-gray3 dark:border-dark-ex-gray3': selectedBankMethod !== 'invoice'
+                                }"
+                            >
+                                <div
+                                    v-if="selectedBankMethod === 'invoice'"
+                                    class="w-3 h-3 rounded-full bg-ex-success dark:bg-dark-ex-success"
+                                ></div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <button 
-                    @click="handlePayByWallet"
-                    :disabled="!canPayByWallet || isProcessing"
+                    @click="selectedBankMethod === 'invoice' ? handlePayByBank() : null"
+                    :disabled="selectedBankMethod !== 'invoice' || isProcessing"
                     :class="[
                         'w-full py-4 px-6 rounded-xl font-semibold text-lg transition-all duration-200',
-                        canPayByWallet && !isProcessing
+                        selectedBankMethod === 'invoice' && !isProcessing
                             ? 'bg-ex-success dark:bg-dark-ex-success text-white hover:bg-ex-success/90'
                             : 'bg-ex-gray3 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray4 cursor-not-allowed'
                     ]"
@@ -267,25 +305,6 @@ const goToDeposit = () => {
                         {{ $t('payment.totalAmount') }} {{ formattedTotalAmount }}
                     </div>
                 </button>
-
-                <!-- Total Amount -->
-                <!-- <div class="bg-ex-black dark:bg-dark-ex-white rounded-xl p-6">
-                    <div class="text-center">
-                        <h3 class="text-ex-white dark:text-dark-ex-black text-xl font-bold">
-                            {{ $t('payment.totalAmount') }} {{ formattedTotalAmount }}
-                        </h3>
-                    </div>
-                </div> -->
-
-                <!-- Coming Soon Message -->
-                <!-- <div class="bg-ex-warning/10 border border-ex-warning rounded-xl p-4">
-                    <div class="text-center">
-                        <p class="text-ex-warning font-semibold">{{ $t('payment.bankPaymentComingSoon') }}</p>
-                        <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm mt-1">
-                            {{ $t('payment.useWalletForNow') }}
-                        </p>
-                    </div>
-                </div> -->
             </div>
         </div>
 
