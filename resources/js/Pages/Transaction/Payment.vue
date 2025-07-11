@@ -1,9 +1,12 @@
 <script setup>
 import { ref, computed } from 'vue';
-import AppLayout from '@/Layouts/AppLayout.vue';
+import ProfileLayoutWithTabs from '@/Layouts/ProfileLayoutWithTabs.vue';
 import Icon from '@/Components/Icon.vue';
 import PaymentModal from '@/Components/Modals/PaymentModal.vue';
 import { router as $inertia } from '@inertiajs/vue3';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = defineProps({
     transaction: {
@@ -15,6 +18,13 @@ const props = defineProps({
         default: 0
     }
 });
+
+// Define tabs for the layout (we'll just use one tab for payment)
+const tabs = [
+    { id: 'payment', name: t('payment.title'), icon: 'card' }
+];
+
+const activeTab = ref('payment');
 
 const showPaymentModal = ref(false);
 
@@ -89,7 +99,12 @@ const formatPrice = (price) => {
 </script>
 
 <template>
-    <AppLayout>
+    <ProfileLayoutWithTabs 
+        :title="$t('payment.title')" 
+        :active-tab="activeTab" 
+        :back-button-route="route('transaction.show', transaction.id)"
+        :clickable-tabs="false"
+    >
         <!-- Payment Modal -->
         <PaymentModal
             :show="showPaymentModal"
@@ -99,61 +114,40 @@ const formatPrice = (price) => {
             @payment-success="handlePaymentSuccess"
         />
 
-        <!-- Header -->
-        <div class="bg-ex-black dark:bg-dark-ex-white">
-            <div class="flex items-center justify-between p-6">
-                <div class="flex items-center gap-4">
-                    <button @click="$router.back()" class="text-ex-white dark:text-dark-ex-black">
-                        <Icon name="arrow-left" size="xl" />
-                    </button>
-                    <h1 class="text-ex-white dark:text-dark-ex-black font-bold text-xl">
-                        {{ $t('payment.title') }}
-                    </h1>
-                </div>
-            </div>
-        </div>
-
-        <!-- Main Content -->
-        <div class="bg-ex-black dark:bg-dark-ex-white min-h-screen">
-            <div class="max-w-md mx-auto">
-                
-                <!-- Product Summary Section -->
-                <div class="p-6 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl">
+        <!-- Payment Tab Content -->
+        <div class="space-y-4 p-4 bg-ex-gray1 dark:bg-dark-ex-gray1">
+            <!-- Product Summary Section -->
+            <div class="bg-ex-gray1 dark:bg-dark-ex-white p-4 rounded-xl">
                 <div class="flex items-center gap-3">
-                    <div class="mt-2">
-                        <Icon name="box-tick" size="2xl" class="text-ex-black1 dark:text-dark-ex-black1" />
+                    <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                        <Icon name="box-tick" size="lg" />
                     </div>
-                    <div class="flex items-center justify-between flex-1">
-                        <span class="text-ex-white dark:text-dark-ex-black font-semibold text-lg">
-                            {{ $t('payment.productSummary') }}
-                        </span>
-                        <!-- <Icon name="arrow-right" size="lg" class="text-ex-gray4 dark:text-dark-ex-gray4" /> -->
-                    </div>
+                    <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
+                        {{ $t('payment.productSummary') }}
+                    </span>
                 </div>
 
-                 <!-- divider -->
-                 <div class="h-[1px] bg-ex-gray2 dark:bg-dark-ex-gray2 mt-6"></div>
+                <!-- divider -->
+                <div class="h-px bg-ex-gray3 dark:bg-dark-ex-gray3 my-3"></div>
 
                 <!-- Transaction Details -->
-                <div class="p-6 space-y-6 mt-6">
+                <div class="space-y-4">
                     <!-- Product Info -->
                     <div>
-                        <h2 class="text-ex-white dark:text-dark-ex-black font-bold text-xl mb-2">
+                        <h2 class="text-ex-white dark:text-dark-ex-black4 font-bold text-xl mb-2">
                             {{ transaction.product?.name || 'MacBook Air 13-Inch With M2 Chip' }}
                         </h2>
-                        <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm mb-4">
+                        <p class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
                             {{ transaction.created_at || 'Yesterday, 16:50' }}
                         </p>
                         
                         <div class="flex items-center gap-4 mb-6">
-                            <div class="bg-ex-gray2 dark:bg-dark-ex-gray2 px-3 py-1 rounded-xl">
-                                <span class="text-ex-black1 dark:text-dark-ex-black1 text-sm font-medium">
-                                    {{ transaction.product?.category || 'Laptop' }}
-                                </span>
+                            <div class="bg-ex-gray3 dark:bg-dark-ex-gray3 px-2 py-1 rounded text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                                {{ transaction.product?.category || 'Laptop' }}
                             </div>
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                                 {{ transaction.product?.url || 'Apple.Com/Shop/Buy-Mac/Macbook-Air/13...' }}
-                            </span>
+                            </div>
                         </div>
                     </div>
 
@@ -161,148 +155,141 @@ const formatPrice = (price) => {
                     <div class="space-y-4">
                         <!-- Product Price -->
                         <div class="flex items-center justify-between">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('payment.price') }}:</span>
-                            <span class="text-ex-info dark:text-dark-ex-info font-bold text-xl">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.price') }}:</span>
+                            <span class="text-ex-white dark:text-dark-ex-black4 font-bold text-xl">
                                 {{ formatPrice(productPrice) }}
                             </span>
                         </div>
 
                         <!-- Shipping Cost -->
                         <div class="flex items-center justify-between">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('payment.shippingCost') }}:</span>
-                            <span class="text-ex-info dark:text-dark-ex-info font-bold text-xl">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.shippingCost') }}:</span>
+                            <span class="text-ex-white dark:text-dark-ex-black4 font-bold text-xl">
                                 {{ formatPrice(shippingCost) }}
                             </span>
                         </div>
 
                         <!-- Fee -->
                         <div class="flex items-center justify-between">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('payment.fee') }}:</span>
-                            <span class="text-ex-info dark:text-dark-ex-info font-bold text-xl">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.fee') }}:</span>
+                            <span class="text-ex-white dark:text-dark-ex-black4 font-bold text-xl">
                                 {{ formatPrice(fee) }}
                             </span>
                         </div>
 
                         <!-- Total -->
-                        <div class="flex items-center justify-between">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('payment.total') }}:</span>
-                            <span class="text-ex-info dark:text-dark-ex-info font-bold text-2xl">
-                                {{ formatPrice(totalAmount) }}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-                </div>
-
-                <!-- Delivery Details Section -->
-                <div class="mt-3 p-6 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl">
-                    <div class="flex items-center gap-3 mb-6">
-                        <div class="mt-2">
-                            <Icon name="box-tick" size="2xl" class="text-ex-black1 dark:text-dark-ex-black1" />
-                        </div>
-                        <div class="flex items-center justify-between flex-1">
-                            <span class="text-ex-white dark:text-dark-ex-black font-semibold text-lg">
-                                {{ $t('payment.deliveryDetails') }}
-                            </span>
-                            <!-- <Icon name="arrow-right" size="lg" class="text-ex-gray4 dark:text-dark-ex-gray4" /> -->
-                        </div>
-                    </div>
-
-                    <!-- divider -->
-                    <div class="h-[1px] bg-ex-gray2 dark:bg-dark-ex-gray2"></div>
-
-                    <div class="space-y-4 mt-6">
-                        <!-- Delivery Address -->
-                        <div class="flex items-start gap-3">
-                            <div class="">
-                                <Icon name="map-gps-navigation-03" size="2xl" class="text-ex-black1 dark:text-dark-ex-black1" />
-                            </div>
-                            <div>
-                                <h4 class="text-ex-gray4 dark:text-dark-ex-gray4 font-semibold mb-1">
-                                    {{ $t('payment.deliveryAddress') }}
-                                </h4>
-                                <p class="text-ex-white dark:text-dark-ex-black text-sm">
-                                    {{ transaction.delivery_address || 'Estonia-Harju-4996 Jadewood Farms' }}<br>
-                                    {{ transaction.delivery_city || 'New Brunswick, Nj 08901' }}
-                                </p>
-                            </div>
-                        </div>
-
-                        <!-- Time Left to Confirm -->
-                        <div class="flex items-start gap-3">
-                            <div class="">
-                                <Icon name="timer-pause" size="2xl" class="text-ex-black1 dark:text-dark-ex-black1" />
-                            </div>
-                            <div class="flex items-center justify-between flex-1">
-                                <div>
-                                    <h4 class="text-ex-gray4 dark:text-dark-ex-gray4 font-semibold mb-1">
-                                        {{ $t('payment.timeLeftToConfirm') }}
-                                    </h4>
-                                </div>
-                                <span class="text-ex-white dark:text-dark-ex-black font-bold">
-                                    {{ timeLeftToConfirm }}
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- divider -->
-                        <div class="h-[1px] bg-ex-gray2 dark:bg-dark-ex-gray2"></div>
-
-                        <!-- Shipping Details -->
-                        <div class="space-y-3">
-                            <div class="flex items-center gap-3">
-                                <div class="">
-                                    <Icon name="truck-tick" size="2xl" class="text-ex-black1 dark:text-dark-ex-black1" />
-                                </div>
-                                <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
-                                    {{ $t('payment.shippingPost') }}
-                                </span>
-                            </div>
-
-                            <!-- Shipping Provider -->
-                            <div class="flex items-center justify-between border border-ex-gray2 dark:border-dark-ex-gray2 p-3 rounded-xl">
-                                <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
-                                    {{ $t('payment.shippingDelivery') }}
-                                </span>
-                                <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
-                                    {{ transaction.shippingCompanyName || transaction.shipping_company?.name || 'Omniva' }}
-                                </span>
-                            </div>
-
-                            <!-- Delivery Time -->
-                            <div class="flex items-center justify-between border border-ex-gray2 dark:border-dark-ex-gray2 p-3 rounded-xl">
-                                <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
-                                    {{ $t('payment.deliveryTimeToPost') }}
-                                </span>
-                                <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
-                                    {{ deliveryTimeToPost }}
-                                </span>
-                            </div>
-
-                            <!-- Shipping Cost Responsibility -->
-                            <div class="flex items-center justify-between border border-ex-gray2 dark:border-dark-ex-gray2 p-3 rounded-xl">
-                                <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
-                                    {{ $t('payment.shippingCostQuestion') }}
-                                </span>
-                                <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
-                                    {{ shippingCostPayer === 'buyer' ? $t('payment.buyer') : $t('payment.seller') }}
-                                    {{ isCurrentUserPayingShipping ? `(${$t('payment.me')})` : '' }}
+                        <div class="border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.total') }}:</span>
+                                <span class="text-ex-white dark:text-dark-ex-black4 font-bold text-2xl">
+                                    {{ formatPrice(totalAmount) }}
                                 </span>
                             </div>
                         </div>
                     </div>
-                </div>
-
-                <!-- Continue to Pay Button -->
-                <div class="p-6">
-                    <button 
-                        @click="openPaymentModal"
-                        class="w-full bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-4 px-6 rounded-xl hover:bg-ex-success/90 transition-all duration-200"
-                    >
-                        {{ $t('payment.continueToPay') }}
-                    </button>
                 </div>
             </div>
+
+            <!-- Delivery Details Section -->
+            <div class="bg-ex-gray1 dark:bg-dark-ex-white p-4 rounded-xl">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                        <Icon name="truck-time" size="lg" />
+                    </div>
+                    <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
+                        {{ $t('payment.deliveryDetails') }}
+                    </span>
+                </div>
+
+                <!-- divider -->
+                <div class="h-px bg-ex-gray3 dark:bg-dark-ex-gray3 my-3"></div>
+
+                <div class="space-y-4">
+                    <!-- Delivery Address -->
+                    <div class="flex items-start gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                        <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="map-gps-navigation-03" size="lg" />
+                        </div>
+                        <div class="flex-1">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
+                                {{ $t('payment.deliveryAddress') }}
+                            </div>
+                            <div class="text-ex-white dark:text-dark-ex-black4 text-sm">
+                                {{ transaction.delivery_address || 'Estonia-Harju-4996 Jadewood Farms' }}<br>
+                                {{ transaction.delivery_city || 'New Brunswick, Nj 08901' }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Time Left to Confirm -->
+                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                        <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="timer-pause" size="lg" />
+                        </div>
+                        <div class="flex items-center justify-between flex-1">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                                {{ $t('payment.timeLeftToConfirm') }}
+                            </div>
+                            <span class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                                {{ timeLeftToConfirm }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Shipping Details -->
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                                <Icon name="truck-tick" size="lg" />
+                            </div>
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray5 font-medium">
+                                {{ $t('payment.shippingPost') }}
+                            </span>
+                        </div>
+
+                        <!-- Shipping Provider -->
+                        <div class="flex items-center justify-between border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                                {{ $t('payment.shippingDelivery') }}
+                            </span>
+                            <span class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                                {{ transaction.shippingCompanyName || transaction.shipping_company?.name || 'Omniva' }}
+                            </span>
+                        </div>
+
+                        <!-- Delivery Time -->
+                        <div class="flex items-center justify-between border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                                {{ $t('payment.deliveryTimeToPost') }}
+                            </span>
+                            <span class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                                {{ deliveryTimeToPost }}
+                            </span>
+                        </div>
+
+                        <!-- Shipping Cost Responsibility -->
+                        <div class="flex items-center justify-between border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                                {{ $t('payment.shippingCostQuestion') }}
+                            </span>
+                            <span class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                                {{ shippingCostPayer === 'buyer' ? $t('payment.buyer') : $t('payment.seller') }}
+                                {{ isCurrentUserPayingShipping ? ` (${$t('payment.me')})` : '' }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Continue to Pay Button -->
+            <div class="mt-6">
+                <button 
+                    @click="openPaymentModal"
+                    class="w-full bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-4 px-6 rounded-xl hover:bg-ex-success/90 transition-all duration-200"
+                >
+                    {{ $t('payment.continueToPay') }}
+                </button>
+            </div>
         </div>
-    </AppLayout>
+    </ProfileLayoutWithTabs>
 </template> 
