@@ -8,11 +8,11 @@ class PageController extends Controller
 {
     public function agreement()
     {
-        return Inertia::render('Agreement');
+        return Inertia::render('Agreement/Index');
     }
 
     public function privacy()
     {
-        return Inertia::render('Privacy');
+        return Inertia::render('Privacy/Index');
     }
 } 

@@ -932,5 +932,138 @@ export default {
         receiptLabel: 'Shipping Receipt',
         addressTitle: 'Recipient Address',
         deliveryAddress: 'Delivery Address'
+    },
+    privacy: {
+        title: 'Privacy and Policy',
+        introduction: {
+            title: 'Introduction',
+            content: 'This Privacy Policy explains how personal data is collected and processed on the SafePocket platform, which is owned and operated by DigiXpress OÜ (registration number 17068120), located in Tallinn, Estonia. The company is committed to protecting your privacy and processing personal data in accordance with the General Data Protection Regulation (GDPR) of the European Union and applicable Estonian laws.'
+        },
+        dataController: {
+            title: 'Data Controller',
+            content: 'DigiXpress OÜ, as the data controller, is responsible for the collection, use, and protection of personal data provided by users of the SafePocket platform.'
+        },
+        dataCollected: {
+            title: 'Types of Data Collected',
+            item1: 'Personal Identification Information (Name, Email, Address, Phone Number)',
+            item2: 'Financial Information (Bank Account, Transaction History)',
+            item3: 'KYC Documents (Government-issued ID, Utility Bills, Selfie)',
+            item4: 'Technical Data (IP address, browser type, device information)'
+        },
+        purpose: {
+            title: 'Purpose of Data Collection',
+            item1: 'To verify user identity (KYC)',
+            item2: 'To facilitate and secure transactions between users',
+            item3: 'To prevent fraud, money laundering, and unauthorized access',
+            item4: 'To improve our platform and customer service',
+            item5: 'To comply with legal obligations'
+        },
+        legalBasis: {
+            title: 'Legal Basis for Processing',
+            item1: 'User consent',
+            item2: 'Performance of a contract',
+            item3: 'Legal obligations',
+            item4: 'Legitimate interests'
+        },
+        dataSharing: {
+            title: 'Data Sharing',
+            content: 'SafePocket does not share your personal data with third parties except:',
+            item1: 'With law enforcement authorities or courts upon a legal request or order',
+            item2: 'With trusted partners (e.g., payment service providers) under strict data processing agreements'
+        },
+        dataRetention: {
+            title: 'Data Retention',
+            content: 'We retain your data for as long as necessary to fulfill the purposes mentioned above or as required by law (e.g., accounting regulations). Some data may be stored for up to 5 years after account closure, depending on legal requirements.'
+        },
+        yourRights: {
+            title: 'Your Rights',
+            intro: 'You have the right to:',
+            item1: 'Access your personal data',
+            item2: 'Correct inaccurate or incomplete data',
+            item3: 'Request deletion of your data',
+            item4: 'Withdraw consent at any time',
+            item5: 'File a complaint with the Estonian Data Protection Inspectorate (info@aki.ee)'
+        },
+        security: {
+            title: 'Security Measures',
+            content: 'We implement appropriate technical and organizational measures to ensure the security of your data, including encryption, secure servers, and access controls.'
+        },
+        internationalTransfers: {
+            title: 'International Transfers',
+            content: 'In cases where data is transferred outside the European Economic Area (EEA), we ensure adequate protection via Standard Contractual Clauses or other legal mechanisms.'
+        },
+        contact: {
+            title: 'Contact',
+            intro: 'If you have any questions about this Privacy Policy or how your personal data is handled, please contact us at:'
+        }
+    },
+    agreement: {
+        title: 'Terms of Use Agreement',
+        about: {
+            title: 'ABOUT THE COMPANY',
+            p1: '1.1 SafePocket.eu is a digital platform developed and operated by DigiXpress OÜ (registry number: 17068120), a company registered under Estonian law with its legal address at Tedre tn 27-35, 11311 Tallinn, Estonia.',
+            p2: '1.2 The platform acts as a secure intermediary between buyers and sellers by temporarily holding funds in escrow until the transaction is successfully completed.'
+        },
+        account: {
+            title: 'ACCOUNT REGISTRATION AND SECURITY',
+            p1: '2.1 To use SafePocket, users must register and log in using a valid email address and complete KYC (Know Your Customer) verification.',
+            p2: '2.2 Users are responsible for keeping their login credentials secure. Any activity conducted through their account is considered their responsibility.',
+            p3: '2.3 Users may request account deletion by contacting support@safepocket.eu, provided there are no active transactions and the wallet balance is zero.'
+        },
+        transaction: {
+            title: 'TRANSACTION PROCESS',
+            p1: '3.1 Transactions can only be conducted in euros (EUR).',
+            p2: '3.2 Funds are released only after the buyer confirms receipt of the item and expresses satisfaction.',
+            p3: '3.3 If the buyer does not respond within the set timeframe or refuses to confirm the transaction without valid reason, SafePocket.eu has the right to review all provided evidence and make a fair decision. In cases where the buyer remains unresponsive, the system may confirm the transaction in favor of the seller and release the funds to the seller’s wallet.',
+            p4: '3.4 All withdrawal fees, whether upon cancellation or transaction confirmation, are automatically calculated and applied by the system at the lowest available rate to either the buyer or seller.'
+        },
+        fees: {
+            title: 'FEES',
+            p1: '4.1 SafePocket.eu may apply a service fee to transactions. These fees are disclosed during the transaction process and vary based on the transaction size and user tier.'
+        },
+        safety: {
+            title: 'SAFETY AND FRAUD PREVENTION',
+            p1: '5.1 All transaction-related communications and payments must occur within the SafePocket platform.',
+            p2: '5.2 Users are encouraged to keep all transaction-related messages within the app to help resolve disputes if necessary.',
+            p3: '5.3 The platform uses automatic risk-based monitoring and reserves the right to pause transactions for further review.'
+        },
+        dispute: {
+            title: 'DISPUTE RESOLUTION',
+            p1: '6.1 In case of a dispute, both buyer and seller must provide documentation.',
+            p2: '6.2 SafePocket will act as a neutral mediator and make a decision based on the evidence submitted.'
+        },
+        liability: {
+            title: 'LIABILITY',
+            p1: '7.1 SafePocket is not a party to the sales contract between users. It only facilitates fund holding and disbursement.',
+            p2: '7.2 SafePocket does not guarantee the quality or legitimacy of goods exchanged through the platform.'
+        },
+        responsibilities: {
+            title: 'USER RESPONSIBILITIES',
+            p1: '8.1 Users must act in good faith and comply with all applicable EU and Estonian laws.',
+            p2: '8.2 Prohibited actions include but are not limited to fraud, harassment, illegal content posting, money laundering, and use of fake documents.',
+            p3: '8.3 Prohibited items include weapons, counterfeit goods, adult materials, controlled substances, and anything violating EU regulations.'
+        },
+        termination: {
+            title: 'TERMINATION AND ACCOUNT SUSPENSION',
+            p1: '9.1 SafePocket may suspend or terminate accounts that violate the terms, including those with fraudulent or abusive behavior.'
+        },
+        data: {
+            title: 'DATA PROCESSING AND PRIVACY',
+            p1: '10.1 DigiXpress OÜ, as the data controller, processes personal data in accordance with the EU General Data Protection Regulation (GDPR).',
+            p2: '10.2 Collected data includes but is not limited to identity verification data, transaction history, and messages within the platform.',
+            p3: '10.3 Data may be shared with law enforcement or courts upon legal request. Trusted partners may be engaged for service facilitation, all under GDPR-compliant agreements.',
+            p4: '10.4 Users have the right to request deletion of their data unless retention is required by law (e.g., accounting laws).'
+        },
+        modifications: {
+            title: 'MODIFICATIONS TO TERMS',
+            p1: '11.1 SafePocket reserves the right to modify these terms at any time. Updates will be communicated through the platform.'
+        },
+        governingLaw: {
+            title: 'GOVERNING LAW',
+            p1: '12.1 These terms are governed by Estonian law. Disputes shall be resolved in Harju County Court unless settled amicably.'
+        },
+        contact: {
+            title: 'Contact: '
+        }
     }
 };
