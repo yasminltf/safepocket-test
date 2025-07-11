@@ -751,6 +751,20 @@ export default {
             },
             error: 'An error occurred while creating the transaction'
         },
+        edit: {
+            title: 'Edit Transaction',
+            changeBuyer: 'Change Buyer',
+            changeSeller: 'Change Seller',
+            save: 'Save Changes',
+            saving: 'Saving...',
+            error: 'Error saving transaction',
+            success: {
+                title: 'Transaction Saved',
+                message: 'Your Transaction Has Been Successfully Edited. The Edited Transaction Must Be Approved By The Seller.',
+                transactionDetail: 'Transaction Detail',
+                chat: 'Chat'
+            }
+        },
         type: 'Type',
         buy: 'Buy',
         sell: 'Sell',

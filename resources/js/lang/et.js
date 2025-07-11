@@ -585,6 +585,20 @@ export default {
             },
             error: 'Tehingu loomisel tekkis viga'
         },
+        edit: {
+            title: 'Muuda Tehingut',
+            changeBuyer: 'Muuda Ostjat',
+            changeSeller: 'Muuda Müüjat',
+            save: 'Salvesta Muudatused',
+            saving: 'Salvestan...',
+            error: 'Viga tehingu salvestamisel',
+            success: {
+                title: 'Tehing Salvestatud',
+                message: 'Teie Tehing On Edukalt Muudetud. Muudetud Tehing Peab Olema Müüja Poolt Heaks Kiidetud.',
+                transactionDetail: 'Tehingu Detailid',
+                chat: 'Vestlus'
+            }
+        },
         type: 'Tüüp',
         buy: 'Osta',
         sell: 'Müü',
