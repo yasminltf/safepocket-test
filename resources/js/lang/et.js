@@ -235,7 +235,8 @@ export default {
         delete: 'Kustuta',
         confirm: 'Kinnita',
         back: 'Tagasi',
-        confirmed: 'Kinnitatud'
+        confirmed: 'Kinnitatud',
+        ok: 'OK'
     },
     auth: {
         login: 'Logi sisse',
@@ -657,6 +658,24 @@ export default {
         paid: 'Makstud',
         cancelledToPay: 'Tühistatud maksmine',
         wallet: 'Rahakott',
+        productSummary: 'Toote kokkuvõte',
+        price: 'Hind',
+        totalAmount: 'Kogusumma',
+        timeLeftToConfirm: 'Aeg kinnitamiseks',
+        shippingPost: 'Saatmine/Post',
+        shippingDelivery: 'Saatmine',
+        deliveryTimeToPost: 'Saatmise aeg',
+        shippingCostQuestion: 'Saatmiskulu?',
+        buyer: 'Ostja',
+        seller: 'Müüja',
+        me: 'Mina',
+        continueToPay: 'Jätka maksmisega',
+        onlineBanking: 'Internetipank',
+        visaMastercard: 'Visa/Mastercard',
+        paymentByInvoice: 'Arve järgi makse',
+        invoiceSuccess: 'Arve edukalt saadetud',
+        invoiceNumber: 'Arve number',
+        sentToEmail: 'Saadetud e-postile'
     },
     update: {
         title: 'Uuendus Saadaval',

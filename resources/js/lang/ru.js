@@ -231,7 +231,8 @@ export default {
         delete: 'Удалить',
         confirm: 'Подтвердить',
         back: 'Назад',
-        confirmed: 'Подтверждено'
+        confirmed: 'Подтверждено',
+        ok: 'ОК'
     },
     auth: {
         login: 'Вход',
@@ -658,6 +659,24 @@ export default {
         paid: 'Оплачено',
         cancelledToPay: 'Отменено к оплате',
         wallet: 'Кошелек',
+        productSummary: 'Краткое описание продукта',
+        price: 'Цена',
+        totalAmount: 'Общая сумма',
+        timeLeftToConfirm: 'Время до подтверждения',
+        shippingPost: 'Доставка/Почта',
+        shippingDelivery: 'Доставка',
+        deliveryTimeToPost: 'Время до отправки',
+        shippingCostQuestion: 'Стоимость доставки?',
+        buyer: 'Покупатель',
+        seller: 'Продавец',
+        me: 'Я',
+        continueToPay: 'Продолжить оплату',
+        onlineBanking: 'Онлайн банкинг',
+        visaMastercard: 'Visa/Mastercard',
+        paymentByInvoice: 'Оплата по счету',
+        invoiceSuccess: 'Счет успешно отправлен',
+        invoiceNumber: 'Номер счета',
+        sentToEmail: 'Отправлено на email'
     },
     update: {
         title: 'Доступно Обновление',
