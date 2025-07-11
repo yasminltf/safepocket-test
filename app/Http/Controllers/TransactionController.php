@@ -13,6 +13,9 @@ use App\Models\Address;
 use App\Models\ShippingCompany;
 use App\Models\TransactionShipping;
 use App\Models\WalletTransaction;
+use App\Models\TransactionInvoice;
+use App\Mail\TransactionInvoiceMail;
+use Illuminate\Support\Facades\Mail;
 use App\Services\CommissionService;
 
 class TransactionController extends Controller
@@ -575,6 +578,87 @@ class TransactionController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'An error occurred while processing the payment.'
+            ], 500);
+        }
+    }
+
+    public function createPaymentInvoice($id, Request $request)
+    {
+        try {
+            $user = Auth::user();
+            $transaction = \App\Models\Transaction::with([
+                'product',
+                'buyer',
+                'seller',
+                'shippingCompany'
+            ])->findOrFail($id);
+
+            // Validate request
+            $validated = $request->validate([
+                'payment_method' => 'required|string|in:invoice'
+            ]);
+
+            // Check if user is the buyer (only buyer can pay)
+            if ($transaction->buyer_id !== $user->id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Only the buyer can create payment invoice for this transaction.'
+                ], 403);
+            }
+
+            // Check if transaction is in payment state
+            if ($transaction->status !== \App\TransactionStatus::ACCEPTED->value) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Transaction is not in a payable state.'
+                ], 400);
+            }
+
+            // Calculate payment breakdown
+            $paymentBreakdown = CommissionService::calculatePaymentBreakdown($transaction, $user);
+            $totalAmount = $paymentBreakdown['total'];
+
+            // Create transaction invoice
+            $invoice = TransactionInvoice::create([
+                'user_id' => $user->id,
+                'transaction_id' => $transaction->id,
+                'amount' => $totalAmount,
+                'invoice_number' => TransactionInvoice::generateInvoiceNumber(),
+                'status' => 'pending',
+                'payment_method' => $validated['payment_method'],
+                'expires_at' => now()->addDays(30), // Invoice expires in 30 days
+                'sent_at' => now(),
+                'metadata' => [
+                    'user_email' => $user->email,
+                    'user_name' => $user->name(),
+                    'transaction_id' => $transaction->id,
+                    'product_title' => $transaction->product->title,
+                    'payment_breakdown' => $paymentBreakdown,
+                    'created_via' => 'payment_modal'
+                ]
+            ]);
+
+            // Send email to buyer
+            Mail::to($user->email)->send(new TransactionInvoiceMail($invoice));
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Invoice created and sent successfully',
+                'invoice_number' => $invoice->invoice_number,
+                'email' => $user->email
+            ]);
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('Transaction invoice creation failed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to create invoice. Please try again.'
             ], 500);
         }
     }

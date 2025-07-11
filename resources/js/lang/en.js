@@ -301,7 +301,8 @@ export default {
         loading: 'Loading',
         retry: 'Retry',
         previous: 'Previous',
-        pageOf: 'Page {current} of {total}'
+        pageOf: 'Page {current} of {total}',
+        ok: 'OK'
     },
     auth: {
         login: 'Login',
@@ -794,7 +795,13 @@ export default {
         waiting: 'Waiting',
         paid: 'Paid',
         cancelledToPay: 'Cancelled To Pay',
-        wallet: 'Wallet'
+        wallet: 'Wallet',
+        invoiceSuccess: 'Invoice Sent Successfully',
+        invoiceNumber: 'Invoice Number',
+        sentToEmail: 'Sent to Email',
+        onlineBanking: 'Online Banking',
+        visaMastercard: 'Visa/Mastercard',
+        paymentByInvoice: 'Payment By Invoice'
     },
     update: {
         title: 'Update Available',

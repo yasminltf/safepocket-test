@@ -47,6 +47,7 @@ Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSucce
     Route::get('/transaction/{id}', [TransactionController::class, 'show'])->name('transaction.show');
     Route::get('/transaction/{id}/payment', [TransactionController::class, 'payment'])->name('transaction.payment');
     Route::post('/transaction/{id}/pay', [TransactionController::class, 'processPayment'])->name('transaction.pay');
+    Route::post('/transaction/{id}/pay/invoice', [TransactionController::class, 'createPaymentInvoice'])->name('transaction.pay.invoice');
     Route::post('/transaction/payment/success', [TransactionController::class, 'paymentSuccess'])->name('transaction.payment.success');
     Route::post('/transaction/{id}/confirm', [TransactionController::class, 'confirm'])->name('transaction.confirm');
     Route::post('/transaction/{id}/refuse', [TransactionController::class, 'refuse'])->name('transaction.refuse');

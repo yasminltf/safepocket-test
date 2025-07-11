@@ -4,6 +4,7 @@ import BaseModal from './BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import PaymentPinModal from './PaymentPinModal.vue';
 import PaymentConfirmModal from './PaymentConfirmModal.vue';
+import PaymentSuccessModal from './PaymentSuccessModal.vue';
 import axios from 'axios';
 
 const props = defineProps({
@@ -27,7 +28,9 @@ const activeTab = ref('wallet');
 const isProcessing = ref(false);
 const showPinModal = ref(false);
 const showConfirmModal = ref(false);
+const showSuccessModal = ref(false);
 const selectedBankMethod = ref('invoice'); // Default to invoice
+const successData = ref({});
 
 const totalAmount = computed(() => {
     return props.transaction.paymentBreakdown?.total || parseFloat(props.transaction.price || 0);
@@ -62,8 +65,40 @@ const handlePayByBank = async () => {
         return;
     }
 
-    // Handle invoice payment logic here
-    console.log('Processing invoice payment...');
+    isProcessing.value = true;
+
+    try {
+        const response = await fetch(route('transaction.pay.invoice', props.transaction.id), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify({
+                payment_method: selectedBankMethod.value
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            // Show success modal with invoice details
+            successData.value = {
+                title: 'Invoice Created Successfully!',
+                message: data.message,
+                invoiceNumber: data.invoice_number,
+                email: data.email
+            };
+            showSuccessModal.value = true;
+        } else {
+            alert(data.message || 'Failed to create invoice. Please try again.');
+        }
+    } catch (error) {
+        console.error('Invoice creation error:', error);
+        alert('An error occurred while creating the invoice.');
+    } finally {
+        isProcessing.value = false;
+    }
 };
 
 const handlePinVerified = () => {
@@ -83,6 +118,11 @@ const handlePaymentSuccess = (paymentData) => {
     closeModal();
 };
 
+const handleSuccessModalClose = () => {
+    showSuccessModal.value = false;
+    closeModal();
+};
+
 const handlePaymentError = (errorMessage) => {
     showConfirmModal.value = false;
     console.error('Payment failed:', errorMessage);
@@ -95,7 +135,9 @@ const closeModal = () => {
     isProcessing.value = false;
     showPinModal.value = false;
     showConfirmModal.value = false;
+    showSuccessModal.value = false;
     selectedBankMethod.value = 'invoice';
+    successData.value = {};
 };
 
 const goToDeposit = () => {
@@ -325,6 +367,16 @@ const goToDeposit = () => {
             @update:show="showConfirmModal = $event"
             @payment-success="handlePaymentSuccess"
             @payment-error="handlePaymentError"
+        />
+
+        <!-- Payment Success Modal -->
+        <PaymentSuccessModal
+            :show="showSuccessModal"
+            :title="successData.title"
+            :message="successData.message"
+            :invoice-number="successData.invoiceNumber"
+            :email="successData.email"
+            @close="handleSuccessModalClose"
         />
     </BaseModal>
 </template> 
