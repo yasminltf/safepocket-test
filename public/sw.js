@@ -1,5 +1,5 @@
 // Cache version
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v2.1';
 const CACHE_NAME = `safepocket-${CACHE_VERSION}`;
 
 // Routes that should never be cached
