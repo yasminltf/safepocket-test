@@ -793,5 +793,25 @@ export default {
         fileTooLarge: 'Faili suurus on liiga suur. Maksimaalselt 5MB.',
         shippingDetailsSubmitted: 'Saatmise detailid edukalt saadetud!',
         errorSubmittingShipping: 'Viga saatmise detailide saatmisel. Palun proovige uuesti.'
+    },
+    shippingStep: {
+        status: {
+            waiting: 'Ootel',
+            sent: 'Saadetud',
+            cancelled: 'Saatmine tühistatud'
+        },
+        showReceipt: 'Näita saatekviitungit',
+        receiptTitle: 'Saatekviitung',
+        packageShipped: 'Pakk on teele pandud',
+        transactionIdLabel: 'Tehingu ID',
+        trackingCodeLabel: 'Jälgimiskood',
+        websiteLabel: 'Saatmise veebisait',
+        shippedByLabel: 'Saatja',
+        shippingDateLabel: 'Saatmiskuupäev',
+        productLabel: 'Toode',
+        descriptionLabel: 'Kirjeldus',
+        receiptLabel: 'Saatekviitung',
+        addressTitle: 'Saaja aadress',
+        deliveryAddress: 'Tarneaadress'
     }
 };

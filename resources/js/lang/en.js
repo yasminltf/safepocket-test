@@ -909,5 +909,25 @@ export default {
         fileTooLarge: 'File size too large. Maximum 5MB allowed.',
         shippingDetailsSubmitted: 'Shipping details submitted successfully!',
         errorSubmittingShipping: 'Error submitting shipping details. Please try again.'
+    },
+    shippingStep: {
+        status: {
+            waiting: 'Waiting',
+            sent: 'Sent',
+            cancelled: 'Cancelled To Send'
+        },
+        showReceipt: 'Show Shipping Receipt',
+        receiptTitle: 'Shipping Receipt',
+        packageShipped: 'Package Shipped',
+        transactionIdLabel: 'Transaction ID',
+        trackingCodeLabel: 'Tracking Code',
+        websiteLabel: 'Shipping Website',
+        shippedByLabel: 'Shipped By',
+        shippingDateLabel: 'Shipping Date',
+        productLabel: 'Product',
+        descriptionLabel: 'Description',
+        receiptLabel: 'Shipping Receipt',
+        addressTitle: 'Recipient Address',
+        deliveryAddress: 'Delivery Address'
     }
 };

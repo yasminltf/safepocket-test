@@ -57,16 +57,16 @@ const getShippingStatus = () => {
     switch (status) {
         case 'waiting_shipping':
         case 'payment_confirmed':
-            return 'Waiting';
+            return t('shippingStep.status.waiting');
         case 'shipped':
         case 'delivered':
         case 'successful':
-            return 'Sent';
+            return t('shippingStep.status.sent');
         case 'canceled':
         case 'expired':
-            return 'Cancelled To Send';
+            return t('shippingStep.status.cancelled');
         default:
-            return 'Waiting';
+            return t('shippingStep.status.waiting');
     }
 };
 
@@ -235,7 +235,7 @@ const canExpandStep = () => {
             <!-- Show Shipping Receipt Button for completed shipments -->
             <div v-if="stepStatus === 'completed'" class="text-center mt-4">
                 <button @click="openShippingReceiptModal" class="px-6 py-3 border-2 border-ex-gray3 dark:border-dark-ex-gray3 text-ex-black1 dark:text-dark-ex-black1 font-semibold rounded-xl">
-                    Show Shipping Receipt
+                    {{ $t('shippingStep.showReceipt') }}
                 </button>
             </div>
             
@@ -284,7 +284,7 @@ const canExpandStep = () => {
         <!-- Shipping Receipt Modal -->
         <BaseModal 
             :show="showShippingReceiptModal" 
-            title="Shipping Receipt"
+            :title="$t('shippingStep.receiptTitle')"
             @close="closeShippingReceiptModal"
         >
             <div class="space-y-4">
@@ -295,29 +295,29 @@ const canExpandStep = () => {
                             <Icon name="truck-time" size="3xl" />
                         </div>
                         <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-1">
-                            Package Shipped
+                            {{ $t('shippingStep.packageShipped') }}
                         </h3>
                         <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
-                            Transaction ID: {{ transaction.id }}
+                            {{ $t('shippingStep.transactionIdLabel') }}: {{ transaction.id }}
                         </p>
                     </div>
                     
                     <!-- Shipping Details -->
                     <div class="space-y-3" v-if="transaction.shipping">
                         <div class="flex justify-between items-center">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">Tracking Code:</span>
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('shippingStep.trackingCodeLabel') }}:</span>
                             <span class="font-semibold text-ex-black1 dark:text-dark-ex-black1">
                                 {{ transaction.shipping.tracking_code || 'N/A' }}
                             </span>
                         </div>
                         
                         <div class="flex justify-between items-center" v-if="transaction.shipping.website">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">Shipping Website:</span>
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('shippingStep.websiteLabel') }}:</span>
                             <span class="text-ex-black1 dark:text-dark-ex-black1">{{ transaction.shipping.website }}</span>
                         </div>
                         
                         <div class="flex justify-between items-center">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">Shipped By:</span>
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('shippingStep.shippedByLabel') }}:</span>
                             <div class="flex items-center gap-2">
                                 <img :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-6 h-6 rounded-full">
                                 <span class="text-ex-black1 dark:text-dark-ex-black1">{{ transaction.seller.name }}</span>
@@ -325,7 +325,7 @@ const canExpandStep = () => {
                         </div>
                         
                         <div class="flex justify-between items-center" v-if="transaction.shipping.shipped_at">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">Shipping Date:</span>
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('shippingStep.shippingDateLabel') }}:</span>
                             <span class="text-ex-black1 dark:text-dark-ex-black1">
                                 {{ new Date(transaction.shipping.shipped_at).toLocaleDateString() }}
                             </span>
@@ -334,18 +334,18 @@ const canExpandStep = () => {
                         <div class="h-px bg-ex-gray2 dark:bg-dark-ex-gray3 my-3"></div>
                         
                         <div class="flex justify-between items-center">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">Product:</span>
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('shippingStep.productLabel') }}:</span>
                             <span class="text-ex-black1 dark:text-dark-ex-black1">{{ transaction.product?.name || 'Product' }}</span>
                         </div>
 
                         <div class="flex justify-between items-center" v-if="transaction.shipping.description">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">Description:</span>
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('shippingStep.descriptionLabel') }}:</span>
                             <span class="text-ex-black1 dark:text-dark-ex-black1">{{ transaction.shipping.description }}</span>
                         </div>
 
                         <!-- Shipping Receipt Image -->
                         <div v-if="transaction.shipping.receipt_path" class="mt-4">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm block mb-2">Shipping Receipt:</span>
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm block mb-2">{{ $t('shippingStep.receiptLabel') }}:</span>
                             <img :src="`/storage/${transaction.shipping.receipt_path}`" 
                                  alt="Shipping receipt" 
                                  class="w-full max-h-48 object-cover rounded-lg border border-ex-gray3 dark:border-dark-ex-gray4">
@@ -357,7 +357,7 @@ const canExpandStep = () => {
                 <div class="text-center">
                     <button @click="closeShippingReceiptModal" 
                             class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
-                        Close
+                        {{ $t('common.close') }}
                     </button>
                 </div>
             </div>
@@ -366,7 +366,7 @@ const canExpandStep = () => {
         <!-- Address Modal -->
         <BaseModal 
             :show="showAddressModal" 
-            title="Recipient Address"
+            :title="$t('shippingStep.addressTitle')"
             @close="closeAddressModal"
         >
             <div class="space-y-4">
@@ -377,10 +377,10 @@ const canExpandStep = () => {
                             <Icon name="location" size="3xl" />
                         </div>
                         <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-1">
-                            Delivery Address
+                            {{ $t('shippingStep.deliveryAddress') }}
                         </h3>
                         <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
-                            Transaction ID: {{ transaction.id }}
+                            {{ $t('shippingStep.transactionIdLabel') }}: {{ transaction.id }}
                         </p>
                     </div>
                     
@@ -496,7 +496,7 @@ const canExpandStep = () => {
                 <div class="text-center">
                     <button @click="closeAddressModal" 
                             class="px-6 py-3 bg-ex-primary dark:bg-dark-ex-primary text-white font-semibold rounded-xl">
-                        Close
+                        {{ $t('common.close') }}
                     </button>
                 </div>
             </div>

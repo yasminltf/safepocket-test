@@ -795,6 +795,26 @@ export default {
         shippingDetailsSubmitted: 'Детали доставки успешно отправлены!',
         errorSubmittingShipping: 'Ошибка при отправке деталей доставки. Попробуйте еще раз.'
     },
+    shippingStep: {
+        status: {
+            waiting: 'Ожидание',
+            sent: 'Отправлено',
+            cancelled: 'Отменено к отправке'
+        },
+        showReceipt: 'Показать квитанцию об отправке',
+        receiptTitle: 'Квитанция об отправке',
+        packageShipped: 'Посылка отправлена',
+        transactionIdLabel: 'ID транзакции',
+        trackingCodeLabel: 'Код отслеживания',
+        websiteLabel: 'Сайт доставки',
+        shippedByLabel: 'Отправлено',
+        shippingDateLabel: 'Дата отправки',
+        productLabel: 'Продукт',
+        descriptionLabel: 'Описание',
+        receiptLabel: 'Квитанция об отправке',
+        addressTitle: 'Адрес получателя',
+        deliveryAddress: 'Адрес доставки'
+    },
     deposit: {
         title: 'Пополнение',
         amount: 'Сумма',
