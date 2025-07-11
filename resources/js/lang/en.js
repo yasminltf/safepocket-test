@@ -758,6 +758,7 @@ export default {
             save: 'Save Changes',
             saving: 'Saving...',
             error: 'Error saving transaction',
+            notEditable: 'This transaction cannot be edited as it has progressed beyond the initial stages.',
             success: {
                 title: 'Transaction Saved',
                 message: 'Your Transaction Has Been Successfully Edited. The Edited Transaction Must Be Approved By The Seller.',

@@ -58,6 +58,7 @@ Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSucce
     Route::get('/chat/{transactionId}', [ChatController::class, 'show'])->name('chat.show');
     Route::post('/chat/{transactionId}/message', [ChatController::class, 'sendMessage'])->name('chat.send');
     Route::get('/chat/transaction/{transactionId}', [ChatController::class, 'createOrGetChat'])->name('chat.transaction');
+    Route::get('/transaction/{id}/edit', [TransactionController::class, 'edit'])->name('transaction.edit');
 
     // Profile routes
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');

@@ -6,7 +6,10 @@ import PaymentStep from './Steps/PaymentStep.vue';
 import ShippingStep from './Steps/ShippingStep.vue';
 import DeliveryStep from './Steps/DeliveryStep.vue';
 import { ref, onMounted, onUnmounted } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = defineProps({
     transaction: {
@@ -64,9 +67,29 @@ const startChat = () => {
     window.location.href = route('chat.transaction', props.transaction.id);
 };
 
-const editTransaction = () => {
-    console.log('Edit transaction:', props.transaction.id);
-    // TODO: Implement edit transaction functionality
+const editTransaction = (event) => {
+    console.log('Edit transaction called');
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    
+    console.log('Current transaction status:', props.transaction.status);
+    console.log('Transaction object:', props.transaction);
+    
+    // Only allow editing if transaction is before payment
+    if (!['pending_join', 'waiting_confirmation', 'waiting_payment'].includes(props.transaction.status)) {
+        console.log('Status check failed - not editable');
+        alert(t('transaction.edit.notEditable'));
+        return;
+    }
+    
+    // Close tooltip
+    showTooltip.value = false;
+    
+    // Navigate to edit page using Inertia router
+    console.log('Navigating to:', route('transaction.edit', { id: props.transaction.id }));
+    router.visit(route('transaction.edit', { id: props.transaction.id }));
 };
 
 const closeTransaction = () => {
@@ -203,7 +226,7 @@ const getStatusIcon = (status) => {
                             {{ $t('currency.euro') }}{{ transaction.price }}
                         </span>
                         <div class="text-ex-black1 dark:text-dark-ex-black1 mt-1 relative tooltip-container">
-                            <button @click="toggleTooltip" class="p-1">
+                            <button @click.stop.prevent="toggleTooltip" class="p-1">
                                 <Icon name="more-square" size="xl" />
                             </button>
                             

@@ -592,6 +592,7 @@ export default {
             save: 'Salvesta Muudatused',
             saving: 'Salvestan...',
             error: 'Viga tehingu salvestamisel',
+            notEditable: 'Seda tehingut ei saa muuta, kuna see on läbinud algetapid.',
             success: {
                 title: 'Tehing Salvestatud',
                 message: 'Teie Tehing On Edukalt Muudetud. Muudetud Tehing Peab Olema Müüja Poolt Heaks Kiidetud.',
