@@ -13,7 +13,11 @@ use App\Models\Address;
 use App\Models\ShippingCompany;
 use App\Models\TransactionShipping;
 use App\Models\WalletTransaction;
+use App\Models\TransactionInvoice;
+use App\Mail\TransactionInvoiceMail;
+use Illuminate\Support\Facades\Mail;
 use App\Services\CommissionService;
+use App\TransactionStatus;
 
 class TransactionController extends Controller
 {
@@ -427,7 +431,153 @@ class TransactionController extends Controller
 
     public function edit($id)
     {
-        return Inertia::render('Transaction/Edit');
+        $user = Auth::user();
+        $transaction = \App\Models\Transaction::with([
+            'product',
+            'buyer',
+            'seller',
+            'shippingCompany',
+            'deliveryDetails'
+        ])->findOrFail($id);
+
+        // Check if user is part of this transaction
+        if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
+            return redirect()->route('transaction.index')->with('error', 'Unauthorized access to transaction');
+        }
+
+        // Check if transaction is editable
+        if (!in_array($transaction->status, [
+            TransactionStatus::PENDING->value,
+            TransactionStatus::WAITING_CONFIRMATION->value,
+            TransactionStatus::ACCEPTED->value
+        ])) {
+            return redirect()->route('transaction.index')->with('error', 'Transaction is not in an editable state');
+        }
+
+        return Inertia::render('Transaction/Edit', [
+            'transaction' => $transaction
+        ]);
+    }
+
+    public function update($id, Request $request)
+    {
+        $user = Auth::user();
+        $transaction = \App\Models\Transaction::with([
+            'product',
+            'buyer',
+            'seller',
+            'shippingCompany',
+            'deliveryDetails'
+        ])->findOrFail($id);
+
+        // Check if user is part of this transaction
+        if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized access to transaction'
+            ], 403);
+        }
+
+        // Check if transaction is editable
+        if (!in_array($transaction->status, [
+            TransactionStatus::PENDING->value,        // 0
+            TransactionStatus::WAITING_CONFIRMATION->value,  // 1
+            TransactionStatus::ACCEPTED->value        // 2
+        ])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Transaction is not in an editable state'
+            ], 400);
+        }
+
+        try {
+            DB::beginTransaction();
+
+            // Update product details
+            if ($request->has('product')) {
+                $productData = $request->input('product');
+                $transaction->product->update([
+                    'title' => $productData['title'],
+                    'category_id' => $productData['categoryId'],
+                    'link' => $productData['productLink'],
+                    'condition' => $productData['condition'],
+                ]);
+                $transaction->price = $productData['price'];
+            }
+
+            // Update parties if changed
+            if ($request->has('parties')) {
+                $partiesData = $request->input('parties');
+                if ($partiesData['buyer']) {
+                    $transaction->buyer_id = $partiesData['buyer']['id'];
+                }
+                if ($partiesData['seller']) {
+                    $transaction->seller_id = $partiesData['seller']['id'];
+                }
+                $transaction->type = $partiesData['isPublic'] ? 'public' : 'private';
+            }
+
+            // Update delivery details
+            if ($request->has('delivery')) {
+                $deliveryData = $request->input('delivery');
+                
+                // Update or create delivery details
+                $deliveryDetails = $transaction->deliveryDetails ?? new \App\Models\TransactionDeliveryDetails();
+                $deliveryDetails->fill([
+                    'address' => $deliveryData['address'],
+                    'shipping_cost_on' => $deliveryData['shipping']['payer'],
+                    'shipping_time_hours' => intval($deliveryData['shipping']['timeToPost']),
+                ]);
+                
+                if ($deliveryData['shipping']['provider']) {
+                    $deliveryDetails->shipping_company_id = $deliveryData['shipping']['provider']['id'];
+                }
+                
+                if (!$transaction->deliveryDetails) {
+                    $deliveryDetails->transaction_id = $transaction->id;
+                    $deliveryDetails->save();
+                } else {
+                    $deliveryDetails->save();
+                }
+
+                // Handle file uploads
+                if ($request->hasFile('files')) {
+                    foreach ($request->file('files') as $file) {
+                        $path = $file->store('transaction_files', 'private');
+                        $transaction->files()->create([
+                            'path' => $path,
+                            'name' => $file->getClientOriginalName(),
+                            'type' => $file->getMimeType(),
+                        ]);
+                    }
+                }
+
+                // Update deadlines
+                $transaction->offer_deadline = $deliveryData['timeToConfirm'];
+                $transaction->payment_deadline = $deliveryData['paymentDeadline'];
+                $transaction->description = $deliveryData['description'];
+            }
+
+            // Reset transaction status to waiting for seller confirmation
+            $transaction->status = \App\TransactionStatus::WAITING_CONFIRMATION->value;
+            $transaction->seller_confirmed_at = null;
+            $transaction->buyer_confirmed_at = null;
+            
+            $transaction->save();
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Transaction updated successfully'
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update transaction: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
     public function payment($id)
@@ -575,6 +725,87 @@ class TransactionController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'An error occurred while processing the payment.'
+            ], 500);
+        }
+    }
+
+    public function createPaymentInvoice($id, Request $request)
+    {
+        try {
+            $user = Auth::user();
+            $transaction = \App\Models\Transaction::with([
+                'product',
+                'buyer',
+                'seller',
+                'shippingCompany'
+            ])->findOrFail($id);
+
+            // Validate request
+            $validated = $request->validate([
+                'payment_method' => 'required|string|in:invoice'
+            ]);
+
+            // Check if user is the buyer (only buyer can pay)
+            if ($transaction->buyer_id !== $user->id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Only the buyer can create payment invoice for this transaction.'
+                ], 403);
+            }
+
+            // Check if transaction is in payment state
+            if ($transaction->status !== \App\TransactionStatus::ACCEPTED->value) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Transaction is not in a payable state.'
+                ], 400);
+            }
+
+            // Calculate payment breakdown
+            $paymentBreakdown = CommissionService::calculatePaymentBreakdown($transaction, $user);
+            $totalAmount = $paymentBreakdown['total'];
+
+            // Create transaction invoice
+            $invoice = TransactionInvoice::create([
+                'user_id' => $user->id,
+                'transaction_id' => $transaction->id,
+                'amount' => $totalAmount,
+                'invoice_number' => TransactionInvoice::generateInvoiceNumber(),
+                'status' => 'pending',
+                'payment_method' => $validated['payment_method'],
+                'expires_at' => now()->addDays(30), // Invoice expires in 30 days
+                'sent_at' => now(),
+                'metadata' => [
+                    'user_email' => $user->email,
+                    'user_name' => $user->name(),
+                    'transaction_id' => $transaction->id,
+                    'product_title' => $transaction->product->title,
+                    'payment_breakdown' => $paymentBreakdown,
+                    'created_via' => 'payment_modal'
+                ]
+            ]);
+
+            // Send email to buyer
+            Mail::to($user->email)->send(new TransactionInvoiceMail($invoice));
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Invoice created and sent successfully',
+                'invoice_number' => $invoice->invoice_number,
+                'email' => $user->email
+            ]);
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('Transaction invoice creation failed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to create invoice. Please try again.'
             ], 500);
         }
     }
@@ -1104,7 +1335,7 @@ class TransactionController extends Controller
             // Handle file upload
             $receiptPath = null;
             if ($request->hasFile('receipt')) {
-                $receiptPath = $request->file('receipt')->store('shipping-receipts', 'private');
+                $receiptPath = $request->file('receipt')->store('shipping-receipts', 'public');
             }
 
             // Create shipping record

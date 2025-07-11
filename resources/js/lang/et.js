@@ -235,7 +235,8 @@ export default {
         delete: 'Kustuta',
         confirm: 'Kinnita',
         back: 'Tagasi',
-        confirmed: 'Kinnitatud'
+        confirmed: 'Kinnitatud',
+        ok: 'OK'
     },
     auth: {
         login: 'Logi sisse',
@@ -584,6 +585,21 @@ export default {
             },
             error: 'Tehingu loomisel tekkis viga'
         },
+        edit: {
+            title: 'Muuda Tehingut',
+            changeBuyer: 'Muuda Ostjat',
+            changeSeller: 'Muuda Müüjat',
+            save: 'Salvesta Muudatused',
+            saving: 'Salvestan...',
+            error: 'Viga tehingu salvestamisel',
+            notEditable: 'Seda tehingut ei saa muuta, kuna see on läbinud algetapid.',
+            success: {
+                title: 'Tehing Salvestatud',
+                message: 'Teie Tehing On Edukalt Muudetud. Muudetud Tehing Peab Olema Müüja Poolt Heaks Kiidetud.',
+                transactionDetail: 'Tehingu Detailid',
+                chat: 'Vestlus'
+            }
+        },
         type: 'Tüüp',
         buy: 'Osta',
         sell: 'Müü',
@@ -657,6 +673,24 @@ export default {
         paid: 'Makstud',
         cancelledToPay: 'Tühistatud maksmine',
         wallet: 'Rahakott',
+        productSummary: 'Toote kokkuvõte',
+        price: 'Hind',
+        totalAmount: 'Kogusumma',
+        timeLeftToConfirm: 'Aeg kinnitamiseks',
+        shippingPost: 'Saatmine/Post',
+        shippingDelivery: 'Saatmine',
+        deliveryTimeToPost: 'Saatmise aeg',
+        shippingCostQuestion: 'Saatmiskulu?',
+        buyer: 'Ostja',
+        seller: 'Müüja',
+        me: 'Mina',
+        continueToPay: 'Jätka maksmisega',
+        onlineBanking: 'Internetipank',
+        visaMastercard: 'Visa/Mastercard',
+        paymentByInvoice: 'Arve järgi makse',
+        invoiceSuccess: 'Arve edukalt saadetud',
+        invoiceNumber: 'Arve number',
+        sentToEmail: 'Saadetud e-postile'
     },
     update: {
         title: 'Uuendus Saadaval',
@@ -759,5 +793,25 @@ export default {
         fileTooLarge: 'Faili suurus on liiga suur. Maksimaalselt 5MB.',
         shippingDetailsSubmitted: 'Saatmise detailid edukalt saadetud!',
         errorSubmittingShipping: 'Viga saatmise detailide saatmisel. Palun proovige uuesti.'
+    },
+    shippingStep: {
+        status: {
+            waiting: 'Ootel',
+            sent: 'Saadetud',
+            cancelled: 'Saatmine tühistatud'
+        },
+        showReceipt: 'Näita saatekviitungit',
+        receiptTitle: 'Saatekviitung',
+        packageShipped: 'Pakk on teele pandud',
+        transactionIdLabel: 'Tehingu ID',
+        trackingCodeLabel: 'Jälgimiskood',
+        websiteLabel: 'Saatmise veebisait',
+        shippedByLabel: 'Saatja',
+        shippingDateLabel: 'Saatmiskuupäev',
+        productLabel: 'Toode',
+        descriptionLabel: 'Kirjeldus',
+        receiptLabel: 'Saatekviitung',
+        addressTitle: 'Saaja aadress',
+        deliveryAddress: 'Tarneaadress'
     }
 };

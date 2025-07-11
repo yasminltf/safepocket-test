@@ -1,101 +1,47 @@
 <template>
   <AppLayout>
-    <div class="flex flex-col h-full bg-dark-800">
       <!-- Header -->
-      <div class="flex items-center px-4 py-3 border-b border-dark-600">
-        <div class="flex items-center space-x-3">
-          <Link :href="route('dashboard')" class="text-gray-400 hover:text-white">
-            <div class="w-8 h-8 flex items-center justify-center">
-              <ArrowLeftIcon class="w-6 h-6" />
-            </div>
-          </Link>
-          <h1 class="text-xl font-semibold text-white">{{ $t('support.title') }}</h1>
-        </div>
+        <div class="dark:bg-dark-ex-white bg-ex-black flex items-center mt-12 px-6 pb-12 pt-4 border-b dark:border-dark-ex-gray2 border-ex-black">
+            <h1 class="text-ex-black1 dark:text-dark-ex-black4 font-bold text-xl ml-4">{{ $t('support.title') }}</h1>
       </div>
 
-      <!-- Support Tickets List -->
-      <div class="flex-1 overflow-y-auto px-4 py-4 space-y-4">
-        <template v-for="ticket in tickets" :key="ticket.id">
-          <div class="bg-dark-700 rounded-lg p-4 space-y-3">
-            <!-- Ticket Header -->
-            <div class="flex justify-between items-center">
-              <div class="flex items-center space-x-2">
-                <div class="text-gray-400">{{ $t('support.security') }}</div>
-                <div class="h-4 w-px bg-dark-600"></div>
-                <div class="text-primary">{{ ticket.priority }}</div>
-              </div>
-              <div class="flex items-center">
-                <StatusBadge :status="ticket.status" />
-                <button class="ml-2 text-gray-400 hover:text-white">
-                  <div class="w-8 h-8 flex items-center justify-center">
-                    <EllipsisHorizontalIcon class="w-6 h-6" />
-                  </div>
+        <div class="dark:bg-dark-ex-gray1 bg-ex-black h-screen">
+            <div class="top-[88px] left-0 right-0 px-6 py-6 bg-ex-black dark:bg-dark-ex-white">
+                <!-- Search Bar -->
+                <div class="relative flex items-center justify-between">
+                    <TextInput :placeholder="$t('chat.searchPlaceholder')" icon="Search-3" icon-size="xl" :label="$t('chat.searchPlaceholder')" class="w-full" />
+                    <button class="ml-4 border border-ex-gray2 dark:border-ex-black1 text-ex-black1 dark:text-dark-ex-black4 rounded-xl p-3" :title="$t('chat.filter')">
+                        <Icon name="Filter-3" size="xl" />
                 </button>
               </div>
             </div>
 
-            <!-- Ticket Title -->
-            <div class="text-white font-medium">{{ ticket.title }}</div>
-
-            <!-- Ticket Messages -->
-            <div class="space-y-3">
-              <div v-for="message in ticket.messages" :key="message.id" 
-                   class="flex items-start space-x-3">
-                <img :src="message.user.avatar" :alt="message.user.name" 
-                     class="w-8 h-8 rounded-full object-cover" />
-                <div class="flex-1">
-                  <div class="flex items-center justify-between">
-                    <div class="text-white font-medium">{{ message.user.name }}</div>
-                    <div class="text-gray-400 text-sm">{{ message.time }}</div>
-                  </div>
-                  <div class="mt-1 text-gray-300">{{ message.content }}</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </template>
+            <!-- Ticket List -->
+            <div class="flex-1 overflow-y-auto px-4 mt-4">
+                <Link v-for="ticket in tickets" :key="ticket.id" :href="route('support.show', ticket.id)">
+                    <SupportTicket :ticket="ticket" class="mb-4" />
+                </Link>
       </div>
 
       <!-- New Ticket Button -->
-      <div class="p-4 border-t border-dark-600">
-        <button @click="openNewTicket" 
-                class="w-full bg-primary hover:bg-primary-dark text-white font-medium py-3 px-4 rounded-lg transition duration-200">
+            <div class="p-4 border-t border-dark-600 fixed bottom-0 w-full bg-dark-800">
+                <Link :href="route('support.create')"
+                      class="block w-full text-center bg-primary hover:bg-primary-dark text-white font-medium py-3 px-4 rounded-lg transition duration-200">
           {{ $t('support.create_ticket') }}
-        </button>
+                </Link>
       </div>
     </div>
   </AppLayout>
 </template>
 
 <script setup>
-import { ref } from 'vue'
 import { Link } from '@inertiajs/vue3'
 import AppLayout from '@/Layouts/AppLayout.vue'
-import StatusBadge from '@/Components/Support/StatusBadge.vue'
-import { ArrowLeftIcon, EllipsisHorizontalIcon } from '@heroicons/vue/24/outline'
+import SupportTicket from '@/Components/Support/SupportTicket.vue'
+import TextInput from '@/Components/TextInput.vue'
+import Icon from '@/Components/Icon.vue'
 
-const tickets = ref([
-  {
-    id: 1,
-    title: 'I Forgot Pin Code',
-    priority: 'High',
-    status: 'pending',
-    messages: [
-      {
-        id: 1,
-        user: {
-          name: 'Arash',
-          avatar: '/path/to/avatar.jpg'
-        },
-        content: 'I Forgot My Pin Code. I Want To Create New Pin Code. Plz Help Me',
-        time: '16:50'
-      }
-    ]
-  }
-  // Add more sample tickets as needed
-])
-
-const openNewTicket = () => {
-  // Implement new ticket creation logic
-}
+defineProps({
+    tickets: Array,
+});
 </script> 

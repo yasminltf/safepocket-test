@@ -1,5 +1,5 @@
 // Cache version
-const CACHE_VERSION = 'v1.2.3';
+const CACHE_VERSION = 'v2';
 const CACHE_NAME = `safepocket-${CACHE_VERSION}`;
 
 // Routes that should never be cached
@@ -172,7 +172,7 @@ self.addEventListener('message', (event) => {
 // Handle update notifications
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
-    
+
     if (event.action === 'update') {
         // Handle update action
         event.waitUntil(

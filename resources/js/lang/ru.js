@@ -153,7 +153,7 @@ export default {
             description: 'Пожалуйста, добавьте ваш адрес доставки.',
             recipientName: 'Полное имя получателя',
             recipientPhone: 'Мобильный телефон получателя'
-        }
+        },
     },
     address: {
         title: 'Адрес',
@@ -231,7 +231,8 @@ export default {
         delete: 'Удалить',
         confirm: 'Подтвердить',
         back: 'Назад',
-        confirmed: 'Подтверждено'
+        confirmed: 'Подтверждено',
+        ok: 'ОК'
     },
     auth: {
         login: 'Вход',
@@ -585,6 +586,21 @@ export default {
             },
             error: 'Произошла ошибка при создании транзакции'
         },
+        edit: {
+            title: 'Редактировать Транзакцию',
+            changeBuyer: 'Изменить Покупателя',
+            changeSeller: 'Изменить Продавца',
+            save: 'Сохранить Изменения',
+            saving: 'Сохранение...',
+            error: 'Ошибка сохранения транзакции',
+            notEditable: 'Эта транзакция не может быть отредактирована, так как она прошла начальные этапы.',
+            success: {
+                title: 'Транзакция Сохранена',
+                message: 'Ваша Транзакция Была Успешно Отредактирована. Отредактированная Транзакция Должна Быть Одобрена Продавцом.',
+                transactionDetail: 'Детали Транзакции',
+                chat: 'Чат'
+            }
+        },
         type: 'Тип',
         buy: 'Покупка',
         sell: 'Продажа',
@@ -658,6 +674,24 @@ export default {
         paid: 'Оплачено',
         cancelledToPay: 'Отменено к оплате',
         wallet: 'Кошелек',
+        productSummary: 'Краткое описание продукта',
+        price: 'Цена',
+        totalAmount: 'Общая сумма',
+        timeLeftToConfirm: 'Время до подтверждения',
+        shippingPost: 'Доставка/Почта',
+        shippingDelivery: 'Доставка',
+        deliveryTimeToPost: 'Время до отправки',
+        shippingCostQuestion: 'Стоимость доставки?',
+        buyer: 'Покупатель',
+        seller: 'Продавец',
+        me: 'Я',
+        continueToPay: 'Продолжить оплату',
+        onlineBanking: 'Онлайн банкинг',
+        visaMastercard: 'Visa/Mastercard',
+        paymentByInvoice: 'Оплата по счету',
+        invoiceSuccess: 'Счет успешно отправлен',
+        invoiceNumber: 'Номер счета',
+        sentToEmail: 'Отправлено на email'
     },
     update: {
         title: 'Доступно Обновление',
@@ -760,6 +794,26 @@ export default {
         fileTooLarge: 'Размер файла слишком большой. Максимум 5МБ.',
         shippingDetailsSubmitted: 'Детали доставки успешно отправлены!',
         errorSubmittingShipping: 'Ошибка при отправке деталей доставки. Попробуйте еще раз.'
+    },
+    shippingStep: {
+        status: {
+            waiting: 'Ожидание',
+            sent: 'Отправлено',
+            cancelled: 'Отменено к отправке'
+        },
+        showReceipt: 'Показать квитанцию об отправке',
+        receiptTitle: 'Квитанция об отправке',
+        packageShipped: 'Посылка отправлена',
+        transactionIdLabel: 'ID транзакции',
+        trackingCodeLabel: 'Код отслеживания',
+        websiteLabel: 'Сайт доставки',
+        shippedByLabel: 'Отправлено',
+        shippingDateLabel: 'Дата отправки',
+        productLabel: 'Продукт',
+        descriptionLabel: 'Описание',
+        receiptLabel: 'Квитанция об отправке',
+        addressTitle: 'Адрес получателя',
+        deliveryAddress: 'Адрес доставки'
     },
     deposit: {
         title: 'Пополнение',

@@ -1,8 +1,8 @@
 <script setup>
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
-import { ref, watch } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { ref, watch, computed } from 'vue';
+import { Link, router } from '@inertiajs/vue3';
 import TextInput from '@/Components/TextInput.vue';
 import SystemMessage from '@/Components/Chat/SystemMessage.vue';
 import ConfirmationPopup from '@/Components/Chat/Popups/ConfirmationPopup.vue';
@@ -11,6 +11,7 @@ import PaymentPopup from '@/Components/Chat/Popups/PaymentPopup.vue';
 import ShippingPopup from '@/Components/Chat/Popups/ShippingPopup.vue';
 import ShippingReceiptPopup from '@/Components/Chat/Popups/ShippingReceiptPopup.vue';
 import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
+import WaitForShippingPopup from '@/Components/Chat/Popups/WaitForShippingPopup.vue';
 import { useI18n } from 'vue-i18n';
 import ChatOptionsTooltip from "@/Components/Chat/ChatOptionsTooltip.vue";
 
@@ -54,8 +55,14 @@ const props = defineProps({
                 time: '16:50'
             }
         ]
+    },
+    transaction: {
+        type: Object,
+        required: true
     }
 });
+
+const isBuyer = computed(() => props.transaction.type === 'buy');
 
 const newMessage = ref('');
 
@@ -64,6 +71,7 @@ const modalState = ref({
     address: false,
     payment: false,
     shipping: false,
+    waitForShipping: false, // New modal state
     shippingReceipt: false,
     deliveryConfirmation: false
 });
@@ -122,71 +130,141 @@ const getStepClass = (step) => {
     }
 };
 
-const steps = [
-    {
-        title: t('chat.steps.confirmation'),
-        active: false,
-        completed: true,
-        modal: 'confirmation'
-    },
-    {
-        title: t('chat.steps.buyerPayment'),
-        active: false,
-        completed: true,
-        modal: 'payment'
-    },
-    {
-        title: t('chat.steps.sellerSend'),
-        active: false,
-        completed: true,
-        modal: 'shipping'
-    },
-    {
-        title: t('chat.steps.buyerReceive'),
-        active: true,
-        completed: false,
-        modal: 'deliveryConfirmation'
-    },
-    {
-        title: t('chat.steps.completed'),
-        active: false,
-        completed: false,
-        modal: 'completed'
-    }
-];
+const steps = computed(() => {
+    const status = props.transaction.status;
+    return [
+        {
+            key: 'confirmation',
+            title: t('chat.steps.confirmation'),
+            active: status === 'waiting_confirmation',
+            completed: !['pending_join', 'waiting_confirmation'].includes(status)
+        },
+        {
+            key: 'payment',
+            title: t('chat.steps.buyerPayment'),
+            active: status === 'waiting_payment',
+            completed: !['pending_join', 'waiting_confirmation', 'waiting_payment'].includes(status)
+        },
+        {
+            key: 'shipping',
+            title: t('chat.steps.sellerSend'),
+            active: status === 'waiting_shipping',
+            completed: ['shipped', 'delivered', 'successful'].includes(status)
+        },
+        {
+            key: 'delivery',
+            title: t('chat.steps.buyerReceive'),
+            active: status === 'shipped',
+            completed: ['delivered', 'successful'].includes(status)
+        },
+        {
+            key: 'completed',
+            title: t('chat.steps.completed'),
+            active: false,
+            completed: status === 'delivered' || status === 'successful',
+        }
+    ];
+});
 
-const toggleModal = (modalName) => {
-    console.log('Toggling modal:', modalName);
-    console.log('Current state:', modalState.value[modalName]);
-    modalState.value[modalName] = !modalState.value[modalName];
-    console.log('New state:', modalState.value[modalName]);
+const isStepDisabled = (step) => {
+    const isCompletedOrActive = step.completed || step.active;
+
+    if (!isCompletedOrActive) {
+        return true; // Future steps are disabled
+    }
+
+    switch (step.key) {
+        case 'confirmation':
+            // Can always view confirmation details
+            return false;
+        case 'payment':
+            return !isBuyer.value && !step.completed;
+        case 'shipping':
+            return isBuyer.value && !step.completed;
+        case 'delivery':
+            return !isBuyer.value && !step.completed;
+        case 'completed':
+            return true; // Always disabled
+        default:
+            return false;
+    }
 };
 
 const handleStepClick = (step) => {
-    console.log('Step clicked:', step);
-    if (step.modal) {
-        console.log('Opening modal:', step.modal);
-        toggleModal(step.modal);
+    if (isStepDisabled(step) && !step.active) return;
+
+    switch (step.key) {
+        case 'confirmation':
+            modalState.value.confirmation = true;
+            break;
+        case 'payment':
+            if (isBuyer.value && step.active) {
+                router.get(route('transaction.payment', { id: props.transaction.id }));
+            } else {
+                modalState.value.payment = true; // Show details/status
+            }
+            break;
+        case 'shipping':
+            if (!isBuyer.value && step.active) {
+                modalState.value.shipping = true; // Seller opens shipping form
+            } else {
+                modalState.value.waitForShipping = true; // Buyer sees wait message
+            }
+            break;
+        case 'delivery':
+             if (isBuyer.value && step.active) {
+                modalState.value.deliveryConfirmation = true;
+            }
+            break;
+        // No default action
     }
 };
 
-const handleConfirmation = () => {
-    console.log('Confirmation handled');
-    toggleModal('confirmation');
-    toggleModal('address');
-    // Add your confirmation logic here
+
+const handleConfirmation = (confirm) => {
+    const routeName = confirm ? 'transaction.confirm' : 'transaction.refuse';
+    router.post(route(routeName, { id: props.transaction.id }), {}, {
+        onSuccess: () => {
+            modalState.value.confirmation = false;
+            router.reload({ only: ['transaction'] });
+        },
+        onError: (errors) => {
+            console.error(errors);
+        }
+    });
+};
+
+const handleShippingSubmit = (formData) => {
+    router.post(route('transaction.ship', { id: props.transaction.id }), formData, {
+        onSuccess: () => {
+            modalState.value.shipping = false;
+            router.reload({ only: ['transaction'] });
+        },
+        onError: (errors) => {
+            console.error('Failed to submit shipping details', errors);
+        }
+    });
+};
+
+const handleDeliveryConfirm = () => {
+    router.post(route('transaction.confirm-delivery', { id: props.transaction.id }), {}, {
+        onSuccess: () => {
+            modalState.value.deliveryConfirmation = false;
+            router.reload({ only: ['transaction'] });
+        },
+        onError: (errors) => {
+            console.error('Failed to confirm delivery', errors);
+        }
+    });
 };
 
 let isTooltipToggled = ref(false);
-
 const reportProblem = (chatId) => {
-    location.href = route('chat.show', chatId);
-};
-
+    console.log('report problem');
+}
 const editTransaction = () => {
     console.log('edit transaction');
-};
-
+}
 const closeTransaction = () => {
     console.log('close transaction');
 };
@@ -329,6 +407,7 @@ watch(modalState, (newState) => {
                                         @click="handleStepClick(step)"
                                         class="flex items-center gap-2 px-4 py-2 rounded-xl cursor-pointer transition-colors bg-ex-black1 dark:bg-dark-ex-white text-ex-black1 hover:bg-opacity-80"
                                         :class="getStepClass(step)"
+                                        :disabled="isStepDisabled(step) && !step.active"
                                     >
                                         <span class="text-xs whitespace-nowrap">{{ step.title }}</span>
                                     </button>
@@ -366,92 +445,69 @@ watch(modalState, (newState) => {
             <!-- Move modals to the end of AppLayout -->
         </div>
 
-        <!-- Move modals here, directly under AppLayout -->
+        <!-- Modals -->
         <ConfirmationPopup
             :show="modalState.confirmation"
+            @close="modalState.confirmation = false"
+            @confirm="handleConfirmation(true)"
+            @refuse="handleConfirmation(false)"
             time="16:50"
             :title="$t('chat.popups.confirmation.title')"
             :message="$t('chat.popups.confirmation.message', { time: '16:50' })"
             :confirm-text="$t('chat.popups.confirmation.confirm')"
             :refuse-text="$t('chat.popups.confirmation.refuse')"
-            @close="toggleModal('confirmation')"
-            @confirm="handleConfirmation"
-            @refuse="toggleModal('confirmation')"
-        />
-
-        <AddressPopup
-            :show="modalState.address"
-            :addresses="addresses"
-            :title="$t('chat.popups.address.title')"
-            :message="$t('chat.popups.address.message')"
-            :confirm-text="$t('chat.popups.address.confirm')"
-            :refuse-text="$t('chat.popups.address.refuse')"
-            @close="toggleModal('address')"
-            @confirm="() => {
-                toggleModal('address');
-                // Add your confirm logic here
-            }"
-            @refuse="() => {
-                toggleModal('address');
-                // Add your refuse logic here
-            }"
         />
 
         <PaymentPopup
             :show="modalState.payment"
+            @close="modalState.payment = false"
+            @pay="() => {
+                router.get(route('transaction.payment', { id: transaction.id }));
+                modalState.payment = false;
+            }"
+            @refuse="modalState.payment = false"
             :price="chat.price"
             :title="$t('chat.popups.payment.title')"
             :message="$t('chat.popups.payment.message', { time: '16:50', price: chat.price })"
             :pay-text="$t('chat.popups.payment.pay')"
             :refuse-text="$t('chat.popups.payment.refuse')"
-            @close="toggleModal('payment')"
-            @pay="() => {
-                toggleModal('payment');
-                // Add your payment logic here
-            }"
-            @refuse="() => {
-                toggleModal('payment');
-                // Add your refuse logic here
-            }"
         />
 
         <ShippingPopup
             :show="modalState.shipping"
-            :seller-name="'David'"
+            @close="modalState.shipping = false"
+            @submit="handleShippingSubmit"
+            :seller-name="transaction.seller.name"
             :title="$t('chat.popups.shipping.title')"
-            :message="$t('chat.popups.shipping.message', { sellerName: 'David', time: '16:50' })"
-            @close="toggleModal('shipping')"
+            :message="$t('chat.popups.shipping.message', { sellerName: transaction.seller.name, time: '16:50' })"
+        />
+
+        <WaitForShippingPopup
+            :show="modalState.waitForShipping"
+            @close="modalState.waitForShipping = false"
+            :title="$t('chat.popups.waitForShipping.title')"
+            :message="$t('chat.popups.waitForShipping.message', { sellerName: transaction.seller.name })"
         />
 
         <ShippingReceiptPopup
             :show="modalState.shippingReceipt"
-            tracking-code="6624754"
-            receipt-image="/path-to-receipt-image.jpg"
+            @close="modalState.shippingReceipt = false"
+            :tracking-code="transaction.shipping?.tracking_code"
+            :receipt-image="transaction.shipping?.receipt_path"
             :title="$t('chat.popups.shippingReceipt.title')"
             :tracking-label="$t('chat.popups.shippingReceipt.trackingCode')"
             :view-receipt-text="$t('chat.popups.shippingReceipt.viewReceipt')"
-            @close="toggleModal('shippingReceipt')"
         />
 
         <DeliveryConfirmationPopup
             :show="modalState.deliveryConfirmation"
+            @close="modalState.deliveryConfirmation = false"
+            @confirm="handleDeliveryConfirm"
             :title="$t('chat.popups.deliveryConfirmation.title')"
             :message="$t('chat.popups.deliveryConfirmation.message')"
             :confirm-text="$t('chat.popups.deliveryConfirmation.confirm')"
             :report-problem-text="$t('chat.popups.deliveryConfirmation.reportProblem')"
             :upload-file-text="$t('chat.popups.deliveryConfirmation.uploadFile')"
-            @close="toggleModal('deliveryConfirmation')"
-            @confirm="() => {
-                toggleModal('deliveryConfirmation');
-                // Add your confirmation logic here
-            }"
-            @report-problem="() => {
-                toggleModal('deliveryConfirmation');
-                // Add your problem report logic here
-            }"
-            @upload-file="() => {
-                // Add your file upload logic here
-            }"
         />
     </AppLayout>
 </template>

@@ -12,7 +12,8 @@ class SupportMessage extends Model
     protected $fillable = [
         'content',
         'user_id',
-        'support_ticket_id'
+        'support_ticket_id',
+        'is_read'
     ];
 
     public function user()

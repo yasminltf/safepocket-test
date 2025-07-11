@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue';
 import BasePopup from '@/Components/Popups/BasePopup.vue';
 import Icon from '@/Components/Icon.vue';
 
@@ -18,6 +19,12 @@ defineProps({
 });
 
 defineEmits(['close']);
+
+const fullReceiptUrl = computed(() => {
+    if (!props.receiptImage) return '';
+    // Ensure we don't double-prefix if the path is already correct
+    return props.receiptImage.startsWith('/storage/') ? props.receiptImage : `/storage/${props.receiptImage}`;
+});
 </script>
 
 <template>
@@ -34,6 +41,6 @@ defineEmits(['close']);
             <p class="text-ex-white dark:text-dark-ex-black3 text-xl mt-2">{{ trackingCode }}</p>
         </div>
         <p class="text-ex-gray4 mb-4">{{ $t('chat.popups.shippingReceipt.description') }}</p>
-        <img :src="receiptImage" alt="Shipping Receipt" class="w-full rounded-xl" />
+        <img :src="fullReceiptUrl" alt="Shipping Receipt" class="w-full rounded-xl" />
     </BasePopup>
 </template> 

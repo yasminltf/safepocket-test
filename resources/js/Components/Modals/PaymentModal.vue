@@ -4,6 +4,7 @@ import BaseModal from './BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import PaymentPinModal from './PaymentPinModal.vue';
 import PaymentConfirmModal from './PaymentConfirmModal.vue';
+import PaymentSuccessModal from './PaymentSuccessModal.vue';
 import axios from 'axios';
 
 const props = defineProps({
@@ -27,17 +28,20 @@ const activeTab = ref('wallet');
 const isProcessing = ref(false);
 const showPinModal = ref(false);
 const showConfirmModal = ref(false);
+const showSuccessModal = ref(false);
+const selectedBankMethod = ref('invoice'); // Default to invoice
+const successData = ref({});
 
 const totalAmount = computed(() => {
     return props.transaction.paymentBreakdown?.total || parseFloat(props.transaction.price || 0);
 });
 
 const formattedWalletBalance = computed(() => {
-    return `$${props.userWalletBalance.toFixed(2)}`;
+    return `€${props.userWalletBalance.toFixed(2)}`;
 });
 
 const formattedTotalAmount = computed(() => {
-    return `$${totalAmount.value.toFixed(2)}`;
+    return `€${totalAmount.value.toFixed(2)}`;
 });
 
 const canPayByWallet = computed(() => {
@@ -52,6 +56,49 @@ const handlePayByWallet = async () => {
 
     // Show PIN verification modal
     showPinModal.value = true;
+};
+
+const handlePayByBank = async () => {
+    // Only allow invoice payment
+    if (selectedBankMethod.value !== 'invoice') {
+        alert('Only payment by invoice is currently available');
+        return;
+    }
+
+    isProcessing.value = true;
+
+    try {
+        const response = await fetch(route('transaction.pay.invoice', props.transaction.id), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify({
+                payment_method: selectedBankMethod.value
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            // Show success modal with invoice details
+            successData.value = {
+                title: 'Invoice Created Successfully!',
+                message: data.message,
+                invoiceNumber: data.invoice_number,
+                email: data.email
+            };
+            showSuccessModal.value = true;
+        } else {
+            alert(data.message || 'Failed to create invoice. Please try again.');
+        }
+    } catch (error) {
+        console.error('Invoice creation error:', error);
+        alert('An error occurred while creating the invoice.');
+    } finally {
+        isProcessing.value = false;
+    }
 };
 
 const handlePinVerified = () => {
@@ -71,6 +118,11 @@ const handlePaymentSuccess = (paymentData) => {
     closeModal();
 };
 
+const handleSuccessModalClose = () => {
+    showSuccessModal.value = false;
+    closeModal();
+};
+
 const handlePaymentError = (errorMessage) => {
     showConfirmModal.value = false;
     console.error('Payment failed:', errorMessage);
@@ -83,6 +135,9 @@ const closeModal = () => {
     isProcessing.value = false;
     showPinModal.value = false;
     showConfirmModal.value = false;
+    showSuccessModal.value = false;
+    selectedBankMethod.value = 'invoice';
+    successData.value = {};
 };
 
 const goToDeposit = () => {
@@ -94,7 +149,7 @@ const goToDeposit = () => {
     <BaseModal :show="show" @close="closeModal" :title="$t('payment.paymentMethod')">
         <div class="space-y-6">
             <!-- Payment Method Tabs -->
-            <div class="flex bg-ex-gray2 dark:bg-dark-ex-gray2 rounded-xl p-1">
+            <div class="flex bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-1">
                 <button 
                     @click="activeTab = 'wallet'"
                     :class="[
@@ -122,11 +177,11 @@ const goToDeposit = () => {
             <!-- Wallet Tab Content -->
             <div v-if="activeTab === 'wallet'" class="space-y-6">
                 <!-- Wallet Balance -->
-                <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl p-6">
+                <div class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6">
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-3">
-                            <div class="bg-ex-success dark:bg-dark-ex-success p-3 rounded-xl">
-                                <Icon name="Wallet-3" size="xl" class="text-white" />
+                            <div class="mt-1">
+                                <Icon name="Wallet-3" size="2xl" class="text-white" />
                             </div>
                             <div>
                                 <h3 class="text-ex-black1 dark:text-dark-ex-black1 font-semibold text-lg">
@@ -152,7 +207,7 @@ const goToDeposit = () => {
                 </div>
 
                 <!-- Payment Info -->
-                <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl p-4">
+                <div class="rounded-xl p-4">
                     <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm text-center">
                         {{ $t('payment.walletPaymentNote', { amount: formattedTotalAmount }) }}
                     </p>
@@ -193,50 +248,63 @@ const goToDeposit = () => {
             <!-- Bank Tab Content -->
             <div v-if="activeTab === 'bank'" class="space-y-6">
                 <!-- Online Banking -->
-                <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl p-4">
+                <div 
+                    class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6 bg-ex-gray1 dark:bg-dark-ex-gray2 opacity-50 cursor-not-allowed"
+                    @click="selectedBankMethod = 'onlineBanking'"
+                >
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
-                            <div class="bg-ex-info dark:bg-dark-ex-info p-3 rounded-xl">
-                                <Icon name="Bank" size="xl" class="text-white" />
+                            <div class="">
+                                <Icon name="bank" size="2xl" class="text-ex-gray4 dark:text-dark-ex-gray4" />
                             </div>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4 font-semibold">
                                 {{ $t('payment.onlineBanking') }}
                             </span>
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">$3</span>
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4 font-semibold">€3</span>
                             <div class="w-6 h-6 rounded-full border-2 border-ex-gray3 dark:border-dark-ex-gray3"></div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Visa/Mastercard -->
-                <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl p-4">
+                <div 
+                    class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6 bg-ex-gray1 dark:bg-dark-ex-gray2 opacity-50 cursor-not-allowed"
+                    @click="selectedBankMethod = 'card'"
+                >
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
-                            <div class="flex items-center">
-                                <div class="w-8 h-5 bg-blue-600 rounded-sm mr-1"></div>
-                                <div class="w-8 h-5 bg-red-500 rounded-sm"></div>
+                            <div class="mt-2">
+                                <Icon name="master-card" size="2xl" class="text-ex-gray4 dark:text-dark-ex-gray4" />
                             </div>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4 font-semibold">
                                 {{ $t('payment.visaMastercard') }}
                             </span>
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">$3</span>
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray4 font-semibold">€3</span>
                             <div class="w-6 h-6 rounded-full border-2 border-ex-gray3 dark:border-dark-ex-gray3"></div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Payment by Invoice -->
-                <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl p-4">
+                <div 
+                    class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6 cursor-pointer transition-all duration-200"
+                    :class="{
+                        'border-ex-success dark:border-dark-ex-success': selectedBankMethod === 'invoice',
+                        'hover:bg-ex-gray1 dark:hover:bg-dark-ex-gray1': selectedBankMethod !== 'invoice'
+                    }"
+                    @click="selectedBankMethod = 'invoice'"
+                >
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
-                            <div class="bg-ex-gray4 dark:bg-dark-ex-gray4 p-3 rounded-xl">
-                                <Icon name="receipt-2" size="xl" class="text-white" />
+                            <div class="">
+                                <Icon name="receipt-2" size="2xl" 
+                                    :class="selectedBankMethod === 'invoice' ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-black1 dark:text-dark-ex-black1'" />
                             </div>
                             <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
                                 {{ $t('payment.paymentByInvoice') }}
@@ -244,30 +312,41 @@ const goToDeposit = () => {
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">$0</span>
-                            <div class="w-6 h-6 rounded-full border-2 border-ex-gray3 dark:border-dark-ex-gray3"></div>
+                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€0</span>
+                            <div 
+                                class="w-6 h-6 rounded-full border-2 flex items-center justify-center"
+                                :class="{
+                                    'border-ex-success dark:border-dark-ex-success': selectedBankMethod === 'invoice',
+                                    'border-ex-gray3 dark:border-dark-ex-gray3': selectedBankMethod !== 'invoice'
+                                }"
+                            >
+                                <div
+                                    v-if="selectedBankMethod === 'invoice'"
+                                    class="w-3 h-3 rounded-full bg-ex-success dark:bg-dark-ex-success"
+                                ></div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Total Amount -->
-                <div class="bg-ex-black dark:bg-dark-ex-white rounded-xl p-6">
-                    <div class="text-center">
-                        <h3 class="text-ex-white dark:text-dark-ex-black text-xl font-bold">
-                            {{ $t('payment.totalAmount') }} {{ formattedTotalAmount }}
-                        </h3>
+                <button 
+                    @click="selectedBankMethod === 'invoice' ? handlePayByBank() : null"
+                    :disabled="selectedBankMethod !== 'invoice' || isProcessing"
+                    :class="[
+                        'w-full py-4 px-6 rounded-xl font-semibold text-lg transition-all duration-200',
+                        selectedBankMethod === 'invoice' && !isProcessing
+                            ? 'bg-ex-success dark:bg-dark-ex-success text-white hover:bg-ex-success/90'
+                            : 'bg-ex-gray3 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray4 cursor-not-allowed'
+                    ]"
+                >
+                    <div v-if="isProcessing" class="flex items-center justify-center gap-2">
+                        <div class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        {{ $t('payment.processing') }}
                     </div>
-                </div>
-
-                <!-- Coming Soon Message -->
-                <div class="bg-ex-warning/10 border border-ex-warning rounded-xl p-4">
-                    <div class="text-center">
-                        <p class="text-ex-warning font-semibold">{{ $t('payment.bankPaymentComingSoon') }}</p>
-                        <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm mt-1">
-                            {{ $t('payment.useWalletForNow') }}
-                        </p>
+                    <div v-else>
+                        {{ $t('payment.totalAmount') }} {{ formattedTotalAmount }}
                     </div>
-                </div>
+                </button>
             </div>
         </div>
 
@@ -288,6 +367,16 @@ const goToDeposit = () => {
             @update:show="showConfirmModal = $event"
             @payment-success="handlePaymentSuccess"
             @payment-error="handlePaymentError"
+        />
+
+        <!-- Payment Success Modal -->
+        <PaymentSuccessModal
+            :show="showSuccessModal"
+            :title="successData.title"
+            :message="successData.message"
+            :invoice-number="successData.invoiceNumber"
+            :email="successData.email"
+            @close="handleSuccessModalClose"
         />
     </BaseModal>
 </template> 

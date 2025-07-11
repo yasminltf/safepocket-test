@@ -77,7 +77,10 @@ let items = [
         <div v-if="show"
             class="absolute top-full right-0 mt-2 z-[9999] w-[280px] rounded-[20px] border border-[#7070701a] p-2.5 flex flex-col bg-ex-white/90 dark:bg-dark-ex-gray1/90 backdrop-blur-lg shadow-xl">
             <div v-for="(item, index) in items" :key="index"
-                 @click.prevent="emit(item.event)"
+                 @click.stop.prevent="() => {
+                     console.log('Clicked item:', item.event);
+                     emit(item.event);
+                 }"
                  :class="`w-full flex items-center cursor-pointer gap-2.5 py-3.5 px-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors ${index === items.length-1 ? '' : 'border-b border-solid border-[#FFFFFF1A] dark:border-[#0000001A]'}`">
                 <span class="flex items-center justify-center" v-html="item.icon"></span>
                 <span :class="`font-medium text-[14px] ${index === items.length-1 ? 'text-ex-error dark:text-dark-ex-error' : 'text-black dark:text-white'}`">{{ item.text }}</span>

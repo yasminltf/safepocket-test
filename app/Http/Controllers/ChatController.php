@@ -93,7 +93,7 @@ class ChatController extends Controller
             'role' => $transaction->buyer_id == $user->id ? 'Seller' : 'Buyer',
             'phone' => $otherParty->phoneVerification?->phone_number ?? 'N/A',
             'avatar' => $otherParty->avatar,
-            'product' => $transaction->product->name ?? 'N/A',
+            'product' => $transaction->product->title ?? 'N/A',
             'price' => $transaction->product->price ?? '0.00',
             'status' => $this->mapTransactionStatus($transaction->status),
             'is_active' => $transaction->isActive(),
@@ -115,7 +115,7 @@ class ChatController extends Controller
         return Inertia::render('Chat/Conversation', [
             'chat' => $chat,
             'messages' => $messages,
-            'transaction' => $transaction
+            'transaction' => $this->formatTransactionForFrontend($transaction, $user),
         ]);
     }
 
@@ -187,6 +187,91 @@ class ChatController extends Controller
     }
 
     /**
+     * Format transaction data for frontend
+     */
+    private function formatTransactionForFrontend($transaction, $user)
+    {
+        $isBuyer = $transaction->buyer_id === $user->id;
+        
+        return [
+            'id' => $transaction->id,
+            'type' => $isBuyer ? 'buy' : 'sell',
+            'status' => $this->mapTransactionStatus($transaction->status),
+            'price' => number_format($transaction->product->price, 2),
+            'created_at' => $transaction->created_at->format('Y-m-d H:i'),
+            'createdBy' => $transaction->created_by_user_id,
+            'currentUserId' => $user->id,
+            'confirmation_deadline' => $transaction->confirmation_deadline?->format('H:i'),
+            'confirmedUsers' => array_filter([
+                $transaction->buyer_confirmed_at ? $transaction->buyer_id : null,
+                $transaction->seller_confirmed_at ? $transaction->seller_id : null,
+            ]),
+            'buyer' => [
+                'id' => $transaction->buyer_id,
+                'name' => $transaction->buyer->name(),
+                'phone' => $transaction->buyer->phoneVerification?->phone_number ?? 'N/A',
+                'avatar' => $transaction->buyer->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->buyer->id % 10),
+                'verified' => $transaction->buyer->verified ?? false,
+                'isMe' => $transaction->buyer_id === $user->id
+            ],
+            'seller' => [
+                'id' => $transaction->seller_id,
+                'name' => $transaction->seller->name(),
+                'phone' => $transaction->seller->phoneVerification?->phone_number ?? 'N/A',
+                'avatar' => $transaction->seller->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->seller->id % 10),
+                'verified' => $transaction->seller->verified ?? false,
+                'isMe' => $transaction->seller_id === $user->id
+            ],
+            'product' => [
+                'name' => $transaction->product->title,
+                'category' => $transaction->product->category->name,
+                'url' => $transaction->product->link ? $this->shortenUrl($transaction->product->link) : 'N/A',
+                'fullUrl' => $transaction->product->link,
+                'condition' => $transaction->product->condition
+            ],
+            'delivery_address' => $transaction->delivery_address,
+            'delivery_details' => $transaction->deliveryDetails ? [
+                'recipient_name' => $transaction->deliveryDetails->recipient_name,
+                'recipient_phone' => $transaction->deliveryDetails->recipient_phone,
+                'address_title' => $transaction->deliveryDetails->address_title,
+                'street_line' => $transaction->deliveryDetails->street_line,
+                'city' => $transaction->deliveryDetails->city,
+                'state' => $transaction->deliveryDetails->state,
+                'zip_code' => $transaction->deliveryDetails->zip_code,
+                'country' => $transaction->deliveryDetails->country,
+                'formatted_address' => $transaction->deliveryDetails->formatted_address,
+                'shipping_company' => $transaction->deliveryDetails->shippingCompany ? [
+                    'id' => $transaction->deliveryDetails->shippingCompany->id,
+                    'name' => $transaction->deliveryDetails->shippingCompany->name,
+                    'image' => $transaction->deliveryDetails->shippingCompany->image,
+                    'price' => $transaction->deliveryDetails->shippingCompany->price,
+                    'phone' => $transaction->deliveryDetails->shippingCompany->phone,
+                    'email' => $transaction->deliveryDetails->shippingCompany->email,
+                    'website' => $transaction->deliveryDetails->shippingCompany->website,
+                ] : null,
+                'shipping_cost_on' => $transaction->deliveryDetails->shipping_cost_on,
+                'shipping_time_hours' => $transaction->deliveryDetails->shipping_time_hours,
+            ] : null,
+            'shipping_company' => $transaction->shippingCompany ? [
+                'id' => $transaction->shippingCompany->id,
+                'name' => $transaction->shippingCompany->name,
+                'image' => $transaction->shippingCompany->image,
+                'price' => $transaction->shippingCompany->price,
+                'phone' => $transaction->shippingCompany->phone,
+                'email' => $transaction->shippingCompany->email,
+                'website' => $transaction->shippingCompany->website,
+            ] : null,
+            'shipping' => $transaction->shipping ? [
+                'tracking_code' => $transaction->shipping->tracking_code,
+                'website' => $transaction->shipping->website,
+                'description' => $transaction->shipping->description,
+                'receipt_path' => $transaction->shipping->receipt_path,
+                'shipped_at' => $transaction->shipping->shipped_at?->format('Y-m-d H:i'),
+            ] : null,
+        ];
+    }
+
+    /**
      * Map transaction status from enum to frontend status
      */
     private function mapTransactionStatus($status)
@@ -199,7 +284,7 @@ class ChatController extends Controller
             case \App\TransactionStatus::ACCEPTED->value:
                 return 'waiting_payment';
             case \App\TransactionStatus::COMPLETED->value:
-                return 'payment_confirmed';
+                return 'waiting_shipping';
             case \App\TransactionStatus::CANCELLED->value:
             case \App\TransactionStatus::CANCELLED_BY_BUYER->value:
             case \App\TransactionStatus::CANCELLED_BY_SELLER->value:
@@ -221,5 +306,38 @@ class ChatController extends Controller
             default:
                 return 'pending_join';
         }
+    }
+
+    /**
+     * Shorten URL for display
+     */
+    private function shortenUrl($url, $maxLength = 40)
+    {
+        if (strlen($url) <= $maxLength) {
+            return $url;
+        }
+        
+        $parsed = parse_url($url);
+        $domain = $parsed['host'] ?? '';
+        $path = $parsed['path'] ?? '';
+        
+        // Remove www. prefix for cleaner display
+        $domain = preg_replace('/^www\./', '', $domain);
+        
+        // If domain alone is too long, truncate it
+        if (strlen($domain) > $maxLength) {
+            return substr($domain, 0, $maxLength - 3) . '...';
+        }
+        
+        // Try to include some path if there's room
+        $availableSpace = $maxLength - strlen($domain);
+        if ($availableSpace > 5 && !empty($path)) { // Need at least 5 chars for meaningful path
+            $shortenedPath = strlen($path) > $availableSpace - 3 
+                ? substr($path, 0, $availableSpace - 3) . '...' 
+                : $path;
+            return $domain . $shortenedPath;
+        }
+        
+        return $domain;
     }
 }

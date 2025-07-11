@@ -1,0 +1,667 @@
+<script setup>
+import { ref, computed, watch, defineProps } from 'vue';
+import Icon from '@/Components/Icon.vue';
+import CategoryModal from '@/Components/Modals/CategoryModal.vue';
+import AddBuyerModal from '@/Components/Modals/AddBuyerModal.vue';
+import TextInput from '@/Components/TextInput.vue';
+import PriceInput from '@/Components/PriceInput.vue';
+import ProfileLayoutWithTabs from '@/Layouts/ProfileLayoutWithTabs.vue';
+import DeliveryAddressPopup from '@/Components/Popups/Transaction/DeliveryAddressPopup.vue';
+import ShippingPopup from '@/Components/Popups/Transaction/ShippingPopup.vue';
+import TimeToConfirmPopup from '@/Components/Popups/Transaction/TimeToConfirmPopup.vue';
+import PaymentDeadlinePopup from '@/Components/Popups/Transaction/PaymentDeadlinePopup.vue';
+import DescriptionPopup from '@/Components/Popups/Transaction/DescriptionPopup.vue';
+import BaseModal from '@/Components/Modals/BaseModal.vue';
+import { router } from '@inertiajs/vue3';
+import axios from 'axios';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
+
+const props = defineProps({
+    transaction: {
+        type: Object,
+        required: true
+    },
+    user: Object,
+    countries: Array,
+    activeTab: {
+        type: String,
+        default: 'product'
+    }
+});
+
+const tabs = [
+    { id: 'product', name: t('transaction.tabs.product'), icon: 'box-tick' },
+    { id: 'parties', name: t('transaction.tabs.parties'), icon: 'profile-2user' },
+    { id: 'delivery', name: t('transaction.tabs.delivery'), icon: 'truck-time' }
+];
+
+const activeTab = ref(props.activeTab);
+
+// Initialize with existing transaction data
+const productData = ref({
+    categoryName: props.transaction.product?.category || '',
+    categoryId: props.transaction.product?.category_id || '',
+    title: props.transaction.product?.name || '',
+    productLink: props.transaction.product?.fullUrl || '',
+    price: props.transaction.price || '',
+    condition: props.transaction.product?.condition || 'used'
+});
+
+const partiesData = ref({
+    role: props.transaction.type === 'buy' ? 'buyer' : 'seller',
+    buyer: props.transaction.buyer || null,
+    seller: props.transaction.seller || null,
+    isPublic: props.transaction.type === 'public'
+});
+
+const deliveryData = ref({
+    address: props.transaction.delivery_details?.formatted_address || props.transaction.delivery_address || '',
+    shipping: {
+        payer: props.transaction.delivery_details?.shipping_cost_on || props.transaction.shipping_cost_on || 'buyer',
+        timeToPost: props.transaction.delivery_details?.shipping_time_hours ? `${props.transaction.delivery_details.shipping_time_hours}h` : '2h',
+        provider: props.transaction.delivery_details?.shipping_company || props.transaction.shipping_company || null,
+        cost: props.transaction.delivery_details?.shipping_company?.price || props.transaction.shipping_company?.price || 0
+    },
+    timeToConfirm: props.transaction.confirmation_deadline || null,
+    paymentDeadline: props.transaction.payment_deadline || null,
+    description: props.transaction.description || '',
+    files: props.transaction.files || []
+});
+
+// Handle tab changes
+const handleTabChange = (tabId) => {
+    activeTab.value = tabId;
+    router.get(route('transaction.edit', props.transaction.id), { tab: tabId }, { preserveState: true, replace: true });
+};
+
+// Watch for tab changes and update the URL
+watch(activeTab, (newTab) => {
+    router.get(route('transaction.edit', props.transaction.id), { tab: newTab }, { preserveState: true, replace: true });
+});
+
+const isLoading = ref(false);
+const errorMessage = ref('');
+const showSuccessModal = ref(false);
+
+const updateTransaction = async () => {
+    try {
+        isLoading.value = true;
+        errorMessage.value = '';
+
+        // Prepare the transaction data
+        const transactionData = {
+            product: {
+                categoryId: productData.value.categoryId,
+                title: productData.value.title,
+                productLink: productData.value.productLink,
+                price: productData.value.price,
+                condition: productData.value.condition
+            },
+            parties: {
+                role: partiesData.value.role,
+                buyer: partiesData.value.buyer ? { id: partiesData.value.buyer.id } : null,
+                seller: partiesData.value.seller ? { id: partiesData.value.seller.id } : null,
+                isPublic: partiesData.value.isPublic
+            },
+            delivery: {
+                address: deliveryData.value.address,
+                shipping: {
+                    payer: deliveryData.value.shipping.payer,
+                    timeToPost: deliveryData.value.shipping.timeToPost,
+                    provider: deliveryData.value.shipping.provider ? { id: deliveryData.value.shipping.provider.id } : null,
+                    cost: deliveryData.value.shipping.cost
+                },
+                timeToConfirm: deliveryData.value.timeToConfirm,
+                paymentDeadline: deliveryData.value.paymentDeadline,
+                description: deliveryData.value.description
+            }
+        };
+
+        let requestData;
+        let headers = {};
+
+        // Check if there are files to upload
+        if (deliveryData.value.files && deliveryData.value.files.length > 0) {
+            // Use FormData for file uploads
+            requestData = new FormData();
+            
+            // Append all non-file data as JSON strings
+            requestData.append('product', JSON.stringify(transactionData.product));
+            requestData.append('parties', JSON.stringify(transactionData.parties));
+            requestData.append('delivery', JSON.stringify({
+                ...transactionData.delivery,
+                files: [] // Remove files from delivery data as they'll be sent separately
+            }));
+            requestData.append('_method', 'PUT');
+            
+            // Append files
+            deliveryData.value.files.forEach((file, index) => {
+                requestData.append('files[]', file);
+            });
+
+            // Don't set Content-Type header for FormData, let axios handle it
+        } else {
+            // No files, use regular JSON
+            requestData = transactionData;
+            headers['Content-Type'] = 'application/json';
+        }
+
+        // Submit the transaction data to the backend
+        const response = await axios.put(route('transaction.update', props.transaction.id), requestData, { headers });
+        if (response.data.success) {
+            // Show success modal
+            showSuccessModal.value = true;
+        } else {
+            errorMessage.value = response.data.message || 'Failed to update transaction';
+        }
+    } catch (error) {
+        console.error('Transaction update error:', error);
+        errorMessage.value = error.response?.data?.message || 'An error occurred while updating the transaction';
+    } finally {
+        isLoading.value = false;
+    }
+};
+
+const handleSuccessModalClose = () => {
+    showSuccessModal.value = false;
+    // Navigate back to transaction details
+    router.visit(route('transaction.show', props.transaction.id));
+};
+
+// Add modal states
+const showCategoryModal = ref(false);
+const showAddBuyerModal = ref(false);
+
+// Add popup states
+const showDeliveryAddressPopup = ref(false);
+const showShippingPopup = ref(false);
+const showTimeToConfirmPopup = ref(false);
+const showPaymentDeadlinePopup = ref(false);
+const showDescriptionPopup = ref(false);
+
+// Add modal handlers
+const handleCategorySelect = (data) => {
+    productData.value.categoryName = data.categoryName;
+    productData.value.categoryId = data.categoryId;
+};
+
+const handleBuyerSelect = (data) => {
+    if (partiesData.value.role === 'buyer') {
+        partiesData.value.seller = data.user;
+    } else {
+        partiesData.value.buyer = data.user;
+    }
+};
+
+const handleShippingSelect = (data) => {
+    deliveryData.value.shipping = data;
+};
+
+const handleAddressSelect = (data) => {
+    deliveryData.value.address = data.address;
+};
+
+const handleTimeToConfirmSelect = (data) => {
+    deliveryData.value.timeToConfirm = data.timeToConfirm;
+};
+
+const handlePaymentDeadlineSelect = (data) => {
+    deliveryData.value.paymentDeadline = data.paymentDeadline;
+};
+
+const handleDescriptionSave = (data) => {
+    deliveryData.value.description = data.description;
+    deliveryData.value.files = data.files;
+};
+
+const formatPrice = () => {
+    if (productData.value.price) {
+        // Convert to number and fix to 2 decimal places
+        const formattedPrice = Number(productData.value.price).toFixed(2);
+        // Update the value only if it's different to avoid cursor jumping
+        if (formattedPrice !== productData.value.price) {
+            productData.value.price = formattedPrice;
+        }
+    }
+};
+
+// Buyer/Seller dropdown states
+const showBuyerDropdown = ref(false);
+const showSellerDropdown = ref(false);
+</script>
+
+<template>
+    <ProfileLayoutWithTabs
+        :title="t('transaction.edit.title')"
+        :tabs="tabs"
+        :active-tab="activeTab"
+        :back-button-route="route('transaction.show', transaction.id)"
+        :clickable-tabs="true"
+        @tab-change="handleTabChange"
+    >
+        <div class="space-y-4 p-4 bg-ex-gray1 dark:bg-dark-ex-gray1">
+            <!-- Product Tab Content -->
+            <div v-if="activeTab === 'product'" class="space-y-4">
+                <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showCategoryModal = true">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <Icon name="Category-3" size="2xl" class="text-gray-400" />
+                            <div>
+                                <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.product.category') }}</div>
+                                <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ productData.categoryName || t('transaction.create.product.categoryDescription') }}</div>
+                            </div>
+                        </div>
+                        <div :class="productData.categoryId ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <Icon name="Tick-Square" size="2xl" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-4">
+                            <Icon name="Edit-Square-3" size="2xl" class="text-gray-400" />
+                            <div>
+                                <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.product.title') }}</div>
+                                <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ t('transaction.create.product.titleDescription') }}</div>
+                            </div>
+                        </div>
+                        <div :class="productData.title ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <Icon name="Tick-Square" size="2xl" />
+                        </div>
+                    </div>
+                    <TextInput
+                        v-model="productData.title"
+                        type="text"
+                        label="Title"
+                        placeholder="Enter product title"
+                    />
+
+                    <!-- Divider -->
+                    <div class="h-[1px] bg-ex-gray2 dark:bg-dark-ex-gray2 my-4"></div>
+
+                    <!-- Product Condition -->
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-2">
+                            <Icon name="box-tick" size="lg" class="text-ex-gray5 dark:text-dark-ex-gray5" />
+                            <span class="text-ex-gray5 dark:text-dark-ex-gray5">{{ t('transaction.create.product.condition') }}</span>
+                        </div>
+                        <div class="flex gap-1 ml-auto bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-1">
+                            <button
+                                class="py-1 px-4 rounded-xl text-sm"
+                                :class="productData.condition === 'new' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : 'text-ex-gray5 dark:text-dark-ex-gray5'"
+                                @click="productData.condition = 'new'"
+                            >
+                                {{ t('transaction.create.product.new') }}
+                            </button>
+                            <button
+                                class="py-1 px-4 rounded-xl text-sm"
+                                :class="productData.condition === 'used' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : 'text-ex-gray5 dark:text-dark-ex-gray5'"
+                                @click="productData.condition = 'used'"
+                            >
+                                {{ t('transaction.create.product.used') }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-4">
+                            <Icon name="link-1" size="2xl" class="text-gray-400" />
+                            <div>
+                                <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.product.link') }}</div>
+                                <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ t('transaction.create.product.linkDescription') }}</div>
+                            </div>
+                        </div>
+                        <div :class="productData.productLink ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <Icon name="Tick-Square" size="2xl" />
+                        </div>
+                    </div>
+                    <TextInput
+                        v-model="productData.productLink"
+                        type="url"
+                        label="Product Link"
+                        placeholder="Enter product URL"
+                    />
+                </div>
+
+                <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-4">
+                            <Icon name="money" size="2xl" class="text-gray-400" />
+                            <div>
+                                <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.product.price') }}</div>
+                                <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ t('transaction.create.product.priceDescription') }}</div>
+                            </div>
+                        </div>
+                        <div :class="productData.price ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <Icon name="Tick-Square" size="2xl" />
+                        </div>
+                    </div>
+                    <PriceInput
+                        v-model="productData.price"
+                        label="Price"
+                        placeholder="Enter product price"
+                    />
+                </div>
+            </div>
+
+            <!-- Parties Tab Content -->
+            <div v-if="activeTab === 'parties'" class="space-y-4">
+                <!-- Buyer Section -->
+                <div class="bg-ex-gray1 dark:bg-dark-ex-white p-4 rounded-xl">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="Edit-Square-3" size="lg" />
+                        </div>
+                        <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
+                            {{ t('transaction.buyer') }}
+                        </span>
+                    </div>
+                    <!-- divider -->
+                    <div class="h-px bg-ex-gray3 dark:bg-dark-ex-gray3 my-3"></div>
+                    
+                    <div class="relative">
+                        <div 
+                            class="flex items-center justify-between cursor-pointer"
+                            @click="showBuyerDropdown = !showBuyerDropdown"
+                        >
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-full border border-ex-gray3 dark:border-dark-ex-gray3 p-1 overflow-hidden">
+                                    <img :src="partiesData.buyer?.avatar" :alt="partiesData.buyer?.name" class="w-full h-full rounded-full object-cover" />
+                                </div>
+                                <div>
+                                    <div class="text-ex-white dark:text-dark-ex-black4 font-medium text-base">
+                                        {{ partiesData.buyer?.name }}
+                                    </div>
+                                    <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                                        {{ partiesData.buyer?.phone || partiesData.buyer?.username }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5">
+                                <Icon 
+                                    :name="showBuyerDropdown ? 'chevron-up' : 'chevron-down'" 
+                                    size="lg" 
+                                />
+                            </div>
+                        </div>
+                        
+                        <!-- Buyer Actions Dropdown -->
+                        <div v-if="showBuyerDropdown" class="mt-3 p-3 bg-ex-gray3 dark:bg-dark-ex-gray2 rounded-xl">
+                            <button 
+                                @click="showAddBuyerModal = true; showBuyerDropdown = false"
+                                class="w-full text-left py-2 px-3 rounded-lg hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 text-ex-white dark:text-dark-ex-black4"
+                            >
+                                {{ t('transaction.edit.changeBuyer') }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                    
+                <!-- Seller Section -->
+                <div class="bg-ex-gray1 dark:bg-dark-ex-white p-4 rounded-xl">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="Edit-Square-3" size="lg" />
+                        </div>
+                        <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
+                            {{ t('transaction.seller') }}
+                        </span>
+                    </div>
+                    <!-- divider -->
+                    <div class="h-px bg-ex-gray3 dark:bg-dark-ex-gray3 my-3"></div>
+                    
+                    <div class="relative">
+                        <div 
+                            class="flex items-center justify-between cursor-pointer"
+                            @click="showSellerDropdown = !showSellerDropdown"
+                        >
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-full border border-ex-gray3 dark:border-dark-ex-gray3 p-1 overflow-hidden">
+                                    <img :src="partiesData.seller?.avatar" :alt="partiesData.seller?.name" class="w-full h-full rounded-full object-cover" />
+                                </div>
+                                <div>
+                                    <div class="text-ex-white dark:text-dark-ex-black4 font-medium text-base">
+                                        {{ partiesData.seller?.name }}
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-ex-success dark:text-dark-ex-success text-sm">
+                                            ID: {{ transaction.id }}
+                                        </span>
+                                        <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">|</span>
+                                        <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                                            {{ partiesData.seller?.phone || partiesData.seller?.username }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5">
+                                <Icon 
+                                    :name="showSellerDropdown ? 'chevron-up' : 'chevron-down'" 
+                                    size="lg" 
+                                />
+                            </div>
+                        </div>
+                        
+                        <!-- Seller Actions Dropdown -->
+                        <div v-if="showSellerDropdown" class="mt-3 p-3 bg-ex-gray3 dark:bg-dark-ex-gray2 rounded-xl">
+                            <button 
+                                @click="showAddBuyerModal = true; showSellerDropdown = false"
+                                class="w-full text-left py-2 px-3 rounded-lg hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 text-ex-white dark:text-dark-ex-black4"
+                            >
+                                {{ t('transaction.edit.changeSeller') }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delivery Tab Content -->
+            <div v-if="activeTab === 'delivery'" class="space-y-4">
+                <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDeliveryAddressPopup = true">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <Icon name="routing" size="2xl" class="text-gray-400" />
+                            <div>
+                                <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.deliveryAddress') }}</div>
+                                <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
+                                    {{ deliveryData.address ? (deliveryData.address.title || deliveryData.address) : t('transaction.create.delivery.deliveryAddressDescription') }}
+                                </div>
+                            </div>
+                        </div>
+                        <div :class="deliveryData.address ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <Icon name="Tick-Square" size="2xl" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showShippingPopup = true">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <Icon name="truck-time" size="2xl" class="text-gray-400" />
+                            <div>
+                                <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.shipping') }}</div>
+                                <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
+                                    {{ deliveryData.shipping.timeToPost ? deliveryData.shipping.timeToPost + ' | ' : '' }}
+                                    {{ deliveryData.shipping.provider ? deliveryData.shipping.provider.name : t('transaction.create.delivery.shippingDescription') }}
+                                </div>
+                            </div>
+                        </div>
+                        <div :class="deliveryData.shipping.provider ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <Icon name="Tick-Square" size="2xl" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showTimeToConfirmPopup = true">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <Icon name="stopwatch-fast" size="2xl" class="text-gray-400" />
+                            <div>
+                                <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.timeToConfirm') }}</div>
+                                <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
+                                    {{ deliveryData.timeToConfirm ? deliveryData.timeToConfirm : t('transaction.create.delivery.timeToConfirmDescription') }}
+                                </div>
+                            </div>
+                        </div>
+                        <div :class="deliveryData.timeToConfirm ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <Icon name="Tick-Square" size="2xl" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Deadline -->
+                <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showPaymentDeadlinePopup = true">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <Icon name="stopwatch-fast" size="2xl" class="text-gray-400" />
+                            <div>
+                                <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.paymentDeadline') }}</div>
+                                <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
+                                    {{ deliveryData.paymentDeadline ? deliveryData.paymentDeadline : t('transaction.create.delivery.paymentDeadlineDescription') }}
+                                </div>
+                            </div>
+                        </div>
+                        <div :class="deliveryData.paymentDeadline ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <Icon name="Tick-Square" size="2xl" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDescriptionPopup = true">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <Icon name="Document-3" size="2xl" class="text-gray-400" />
+                            <div>
+                                <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.description') }}</div>
+                                <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
+                                    {{ deliveryData.description ? deliveryData.description.substring(0, 50) + '...' : t('transaction.create.delivery.descriptionDescription') }}
+                                </div>
+                            </div>
+                        </div>
+                        <div :class="deliveryData.description ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <Icon name="Tick-Square" size="2xl" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Save Button -->
+            <div class="mt-6">
+                <button 
+                    @click="updateTransaction"
+                    :disabled="isLoading"
+                    class="w-full bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-4 px-6 rounded-xl hover:bg-ex-success/90 transition-all duration-200 disabled:opacity-50"
+                >
+                    <div v-if="isLoading" class="flex items-center justify-center gap-2">
+                        <div class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        {{ t('transaction.edit.saving') }}
+                    </div>
+                    <div v-else>
+                        {{ t('transaction.edit.save') }}
+                    </div>
+                </button>
+            </div>
+
+            <!-- Error Message -->
+            <div v-if="errorMessage" class="bg-ex-error/10 border border-ex-error rounded-xl p-4 mt-4">
+                <div class="flex items-center gap-3">
+                    <Icon name="warning-2" size="xl" class="text-ex-error" />
+                    <div>
+                        <p class="text-ex-error font-semibold">{{ t('transaction.edit.error') }}</p>
+                        <p class="text-ex-error text-sm">{{ errorMessage }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success Modal -->
+        <BaseModal :show="showSuccessModal" @close="handleSuccessModalClose" :title="t('transaction.edit.success.title')">
+            <div class="space-y-4">
+                <div class="text-center">
+                    <div class="mx-auto w-16 h-16 bg-ex-success/20 rounded-full flex items-center justify-center mb-4">
+                        <Icon name="tick-circle" size="3xl" class="text-ex-success" />
+                    </div>
+                    <h3 class="text-xl font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
+                        {{ t('transaction.edit.success.title') }}
+                    </h3>
+                    <p class="text-ex-gray4 dark:text-dark-ex-gray4 mb-6">
+                        {{ t('transaction.edit.success.message') }}
+                    </p>
+                </div>
+                
+                <div class="flex gap-3">
+                    <button 
+                        @click="handleSuccessModalClose"
+                        class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl hover:bg-ex-success/90 transition-all duration-200"
+                    >
+                        {{ t('transaction.edit.success.transactionDetail') }}
+                    </button>
+                    <button 
+                        @click="router.visit(route('chat.transaction', transaction.id))"
+                        class="flex-1 bg-transparent border-2 border-ex-success text-ex-success font-semibold py-3 px-4 rounded-xl hover:bg-ex-success hover:text-white transition-all duration-200"
+                    >
+                        {{ t('transaction.edit.success.chat') }}
+                    </button>
+                </div>
+            </div>
+        </BaseModal>
+    </ProfileLayoutWithTabs>
+
+    <!-- Modals -->
+    <CategoryModal
+        v-model:show="showCategoryModal"
+        :initial-data="{ category: productData.category }"
+        @save="handleCategorySelect"
+    />
+
+    <AddBuyerModal
+        v-model:show="showAddBuyerModal"
+        :role="partiesData.role === 'buyer' ? 'Seller' : 'Buyer'"
+        :subtitle="$t('transaction.addBuyerModal.subtitle')"
+        @save="handleBuyerSelect"
+    />
+
+    <!-- Popups -->
+    <DeliveryAddressPopup
+        :show="showDeliveryAddressPopup"
+        :initial-data="{ address: deliveryData.address }"
+        :role="partiesData.role"
+        :parties-id="partiesData.role === 'buyer' ? partiesData.buyer?.id : partiesData.seller?.id"
+        :countries="props.countries"
+        @close="showDeliveryAddressPopup = false"
+        @save="handleAddressSelect"
+    />
+
+    <ShippingPopup
+        :show="showShippingPopup"
+        :initial-data="deliveryData.shipping"
+        @close="showShippingPopup = false"
+        @save="handleShippingSelect"
+    />
+
+    <TimeToConfirmPopup
+        :show="showTimeToConfirmPopup"
+        :initial-data="{ timeToConfirm: deliveryData.timeToConfirm }"
+        @close="showTimeToConfirmPopup = false"
+        @save="handleTimeToConfirmSelect"
+    />
+
+    <PaymentDeadlinePopup
+        :show="showPaymentDeadlinePopup"
+        :initial-data="{ paymentDeadline: deliveryData.paymentDeadline }"
+        @close="showPaymentDeadlinePopup = false"
+        @save="handlePaymentDeadlineSelect"
+    />
+
+    <DescriptionPopup
+        :show="showDescriptionPopup"
+        :initial-data="{ description: deliveryData.description, files: deliveryData.files }"
+        @close="showDescriptionPopup = false"
+        @save="handleDescriptionSave"
+    />
+</template> 

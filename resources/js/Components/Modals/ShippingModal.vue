@@ -6,6 +6,7 @@ import Icon from '@/Components/Icon.vue';
 import { router } from '@inertiajs/vue3';
 import { useToast } from '../../composables/useToast.js';
 import axios from 'axios';
+import TextInput from '../TextInput.vue';
 
 const { t } = useI18n();
 const { showToast } = useToast();
@@ -118,59 +119,44 @@ const submitShipping = async () => {
     <BaseModal 
         :show="show" 
         @close="$emit('close')"
-        title="Delivery To Post Office"
+        :title="$t('shipping.details')"
         :showCloseButton="true"
     >
         <div class="space-y-6">
-            <!-- Tracking Code -->
-            <div>
-                <label class="block text-white text-sm font-medium mb-2">
-                    {{ $t('shipping.trackingCode') }}
-                </label>
-                <input
+            <TextInput
                     v-model="form.trackingCode"
-                    type="text"
+                :label="$t('shipping.trackingCode')"
                     :placeholder="$t('shipping.trackingCode')"
-                    class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                icon="ticket"
+                :required="true"
                 />
-            </div>
 
-            <!-- Website -->
-            <div>
-                <label class="block text-white text-sm font-medium mb-2">
-                    {{ $t('shipping.website') }}
-                </label>
-                <input
+            <TextInput
                     v-model="form.website"
-                    type="text"
+                :label="$t('shipping.website')"
                     :placeholder="$t('shipping.website')"
-                    class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                icon="global"
                 />
-            </div>
 
-            <!-- Description -->
-            <div>
-                <label class="block text-white text-sm font-medium mb-2">
-                    {{ $t('shipping.description') }}
-                </label>
-                <textarea
+            <TextInput
                     v-model="form.description"
+                :label="$t('shipping.description')"
                     :placeholder="$t('shipping.description')"
-                    rows="4"
-                    class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
-                ></textarea>
-            </div>
+                type="textarea"
+                icon="message-text"
+                :rows="4"
+            />
 
             <!-- Upload Receipt -->
             <div>
-                <label class="block text-white text-sm font-medium mb-4">
+                <label class="block text-ex-white text-sm font-medium mb-4">
                     {{ $t('shipping.pleaseUploadPostalReceipt') }}
                 </label>
                 
                 <!-- Upload Button -->
                 <div class="mb-4">
-                    <label class="cursor-pointer inline-flex items-center px-6 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white hover:bg-gray-700 transition-colors">
-                        <div class="w-5 h-5 mr-2">
+                    <label class="cursor-pointer inline-flex items-center px-6 py-3 bg-ex-gray-dark border border-ex-gray-dark rounded-lg text-ex-white hover:bg-ex-gray-dark/80 transition-colors">
+                        <div class="w-5 h-5 mr-2 text-ex-white">
                             <Icon name="Upload" />
                         </div>
                         {{ $t('shipping.uploadFile') }}
@@ -189,13 +175,13 @@ const submitShipping = async () => {
                     <img
                         :src="form.receiptPreview"
                         :alt="$t('shipping.postalReceipt')"
-                        class="w-full max-w-md mx-auto rounded-lg border border-gray-700"
+                        class="w-full max-w-md mx-auto rounded-lg border border-ex-gray-dark"
                     />
                     <button
                         @click="removeFile"
-                        class="absolute top-2 right-2 w-8 h-8 bg-red-600 rounded-full flex items-center justify-center text-white hover:bg-red-700 transition-colors"
+                        class="absolute top-2 right-2 w-8 h-8 bg-ex-danger rounded-full flex items-center justify-center text-white hover:bg-red-700 transition-colors"
                     >
-                        <div class="w-4 h-4 text-red-300">
+                        <div class="w-4 h-4">
                             <Icon name="Trash" />
                         </div>
                     </button>
@@ -207,7 +193,7 @@ const submitShipping = async () => {
                 <button
                     @click="submitShipping"
                     :disabled="!canSubmit || isSubmitting"
-                    class="w-full py-4 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 disabled:bg-gray-600 disabled:cursor-not-allowed transition-colors"
+                    class="w-full py-4 bg-ex-success text-white font-semibold rounded-lg hover:bg-green-700 disabled:bg-ex-gray-dark disabled:cursor-not-allowed transition-colors"
                 >
                     <span v-if="isSubmitting">{{ $t('shipping.submitting') }}...</span>
                     <span v-else>{{ $t('shipping.done') }}</span>
