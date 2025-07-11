@@ -118,22 +118,24 @@ const formatPrice = (price) => {
             <div class="max-w-md mx-auto">
                 
                 <!-- Product Summary Section -->
-                <div class="p-6 border-b border-ex-gray2 dark:border-dark-ex-gray2">
-                    <div class="flex items-center gap-3">
-                        <div class="bg-ex-gray2 dark:bg-dark-ex-gray2 p-3 rounded-xl">
-                            <Icon name="box" size="xl" class="text-ex-black1 dark:text-dark-ex-black1" />
-                        </div>
-                        <div class="flex items-center justify-between flex-1">
-                            <span class="text-ex-white dark:text-dark-ex-black font-semibold text-lg">
-                                {{ $t('payment.productSummary') }}
-                            </span>
-                            <Icon name="arrow-right" size="lg" class="text-ex-gray4 dark:text-dark-ex-gray4" />
-                        </div>
+                <div class="p-6 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl">
+                <div class="flex items-center gap-3">
+                    <div class="mt-2">
+                        <Icon name="box-tick" size="2xl" class="text-ex-black1 dark:text-dark-ex-black1" />
+                    </div>
+                    <div class="flex items-center justify-between flex-1">
+                        <span class="text-ex-white dark:text-dark-ex-black font-semibold text-lg">
+                            {{ $t('payment.productSummary') }}
+                        </span>
+                        <!-- <Icon name="arrow-right" size="lg" class="text-ex-gray4 dark:text-dark-ex-gray4" /> -->
                     </div>
                 </div>
 
+                 <!-- divider -->
+                 <div class="h-[1px] bg-ex-gray2 dark:bg-dark-ex-gray2 mt-6"></div>
+
                 <!-- Transaction Details -->
-                <div class="p-6 space-y-6">
+                <div class="p-6 space-y-6 mt-6">
                     <!-- Product Info -->
                     <div>
                         <h2 class="text-ex-white dark:text-dark-ex-black font-bold text-xl mb-2">
@@ -190,32 +192,36 @@ const formatPrice = (price) => {
                         </div>
                     </div>
                 </div>
+                </div>
 
                 <!-- Delivery Details Section -->
-                <div class="border-t border-ex-gray2 dark:border-dark-ex-gray2 p-6">
+                <div class="mt-3 p-6 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl">
                     <div class="flex items-center gap-3 mb-6">
-                        <div class="bg-ex-gray2 dark:bg-dark-ex-gray2 p-3 rounded-xl">
-                            <Icon name="box" size="xl" class="text-ex-black1 dark:text-dark-ex-black1" />
+                        <div class="mt-2">
+                            <Icon name="box-tick" size="2xl" class="text-ex-black1 dark:text-dark-ex-black1" />
                         </div>
                         <div class="flex items-center justify-between flex-1">
                             <span class="text-ex-white dark:text-dark-ex-black font-semibold text-lg">
                                 {{ $t('payment.deliveryDetails') }}
                             </span>
-                            <Icon name="arrow-right" size="lg" class="text-ex-gray4 dark:text-dark-ex-gray4" />
+                            <!-- <Icon name="arrow-right" size="lg" class="text-ex-gray4 dark:text-dark-ex-gray4" /> -->
                         </div>
                     </div>
 
-                    <div class="space-y-4">
+                    <!-- divider -->
+                    <div class="h-[1px] bg-ex-gray2 dark:bg-dark-ex-gray2"></div>
+
+                    <div class="space-y-4 mt-6">
                         <!-- Delivery Address -->
                         <div class="flex items-start gap-3">
-                            <div class="bg-ex-gray2 dark:bg-dark-ex-gray2 p-2 rounded-lg">
-                                <Icon name="location" size="lg" class="text-ex-black1 dark:text-dark-ex-black1" />
+                            <div class="">
+                                <Icon name="map-gps-navigation-03" size="2xl" class="text-ex-black1 dark:text-dark-ex-black1" />
                             </div>
                             <div>
-                                <h4 class="text-ex-white dark:text-dark-ex-black font-semibold mb-1">
+                                <h4 class="text-ex-gray4 dark:text-dark-ex-gray4 font-semibold mb-1">
                                     {{ $t('payment.deliveryAddress') }}
                                 </h4>
-                                <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
+                                <p class="text-ex-white dark:text-dark-ex-black text-sm">
                                     {{ transaction.delivery_address || 'Estonia-Harju-4996 Jadewood Farms' }}<br>
                                     {{ transaction.delivery_city || 'New Brunswick, Nj 08901' }}
                                 </p>
@@ -224,12 +230,12 @@ const formatPrice = (price) => {
 
                         <!-- Time Left to Confirm -->
                         <div class="flex items-start gap-3">
-                            <div class="bg-ex-gray2 dark:bg-dark-ex-gray2 p-2 rounded-lg">
-                                <Icon name="timer" size="lg" class="text-ex-black1 dark:text-dark-ex-black1" />
+                            <div class="">
+                                <Icon name="timer-pause" size="2xl" class="text-ex-black1 dark:text-dark-ex-black1" />
                             </div>
                             <div class="flex items-center justify-between flex-1">
                                 <div>
-                                    <h4 class="text-ex-white dark:text-dark-ex-black font-semibold mb-1">
+                                    <h4 class="text-ex-gray4 dark:text-dark-ex-gray4 font-semibold mb-1">
                                         {{ $t('payment.timeLeftToConfirm') }}
                                     </h4>
                                 </div>
@@ -239,11 +245,14 @@ const formatPrice = (price) => {
                             </div>
                         </div>
 
+                        <!-- divider -->
+                        <div class="h-[1px] bg-ex-gray2 dark:bg-dark-ex-gray2"></div>
+
                         <!-- Shipping Details -->
-                        <div class="bg-ex-gray2 dark:bg-dark-ex-gray2 rounded-xl p-4 space-y-3">
+                        <div class="space-y-3">
                             <div class="flex items-center gap-3">
-                                <div class="bg-ex-black dark:bg-dark-ex-white p-2 rounded-lg">
-                                    <Icon name="truck" size="lg" class="text-ex-white dark:text-dark-ex-black" />
+                                <div class="">
+                                    <Icon name="truck-tick" size="2xl" class="text-ex-black1 dark:text-dark-ex-black1" />
                                 </div>
                                 <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
                                     {{ $t('payment.shippingPost') }}
@@ -251,7 +260,7 @@ const formatPrice = (price) => {
                             </div>
 
                             <!-- Shipping Provider -->
-                            <div class="flex items-center justify-between">
+                            <div class="flex items-center justify-between border border-ex-gray2 dark:border-dark-ex-gray2 p-3 rounded-xl">
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
                                     {{ $t('payment.shippingDelivery') }}
                                 </span>
@@ -261,7 +270,7 @@ const formatPrice = (price) => {
                             </div>
 
                             <!-- Delivery Time -->
-                            <div class="flex items-center justify-between">
+                            <div class="flex items-center justify-between border border-ex-gray2 dark:border-dark-ex-gray2 p-3 rounded-xl">
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
                                     {{ $t('payment.deliveryTimeToPost') }}
                                 </span>
@@ -271,7 +280,7 @@ const formatPrice = (price) => {
                             </div>
 
                             <!-- Shipping Cost Responsibility -->
-                            <div class="flex items-center justify-between">
+                            <div class="flex items-center justify-between border border-ex-gray2 dark:border-dark-ex-gray2 p-3 rounded-xl">
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
                                     {{ $t('payment.shippingCostQuestion') }}
                                 </span>
