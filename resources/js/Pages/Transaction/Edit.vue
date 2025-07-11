@@ -44,8 +44,8 @@ const productData = ref({
     categoryName: props.transaction.product?.category || '',
     categoryId: props.transaction.product?.category_id || '',
     title: props.transaction.product?.name || '',
-    productLink: props.transaction.product?.url || '',
-    price: props.transaction.product?.price || props.transaction.price || '',
+    productLink: props.transaction.product?.fullUrl || '',
+    price: props.transaction.price || '',
     condition: props.transaction.product?.condition || 'used'
 });
 
@@ -53,21 +53,21 @@ const partiesData = ref({
     role: props.transaction.type === 'buy' ? 'buyer' : 'seller',
     buyer: props.transaction.buyer || null,
     seller: props.transaction.seller || null,
-    isPublic: props.transaction.is_public || false
+    isPublic: props.transaction.type === 'public'
 });
 
 const deliveryData = ref({
-    address: props.transaction.delivery_details?.address || props.transaction.delivery?.address || '',
+    address: props.transaction.delivery_details?.formatted_address || props.transaction.delivery_address || '',
     shipping: {
-        payer: props.transaction.delivery_details?.shipping_cost_on || 'buyer',
+        payer: props.transaction.delivery_details?.shipping_cost_on || props.transaction.shipping_cost_on || 'buyer',
         timeToPost: props.transaction.delivery_details?.shipping_time_hours ? `${props.transaction.delivery_details.shipping_time_hours}h` : '2h',
-        provider: props.transaction.shipping_company || props.transaction.delivery_details?.shipping_company || null,
-        cost: props.transaction.delivery_details?.shipping_cost || 0
+        provider: props.transaction.delivery_details?.shipping_company || props.transaction.shipping_company || null,
+        cost: props.transaction.delivery_details?.shipping_company?.price || props.transaction.shipping_company?.price || 0
     },
-    timeToConfirm: props.transaction.confirmation_deadline || props.transaction.timeToConfirm || null,
-    paymentDeadline: props.transaction.payment_deadline || props.transaction.paymentDeadline || null,
+    timeToConfirm: props.transaction.confirmation_deadline || null,
+    paymentDeadline: props.transaction.payment_deadline || null,
     description: props.transaction.description || '',
-    files: []
+    files: props.transaction.files || []
 });
 
 // Handle tab changes
@@ -92,9 +92,31 @@ const updateTransaction = async () => {
 
         // Prepare the transaction data
         const transactionData = {
-            product: productData.value,
-            parties: partiesData.value,
-            delivery: deliveryData.value
+            product: {
+                categoryId: productData.value.categoryId,
+                title: productData.value.title,
+                productLink: productData.value.productLink,
+                price: productData.value.price,
+                condition: productData.value.condition
+            },
+            parties: {
+                role: partiesData.value.role,
+                buyer: partiesData.value.buyer ? { id: partiesData.value.buyer.id } : null,
+                seller: partiesData.value.seller ? { id: partiesData.value.seller.id } : null,
+                isPublic: partiesData.value.isPublic
+            },
+            delivery: {
+                address: deliveryData.value.address,
+                shipping: {
+                    payer: deliveryData.value.shipping.payer,
+                    timeToPost: deliveryData.value.shipping.timeToPost,
+                    provider: deliveryData.value.shipping.provider ? { id: deliveryData.value.shipping.provider.id } : null,
+                    cost: deliveryData.value.shipping.cost
+                },
+                timeToConfirm: deliveryData.value.timeToConfirm,
+                paymentDeadline: deliveryData.value.paymentDeadline,
+                description: deliveryData.value.description
+            }
         };
 
         let requestData;
@@ -106,10 +128,10 @@ const updateTransaction = async () => {
             requestData = new FormData();
             
             // Append all non-file data as JSON strings
-            requestData.append('product', JSON.stringify(productData.value));
-            requestData.append('parties', JSON.stringify(partiesData.value));
+            requestData.append('product', JSON.stringify(transactionData.product));
+            requestData.append('parties', JSON.stringify(transactionData.parties));
             requestData.append('delivery', JSON.stringify({
-                ...deliveryData.value,
+                ...transactionData.delivery,
                 files: [] // Remove files from delivery data as they'll be sent separately
             }));
             requestData.append('_method', 'PUT');

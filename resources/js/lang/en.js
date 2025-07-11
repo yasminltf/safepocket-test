@@ -74,7 +74,6 @@ export default {
         verification: 'Verification',
         address: 'Address',
         bank: 'Bank',
-        support: 'Support',
         userId: 'User ID',
         completedTransactions: 'Completed Transactions',
         totalTransactions: 'Total Transactions',
@@ -575,12 +574,23 @@ export default {
     },
     support: {
         title: 'Support',
-        security: 'Security',
         create_ticket: 'Create New Ticket',
+        submit_ticket: 'Submit Ticket',
+        new_ticket_prompt: 'To create a new support ticket, please type your message below and click send.',
+        waiting_for_supporter_title: 'Waiting To Find Supporter',
+        waiting_for_supporter_message: 'We Have Received Your Message. Our Support Team Will Respond To You As Soon As Possible. Please Wait A Moment.',
+        create_new_ticket: 'Create New Ticket',
+        security: 'Security',
+        form: {
+            title: 'Title',
+            category: 'Category',
+            priority: 'Priority',
+            message: 'Message',
+        },
         status: {
             pending: 'Pending',
             completed: 'Completed',
-            closed: 'Closed'
+            closed: 'Closed',
         }
     },
     dashboard: {

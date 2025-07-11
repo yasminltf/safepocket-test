@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\SupportTicket;
+use App\Policies\SupportTicketPolicy;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\URL;
@@ -26,5 +29,7 @@ class AppServiceProvider extends ServiceProvider
         if(config('app.env') === 'production' || config('app.force_https')) {
             URL::forceScheme('https');
         }
+        
+        Gate::policy(SupportTicket::class, SupportTicketPolicy::class);
     }
 }

@@ -140,7 +140,9 @@ Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSucce
 
     // Support routes
     Route::get('/support', [SupportController::class, 'index'])->name('support.index');
+    Route::get('/support/create', [SupportController::class, 'create'])->name('support.create');
     Route::post('/support', [SupportController::class, 'store'])->name('support.store');
+    Route::get('/support/{ticket}', [SupportController::class, 'show'])->name('support.show');
     Route::put('/support/{ticket}', [SupportController::class, 'update'])->name('support.update');
     Route::post('/support/{ticket}/reply', [SupportController::class, 'reply'])->name('support.reply');
 });
