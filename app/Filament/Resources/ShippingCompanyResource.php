@@ -30,8 +30,7 @@ class ShippingCompanyResource extends Resource
                     ->image()
                     ->directory('shipping-logos')
                     ->disk('public')
-                    ->preserveFilenames()
-                    ->maxSize(2048),
+                    ->preserveFilenames(),
                 Forms\Components\TextInput::make('price')->numeric()->required(),
                 Forms\Components\TextInput::make('phone'),
                 Forms\Components\TextInput::make('email'),

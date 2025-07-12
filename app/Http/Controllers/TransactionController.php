@@ -1287,7 +1287,18 @@ class TransactionController extends Controller
      */
     public function getShippingProviders()
     {
-        $shippingProviders = ShippingCompany::where('is_active', true)->get();
+        $shippingProviders = ShippingCompany::where('is_active', true)->get()->map(function($provider) {
+            return [
+                'id' => $provider->id,
+                'name' => $provider->name,
+                'logo_url' => $provider->logo_url,
+                'price' => $provider->price,
+                'phone' => $provider->phone,
+                'email' => $provider->email,
+                'website' => $provider->website,
+                'description' => $provider->description,
+            ];
+        });
         
         return response()->json([
             'shippingProviders' => $shippingProviders

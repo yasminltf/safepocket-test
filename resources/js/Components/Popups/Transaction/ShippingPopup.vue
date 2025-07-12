@@ -41,7 +41,7 @@ const fetchShippingProviders = async () => {
         providers.value = response.data.shippingProviders.map(provider => ({
             id: provider.id,
             name: provider.name,
-            logo: provider.image,
+            logo: provider.logo_url,
             cost: `${provider.price} EUR(S)`
         }));
     } catch (err) {
@@ -157,7 +157,13 @@ const save = () => {
                     >
                         <div class="flex items-center gap-4">
                             <div class="w-12 h-12 rounded-full bg-ex-black2 dark:bg-dark-ex-gray2 p-0.5 border border-ex-black1 dark:border-dark-ex-gray2 flex items-center justify-center overflow-hidden">
-                                <img :src="provider.logo" :alt="provider.name" class="w-full h-full object-cover rounded-full" />
+                                <img 
+                                    :src="provider.logo" 
+                                    :alt="provider.name" 
+                                    class="w-full h-full object-contain rounded-full"
+                                    @error="console.error('Failed to load image:', provider.logo)"
+                                    @load="console.log('Image loaded successfully:', provider.logo)"
+                                />
                             </div>
                             <div>
                                 <div class="font-medium text-white">{{ provider.name }}</div>
