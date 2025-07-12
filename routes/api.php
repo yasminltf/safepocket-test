@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\TransactionController;
+use App\Models\TimeOption;
 
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 
@@ -13,4 +14,17 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/transactions/{id}', [TransactionController::class, 'apiShow'])->name('api.transactions.show');
     Route::post('/transactions/{id}/ship', [TransactionController::class, 'ship'])->name('transactions.ship');
     Route::post('/transactions/{id}/confirm-delivery', [TransactionController::class, 'confirmDelivery'])->name('transaction.confirm-delivery');
+});
+
+Route::get('/time-options', function () {
+    $options = TimeOption::all()->groupBy('type')->map(function ($group) {
+        return $group->sortBy('order')->values()->map(function ($item) {
+            return [
+                'id' => $item->id,
+                'value' => $item->value,
+                'order' => $item->order,
+            ];
+        });
+    });
+    return response()->json($options);
 });

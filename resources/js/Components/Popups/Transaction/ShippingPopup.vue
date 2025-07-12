@@ -21,6 +21,18 @@ const error = ref(null);
 
 const { t } = useI18n();
 
+const deliveryTimes = ref([]);
+
+const fetchTimeOptions = async () => {
+    try {
+        const response = await axios.get('/api/time-options');
+        deliveryTimes.value = response.data.delivery?.map(opt => opt.value) || [];
+    } catch (err) {
+        console.error('Error fetching delivery times:', err);
+        deliveryTimes.value = ['1h', '2h', '4h', '6h', '8h', '12h', '24h', '48h', '72h', '96h']; // fallback
+    }
+};
+
 const fetchShippingProviders = async () => {
     try {
         isLoading.value = true;
@@ -41,13 +53,12 @@ const fetchShippingProviders = async () => {
 };
 
 onMounted(() => {
+    fetchTimeOptions();
     fetchShippingProviders();
-    
     // Initialize values from props if available
     if (props.initialData) {
         payer.value = props.initialData.payer || 'buyer';
         timeToPost.value = props.initialData.timeToPost || '2h';
-        
         if (props.initialData.provider) {
             // We'll set the selected provider when the data is loaded
             const providerId = props.initialData.provider.id;
@@ -108,7 +119,7 @@ const save = () => {
             <div>
                 <h3 class="text-xl font-bold mb-4">{{ t('transaction.shippingPopup.deliveryTimeToPost') }}</h3>
                 <div class="flex gap-2 flex-nowrap overflow-x-scroll overflow-y-hidden scrollbar-hide scrollbar-transparent">
-                    <button v-for="time in ['1h', '2h', '4h', '6h', '8h', '12h', '24h', '48h', '72h', '96h']" :key="time"
+                    <button v-for="time in deliveryTimes" :key="time"
                         class=" px-6 py-4 rounded-xl text-center"
                         :class="timeToPost === time ? 'bg-ex-black2 dark:bg-dark-ex-gray2 text-ex-white dark:text-dark-ex-black3' : 'bg-ex-black1 dark:bg-dark-ex-gray1 text-ex-gray5 dark:text-dark-ex-gray5'"
                         @click="timeToPost = time"
