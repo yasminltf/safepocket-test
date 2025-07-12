@@ -652,6 +652,20 @@ export default {
             newAddress: 'New Address',
             savedAddress: 'Saved Address'
         },
+        shippingPopup: {
+            title: "Shipping/Post",
+            subtitle: "Please Specify The Shipping Provider.",
+            shippingCost: "Shipping Cost?",
+            buyer: "Buyer (Me)",
+            seller: "Seller",
+            shippingCostOnMe: "The Shipping Cost Is On Me.",
+            deliveryTimeToPost: "Delivery Time To Post",
+            shippingDelivery: "Shipping Delivery",
+            tryAgain: "Try Again",
+            done: "Done",
+            errorLoadingProviders: "Failed to load shipping providers",
+            selectProvider: "Please select a shipping provider."
+        },
         tabs: {
             product: 'Product',
             parties: 'Parties',

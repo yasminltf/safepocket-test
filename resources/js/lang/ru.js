@@ -628,6 +628,20 @@ export default {
             chatWith: 'Чат с',
             edit: 'Редактировать транзакцию',
             close: 'Закрыть транзакцию'
+        },
+        shippingPopup: {
+            title: "Доставка/Почта",
+            subtitle: "Пожалуйста, укажите поставщика доставки.",
+            shippingCost: "Стоимость доставки?",
+            buyer: "Покупатель (я)",
+            seller: "Продавец",
+            shippingCostOnMe: "Стоимость доставки на мне.",
+            deliveryTimeToPost: "Время до отправки",
+            shippingDelivery: "Доставка",
+            tryAgain: "Попробовать снова",
+            done: "Готово",
+            errorLoadingProviders: "Не удалось загрузить поставщиков доставки",
+            selectProvider: "Пожалуйста, выберите поставщика доставки."
         }
     },
     payment: {

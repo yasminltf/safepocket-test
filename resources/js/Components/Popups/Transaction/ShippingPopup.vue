@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import BasePopup from '@/Components/Popups/BasePopup.vue';
 import Icon from '@/Components/Icon.vue';
 import axios from 'axios';
@@ -17,6 +18,8 @@ const selectedProvider = ref(null);
 const providers = ref([]);
 const isLoading = ref(false);
 const error = ref(null);
+
+const { t } = useI18n();
 
 const fetchShippingProviders = async () => {
     try {
@@ -73,37 +76,37 @@ const save = () => {
 <template>
     <BasePopup 
         :show="show" 
-        title="Shipping/Post"
-        subtitle="Please Specify The Shipping Provider."
+        :title="t('transaction.shippingPopup.title')"
+        :subtitle="t('transaction.shippingPopup.subtitle')"
         @close="$emit('close')"
         :floating="false"
     >
         <div class="space-y-8">
             <div>
-                <h3 class="text-xl font-bold mb-4">Shipping Cost?</h3>
+                <h3 class="text-xl font-bold mb-4">{{ t('transaction.shippingPopup.shippingCost') }}</h3>
                 <div class="flex gap-4 bg-ex-black1 dark:bg-dark-ex-gray1 rounded-xl p-1">
                     <button 
                         class="flex-1 py-3 rounded-xl text-center"
                         :class="payer === 'buyer' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : ''"
                         @click="payer = 'buyer'"
                     >
-                        Buyer (Me)
+                        {{ t('transaction.shippingPopup.buyer') }}
                     </button>
                     <button 
                         class="flex-1 py-3 rounded-xl text-center"
                         :class="payer === 'seller' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : ''"
                         @click="payer = 'seller'"
                     >
-                        Seller
+                        {{ t('transaction.shippingPopup.seller') }}
                     </button>
                 </div>
-                <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5 mt-2 font-bold">The Shipping Cost Is On Me.</div>
+                <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5 mt-2 font-bold">{{ t('transaction.shippingPopup.shippingCostOnMe') }}</div>
             </div>
 
             <div class="w-full h-[1px] bg-ex-gray2 dark:bg-dark-ex-gray2"></div>
 
             <div>
-                <h3 class="text-xl font-bold mb-4">Delivery Time To Post</h3>
+                <h3 class="text-xl font-bold mb-4">{{ t('transaction.shippingPopup.deliveryTimeToPost') }}</h3>
                 <div class="flex gap-2 flex-nowrap overflow-x-scroll overflow-y-hidden scrollbar-hide scrollbar-transparent">
                     <button v-for="time in ['1h', '2h', '4h', '6h', '8h', '12h', '24h', '48h', '72h', '96h']" :key="time"
                         class=" px-6 py-4 rounded-xl text-center"
@@ -113,13 +116,13 @@ const save = () => {
                         {{ time }}
                     </button>
                 </div>
-                <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5 mt-2">The Shipping Cost Is On Me.</div>
+                <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5 mt-2">{{ t('transaction.shippingPopup.shippingCostOnMe') }}</div>
             </div>
 
             <div class="w-full h-[1px] bg-ex-gray2 dark:bg-dark-ex-gray2"></div>
 
             <div>
-                <h3 class="text-xl font-bold mb-4">Shipping Delivery</h3>
+                <h3 class="text-xl font-bold mb-4">{{ t('transaction.shippingPopup.shippingDelivery') }}</h3>
                 
                 <!-- Loading state -->
                 <div v-if="isLoading" class="flex justify-center items-center py-10">
@@ -128,9 +131,9 @@ const save = () => {
                 
                 <!-- Error state -->
                 <div v-else-if="error" class="bg-ex-danger bg-opacity-10 text-ex-danger p-4 rounded-xl text-center">
-                    {{ error }}
+                    {{ t('transaction.shippingPopup.errorLoadingProviders') }}
                     <button @click="fetchShippingProviders" class="mt-2 bg-ex-success dark:bg-dark-ex-success text-white px-4 py-2 rounded-xl">
-                        Try Again
+                        {{ t('transaction.shippingPopup.tryAgain') }}
                     </button>
                 </div>
                 
@@ -165,7 +168,7 @@ const save = () => {
             class="w-full bg-ex-success dark:bg-dark-ex-success text-black font-bold rounded-2xl py-4 mt-8 flex items-center justify-center text-lg"
             :disabled="!selectedProvider || isLoading"
         >
-            Done
+            {{ t('transaction.shippingPopup.done') }}
         </button>
     </BasePopup>
 </template> 

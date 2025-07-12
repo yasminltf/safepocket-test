@@ -627,6 +627,20 @@ export default {
             chatWith: 'Vestle kasutajaga',
             edit: 'Muuda tehingut',
             close: 'Sulge tehing'
+        },
+        shippingPopup: {
+            title: "Saatmine/Post",
+            subtitle: "Palun täpsustage saatmispakkuja.",
+            shippingCost: "Saatmiskulu?",
+            buyer: "Ostja (mina)",
+            seller: "Müüja",
+            shippingCostOnMe: "Saatmiskulu on minu kanda.",
+            deliveryTimeToPost: "Saatmise aeg",
+            shippingDelivery: "Saatmine",
+            tryAgain: "Proovi uuesti",
+            done: "Valmis",
+            errorLoadingProviders: "Saatmispakkujate laadimine ebaõnnestus",
+            selectProvider: "Palun valige saatmispakkuja."
         }
     },
     payment: {
