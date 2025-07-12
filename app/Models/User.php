@@ -95,8 +95,7 @@ class User extends Authenticatable implements FilamentUser
     public function canCreateTransaction()
     {
         $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
-        $addressVerified = $this->addresses->where('status', 'verified')->count() > 0;
-        return $this->email_verified_at !== null && $phoneVerified && $this->isPersonalInfoComplete() && $addressVerified;
+        return $this->email_verified_at !== null && $phoneVerified && $this->isPersonalInfoComplete();
     }
 
     public function isPersonalInfoComplete()
