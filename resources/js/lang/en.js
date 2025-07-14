@@ -28,7 +28,10 @@ export default {
         genericError: 'An error occurred. Please try again.',
         sessionTerminated: 'Session terminated successfully',
         passwordChanged: 'Password changed successfully',
-        pinChanged: 'PIN code changed successfully'
+        pinChanged: 'PIN code changed successfully',
+        transactionConfirmed: 'Transaction confirmed successfully',
+        transactionCancelled: 'Transaction cancelled successfully',
+        transactionClosed: 'Transaction closed successfully'
     },
     settings: {
         darkMode: 'Dark Mode',

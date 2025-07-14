@@ -1,7 +1,7 @@
 <script setup>
 import BasePopup from '@/Components/Popups/BasePopup.vue';
 
-defineProps({
+const props = defineProps({
     show: {
         type: Boolean,
         required: true
@@ -25,6 +25,18 @@ defineProps({
     refuseText: {
         type: String,
         required: true
+    },
+    isUserConfirmed: {
+        type: Boolean,
+        default: false
+    },
+    confirmationDeadline: {
+        type: String,
+        default: null
+    },
+    transactionId: {
+        type: Number,
+        required: true
     }
 });
 
@@ -43,13 +55,15 @@ const emit = defineEmits(['close', 'confirm', 'refuse']);
             <div class="flex items-center justify-center gap-4">
                 <button
                     @click="emit('refuse')"
-                    class="px-6 py-3 rounded-xl bg-ex-black1 dark:bg-dark-ex-gray1 text-ex-gray4 dark:text-dark-ex-gray5 text-sm font-medium transition-colors hover:bg-opacity-80"
+                    :disabled="isUserConfirmed"
+                    class="px-6 py-3 rounded-xl bg-ex-error dark:bg-dark-ex-error text-white text-sm font-medium transition-colors hover:bg-opacity-80 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     {{ refuseText }}
                 </button>
                 <button
                     @click="emit('confirm')"
-                    class="px-6 py-3 rounded-xl bg-ex-warning dark:bg-dark-ex-warning text-ex-black3 dark:text-dark-ex-black3 text-sm font-medium transition-colors hover:bg-opacity-80"
+                    :disabled="isUserConfirmed"
+                    class="px-6 py-3 rounded-xl bg-ex-warning dark:bg-dark-ex-warning text-ex-black3 dark:text-dark-ex-black3 text-sm font-medium transition-colors hover:bg-opacity-80 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     {{ confirmText }}
                 </button>

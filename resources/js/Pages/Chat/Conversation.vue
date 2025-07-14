@@ -15,6 +15,9 @@ import WaitForShippingPopup from '@/Components/Chat/Popups/WaitForShippingPopup.
 import CloseTransactionPopup from '@/Components/Chat/Popups/CloseTransactionPopup.vue';
 import { useI18n } from 'vue-i18n';
 import ChatOptionsTooltip from "@/Components/Chat/ChatOptionsTooltip.vue";
+import axios from 'axios';
+import { useToast } from '@/composables/useToast.js';
+const { showError, showSuccess } = useToast();
 
 const { t } = useI18n();
 
@@ -169,21 +172,32 @@ const steps = computed(() => {
 });
 
 const isStepDisabled = (step) => {
-    const isCompletedOrActive = step.completed || step.active;
-
-    if (!isCompletedOrActive) {
-        return true; // Future steps are disabled
+    // If transaction is canceled, all buttons should be disabled
+    if (props.transaction.status === 'canceled') {
+        return true;
     }
 
     switch (step.key) {
         case 'confirmation':
-            // Can always view confirmation details
-            return false;
+            // Disable if user is creator OR if transaction has moved past confirmation stage
+            return isCreator.value || !step.active;
         case 'payment':
+            const isPaymentCompletedOrActive = step.completed || step.active;
+            if (!isPaymentCompletedOrActive) {
+                return true; // Future steps are disabled
+            }
             return !isBuyer.value && !step.completed;
         case 'shipping':
+            const isShippingCompletedOrActive = step.completed || step.active;
+            if (!isShippingCompletedOrActive) {
+                return true; // Future steps are disabled
+            }
             return isBuyer.value && !step.completed;
         case 'delivery':
+            const isDeliveryCompletedOrActive = step.completed || step.active;
+            if (!isDeliveryCompletedOrActive) {
+                return true; // Future steps are disabled
+            }
             return !isBuyer.value && !step.completed;
         case 'completed':
             return true; // Always disabled
@@ -192,9 +206,24 @@ const isStepDisabled = (step) => {
     }
 };
 
+// Check if current user is the creator of the transaction
+const isCreator = computed(() => props.transaction.createdBy === props.transaction.currentUserId);
+
+// Check if current user has already confirmed the transaction
+const isUserConfirmed = computed(() => {
+    const currentUserId = props.transaction.currentUserId;
+    const confirmed = Array.isArray(props.transaction.confirmedUsers) ? props.transaction.confirmedUsers : [];
+    return confirmed.includes(currentUserId);
+});
+
+// Only allow the party who has not confirmed yet and is not the creator to open the confirmation popup
+const canShowConfirmationPopup = computed(() => {
+    return !isUserConfirmed.value && !isCreator.value && props.transaction.status === 'waiting_confirmation';
+});
+
 const handleStepClick = (step) => {
     if (isStepDisabled(step) && !step.active) return;
-
+    if (step.key === 'confirmation' && !canShowConfirmationPopup.value) return;
     switch (step.key) {
         case 'confirmation':
             modalState.value.confirmation = true;
@@ -222,18 +251,40 @@ const handleStepClick = (step) => {
     }
 };
 
-
-const handleConfirmation = (confirm) => {
-    const routeName = confirm ? 'transaction.confirm' : 'transaction.refuse';
-    router.post(route(routeName, { id: props.transaction.id }), {}, {
-        onSuccess: () => {
+const handleConfirmation = async (confirm) => {
+    if (isUserConfirmed.value) return;
+    if (confirm) {
+        try {
+            const response = await axios.post(route('transaction.confirm', { id: props.transaction.id }));
+            if (response.data.success) {
+                showSuccess(t('toast.transactionConfirmed'));
+                modalState.value.confirmation = false;
+                // Refresh only the transaction data without full page reload
+                router.reload({ only: ['transaction'] });
+            } else {
+                showError(response.data.message || t('toast.genericError'));
+                modalState.value.confirmation = false;
+            }
+        } catch (error) {
+            showError(error.response?.data?.message || t('toast.genericError'));
             modalState.value.confirmation = false;
-            router.reload({ only: ['transaction'] });
-        },
-        onError: (errors) => {
-            console.error(errors);
         }
-    });
+    } else {
+        try {
+            const response = await axios.post(route('transaction.refuse', { id: props.transaction.id }));
+            if (response.data.success) {
+                showSuccess(t('toast.transactionCancelled'));
+                modalState.value.confirmation = false;
+                router.reload({ only: ['transaction'] });
+            } else {
+                showError(response.data.message || t('toast.genericError'));
+                modalState.value.confirmation = false;
+            }
+        } catch (error) {
+            showError(error.response?.data?.message || t('toast.genericError'));
+            modalState.value.confirmation = false;
+        }
+    }
 };
 
 const handleShippingSubmit = (formData) => {
@@ -316,6 +367,11 @@ const handleCloseTransactionConfirm = async () => {
 watch(modalState, (newState) => {
     console.log('Modal state changed:', newState);
 }, { deep: true });
+
+// Get confirmation deadline for the user who hasn't confirmed yet
+const confirmationDeadline = computed(() => {
+    return props.transaction.confirmation_deadline || '--:--';
+});
 </script>
 
 <template>
@@ -446,12 +502,17 @@ watch(modalState, (newState) => {
                         <div class="overflow-x-auto scrollbar-hide">
                             <div class="flex items-center min-w-max gap-2">
                                 <template v-for="(step, index) in steps" :key="index">
-                                    <button
-                                        @click="handleStepClick(step)"
-                                        class="flex items-center gap-2 px-4 py-2 rounded-xl cursor-pointer transition-colors bg-ex-black1 dark:bg-dark-ex-white text-ex-black1 hover:bg-opacity-80"
-                                        :class="getStepClass(step)"
-                                        :disabled="isStepDisabled(step) && !step.active"
-                                    >
+                                                                    <button
+                                    @click="handleStepClick(step)"
+                                    class="flex items-center gap-2 px-4 py-2 rounded-xl transition-colors bg-ex-black1 dark:bg-dark-ex-white text-ex-black1"
+                                    :class="[
+                                        getStepClass(step),
+                                        isStepDisabled(step) || transaction.status === 'canceled' 
+                                            ? 'opacity-50 cursor-not-allowed' 
+                                            : 'cursor-pointer hover:bg-opacity-80'
+                                    ]"
+                                    :disabled="isStepDisabled(step) || transaction.status === 'canceled'"
+                                >
                                         <span class="text-xs whitespace-nowrap">{{ step.title }}</span>
                                     </button>
                                     <div v-if="index < steps.length - 1" class="text-ex-gray4 dark:text-dark-ex-gray5">
@@ -494,11 +555,14 @@ watch(modalState, (newState) => {
             @close="modalState.confirmation = false"
             @confirm="handleConfirmation(true)"
             @refuse="handleConfirmation(false)"
-            time="16:50"
+            :time="confirmationDeadline"
             :title="$t('chat.popups.confirmation.title')"
-            :message="$t('chat.popups.confirmation.message', { time: '16:50' })"
+            :message="$t('chat.popups.confirmation.message', { time: confirmationDeadline })"
             :confirm-text="$t('chat.popups.confirmation.confirm')"
             :refuse-text="$t('chat.popups.confirmation.refuse')"
+            :is-user-confirmed="isUserConfirmed"
+            :confirmation-deadline="confirmationDeadline"
+            :transaction-id="transaction.id"
         />
 
         <PaymentPopup

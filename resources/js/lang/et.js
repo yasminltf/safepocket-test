@@ -28,7 +28,10 @@ export default {
         genericError: 'Tekkis viga. Palun proovige uuesti.',
         sessionTerminated: 'Seanss lõpetatud edukalt',
         passwordChanged: 'Parool muudetud edukalt',
-        pinChanged: 'PIN-kood muudetud edukalt'
+        pinChanged: 'PIN-kood muudetud edukalt',
+        transactionConfirmed: 'Tehing kinnitatud edukalt',
+        transactionCancelled: 'Tehing tühistatud edukalt',
+        transactionClosed: 'Tehing suletud edukalt'
     },
     settings: {
         darkMode: 'Tume režiim',

@@ -28,7 +28,10 @@ export default {
         genericError: 'Произошла ошибка. Пожалуйста, попробуйте еще раз.',
         sessionTerminated: 'Сессия успешно завершена',
         passwordChanged: 'Пароль успешно изменен',
-        pinChanged: 'PIN-код успешно изменен'
+        pinChanged: 'PIN-код успешно изменен',
+        transactionConfirmed: 'Транзакция успешно подтверждена',
+        transactionCancelled: 'Транзакция успешно отменена',
+        transactionClosed: 'Транзакция успешно закрыта'
     },
     settings: {
         darkMode: 'Темный режим',
