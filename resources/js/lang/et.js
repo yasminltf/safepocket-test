@@ -586,6 +586,21 @@ export default {
                 viewTransaction: 'Vaata Tehingut',
                 backToHome: 'Tagasi Avavaatele'
             },
+            transactionSuccess: {
+                title: 'Tehing loodud',
+                successMessage: 'Tehing edukalt loodud.',
+                waitingForConfirmation: 'Ootan {buyerName} tehingu kinnitamist',
+                transactionNumber: 'Teie tehing loodi numbriga:',
+                copyLink: 'Kopeeri link',
+                share: 'Jaga',
+                timeLeft: '{time} {unit} järel',
+                minutes: 'Minutit',
+                hours: 'Tundi',
+                days: 'Päeva',
+                minute: 'Minut',
+                hour: 'Tund',
+                day: 'Päev'
+            },
             error: 'Tehingu loomisel tekkis viga'
         },
         edit: {
@@ -635,9 +650,11 @@ export default {
             title: "Saatmine/Post",
             subtitle: "Palun täpsustage saatmispakkuja.",
             shippingCost: "Saatmiskulu?",
-            buyer: "Ostja (mina)",
+            buyer: "Ostja",
             seller: "Müüja",
             shippingCostOnMe: "Saatmiskulu on minu kanda.",
+            shippingCostOnBuyer: "Saatmiskulu on ostja kanda.",
+            shippingCostOnSeller: "Saatmiskulu on müüja kanda.",
             deliveryTimeToPost: "Saatmise aeg",
             shippingDelivery: "Saatmine",
             tryAgain: "Proovi uuesti",

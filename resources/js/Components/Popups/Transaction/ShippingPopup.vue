@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BasePopup from '@/Components/Popups/BasePopup.vue';
 import Icon from '@/Components/Icon.vue';
@@ -7,7 +7,11 @@ import axios from 'axios';
 
 const props = defineProps({
     show: Boolean,
-    initialData: Object
+    initialData: Object,
+    role: {
+        type: String,
+        default: 'seller' // Default to seller if not provided
+    }
 });
 
 const emit = defineEmits(['close', 'save']);
@@ -22,6 +26,25 @@ const error = ref(null);
 const { t } = useI18n();
 
 const deliveryTimes = ref([]);
+
+// Computed properties for dynamic text based on user role
+const buyerButtonText = computed(() => {
+    return props.role === 'buyer' ? t('transaction.shippingPopup.buyer') + ' (Me)' : t('transaction.shippingPopup.buyer');
+});
+
+const sellerButtonText = computed(() => {
+    return props.role === 'seller' ? t('transaction.shippingPopup.seller') + ' (Me)' : t('transaction.shippingPopup.seller');
+});
+
+const shippingCostText = computed(() => {
+    if (payer.value === 'buyer' && props.role === 'buyer') {
+        return t('transaction.shippingPopup.shippingCostOnMe');
+    } else if (payer.value === 'seller' && props.role === 'seller') {
+        return t('transaction.shippingPopup.shippingCostOnMe');
+    } else {
+        return payer.value === 'buyer' ? t('transaction.shippingPopup.shippingCostOnBuyer') : t('transaction.shippingPopup.shippingCostOnSeller');
+    }
+});
 
 const fetchTimeOptions = async () => {
     try {
@@ -101,17 +124,17 @@ const save = () => {
                         :class="payer === 'buyer' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : ''"
                         @click="payer = 'buyer'"
                     >
-                        {{ t('transaction.shippingPopup.buyer') }}
+                        {{ buyerButtonText }}
                     </button>
                     <button 
                         class="flex-1 py-3 rounded-xl text-center"
                         :class="payer === 'seller' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : ''"
                         @click="payer = 'seller'"
                     >
-                        {{ t('transaction.shippingPopup.seller') }}
+                        {{ sellerButtonText }}
                     </button>
                 </div>
-                <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5 mt-2 font-bold">{{ t('transaction.shippingPopup.shippingCostOnMe') }}</div>
+                <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5 mt-2 font-bold">{{ shippingCostText }}</div>
             </div>
 
             <div class="w-full h-[1px] bg-ex-gray2 dark:bg-dark-ex-gray2"></div>

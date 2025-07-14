@@ -587,6 +587,21 @@ export default {
                 viewTransaction: 'Просмотреть Транзакцию',
                 backToHome: 'Вернуться на Главную'
             },
+            transactionSuccess: {
+                title: 'Транзакция создана',
+                successMessage: 'Транзакция успешно создана.',
+                waitingForConfirmation: 'Ожидание подтверждения транзакции от {buyerName}',
+                transactionNumber: 'Ваша транзакция была создана с номером:',
+                copyLink: 'Копировать ссылку',
+                share: 'Поделиться',
+                timeLeft: '{time} {unit} осталось',
+                minutes: 'Минут',
+                hours: 'Часов',
+                days: 'Дней',
+                minute: 'Минута',
+                hour: 'Час',
+                day: 'День'
+            },
             error: 'Произошла ошибка при создании транзакции'
         },
         edit: {
@@ -636,9 +651,11 @@ export default {
             title: "Доставка/Почта",
             subtitle: "Пожалуйста, укажите поставщика доставки.",
             shippingCost: "Стоимость доставки?",
-            buyer: "Покупатель (я)",
+            buyer: "Покупатель",
             seller: "Продавец",
             shippingCostOnMe: "Стоимость доставки на мне.",
+            shippingCostOnBuyer: "Стоимость доставки на покупателе.",
+            shippingCostOnSeller: "Стоимость доставки на продавце.",
             deliveryTimeToPost: "Время до отправки",
             shippingDelivery: "Доставка",
             tryAgain: "Попробовать снова",

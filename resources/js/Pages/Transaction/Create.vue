@@ -661,6 +661,7 @@ partiesData.value.seller = {
     <ShippingPopup
         :show="showShippingPopup"
         :initial-data="deliveryData.shipping"
+        :role="partiesData.role"
         @close="showShippingPopup = false"
         @save="handleShippingSelect"
     />

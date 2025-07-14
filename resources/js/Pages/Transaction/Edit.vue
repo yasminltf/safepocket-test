@@ -640,6 +640,7 @@ const showSellerDropdown = ref(false);
     <ShippingPopup
         :show="showShippingPopup"
         :initial-data="deliveryData.shipping"
+        :role="partiesData.role"
         @close="showShippingPopup = false"
         @save="handleShippingSelect"
     />
