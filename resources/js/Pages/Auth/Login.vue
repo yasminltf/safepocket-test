@@ -110,17 +110,15 @@ const loginForm = useForm({
 });
 
 const signupForm = useForm({
-    full_name: '',
     email: '',
     password: '',
     password_confirmation: '',
-    accept_terms: false,
 });
 
 const checkCantSubmit = () => {
-    return !signupForm.full_name ||
-     !signupForm.email ||
-     !signupForm.accept_terms;
+    return !signupForm.email ||
+     !signupForm.password ||
+     !signupForm.password_confirmation;
 };
 
 const loginSubmit = () => {
@@ -136,26 +134,13 @@ const loginSubmit = () => {
 };
 
 const signupSubmit = () => {
-    // Set the verification email to the current form email
-    verificationEmail.value = signupForm.email;
-    
-    console.log('Submitting signup form:', signupForm.data());
-    
-    // Show verification message immediately to provide instant feedback
-    showVerificationMessage.value = true;
-    
-    // Submit the form
-    signupForm.post(route('signup.store'), {
+    signupForm.post(route('register'), {
         preserveScroll: true,
         onSuccess: () => {
-            console.log('Signup success');
-            // Form will be reset automatically since we're getting a fresh page
+            showVerificationMessage.value = true;
         },
         onError: (errors) => {
-            console.error('Signup errors:', errors);
-            // If there are errors, hide the verification message
             showVerificationMessage.value = false;
-            // Keep the form data on error, just reset sensitive fields
             signupForm.reset('password', 'password_confirmation');
         }
     });
@@ -347,72 +332,38 @@ const handleGoogleAuth = () => {
                 <!-- Signup Form -->
                 <div v-else>
                     <form @submit.prevent="signupSubmit" class="space-y-6">
-                        <!-- CSRF Token Field (hidden) -->
-                        <input type="hidden" name="_token" :value="$page.props.csrf_token">
-                        
-                        <!-- Full Name Field -->
-                        <div class="space-y-2">
-                            <label class="block text-ex-black1 dark:text-ex-white text-lg">{{ lang.profile.fullName }}</label>
-                            <div class="relative">
-                                <div class="absolute left-4 top-1/2 -translate-y-1/2">
-                                    <div class="text-ex-gray5">
-                                        <Icon name="Profile-3" size="2xl" />
-                                    </div>
-                                </div>
-                                <input 
-                                    v-model="signupForm.full_name" 
-                                    type="text" 
-                                    :placeholder="lang.auth.enterFullName" 
-                                    class="w-full bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-4 py-4 placeholder-ex-gray5 border border-ex-black1 focus:outline-none focus:border-ex-info"
-                                    required
-                                />
-                            </div>
-                            <div v-if="signupForm.errors.full_name" class="text-ex-error text-sm mt-1">
-                                {{ signupForm.errors.full_name }}
-                            </div>
-                        </div>
-
-                        <!-- Email Field -->
-                        <div class="space-y-2">
-                            <label class="block text-ex-black1 dark:text-ex-white text-lg">{{ lang.profile.email }}</label>
-                            <div class="relative">
-                                <div class="absolute left-4 top-1/2 -translate-y-1/2">
-                                    <div class="text-ex-gray5">
-                                        <Icon name="Message-3" size="2xl" />
-                                    </div>
-                                </div>
-                                <input 
-                                    v-model="signupForm.email" 
-                                    type="email" 
-                                    :placeholder="lang.auth.enterEmail" 
-                                    class="w-full bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-4 py-4 placeholder-ex-gray5 border border-ex-black1 focus:outline-none focus:border-ex-info"
-                                    required
-                                />
-                            </div>
-                            <div v-if="signupForm.errors.email" class="text-ex-error text-sm mt-1">
-                                {{ signupForm.errors.email }}
-                            </div>
-                        </div>
-
-                        <label class="flex items-center gap-2">
-                            <div class="relative w-5 h-5">
-                                <input type="checkbox" v-model="signupForm.accept_terms"
-                                    class="peer absolute opacity-0 w-5 h-5" required />
-                                <div
-                                    class="w-5 h-5 border-2 border-ex-gray5 rounded-md peer-checked:bg-ex-info peer-checked:border-ex-info transition-all">
-                                </div>
-                                <Icon name="check"
-                                    class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white opacity-0 peer-checked:opacity-100 transition-opacity"
-                                    size="sm" />
-                            </div>
-                            <span class="text-ex-black1 dark:text-ex-white font-semibold text-sm">{{ lang.auth.acceptTerms }}</span>
-                        </label>
-                        <div v-if="signupForm.errors.accept_terms" class="text-ex-error text-sm mt-1">
-                            {{ signupForm.errors.accept_terms }}
-                        </div>
-
-                        <button type="submit" class="w-full bg-ex-success text-ex-white rounded-xl py-3 font-semibold disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-ex-gray2 dark:disabled:bg-dark-ex-gray2"
-                            :disabled="signupForm.processing || checkCantSubmit()">
+                        <TextInput
+                            v-model="signupForm.email"
+                            label="Email"
+                            type="email"
+                            placeholder="Enter your email"
+                            icon="Message-3"
+                            required
+                            :error="signupForm.errors.email"
+                        />
+                        <TextInput
+                            v-model="signupForm.password"
+                            label="Password"
+                            type="password"
+                            placeholder="Enter your password"
+                            icon="lock-7"
+                            required
+                            :error="signupForm.errors.password"
+                        />
+                        <TextInput
+                            v-model="signupForm.password_confirmation"
+                            label="Confirm Password"
+                            type="password"
+                            placeholder="Confirm your password"
+                            icon="lock-7"
+                            required
+                            :error="signupForm.errors.password_confirmation"
+                        />
+                        <button
+                            type="submit"
+                            class="w-full bg-ex-success text-ex-white rounded-xl py-3 font-semibold disabled:opacity-50"
+                            :disabled="signupForm.processing"
+                        >
                             {{ lang.auth.signup }}
                         </button>
                     </form>
