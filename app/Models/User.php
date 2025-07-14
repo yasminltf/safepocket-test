@@ -208,6 +208,14 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
+     * Get transaction invoices for this user
+     */
+    public function transactionInvoices()
+    {
+        return $this->hasMany(TransactionInvoice::class);
+    }
+
+    /**
      * Get bank accounts for this user
      */
     public function bankAccounts()
