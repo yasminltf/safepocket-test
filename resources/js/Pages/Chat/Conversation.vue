@@ -8,6 +8,7 @@ import SystemMessage from '@/Components/Chat/SystemMessage.vue';
 import ConfirmationPopup from '@/Components/Chat/Popups/ConfirmationPopup.vue';
 import AddressPopup from '@/Components/Chat/Popups/AddressPopup.vue';
 import PaymentPopup from '@/Components/Chat/Popups/PaymentPopup.vue';
+import BuyerPaymentPopup from '@/Components/Popups/Chat/BuyerPaymentPopup.vue';
 import ShippingPopup from '@/Components/Chat/Popups/ShippingPopup.vue';
 import ShippingReceiptPopup from '@/Components/Chat/Popups/ShippingReceiptPopup.vue';
 import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
@@ -74,6 +75,7 @@ const modalState = ref({
     confirmation: false,
     address: false,
     payment: false,
+    buyerPayment: false,
     shipping: false,
     waitForShipping: false, // New modal state
     shippingReceipt: false,
@@ -230,7 +232,7 @@ const handleStepClick = (step) => {
             break;
         case 'payment':
             if (isBuyer.value && step.active) {
-                router.get(route('transaction.payment', { id: props.transaction.id }));
+                modalState.value.buyerPayment = true; // Show buyer payment popup
             } else {
                 modalState.value.payment = true; // Show details/status
             }
@@ -309,6 +311,28 @@ const handleDeliveryConfirm = () => {
             console.error('Failed to confirm delivery', errors);
         }
     });
+};
+
+const handleBuyerPaymentPay = () => {
+    modalState.value.buyerPayment = false;
+    router.get(route('transaction.payment', { id: props.transaction.id }));
+};
+
+const handleBuyerPaymentRefuse = async () => {
+    try {
+        const response = await axios.post(route('transaction.refuse', { id: props.transaction.id }));
+        if (response.data.success) {
+            showSuccess(t('toast.transactionCancelled'));
+            modalState.value.buyerPayment = false;
+            router.reload({ only: ['transaction'] });
+        } else {
+            showError(response.data.message || t('toast.genericError'));
+            modalState.value.buyerPayment = false;
+        }
+    } catch (error) {
+        showError(error.response?.data?.message || t('toast.genericError'));
+        modalState.value.buyerPayment = false;
+    }
 };
 
 let isTooltipToggled = ref(false);
@@ -578,6 +602,16 @@ const confirmationDeadline = computed(() => {
             :message="$t('chat.popups.payment.message', { time: '16:50', price: chat.price })"
             :pay-text="$t('chat.popups.payment.pay')"
             :refuse-text="$t('chat.popups.payment.refuse')"
+        />
+
+        <BuyerPaymentPopup
+            :show="modalState.buyerPayment"
+            :transaction="transaction"
+            :price="transaction.price"
+            :payment-deadline="transaction.payment_deadline || '--:--'"
+            @close="modalState.buyerPayment = false"
+            @pay="handleBuyerPaymentPay"
+            @refuse="handleBuyerPaymentRefuse"
         />
 
         <ShippingPopup

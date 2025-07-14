@@ -439,6 +439,12 @@ export default {
                 pay: 'Maksa kohe',
                 refuse: 'Tühista'
             },
+            buyerPayment: {
+                title: 'Ostja makse',
+                message: 'Peate maksma ostuhinna ${price} kuni {time}.',
+                pay: 'Maksa ${price}',
+                refuse: 'Keeldu'
+            },
             shipping: {
                 title: 'Tarneinfo',
                 message: 'Palun oodake, kuni {sellerName} saadab toote. Müüjal on aega kuni {time} paki saatmiseks.',

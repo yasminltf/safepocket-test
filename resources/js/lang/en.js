@@ -552,6 +552,12 @@ export default {
                 pay: 'Pay Now',
                 refuse: 'Cancel'
             },
+            buyerPayment: {
+                title: 'Buyer Payment',
+                message: 'You Must Pay The Purchase Price Of ${price} By {time}.',
+                pay: 'Pay ${price}',
+                refuse: 'Refuse'
+            },
             shipping: {
                 title: 'Seller Send',
                 message: 'It\'s time to send the package to the buyer, {sellerName}. You have {time} to send the package.'
