@@ -316,8 +316,15 @@ const handleShippingSubmit = (formData) => {
     });
 };
 
-const handleDeliveryConfirm = () => {
-    router.post(route('transaction.confirm-delivery', { id: props.transaction.id }), {}, {
+const handleDeliveryConfirm = (imageFile) => {
+    const formData = new FormData();
+    formData.append('_token', document.querySelector('meta[name="csrf-token"]').getAttribute('content'));
+    
+    if (imageFile) {
+        formData.append('delivery_image', imageFile);
+    }
+    
+    router.post(route('transaction.confirm-delivery', { id: props.transaction.id }), formData, {
         onSuccess: () => {
             modalState.value.deliveryConfirmation = false;
             router.reload({ only: ['transaction'] });
@@ -659,6 +666,12 @@ const confirmationDeadline = computed(() => {
             :show="modalState.deliveryConfirmation"
             @close="modalState.deliveryConfirmation = false"
             @confirm="handleDeliveryConfirm"
+            @report-problem="() => {
+                modalState.deliveryConfirmation = false;
+                router.visit(route('support.create'), {
+                    data: { transaction_id: transaction.id }
+                });
+            }"
             :title="$t('chat.popups.deliveryConfirmation.title')"
             :message="$t('chat.popups.deliveryConfirmation.message')"
             :confirm-text="$t('chat.popups.deliveryConfirmation.confirm')"

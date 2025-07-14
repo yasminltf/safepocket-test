@@ -6,8 +6,12 @@ import ConfirmationStep from '@/Components/Transaction/Steps/ConfirmationStep.vu
 import PaymentStep from '@/Components/Transaction/Steps/PaymentStep.vue';
 import ShippingStep from '@/Components/Transaction/Steps/ShippingStep.vue';
 import DeliveryStep from '@/Components/Transaction/Steps/DeliveryStep.vue';
+import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
 import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import axios from 'axios';
+import { useToast } from '@/composables/useToast.js';
+const { showSuccess, showError } = useToast();
 
 const { t } = useI18n();
 
@@ -60,6 +64,9 @@ const expandedSteps = ref({
     4: false
 });
 
+// Modal state
+const showDeliveryConfirmation = ref(false);
+
 // Toggle step expansion - fix the step number handling
 const toggleStepExpand = (stepNumber) => {
     expandedSteps.value[stepNumber] = !expandedSteps.value[stepNumber];
@@ -69,6 +76,27 @@ const toggleStepExpand = (stepNumber) => {
 const handleTransactionUpdated = () => {
     // Optionally refresh the page or update local state
     window.location.reload();
+};
+
+// Handle delivery confirmation
+const handleDeliveryConfirm = async (imageFile) => {
+    const formData = new FormData();
+    formData.append('_token', document.querySelector('meta[name="csrf-token"]').getAttribute('content'));
+    if (imageFile) {
+        formData.append('delivery_image', imageFile);
+    }
+    try {
+        const response = await axios.post(route('transaction.confirm-delivery', { id: props.transaction.id }), formData);
+        if (response.data.success) {
+            showSuccess('Transaction completed successfully!');
+            showDeliveryConfirmation.value = false;
+            window.location.reload();
+        } else {
+            showError(response.data.message || 'Something went wrong.');
+        }
+    } catch (error) {
+        showError(error.response?.data?.message || 'Something went wrong.');
+    }
 };
 
 // Get step status based on transaction status
@@ -247,6 +275,7 @@ const getStatusIcon = (status) => {
                             :is-expanded="expandedSteps[4]"
                             @toggle-expand="() => toggleStepExpand(4)"
                             @transaction-updated="handleTransactionUpdated"
+                            @show-delivery-confirmation="showDeliveryConfirmation = true"
                         />
                     </div>
                 </div>
@@ -514,5 +543,23 @@ const getStatusIcon = (status) => {
                 </div>
             </div>
         </div>
+        
+        <!-- Delivery Confirmation Popup -->
+        <DeliveryConfirmationPopup
+            :show="showDeliveryConfirmation"
+            @close="showDeliveryConfirmation = false"
+            @confirm="handleDeliveryConfirm"
+            @report-problem="() => {
+                showDeliveryConfirmation = false;
+                router.visit(route('support.create'), {
+                    data: { transaction_id: transaction.id }
+                });
+            }"
+            :title="$t('chat.popups.deliveryConfirmation.title')"
+            :message="$t('chat.popups.deliveryConfirmation.message')"
+            :confirm-text="$t('chat.popups.deliveryConfirmation.confirm')"
+            :report-problem-text="$t('chat.popups.deliveryConfirmation.reportProblem')"
+            :upload-file-text="$t('chat.popups.deliveryConfirmation.uploadFile')"
+        />
     </ProfileLayoutWithTabs>
 </template> 

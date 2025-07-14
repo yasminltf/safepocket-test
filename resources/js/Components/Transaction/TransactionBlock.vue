@@ -5,9 +5,13 @@ import ConfirmationStep from './Steps/ConfirmationStep.vue';
 import PaymentStep from './Steps/PaymentStep.vue';
 import ShippingStep from './Steps/ShippingStep.vue';
 import DeliveryStep from './Steps/DeliveryStep.vue';
-import { ref, onMounted, onUnmounted } from 'vue';
+import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
+import { ref, onMounted, onUnmounted, watch } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import axios from 'axios';
+import { useToast } from '@/composables/useToast.js';
+const { showSuccess, showError } = useToast();
 
 const { t } = useI18n();
 
@@ -31,6 +35,9 @@ const expandedSteps = ref({
 
 // Tooltip state
 const showTooltip = ref(false);
+
+// Modal state
+const showDeliveryConfirmation = ref(false);
 
 // Toggle main expansion
 const toggleExpand = () => {
@@ -95,6 +102,26 @@ const editTransaction = (event) => {
 const closeTransaction = () => {
     console.log('Close transaction:', props.transaction.id);
     // TODO: Implement close transaction functionality
+};
+
+const handleDeliveryConfirm = async (imageFile) => {
+    const formData = new FormData();
+    formData.append('_token', document.querySelector('meta[name="csrf-token"]').getAttribute('content'));
+    if (imageFile) {
+        formData.append('delivery_image', imageFile);
+    }
+    try {
+        const response = await axios.post(route('transaction.confirm-delivery', { id: props.transaction.id }), formData);
+        if (response.data.success) {
+            showSuccess('Transaction completed successfully!');
+            showDeliveryConfirmation.value = false;
+            window.location.reload();
+        } else {
+            showError(response.data.message || 'Something went wrong.');
+        }
+    } catch (error) {
+        showError(error.response?.data?.message || 'Something went wrong.');
+    }
 };
 
 // Get other party name for tooltip
@@ -336,9 +363,28 @@ const getStatusIcon = (status) => {
                         :is-expanded="expandedSteps[4]"
                         @toggle-expand="toggleStepExpand(4)"
                         @transaction-updated="handleTransactionUpdated"
+                        @show-delivery-confirmation="showDeliveryConfirmation = true"
                     />
                 </div>
             </div>
         </div>
+        
+        <!-- Delivery Confirmation Popup -->
+        <DeliveryConfirmationPopup
+            :show="showDeliveryConfirmation"
+            @close="showDeliveryConfirmation = false"
+            @confirm="handleDeliveryConfirm"
+            @report-problem="() => {
+                showDeliveryConfirmation = false;
+                router.visit(route('support.create'), {
+                    data: { transaction_id: transaction.id }
+                });
+            }"
+            :title="$t('chat.popups.deliveryConfirmation.title')"
+            :message="$t('chat.popups.deliveryConfirmation.message')"
+            :confirm-text="$t('chat.popups.deliveryConfirmation.confirm')"
+            :report-problem-text="$t('chat.popups.deliveryConfirmation.reportProblem')"
+            :upload-file-text="$t('chat.popups.deliveryConfirmation.uploadFile')"
+        />
     </div>
 </template>

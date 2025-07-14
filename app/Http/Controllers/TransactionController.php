@@ -1461,16 +1461,36 @@ class TransactionController extends Controller
                 ], 400);
             }
 
+            // Handle delivery image upload if provided
+            $deliveryImagePath = null;
+            if ($request->hasFile('delivery_image')) {
+                $file = $request->file('delivery_image');
+                
+                // Validate file
+                $request->validate([
+                    'delivery_image' => 'image|mimes:jpeg,png,jpg,gif|max:5120' // 5MB max
+                ]);
+                
+                // Store the file
+                $deliveryImagePath = $file->store('delivery-images', 'private');
+            }
+
             // Update transaction status to delivered
             $transaction->update([
                 'status' => \App\TransactionStatus::DELIVERED->value,
             ]);
 
-            // Update shipping record with delivered_at timestamp
+            // Update shipping record with delivered_at timestamp and delivery image
             if ($transaction->shipping) {
-                $transaction->shipping->update([
+                $updateData = [
                     'delivered_at' => now()
-                ]);
+                ];
+                
+                if ($deliveryImagePath) {
+                    $updateData['delivery_image_path'] = $deliveryImagePath;
+                }
+                
+                $transaction->shipping->update($updateData);
             }
 
             return response()->json([
@@ -1479,6 +1499,12 @@ class TransactionController extends Controller
                 'transaction' => $this->formatTransactionForFrontend($transaction, $user)
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
         } catch (\Exception $e) {
             Log::error('Delivery confirmation failed: ' . $e->getMessage());
             return response()->json([
