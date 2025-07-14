@@ -39,6 +39,9 @@ const tabs = [
 
 const activeTab = ref(props.activeTab);
 
+// Debug: Log the transaction data structure
+console.log('Transaction data:', props.transaction);
+
 // Initialize with existing transaction data
 const productData = ref({
     categoryName: props.transaction.product?.category || '',
@@ -253,7 +256,7 @@ const showSellerDropdown = ref(false);
                                 <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ productData.categoryName || t('transaction.create.product.categoryDescription') }}</div>
                             </div>
                         </div>
-                        <div :class="productData.categoryId ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                        <div :class="productData.categoryName ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
                             <Icon name="Tick-Square" size="2xl" />
                         </div>
                     </div>
@@ -526,7 +529,7 @@ const showSellerDropdown = ref(false);
                                 </div>
                             </div>
                         </div>
-                        <div :class="deliveryData.paymentDeadline ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                        <div :class="deliveryData.paymentDeadline && deliveryData.paymentDeadline !== '' ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
                             <Icon name="Tick-Square" size="2xl" />
                         </div>
                     </div>
@@ -543,7 +546,7 @@ const showSellerDropdown = ref(false);
                                 </div>
                             </div>
                         </div>
-                        <div :class="deliveryData.description ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                        <div :class="deliveryData.description && deliveryData.description.trim() !== '' ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
                             <Icon name="Tick-Square" size="2xl" />
                         </div>
                     </div>
@@ -615,7 +618,12 @@ const showSellerDropdown = ref(false);
     <!-- Modals -->
     <CategoryModal
         v-model:show="showCategoryModal"
-        :initial-data="{ category: productData.category }"
+        :initial-data="{ 
+            category: productData.categoryId ? {
+                id: productData.categoryId,
+                name: productData.categoryName
+            } : null
+        }"
         @save="handleCategorySelect"
     />
 

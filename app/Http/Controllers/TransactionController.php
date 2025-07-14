@@ -433,11 +433,11 @@ class TransactionController extends Controller
     {
         $user = Auth::user();
         $transaction = \App\Models\Transaction::with([
-            'product',
-            'buyer',
-            'seller',
+            'product.category',
+            'buyer.phoneVerification',
+            'seller.phoneVerification',
             'shippingCompany',
-            'deliveryDetails'
+            'deliveryDetails.shippingCompany'
         ])->findOrFail($id);
 
         // Check if user is part of this transaction
@@ -455,7 +455,7 @@ class TransactionController extends Controller
         }
 
         return Inertia::render('Transaction/Edit', [
-            'transaction' => $transaction
+            'transaction' => $this->formatTransactionForFrontend($transaction, $user)
         ]);
     }
 
