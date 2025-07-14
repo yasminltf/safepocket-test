@@ -1213,38 +1213,19 @@ class TransactionController extends Controller
             ->take(10) // Get top 10 recent transaction partners
             ->values();
 
-            $query = User::whereIn('id', $recentTransactionUserIds);
-            
-            // Apply search filter if provided
-            if ($search) {
-                $query->where(function($q) use ($search) {
-                    $q->where('name', 'like', '%' . $search . '%')
-                      ->orWhere('username', 'like', '%' . $search . '%')
-                      ->orWhere('email', 'like', '%' . $search . '%');
-                });
-            }
-            
-            // If no recent transaction partners or search doesn't match, show some general users
-            $users = $query->limit(5)->get();
-            
-            // If we don't have enough users from recent transactions, fill with other users
-            if ($users->count() < 5) {
-                $additionalUsersQuery = User::where('id', '!=', $currentUser->id)
-                    ->whereNotIn('id', $recentTransactionUserIds->toArray());
-                
-                if ($search) {
-                    $additionalUsersQuery->where(function($q) use ($search) {
+            // If there's a search query, search all users
+            if ($search && strlen($search) > 0) {
+                $query = User::where('id', '!=', $currentUser->id)
+                    ->where(function($q) use ($search) {
                         $q->where('name', 'like', '%' . $search . '%')
                           ->orWhere('username', 'like', '%' . $search . '%')
                           ->orWhere('email', 'like', '%' . $search . '%');
                     });
-                }
                 
-                $additionalUsers = $additionalUsersQuery
-                    ->limit(5 - $users->count())
-                    ->get();
-                
-                $users = $users->concat($additionalUsers);
+                $users = $query->limit(10)->get();
+            } else {
+                // Only show recent transaction partners when no search
+                $users = User::whereIn('id', $recentTransactionUserIds)->limit(10)->get();
             }
                          
             $result = [];

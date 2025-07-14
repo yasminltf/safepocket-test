@@ -469,6 +469,9 @@ export default {
         details: 'Tehingu üksikasjad',
         id: 'Tehingu ID',
         recent_transactions: 'Tehingud, mida sa oled tehinguga läbi viinud',
+        searchResults: 'Otsingutulemused',
+        noRecentTransactions: 'Hiljutisi tehinguid ei leitud',
+        noSearchResults: 'Otsingule vastavaid kasutajaid ei leitud',
         deliveryAddressPopup: {
             newAddress: 'Uus aadress',
             savedAddress: 'Salvestatud aadress'

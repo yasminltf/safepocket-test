@@ -78,12 +78,12 @@ const canProceed = computed(() => {
             const baseRequirements = deliveryData.value.address &&
                                    deliveryData.value.shipping.provider &&
                                    deliveryData.value.timeToConfirm;
-            
+
             // If seller is creating the transaction, also require payment deadline
             if (partiesData.value.role === 'seller') {
                 return baseRequirements && deliveryData.value.paymentDeadline;
             }
-            
+
             return baseRequirements;
         default:
             return false;
@@ -129,7 +129,7 @@ const createTransaction = async () => {
         if (deliveryData.value.files && deliveryData.value.files.length > 0) {
             // Use FormData for file uploads
             requestData = new FormData();
-            
+
             // Append all non-file data as JSON strings
             requestData.append('product', JSON.stringify(productData.value));
             requestData.append('parties', JSON.stringify(partiesData.value));
@@ -137,7 +137,7 @@ const createTransaction = async () => {
                 ...deliveryData.value,
                 files: [] // Remove files from delivery data as they'll be sent separately
             }));
-            
+
             // Append files
             deliveryData.value.files.forEach((file, index) => {
                 requestData.append('files[]', file);
@@ -437,53 +437,56 @@ partiesData.value.seller = {
 
                             <!-- Other Party Section -->
                             <div class="flex items-center gap-4 flex-col rounded-3xl border border-ex-black1 dark:border-dark-ex-gray2 pt-4 mt-4">
-                                <div v-if="partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer"
-                                    class="w-full bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4"
-                                >
-                                    <div class="flex items-center justify-between">
-                                        <div class="flex items-center gap-4">
-                                            <img :src="(partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).avatar"
-                                                :alt="(partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).name"
-                                                class="w-12 h-12 rounded-full border border-ex-black1 dark:border-dark-ex-gray2 p-0.5"
-                                            />
-                                            <div>
-                                                <div class="flex items-center gap-2">
-                                                    <span class="font-medium text-white">{{ (partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).name }}</span>
-                                                    <div class="text-ex-success dark:text-dark-ex-success">
-                                                        <Icon v-if="(partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).verified" name="verify" size="sm" />
+                                <!-- Only show other party section if public access is not selected -->
+                                <div class="w-full" v-if="!partiesData.isPublic">
+                                    <div v-if="partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer"
+                                        class="w-full bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4"
+                                    >
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center gap-4">
+                                                <img :src="(partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).avatar"
+                                                    :alt="(partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).name"
+                                                    class="w-12 h-12 rounded-full border border-ex-black1 dark:border-dark-ex-gray2 p-0.5"
+                                                />
+                                                <div>
+                                                    <div class="flex items-center gap-2">
+                                                        <span class="font-medium text-white">{{ (partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).name }}</span>
+                                                        <div class="text-ex-success dark:text-dark-ex-success">
+                                                            <Icon v-if="(partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).verified" name="verify" size="sm" />
+                                                        </div>
+                                                    </div>
+                                                    <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">
+                                                        {{ (partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).username }}
                                                     </div>
                                                 </div>
-                                                <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">
-                                                    {{ (partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).username }}
-                                                </div>
+                                            </div>
+                                            <button @click="showAddBuyerModal = true"
+                                                class="text-ex-success dark:text-dark-ex-success"
+                                            >
+                                                <Icon name="Edit-Square-3" size="2xl" />
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <button v-else
+                                        class="w-full bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 flex items-center gap-4"
+                                        @click="showAddBuyerModal = true"
+                                    >
+                                        <div class="w-12 h-12 rounded-full bg-ex-black2 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray5 p-0.5 border border-ex-black1 dark:border-dark-ex-gray2 flex items-center justify-center">
+                                            <Icon name="Profile" size="2xl" />
+                                        </div>
+                                        <div class="flex-1 text-left">
+                                            <div class="text-ex-black1 dark:text-dark-ex-black1">
+                                                {{ partiesData.role === 'buyer' ? t('transaction.create.parties.addSeller') : t('transaction.create.parties.addBuyer') }}
+                                            </div>
+                                            <div class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm">
+                                                {{ t('transaction.create.parties.selectParty', { role: partiesData.role === 'buyer' ? t('transaction.role.seller').toLowerCase() : t('transaction.role.buyer').toLowerCase() }) }}
                                             </div>
                                         </div>
-                                        <button @click="showAddBuyerModal = true"
-                                            class="text-ex-success dark:text-dark-ex-success"
-                                        >
-                                            <Icon name="Edit-Square-3" size="2xl" />
-                                        </button>
-                                    </div>
+                                    </button>
+
+                                    <div class="w-[90%] h-[1px] bg-ex-gray1 dark:bg-dark-ex-gray2 mx-auto"></div>
                                 </div>
-
-                                <button v-else
-                                    class="w-full bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 flex items-center gap-4"
-                                    @click="showAddBuyerModal = true"
-                                >
-                                    <div class="w-12 h-12 rounded-full bg-ex-black2 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray5 p-0.5 border border-ex-black1 dark:border-dark-ex-gray2 flex items-center justify-center">
-                                        <Icon name="Profile" size="2xl" />
-                                    </div>
-                                    <div class="flex-1 text-left">
-                                        <div class="text-ex-black1 dark:text-dark-ex-black1">
-                                            {{ partiesData.role === 'buyer' ? t('transaction.create.parties.addSeller') : t('transaction.create.parties.addBuyer') }}
-                                        </div>
-                                        <div class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm">
-                                            {{ t('transaction.create.parties.selectParty', { role: partiesData.role === 'buyer' ? t('transaction.role.seller').toLowerCase() : t('transaction.role.buyer').toLowerCase() }) }}
-                                        </div>
-                                    </div>
-                                </button>
-
-                                <div class="w-[90%] h-[1px] bg-ex-gray1 dark:bg-dark-ex-gray2 mx-auto"></div>
 
                                 <div class="flex gap-4 w-full items-center justify-center bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
                                     <button

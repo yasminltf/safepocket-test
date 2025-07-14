@@ -644,6 +644,9 @@ export default {
         details: 'Transaction Details',
         id: 'Transaction ID',
         recent_transactions: 'People you had transaction with recently.',
+        searchResults: 'Search results',
+        noRecentTransactions: 'No recent transactions found',
+        noSearchResults: 'No users found matching your search',
         addBuyerModal: {
             title: 'Add Buyer',
             subtitle: 'Please Specify The User You Want To Add.'

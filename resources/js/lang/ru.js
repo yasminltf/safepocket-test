@@ -470,6 +470,9 @@ export default {
         details: 'Детали транзакции',
         id: 'ID транзакции',
         recent_transactions: 'Люди, с которыми вы в последнее время совершили транзакцию.',
+        searchResults: 'Результаты поиска',
+        noRecentTransactions: 'Недавние транзакции не найдены',
+        noSearchResults: 'Пользователи, соответствующие вашему поиску, не найдены',
         deliveryAddressPopup: {
             newAddress: 'Новый адрес',
             savedAddress: 'Сохраненный адрес'
