@@ -13,7 +13,8 @@ class SupportTicketPolicy
      */
     public function viewAny(User $user): bool
     {
-        return true;
+        // Allow admin users to view all tickets
+        return $user->canAccessPanel(filament()->getPanel('admin'));
     }
 
     /**
@@ -21,7 +22,8 @@ class SupportTicketPolicy
      */
     public function view(User $user, SupportTicket $supportTicket): bool
     {
-        return $user->id === $supportTicket->user_id;
+        // Allow admin users to view any ticket, or users to view their own tickets
+        return $user->canAccessPanel(filament()->getPanel('admin')) || $user->id === $supportTicket->user_id;
     }
 
     /**
@@ -29,7 +31,8 @@ class SupportTicketPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        // Allow admin users to create tickets
+        return $user->canAccessPanel(filament()->getPanel('admin'));
     }
 
     /**
@@ -37,7 +40,8 @@ class SupportTicketPolicy
      */
     public function update(User $user, SupportTicket $supportTicket): bool
     {
-        return $user->id === $supportTicket->user_id;
+        // Allow admin users to update any ticket, or users to update their own tickets
+        return $user->canAccessPanel(filament()->getPanel('admin')) || $user->id === $supportTicket->user_id;
     }
 
     /**
@@ -45,7 +49,8 @@ class SupportTicketPolicy
      */
     public function delete(User $user, SupportTicket $supportTicket): bool
     {
-        return false;
+        // Allow admin users to delete tickets
+        return $user->canAccessPanel(filament()->getPanel('admin'));
     }
 
     /**
@@ -53,7 +58,8 @@ class SupportTicketPolicy
      */
     public function restore(User $user, SupportTicket $supportTicket): bool
     {
-        return false;
+        // Allow admin users to restore tickets
+        return $user->canAccessPanel(filament()->getPanel('admin'));
     }
 
     /**
@@ -61,6 +67,7 @@ class SupportTicketPolicy
      */
     public function forceDelete(User $user, SupportTicket $supportTicket): bool
     {
-        return false;
+        // Allow admin users to permanently delete tickets
+        return $user->canAccessPanel(filament()->getPanel('admin'));
     }
 }

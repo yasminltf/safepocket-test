@@ -864,5 +864,26 @@ export default {
         receiptLabel: 'Saatekviitung',
         addressTitle: 'Saaja aadress',
         deliveryAddress: 'Tarneaadress'
+    },
+    support: {
+        title: 'Tugi',
+        create_ticket: 'Loo uus pilet',
+        submit_ticket: 'Esita pilet',
+        new_ticket_prompt: 'Uue tugipileti loomiseks kirjutage oma sõnum alla ja klõpsake saada.',
+        waiting_for_supporter_title: 'Ootan toe leidmist',
+        waiting_for_supporter_message: 'Oleme teie sõnumi saanud. Meie toe meeskond vastab teile niipea kui võimalik. Palun oodake hetke.',
+        create_new_ticket: 'Loo uus pilet',
+        security: 'Turvalisus',
+        form: {
+            title: 'Pealkiri',
+            category: 'Kategooria',
+            priority: 'Prioriteet',
+            message: 'Sõnum',
+        },
+        status: {
+            pending: 'Ootel',
+            completed: 'Lõpetatud',
+            closed: 'Suletud',
+        }
     }
 };
