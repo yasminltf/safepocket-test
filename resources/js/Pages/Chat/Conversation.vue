@@ -188,19 +188,34 @@ const isStepDisabled = (step) => {
             if (!isPaymentCompletedOrActive) {
                 return true; // Future steps are disabled
             }
-            return !isBuyer.value && !step.completed;
+            // If step is completed, disable for everyone (can't take action on completed step)
+            if (step.completed) {
+                return true;
+            }
+            // If step is active, only buyer can interact
+            return !isBuyer.value;
         case 'shipping':
             const isShippingCompletedOrActive = step.completed || step.active;
             if (!isShippingCompletedOrActive) {
                 return true; // Future steps are disabled
             }
-            return isBuyer.value && !step.completed;
+            // If step is completed, disable for everyone (can't take action on completed step)
+            if (step.completed) {
+                return true;
+            }
+            // If step is active, only seller can interact
+            return isBuyer.value;
         case 'delivery':
             const isDeliveryCompletedOrActive = step.completed || step.active;
             if (!isDeliveryCompletedOrActive) {
                 return true; // Future steps are disabled
             }
-            return !isBuyer.value && !step.completed;
+            // If step is completed, disable for everyone (can't take action on completed step)
+            if (step.completed) {
+                return true;
+            }
+            // If step is active, only buyer can interact
+            return !isBuyer.value;
         case 'completed':
             return true; // Always disabled
         default:
@@ -620,7 +635,7 @@ const confirmationDeadline = computed(() => {
             @submit="handleShippingSubmit"
             :seller-name="transaction.seller.name"
             :title="$t('chat.popups.shipping.title')"
-            :message="$t('chat.popups.shipping.message', { sellerName: transaction.seller.name, time: '16:50' })"
+            :message="$t('chat.popups.shipping.message', { sellerName: transaction.seller.name, time: transaction.deliveryTimeToPost || transaction.delivery_details?.shipping_time_hours + 'h' || '--:--' })"
         />
 
         <WaitForShippingPopup
