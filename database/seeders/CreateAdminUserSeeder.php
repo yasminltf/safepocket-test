@@ -13,7 +13,7 @@ class CreateAdminUserSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = User::factory()->create([
+        $user = User::create([
             'name' => 'admin',
             'username' => 'admin',
             'email' => 'admin@safepocket.eu',
