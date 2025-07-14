@@ -46,7 +46,7 @@ class ChatController extends Controller
                 'role' => $transaction->buyer_id == $user->id ? 'Seller' : 'Buyer',
                 'phone' => $otherParty->phoneVerification?->phone_number ?? 'N/A',
                 'avatar' => $otherParty->avatar,
-                'product' => $transaction->product->name ?? 'N/A',
+                'product' => $transaction->product->title ?? 'N/A',
                 'price' => $transaction->product->price ?? '0.00',
                 'message' => $lastMessage ? $this->truncateMessage($lastMessage->content) : 'No messages yet',
                 'time' => $lastMessage ? $lastMessage->created_at->format('H:i') : '',
