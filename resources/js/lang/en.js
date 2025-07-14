@@ -576,7 +576,7 @@ export default {
             },
             deliveryConfirmation: {
                 title: 'Delivery Confirmation',
-                message: 'Have You Received The Product Safely?',
+                message: 'This delivery confirmation means that you confirm that you have received the product safely and correctly. If there is any problem, you can film the unboxing video of the product and send it to us. After your confirmation, your payment will be deposited into the seller\'s account.',
                 confirm: 'Yes, I Received It',
                 reportProblem: 'Report Problem',
                 uploadFile: 'Upload File'

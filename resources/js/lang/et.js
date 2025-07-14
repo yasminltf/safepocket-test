@@ -460,7 +460,7 @@ export default {
             },
             deliveryConfirmation: {
                 title: 'Kättetoimetamise kinnitus',
-                message: 'Kas olete toote ohutult kätte saanud?',
+                message: 'Kättetoimetamise kinnitus tähendab, et olete kindel, et toote ohutult kätte saanud. Kui on probleeme, saate toote avamise videot teha ja saata meile. Pärast kinnitust saad teie makse müüjale kandjaks.',
                 confirm: 'Jah, sain kätte',
                 reportProblem: 'Teata probleemist',
                 uploadFile: 'Lae fail üles'
