@@ -39,11 +39,40 @@ class SupportController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(Request $request)
     {
+        $chatData = null;
+        
+        if ($request->has('chat_id')) {
+            $chatId = $request->get('chat_id');
+            $user = Auth::user();
+            
+            // Get the transaction/chat data
+            $transaction = \App\Models\Transaction::with([
+                'buyer.phoneVerification',
+                'seller.phoneVerification',
+                'product.category'
+            ])->find($chatId);
+            
+            if ($transaction && ($transaction->buyer_id == $user->id || $transaction->seller_id == $user->id)) {
+                $otherParty = $transaction->getOtherParty($user->id);
+                
+                $chatData = [
+                    'transaction_id' => $transaction->id,
+                    'other_party_name' => $otherParty->name(),
+                    'other_party_phone' => $otherParty->phoneVerification?->phone_number ?? 'N/A',
+                    'product_name' => $transaction->product->name ?? 'N/A',
+                    'product_price' => $transaction->product->price ?? '0.00',
+                    'transaction_status' => $transaction->status,
+                    'user_role' => $transaction->buyer_id == $user->id ? 'Buyer' : 'Seller',
+                ];
+            }
+        }
+
         return Inertia::render('Support/Show', [
             'categories' => SupportCategory::all(),
             'priorities' => SupportPriority::all(),
+            'chatData' => $chatData,
         ]);
     }
 

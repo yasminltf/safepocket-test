@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class ShippingCompany extends Model
 {
@@ -16,6 +17,31 @@ class ShippingCompany extends Model
     public function getShippingCostAttribute()
     {
         return $this->price;
+    }
+
+    public function getLogoUrlAttribute()
+    {
+        // If image is a full URL (already processed), return it
+        if ($this->image && filter_var($this->image, FILTER_VALIDATE_URL)) {
+            return $this->image;
+        }
+        
+        // If image is a storage path (starts with shipping-logos/), return storage URL
+        if ($this->image && str_starts_with($this->image, 'shipping-logos/')) {
+            return Storage::url($this->image);
+        }
+        
+        // If image is a legacy SVG path (starts with /images/shipping/), return asset URL
+        if ($this->image && str_starts_with($this->image, '/images/shipping/')) {
+            return asset($this->image);
+        }
+        
+        // If image is just a filename (legacy), return asset URL
+        if ($this->image) {
+            return asset('images/shipping/' . $this->image);
+        }
+        
+        return null;
     }
     
 }

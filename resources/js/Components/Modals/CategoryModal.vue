@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import BaseModal from './BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import axios from 'axios';
@@ -9,7 +9,7 @@ const props = defineProps({
     initialData: {
         type: Object,
         default: () => ({
-            category: ''
+            category: null
         })
     }
 });
@@ -19,6 +19,11 @@ const emit = defineEmits(['update:show', 'save']);
 const loading = ref(false);
 const searchQuery = ref('');
 const selectedCategory = ref(props.initialData.category);
+
+// Watch for changes in initialData and update selectedCategory
+watch(() => props.initialData.category, (newCategory) => {
+    selectedCategory.value = newCategory;
+}, { immediate: true });
 
 const categories = ref([]);
 

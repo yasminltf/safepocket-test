@@ -1,6 +1,9 @@
 <script setup>
 import { ref } from 'vue';
 import BasePopup from '@/Components/Popups/BasePopup.vue';
+import axios from 'axios';
+import { onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 const props = defineProps({
     show: Boolean,
@@ -15,13 +18,30 @@ const save = () => {
     emit('save', { timeToConfirm: selectedTime.value });
     emit('close');
 };
+
+const { t } = useI18n();
+const confirmTimes = ref([]);
+
+const fetchTimeOptions = async () => {
+    try {
+        const response = await axios.get('/api/time-options');
+        confirmTimes.value = response.data.confirm?.map(opt => opt.value) || [];
+    } catch (err) {
+        console.error('Error fetching confirm times:', err);
+        confirmTimes.value = ['1h', '2h', '4h', '6h', '8h', '12h', '24h', '48h', '72h', '96h']; // fallback
+    }
+};
+
+onMounted(() => {
+    fetchTimeOptions();
+});
 </script>
 
 <template>
     <BasePopup :show="show" title="Time To Confirm" subtitle="Please Select The Time Left To Confirm."
         @close="$emit('close')" :floating="false">
         <div class="flex gap-2 flex-nowrap overflow-x-auto overflow-y-hidden scrollbar-hide scrollbar-transparent">
-            <button v-for="time in ['1h', '2h', '4h', '6h', '8h', '12h', '24h', '48h', '72h', '96h']" :key="time"
+            <button v-for="time in confirmTimes" :key="time"
                 class=" px-6 py-4 rounded-xl text-center"
                 :class="selectedTime === time ? 'bg-ex-black2 dark:bg-dark-ex-gray2 text-ex-white dark:text-dark-ex-black3' : 'bg-ex-black1 dark:bg-dark-ex-gray1 text-ex-gray5 dark:text-dark-ex-gray5'"
                 @click="selectedTime = time">

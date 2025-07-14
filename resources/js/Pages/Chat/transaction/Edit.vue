@@ -507,6 +507,7 @@ const formatPrice = () => {
     <ShippingPopup
         :show="showShippingPopup"
         :initial-data="transaction.shipping"
+        :role="userModalSelectionRole"
         @close="showShippingPopup = false"
         @save="handleShippingSelect"
     />

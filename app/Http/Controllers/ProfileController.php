@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\UserVerification;
 use App\Models\Country;
 use App\Models\Address;
+use App\Models\Transaction;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -73,7 +74,20 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         $verification = $user->verification;
-        $addressConfirmed = $user->addresses->where('status', 'confirmed')->count() > 0;
+        
+        // Get address status - check if user has any addresses and their status
+        $userAddresses = $user->addresses;
+        $addressStatus = 'not_set';
+        if ($userAddresses->count() > 0) {
+            if ($userAddresses->where('status', 'verified')->count() > 0) {
+                $addressStatus = 'verified';
+            } else {
+                $addressStatus = 'waiting';
+            }
+        }
+        
+        // Get bank account status - check if user has any bank accounts
+        $bankStatus = $user->bankAccounts()->count() > 0 ? 'set' : 'not_set';
 
         if (!$verification) {
             $verification = UserVerification::create([
@@ -85,6 +99,48 @@ class ProfileController extends Controller
 
         $phoneVerification = $user->phoneVerification()->where('verified', true)->exists();
 
+        // Calculate transaction statistics
+        $transactionStats = [
+            'total' => $user->buyerTransactions()->count() + $user->sellerTransactions()->count(),
+            'completed' => $user->buyerTransactions()->whereIn('status', [
+                \App\TransactionStatus::DELIVERED->value,
+                \App\TransactionStatus::COMPLETED->value
+            ])->count() + $user->sellerTransactions()->whereIn('status', [
+                \App\TransactionStatus::DELIVERED->value,
+                \App\TransactionStatus::COMPLETED->value
+            ])->count(),
+            'pending' => $user->buyerTransactions()->whereIn('status', [
+                \App\TransactionStatus::PENDING->value,
+                \App\TransactionStatus::WAITING_CONFIRMATION->value,
+                \App\TransactionStatus::ACCEPTED->value,
+                \App\TransactionStatus::SHIPPED->value
+            ])->count() + $user->sellerTransactions()->whereIn('status', [
+                \App\TransactionStatus::PENDING->value,
+                \App\TransactionStatus::WAITING_CONFIRMATION->value,
+                \App\TransactionStatus::ACCEPTED->value,
+                \App\TransactionStatus::SHIPPED->value
+            ])->count(),
+            'canceled' => $user->buyerTransactions()->whereIn('status', [
+                \App\TransactionStatus::CANCELLED->value,
+                \App\TransactionStatus::CANCELLED_BY_BUYER->value,
+                \App\TransactionStatus::CANCELLED_BY_SELLER->value,
+                \App\TransactionStatus::CANCELLED_BY_ADMIN->value,
+                \App\TransactionStatus::CANCELLED_BY_SYSTEM->value,
+                \App\TransactionStatus::REJECTED->value,
+                \App\TransactionStatus::EXPIRED->value,
+                \App\TransactionStatus::REFUNDED->value
+            ])->count() + $user->sellerTransactions()->whereIn('status', [
+                \App\TransactionStatus::CANCELLED->value,
+                \App\TransactionStatus::CANCELLED_BY_BUYER->value,
+                \App\TransactionStatus::CANCELLED_BY_SELLER->value,
+                \App\TransactionStatus::CANCELLED_BY_ADMIN->value,
+                \App\TransactionStatus::CANCELLED_BY_SYSTEM->value,
+                \App\TransactionStatus::REJECTED->value,
+                \App\TransactionStatus::EXPIRED->value,
+                \App\TransactionStatus::REFUNDED->value
+            ])->count(),
+        ];
+
         return Inertia::render('Profile/Index', [
             'user' => [
                 'id' => $user->id,
@@ -93,9 +149,11 @@ class ProfileController extends Controller
                 'avatar' => $user->profile_image ? '/storage/' . $user->profile_image : $user->avatar,
                 'user_level' => $user->user_level,
                 'phone_verified' => $phoneVerification,
-                'address_verified' => $addressConfirmed,
+                'address_status' => $addressStatus,
+                'bank_status' => $bankStatus,
                 'biometric_verified' => $verification->biometric_verified,
-            ]
+            ],
+            'transactionStats' => $transactionStats
         ]);
     }
 

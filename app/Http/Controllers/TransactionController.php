@@ -433,11 +433,11 @@ class TransactionController extends Controller
     {
         $user = Auth::user();
         $transaction = \App\Models\Transaction::with([
-            'product',
-            'buyer',
-            'seller',
+            'product.category',
+            'buyer.phoneVerification',
+            'seller.phoneVerification',
             'shippingCompany',
-            'deliveryDetails'
+            'deliveryDetails.shippingCompany'
         ])->findOrFail($id);
 
         // Check if user is part of this transaction
@@ -455,7 +455,7 @@ class TransactionController extends Controller
         }
 
         return Inertia::render('Transaction/Edit', [
-            'transaction' => $transaction
+            'transaction' => $this->formatTransactionForFrontend($transaction, $user)
         ]);
     }
 
@@ -980,6 +980,72 @@ class TransactionController extends Controller
     }
 
     /**
+     * Close transaction by either party
+     */
+    public function close($id, Request $request)
+    {
+        try {
+            $user = Auth::user();
+            $transaction = \App\Models\Transaction::with(['buyer', 'seller', 'creator'])->findOrFail($id);
+
+            // Check if user is part of this transaction
+            if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You are not authorized to close this transaction.'
+                ], 403);
+            }
+
+            // Check if transaction can be closed (before seller shipment)
+            $nonClosableStatuses = [
+                \App\TransactionStatus::COMPLETED->value,  // Payment completed
+                \App\TransactionStatus::SHIPPED->value,    // Seller has shipped
+                \App\TransactionStatus::DELIVERED->value,  // Delivered
+                \App\TransactionStatus::CANCELLED->value,
+                \App\TransactionStatus::CANCELLED_BY_BUYER->value,
+                \App\TransactionStatus::CANCELLED_BY_SELLER->value,
+                \App\TransactionStatus::CANCELLED_BY_ADMIN->value,
+                \App\TransactionStatus::CANCELLED_BY_SYSTEM->value,
+                \App\TransactionStatus::REJECTED->value,
+                \App\TransactionStatus::EXPIRED->value,
+                \App\TransactionStatus::DISPUTE->value,
+                \App\TransactionStatus::REFUNDED->value,
+            ];
+
+            if (in_array($transaction->status, $nonClosableStatuses)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Transaction cannot be closed at this stage. It has progressed beyond the closable period.'
+                ], 400);
+            }
+
+            // Determine who is closing the transaction
+            $closedBy = $transaction->buyer_id === $user->id ? 'buyer' : 'seller';
+            
+            // Set appropriate status based on who is closing
+            $newStatus = $closedBy === 'buyer' 
+                ? \App\TransactionStatus::CANCELLED_BY_BUYER->value 
+                : \App\TransactionStatus::CANCELLED_BY_SELLER->value;
+
+            // Close the transaction
+            $transaction->update(['status' => $newStatus]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Transaction closed successfully.',
+                'transaction' => $this->formatTransactionForFrontend($transaction, $user)
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Transaction close failed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while closing the transaction.'
+            ], 500);
+        }
+    }
+
+    /**
      * Refuse transaction by the invited party
      */
     public function refuse($id, Request $request)
@@ -1213,38 +1279,19 @@ class TransactionController extends Controller
             ->take(10) // Get top 10 recent transaction partners
             ->values();
 
-            $query = User::whereIn('id', $recentTransactionUserIds);
-            
-            // Apply search filter if provided
-            if ($search) {
-                $query->where(function($q) use ($search) {
-                    $q->where('name', 'like', '%' . $search . '%')
-                      ->orWhere('username', 'like', '%' . $search . '%')
-                      ->orWhere('email', 'like', '%' . $search . '%');
-                });
-            }
-            
-            // If no recent transaction partners or search doesn't match, show some general users
-            $users = $query->limit(5)->get();
-            
-            // If we don't have enough users from recent transactions, fill with other users
-            if ($users->count() < 5) {
-                $additionalUsersQuery = User::where('id', '!=', $currentUser->id)
-                    ->whereNotIn('id', $recentTransactionUserIds->toArray());
-                
-                if ($search) {
-                    $additionalUsersQuery->where(function($q) use ($search) {
+            // If there's a search query, search all users
+            if ($search && strlen($search) > 0) {
+                $query = User::where('id', '!=', $currentUser->id)
+                    ->where(function($q) use ($search) {
                         $q->where('name', 'like', '%' . $search . '%')
                           ->orWhere('username', 'like', '%' . $search . '%')
                           ->orWhere('email', 'like', '%' . $search . '%');
                     });
-                }
                 
-                $additionalUsers = $additionalUsersQuery
-                    ->limit(5 - $users->count())
-                    ->get();
-                
-                $users = $users->concat($additionalUsers);
+                $users = $query->limit(10)->get();
+            } else {
+                // Only show recent transaction partners when no search
+                $users = User::whereIn('id', $recentTransactionUserIds)->limit(10)->get();
             }
                          
             $result = [];
@@ -1287,7 +1334,18 @@ class TransactionController extends Controller
      */
     public function getShippingProviders()
     {
-        $shippingProviders = ShippingCompany::where('is_active', true)->get();
+        $shippingProviders = ShippingCompany::where('is_active', true)->get()->map(function($provider) {
+            return [
+                'id' => $provider->id,
+                'name' => $provider->name,
+                'logo_url' => $provider->logo_url,
+                'price' => $provider->price,
+                'phone' => $provider->phone,
+                'email' => $provider->email,
+                'website' => $provider->website,
+                'description' => $provider->description,
+            ];
+        });
         
         return response()->json([
             'shippingProviders' => $shippingProviders
@@ -1403,16 +1461,36 @@ class TransactionController extends Controller
                 ], 400);
             }
 
+            // Handle delivery image upload if provided
+            $deliveryImagePath = null;
+            if ($request->hasFile('delivery_image')) {
+                $file = $request->file('delivery_image');
+                
+                // Validate file
+                $request->validate([
+                    'delivery_image' => 'image|mimes:jpeg,png,jpg,gif|max:5120' // 5MB max
+                ]);
+                
+                // Store the file
+                $deliveryImagePath = $file->store('delivery-images', 'private');
+            }
+
             // Update transaction status to delivered
             $transaction->update([
                 'status' => \App\TransactionStatus::DELIVERED->value,
             ]);
 
-            // Update shipping record with delivered_at timestamp
+            // Update shipping record with delivered_at timestamp and delivery image
             if ($transaction->shipping) {
-                $transaction->shipping->update([
+                $updateData = [
                     'delivered_at' => now()
-                ]);
+                ];
+                
+                if ($deliveryImagePath) {
+                    $updateData['delivery_image_path'] = $deliveryImagePath;
+                }
+                
+                $transaction->shipping->update($updateData);
             }
 
             return response()->json([
@@ -1421,6 +1499,12 @@ class TransactionController extends Controller
                 'transaction' => $this->formatTransactionForFrontend($transaction, $user)
             ]);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
         } catch (\Exception $e) {
             Log::error('Delivery confirmation failed: ' . $e->getMessage());
             return response()->json([

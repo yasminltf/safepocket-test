@@ -51,6 +51,7 @@ Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSucce
     Route::post('/transaction/payment/success', [TransactionController::class, 'paymentSuccess'])->name('transaction.payment.success');
     Route::post('/transaction/{id}/confirm', [TransactionController::class, 'confirm'])->name('transaction.confirm');
     Route::post('/transaction/{id}/refuse', [TransactionController::class, 'refuse'])->name('transaction.refuse');
+    Route::post('/transaction/{id}/close', [TransactionController::class, 'close'])->name('transaction.close');
     Route::get('/transaction/api/recent-users', [TransactionController::class, 'recentUsers'])->name('transaction.api.recent-users');
     Route::get('/transaction/api/addresses/{role}/{partiesId}', [TransactionController::class, 'getAddresses'])->name('transaction.api.addresses');
     Route::get('/transaction/api/shipping-providers', [TransactionController::class, 'getShippingProviders'])->name('transaction.api.shipping-providers');

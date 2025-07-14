@@ -33,7 +33,7 @@
 <script setup>
 import { useForm, usePage } from '@inertiajs/vue3';
 import BaseModal from './BaseModal.vue';
-import { watch } from 'vue';
+import { watch, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
@@ -44,6 +44,7 @@ const props = defineProps({
     categories: Array,
     priorities: Array,
     message: String,
+    chatData: Object,
 });
 
 const emit = defineEmits(['close']);
@@ -53,6 +54,11 @@ const form = useForm({
     support_category_id: props.categories?.[0]?.id || '',
     support_priority_id: props.priorities?.[0]?.id || '',
     content: props.message,
+});
+
+// Pre-populate title if coming from chat
+onMounted(() => {
+    // Removed auto-filling of title - users should write their own title
 });
 
 watch(() => props.message, (newMessage) => {

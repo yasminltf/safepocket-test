@@ -28,7 +28,10 @@ export default {
         genericError: 'An error occurred. Please try again.',
         sessionTerminated: 'Session terminated successfully',
         passwordChanged: 'Password changed successfully',
-        pinChanged: 'PIN code changed successfully'
+        pinChanged: 'PIN code changed successfully',
+        transactionConfirmed: 'Transaction confirmed successfully',
+        transactionCancelled: 'Transaction cancelled successfully',
+        transactionClosed: 'Transaction closed successfully'
     },
     settings: {
         darkMode: 'Dark Mode',
@@ -77,9 +80,11 @@ export default {
         userId: 'User ID',
         completedTransactions: 'Completed Transactions',
         totalTransactions: 'Total Transactions',
+        pendingTransactions: 'Pending Transactions',
         review: 'Review',
         notVerified: 'Not Verified',
         notSet: 'Not Set',
+        set: 'Set',
         personalInformation: 'Personal Information',
         starter: 'Starter',
         intermediate: 'Intermediate',
@@ -549,6 +554,12 @@ export default {
                 pay: 'Pay Now',
                 refuse: 'Cancel'
             },
+            buyerPayment: {
+                title: 'Buyer Payment',
+                message: 'You Must Pay The Purchase Price Of ${price} By {time}.',
+                pay: 'Pay ${price}',
+                refuse: 'Refuse'
+            },
             shipping: {
                 title: 'Seller Send',
                 message: 'It\'s time to send the package to the buyer, {sellerName}. You have {time} to send the package.'
@@ -565,10 +576,16 @@ export default {
             },
             deliveryConfirmation: {
                 title: 'Delivery Confirmation',
-                message: 'Have You Received The Product Safely?',
+                message: 'This delivery confirmation means that you confirm that you have received the product safely and correctly. If there is any problem, you can film the unboxing video of the product and send it to us. After your confirmation, your payment will be deposited into the seller\'s account.',
                 confirm: 'Yes, I Received It',
                 reportProblem: 'Report Problem',
                 uploadFile: 'Upload File'
+            },
+            closeTransaction: {
+                title: 'Close Transaction',
+                message: 'Are you sure you want to close this transaction? This action cannot be undone and will cancel the transaction.',
+                confirm: 'Yes, Close Transaction',
+                cancel: 'Cancel'
             }
         },
         tooltips: {
@@ -644,6 +661,9 @@ export default {
         details: 'Transaction Details',
         id: 'Transaction ID',
         recent_transactions: 'People you had transaction with recently.',
+        searchResults: 'Search results',
+        noRecentTransactions: 'No recent transactions found',
+        noSearchResults: 'No users found matching your search',
         addBuyerModal: {
             title: 'Add Buyer',
             subtitle: 'Please Specify The User You Want To Add.'
@@ -651,6 +671,22 @@ export default {
         deliveryAddressPopup: {
             newAddress: 'New Address',
             savedAddress: 'Saved Address'
+        },
+        shippingPopup: {
+            title: "Shipping/Post",
+            subtitle: "Please Specify The Shipping Provider.",
+            shippingCost: "Shipping Cost?",
+            buyer: "Buyer",
+            seller: "Seller",
+            shippingCostOnMe: "The Shipping Cost Is On Me.",
+            shippingCostOnBuyer: "The shipping cost is on the buyer.",
+            shippingCostOnSeller: "The shipping cost is on the seller.",
+            deliveryTimeToPost: "Delivery Time To Post",
+            shippingDelivery: "Shipping Delivery",
+            tryAgain: "Try Again",
+            done: "Done",
+            errorLoadingProviders: "Failed to load shipping providers",
+            selectProvider: "Please select a shipping provider."
         },
         tabs: {
             product: 'Product',
@@ -764,6 +800,21 @@ export default {
                 description: 'Your transaction has been created successfully. {buyerName} has {timeToConfirm} to confirm the invitation.',
                 viewTransaction: 'View Transaction',
                 backToHome: 'Back to Home'
+            },
+            transactionSuccess: {
+                title: 'Transaction Created',
+                successMessage: 'Transaction Created Successfully.',
+                waitingForConfirmation: 'Waiting For {buyerName} To Confirm The Transaction',
+                transactionNumber: 'Your Transaction Was Created With Number:',
+                copyLink: 'Copy Link',
+                share: 'Share',
+                timeLeft: '{time} {unit} Left',
+                minutes: 'Minutes',
+                hours: 'Hours',
+                days: 'Days',
+                minute: 'Minute',
+                hour: 'Hour',
+                day: 'Day'
             },
             error: 'An error occurred while creating the transaction'
         },

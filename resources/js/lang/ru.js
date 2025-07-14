@@ -28,7 +28,10 @@ export default {
         genericError: 'Произошла ошибка. Пожалуйста, попробуйте еще раз.',
         sessionTerminated: 'Сессия успешно завершена',
         passwordChanged: 'Пароль успешно изменен',
-        pinChanged: 'PIN-код успешно изменен'
+        pinChanged: 'PIN-код успешно изменен',
+        transactionConfirmed: 'Транзакция успешно подтверждена',
+        transactionCancelled: 'Транзакция успешно отменена',
+        transactionClosed: 'Транзакция успешно закрыта'
     },
     settings: {
         darkMode: 'Темный режим',
@@ -78,9 +81,11 @@ export default {
         userId: 'ID пользователя',
         completedTransactions: 'Завершенные транзакции',
         totalTransactions: 'Всего транзакций',
+        pendingTransactions: 'Ожидающие транзакции',
         review: 'Обзор',
         notVerified: 'Не подтверждено',
         notSet: 'Не установлено',
+        set: 'Установлено',
         personalInformation: 'Личная информация',
         starter: 'Начальный',
         intermediate: 'Средний',
@@ -437,6 +442,12 @@ export default {
                 pay: 'Оплатить',
                 refuse: 'Отмена'
             },
+            buyerPayment: {
+                title: 'Оплата покупателя',
+                message: 'Вы должны оплатить покупную цену ${price} до {time}.',
+                pay: 'Оплатить ${price}',
+                refuse: 'Отказаться'
+            },
             shipping: {
                 title: 'Информация о доставке',
                 message: 'Пожалуйста, подождите пока {sellerName} отправит товар. У продавца есть время до {time} для отправки посылки.',
@@ -450,10 +461,16 @@ export default {
             },
             deliveryConfirmation: {
                 title: 'Подтверждение доставки',
-                message: 'Вы получили товар в сохранности?',
+                message: 'Подтверждение доставки означает, что вы подтверждаете, что получили товар в безопасности и правильно. Если есть проблемы, вы можете снять видео с распаковкой товара и отправить его нам. После подтверждения ваш платеж будет переведен на счет продавца.',
                 confirm: 'Да, я получил',
                 reportProblem: 'Сообщить о проблеме',
                 uploadFile: 'Загрузить файл'
+            },
+            closeTransaction: {
+                title: 'Закрыть транзакцию',
+                message: 'Вы уверены, что хотите закрыть эту транзакцию? Это действие нельзя отменить и оно отменит транзакцию.',
+                confirm: 'Да, закрыть транзакцию',
+                cancel: 'Отмена'
             }
         },
         tooltips: {
@@ -470,6 +487,9 @@ export default {
         details: 'Детали транзакции',
         id: 'ID транзакции',
         recent_transactions: 'Люди, с которыми вы в последнее время совершили транзакцию.',
+        searchResults: 'Результаты поиска',
+        noRecentTransactions: 'Недавние транзакции не найдены',
+        noSearchResults: 'Пользователи, соответствующие вашему поиску, не найдены',
         deliveryAddressPopup: {
             newAddress: 'Новый адрес',
             savedAddress: 'Сохраненный адрес'
@@ -584,6 +604,21 @@ export default {
                 viewTransaction: 'Просмотреть Транзакцию',
                 backToHome: 'Вернуться на Главную'
             },
+            transactionSuccess: {
+                title: 'Транзакция создана',
+                successMessage: 'Транзакция успешно создана.',
+                waitingForConfirmation: 'Ожидание подтверждения транзакции от {buyerName}',
+                transactionNumber: 'Ваша транзакция была создана с номером:',
+                copyLink: 'Копировать ссылку',
+                share: 'Поделиться',
+                timeLeft: '{time} {unit} осталось',
+                minutes: 'Минут',
+                hours: 'Часов',
+                days: 'Дней',
+                minute: 'Минута',
+                hour: 'Час',
+                day: 'День'
+            },
             error: 'Произошла ошибка при создании транзакции'
         },
         edit: {
@@ -628,6 +663,22 @@ export default {
             chatWith: 'Чат с',
             edit: 'Редактировать транзакцию',
             close: 'Закрыть транзакцию'
+        },
+        shippingPopup: {
+            title: "Доставка/Почта",
+            subtitle: "Пожалуйста, укажите поставщика доставки.",
+            shippingCost: "Стоимость доставки?",
+            buyer: "Покупатель",
+            seller: "Продавец",
+            shippingCostOnMe: "Стоимость доставки на мне.",
+            shippingCostOnBuyer: "Стоимость доставки на покупателе.",
+            shippingCostOnSeller: "Стоимость доставки на продавце.",
+            deliveryTimeToPost: "Время до отправки",
+            shippingDelivery: "Доставка",
+            tryAgain: "Попробовать снова",
+            done: "Готово",
+            errorLoadingProviders: "Не удалось загрузить поставщиков доставки",
+            selectProvider: "Пожалуйста, выберите поставщика доставки."
         }
     },
     payment: {

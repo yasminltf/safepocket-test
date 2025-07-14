@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { router } from '@inertiajs/vue3';
+import { useI18n } from 'vue-i18n';
 import Icon from '@/Components/Icon.vue';
 import Lottie from '@/Components/LottieAnimation.vue';
 
@@ -21,7 +22,28 @@ const props = defineProps({
 
 const progress = ref(100);
 const timeLeft = ref(props.timeToConfirm);
+const { t } = useI18n();
+
+const timeUnit = ref('Minutes');
 let progressInterval;
+
+// Function to format time display
+const formatTimeDisplay = (minutes) => {
+    if (minutes >= 1440) { // 24 hours = 1440 minutes
+        const days = Math.ceil(minutes / 1440);
+        return { value: days, unit: days === 1 ? t('transaction.create.transactionSuccess.day') : t('transaction.create.transactionSuccess.days') };
+    } else if (minutes >= 60) { // 1 hour = 60 minutes
+        const hours = Math.ceil(minutes / 60);
+        return { value: hours, unit: hours === 1 ? t('transaction.create.transactionSuccess.hour') : t('transaction.create.transactionSuccess.hours') };
+    } else {
+        return { value: minutes, unit: minutes === 1 ? t('transaction.create.transactionSuccess.minute') : t('transaction.create.transactionSuccess.minutes') };
+    }
+};
+
+// Initialize time display
+const initialTimeDisplay = formatTimeDisplay(props.timeToConfirm);
+timeLeft.value = initialTimeDisplay.value;
+timeUnit.value = initialTimeDisplay.unit;
 
 onMounted(() => {
     // Start the countdown
@@ -32,7 +54,12 @@ onMounted(() => {
         const elapsed = Date.now() - startTime;
         const remaining = Math.max(duration - elapsed, 0);
         progress.value = (remaining / duration) * 100;
-        timeLeft.value = Math.ceil(remaining / (60 * 1000)); // Convert to minutes
+        
+        // Convert remaining time to minutes and format display
+        const remainingMinutes = Math.ceil(remaining / (60 * 1000));
+        const formattedTime = formatTimeDisplay(remainingMinutes);
+        timeLeft.value = formattedTime.value;
+        timeUnit.value = formattedTime.unit;
 
         if (remaining <= 0) {
             clearInterval(progressInterval);
@@ -55,22 +82,43 @@ const copyLink = async () => {
     try {
         await navigator.clipboard.writeText(url);
         // You can add a toast notification here
+        console.log('Link copied to clipboard:', url);
     } catch (err) {
         console.error('Failed to copy:', err);
+        // Fallback for older browsers
+        try {
+            const textArea = document.createElement('textarea');
+            textArea.value = url;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            console.log('Link copied to clipboard (fallback):', url);
+        } catch (fallbackErr) {
+            console.error('Fallback copy also failed:', fallbackErr);
+        }
     }
 };
 
 const share = async () => {
-    if (navigator.share) {
+    const shareData = {
+        title: 'SafePocket Transaction',
+        text: `Check out my transaction on SafePocket: ${props.transactionId}`,
+        url: `${window.location.origin}/transaction/${props.transactionId}`
+    };
+
+    // Try Web Share API first
+    if (navigator.share && navigator.canShare && navigator.canShare(shareData)) {
         try {
-            await navigator.share({
-                title: 'SafePocket Transaction',
-                text: `Check out my transaction on SafePocket: ${props.transactionId}`,
-                url: `${window.location.origin}/transaction/${props.transactionId}`
-            });
+            await navigator.share(shareData);
         } catch (err) {
-            console.error('Share failed:', err);
+            console.error('Web Share API failed:', err);
+            // Fallback to copying link
+            copyLink();
         }
+    } else {
+        // Fallback to copying link if Web Share API is not available
+        copyLink();
     }
 };
 </script>
@@ -87,7 +135,7 @@ const share = async () => {
             <button @click="handleBack" class="text-[#1E1E1E] mt-1 mr-2">
                 <Icon name="arrow-left-2" size="3xl" />
             </button>
-            <h1 class="text-2xl font-bold text-[#1E1E1E]">Transaction Created</h1>
+            <h1 class="text-2xl font-bold text-[#1E1E1E]">{{ t('transaction.create.success.title') }}</h1>
         </div>
 
         <!-- Progress Circle -->
@@ -125,15 +173,15 @@ const share = async () => {
 
             <!-- Time Left -->
             <div class="text-xl font-bold text-[#7852FF]">
-                {{ timeLeft }} Minutes Left
+                {{ timeLeft }} {{ timeUnit }} Left
             </div>
 
             <!-- Success Message -->
             <div class="text-center space-y-4">
-                <h2 class="text-3xl font-bold text-[#1E1E1E]">Transaction Created Successfully.</h2>
+                <h2 class="text-3xl font-bold text-[#1E1E1E]">{{ t('transaction.create.transactionSuccess.successMessage') }}</h2>
                 <br><br><br><br>
-                <p class="text-xl text-[#1E1E1E] font-bold">Waiting For {{ buyerName }} To Confirm The Transaction</p>
-                <p class="text-md text-[#1E1E1E]">Your Transaction Was Created With Number:</p>
+                <p class="text-xl text-[#1E1E1E] font-bold">{{ t('transaction.create.transactionSuccess.waitingForConfirmation', { buyerName: buyerName }) }}</p>
+                <p class="text-md text-[#1E1E1E]">{{ t('transaction.create.transactionSuccess.transactionNumber') }}</p>
                 <p class="text-xl font-bold text-[#1E1E1E]">{{ transactionId }}</p>
             </div>
         </div>
@@ -145,14 +193,14 @@ const share = async () => {
                 class="w-full py-4 px-6 border border-ex-gray2 rounded-2xl bg-white text-[#1E1E1E] font-bold flex items-center justify-center gap-2"
             >
                 <Icon name="link-1" size="xl" />
-                Copy Link
+                {{ t('transaction.create.transactionSuccess.copyLink') }}
             </button>
             <button
                 @click="share"
                 class="w-full py-4 px-6 rounded-2xl bg-ex-success text-white font-bold flex items-center justify-center gap-2"
             >
                 <Icon name="share-2" size="xl" />
-                Share
+                {{ t('transaction.create.transactionSuccess.share') }}
             </button>
         </div>
     </div>

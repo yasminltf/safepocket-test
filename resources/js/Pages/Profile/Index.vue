@@ -14,6 +14,15 @@ const props = defineProps({
     user: {
         type: Object,
         required: true
+    },
+    transactionStats: {
+        type: Object,
+        default: () => ({
+            total: 0,
+            completed: 0,
+            pending: 0,
+            canceled: 0
+        })
     }
 });
 
@@ -45,9 +54,30 @@ const verificationStatus = computed(() => {
 
 // Compute address status text and class
 const addressStatus = computed(() => {
-    if (props.user.address_verified) {
+    switch(props.user.address_status) {
+        case 'verified':
+            return {
+                text: t('verification.status.verified'),
+                class: 'text-ex-success dark:text-ex-success'
+            };
+        case 'waiting':
+            return {
+                text: t('common.pending'),
+                class: 'text-ex-warning dark:text-dark-ex-warning'
+            };
+        default:
+            return {
+                text: t('profile.notSet'),
+                class: 'text-ex-gray4'
+            };
+    }
+});
+
+// Compute bank status text and class
+const bankStatus = computed(() => {
+    if (props.user.bank_status === 'set') {
         return {
-            text: t('verification.status.verified'),
+            text: t('profile.set'),
             class: 'text-ex-success dark:text-ex-success'
         };
     } else {
@@ -101,7 +131,7 @@ const addressStatus = computed(() => {
                         <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                             <Icon name="lock-7" size="3xl" class="mb-2" />
                         </div>
-                        <span class="text-ex-success text-2xl font-bold">-</span>
+                        <span class="text-ex-success text-2xl font-bold">{{ transactionStats.completed }}</span>
                         <span class="text-ex-black1 dark:text-white text-sm text-center">{{ t('profile.completedTransactions') }}</span>
                     </div>
                     <div class="w-0.5 h-7 bg-ex-gray3 dark:bg-dark-ex-gray3 my-auto"></div>
@@ -109,7 +139,7 @@ const addressStatus = computed(() => {
                         <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                             <Icon name="Swap" size="3xl" class="mb-2" />
                         </div>
-                        <span class="text-ex-success text-2xl font-bold">0</span>
+                        <span class="text-ex-success text-2xl font-bold">{{ transactionStats.total }}</span>
                         <span class="text-ex-black1 dark:text-white text-sm text-center">{{ t('profile.totalTransactions') }}</span>
                     </div>
                     <div class="w-0.5 h-7 bg-ex-gray3 dark:bg-dark-ex-gray3 my-auto"></div>
@@ -191,7 +221,7 @@ const addressStatus = computed(() => {
                     <span class="text-ex-black1 dark:text-white text-lg">{{ t('profile.bank') }}</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-ex-gray4">{{ t('profile.notSet') }}</span>
+                    <span :class="bankStatus.class">{{ bankStatus.text }}</span>
                     <div class="text-ex-black3 dark:text-dark-ex-black3 ml-2 mt-2">
                         <Icon name="arrow-right-1" size="xl" />
                     </div>

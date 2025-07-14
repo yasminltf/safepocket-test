@@ -19,7 +19,7 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['toggle-expand', 'transaction-updated']);
+const emit = defineEmits(['toggle-expand', 'transaction-updated', 'show-delivery-confirmation']);
 
 // Get current user ID
 const currentUserId = computed(() => {
@@ -43,25 +43,8 @@ const getStepDeadline = () => {
 };
 
 // Handle delivery confirmation
-const handleDeliveryConfirmation = async () => {
-    try {
-        const response = await axios.post(route('transaction.confirm-delivery', props.transaction.id));
-        
-        if (response.data.success) {
-            console.log('Delivery confirmed successfully');
-            emit('transaction-updated');
-        } else {
-            console.error('Failed to confirm delivery:', response.data.message);
-            alert(response.data.message);
-        }
-    } catch (error) {
-        console.error('Error confirming delivery:', error);
-        if (error.response?.data?.message) {
-            alert(error.response.data.message);
-        } else {
-            alert('An error occurred while confirming delivery.');
-        }
-    }
+const handleDeliveryConfirmation = () => {
+    emit('show-delivery-confirmation');
 };
 
 // Get step classes

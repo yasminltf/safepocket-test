@@ -19,11 +19,9 @@ const recentUsers = ref([]);
 const loading = ref(false);
 
 watch(searchQuery, () => {
-    if (searchQuery.value.length > 3) {
+    if (searchQuery.value.length > 0) {
         fetchRecentUsers();
-    }
-
-    if (searchQuery.value.length === 0) {
+    } else {
         fetchRecentUsers();
     }
 });
@@ -43,6 +41,10 @@ const fetchRecentUsers = async () => {
     } finally {
         loading.value = false;
     }
+};
+
+const refreshUsers = () => {
+    fetchRecentUsers();
 };
 
 fetchRecentUsers();
@@ -72,11 +74,20 @@ const save = () => {
             </div>
 
             <div class="mt-6">
-                <div v-if="searchQuery.length <= 3" class="flex items-center gap-2 mb-6 text-ex-black1 dark:text-dark-ex-black1">
-                    <div>
+                <!-- Header section with refresh icon -->
+                <div v-if="searchQuery.length === 0" class="flex items-center gap-2 mb-6 text-ex-black1 dark:text-dark-ex-black1">
+                    <div class="text-ex-black1 dark:text-dark-ex-black1">
                         <Icon name="time--quarter" size="xl" />
                     </div>
-                    <span>{{ $t('transaction.recent_transactions') }}</span>
+                    <span class="text-ex-black1 dark:text-dark-ex-black1">{{ $t('transaction.recent_transactions') }}</span>
+                </div>
+
+                <!-- Search results header -->
+                <div v-else class="flex items-center gap-2 mb-6 text-ex-black1 dark:text-dark-ex-black1">
+                    <div class="text-ex-black1 dark:text-dark-ex-black1">
+                        <Icon name="Search" size="xl" />
+                    </div>
+                    <span class="text-ex-black1 dark:text-dark-ex-black1">{{ $t('transaction.searchResults') }}</span>
                 </div>
 
                 <div class="space-y-3">
@@ -85,17 +96,25 @@ const save = () => {
                             class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-ex-success dark:border-dark-ex-success">
                         </div>
                     </div>
+                    <div v-else-if="recentUsers.length === 0" class="text-center py-8">
+                        <div class="text-ex-gray5 dark:text-dark-ex-gray5 mb-4">
+                            <Icon name="Profile" size="4xl" />
+                        </div>
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5">
+                            {{ searchQuery.length === 0 ? $t('transaction.noRecentTransactions') : $t('transaction.noSearchResults') }}
+                        </p>
+                    </div>
                     <div v-else v-for="user in recentUsers" :key="user.id"
-                        class="bg-ex-black dark:bg-dark-ex-white rounded-3xl p-4 flex items-center justify-between cursor-pointer border border-ex-gray2 dark:border-dark-ex-gray2"
-                        :class="{ 'border-ex-success dark:border-dark-ex-success': selectedUser?.id === user.id }"
+                        class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 flex items-center justify-between cursor-pointer border border-ex-gray2 dark:border-dark-ex-gray2"
+                        :class="{ 'border-ex-success dark:border-dark-ex-success bg-ex-gray2 dark:bg-dark-ex-gray1': selectedUser?.id === user.id }"
                         @click="selectedUser = user">
                         <div class="flex items-center gap-4">
-                            <img :src="user.avatar" :alt="user.name" class="w-12 h-12 rounded-full" />
+                            <img :src="user.avatar" :alt="user.name" class="w-12 h-12 rounded-full border border-ex-black1 dark:border-dark-ex-gray2 p-0.5" />
                             <div>
                                 <div class="flex items-center gap-2">
                                     <span class="font-medium text-white">{{ user.name }}</span>
-                                    <div class="text-ex-success dark:text-dark-ex-success mt-1">
-                                        <Icon v-if="user.verified" name="verify" size="lg" />
+                                    <div class="text-ex-success dark:text-dark-ex-success">
+                                        <Icon v-if="user.verified" name="verify" size="sm" />
                                     </div>
                                 </div>
                                 <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">{{ user.username }}</div>

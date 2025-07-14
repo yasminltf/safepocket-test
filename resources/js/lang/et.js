@@ -28,7 +28,10 @@ export default {
         genericError: 'Tekkis viga. Palun proovige uuesti.',
         sessionTerminated: 'Seanss lõpetatud edukalt',
         passwordChanged: 'Parool muudetud edukalt',
-        pinChanged: 'PIN-kood muudetud edukalt'
+        pinChanged: 'PIN-kood muudetud edukalt',
+        transactionConfirmed: 'Tehing kinnitatud edukalt',
+        transactionCancelled: 'Tehing tühistatud edukalt',
+        transactionClosed: 'Tehing suletud edukalt'
     },
     settings: {
         darkMode: 'Tume režiim',
@@ -79,9 +82,11 @@ export default {
         userId: 'Kasutaja ID',
         completedTransactions: 'Lõpetatud tehingud',
         totalTransactions: 'Tehingud kokku',
+        pendingTransactions: 'Ootel tehingud',
         review: 'Ülevaade',
         notVerified: 'Kinnitamata',
         notSet: 'Määramata',
+        set: 'Määratud',
         personalInformation: 'Isiklik informatsioon',
         starter: 'Algaja',
         intermediate: 'Keskmine',
@@ -436,6 +441,12 @@ export default {
                 pay: 'Maksa kohe',
                 refuse: 'Tühista'
             },
+            buyerPayment: {
+                title: 'Ostja makse',
+                message: 'Peate maksma ostuhinna ${price} kuni {time}.',
+                pay: 'Maksa ${price}',
+                refuse: 'Keeldu'
+            },
             shipping: {
                 title: 'Tarneinfo',
                 message: 'Palun oodake, kuni {sellerName} saadab toote. Müüjal on aega kuni {time} paki saatmiseks.',
@@ -449,10 +460,16 @@ export default {
             },
             deliveryConfirmation: {
                 title: 'Kättetoimetamise kinnitus',
-                message: 'Kas olete toote ohutult kätte saanud?',
+                message: 'Kättetoimetamise kinnitus tähendab, et olete kindel, et toote ohutult kätte saanud. Kui on probleeme, saate toote avamise videot teha ja saata meile. Pärast kinnitust saad teie makse müüjale kandjaks.',
                 confirm: 'Jah, sain kätte',
                 reportProblem: 'Teata probleemist',
                 uploadFile: 'Lae fail üles'
+            },
+            closeTransaction: {
+                title: 'Sulge tehing',
+                message: 'Kas olete kindel, et soovite selle tehingu sulgeda? Seda toimingut ei saa tagasi pöörata ja see tühistab tehingu.',
+                confirm: 'Jah, sulge tehing',
+                cancel: 'Tühista'
             }
         },
         tooltips: {
@@ -469,6 +486,9 @@ export default {
         details: 'Tehingu üksikasjad',
         id: 'Tehingu ID',
         recent_transactions: 'Tehingud, mida sa oled tehinguga läbi viinud',
+        searchResults: 'Otsingutulemused',
+        noRecentTransactions: 'Hiljutisi tehinguid ei leitud',
+        noSearchResults: 'Otsingule vastavaid kasutajaid ei leitud',
         deliveryAddressPopup: {
             newAddress: 'Uus aadress',
             savedAddress: 'Salvestatud aadress'
@@ -583,6 +603,21 @@ export default {
                 viewTransaction: 'Vaata Tehingut',
                 backToHome: 'Tagasi Avavaatele'
             },
+            transactionSuccess: {
+                title: 'Tehing loodud',
+                successMessage: 'Tehing edukalt loodud.',
+                waitingForConfirmation: 'Ootan {buyerName} tehingu kinnitamist',
+                transactionNumber: 'Teie tehing loodi numbriga:',
+                copyLink: 'Kopeeri link',
+                share: 'Jaga',
+                timeLeft: '{time} {unit} järel',
+                minutes: 'Minutit',
+                hours: 'Tundi',
+                days: 'Päeva',
+                minute: 'Minut',
+                hour: 'Tund',
+                day: 'Päev'
+            },
             error: 'Tehingu loomisel tekkis viga'
         },
         edit: {
@@ -627,6 +662,22 @@ export default {
             chatWith: 'Vestle kasutajaga',
             edit: 'Muuda tehingut',
             close: 'Sulge tehing'
+        },
+        shippingPopup: {
+            title: "Saatmine/Post",
+            subtitle: "Palun täpsustage saatmispakkuja.",
+            shippingCost: "Saatmiskulu?",
+            buyer: "Ostja",
+            seller: "Müüja",
+            shippingCostOnMe: "Saatmiskulu on minu kanda.",
+            shippingCostOnBuyer: "Saatmiskulu on ostja kanda.",
+            shippingCostOnSeller: "Saatmiskulu on müüja kanda.",
+            deliveryTimeToPost: "Saatmise aeg",
+            shippingDelivery: "Saatmine",
+            tryAgain: "Proovi uuesti",
+            done: "Valmis",
+            errorLoadingProviders: "Saatmispakkujate laadimine ebaõnnestus",
+            selectProvider: "Palun valige saatmispakkuja."
         }
     },
     payment: {

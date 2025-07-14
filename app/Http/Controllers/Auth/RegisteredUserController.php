@@ -28,24 +28,37 @@ class RegisteredUserController extends Controller
      *
      * @throws \Illuminate\Validation\ValidationException
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
+            'email' => 'required|string|lowercase|email|max:255|unique:' . User::class,
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        // Generate a unique username from the email
+        $baseUsername = strstr($request->email, '@', true);
+        $username = $baseUsername;
+        $counter = 1;
+        while (User::where('username', $username)->exists()) {
+            $username = $baseUsername . $counter;
+            $counter++;
+        }
+
         $user = User::create([
-            'name' => $request->name,
+            'name' => $request->email, // Use email as name for now
             'email' => $request->email,
+            'username' => $username,
             'password' => Hash::make($request->password),
         ]);
 
         event(new Registered($user));
 
-        Auth::login($user);
+        // Do not log in the user. Just send verification email.
+        // Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        return response()->json([
+            'success' => true,
+            'message' => 'Verification email sent. Please check your inbox.'
+        ]);
     }
 }

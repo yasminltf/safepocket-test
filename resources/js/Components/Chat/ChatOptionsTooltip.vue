@@ -11,6 +11,10 @@ const props = defineProps({
     show: {
         type: Boolean,
         default: false,
+    },
+    transactionStatus: {
+        type: String,
+        default: null,
     }
 });
 
