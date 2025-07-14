@@ -453,6 +453,12 @@ export default {
                 confirm: 'Jah, sain kätte',
                 reportProblem: 'Teata probleemist',
                 uploadFile: 'Lae fail üles'
+            },
+            closeTransaction: {
+                title: 'Sulge tehing',
+                message: 'Kas olete kindel, et soovite selle tehingu sulgeda? Seda toimingut ei saa tagasi pöörata ja see tühistab tehingu.',
+                confirm: 'Jah, sulge tehing',
+                cancel: 'Tühista'
             }
         },
         tooltips: {

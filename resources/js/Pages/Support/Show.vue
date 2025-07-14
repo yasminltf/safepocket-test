@@ -92,13 +92,14 @@
             :categories="categories"
             :priorities="priorities"
             :message="messageInput"
+            :chatData="chatData"
             @close="showCreateTicketModal = false"
         />
     </AppLayout>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, onMounted } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import CreateTicketWithFirstMessageModal from '@/Components/Modals/CreateTicketWithFirstMessageModal.vue';
@@ -112,6 +113,7 @@ const props = defineProps({
     ticket: Object,
     categories: Array,
     priorities: Array,
+    chatData: Object,
 });
 
 const showCreateTicketModal = ref(false);
@@ -124,6 +126,11 @@ const replyForm = useForm({
 });
 
 const messageInput = ref('');
+
+// Pre-populate message if coming from chat
+onMounted(() => {
+    // Removed auto-filling of message - users should write their own message
+});
 
 const submitReply = () => {
     replyForm.content = messageInput.value;

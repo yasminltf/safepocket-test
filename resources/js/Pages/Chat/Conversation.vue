@@ -12,6 +12,7 @@ import ShippingPopup from '@/Components/Chat/Popups/ShippingPopup.vue';
 import ShippingReceiptPopup from '@/Components/Chat/Popups/ShippingReceiptPopup.vue';
 import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
 import WaitForShippingPopup from '@/Components/Chat/Popups/WaitForShippingPopup.vue';
+import CloseTransactionPopup from '@/Components/Chat/Popups/CloseTransactionPopup.vue';
 import { useI18n } from 'vue-i18n';
 import ChatOptionsTooltip from "@/Components/Chat/ChatOptionsTooltip.vue";
 
@@ -73,7 +74,8 @@ const modalState = ref({
     shipping: false,
     waitForShipping: false, // New modal state
     shippingReceipt: false,
-    deliveryConfirmation: false
+    deliveryConfirmation: false,
+    closeTransaction: false
 });
 
 const addresses = [
@@ -259,14 +261,55 @@ const handleDeliveryConfirm = () => {
 };
 
 let isTooltipToggled = ref(false);
+
+// ChatOptionsTooltip event handlers
 const reportProblem = (chatId) => {
-    console.log('report problem');
-}
+    // Create a support ticket for this transaction
+    router.visit(route('support.create'), {
+        data: {
+            transaction_id: props.transaction.id,
+            chat_id: chatId
+        }
+    });
+};
+
 const editTransaction = () => {
-    console.log('edit transaction');
-}
+    // Navigate to transaction edit page
+    router.visit(route('transaction.edit', props.transaction.id));
+};
+
 const closeTransaction = () => {
-    console.log('close transaction');
+    // Show confirmation popup
+    modalState.value.closeTransaction = true;
+    isTooltipToggled.value = false;
+};
+
+const handleCloseTransactionConfirm = async () => {
+    try {
+        const response = await fetch(route('transaction.close', props.transaction.id), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            // Close the popup
+            modalState.value.closeTransaction = false;
+            
+            // Refresh the page to show updated transaction status
+            router.reload();
+        } else {
+            // Show error message
+            alert(data.message || 'Failed to close transaction');
+        }
+    } catch (error) {
+        console.error('Error closing transaction:', error);
+        alert('An error occurred while closing the transaction');
+    }
 };
 
 // Add debug watcher to see modal state changes
@@ -508,6 +551,13 @@ watch(modalState, (newState) => {
             :confirm-text="$t('chat.popups.deliveryConfirmation.confirm')"
             :report-problem-text="$t('chat.popups.deliveryConfirmation.reportProblem')"
             :upload-file-text="$t('chat.popups.deliveryConfirmation.uploadFile')"
+        />
+
+        <CloseTransactionPopup
+            :show="modalState.closeTransaction"
+            :transaction-id="transaction.id"
+            @close="modalState.closeTransaction = false"
+            @confirm="handleCloseTransactionConfirm"
         />
     </AppLayout>
 </template>

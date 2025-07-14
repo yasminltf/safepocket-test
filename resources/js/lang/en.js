@@ -569,6 +569,12 @@ export default {
                 confirm: 'Yes, I Received It',
                 reportProblem: 'Report Problem',
                 uploadFile: 'Upload File'
+            },
+            closeTransaction: {
+                title: 'Close Transaction',
+                message: 'Are you sure you want to close this transaction? This action cannot be undone and will cancel the transaction.',
+                confirm: 'Yes, Close Transaction',
+                cancel: 'Cancel'
             }
         },
         tooltips: {

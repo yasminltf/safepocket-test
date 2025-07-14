@@ -980,6 +980,72 @@ class TransactionController extends Controller
     }
 
     /**
+     * Close transaction by either party
+     */
+    public function close($id, Request $request)
+    {
+        try {
+            $user = Auth::user();
+            $transaction = \App\Models\Transaction::with(['buyer', 'seller', 'creator'])->findOrFail($id);
+
+            // Check if user is part of this transaction
+            if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You are not authorized to close this transaction.'
+                ], 403);
+            }
+
+            // Check if transaction can be closed (before seller shipment)
+            $nonClosableStatuses = [
+                \App\TransactionStatus::COMPLETED->value,  // Payment completed
+                \App\TransactionStatus::SHIPPED->value,    // Seller has shipped
+                \App\TransactionStatus::DELIVERED->value,  // Delivered
+                \App\TransactionStatus::CANCELLED->value,
+                \App\TransactionStatus::CANCELLED_BY_BUYER->value,
+                \App\TransactionStatus::CANCELLED_BY_SELLER->value,
+                \App\TransactionStatus::CANCELLED_BY_ADMIN->value,
+                \App\TransactionStatus::CANCELLED_BY_SYSTEM->value,
+                \App\TransactionStatus::REJECTED->value,
+                \App\TransactionStatus::EXPIRED->value,
+                \App\TransactionStatus::DISPUTE->value,
+                \App\TransactionStatus::REFUNDED->value,
+            ];
+
+            if (in_array($transaction->status, $nonClosableStatuses)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Transaction cannot be closed at this stage. It has progressed beyond the closable period.'
+                ], 400);
+            }
+
+            // Determine who is closing the transaction
+            $closedBy = $transaction->buyer_id === $user->id ? 'buyer' : 'seller';
+            
+            // Set appropriate status based on who is closing
+            $newStatus = $closedBy === 'buyer' 
+                ? \App\TransactionStatus::CANCELLED_BY_BUYER->value 
+                : \App\TransactionStatus::CANCELLED_BY_SELLER->value;
+
+            // Close the transaction
+            $transaction->update(['status' => $newStatus]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Transaction closed successfully.',
+                'transaction' => $this->formatTransactionForFrontend($transaction, $user)
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Transaction close failed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while closing the transaction.'
+            ], 500);
+        }
+    }
+
+    /**
      * Refuse transaction by the invited party
      */
     public function refuse($id, Request $request)
