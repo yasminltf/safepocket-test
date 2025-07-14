@@ -13,7 +13,7 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/transactions/address/{role}/{partiesId}', [TransactionController::class, 'getAddresses'])->name('transactions.address');
     Route::get('/transactions/{id}', [TransactionController::class, 'apiShow'])->name('api.transactions.show');
     Route::post('/transactions/{id}/ship', [TransactionController::class, 'ship'])->name('transactions.ship');
-    Route::post('/transactions/{id}/confirm-delivery', [TransactionController::class, 'confirmDelivery'])->name('transaction.confirm-delivery');
+    Route::post('/transactions/{id}/confirm-delivery', [TransactionController::class, 'confirmDelivery'])->name('api.transaction.confirm-delivery');
 });
 
 Route::get('/time-options', function () {
