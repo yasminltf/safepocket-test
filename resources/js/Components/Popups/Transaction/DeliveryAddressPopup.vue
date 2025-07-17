@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted, watch } from 'vue';
-import BasePopup from '@/Components/Popups/BasePopup.vue';
+import BaseModal from '@/Components/Modals/BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import TextInput from '@/Components/TextInput.vue';
 import Dropdown from '@/Components/Dropdown.vue';
@@ -131,12 +131,11 @@ onMounted(() => {
 </script>
 
 <template>
-    <BasePopup 
+    <BaseModal 
         :show="show" 
         title="Delivery Address"
         subtitle="Please Select The Buyer's Address."
-        @close="$emit('close')"
-        :floating="false"
+        @update:show="$emit('close')"
     >
         <div class="space-y-6">
             <!-- Tab Navigation - Only show for buyers -->
@@ -312,5 +311,5 @@ onMounted(() => {
         >
             Done
         </button>
-    </BasePopup>
+    </BaseModal>
 </template> 

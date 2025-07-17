@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import BasePopup from '@/Components/Popups/BasePopup.vue';
+import BaseModal from '@/Components/Modals/BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import axios from 'axios';
 
@@ -108,12 +108,11 @@ const save = () => {
 </script>
 
 <template>
-    <BasePopup 
+    <BaseModal 
         :show="show" 
         :title="t('transaction.shippingPopup.title')"
         :subtitle="t('transaction.shippingPopup.subtitle')"
-        @close="$emit('close')"
-        :floating="false"
+        @update:show="$emit('close')"
     >
         <div class="space-y-8">
             <div>
@@ -210,5 +209,5 @@ const save = () => {
         >
             {{ t('transaction.shippingPopup.done') }}
         </button>
-    </BasePopup>
+    </BaseModal>
 </template> 

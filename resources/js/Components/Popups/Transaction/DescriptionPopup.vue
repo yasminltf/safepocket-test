@@ -1,6 +1,6 @@
 <script setup>
-import { ref } from 'vue';
-import BasePopup from '@/Components/Popups/BasePopup.vue';
+import { ref, watch } from 'vue';
+import BaseModal from '@/Components/Modals/BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import TextInput from '@/Components/TextInput.vue';
 
@@ -13,14 +13,77 @@ const emit = defineEmits(['close', 'save']);
 
 const description = ref(props.initialData?.description || '');
 const files = ref(props.initialData?.files || []);
+const filePreviews = ref({});
+
+// Watch for show prop changes to reset state
+watch(() => props.show, (newValue) => {
+    if (newValue) {
+        description.value = props.initialData?.description || '';
+        files.value = props.initialData?.files || [];
+        filePreviews.value = {};
+    }
+});
 
 const handleFileUpload = (event) => {
     const newFiles = Array.from(event.target.files);
+    
+    // Generate previews for new files
+    newFiles.forEach((file, index) => {
+        const fileIndex = files.value.length + index;
+        
+        if (file.type.startsWith('image/')) {
+            // Create preview for images
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                filePreviews.value[fileIndex] = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        } else {
+            // Set icon for non-image files
+            filePreviews.value[fileIndex] = getFileIcon(file.type);
+        }
+    });
+    
     files.value = [...files.value, ...newFiles];
+    
+    // Clear the input
+    event.target.value = '';
 };
 
 const removeFile = (index) => {
     files.value = files.value.filter((_, i) => i !== index);
+    
+    // Rebuild previews object with new indices
+    const newPreviews = {};
+    files.value.forEach((file, newIndex) => {
+        if (file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                newPreviews[newIndex] = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        } else {
+            newPreviews[newIndex] = getFileIcon(file.type);
+        }
+    });
+    filePreviews.value = newPreviews;
+};
+
+const getFileIcon = (fileType) => {
+    if (fileType.includes('pdf')) return 'Document';
+    if (fileType.includes('word') || fileType.includes('document')) return 'Document';
+    if (fileType.includes('excel') || fileType.includes('spreadsheet')) return 'Document';
+    if (fileType.includes('powerpoint') || fileType.includes('presentation')) return 'Document';
+    if (fileType.includes('text')) return 'Document';
+    return 'Document';
+};
+
+const formatFileSize = (bytes) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 };
 
 const save = () => {
@@ -33,8 +96,8 @@ const save = () => {
 </script>
 
 <template>
-    <BasePopup :show="show" title="Description & Files" subtitle="Please Add Description & Files."
-        @close="$emit('close')" :floating="false">
+    <BaseModal :show="show" title="Description & Files" subtitle="Please Add Description & Files."
+        @update:show="$emit('close')">
         <div class="space-y-6">
             <TextInput v-model="description" type="textarea" placeholder="Add description here..." rows="4"
                 icon="Edit-Square-3" label="Description"
@@ -42,35 +105,81 @@ const save = () => {
 
             <div class="space-y-4">
                 <div class="flex items-center justify-center rounded-xl bg-ex-black1 dark:bg-dark-ex-white p-4 border border-ex-gray3 dark:border-dark-ex-gray3">
-                    <label class="cursor-pointer">
+                    <label class="cursor-pointer w-full">
                         <input type="file" multiple class="hidden" @change="handleFileUpload"
-                            accept="image/*,.pdf,.doc,.docx">
+                            accept="image/*,.pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx">
                         <div class="flex items-center w-full gap-2 text-ex-black1 dark:text-dark-ex-black4">
                             <Icon name="Upload-3" size="2xl" />
-                            <span>Upload Files</span>
+                            <span>{{ $t('transaction.create.delivery.uploadFiles') }}</span>
                         </div>
                     </label>
                 </div>
 
-                <div class="space-y-3">
+                <!-- File List with Previews -->
+                <div v-if="files.length > 0" class="space-y-3">
+                    <div class="text-sm font-medium text-ex-black3 dark:text-dark-ex-black3 mb-2">
+                        {{ $t('transaction.create.delivery.uploadedFiles') }} ({{ files.length }})
+                    </div>
+                    
                     <div v-for="(file, index) in files" :key="index"
-                        class="bg-ex-black1 dark:bg-dark-ex-white rounded-3xl p-4 flex items-center justify-between border border-ex-gray2 dark:border-dark-ex-gray2">
-                        <div class="flex items-center gap-4">
-                            <div
-                                class="w-12 h-12 rounded-full bg-ex-black2 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray5 p-0.5 border border-ex-black1 dark:border-dark-ex-gray2 flex items-center justify-center">
-                                <Icon name="Document" size="2xl" />
-                            </div>
-                            <div>
-                                <div class="font-medium text-white">{{ file.name }}</div>
-                                <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">
-                                    {{ (file.size / 1024).toFixed(2) }} KB
+                        class="bg-ex-black1 dark:bg-dark-ex-white rounded-3xl p-4 border border-ex-gray2 dark:border-dark-ex-gray2">
+                        
+                        <!-- Image Preview -->
+                        <div v-if="file.type.startsWith('image/')" class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-xl overflow-hidden bg-ex-black2 dark:bg-dark-ex-gray2 border border-ex-black1 dark:border-dark-ex-gray2">
+                                        <img 
+                                            v-if="filePreviews[index]" 
+                                            :src="filePreviews[index]" 
+                                            :alt="file.name"
+                                            class="w-full h-full object-cover"
+                                        />
+                                        <div v-else class="w-full h-full flex items-center justify-center">
+                                            <Icon name="Image" size="xl" class="text-ex-gray5 dark:text-dark-ex-gray5" />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-white dark:text-dark-ex-black3">{{ file.name }}</div>
+                                        <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">
+                                            {{ formatFileSize(file.size) }}
+                                        </div>
+                                    </div>
                                 </div>
+                                <button @click="removeFile(index)" class="text-ex-gray4 hover:text-ex-danger transition-colors">
+                                    <Icon name="Trash" size="xl" />
+                                </button>
                             </div>
                         </div>
-                        <button @click="removeFile(index)" class="text-ex-gray4 hover:text-ex-gray3">
-                            <Icon name="Trash" size="2xl" />
-                        </button>
+                        
+                        <!-- Document Preview -->
+                        <div v-else class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-xl bg-ex-black2 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray5 border border-ex-black1 dark:border-dark-ex-gray2 flex items-center justify-center">
+                                    <Icon :name="filePreviews[index] || 'Document'" size="xl" />
+                                </div>
+                                <div>
+                                    <div class="font-medium text-white dark:text-dark-ex-black3">{{ file.name }}</div>
+                                    <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">
+                                        {{ formatFileSize(file.size) }}
+                                    </div>
+                                </div>
+                            </div>
+                            <button @click="removeFile(index)" class="text-ex-gray4 hover:text-ex-danger transition-colors">
+                                <Icon name="Trash" size="xl" />
+                            </button>
+                        </div>
                     </div>
+                </div>
+
+                <!-- No Files Message -->
+                <div v-else class="text-center py-8">
+                    <div class="text-ex-gray5 dark:text-dark-ex-gray5 mb-4">
+                        <Icon name="Upload-3" size="4xl" />
+                    </div>
+                    <p class="text-ex-gray5 dark:text-dark-ex-gray5">
+                        {{ $t('transaction.create.delivery.noFilesUploaded') }}
+                    </p>
                 </div>
             </div>
         </div>
@@ -79,5 +188,5 @@ const save = () => {
             class="w-full bg-ex-success dark:bg-dark-ex-success text-black font-bold rounded-2xl py-4 mt-8 flex items-center justify-center text-lg">
             Done
         </button>
-    </BasePopup>
+    </BaseModal>
 </template>

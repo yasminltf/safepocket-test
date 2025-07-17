@@ -790,7 +790,12 @@ export default {
                 paymentDeadlineDescription: 'Please Specify The Time Buyer Has To Pay.',
                 description: 'Description & File',
                 descriptionDescription: 'Please Add Description & Files.',
-                descriptionAdded: 'Description Added'
+                descriptionAdded: 'Description Added',
+                uploadFiles: 'Upload Files (Images, PDF, Documents)',
+                uploadedFiles: 'Uploaded Files',
+                noFilesUploaded: 'No files uploaded yet. Click above to add files.',
+                fileSize: 'File Size',
+                removeFile: 'Remove File'
             },
             next: 'Next',
             previous: 'Previous',
