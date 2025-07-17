@@ -3,6 +3,8 @@
 #--------------------
 FROM php:8.2-fpm as base
 WORKDIR /var/www
+
+# Install system dependencies
 RUN apt-get update && apt-get install -y \
     libpng-dev \
     libonig-dev \
@@ -10,9 +12,19 @@ RUN apt-get update && apt-get install -y \
     libicu-dev \
     libzip-dev \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Install PHP extensions
 RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd intl zip
-#Install the Redis extension via PECL and enable it
+
+# Install the Redis extension via PECL and enable it
 RUN pecl install redis && docker-php-ext-enable redis
+
+# Configure PHP for file uploads
+RUN echo "upload_max_filesize = 50M" >> /usr/local/etc/php/conf.d/uploads.ini && \
+    echo "post_max_size = 50M" >> /usr/local/etc/php/conf.d/uploads.ini && \
+    echo "max_execution_time = 300" >> /usr/local/etc/php/conf.d/uploads.ini && \
+    echo "max_input_time = 300" >> /usr/local/etc/php/conf.d/uploads.ini && \
+    echo "memory_limit = 256M" >> /usr/local/etc/php/conf.d/uploads.ini
 
 #--------------------
 # Builder Stage
@@ -67,9 +79,13 @@ WORKDIR /var/www
 COPY --from=builder /var/www/vendor /var/www/vendor
 COPY --from=builder /var/www /var/www
 
-# Set correct permissions for storage and bootstrap cache for the final image
+# Create storage directory structure and set permissions
+RUN mkdir -p storage/app/public storage/app/private storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
 RUN chown -R www-data:www-data /var/www
 RUN chmod -R 755 /var/www/storage /var/www/bootstrap/cache
+
+# Create storage link
+RUN php artisan storage:link
 
 EXPOSE 9000
 CMD ["php-fpm"]
