@@ -593,7 +593,12 @@ export default {
                 paymentDeadline: 'Срок оплаты',
                 paymentDeadlineDescription: 'Пожалуйста, укажите время, которое есть у покупателя для оплаты.',
                 description: 'Описание и файл',
-                descriptionDescription: 'Пожалуйста, добавьте описание и файлы.'
+                descriptionDescription: 'Пожалуйста, добавьте описание и файлы.',
+                uploadFiles: 'Загрузить файлы (Изображения, PDF, Документы)',
+                uploadedFiles: 'Загруженные файлы',
+                noFilesUploaded: 'Файлы еще не загружены. Нажмите выше, чтобы добавить файлы.',
+                fileSize: 'Размер файла',
+                removeFile: 'Удалить файл'
             },
             next: 'Далее',
             previous: 'Назад',

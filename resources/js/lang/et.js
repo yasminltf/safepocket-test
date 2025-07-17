@@ -592,7 +592,12 @@ export default {
                 paymentDeadline: 'Maksetähtaeg',
                 paymentDeadlineDescription: 'Palun määrake aeg, mis ostjal on maksmiseks.',
                 description: 'Kirjeldus ja Fail',
-                descriptionDescription: 'Palun lisage kirjeldus ja failid.'
+                descriptionDescription: 'Palun lisage kirjeldus ja failid.',
+                uploadFiles: 'Laadi üles faile (Pildid, PDF, Dokumendid)',
+                uploadedFiles: 'Üles laaditud failid',
+                noFilesUploaded: 'Faile pole veel üles laaditud. Kliki ülal, et faile lisada.',
+                fileSize: 'Faili suurus',
+                removeFile: 'Eemalda fail'
             },
             next: 'Edasi',
             previous: 'Tagasi',

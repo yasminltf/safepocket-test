@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import BasePopup from '@/Components/Popups/BasePopup.vue';
+import BaseModal from '@/Components/Modals/BaseModal.vue';
 import axios from 'axios';
 import { onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -38,8 +38,8 @@ onMounted(() => {
 </script>
 
 <template>
-    <BasePopup :show="show" title="Time To Confirm" subtitle="Please Select The Time Left To Confirm."
-        @close="$emit('close')" :floating="false">
+    <BaseModal :show="show" title="Time To Confirm" subtitle="Please Select The Time Left To Confirm."
+        @update:show="$emit('close')">
         <div class="flex gap-2 flex-nowrap overflow-x-auto overflow-y-hidden scrollbar-hide scrollbar-transparent">
             <button v-for="time in confirmTimes" :key="time"
                 class=" px-6 py-4 rounded-xl text-center"
@@ -54,5 +54,5 @@ onMounted(() => {
             :disabled="!selectedTime">
             Done
         </button>
-    </BasePopup>
+    </BaseModal>
 </template>
