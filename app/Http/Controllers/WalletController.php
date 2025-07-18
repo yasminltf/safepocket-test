@@ -357,7 +357,7 @@ class WalletController extends Controller
             $brevoService = new BrevoMailService();
             $emailResult = $brevoService->sendWalletInvoiceEmail(
                 $user->email,
-                $user->name(),
+                $user,
                 $invoice
             );
 
