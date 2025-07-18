@@ -53,9 +53,6 @@ COPY package.json package-lock.json ./
 # Install backend dependencies
 RUN composer install --no-scripts --no-autoloader --no-dev --no-interaction --no-progress
 
-# publish livewire assets
-RUN php artisan vendor:publish --force --tag=livewire:assets
-
 # Install frontend dependencies
 RUN npm install
 
@@ -89,6 +86,9 @@ RUN chmod -R 755 /var/www/storage /var/www/bootstrap/cache
 
 # Create storage link
 RUN php artisan storage:link
+
+# publish livewire assets
+RUN php artisan vendor:publish --force --tag=livewire:assets
 
 EXPOSE 9000
 CMD ["php-fpm"]
