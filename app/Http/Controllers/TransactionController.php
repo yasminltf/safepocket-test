@@ -143,7 +143,26 @@ class TransactionController extends Controller
             if (!$user->canCreateTransaction()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'You are not eligible to create transactions. Please complete your profile first.'
+                    'message' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'
+                ], 403);
+            }
+
+            // Check transaction amount limits
+            $transactionAmount = (float) $validated['product']['price'];
+            if (!$user->canCreateTransactionWithAmount($transactionAmount)) {
+                $maxAmount = $user->getMaxTransactionAmount();
+                return response()->json([
+                    'success' => false,
+                    'message' => "Transaction amount exceeds your limit. Maximum allowed: €{$maxAmount}"
+                ], 403);
+            }
+
+            // Check if user has reached transaction limit
+            if ($user->hasReachedTransactionLimit()) {
+                $maxTransactions = $user->getMaxOpenTransactions();
+                return response()->json([
+                    'success' => false,
+                    'message' => "You have reached your maximum number of open transactions ({$maxTransactions}). Please complete existing transactions first."
                 ], 403);
             }
 
@@ -397,6 +416,33 @@ class TransactionController extends Controller
         // Check if user is part of this transaction
         if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
             abort(403, 'Unauthorized access to transaction');
+        }
+
+        // Check if user can join transaction
+        if (!$user->canJoinTransaction()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You are not eligible to join transactions. Please complete your verification requirements first.'
+            ], 403);
+        }
+
+        // Check transaction amount limits for joining
+        $transactionAmount = (float) $transaction->product->price;
+        if (!$user->canJoinTransactionWithAmount($transactionAmount)) {
+            $maxAmount = $user->getMaxTransactionAmount();
+            return response()->json([
+                'success' => false,
+                'message' => "Transaction amount exceeds your limit. Maximum allowed: €{$maxAmount}"
+            ], 403);
+        }
+
+        // Check if user has reached transaction limit
+        if ($user->hasReachedTransactionLimit()) {
+            $maxTransactions = $user->getMaxOpenTransactions();
+            return response()->json([
+                'success' => false,
+                'message' => "You have reached your maximum number of open transactions ({$maxTransactions}). Please complete existing transactions first."
+            ], 403);
         }
 
         // Format transaction for frontend using the existing method
