@@ -62,7 +62,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <img src="{{ asset('images/logo.png') }}" alt="SafePocket Logo" class="logo">
+            <img src="{{ asset('logo.svg') }}" alt="SafePocket Logo" class="logo">
             <h1>Verify Your Email Address</h1>
         </div>
         
@@ -75,7 +75,7 @@
                 <a href="{{ $verificationUrl }}" class="button">Verify Email Address</a>
             </p>
             
-            <p>This verification link will expire in 30 minutes.</p>
+            <p>This verification link will expire in 60 minutes.</p>
             
             <p>If you did not create an account, no further action is required.</p>
             

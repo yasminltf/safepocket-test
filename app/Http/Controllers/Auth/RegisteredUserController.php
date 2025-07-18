@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\BrevoMailService;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rules;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -28,7 +30,7 @@ class RegisteredUserController extends Controller
      *
      * @throws \Illuminate\Validation\ValidationException
      */
-    public function store(Request $request)
+    public function store(Request $request, BrevoMailService $brevoMailService)
     {
         $request->validate([
             'email' => 'required|string|lowercase|email|max:255|unique:' . User::class,
@@ -49,16 +51,34 @@ class RegisteredUserController extends Controller
             'email' => $request->email,
             'username' => $username,
             'password' => Hash::make($request->password),
+            'user_level' => 'starter', // Set default user level
         ]);
 
-        event(new Registered($user));
+        // Generate verification URL
+        $verificationUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            ['id' => $user->id, 'hash' => sha1($user->email)]
+        );
 
-        // Do not log in the user. Just send verification email.
-        // Auth::login($user);
+        // Send verification email using Brevo API
+        $result = $brevoMailService->sendVerificationEmail(
+            $user->email,
+            $user->name,
+            $verificationUrl
+        );
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Verification email sent. Please check your inbox.'
+        if (!$result['success']) {
+            // If email sending fails, delete the user and return error
+            $user->delete();
+            return back()->withErrors(['email' => 'Failed to send verification email. Please try again.']);
+        }
+
+        // For Inertia requests, return an Inertia response
+        return Inertia::render('Auth/Login', [
+            'status' => 'verification-link-sent',
+            'email' => $user->email,
+            'activeTab' => 'signup'
         ]);
     }
 }
