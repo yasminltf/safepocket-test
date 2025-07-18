@@ -98,6 +98,11 @@ export default {
         dateOfBirth: 'Sünniaeg',
         gender: 'Sugu',
         profileImage: 'Profiilipilt',
+        address: {
+            recipient: 'Saaja Nimi',
+            phone: 'Saaja Telefon',
+            title: 'Aadressi Pealkiri'
+        },
         nameModal: {
             firstName: 'Eesnimi',
             middleName: 'Keskmine nimi',
@@ -166,6 +171,9 @@ export default {
         addNew: 'Lisa Uus Aadress',
         recipientName: 'Saaja Täisnimi',
         recipientPhone: 'Saaja Mobiilinumber',
+        recipient: 'Saaja Nimi',
+        phone: 'Saaja Telefon',
+        title: 'Aadressi Pealkiri',
         country: 'Riik',
         state: 'Maakond',
         city: 'Linn',
@@ -549,7 +557,7 @@ export default {
         createdAt: 'Loodud',
         joinTransaction: 'Liitu tehinguga',
         joinConfirmation: 'Tehinguga liitumise kinnitus',
-        joinConfirmationText: 'Tehinguga liitudes nõustud tingimustega. Pärast liitumist saad teise osapoolega suhelda ja tehinguga jätkata.',
+        joinConfirmationText: 'Tehinguga liitumiseks nõustud tingimustega. Pärast liitumist saad teise osapoolega suhelda ja tehinguga jätkata.',
         confirm: 'Kinnita',
         cancel: 'Tühista',
         filter: 'Filter',

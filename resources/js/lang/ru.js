@@ -97,6 +97,11 @@ export default {
         dateOfBirth: 'Дата рождения',
         gender: 'Пол',
         profileImage: 'Фото профиля',
+        address: {
+            recipient: 'Имя Получателя',
+            phone: 'Телефон Получателя',
+            title: 'Название Адреса'
+        },
         nameModal: {
             firstName: 'Имя',
             middleName: 'Отчество',
@@ -165,6 +170,9 @@ export default {
         addNew: 'Добавить Новый Адрес',
         recipientName: 'Полное Имя Получателя',
         recipientPhone: 'Номер Телефона Получателя',
+        recipient: 'Имя Получателя',
+        phone: 'Телефон Получателя',
+        title: 'Название Адреса',
         country: 'Страна',
         state: 'Область',
         city: 'Город',

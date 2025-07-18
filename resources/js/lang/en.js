@@ -96,6 +96,11 @@ export default {
         dateOfBirth: 'Date of Birth',
         gender: 'Gender',
         profileImage: 'Profile Image',
+        address: {
+            recipient: "Recipient's Name",
+            phone: "Recipient's Phone",
+            title: "Address Title"
+        },
         nameModal: {
             firstName: 'First Name',
             middleName: 'Middle Name',
@@ -158,6 +163,9 @@ export default {
         addNew: 'Add New Address',
         recipientName: "Recipient's Full Name",
         recipientPhone: "Recipient's Mobile Number",
+        recipient: "Recipient's Name",
+        phone: "Recipient's Phone",
+        title: "Address Title",
         country: 'Country',
         state: 'State',
         city: 'City',
