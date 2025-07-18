@@ -208,8 +208,12 @@ export default {
         mark_all_read_success: 'All notifications marked as read',
         mark_all_read_error: 'Failed to mark notifications as read',
         action_success: 'Action completed successfully',
-                action_error: 'Failed to perform action',
-        loading: 'Loading...'
+        action_error: 'Failed to perform action',
+        loading: 'Loading...',
+        enablePush: 'Enable Push Notifications',
+        enablePushDescription: 'Get instant updates about transactions, payments, and messages even when the app is closed.',
+        enable: 'Enable',
+        later: 'Later'
     },
     level: {
         starter: 'Starter',

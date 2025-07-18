@@ -54,4 +54,14 @@ return [
         'test_mode' => env('MESSENGER_TEST_MODE', true),
     ],
 
+    'firebase' => [
+        'server_key' => env('FIREBASE_SERVER_KEY'),
+        'sender_id' => env('FIREBASE_SENDER_ID', '229991452742'),
+        'project_id' => env('FIREBASE_PROJECT_ID', 'safepocket-95a03'),
+        'vapid_key' => env('FIREBASE_VAPID_KEY'),
+        'service_account_json' => env('FIREBASE_SERVICE_ACCOUNT_JSON'),
+        'service_account_path' => env('FIREBASE_SERVICE_ACCOUNT_PATH'),
+        'service_account_storage_path' => env('FIREBASE_SERVICE_ACCOUNT_STORAGE_PATH', 'firebase/service-account.json'),
+    ],
+
 ];

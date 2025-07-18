@@ -238,4 +238,20 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     {
         return $this->notifications()->unread()->count();
     }
+
+    /**
+     * Get FCM tokens for this user
+     */
+    public function fcmTokens()
+    {
+        return $this->hasMany(FcmToken::class);
+    }
+
+    /**
+     * Get active FCM tokens for this user
+     */
+    public function activeFcmTokens()
+    {
+        return $this->fcmTokens()->active();
+    }
 }
