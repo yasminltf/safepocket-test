@@ -1,5 +1,5 @@
 <script setup>
-import BasePopup from '@/Components/Popups/BasePopup.vue';
+import BaseModal from '@/Components/Modals/BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import { ref, watch } from 'vue';
 
@@ -65,19 +65,17 @@ watch(() => props.show, (newShow) => {
 </script>
 
 <template>
-  <BasePopup :show="show" :title="null" @close="emit('close')">
-    <div class="bg-dark-ex-gray1 rounded-2xl p-6 w-full max-w-[350px] mx-auto relative flex flex-col gap-5">
-      <!-- Title and Close -->
-      <div class="flex items-center justify-between mb-2">
-        <div class="text-lg font-bold text-white">{{ title }}</div>
-        <button @click="emit('close')" class="ml-2 p-1 rounded-full hover:bg-ex-gray2 transition-colors">
-          <div class="text-white"><Icon name="close" size="md" /></div>
-        </button>
-      </div>
+  <BaseModal 
+    :show="show" 
+    :title="title"
+    @update:show="$emit('close')"
+  >
+    <div class="space-y-6">
       <!-- Message -->
-      <div class="text-white text-sm leading-relaxed whitespace-pre-line">
+      <div class="text-ex-black1 dark:text-dark-ex-black1 text-sm leading-relaxed whitespace-pre-line">
         {{ message }}
       </div>
+      
       <!-- Upload File -->
       <div>
         <input
@@ -89,9 +87,9 @@ watch(() => props.show, (newShow) => {
         />
         <button
           @click="handleUploadFile"
-          class="flex items-center gap-2 border border-ex-gray4 text-white px-4 py-2 rounded-xl w-full justify-start"
+          class="flex items-center gap-2 border border-ex-gray2 dark:border-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-black1 px-4 py-3 rounded-xl w-full justify-start hover:bg-ex-gray1 dark:hover:bg-dark-ex-gray1 transition-colors"
         >
-          <div class="flex items-center justify-center w-7 h-7 mr-2">
+          <div class="flex items-center justify-center w-6 h-6 mr-2">
             <Icon name="Upload" size="md" />
           </div>
           <span class="text-base font-medium">{{ uploadFileText }}</span>
@@ -106,22 +104,22 @@ watch(() => props.show, (newShow) => {
           </div>
         </div>
       </div>
-      <hr class="border-ex-gray4 opacity-30 my-2" />
+      
       <!-- Action Buttons -->
-      <div class="flex gap-3 mt-2">
+      <div class="flex gap-3">
         <button
           @click="handleConfirm"
-          class="flex-1 px-4 py-2 rounded-xl bg-ex-success text-white font-semibold text-base transition-colors hover:bg-opacity-90"
+          class="flex-1 px-4 py-3 rounded-xl bg-ex-success text-white font-semibold text-base transition-colors hover:bg-opacity-90"
         >
           {{ confirmText }}
         </button>
         <button
           @click="handleReportProblem"
-          class="flex-1 px-4 py-2 rounded-xl border border-ex-error text-ex-error font-semibold text-base bg-transparent hover:bg-ex-error hover:text-white transition-colors"
+          class="flex-1 px-4 py-3 rounded-xl border border-ex-error text-ex-error font-semibold text-base bg-transparent hover:bg-ex-error hover:text-white transition-colors"
         >
           {{ reportProblemText }}
         </button>
       </div>
     </div>
-  </BasePopup>
+  </BaseModal>
 </template> 

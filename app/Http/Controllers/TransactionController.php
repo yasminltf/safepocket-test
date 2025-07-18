@@ -14,6 +14,7 @@ use App\Models\ShippingCompany;
 use App\Models\TransactionShipping;
 use App\Models\WalletTransaction;
 use App\Models\TransactionInvoice;
+use App\Models\Notification;
 use App\Mail\TransactionInvoiceMail;
 use Illuminate\Support\Facades\Mail;
 use App\Services\CommissionService;
@@ -654,7 +655,8 @@ class TransactionController extends Controller
             $user = Auth::user();
             $transaction = \App\Models\Transaction::with([
                 'product',
-                'shippingCompany'
+                'shippingCompany',
+                'seller'
             ])->findOrFail($id);
 
             // Validate request
@@ -692,7 +694,7 @@ class TransactionController extends Controller
 
             // Process wallet payment
             if ($validated['method'] === 'wallet') {
-                return DB::transaction(function () use ($user, $expectedAmount, $transaction) {
+                return DB::transaction(function () use ($user, $expectedAmount, $transaction, $paymentBreakdown) {
                     $walletBalance = $user->balance ?? 0;
                     
                     if ($walletBalance < $expectedAmount) {
@@ -702,33 +704,91 @@ class TransactionController extends Controller
                         ], 400);
                     }
 
-                    $balanceBefore = $user->balance;
-                    $balanceAfter = $balanceBefore - $expectedAmount;
+                    // Calculate amounts
+                    $productPrice = (float) $transaction->product->price;
+                    $commission = $paymentBreakdown['commission'];
+                    $sellerAmount = $productPrice - $commission; // Seller gets product price minus commission
 
-                    // Create wallet transaction record
+                    // Process buyer's payment
+                    $buyerBalanceBefore = $user->balance;
+                    $buyerBalanceAfter = $buyerBalanceBefore - $expectedAmount;
+
+                    // Create buyer's wallet transaction record
                     WalletTransaction::create([
                         'user_id' => $user->id,
                         'type' => 'transaction_payment',
                         'amount' => $expectedAmount,
-                        'balance_before' => $balanceBefore,
-                        'balance_after' => $balanceAfter,
+                        'balance_before' => $buyerBalanceBefore,
+                        'balance_after' => $buyerBalanceAfter,
                         'status' => 'completed',
                         'description' => 'Payment for transaction #' . $transaction->id . ' - ' . $transaction->product->title,
                         'related_transaction_id' => $transaction->id,
                         'metadata' => [
-                            'payment_breakdown' => CommissionService::calculatePaymentBreakdown($transaction, $user),
-                            'payment_method' => 'wallet'
+                            'payment_breakdown' => $paymentBreakdown,
+                            'payment_method' => 'wallet',
+                            'commission_deducted' => $commission
                         ],
                         'processed_at' => now()
                     ]);
 
-                    // Deduct from wallet
-                    $user->balance = $balanceAfter;
+                    // Deduct from buyer's wallet
+                    $user->balance = $buyerBalanceAfter;
                     $user->save();
+
+                    // Process seller's wallet credit
+                    $seller = $transaction->seller;
+                    $sellerBalanceBefore = $seller->balance ?? 0;
+                    $sellerBalanceAfter = $sellerBalanceBefore + $sellerAmount;
+
+                    // Create seller's wallet transaction record (deposit)
+                    WalletTransaction::create([
+                        'user_id' => $seller->id,
+                        'type' => 'deposit',
+                        'amount' => $sellerAmount,
+                        'balance_before' => $sellerBalanceBefore,
+                        'balance_after' => $sellerBalanceAfter,
+                        'status' => 'completed',
+                        'description' => 'Transaction payment received for #' . $transaction->id . ' - ' . $transaction->product->title,
+                        'related_transaction_id' => $transaction->id,
+                        'metadata' => [
+                            'transaction_id' => $transaction->id,
+                            'product_title' => $transaction->product->title,
+                            'buyer_name' => $user->name(),
+                            'commission_deducted' => $commission,
+                            'original_amount' => $productPrice
+                        ],
+                        'processed_at' => now()
+                    ]);
+
+                    // Credit seller's wallet
+                    $seller->balance = $sellerBalanceAfter;
+                    $seller->save();
 
                     // Update transaction status to COMPLETED (payment successful, waiting for seller to ship)
                     $transaction->update([
                         'status' => \App\TransactionStatus::COMPLETED->value,
+                    ]);
+
+                    // Send notifications to seller
+                    create_transaction_success_notification($seller, [
+                        'transaction_id' => $transaction->id,
+                        'product_title' => $transaction->product->title,
+                        'buyer_name' => $user->name(),
+                        'amount_received' => $sellerAmount,
+                        'commission_deducted' => $commission
+                    ]);
+
+                    // Send wallet credit notification to seller
+                    create_notification($seller, [
+                        'type' => \App\Models\Notification::TYPE_WALLET_CREDIT,
+                        'title' => 'Wallet Credited',
+                        'message' => 'Your wallet has been credited with €' . number_format($sellerAmount, 2) . ' for transaction #' . $transaction->id . '. Commission of €' . number_format($commission, 2) . ' has been deducted.',
+                        'metadata' => [
+                            'transaction_id' => $transaction->id,
+                            'amount_credited' => $sellerAmount,
+                            'commission_deducted' => $commission,
+                            'buyer_name' => $user->name()
+                        ]
                     ]);
 
                     return response()->json([
