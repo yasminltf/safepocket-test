@@ -147,7 +147,7 @@ const bankStatus = computed(() => {
                         <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                             <Icon name="Star-3" size="3xl" class="mb-2" />
                         </div>
-                        <span class="text-ex-success text-2xl font-bold">-</span>
+                        <span class="text-ex-success text-2xl font-bold">{{ user.average_rating || '-' }}</span>
                         <span class="text-ex-black1 dark:text-white text-sm text-center">{{ t('profile.review') }}</span>
                     </div>
                 </div>

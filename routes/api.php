@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\FcmTokenController;
+use App\Http\Controllers\Api\ReviewController;
 use App\Models\TimeOption;
 
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
@@ -19,6 +20,11 @@ Route::middleware(['web', 'auth'])->group(function () {
     // FCM Token management
     Route::post('/user/fcm-token', [FcmTokenController::class, 'store'])->name('api.fcm-token.store');
     Route::delete('/user/fcm-token', [FcmTokenController::class, 'destroy'])->name('api.fcm-token.destroy');
+
+    // Review routes
+    Route::get('/review-subjects', [ReviewController::class, 'getReviewSubjects'])->name('api.review.subjects');
+    Route::get('/transactions/{id}/can-review', [ReviewController::class, 'canReview'])->name('api.transactions.can-review');
+    Route::post('/transactions/{id}/review', [ReviewController::class, 'submitReview'])->name('api.transactions.review');
 });
 
 Route::get('/time-options', function () {

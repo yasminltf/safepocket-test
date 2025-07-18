@@ -72,6 +72,16 @@ if (!function_exists('create_transaction_success_notification')) {
     }
 }
 
+if (!function_exists('create_review_request_notification')) {
+    /**
+     * Create a review request notification for a user
+     */
+    function create_review_request_notification(User $user, array $metadata = [])
+    {
+        return app('notification.service')->createReviewRequestNotification($user, $metadata);
+    }
+}
+
 if (!function_exists('create_chat_message_notification')) {
     /**
      * Create a chat message notification for a user

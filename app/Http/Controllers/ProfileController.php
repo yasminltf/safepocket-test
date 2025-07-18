@@ -152,6 +152,7 @@ class ProfileController extends Controller
                 'address_status' => $addressStatus,
                 'bank_status' => $bankStatus,
                 'biometric_verified' => $verification->biometric_verified,
+                'average_rating' => $user->average_rating,
             ],
             'transactionStats' => $transactionStats
         ]);
