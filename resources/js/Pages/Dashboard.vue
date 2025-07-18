@@ -72,6 +72,7 @@ const handleTransactionUpdated = () => {
         <PageHeader
             :title="$t('dashboard.title')"
             :is-menu-collapsed="isCollapsed"
+            :unread-count="$page.props.unreadNotificationsCount || 0"
             @toggle-menu="toggleMenu"
         />
 

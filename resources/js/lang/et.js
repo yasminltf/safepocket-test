@@ -890,5 +890,17 @@ export default {
             completed: 'Lõpetatud',
             closed: 'Suletud',
         }
+    },
+    notifications: {
+        title: 'Teated',
+        mark_all_read: 'Märgi kõik loetuks',
+        no_notifications: 'Teateid pole',
+        no_notifications_desc: 'Teil pole veel teateid. Need ilmuvad siia, kui saate värskendusi.',
+        mark_as_read: 'Märgi loetuks',
+        mark_all_read_success: 'Kõik teated märgitud loetuks',
+        mark_all_read_error: 'Teateid ei õnnestunud märkida loetuks',
+        action_success: 'Tegevus õnnestus',
+        action_error: 'Tegevus ebaõnnestus',
+        loading: 'Laadimine...'
     }
 };

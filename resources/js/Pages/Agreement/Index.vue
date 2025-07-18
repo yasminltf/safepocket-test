@@ -14,6 +14,7 @@ const toggleMenu = () => {
         <PageHeader
             :title="$t('agreement.title')"
             :is-menu-collapsed="isCollapsed"
+            :unread-count="$page.props.unreadNotificationsCount || 0"
             @toggle-menu="toggleMenu"
         />
 

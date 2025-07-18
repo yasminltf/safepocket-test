@@ -37,9 +37,9 @@ const menuItems = [
     }
 ];
 
-const handleItemClick = (route) => {
+const handleItemClick = (routeName) => {
     emit('update:show', false);
-    router.visit(route(route));
+    router.visit(route(routeName));
 };
 
 const handleSignOut = (remember) => {
@@ -51,12 +51,12 @@ const version = new Date().getFullYear();
 </script>
 
 <template>
-    <BaseModal :title="$t('menu.title')" :show="show" @update:show="$emit('update:show', $event)">
+    <BaseModal :title="$t('menu.title')" :show="show" @update:show="emit('update:show', $event)">
         <div class="bg-white dark:bg-dark-ex-white rounded-t-3xl p-6 space-y-6">
             <!-- Menu Items -->
             <div class="space-y-3">
                 <button v-for="item in menuItems" :key="item.id" 
-                    @click="router.visit(route(item.route))"
+                    @click="handleItemClick(item.route)"
                     class="w-full flex justify-between font-semibold border-b border-ex-gray2 dark:border-dark-ex-gray2 items-center gap-4 px-4 py-3 hover:bg-ex-gray1 dark:hover:bg-dark-ex-gray1 text-ex-black1 dark:text-dark-ex-black3">
                     <div class="text-ex-gray5 dark:text-dark-ex-gray5 flex items-center gap-4">
                         <Icon :name="item.icon" size="2xl" />

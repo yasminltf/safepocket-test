@@ -1,0 +1,218 @@
+<?php
+
+namespace App\Traits;
+
+use App\Models\Notification;
+use App\Models\User;
+
+trait NotificationService
+{
+    /**
+     * Create a welcome notification
+     */
+    public function createWelcomeNotification(User $user): Notification
+    {
+        return $this->createNotification($user, [
+            'type' => Notification::TYPE_WELCOME,
+            'title' => 'Welcome To ' . $user->first_name,
+            'message' => 'Hello ' . $user->first_name . ', Welcome. Please Complete Your Personal Information So That You Can Use The Transaction Features.',
+            'action_buttons' => [
+                [
+                    'text' => 'Personal Information',
+                    'action' => 'navigate',
+                    'route' => 'profile.personal-information',
+                    'style' => 'primary'
+                ]
+            ]
+        ]);
+    }
+
+    /**
+     * Create a support notification
+     */
+    public function createSupportNotification(User $user): Notification
+    {
+        return $this->createNotification($user, [
+            'type' => Notification::TYPE_SUPPORT,
+            'title' => 'Safepocket Support',
+            'message' => 'Buyers Must Record Videos Of Receiving And Unboxing The Package, Including The Shipping Label And Details. These Videos Can Serve As Evidence If Needed Later. Missing Videos May Result In Liability For Disputes',
+        ]);
+    }
+
+    /**
+     * Create a transaction request notification
+     */
+    public function createTransactionRequestNotification(User $user, array $metadata = []): Notification
+    {
+        return $this->createNotification($user, [
+            'type' => Notification::TYPE_TRANSACTION_REQUEST,
+            'title' => 'Transaction Request',
+            'message' => 'You Have Received Buy Request From ' . ($metadata['buyer_name'] ?? 'User') . '. You Have Up To 48 Hours To Confirm.',
+            'action_buttons' => [
+                [
+                    'text' => 'Confirm',
+                    'action' => 'transaction_confirm',
+                    'transaction_id' => $metadata['transaction_id'] ?? null,
+                    'style' => 'primary'
+                ],
+                [
+                    'text' => 'Cancel',
+                    'action' => 'transaction_cancel',
+                    'transaction_id' => $metadata['transaction_id'] ?? null,
+                    'style' => 'danger'
+                ]
+            ],
+            'metadata' => $metadata
+        ]);
+    }
+
+    /**
+     * Create a buy request notification
+     */
+    public function createBuyRequestNotification(User $user, array $metadata = []): Notification
+    {
+        $amount = $metadata['amount'] ?? 0;
+        return $this->createNotification($user, [
+            'type' => Notification::TYPE_BUY_REQUEST,
+            'title' => 'Buy Request',
+            'message' => 'A Buy Request Has Been Sent To You From ' . ($metadata['seller_name'] ?? 'User') . '. You Have Up To 48 Hours To Pay.',
+            'action_buttons' => [
+                [
+                    'text' => 'Pay $' . number_format($amount, 2),
+                    'action' => 'payment',
+                    'transaction_id' => $metadata['transaction_id'] ?? null,
+                    'style' => 'primary'
+                ],
+                [
+                    'text' => 'Cancel',
+                    'action' => 'transaction_cancel',
+                    'transaction_id' => $metadata['transaction_id'] ?? null,
+                    'style' => 'danger'
+                ]
+            ],
+            'metadata' => $metadata
+        ]);
+    }
+
+    /**
+     * Create a payment success notification
+     */
+    public function createPaymentSuccessNotification(User $user, array $metadata = []): Notification
+    {
+        return $this->createNotification($user, [
+            'type' => Notification::TYPE_PAYMENT_SUCCESS,
+            'title' => 'Successful Payment',
+            'message' => 'Your Payment Was Successful. Please Wait For The Seller To Send It.',
+            'metadata' => $metadata
+        ]);
+    }
+
+    /**
+     * Create a transaction success notification
+     */
+    public function createTransactionSuccessNotification(User $user, array $metadata = []): Notification
+    {
+        return $this->createNotification($user, [
+            'type' => Notification::TYPE_TRANSACTION_SUCCESS,
+            'title' => 'Successful Transaction',
+            'message' => 'Your Transaction Was Successfully Completed.',
+            'metadata' => $metadata
+        ]);
+    }
+
+    /**
+     * Create a chat message notification
+     */
+    public function createChatMessageNotification(User $user, array $metadata = []): Notification
+    {
+        return $this->createNotification($user, [
+            'type' => Notification::TYPE_CHAT_MESSAGE,
+            'title' => $metadata['sender_name'] ?? 'User',
+            'message' => $metadata['message'] ?? 'You have a new message.',
+            'action_buttons' => [
+                [
+                    'text' => 'View Chat',
+                    'action' => 'navigate',
+                    'route' => 'chat.show',
+                    'params' => ['transactionId' => $metadata['conversation_id'] ?? null],
+                    'style' => 'primary'
+                ]
+            ],
+            'metadata' => $metadata
+        ]);
+    }
+
+    /**
+     * Create a custom notification
+     */
+    public function createCustomNotification(User $user, array $data): Notification
+    {
+        return $this->createNotification($user, $data);
+    }
+
+    /**
+     * Base method to create a notification
+     */
+    protected function createNotification(User $user, array $data): Notification
+    {
+        $notification = Notification::create([
+            'user_id' => $user->id,
+            'type' => $data['type'],
+            'title' => $data['title'],
+            'message' => $data['message'],
+            'icon' => $data['icon'] ?? null,
+            'action_buttons' => $data['action_buttons'] ?? null,
+            'metadata' => $data['metadata'] ?? null,
+        ]);
+
+        // Send push notification if user has devices
+        $this->sendPushNotification($user, $notification);
+
+        return $notification;
+    }
+
+    /**
+     * Send push notification to user devices
+     */
+    protected function sendPushNotification(User $user, Notification $notification): void
+    {
+        // Get user devices
+        $devices = $user->devices()->where('push_token', '!=', null)->get();
+
+        if ($devices->isEmpty()) {
+            return;
+        }
+
+        // Prepare notification data
+        $notificationData = [
+            'title' => $notification->title,
+            'body' => $notification->message,
+            'data' => [
+                'notification_id' => $notification->id,
+                'type' => $notification->type,
+                'action_buttons' => $notification->action_buttons,
+                'metadata' => $notification->metadata,
+            ]
+        ];
+
+        // Send to each device
+        foreach ($devices as $device) {
+            try {
+                // You can integrate with Firebase, OneSignal, or any push service here
+                // For now, we'll just log it
+                \Log::info('Push notification sent', [
+                    'user_id' => $user->id,
+                    'device_id' => $device->id,
+                    'notification_id' => $notification->id,
+                    'data' => $notificationData
+                ]);
+            } catch (\Exception $e) {
+                \Log::error('Failed to send push notification', [
+                    'user_id' => $user->id,
+                    'device_id' => $device->id,
+                    'error' => $e->getMessage()
+                ]);
+            }
+        }
+    }
+} 

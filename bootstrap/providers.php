@@ -2,7 +2,8 @@
 
 return [
     App\Providers\AppServiceProvider::class,
-    App\Providers\RouteServiceProvider::class,
     App\Providers\Filament\AdminPanelProvider::class,
+    App\Providers\NotificationServiceProvider::class,
+    App\Providers\RouteServiceProvider::class,
     Laravel\Socialite\SocialiteServiceProvider::class,
 ];

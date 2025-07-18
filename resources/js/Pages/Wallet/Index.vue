@@ -66,7 +66,12 @@ const toggleFilters = () => {
 
 <template>
     <AppLayout>
-        <PageHeader :title="$t('wallet.index.title')" :is-menu-collapsed="isCollapsed" @toggle-menu="toggleMenu" />
+                    <PageHeader 
+                :title="$t('wallet.index.title')" 
+                :is-menu-collapsed="isCollapsed" 
+                :unread-count="$page.props.unreadNotificationsCount || 0"
+                @toggle-menu="toggleMenu" 
+            />
 
         <div class="p-6 pt-28 bg-ex-gray0 dark:bg-ex-black4 min-h-screen">
             <!-- Balance Card -->

@@ -56,6 +56,7 @@ class HandleInertiaRequests extends Middleware
                 'transactions' => 0,
                 'chat' => 0,
             ],
+            'unreadNotificationsCount' => $user ? $user->unreadNotificationsCount() : 0,
         ]);
     }
 

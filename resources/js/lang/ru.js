@@ -884,5 +884,17 @@ export default {
         invoiceSent: 'Счет отправлен на ваш email: {email}',
         invoiceFailed: 'Не удалось создать счет',
         invoiceError: 'Произошла ошибка при создании счета.'
+    },
+    notifications: {
+        title: 'Уведомления',
+        mark_all_read: 'Отметить все как прочитанные',
+        no_notifications: 'Нет уведомлений',
+        no_notifications_desc: 'У вас пока нет уведомлений. Они появятся здесь, когда вы получите обновления.',
+        mark_as_read: 'Отметить как прочитанное',
+        mark_all_read_success: 'Все уведомления отмечены как прочитанные',
+        mark_all_read_error: 'Не удалось отметить уведомления как прочитанные',
+        action_success: 'Действие выполнено успешно',
+        action_error: 'Не удалось выполнить действие',
+        loading: 'Загрузка...'
     }
 };
