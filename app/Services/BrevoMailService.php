@@ -85,11 +85,11 @@ class BrevoMailService
      * Send a wallet invoice email to the user.
      *
      * @param string $email
-     * @param string $name
+     * @param \App\Models\User $user
      * @param \App\Models\WalletInvoice $invoice
      * @return array
      */
-    public function sendWalletInvoiceEmail(string $email, string $name, \App\Models\WalletInvoice $invoice): array
+    public function sendWalletInvoiceEmail(string $email, \App\Models\User $user, \App\Models\WalletInvoice $invoice): array
     {
         try {
             $response = Http::withHeaders([
@@ -104,11 +104,11 @@ class BrevoMailService
                 'to' => [
                     [
                         'email' => $email,
-                        'name' => $name,
+                        'name' => $user->name(),
                     ],
                 ],
                 'subject' => 'Wallet Deposit Invoice - ' . $invoice->invoice_number,
-                'htmlContent' => $this->getWalletInvoiceEmailContent($name, $invoice),
+                'htmlContent' => $this->getWalletInvoiceEmailContent($user, $invoice),
             ]);
 
             if ($response->successful()) {
@@ -165,14 +165,14 @@ class BrevoMailService
     /**
      * Generate the HTML content for the wallet invoice email.
      *
-     * @param string $name
+     * @param \App\Models\User $user
      * @param \App\Models\WalletInvoice $invoice
      * @return string
      */
-    protected function getWalletInvoiceEmailContent(string $name, \App\Models\WalletInvoice $invoice): string
+    protected function getWalletInvoiceEmailContent(\App\Models\User $user, \App\Models\WalletInvoice $invoice): string
     {
         return view('emails.wallet-invoice', [
-            'user' => (object) ['name' => fn() => $name],
+            'user' => $user,
             'invoice' => $invoice,
         ])->render();
     }
