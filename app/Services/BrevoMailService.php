@@ -155,9 +155,7 @@ class BrevoMailService
      */
     protected function getVerificationEmailContent(string $name, string $verificationUrl): string
     {
-        // This is a simplified version. In a real application, you would use a view template.
         return view('emails.signup-verification', [
-            'name' => $name,
             'verificationUrl' => $verificationUrl,
         ])->render();
     }
