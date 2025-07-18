@@ -1,7 +1,7 @@
 import { initializeApp } from 'firebase/app';
 import { getMessaging, getToken, onMessage } from 'firebase/messaging';
 
-// Firebase configuration (replace with your actual config)
+// Firebase configuration for multiple domains
 const firebaseConfig = {
     apiKey: "AIzaSyCQFU7j9DJSr_enQJD-Itu9Snr1LbS4-JE",
     authDomain: "safepocket-95a03.firebaseapp.com",
@@ -10,7 +10,20 @@ const firebaseConfig = {
     messagingSenderId: "229991452742",
     appId: "1:229991452742:web:22d0c09e8a3abdd4ffba47",
     measurementId: "G-537RBQDQBT"
-  };
+};
+
+// Domain-specific VAPID keys (if you have different keys for different domains)
+const getVapidKey = () => {
+    const hostname = window.location.hostname;
+    
+    // Production domain
+    if (hostname === 'safepocket.eu' || hostname === 'www.safepocket.eu') {
+        return 'BCA4Rfqp47X7nshbQYeJzcnohevA-TFArt0qRfSGp0j8FCU4cJ1xY6LDNgsTPzKAEFkb-TxD4yuNyx8kEqnOS60';
+    }
+    
+    // Localhost and other domains
+    return 'BCA4Rfqp47X7nshbQYeJzcnohevA-TFArt0qRfSGp0j8FCU4cJ1xY6LDNgsTPzKAEFkb-TxD4yuNyx8kEqnOS60';
+};
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
@@ -30,7 +43,7 @@ const FirebaseService = {
     async getFcmToken() {
         try {
             const token = await getToken(messaging, {
-                vapidKey: 'BCA4Rfqp47X7nshbQYeJzcnohevA-TFArt0qRfSGp0j8FCU4cJ1xY6LDNgsTPzKAEFkb-TxD4yuNyx8kEqnOS60',
+                vapidKey: getVapidKey(),
                 serviceWorkerRegistration: await navigator.serviceWorker.ready
             });
             return token;

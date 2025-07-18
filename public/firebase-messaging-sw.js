@@ -2,7 +2,7 @@
 importScripts('https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging-compat.js');
 
-// Firebase configuration
+// Firebase configuration for multiple domains
 const firebaseConfig = {
     apiKey: "AIzaSyCQFU7j9DJSr_enQJD-Itu9Snr1LbS4-JE",
     authDomain: "safepocket-95a03.firebaseapp.com",
@@ -11,7 +11,7 @@ const firebaseConfig = {
     messagingSenderId: "229991452742",
     appId: "1:229991452742:web:22d0c09e8a3abdd4ffba47",
     measurementId: "G-537RBQDQBT"
-  };
+};
 
 // Initialize Firebase
 firebase.initializeApp(firebaseConfig);
