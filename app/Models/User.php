@@ -254,4 +254,56 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     {
         return $this->fcmTokens()->active();
     }
+
+    /**
+     * Get feedbacks given by this user
+     */
+    public function givenFeedbacks()
+    {
+        return $this->hasMany(UserFeedback::class, 'reviewer_id');
+    }
+
+    /**
+     * Get feedbacks received by this user
+     */
+    public function receivedFeedbacks()
+    {
+        return $this->hasMany(UserFeedback::class, 'reviewed_user_id');
+    }
+
+    /**
+     * Get average rating for this user
+     */
+    public function getAverageRatingAttribute()
+    {
+        $feedbacks = $this->receivedFeedbacks()->with('reviewSubject')->get();
+        
+        if ($feedbacks->isEmpty()) {
+            return 0;
+        }
+
+        $totalRating = $feedbacks->sum('rating');
+        $totalFeedbacks = $feedbacks->count();
+        
+        return round($totalRating / $totalFeedbacks, 1);
+    }
+
+    /**
+     * Get average rating by subject for this user
+     */
+    public function getAverageRatingBySubject($subjectId)
+    {
+        $feedbacks = $this->receivedFeedbacks()
+            ->where('review_subject_id', $subjectId)
+            ->get();
+        
+        if ($feedbacks->isEmpty()) {
+            return 0;
+        }
+
+        $totalRating = $feedbacks->sum('rating');
+        $totalFeedbacks = $feedbacks->count();
+        
+        return round($totalRating / $totalFeedbacks, 1);
+    }
 }

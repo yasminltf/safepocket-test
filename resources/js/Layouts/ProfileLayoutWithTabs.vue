@@ -1,6 +1,7 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import Icon from '@/Components/Icon.vue';
+import ToastContainer from '@/Components/ToastContainer.vue';
 import { ref, computed, onMounted, nextTick, watch } from 'vue';
 
 const props = defineProps({
@@ -121,5 +122,8 @@ const handleTabClick = (tabId) => {
         <div :class="[tabs.length > 0 ? 'mt-4' : 'mt-0', 'space-y-4 px-3']">
             <slot></slot>
         </div>
+        
+        <!-- Toast Container -->
+        <ToastContainer />
     </div>
 </template> 

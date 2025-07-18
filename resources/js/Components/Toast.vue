@@ -79,7 +79,7 @@ const getTypeIcon = () => {
 const getTypeClass = () => {
     switch (props.type) {
         case 'success': return 'bg-ex-success';
-        case 'error': return 'bg-ex-danger';
+        case 'error': return 'bg-ex-error';
         case 'warning': return 'bg-ex-warning';
         case 'info': return 'bg-ex-info';
         default: return 'bg-ex-success';

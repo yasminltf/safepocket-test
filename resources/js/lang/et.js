@@ -241,7 +241,8 @@ export default {
         confirm: 'Kinnita',
         back: 'Tagasi',
         confirmed: 'Kinnitatud',
-        ok: 'OK'
+        ok: 'OK',
+        submitting: 'Esitamine...'
     },
     auth: {
         login: 'Logi sisse',
@@ -903,5 +904,18 @@ export default {
         action_success: 'Tegevus õnnestus',
         action_error: 'Tegevus ebaõnnestus',
         loading: 'Laadimine...'
-    }
+    },
+    review: {
+        title: 'Kasutaja hinnangu leht',
+        submit: 'Esita',
+        tryLater: 'Proovi hiljem',
+        submitted: 'Hinnang edukalt esitatud!',
+        error: 'Hinnangu esitamisel viga. Palun proovige uuesti.',
+        alreadySubmitted: 'Olete selle tehingu kohta juba hinnangu esitanud.',
+        errorChecking: 'Hinnangu õiguse kontrollimisel viga. Palun proovige uuesti.',
+        reliability: 'Usaldusväärsus: Kui usaldusväärne oli kasutaja kokkulepitud tingimuste täitmisel?',
+        communication: 'Suhtlemine: Kui hästi suhtles kasutaja kogu tehingu vältel?',
+        quality: 'Kvaliteet: Kui rahul olite toote/teenuse kvaliteediga?',
+        timeliness: 'Õigeaegsus: Kui õigeaegne oli kasutaja oma osa tehingus täitmisel?'
+    },
 };

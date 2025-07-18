@@ -143,6 +143,28 @@ trait NotificationService
     }
 
     /**
+     * Create a review request notification
+     */
+    public function createReviewRequestNotification(User $user, array $metadata = []): Notification
+    {
+        return $this->createNotification($user, [
+            'type' => Notification::TYPE_REVIEW_REQUEST,
+            'title' => 'Review Request',
+            'message' => 'Your transaction with ' . ($metadata['other_party_name'] ?? 'User') . ' has been completed. Please leave a review to help other users.',
+            'action_buttons' => [
+                [
+                    'text' => 'Leave Review',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['id' => $metadata['transaction_id'] ?? null],
+                    'style' => 'primary'
+                ]
+            ],
+            'metadata' => $metadata
+        ]);
+    }
+
+    /**
      * Create a custom notification
      */
     public function createCustomNotification(User $user, array $data): Notification

@@ -7,6 +7,7 @@ import PaymentStep from '@/Components/Transaction/Steps/PaymentStep.vue';
 import ShippingStep from '@/Components/Transaction/Steps/ShippingStep.vue';
 import DeliveryStep from '@/Components/Transaction/Steps/DeliveryStep.vue';
 import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
+import UserReviewModal from '@/Components/Modals/UserReviewModal.vue';
 import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import axios from 'axios';
@@ -66,6 +67,9 @@ const expandedSteps = ref({
 
 // Modal state
 const showDeliveryConfirmation = ref(false);
+const showReviewModal = ref(false);
+const reviewSubjects = ref([]);
+const otherPartyForReview = ref(null);
 
 // Toggle step expansion - fix the step number handling
 const toggleStepExpand = (stepNumber) => {
@@ -90,13 +94,45 @@ const handleDeliveryConfirm = async (imageFile) => {
         if (response.data.success) {
             showSuccess('Transaction completed successfully!');
             showDeliveryConfirmation.value = false;
-            window.location.reload();
+            
+            // Check if user can review and show review modal
+            await checkAndShowReviewModal();
         } else {
             showError(response.data.message || 'Something went wrong.');
         }
     } catch (error) {
         showError(error.response?.data?.message || 'Something went wrong.');
     }
+};
+
+// Check if user can review and show review modal
+const checkAndShowReviewModal = async () => {
+    try {
+        const response = await axios.get(`/api/transactions/${props.transaction.id}/can-review`);
+        if (response.data.success) {
+            if (response.data.can_review) {
+                // Get review subjects
+                const subjectsResponse = await axios.get('/api/review-subjects');
+                if (subjectsResponse.data.success) {
+                    reviewSubjects.value = subjectsResponse.data.data;
+                    otherPartyForReview.value = response.data.other_party;
+                    showReviewModal.value = true;
+                }
+            } else {
+                // User has already reviewed this transaction
+                showError(response.data.message || t('review.alreadySubmitted'));
+            }
+        }
+    } catch (error) {
+        console.error('Error checking review eligibility:', error);
+        showError(t('review.errorChecking'));
+    }
+};
+
+// Handle review submission
+const handleReviewSubmitted = () => {
+    showSuccess(t('review.submitted'));
+    showReviewModal.value = false;
 };
 
 // Get step status based on transaction status
@@ -279,6 +315,20 @@ const getStatusIcon = (status) => {
                         />
                     </div>
                 </div>
+            </div>
+
+            <!-- Review Button for Completed Transactions -->
+            <div v-if="transaction.status === 'delivered' || transaction.status === 'successful'" class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+                <div class="text-ex-black1 dark:text-dark-ex-black4 font-semibold text-lg mb-4">
+                    {{ $t('review.title') }}
+                </div>
+                <button
+                    @click="checkAndShowReviewModal"
+                    class="w-full bg-ex-success dark:bg-ex-success text-white py-3 px-4 rounded-lg hover:bg-opacity-90 transition-colors duration-200 flex items-center justify-center gap-2"
+                >
+                    <Icon name="Star-3" size="lg" />
+                    <span>{{ $t('review.submit') }}</span>
+                </button>
             </div>
         </div>
 
@@ -560,6 +610,17 @@ const getStatusIcon = (status) => {
             :confirm-text="$t('chat.popups.deliveryConfirmation.confirm')"
             :report-problem-text="$t('chat.popups.deliveryConfirmation.reportProblem')"
             :upload-file-text="$t('chat.popups.deliveryConfirmation.uploadFile')"
+        />
+
+        <!-- User Review Modal -->
+        <UserReviewModal
+            v-if="showReviewModal && otherPartyForReview && reviewSubjects.length > 0"
+            :show="showReviewModal"
+            :transaction="transaction"
+            :other-party="otherPartyForReview"
+            :review-subjects="reviewSubjects"
+            @close="showReviewModal = false"
+            @submitted="handleReviewSubmitted"
         />
     </ProfileLayoutWithTabs>
 </template> 

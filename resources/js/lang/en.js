@@ -353,7 +353,8 @@ export default {
         retry: 'Retry',
         previous: 'Previous',
         pageOf: 'Page {current} of {total}',
-        ok: 'OK'
+        ok: 'OK',
+        submitting: 'Submitting...'
     },
     auth: {
         login: 'Login',
@@ -1138,5 +1139,23 @@ export default {
         contact: {
             title: 'Contact: '
         }
-    }
+    },
+    review: {
+        title: 'User Review Page',
+        submit: 'Submit',
+        tryLater: 'Try It Later',
+        submitted: 'Review submitted successfully!',
+        error: 'Error submitting review. Please try again.',
+        alreadySubmitted: 'You have already submitted a review for this transaction.',
+        errorChecking: 'Error checking review eligibility. Please try again.',
+        reliability: 'Reliability: How Reliable Was The User In Meeting The Agreed Terms Of The Transaction?',
+        communication: 'Communication: How Well Did The User Communicate Throughout The Transaction?',
+        quality: 'Quality: How Satisfied Were You With The Quality Of The Product/Service?',
+        timeliness: 'Timeliness: How Timely Was The User In Completing Their Part Of The Transaction?',
+        notification: {
+            title: 'Review Request',
+            message: 'Your transaction has been completed. Please leave a review to help other users.',
+            action: 'Leave Review'
+        }
+    },
 };

@@ -1531,6 +1531,22 @@ class TransactionController extends Controller
                 $transaction->shipping->update($updateData);
             }
 
+            // Send review request notifications to both parties
+            $otherParty = $transaction->getOtherParty($user->id);
+            if ($otherParty) {
+                create_review_request_notification($user, [
+                    'transaction_id' => $transaction->id,
+                    'other_party_name' => $otherParty->name,
+                    'other_party_id' => $otherParty->id
+                ]);
+                
+                create_review_request_notification($otherParty, [
+                    'transaction_id' => $transaction->id,
+                    'other_party_name' => $user->name,
+                    'other_party_id' => $user->id
+                ]);
+            }
+
             return response()->json([
                 'success' => true,
                 'message' => 'Delivery confirmed successfully.',

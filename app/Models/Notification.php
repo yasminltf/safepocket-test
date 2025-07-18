@@ -37,6 +37,7 @@ class Notification extends Model
     const TYPE_PAYMENT_SUCCESS = 'payment_success';
     const TYPE_TRANSACTION_SUCCESS = 'transaction_success';
     const TYPE_CHAT_MESSAGE = 'chat_message';
+    const TYPE_REVIEW_REQUEST = 'review_request';
 
     /**
      * Get the user that owns the notification.
@@ -112,6 +113,7 @@ class Notification extends Model
             self::TYPE_PAYMENT_SUCCESS => 'handshake',
             self::TYPE_TRANSACTION_SUCCESS => 'tick-circle',
             self::TYPE_CHAT_MESSAGE => 'profile',
+            self::TYPE_REVIEW_REQUEST => 'star',
             default => 'info-circle',
         };
     }
