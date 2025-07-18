@@ -6,10 +6,13 @@ import { Link } from '@inertiajs/vue3';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import textInput from '@/Components/TextInput.vue';
 import { useI18n } from 'vue-i18n';
+import { useToast } from '@/composables/useToast';
 
 const { t } = useI18n();
+const { showSuccess, showError } = useToast();
 const depositAmount = ref('');
 const selectedPaymentMethod = ref(null);
+const isLoading = ref(false);
 
 const paymentMethods = [
     { id: 'onlineBanking', name: 'Online Banking', icon: 'bank', fee: 1, disabled: true },
@@ -32,9 +35,11 @@ const handleNext = async () => {
 
     // Only allow invoice payment for now
     if (selectedPaymentMethod.value !== 'invoice') {
-        alert(t('wallet.deposit.onlyInvoiceAllowed'));
+        showError(t('wallet.deposit.onlyInvoiceAllowed'));
         return;
     }
+
+    isLoading.value = true;
 
     try {
         const response = await fetch(route('wallet.deposit.invoice'), {
@@ -52,15 +57,22 @@ const handleNext = async () => {
         const data = await response.json();
 
         if (data.success) {
-            alert(t('wallet.deposit.invoiceSent', { email: data.email }));
-            // Redirect to wallet page
-            window.location.href = route('wallet.index');
+            const successMessage = data.invoice_number 
+                ? `${t('wallet.deposit.invoiceSuccess')} (${data.invoice_number})`
+                : t('wallet.deposit.invoiceSuccess');
+            showSuccess(successMessage);
+            // Redirect to wallet page after a short delay to show the toast
+            setTimeout(() => {
+                window.location.href = route('wallet.index');
+            }, 2000);
         } else {
-            alert(t('wallet.deposit.invoiceFailed') + ': ' + data.message);
+            showError(t('wallet.deposit.invoiceFailed') + ': ' + data.message);
         }
     } catch (error) {
         console.error('Invoice creation error:', error);
-        alert(t('wallet.deposit.invoiceError'));
+        showError(t('wallet.deposit.invoiceError'));
+    } finally {
+        isLoading.value = false;
     }
 };
 </script>
@@ -143,22 +155,25 @@ const handleNext = async () => {
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Fixed Bottom Button -->
-            <div class="fixed bottom-0 left-0 right-0 p-4 bg-white dark:bg-dark-ex-white">
+                <!-- Fixed Bottom Button -->
+            <div class="p-4 bg-white dark:bg-dark-ex-white">
                 <button
                     @click="handleNext"
-                    class="w-full py-4 rounded-xl font-medium text-lg transition-all duration-200"
+                    class="w-full py-4 rounded-xl font-medium text-lg transition-all duration-200 flex items-center justify-center"
                     :class="{
-                        'bg-ex-success dark:bg-dark-ex-success text-white': depositAmount && selectedPaymentMethod,
-                        'bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray5 dark:text-ex-gray0': !depositAmount || !selectedPaymentMethod
+                        'bg-ex-success dark:bg-dark-ex-success text-white': depositAmount && selectedPaymentMethod && !isLoading,
+                        'bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray5 dark:text-ex-gray0': !depositAmount || !selectedPaymentMethod || isLoading
                     }"
-                    :disabled="!depositAmount || !selectedPaymentMethod"
+                    :disabled="!depositAmount || !selectedPaymentMethod || isLoading"
                 >
-                    {{ buttonText }}
+                    <div v-if="isLoading" class="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full mr-2"></div>
+                    {{ isLoading ? t('common.loading') : buttonText }}
                 </button>
             </div>
+            </div>
+
+            
         </ProfileLayout>
     </AppLayout>
 </template>

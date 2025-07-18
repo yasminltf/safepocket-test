@@ -439,6 +439,7 @@ export default {
             comingSoon: 'Coming Soon',
             onlyInvoiceAllowed: 'Only payment by invoice is currently available.',
             invoiceSent: 'Invoice has been sent to your email address: {email}',
+            invoiceSuccess: 'Deposit invoice created successfully!',
             invoiceFailed: 'Failed to create invoice',
             invoiceError: 'An error occurred while creating the invoice.'
         },
