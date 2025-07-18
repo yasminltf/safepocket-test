@@ -199,6 +199,18 @@ export default {
         estonian: 'Estonian',
         russian: 'Russian'
     },
+    notifications: {
+        title: 'Notification',
+        mark_all_read: 'Mark all as read',
+        no_notifications: 'No notifications',
+        no_notifications_desc: 'You don\'t have any notifications yet. They will appear here when you receive updates.',
+        mark_as_read: 'Mark as read',
+        mark_all_read_success: 'All notifications marked as read',
+        mark_all_read_error: 'Failed to mark notifications as read',
+        action_success: 'Action completed successfully',
+                action_error: 'Failed to perform action',
+        loading: 'Loading...'
+    },
     level: {
         starter: 'Starter',
         intermediate: 'Intermediate',

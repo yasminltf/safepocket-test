@@ -15,6 +15,7 @@ use App\Http\Controllers\UserVerificationController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\SecurityController;
 use App\Http\Controllers\SupportController;
+use App\Http\Controllers\NotificationController;
 
 Route::get('/', function () {
     // return Inertia::render('Welcome', [
@@ -146,6 +147,14 @@ Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSucce
     Route::get('/support/{ticket}', [SupportController::class, 'show'])->name('support.show');
     Route::put('/support/{ticket}', [SupportController::class, 'update'])->name('support.update');
     Route::post('/support/{ticket}/reply', [SupportController::class, 'reply'])->name('support.reply');
+
+    // Notification routes
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/api/notifications', [NotificationController::class, 'getNotifications'])->name('api.notifications.index');
+    Route::post('/api/notifications/mark-read', [NotificationController::class, 'markAsRead'])->name('api.notifications.mark-read');
+    Route::post('/api/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('api.notifications.mark-all-read');
+    Route::post('/api/notifications/action', [NotificationController::class, 'handleAction'])->name('api.notifications.action');
+    Route::get('/api/notifications/unread-count', [NotificationController::class, 'getUnreadCount'])->name('api.notifications.unread-count');
 
     // Transaction Actions from Chat
     Route::post('/transaction/{id}/ship', [TransactionController::class, 'ship'])->name('transaction.ship');

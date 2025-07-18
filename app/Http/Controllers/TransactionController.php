@@ -310,6 +310,31 @@ class TransactionController extends Controller
                 ]);
             }
 
+            // Create notifications for the other party
+            if ($buyerId && $buyerId !== $user->id) {
+                $buyer = User::find($buyerId);
+                if ($buyer) {
+                    create_transaction_request_notification($buyer, [
+                        'transaction_id' => $transaction->id,
+                        'buyer_name' => $user->first_name,
+                        'amount' => $product->price,
+                        'product_title' => $product->title
+                    ]);
+                }
+            }
+
+            if ($sellerId && $sellerId !== $user->id) {
+                $seller = User::find($sellerId);
+                if ($seller) {
+                    create_buy_request_notification($seller, [
+                        'transaction_id' => $transaction->id,
+                        'seller_name' => $user->first_name,
+                        'amount' => $product->price,
+                        'product_title' => $product->title
+                    ]);
+                }
+            }
+
             // Return success response
             return response()->json([
                 'success' => true,
@@ -828,6 +853,19 @@ class TransactionController extends Controller
         // Verify user has access to this transaction
         if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
             abort(403, 'Unauthorized access to transaction');
+        }
+
+        // Create payment success notification for the seller
+        if ($transaction->seller_id && $transaction->seller_id !== $user->id) {
+            $seller = User::find($transaction->seller_id);
+            if ($seller) {
+                create_payment_success_notification($seller, [
+                    'transaction_id' => $transaction->id,
+                    'amount' => $validated['amount'],
+                    'buyer_name' => $user->first_name,
+                    'product_title' => $transaction->product->title
+                ]);
+            }
         }
 
         return Inertia::render('Transaction/PaymentSuccess', [

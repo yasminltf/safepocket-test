@@ -1,5 +1,6 @@
 <script setup>
 import { defineProps, defineEmits, ref, onMounted, onUnmounted } from 'vue';
+import { router } from '@inertiajs/vue3';
 import Icon from '@/Components/Icon.vue';
 
 const props = defineProps({
@@ -10,6 +11,10 @@ const props = defineProps({
     isMenuCollapsed: {
         type: Boolean,
         required: true
+    },
+    unreadCount: {
+        type: Number,
+        default: 0
     }
 });
 
@@ -43,9 +48,31 @@ onUnmounted(() => {
                 <Icon name="Category-3" size="2xl" class="w-6 h-6" />
             </button>
             <h1 class="text-2xl font-semibold text-ex-black1 dark:text-ex-white flex-1 text-center">{{ title }}</h1>
-            <button class="p-3 rounded-xl hover:bg-ex-black2 text-ex-gray0 hover:text-ex-white transition-colors">
+            <button 
+                @click="router.visit('/notifications')"
+                class="relative p-3 rounded-xl hover:bg-ex-gray1 dark:hover:bg-ex-black2 text-ex-gray5 dark:text-ex-gray0 hover:text-ex-black1 dark:hover:text-ex-white transition-colors"
+            >
                 <Icon name="Notification-3" size="2xl" class="w-6 h-6" />
+                <div 
+                    v-if="unreadCount > 0"
+                    class="absolute top-1 right-1 w-2 h-2 bg-ex-error rounded-full animate-pulse"
+                ></div>
             </button>
         </div>
     </header>
 </template>
+
+<style scoped>
+.animate-pulse {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+</style>
