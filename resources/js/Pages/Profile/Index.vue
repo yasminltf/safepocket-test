@@ -244,6 +244,6 @@ const bankStatus = computed(() => {
         </div>
 
         <!-- Menu Modal -->
-        <MenuModal :show="showMenuModal" />
+        <MenuModal v-model:show="showMenuModal" />
     </AppLayout>
 </template> 
