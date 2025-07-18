@@ -135,7 +135,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     {
         // If user has uploaded a profile image, use that
         if ($this->profile_image) {
-            return '/storage/' . $this->profile_image;
+            return '/storage/' . $this->profile_image . '?v=' . $this->updated_at->timestamp;
         }
 
         // Otherwise, use social auth avatar if available

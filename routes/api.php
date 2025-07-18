@@ -15,7 +15,7 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/transactions/{id}', [TransactionController::class, 'apiShow'])->name('api.transactions.show');
     Route::post('/transactions/{id}/ship', [TransactionController::class, 'ship'])->name('transactions.ship');
     Route::post('/transactions/{id}/confirm-delivery', [TransactionController::class, 'confirmDelivery'])->name('transaction.confirm-delivery');
-    
+
     // FCM Token management
     Route::post('/user/fcm-token', [FcmTokenController::class, 'store'])->name('api.fcm-token.store');
     Route::delete('/user/fcm-token', [FcmTokenController::class, 'destroy'])->name('api.fcm-token.destroy');

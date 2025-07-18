@@ -157,10 +157,10 @@ const save = () => {
                             <div class="flex items-center gap-3">
                                 <div class="w-12 h-12 rounded-xl bg-ex-black2 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray5 border border-ex-black1 dark:border-dark-ex-gray2 flex items-center justify-center">
                                     <Icon :name="filePreviews[index] || 'Document'" size="xl" />
-                                </div>
-                                <div>
+                            </div>
+                            <div>
                                     <div class="font-medium text-white dark:text-dark-ex-black3">{{ file.name }}</div>
-                                    <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">
+                                <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">
                                         {{ formatFileSize(file.size) }}
                                     </div>
                                 </div>

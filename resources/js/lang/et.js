@@ -287,6 +287,7 @@ export default {
             comingSoon: 'Tuleb varsti',
             onlyInvoiceAllowed: 'Praegu on saadaval ainult arve makseviis.',
             invoiceSent: 'Arve on saadetud teie e-posti aadressile: {email}',
+            invoiceSuccess: 'Sissemakse arve loodud edukalt!',
             invoiceFailed: 'Arve loomine ebaõnnestus',
             invoiceError: 'Arve loomisel tekkis viga.'
         },

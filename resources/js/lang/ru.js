@@ -278,12 +278,14 @@ export default {
             amountDescription: 'Пожалуйста, Введите Сумму Пополнения',
             paymentMethod: 'Способ Оплаты',
             fee: 'Комиссия',
-            onlineBanking: 'Онлайн Банкинг',
-            card: 'Visa/Mastercard',
-            invoice: 'Оплата По Счету',
+            totalPay: 'Итого к Оплате',
             next: 'Далее',
-            pay: 'Оплатить',
-            totalPay: 'Итого к Оплате'
+            comingSoon: 'Скоро',
+            onlyInvoiceAllowed: 'В настоящее время доступна только оплата по счету.',
+            invoiceSent: 'Счет отправлен на ваш email: {email}',
+            invoiceSuccess: 'Счет на пополнение создан успешно!',
+            invoiceFailed: 'Не удалось создать счет',
+            invoiceError: 'Произошла ошибка при создании счета.'
         },
         withdraw: {
             title: 'Вывод',
