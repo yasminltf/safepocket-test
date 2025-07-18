@@ -6,10 +6,10 @@ set -e
 echo "--- Stopping all services... ---"
 docker compose -f docker-compose.prod.yml down
 
-echo "--- Destroying stale asset volumes... ---"
-# Use '|| true' to prevent an error if the volume doesn't exist on the first run
+echo "--- Clearing frontend cache (preserving uploaded files)... ---"
+# Only remove the public volume which contains compiled frontend assets
+# Keep the storage volume which contains user-uploaded files
 docker volume rm safepocket_app_public || true
-docker volume rm safepocket_app_storage || true
 
 echo "--- Building and starting all services... ---"
 docker compose -f docker-compose.prod.yml up -d --build
@@ -22,3 +22,4 @@ sleep 10
 docker compose -f docker-compose.prod.yml exec -T app php artisan storage:link
 
 echo "--- Deployment complete! ---"
+echo "--- Note: Frontend cache cleared, uploaded files preserved ---"
