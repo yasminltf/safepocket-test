@@ -57,9 +57,15 @@ const handleNext = async () => {
         const data = await response.json();
 
         if (data.success) {
-            const successMessage = data.invoice_number 
+            let successMessage = data.invoice_number 
                 ? `${t('wallet.deposit.invoiceSuccess')} (${data.invoice_number})`
                 : t('wallet.deposit.invoiceSuccess');
+            
+            // Add email status to message if available
+            if (data.email_sent === false) {
+                successMessage += ' (Email delivery may be delayed)';
+            }
+            
             showSuccess(successMessage);
             // Redirect to wallet page after a short delay to show the toast
             setTimeout(() => {

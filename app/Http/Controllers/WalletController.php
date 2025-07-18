@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\WalletInvoice;
 use App\Mail\WalletInvoiceMail;
 use Illuminate\Support\Facades\Mail;
+use App\Services\BrevoMailService;
 
 class WalletController extends Controller
 {
@@ -352,14 +353,28 @@ class WalletController extends Controller
                 ]
             ]);
 
-            // Send email to user
-            Mail::to($user->email)->send(new WalletInvoiceMail($invoice));
+            // Send email to user using Brevo API
+            $brevoService = new BrevoMailService();
+            $emailResult = $brevoService->sendWalletInvoiceEmail(
+                $user->email,
+                $user->name(),
+                $invoice
+            );
+
+            if (!$emailResult['success']) {
+                \Log::error('Failed to send wallet invoice email via Brevo', [
+                    'user_id' => $user->id,
+                    'invoice_number' => $invoice->invoice_number,
+                    'error' => $emailResult['error']
+                ]);
+            }
 
             return response()->json([
                 'success' => true,
                 'message' => 'Invoice created and sent successfully',
                 'invoice_number' => $invoice->invoice_number,
-                'email' => $user->email
+                'email' => $user->email,
+                'email_sent' => $emailResult['success']
             ]);
 
         } catch (\Illuminate\Validation\ValidationException $e) {
