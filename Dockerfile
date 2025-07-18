@@ -53,6 +53,9 @@ COPY package.json package-lock.json ./
 # Install backend dependencies
 RUN composer install --no-scripts --no-autoloader --no-dev --no-interaction --no-progress
 
+# publish livewire assets
+RUN php artisan vendor:publish --force --tag=livewire:assets
+
 # Install frontend dependencies
 RUN npm install
 
