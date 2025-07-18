@@ -176,43 +176,45 @@ trait NotificationService
      */
     protected function sendPushNotification(User $user, Notification $notification): void
     {
-        // Get user devices
-        $devices = $user->devices()->where('push_token', '!=', null)->get();
-
-        if ($devices->isEmpty()) {
-            return;
-        }
-
-        // Prepare notification data
-        $notificationData = [
-            'title' => $notification->title,
-            'body' => $notification->message,
-            'data' => [
-                'notification_id' => $notification->id,
-                'type' => $notification->type,
-                'action_buttons' => $notification->action_buttons,
-                'metadata' => $notification->metadata,
-            ]
-        ];
-
-        // Send to each device
-        foreach ($devices as $device) {
-            try {
-                // You can integrate with Firebase, OneSignal, or any push service here
-                // For now, we'll just log it
-                \Log::info('Push notification sent', [
-                    'user_id' => $user->id,
-                    'device_id' => $device->id,
-                    'notification_id' => $notification->id,
-                    'data' => $notificationData
-                ]);
-            } catch (\Exception $e) {
-                \Log::error('Failed to send push notification', [
-                    'user_id' => $user->id,
-                    'device_id' => $device->id,
-                    'error' => $e->getMessage()
-                ]);
+        try {
+            $firebaseService = app(\App\Services\FirebaseService::class);
+            
+            // Prepare action buttons for push notification
+            $actions = [];
+            if ($notification->action_buttons) {
+                foreach ($notification->action_buttons as $button) {
+                    $actions[] = [
+                        'action' => $button['action'] ?? 'view',
+                        'title' => $button['text'] ?? 'View'
+                    ];
+                }
             }
+
+            // Send push notification using Firebase
+            $firebaseService->sendToUser(
+                $user,
+                $notification->title,
+                $notification->message,
+                [
+                    'notification_id' => $notification->id,
+                    'type' => $notification->type,
+                    'metadata' => $notification->metadata,
+                    'url' => '/notifications'
+                ],
+                $actions
+            );
+
+            \Log::info('Push notification sent via Firebase', [
+                'user_id' => $user->id,
+                'notification_id' => $notification->id,
+                'title' => $notification->title
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Failed to send push notification via Firebase', [
+                'user_id' => $user->id,
+                'notification_id' => $notification->id,
+                'error' => $e->getMessage()
+            ]);
         }
     }
 } 
