@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
             SupportCategorySeeder::class,
             SupportPrioritySeeder::class,
             TimeOptionSeeder::class,
+            ProjectSettingSeeder::class,
+            CompanyBankAccountSeeder::class,
         ]);
     }
 }

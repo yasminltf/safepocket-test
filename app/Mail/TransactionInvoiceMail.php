@@ -3,12 +3,15 @@
 namespace App\Mail;
 
 use App\Models\TransactionInvoice;
+use App\Services\InvoicePdfService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Storage;
 
 class TransactionInvoiceMail extends Mailable
 {
@@ -53,6 +56,24 @@ class TransactionInvoiceMail extends Mailable
      */
     public function attachments(): array
     {
-        return [];
+        $attachments = [];
+        
+        // Generate and attach PDF
+        try {
+            $pdfPath = InvoicePdfService::generateTransactionInvoicePdf($this->invoice);
+            
+            if ($pdfPath && Storage::exists($pdfPath)) {
+                $attachments[] = Attachment::fromStorage($pdfPath)
+                    ->as('transaction-invoice-' . $this->invoice->invoice_number . '.pdf')
+                    ->withMime('application/pdf');
+            }
+        } catch (\Exception $e) {
+            \Log::error('Failed to generate PDF for transaction invoice: ' . $e->getMessage(), [
+                'invoice_id' => $this->invoice->id,
+                'invoice_number' => $this->invoice->invoice_number,
+            ]);
+        }
+        
+        return $attachments;
     }
 }

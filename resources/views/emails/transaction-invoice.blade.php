@@ -115,8 +115,8 @@
                 <p><strong>Seller:</strong> {{ $transaction->seller->name() }}</p>
                 <p><strong>Product Price:</strong> €{{ number_format($transaction->product->price, 2) }}</p>
                 @if(isset($invoice->metadata['payment_breakdown']))
-                    <p><strong>Commission:</strong> €{{ number_format($invoice->metadata['payment_breakdown']['commission'], 2) }}</p>
-                    @if($invoice->metadata['payment_breakdown']['shipping_cost'] > 0)
+                    <p><strong>Commission:</strong> €{{ number_format($invoice->metadata['payment_breakdown']['commission'] ?? 0, 2) }}</p>
+                    @if(isset($invoice->metadata['payment_breakdown']['shipping_cost']) && $invoice->metadata['payment_breakdown']['shipping_cost'] > 0)
                         <p><strong>Shipping:</strong> €{{ number_format($invoice->metadata['payment_breakdown']['shipping_cost'], 2) }}</p>
                     @endif
                 @endif
