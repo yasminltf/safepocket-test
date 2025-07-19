@@ -725,6 +725,8 @@ partiesData.value.seller = {
         :initial-data="{ address: deliveryData.address }"
         :role="partiesData.role"
         :parties-id="partiesData.role === 'buyer' ? partiesData.buyer?.id : partiesData.seller?.id"
+        :buyer-id="partiesData.buyer?.id"
+        :is-current-user-buyer="partiesData.role === 'buyer'"
         :countries="props.countries"
         @close="showDeliveryAddressPopup = false"
         @save="handleAddressSelect"

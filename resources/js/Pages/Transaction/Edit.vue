@@ -40,9 +40,6 @@ const tabs = [
 
 const activeTab = ref(props.activeTab);
 
-// Debug: Log the transaction data structure
-console.log('Transaction data:', props.transaction);
-
 // Initialize with existing transaction data
 const productData = ref({
     categoryName: props.transaction.product?.category || '',
@@ -54,7 +51,7 @@ const productData = ref({
 });
 
 const partiesData = ref({
-    role: props.transaction.type === 'buy' ? 'buyer' : 'seller',
+    role: props.transaction.buyer?.isMe ? 'buyer' : 'seller',
     buyer: props.transaction.buyer || null,
     seller: props.transaction.seller || null,
     isPublic: props.transaction.type === 'public'
@@ -721,6 +718,8 @@ const showSellerDropdown = ref(false);
         :initial-data="{ address: deliveryData.address }"
         :role="partiesData.role"
         :parties-id="partiesData.role === 'buyer' ? partiesData.buyer?.id : partiesData.seller?.id"
+        :buyer-id="partiesData.buyer?.id"
+        :is-current-user-buyer="props.transaction.buyer?.isMe"
         :countries="props.countries"
         @close="showDeliveryAddressPopup = false"
         @save="handleAddressSelect"

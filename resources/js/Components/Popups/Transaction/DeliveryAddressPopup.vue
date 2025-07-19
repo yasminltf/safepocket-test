@@ -5,12 +5,17 @@ import Icon from '@/Components/Icon.vue';
 import TextInput from '@/Components/TextInput.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import axios from 'axios';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = defineProps({
     show: Boolean,
     initialData: Object,
     role: String, // 'buyer' or 'seller'
     partiesId: String,
+    buyerId: String, // Buyer's user ID
+    isCurrentUserBuyer: Boolean, // Whether current user is the buyer
     countries: {
         type: Array,
         default: () => []
@@ -48,11 +53,12 @@ watch(() => props.show, (newValue) => {
 });
 
 const fetchAddresses = async () => {
-    if (!props.partiesId) return;
+    if (!props.buyerId) return;
     
     try {
         isLoading.value = true;
-        const response = await axios.get(`/api/transactions/address/${props.role}/${props.partiesId}`);
+        // Always fetch buyer addresses regardless of who is editing
+        const response = await axios.get(`/api/transactions/address/buyer/${props.buyerId}`);
         addresses.value = response.data.addresses || [];
     } catch (error) {
         console.error('Error fetching addresses:', error);
@@ -133,26 +139,26 @@ onMounted(() => {
 <template>
     <BaseModal 
         :show="show" 
-        title="Delivery Address"
-        subtitle="Please Select The Buyer's Address."
+        :title="t('transaction.deliveryAddressPopup.delivery_address_title')"
+        :subtitle="t('transaction.deliveryAddressPopup.please_select_buyers_address')"
         @update:show="$emit('close')"
     >
         <div class="space-y-6">
-            <!-- Tab Navigation - Only show for buyers -->
-            <div v-if="props.role === 'buyer'" class="flex gap-4 bg-ex-black1 dark:bg-dark-ex-gray1 rounded-xl p-1">
+            <!-- Tab Navigation - Only show if current user is the buyer -->
+            <div v-if="props.isCurrentUserBuyer" class="flex gap-4 bg-ex-black1 dark:bg-dark-ex-gray1 rounded-xl p-1">
                 <button 
                     class="flex-1 py-3 rounded-xl text-center font-medium transition-all"
                     :class="activeTab === 'new' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white dark:text-dark-ex-black3' : 'text-ex-gray5 dark:text-dark-ex-gray5'"
                     @click="activeTab = 'new'"
                 >
-                    New Address
+                    {{ t('transaction.deliveryAddressPopup.new_address') }}
                 </button>
                 <button 
                     class="flex-1 py-3 rounded-xl text-center font-medium transition-all"
                     :class="activeTab === 'saved' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white dark:text-dark-ex-black3' : 'text-ex-gray5 dark:text-dark-ex-gray5'"
                     @click="activeTab = 'saved'"
                 >
-                    Saved Address
+                    {{ t('transaction.deliveryAddressPopup.saved_address') }}
                 </button>
             </div>
 
@@ -161,15 +167,15 @@ onMounted(() => {
                 <div class="w-8 h-8 border-4 border-ex-success dark:border-dark-ex-success border-t-transparent dark:border-t-transparent rounded-full animate-spin"></div>
             </div>
 
-            <!-- New Address Tab - Only for buyers -->
-            <div v-else-if="props.role === 'buyer' && activeTab === 'new'" class="space-y-4">
+            <!-- New Address Tab - Only if current user is the buyer -->
+            <div v-else-if="props.isCurrentUserBuyer && activeTab === 'new'" class="space-y-4">
                 <form @submit.prevent="handleNewAddressSubmit" class="space-y-4">
                     <TextInput
                         v-model="form.title"
                         type="text"
-                        placeholder="Title"
+                        :placeholder="t('transaction.deliveryAddressPopup.title_placeholder')"
                         icon="Document-3"
-                        label="Title"
+                        :label="t('transaction.deliveryAddressPopup.title_label')"
                         required
                         class="bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl"
                     />
@@ -177,9 +183,9 @@ onMounted(() => {
                     <TextInput
                         v-model="form.recipient"
                         type="text"
-                        placeholder="Recipient's Full Name"
+                        :placeholder="t('transaction.deliveryAddressPopup.recipient_full_name_placeholder')"
                         icon="Profile-3"
-                        label="Recipient's Full Name"
+                        :label="t('transaction.deliveryAddressPopup.recipient_full_name_label')"
                         required
                         class="bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl"
                     />
@@ -187,9 +193,9 @@ onMounted(() => {
                     <TextInput
                         v-model="form.phone"
                         type="tel"
-                        placeholder="Recipient's Mobile Number"
+                        :placeholder="t('transaction.deliveryAddressPopup.recipient_mobile_number_placeholder')"
                         icon="Call-3"
-                        label="Recipient's Mobile Number"
+                        :label="t('transaction.deliveryAddressPopup.recipient_mobile_number_label')"
                         required
                         class="bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl"
                     />
@@ -197,9 +203,9 @@ onMounted(() => {
                     <Dropdown
                         v-model="form.country"
                         :options="countries"
-                        placeholder="Country"
+                        :placeholder="t('transaction.deliveryAddressPopup.country_placeholder')"
                         icon="Location-3"
-                        label="Country"
+                        :label="t('transaction.deliveryAddressPopup.country_label')"
                         required
                         class="bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl"
                     />
@@ -207,9 +213,9 @@ onMounted(() => {
                     <TextInput
                         v-model="form.state"
                         type="text"
-                        placeholder="State"
+                        :placeholder="t('transaction.deliveryAddressPopup.state_placeholder')"
                         icon="Location-3"
-                        label="State"
+                        :label="t('transaction.deliveryAddressPopup.state_label')"
                         required
                         class="bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl"
                     />
@@ -217,9 +223,9 @@ onMounted(() => {
                     <TextInput
                         v-model="form.city"
                         type="text"
-                        placeholder="City"
+                        :placeholder="t('transaction.deliveryAddressPopup.city_placeholder')"
                         icon="Location-3"
-                        label="City"
+                        :label="t('transaction.deliveryAddressPopup.city_label')"
                         required
                         class="bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl"
                     />
@@ -227,9 +233,9 @@ onMounted(() => {
                     <TextInput
                         v-model="form.zipCode"
                         type="text"
-                        placeholder="Zip Code"
+                        :placeholder="t('transaction.deliveryAddressPopup.zip_code_placeholder')"
                         icon="Location-3"
-                        label="Zip Code"
+                        :label="t('transaction.deliveryAddressPopup.zip_code_label')"
                         required
                         class="bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl"
                     />
@@ -237,9 +243,9 @@ onMounted(() => {
                     <TextInput
                         v-model="form.street_line"
                         type="text"
-                        placeholder="Street Line"
+                        :placeholder="t('transaction.deliveryAddressPopup.street_line_placeholder')"
                         icon="Location-3"
-                        label="Street Line"
+                        :label="t('transaction.deliveryAddressPopup.street_line_label')"
                         required
                         class="bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl"
                     />
@@ -249,27 +255,20 @@ onMounted(() => {
                         class="w-full bg-ex-success dark:bg-dark-ex-success text-white font-bold rounded-2xl py-4 mt-6"
                         :disabled="isLoading"
                     >
-                        {{ isLoading ? 'Creating...' : 'Create & Select' }}
+                        {{ isLoading ? t('transaction.deliveryAddressPopup.creating') : t('transaction.deliveryAddressPopup.create_and_select') }}
                     </button>
                 </form>
             </div>
 
-            <!-- Address List - For buyers (saved tab) and sellers (always shown) -->
-            <div v-else-if="(props.role === 'buyer' && activeTab === 'saved') || props.role === 'seller'" class="space-y-4">
+            <!-- Address List - Always show buyer addresses -->
+            <div v-else-if="(props.isCurrentUserBuyer && activeTab === 'saved') || !props.isCurrentUserBuyer" class="space-y-4">
                 <div v-if="addresses.length === 0" class="text-center py-10">
                     <div class="text-ex-gray5 dark:text-dark-ex-gray5 mb-4">
                         <Icon name="Location-3" size="4xl" />
                     </div>
                     <p class="text-ex-gray5 dark:text-dark-ex-gray5">
-                        {{ props.role === 'seller' ? 'No buyer addresses found' : 'No saved addresses found' }}
+                        {{ props.isCurrentUserBuyer ? t('transaction.deliveryAddressPopup.no_saved_addresses_found') : t('transaction.deliveryAddressPopup.no_buyer_addresses_found') }}
                     </p>
-                    <button 
-                        v-if="props.role === 'buyer'"
-                        @click="activeTab = 'new'"
-                        class="mt-4 text-ex-success dark:text-dark-ex-success hover:underline"
-                    >
-                        Create your first address
-                    </button>
                 </div>
 
                 <div v-else class="space-y-3">
@@ -295,7 +294,7 @@ onMounted(() => {
                                 </div>
                             </div>
                         </div>
-                        <div v-if="props.role === 'buyer'" class="text-ex-black3 dark:text-dark-ex-black3">
+                        <div v-if="props.isCurrentUserBuyer" class="text-ex-black3 dark:text-dark-ex-black3">
                             <Icon name="more-square" size="xl" />
                         </div>
                     </div>
@@ -309,7 +308,7 @@ onMounted(() => {
             class="w-full bg-ex-success dark:bg-dark-ex-success text-white font-bold rounded-2xl py-4 mt-8 flex items-center justify-center text-lg"
             :disabled="!selectedAddress || isLoading"
         >
-            Done
+            {{ t('transaction.deliveryAddressPopup.done') }}
         </button>
     </BaseModal>
 </template> 
