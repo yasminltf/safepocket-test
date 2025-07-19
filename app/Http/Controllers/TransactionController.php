@@ -6,7 +6,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
+use Exception;
 use App\Models\Category;
 use App\Models\User;
 use App\Models\Address;
@@ -1235,7 +1237,8 @@ class TransactionController extends Controller
                 'category' => $transaction->product->category->name,
                 'url' => $transaction->product->link ? $this->shortenUrl($transaction->product->link) : 'N/A',
                 'fullUrl' => $transaction->product->link,
-                'condition' => $transaction->product->condition
+                'condition' => $transaction->product->condition,
+                'description' => $transaction->product->description
             ],
             'delivery_address' => $transaction->delivery_address,
             'delivery_details' => $transaction->deliveryDetails ? [
@@ -1739,5 +1742,55 @@ class TransactionController extends Controller
         return response()->json([
             'transaction' => $this->formatTransactionForFrontend($transaction, $user)
         ]);
+    }
+
+    /**
+     * Download transaction file
+     */
+    public function downloadFile($path)
+    {
+        $user = Auth::user();
+        
+        // Decode the path
+        $decodedPath = urldecode($path);
+        
+        // Check if file exists
+        if (!Storage::disk('private')->exists($decodedPath)) {
+            abort(404, 'File not found');
+        }
+        
+        // Check if user has access to this file by checking if they're part of any transaction
+        // that has this file in its description
+        $transactions = \App\Models\Transaction::where(function($query) use ($user) {
+            $query->where('buyer_id', $user->id)
+                  ->orWhere('seller_id', $user->id);
+        })->get();
+        
+        $hasAccess = false;
+        foreach ($transactions as $transaction) {
+            if ($transaction->product && $transaction->product->description) {
+                try {
+                    $filesMatch = preg_match('/Files: (\[.*\])/', $transaction->product->description, $matches);
+                    if ($filesMatch) {
+                        $files = json_decode($matches[1], true);
+                        foreach ($files as $file) {
+                            if ($file['path'] === $decodedPath) {
+                                $hasAccess = true;
+                                break 2;
+                            }
+                        }
+                    }
+                } catch (Exception $e) {
+                    continue;
+                }
+            }
+        }
+        
+        if (!$hasAccess) {
+            abort(403, 'Unauthorized access to file');
+        }
+        
+        // Return the file
+        return response()->download(Storage::disk('private')->path($decodedPath));
     }
 }

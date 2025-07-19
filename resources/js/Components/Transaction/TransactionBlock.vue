@@ -6,7 +6,8 @@ import PaymentStep from './Steps/PaymentStep.vue';
 import ShippingStep from './Steps/ShippingStep.vue';
 import DeliveryStep from './Steps/DeliveryStep.vue';
 import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
-import { ref, onMounted, onUnmounted, watch } from 'vue';
+import TransactionFilesPopup from '@/Components/Popups/Transaction/TransactionFilesPopup.vue';
+import { ref, onMounted, onUnmounted, watch, computed } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import axios from 'axios';
@@ -38,6 +39,7 @@ const showTooltip = ref(false);
 
 // Modal state
 const showDeliveryConfirmation = ref(false);
+const showFilesPopup = ref(false);
 
 // Toggle main expansion
 const toggleExpand = () => {
@@ -216,6 +218,19 @@ const getStatusIcon = (status) => {
             return 'info-circle';
     }
 };
+
+// Check if transaction has files
+const hasFiles = computed(() => {
+    if (!props.transaction?.product?.description) return false;
+    
+    try {
+        const description = props.transaction.product.description;
+        const filesMatch = description.match(/Files: (\[.*\])/);
+        return filesMatch !== null;
+    } catch (error) {
+        return false;
+    }
+});
 </script>
 
 <template>
@@ -285,21 +300,33 @@ const getStatusIcon = (status) => {
                         <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 px-2 rounded-xl text-ex-black1 dark:text-dark-ex-black1">
                             {{ transaction.product.category }}
                         </div>
-                        <a 
-                            v-if="transaction.product.fullUrl && transaction.product.fullUrl !== 'N/A'" 
-                            :href="transaction.product.fullUrl" 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm hover:underline"
-                            @click.stop
-                        >
-                            {{ transaction.product.url }}
-                        </a>
-                        <div 
-                            v-else 
-                            class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm"
-                        >
-                            {{ transaction.product.url }}
+                        <div class="flex items-center gap-2">
+                            <a 
+                                v-if="transaction.product.fullUrl && transaction.product.fullUrl !== 'N/A'" 
+                                :href="transaction.product.fullUrl" 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm hover:underline"
+                                @click.stop
+                            >
+                                {{ transaction.product.url }}
+                            </a>
+                            <div 
+                                v-else 
+                                class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm"
+                            >
+                                {{ transaction.product.url }}
+                            </div>
+                            <!-- Description Button -->
+                            <button 
+                                v-if="hasFiles"
+                                @click.stop.prevent="showFilesPopup = true"
+                                class="flex items-center gap-1 px-2 py-1 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors text-xs"
+                                :title="$t('transaction.files.viewFiles')"
+                            >
+                                <Icon name="Document" size="xs" />
+                                <span>{{ $t('transaction.description') }}</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -385,6 +412,13 @@ const getStatusIcon = (status) => {
             :confirm-text="$t('chat.popups.deliveryConfirmation.confirm')"
             :report-problem-text="$t('chat.popups.deliveryConfirmation.reportProblem')"
             :upload-file-text="$t('chat.popups.deliveryConfirmation.uploadFile')"
+        />
+
+        <!-- Transaction Files Popup -->
+        <TransactionFilesPopup
+            :show="showFilesPopup"
+            :transaction="transaction"
+            @close="showFilesPopup = false"
         />
     </div>
 </template>

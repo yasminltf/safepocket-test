@@ -93,6 +93,24 @@ const save = () => {
     });
     emit('close');
 };
+
+const openFilePicker = () => {
+    // Create a hidden file input and trigger it
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.multiple = true;
+    fileInput.accept = 'image/*,.pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx';
+    fileInput.style.display = 'none';
+    
+    fileInput.addEventListener('change', (event) => {
+        handleFileUpload(event);
+        // Clean up the temporary input
+        document.body.removeChild(fileInput);
+    });
+    
+    document.body.appendChild(fileInput);
+    fileInput.click();
+};
 </script>
 
 <template>
@@ -104,15 +122,17 @@ const save = () => {
                 class="w-full bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl" />
 
             <div class="space-y-4">
-                <div class="flex items-center justify-center rounded-xl bg-ex-black1 dark:bg-dark-ex-white p-4 border border-ex-gray3 dark:border-dark-ex-gray3">
-                    <label class="cursor-pointer w-full">
-                        <input type="file" multiple class="hidden" @change="handleFileUpload"
-                            accept="image/*,.pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx">
-                        <div class="flex items-center w-full gap-2 text-ex-black1 dark:text-dark-ex-black4">
-                            <Icon name="Upload-3" size="2xl" />
-                            <span>{{ $t('transaction.create.delivery.uploadFiles') }}</span>
-                        </div>
-                    </label>
+                <div class="flex items-center gap-3">
+                    <div class="flex-1 flex items-center justify-center rounded-xl bg-ex-black1 dark:bg-dark-ex-white p-4 border border-ex-gray3 dark:border-dark-ex-gray3">
+                        <label class="cursor-pointer w-full">
+                            <input type="file" multiple class="hidden" @change="handleFileUpload"
+                                accept="image/*,.pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx">
+                            <div class="flex items-center w-full gap-2 text-ex-black1 dark:text-dark-ex-black4">
+                                <Icon name="Upload-3" size="2xl" />
+                                <span>{{ $t('transaction.create.delivery.uploadFiles') }}</span>
+                            </div>
+                        </label>
+                    </div>
                 </div>
 
                 <!-- File List with Previews -->
@@ -175,7 +195,7 @@ const save = () => {
                 <!-- No Files Message -->
                 <div v-else class="text-center py-8">
                     <div class="text-ex-gray5 dark:text-dark-ex-gray5 mb-4">
-                        <Icon name="Upload-3" size="4xl" />
+                        <Icon @click="openFilePicker" name="Upload-3" size="4xl" />
                     </div>
                     <p class="text-ex-gray5 dark:text-dark-ex-gray5">
                         {{ $t('transaction.create.delivery.noFilesUploaded') }}

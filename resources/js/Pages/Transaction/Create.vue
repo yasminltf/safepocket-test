@@ -14,6 +14,7 @@ import DescriptionPopup from '@/Components/Popups/Transaction/DescriptionPopup.v
 import { router } from '@inertiajs/vue3';
 import axios from 'axios';
 import { useI18n } from 'vue-i18n';
+import ToastService from '@/Services/ToastService';
 
 const { t } = useI18n();
 const props = defineProps({
@@ -153,6 +154,12 @@ const createTransaction = async () => {
         // Submit the transaction data to the backend
         const response = await axios.post(route('transaction.store'), requestData, { headers });
         if (response.data.success) {
+            // Show success toast
+            ToastService.success('Transaction created successfully!', {
+                title: 'Success',
+                duration: 3000
+            });
+            
             // Navigate to success page with the response data
             router.visit(route('transaction.success', {
                 id: response.data.id,
@@ -160,11 +167,76 @@ const createTransaction = async () => {
                 timeToConfirm: response.data.timeToConfirm
             }));
         } else {
-            errorMessage.value = response.data.message || 'Failed to create transaction';
+            ToastService.error(response.data.message || 'Failed to create transaction', {
+                title: 'Error',
+                duration: 5000
+            });
         }
     } catch (error) {
         console.error('Transaction creation error:', error);
-        errorMessage.value = error.response?.data?.message || 'An error occurred while creating the transaction';
+        
+        // Handle validation errors
+        if (error.response?.status === 422) {
+            const validationErrors = error.response.data.errors;
+            if (validationErrors) {
+                // Show each validation error as a toast
+                Object.keys(validationErrors).forEach(field => {
+                    validationErrors[field].forEach(message => {
+                        // Clean up field names for better user experience
+                        let cleanMessage = message;
+                        
+                        // Replace common field path patterns with user-friendly names
+                        const fieldMappings = {
+                            'product.product link': t('transaction.create.product.link'),
+                            'product.title': t('transaction.create.product.title'),
+                            'product.price': t('transaction.create.product.price'),
+                            'product.category id': t('transaction.create.product.category'),
+                            'parties.role': t('transaction.create.parties.myRole'),
+                            'parties.buyer': t('transaction.create.parties.buyer'),
+                            'parties.seller': t('transaction.create.parties.seller'),
+                            'delivery.address': t('transaction.create.delivery.deliveryAddress'),
+                            'delivery.shipping': t('transaction.create.delivery.shipping'),
+                            'delivery.time to confirm': t('transaction.create.delivery.timeToConfirm'),
+                            'delivery.payment deadline': t('transaction.create.delivery.paymentDeadline'),
+                            'delivery.description': t('transaction.create.delivery.description')
+                        };
+                        
+                        // Apply field name mappings
+                        Object.keys(fieldMappings).forEach(fieldPath => {
+                            const fieldName = fieldMappings[fieldPath];
+                            cleanMessage = cleanMessage.replace(
+                                new RegExp(`The ${fieldPath.replace(/\./g, '\\.')} field`, 'gi'),
+                                `The ${fieldName} field`
+                            );
+                            cleanMessage = cleanMessage.replace(
+                                new RegExp(`${fieldPath.replace(/\./g, '\\.')} field`, 'gi'),
+                                `${fieldName} field`
+                            );
+                        });
+                        
+                        ToastService.error(cleanMessage, {
+                            title: 'Validation Error',
+                            duration: 5000
+                        });
+                    });
+                });
+            } else {
+                ToastService.error(error.response.data.message || 'Validation failed', {
+                    title: 'Error',
+                    duration: 5000
+                });
+            }
+        } else {
+            // Handle other errors
+            const errorMessage = error.response?.data?.message || 'An error occurred while creating the transaction';
+            ToastService.error(errorMessage, {
+                title: 'Error',
+                duration: 5000
+            });
+        }
+        
+        // Clear the old error message since we're using toasts now
+        errorMessage.value = '';
     } finally {
         isLoading.value = false;
     }
@@ -623,7 +695,7 @@ partiesData.value.seller = {
                 </button>
             </div>
 
-            <!-- Error Message -->
+            <!-- Error Message (keeping for backward compatibility) -->
             <div v-if="errorMessage" class="fixed bg-ex-danger text-white p-4 rounded-lg shadow-lg bottom-24 left-1/2 transform -translate-x-1/2 max-w-md z-50">
                 {{ errorMessage }}
                 <button @click="errorMessage = ''" class="absolute top-2 right-2 text-white font-bold">

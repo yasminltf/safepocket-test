@@ -891,6 +891,15 @@ export default {
             chatWith: 'Chat with',
             edit: 'Edit Transaction',
             close: 'Close Transaction'
+        },
+        files: {
+            title: 'Transaction Files',
+            subtitle: 'Files attached to this transaction',
+            attachedFiles: 'Attached Files',
+            noFilesAttached: 'No files attached to this transaction',
+            viewFiles: 'View Files',
+            download: 'Download',
+            close: 'Close'
         }
     },
     update: {

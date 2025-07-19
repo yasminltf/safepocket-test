@@ -487,6 +487,15 @@ export default {
             chatWith: 'Vestlus ',
             edit: 'Muuda tehingut',
             close: 'Sulge tehing'
+        },
+        files: {
+            title: 'Tehingu failid',
+            subtitle: 'Tehinguga seotud failid',
+            attachedFiles: 'Manustatud failid',
+            noFilesAttached: 'Sellele tehingule pole faile manustatud',
+            viewFiles: 'Vaata faile',
+            download: 'Lae alla',
+            close: 'Sulge'
         }
     },
     transaction: {

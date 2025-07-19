@@ -8,6 +8,7 @@ import ShippingStep from '@/Components/Transaction/Steps/ShippingStep.vue';
 import DeliveryStep from '@/Components/Transaction/Steps/DeliveryStep.vue';
 import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
 import UserReviewModal from '@/Components/Modals/UserReviewModal.vue';
+import TransactionFilesPopup from '@/Components/Popups/Transaction/TransactionFilesPopup.vue';
 import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import axios from 'axios';
@@ -68,6 +69,7 @@ const expandedSteps = ref({
 // Modal state
 const showDeliveryConfirmation = ref(false);
 const showReviewModal = ref(false);
+const showFilesPopup = ref(false);
 const reviewSubjects = ref([]);
 const otherPartyForReview = ref(null);
 
@@ -205,6 +207,19 @@ const getStatusIcon = (status) => {
             return 'info-circle';
     }
 };
+
+// Check if transaction has files
+const hasFiles = computed(() => {
+    if (!props.transaction?.product?.description) return false;
+    
+    try {
+        const description = props.transaction.product.description;
+        const filesMatch = description.match(/Files: (\[.*\])/);
+        return filesMatch !== null;
+    } catch (error) {
+        return false;
+    }
+});
 </script>
 
 <template>
@@ -248,10 +263,22 @@ const getStatusIcon = (status) => {
                     <div class="bg-ex-gray3 dark:bg-dark-ex-gray3 px-2 py-1 rounded text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                             {{ transaction.product.category }}
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                    <div class="flex items-center gap-2">
+                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                             {{ transaction.product.url }}
                         </div>
+                        <!-- Description Button -->
+                        <button 
+                            v-if="hasFiles"
+                            @click="showFilesPopup = true"
+                            class="flex items-center gap-1 px-2 py-1 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors text-xs"
+                            :title="$t('transaction.files.viewFiles')"
+                        >
+                            <Icon name="Document" size="xs" />
+                            <span>{{ $t('transaction.description') }}</span>
+                        </button>
                     </div>
+                </div>
                     
                 <!-- Price -->
                 <div class="border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-4">
@@ -621,6 +648,13 @@ const getStatusIcon = (status) => {
             :review-subjects="reviewSubjects"
             @close="showReviewModal = false"
             @submitted="handleReviewSubmitted"
+        />
+
+        <!-- Transaction Files Popup -->
+        <TransactionFilesPopup
+            :show="showFilesPopup"
+            :transaction="transaction"
+            @close="showFilesPopup = false"
         />
     </ProfileLayoutWithTabs>
 </template> 
