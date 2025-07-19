@@ -264,7 +264,7 @@ const hasFiles = computed(() => {
                             {{ transaction.product.category }}
                     </div>
                     <div class="flex items-center gap-2">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                    <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                             {{ transaction.product.url }}
                         </div>
                         <!-- Description Button -->
@@ -277,8 +277,8 @@ const hasFiles = computed(() => {
                             <Icon name="Document" size="xs" />
                             <span>{{ $t('transaction.description') }}</span>
                         </button>
+                        </div>
                     </div>
-                </div>
                     
                 <!-- Price -->
                 <div class="border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-4">

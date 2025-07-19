@@ -519,46 +519,103 @@ class TransactionController extends Controller
         }
 
         try {
+            \Log::info('Starting transaction update', [
+                'transaction_id' => $id,
+                'user_id' => $user->id,
+                'request_data' => $request->all()
+            ]);
+            
             DB::beginTransaction();
 
-            // Update product details
+            // Parse JSON data from FormData if needed
+            $productData = null;
+            $partiesData = null;
+            $deliveryData = null;
+
             if ($request->has('product')) {
-                $productData = $request->input('product');
+                $productData = is_string($request->input('product')) ? json_decode($request->input('product'), true) : $request->input('product');
+            }
+
+            if ($request->has('parties')) {
+                $partiesData = is_string($request->input('parties')) ? json_decode($request->input('parties'), true) : $request->input('parties');
+            }
+
+            if ($request->has('delivery')) {
+                $deliveryData = is_string($request->input('delivery')) ? json_decode($request->input('delivery'), true) : $request->input('delivery');
+            }
+
+            // Update product details
+            if ($productData) {
                 $transaction->product->update([
-                    'title' => $productData['title'],
-                    'category_id' => $productData['categoryId'],
-                    'link' => $productData['productLink'],
-                    'condition' => $productData['condition'],
+                    'title' => $productData['title'] ?? $transaction->product->title,
+                    'category_id' => $productData['categoryId'] ?: $transaction->product->category_id,
+                    'link' => $productData['productLink'] ?? $transaction->product->link,
+                    'condition' => $productData['condition'] ?? $transaction->product->condition,
+                    'price' => $productData['price'] ?? $transaction->product->price,
                 ]);
-                $transaction->price = $productData['price'];
             }
 
             // Update parties if changed
-            if ($request->has('parties')) {
-                $partiesData = $request->input('parties');
-                if ($partiesData['buyer']) {
+            if ($partiesData) {
+                if (isset($partiesData['buyer']) && $partiesData['buyer']) {
                     $transaction->buyer_id = $partiesData['buyer']['id'];
                 }
-                if ($partiesData['seller']) {
+                if (isset($partiesData['seller']) && $partiesData['seller']) {
                     $transaction->seller_id = $partiesData['seller']['id'];
                 }
+                if (isset($partiesData['isPublic'])) {
                 $transaction->type = $partiesData['isPublic'] ? 'public' : 'private';
+                }
             }
 
             // Update delivery details
-            if ($request->has('delivery')) {
-                $deliveryData = $request->input('delivery');
-                
+                if ($deliveryData) {
                 // Update or create delivery details
                 $deliveryDetails = $transaction->deliveryDetails ?? new \App\Models\TransactionDeliveryDetails();
-                $deliveryDetails->fill([
-                    'address' => $deliveryData['address'],
-                    'shipping_cost_on' => $deliveryData['shipping']['payer'],
-                    'shipping_time_hours' => intval($deliveryData['shipping']['timeToPost']),
-                ]);
+                    
+                    // Handle address data - it might be a string or an object
+                    $addressData = $deliveryData['address'] ?? null;
+                    if ($addressData) {
+                        if (is_string($addressData)) {
+                            // If it's a string, try to parse it or use it as street_line
+                            $deliveryDetails->street_line = $addressData;
+                            // Set default values for required fields if not provided
+                            if (!$deliveryDetails->recipient_name) {
+                                $deliveryDetails->recipient_name = 'Recipient';
+                            }
+                            if (!$deliveryDetails->recipient_phone) {
+                                $deliveryDetails->recipient_phone = 'N/A';
+                            }
+                            if (!$deliveryDetails->city) {
+                                $deliveryDetails->city = 'City';
+                            }
+                            if (!$deliveryDetails->country) {
+                                $deliveryDetails->country = 'Country';
+                            }
+                        } elseif (is_array($addressData)) {
+                            // If it's an object/array, extract individual fields
+                            $deliveryDetails->recipient_name = $addressData['recipient_name'] ?? $deliveryDetails->recipient_name ?? 'Recipient';
+                            $deliveryDetails->recipient_phone = $addressData['recipient_phone'] ?? $deliveryDetails->recipient_phone ?? 'N/A';
+                            $deliveryDetails->address_title = $addressData['address_title'] ?? $deliveryDetails->address_title;
+                            $deliveryDetails->street_line = $addressData['street_line'] ?? $addressData['address'] ?? $deliveryDetails->street_line ?? 'Street';
+                            $deliveryDetails->city = $addressData['city'] ?? $deliveryDetails->city ?? 'City';
+                            $deliveryDetails->state = $addressData['state'] ?? $deliveryDetails->state;
+                            $deliveryDetails->zip_code = $addressData['zip_code'] ?? $deliveryDetails->zip_code;
+                            $deliveryDetails->country = $addressData['country'] ?? $deliveryDetails->country ?? 'Country';
+                        }
+                    }
+                    
+                    $deliveryDetails->shipping_cost_on = $deliveryData['shipping']['payer'] ?? $deliveryDetails->shipping_cost_on ?? 'buyer';
+                    $deliveryDetails->shipping_time_hours = isset($deliveryData['shipping']['timeToPost']) ? intval($deliveryData['shipping']['timeToPost']) : $deliveryDetails->shipping_time_hours ?? 2;
                 
-                if ($deliveryData['shipping']['provider']) {
+                    if (isset($deliveryData['shipping']['provider']) && $deliveryData['shipping']['provider']) {
                     $deliveryDetails->shipping_company_id = $deliveryData['shipping']['provider']['id'];
+                    } else {
+                        // Set a default shipping company if none is provided
+                        $defaultShippingCompany = \App\Models\ShippingCompany::first();
+                        if ($defaultShippingCompany) {
+                            $deliveryDetails->shipping_company_id = $defaultShippingCompany->id;
+                        }
                 }
                 
                 if (!$transaction->deliveryDetails) {
@@ -568,30 +625,72 @@ class TransactionController extends Controller
                     $deliveryDetails->save();
                 }
 
-                // Handle file uploads
+                // Handle file uploads during editing
                 if ($request->hasFile('files')) {
+                    $uploadedFiles = [];
                     foreach ($request->file('files') as $file) {
-                        $path = $file->store('transaction_files', 'private');
-                        $transaction->files()->create([
-                            'path' => $path,
+                        $path = $file->store('transaction-files', 'private');
+                        $uploadedFiles[] = [
                             'name' => $file->getClientOriginalName(),
-                            'type' => $file->getMimeType(),
-                        ]);
+                            'path' => $path,
+                            'size' => $file->getSize(),
+                            'mime_type' => $file->getMimeType(),
+                        ];
                     }
+                    
+                    // Update product description to include new files
+                    $currentDescription = $transaction->product->description ?? '';
+                    $descriptionWithoutFiles = preg_replace('/\s*Files: \[.*\]\s*$/', '', $currentDescription);
+                    $newDescription = trim($descriptionWithoutFiles);
+                    
+                    if (!empty($deliveryData['description'])) {
+                        $newDescription = $deliveryData['description'];
+                    }
+                    
+                    if (!empty($uploadedFiles)) {
+                        $newDescription .= "\n\nFiles: " . json_encode($uploadedFiles);
+                    }
+                    
+                    $transaction->product->description = $newDescription;
+                    $transaction->product->save();
+                } else if (isset($deliveryData['description'])) {
+                    // Update description without files
+                    $currentDescription = $transaction->product->description ?? '';
+                    $filesMatch = preg_match('/Files: (\[.*\])/', $currentDescription, $matches);
+                    
+                    if ($filesMatch) {
+                        // Keep existing files, update description
+                        $transaction->product->description = $deliveryData['description'] . "\n\nFiles: " . $matches[1];
+                    } else {
+                        // No existing files, just update description
+                        $transaction->product->description = $deliveryData['description'];
+                    }
+                    $transaction->product->save();
                 }
 
                 // Update deadlines
-                $transaction->offer_deadline = $deliveryData['timeToConfirm'];
-                $transaction->payment_deadline = $deliveryData['paymentDeadline'];
-                $transaction->description = $deliveryData['description'];
+                if (isset($deliveryData['timeToConfirm'])) {
+                    $transaction->offer_deadline = $this->convertTimeToHours($deliveryData['timeToConfirm']);
+                }
+                if (isset($deliveryData['paymentDeadline'])) {
+                    // Convert hours to timestamp (payment deadline is a timestamp field)
+                    $hours = $this->convertTimeToHours($deliveryData['paymentDeadline']);
+                    $transaction->payment_deadline = now()->addHours($hours);
+                }
+                // Description is handled above in the product update section
             }
 
             // Reset transaction status to waiting for seller confirmation
-            $transaction->status = \App\TransactionStatus::WAITING_CONFIRMATION->value;
+            $transaction->status = TransactionStatus::WAITING_CONFIRMATION->value;
             $transaction->seller_confirmed_at = null;
             $transaction->buyer_confirmed_at = null;
             
             $transaction->save();
+
+            \Log::info('Transaction updated successfully', [
+                'transaction_id' => $id,
+                'new_status' => $transaction->status
+            ]);
 
             DB::commit();
 
@@ -601,9 +700,27 @@ class TransactionController extends Controller
             ]);
         } catch (\Exception $e) {
             DB::rollBack();
+            \Log::error('Transaction update error: ' . $e->getMessage(), [
+                'transaction_id' => $id,
+                'user_id' => $user->id,
+                'request_data' => $request->all(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            // Provide more specific error messages
+            $errorMessage = 'An error occurred while updating the transaction';
+            
+            if (str_contains($e->getMessage(), 'Could not parse')) {
+                $errorMessage = 'Invalid time format. Please use formats like "2h", "24h", "3d", etc.';
+            } elseif (str_contains($e->getMessage(), 'Column') && str_contains($e->getMessage(), 'cannot be null')) {
+                $errorMessage = 'Required field is missing. Please fill in all required fields.';
+            } elseif (str_contains($e->getMessage(), 'shipping_company_id')) {
+                $errorMessage = 'Please select a shipping provider.';
+            }
+            
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update transaction: ' . $e->getMessage()
+                'message' => $errorMessage
             ], 500);
         }
     }
@@ -1792,5 +1909,78 @@ class TransactionController extends Controller
         
         // Return the file
         return response()->download(Storage::disk('private')->path($decodedPath));
+    }
+
+    /**
+     * Serve transaction file for preview (especially images)
+     */
+    public function getTransactionFile($filePath)
+    {
+        $user = Auth::user();
+        
+        if (!$user) {
+            abort(401, 'Authentication required');
+        }
+        
+        // Decode the file path
+        $decodedPath = urldecode($filePath);
+        
+        // Security check: ensure the path is within transaction-files directory
+        if (!str_starts_with($decodedPath, 'transaction-files/')) {
+            abort(403, 'Access denied');
+        }
+        
+        // Check if file exists
+        if (!Storage::disk('private')->exists($decodedPath)) {
+            abort(404, 'File not found');
+        }
+        
+        // Check if user has access to this file by checking if they're part of any transaction
+        // that has this file in its description
+        $transactions = \App\Models\Transaction::where(function($query) use ($user) {
+            $query->where('buyer_id', $user->id)
+                  ->orWhere('seller_id', $user->id);
+        })->get();
+        
+        $hasAccess = false;
+        foreach ($transactions as $transaction) {
+            if ($transaction->product && $transaction->product->description) {
+                try {
+                    $filesMatch = preg_match('/Files: (\[.*\])/', $transaction->product->description, $matches);
+                    if ($filesMatch) {
+                        $files = json_decode($matches[1], true);
+                        foreach ($files as $file) {
+                            if ($file['path'] === $decodedPath) {
+                                $hasAccess = true;
+                                break 2;
+                            }
+                        }
+                    }
+                } catch (Exception $e) {
+                    continue;
+                }
+            }
+        }
+        
+        if (!$hasAccess) {
+            abort(403, 'Access denied');
+        }
+        
+        $fullPath = Storage::disk('private')->path($decodedPath);
+        
+        // Get file info
+        $fileInfo = pathinfo($fullPath);
+        $mimeType = mime_content_type($fullPath);
+        
+        // For images, return as image response with caching
+        if (str_starts_with($mimeType, 'image/')) {
+            return response()->file($fullPath, [
+                'Content-Type' => $mimeType,
+                'Cache-Control' => 'public, max-age=3600'
+            ]);
+        }
+        
+        // For other files, return as download
+        return response()->download($fullPath);
     }
 }

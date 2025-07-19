@@ -301,21 +301,21 @@ const hasFiles = computed(() => {
                             {{ transaction.product.category }}
                         </div>
                         <div class="flex items-center gap-2">
-                            <a 
-                                v-if="transaction.product.fullUrl && transaction.product.fullUrl !== 'N/A'" 
-                                :href="transaction.product.fullUrl" 
-                                target="_blank" 
-                                rel="noopener noreferrer"
-                                class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm hover:underline"
-                                @click.stop
-                            >
-                                {{ transaction.product.url }}
-                            </a>
-                            <div 
-                                v-else 
-                                class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm"
-                            >
-                                {{ transaction.product.url }}
+                        <a 
+                            v-if="transaction.product.fullUrl && transaction.product.fullUrl !== 'N/A'" 
+                            :href="transaction.product.fullUrl" 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm hover:underline"
+                            @click.stop
+                        >
+                            {{ transaction.product.url }}
+                        </a>
+                        <div 
+                            v-else 
+                            class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm"
+                        >
+                            {{ transaction.product.url }}
                             </div>
                             <!-- Description Button -->
                             <button 
