@@ -870,7 +870,7 @@ class TransactionController extends Controller
                 ]
             ]);
 
-            // Send email to buyer
+            // Send email to buyer with PDF attachment
             Mail::to($user->email)->send(new TransactionInvoiceMail($invoice));
 
             return response()->json([

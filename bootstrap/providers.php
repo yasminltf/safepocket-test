@@ -3,6 +3,7 @@
 return [
     App\Providers\AppServiceProvider::class,
     App\Providers\Filament\AdminPanelProvider::class,
+    App\Providers\MailConfigServiceProvider::class,
     App\Providers\NotificationServiceProvider::class,
     App\Providers\RouteServiceProvider::class,
     Laravel\Socialite\SocialiteServiceProvider::class,

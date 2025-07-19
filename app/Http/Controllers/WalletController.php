@@ -353,20 +353,17 @@ class WalletController extends Controller
                 ]
             ]);
 
-            // Send email to user using Brevo API
-            $brevoService = new BrevoMailService();
-            $emailResult = $brevoService->sendWalletInvoiceEmail(
-                $user->email,
-                $user,
-                $invoice
-            );
-
-            if (!$emailResult['success']) {
-                \Log::error('Failed to send wallet invoice email via Brevo', [
+            // Send email to user with PDF attachment
+            try {
+                Mail::to($user->email)->send(new WalletInvoiceMail($invoice));
+                $emailSent = true;
+            } catch (\Exception $e) {
+                \Log::error('Failed to send wallet invoice email', [
                     'user_id' => $user->id,
                     'invoice_number' => $invoice->invoice_number,
-                    'error' => $emailResult['error']
+                    'error' => $e->getMessage()
                 ]);
+                $emailSent = false;
             }
 
             return response()->json([
@@ -374,7 +371,7 @@ class WalletController extends Controller
                 'message' => 'Invoice created and sent successfully',
                 'invoice_number' => $invoice->invoice_number,
                 'email' => $user->email,
-                'email_sent' => $emailResult['success']
+                'email_sent' => $emailSent
             ]);
 
         } catch (\Illuminate\Validation\ValidationException $e) {

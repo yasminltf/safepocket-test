@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\TransactionInvoice;
+use App\Models\WalletInvoice;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Storage;
+
+class InvoicePdfService
+{
+    /**
+     * Generate PDF for transaction invoice
+     */
+    public static function generateTransactionInvoicePdf(TransactionInvoice $invoice): string
+    {
+        $user = $invoice->user;
+        $transaction = $invoice->transaction;
+        $companyInfo = company_info();
+        $contactInfo = contact_info();
+        
+        // Get bank account information
+        $bankAccounts = \App\Models\CompanyBankAccount::where('is_active', true)
+            ->where('is_primary', true)
+            ->first();
+        
+        $data = [
+            'invoice' => $invoice,
+            'user' => $user,
+            'transaction' => $transaction,
+            'company' => $companyInfo,
+            'contact' => $contactInfo,
+            'bankAccount' => $bankAccounts,
+            'paymentBreakdown' => $invoice->metadata['payment_breakdown'] ?? null,
+        ];
+
+        $pdf = Pdf::loadView('pdfs.transaction-invoice', $data);
+        $pdf->setPaper('A4', 'portrait');
+        
+        // Generate filename
+        $filename = 'transaction-invoice-' . $invoice->invoice_number . '.pdf';
+        
+        // Save to storage
+        $path = 'invoices/transaction/' . $filename;
+        Storage::put($path, $pdf->output());
+        
+        return $path;
+    }
+
+    /**
+     * Generate PDF for wallet invoice
+     */
+    public static function generateWalletInvoicePdf(WalletInvoice $invoice): string
+    {
+        $user = $invoice->user;
+        $companyInfo = company_info();
+        $contactInfo = contact_info();
+        
+        // Get bank account information
+        $bankAccounts = \App\Models\CompanyBankAccount::where('is_active', true)
+            ->where('is_primary', true)
+            ->first();
+        
+        $data = [
+            'invoice' => $invoice,
+            'user' => $user,
+            'company' => $companyInfo,
+            'contact' => $contactInfo,
+            'bankAccount' => $bankAccounts,
+        ];
+
+        $pdf = Pdf::loadView('pdfs.wallet-invoice', $data);
+        $pdf->setPaper('A4', 'portrait');
+        
+        // Generate filename
+        $filename = 'wallet-invoice-' . $invoice->invoice_number . '.pdf';
+        
+        // Save to storage
+        $path = 'invoices/wallet/' . $filename;
+        Storage::put($path, $pdf->output());
+        
+        return $path;
+    }
+
+    /**
+     * Get PDF file path for an invoice
+     */
+    public static function getInvoicePdfPath($invoice): ?string
+    {
+        if ($invoice instanceof TransactionInvoice) {
+            $filename = 'transaction-invoice-' . $invoice->invoice_number . '.pdf';
+            $path = 'invoices/transaction/' . $filename;
+        } elseif ($invoice instanceof WalletInvoice) {
+            $filename = 'wallet-invoice-' . $invoice->invoice_number . '.pdf';
+            $path = 'invoices/wallet/' . $filename;
+        } else {
+            return null;
+        }
+
+        return Storage::exists($path) ? $path : null;
+    }
+
+    /**
+     * Delete PDF file for an invoice
+     */
+    public static function deleteInvoicePdf($invoice): bool
+    {
+        $path = self::getInvoicePdfPath($invoice);
+        if ($path) {
+            return Storage::delete($path);
+        }
+        return false;
+    }
+
+    /**
+     * Convert number to words
+     */
+    public static function numberToWords($number): string
+    {
+        $formatter = new \NumberFormatter('en', \NumberFormatter::SPELLOUT);
+        return ucfirst($formatter->format($number));
+    }
+
+    /**
+     * Format currency amount
+     */
+    public static function formatCurrency($amount): string
+    {
+        return '€' . number_format($amount, 2);
+    }
+} 

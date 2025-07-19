@@ -3,12 +3,15 @@
 namespace App\Mail;
 
 use App\Models\WalletInvoice;
+use App\Services\InvoicePdfService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Storage;
 
 class WalletInvoiceMail extends Mailable
 {
@@ -52,6 +55,24 @@ class WalletInvoiceMail extends Mailable
      */
     public function attachments(): array
     {
-        return [];
+        $attachments = [];
+        
+        // Generate and attach PDF
+        try {
+            $pdfPath = InvoicePdfService::generateWalletInvoicePdf($this->invoice);
+            
+            if ($pdfPath && Storage::exists($pdfPath)) {
+                $attachments[] = Attachment::fromStorage($pdfPath)
+                    ->as('wallet-invoice-' . $this->invoice->invoice_number . '.pdf')
+                    ->withMime('application/pdf');
+            }
+        } catch (\Exception $e) {
+            \Log::error('Failed to generate PDF for wallet invoice: ' . $e->getMessage(), [
+                'invoice_id' => $this->invoice->id,
+                'invoice_number' => $this->invoice->invoice_number,
+            ]);
+        }
+        
+        return $attachments;
     }
 }

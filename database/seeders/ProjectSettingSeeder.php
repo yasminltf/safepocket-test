@@ -22,9 +22,9 @@ class ProjectSettingSeeder extends Seeder
         $settings = [
             // Company Information
             'company_name' => 'SafePocket',
-            'company_email' => 'info@safepocket.com',
+            'company_email' => 'info@safepocket.eu',
             'company_phone' => '+372 1234 5678',
-            'company_website' => 'https://safepocket.com',
+            'company_website' => 'https://safepocket.eu',
             'company_address' => 'Tallinn, Estonia',
             'company_city' => 'Tallinn',
             'company_state' => 'Harju County',
@@ -34,9 +34,9 @@ class ProjectSettingSeeder extends Seeder
             'company_tax_id' => 'EE12345678',
             
             // Contact Information
-            'support_email' => 'support@safepocket.com',
+            'support_email' => 'support@safepocket.eu',
             'support_phone' => '+372 1234 5678',
-            'noreply_email' => 'noreply@safepocket.com',
+            'noreply_email' => 'noreply@safepocket.eu',
             
             // Social Media
             'facebook_url' => 'https://facebook.com/safepocket',
@@ -74,10 +74,12 @@ class ProjectSettingSeeder extends Seeder
             'maximum_deposit_amount' => 5000.00,
             
             // Email Settings
-            'smtp_host' => 'smtp.mailtrap.io',
+            'smtp_host' => 'smtp-relay.brevo.com',
             'smtp_port' => 587,
             'smtp_encryption' => 'tls',
-            'mail_from_address' => 'noreply@safepocket.com',
+            'smtp_username' => '845baa001@smtp-brevo.com',
+            'smtp_password' => 'IrqJ3ax1Qzp7ySL0',
+            'mail_from_address' => 'noreply@safepocket.eu',
             'mail_from_name' => 'SafePocket',
             
             // Security Settings
