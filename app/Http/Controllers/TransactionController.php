@@ -16,8 +16,10 @@ use App\Models\ShippingCompany;
 use App\Models\TransactionShipping;
 use App\Models\WalletTransaction;
 use App\Models\TransactionInvoice;
+use App\Models\TransactionReceipt;
 use App\Models\Notification;
 use App\Mail\TransactionInvoiceMail;
+use App\Mail\TransactionReceiptMail;
 use Illuminate\Support\Facades\Mail;
 use App\Services\CommissionService;
 use App\TransactionStatus;
@@ -833,7 +835,7 @@ class TransactionController extends Controller
                     $buyerBalanceAfter = $buyerBalanceBefore - $expectedAmount;
 
                     // Create buyer's wallet transaction record
-                    WalletTransaction::create([
+                    $buyerWalletTransaction = WalletTransaction::create([
                         'user_id' => $user->id,
                         'type' => 'transaction_payment',
                         'amount' => $expectedAmount,
@@ -849,6 +851,36 @@ class TransactionController extends Controller
                         ],
                         'processed_at' => now()
                     ]);
+
+                    // Generate transaction receipt
+                    $receipt = TransactionReceipt::create([
+                        'user_id' => $user->id,
+                        'transaction_id' => $transaction->id,
+                        'wallet_transaction_id' => $buyerWalletTransaction->id,
+                        'amount' => $expectedAmount,
+                        'receipt_number' => TransactionReceipt::generateReceiptNumber(),
+                        'payment_method' => 'wallet',
+                        'generated_at' => now(),
+                        'sent_at' => now(),
+                        'metadata' => [
+                            'payment_breakdown' => $paymentBreakdown,
+                            'buyer_name' => $user->name(),
+                            'seller_name' => $transaction->seller->name(),
+                            'product_title' => $transaction->product->title,
+                            'commission_deducted' => $commission
+                        ]
+                    ]);
+
+                    // Send receipt email to buyer
+                    try {
+                        Mail::to($user->email)->send(new TransactionReceiptMail($receipt));
+                    } catch (\Exception $e) {
+                        \Log::error('Failed to send transaction receipt email', [
+                            'user_id' => $user->id,
+                            'receipt_number' => $receipt->receipt_number,
+                            'error' => $e->getMessage()
+                        ]);
+                    }
 
                     // Deduct from buyer's wallet
                     $user->balance = $buyerBalanceAfter;
@@ -913,7 +945,9 @@ class TransactionController extends Controller
                     return response()->json([
                         'success' => true,
                         'message' => 'Payment processed successfully.',
-                        'transaction' => $this->formatTransactionForFrontend($transaction, $user)
+                        'transaction' => $this->formatTransactionForFrontend($transaction, $user),
+                        'receiptNumber' => $receipt->receipt_number,
+                        'email' => $user->email
                     ]);
                 });
             }
@@ -1016,11 +1050,36 @@ class TransactionController extends Controller
 
     public function paymentSuccess(Request $request)
     {
-        $validated = $request->validate([
-            'transactionId' => 'required|exists:transactions,id',
-            'amount' => 'required|numeric',
-            'method' => 'required|string'
-        ]);
+        // Handle both POST and GET requests
+        if ($request->isMethod('post')) {
+            $validated = $request->validate([
+                'transactionId' => 'required|exists:transactions,id',
+                'amount' => 'required|numeric',
+                'method' => 'required|string'
+            ]);
+        } else {
+            // For GET requests, get parameters from query string
+            $validated = [
+                'transactionId' => $request->get('transactionId'),
+                'amount' => $request->get('amount'),
+                'method' => $request->get('method')
+            ];
+            
+            // Validate manually for GET requests
+            if (!$validated['transactionId'] || !$validated['amount'] || !$validated['method']) {
+                abort(400, 'Missing required parameters');
+            }
+            
+            // Check if transaction exists
+            if (!\App\Models\Transaction::where('id', $validated['transactionId'])->exists()) {
+                abort(404, 'Transaction not found');
+            }
+            
+            // Validate amount is numeric
+            if (!is_numeric($validated['amount'])) {
+                abort(400, 'Invalid amount');
+            }
+        }
 
         $user = Auth::user();
         $transaction = \App\Models\Transaction::with([
@@ -1049,7 +1108,10 @@ class TransactionController extends Controller
 
         return Inertia::render('Transaction/PaymentSuccess', [
             'transaction' => $this->formatTransactionForFrontend($transaction, $user),
-            'paymentAmount' => $validated['amount']
+            'paymentAmount' => (float) $validated['amount'],
+            'paymentMethod' => $validated['method'],
+            'receiptNumber' => $request->get('receiptNumber'),
+            'email' => $request->get('email')
         ]);
     }
 
@@ -1982,5 +2044,43 @@ class TransactionController extends Controller
         
         // For other files, return as download
         return response()->download($fullPath);
+    }
+
+    public function downloadReceipt($receiptNumber)
+    {
+        try {
+            $user = Auth::user();
+            
+            // Find the receipt
+            $receipt = TransactionReceipt::where('receipt_number', $receiptNumber)
+                ->where('user_id', $user->id)
+                ->with(['transaction', 'walletTransaction'])
+                ->first();
+            
+            if (!$receipt) {
+                abort(404, 'Receipt not found');
+            }
+            
+            // Generate PDF
+            $pdfPath = \App\Services\InvoicePdfService::generateTransactionReceiptPdf($receipt);
+            
+            if (!$pdfPath || !Storage::exists($pdfPath)) {
+                abort(500, 'Failed to generate receipt PDF');
+            }
+            
+            // Return file download response
+            return response()->download(
+                Storage::path($pdfPath),
+                'transaction-receipt-' . $receipt->receipt_number . '.pdf',
+                [
+                    'Content-Type' => 'application/pdf',
+                    'Content-Disposition' => 'attachment; filename="transaction-receipt-' . $receipt->receipt_number . '.pdf"'
+                ]
+            );
+            
+        } catch (\Exception $e) {
+            Log::error('Receipt download failed: ' . $e->getMessage());
+            abort(500, 'Failed to download receipt');
+        }
     }
 }

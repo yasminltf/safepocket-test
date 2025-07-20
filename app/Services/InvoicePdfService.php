@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\TransactionInvoice;
 use App\Models\WalletInvoice;
+use App\Models\TransactionReceipt;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Storage;
 
@@ -127,5 +128,39 @@ class InvoicePdfService
     public static function formatCurrency($amount): string
     {
         return '€' . number_format($amount, 2);
+    }
+
+    /**
+     * Generate PDF for transaction receipt
+     */
+    public static function generateTransactionReceiptPdf(TransactionReceipt $receipt): string
+    {
+        $user = $receipt->user;
+        $transaction = $receipt->transaction;
+        $walletTransaction = $receipt->walletTransaction;
+        $companyInfo = company_info();
+        $contactInfo = contact_info();
+        
+        $data = [
+            'receipt' => $receipt,
+            'user' => $user,
+            'transaction' => $transaction,
+            'walletTransaction' => $walletTransaction,
+            'company' => $companyInfo,
+            'contact' => $contactInfo,
+            'paymentBreakdown' => $receipt->metadata['payment_breakdown'] ?? null,
+        ];
+
+        $pdf = Pdf::loadView('pdfs.transaction-receipt', $data);
+        $pdf->setPaper('A4', 'portrait');
+        
+        // Generate filename
+        $filename = 'transaction-receipt-' . $receipt->receipt_number . '.pdf';
+        
+        // Save to storage
+        $path = 'receipts/transaction/' . $filename;
+        Storage::put($path, $pdf->output());
+        
+        return $path;
     }
 } 

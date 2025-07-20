@@ -799,7 +799,15 @@ export default {
         paymentByInvoice: 'Оплата по счету',
         invoiceSuccess: 'Счет успешно отправлен',
         invoiceNumber: 'Номер счета',
-        sentToEmail: 'Отправлено на email'
+        sentToEmail: 'Отправлено на email',
+        receiptSuccess: 'Квитанция успешно сгенерирована',
+        receiptNumber: 'Номер квитанции',
+        receiptSentToEmail: 'Квитанция отправлена на ваш email',
+        downloadReceipt: 'Скачать квитанцию',
+        shareReceipt: 'Поделиться квитанцией',
+        receiptDetails: 'Детали квитанции',
+        paymentReceipt: 'Квитанция об оплате',
+        walletPaymentReceipt: 'Квитанция об оплате кошельком'
     },
     update: {
         title: 'Доступно Обновление',
