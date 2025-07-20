@@ -114,8 +114,21 @@ const handlePinError = (error) => {
 
 const handlePaymentSuccess = (paymentData) => {
     showConfirmModal.value = false;
-    emit('payment-success', paymentData);
-    closeModal();
+    
+    // For wallet payments, redirect to success page like invoice payments
+    if (paymentData.method === 'wallet') {
+        // Redirect to payment success page with receipt information
+        window.location.href = route('transaction.payment.success') + '?' + new URLSearchParams({
+            transactionId: props.transaction.id,
+            amount: paymentData.amount,
+            method: paymentData.method,
+            receiptNumber: paymentData.receiptNumber || '',
+            email: paymentData.email || props.transaction.buyer?.email || ''
+        });
+    } else {
+        emit('payment-success', paymentData);
+        closeModal();
+    }
 };
 
 const handleSuccessModalClose = () => {

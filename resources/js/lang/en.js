@@ -314,7 +314,15 @@ export default {
         wallet: 'Wallet',
         invoiceSuccess: 'Invoice Sent Successfully',
         invoiceNumber: 'Invoice Number',
-        sentToEmail: 'Sent to Email'
+        sentToEmail: 'Sent to Email',
+        receiptSuccess: 'Receipt Generated Successfully',
+        receiptNumber: 'Receipt Number',
+        receiptSentToEmail: 'Receipt sent to your email',
+        downloadReceipt: 'Download Receipt',
+        shareReceipt: 'Share Receipt',
+        receiptDetails: 'Receipt Details',
+        paymentReceipt: 'Payment Receipt',
+        walletPaymentReceipt: 'Wallet Payment Receipt'
     },
     common: {
         home: 'Home',

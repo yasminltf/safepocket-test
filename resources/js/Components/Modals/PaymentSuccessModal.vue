@@ -23,6 +23,15 @@ const props = defineProps({
     invoiceNumber: {
         type: String,
         default: ''
+    },
+    receiptNumber: {
+        type: String,
+        default: ''
+    },
+    type: {
+        type: String,
+        default: 'invoice', // 'invoice' or 'receipt'
+        validator: (value) => ['invoice', 'receipt'].includes(value)
     }
 });
 
@@ -48,21 +57,27 @@ const closeModal = () => {
             <!-- Success Message -->
             <div class="space-y-3">
                 <h3 class="text-xl font-semibold text-ex-black1 dark:text-dark-ex-black1">
-                    {{ $t('payment.invoiceSuccess') }}
+                    {{ type === 'receipt' ? $t('payment.receiptSuccess') : $t('payment.invoiceSuccess') }}
                 </h3>
                 <p class="text-ex-gray4 dark:text-dark-ex-gray4">
                     {{ message }}
                 </p>
             </div>
 
-            <!-- Invoice Details -->
-            <div v-if="invoiceNumber || email" class="bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-4 space-y-2">
-                <div v-if="invoiceNumber" class="flex items-center justify-between">
+            <!-- Invoice/Receipt Details -->
+            <div v-if="invoiceNumber || receiptNumber || email" class="bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-4 space-y-2">
+                <div v-if="type === 'receipt' && receiptNumber" class="flex items-center justify-between">
+                    <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.receiptNumber') }}:</span>
+                    <span class="text-ex-black1 dark:text-dark-ex-black1 font-medium">{{ receiptNumber }}</span>
+                </div>
+                <div v-if="type === 'invoice' && invoiceNumber" class="flex items-center justify-between">
                     <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.invoiceNumber') }}:</span>
                     <span class="text-ex-black1 dark:text-dark-ex-black1 font-medium">{{ invoiceNumber }}</span>
                 </div>
                 <div v-if="email" class="flex items-center justify-between">
-                    <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.sentToEmail') }}:</span>
+                    <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
+                        {{ type === 'receipt' ? $t('payment.receiptSentToEmail') : $t('payment.sentToEmail') }}:
+                    </span>
                     <span class="text-ex-black1 dark:text-dark-ex-black1 font-medium">{{ email }}</span>
                 </div>
             </div>

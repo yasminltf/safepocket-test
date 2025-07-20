@@ -37,7 +37,9 @@ const handlePayment = async () => {
             emit('payment-success', {
                 method: 'wallet',
                 amount: props.amount,
-                transaction: response.data.transaction
+                transaction: response.data.transaction,
+                receiptNumber: response.data.receiptNumber,
+                email: response.data.email
             });
         } else {
             emit('payment-error', response.data.message);

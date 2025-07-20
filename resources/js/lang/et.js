@@ -797,7 +797,15 @@ export default {
         paymentByInvoice: 'Arve järgi makse',
         invoiceSuccess: 'Arve edukalt saadetud',
         invoiceNumber: 'Arve number',
-        sentToEmail: 'Saadetud e-postile'
+        sentToEmail: 'Saadetud e-postile',
+        receiptSuccess: 'Kviitung genereeritud edukalt',
+        receiptNumber: 'Kviitungi number',
+        receiptSentToEmail: 'Kviitung saadetud teie e-postile',
+        downloadReceipt: 'Lae kviitung alla',
+        shareReceipt: 'Jaga kviitungit',
+        receiptDetails: 'Kviitungi üksikasjad',
+        paymentReceipt: 'Makse kviitung',
+        walletPaymentReceipt: 'Rahakoti makse kviitung'
     },
     update: {
         title: 'Uuendus Saadaval',
