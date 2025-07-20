@@ -4,7 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Services\BrevoMailService;
+use App\Mail\EmailVerificationMail;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,7 +31,7 @@ class RegisteredUserController extends Controller
      *
      * @throws \Illuminate\Validation\ValidationException
      */
-    public function store(Request $request, BrevoMailService $brevoMailService)
+    public function store(Request $request)
     {
         $request->validate([
             'email' => 'required|string|lowercase|email|max:255|unique:' . User::class,
@@ -56,19 +57,15 @@ class RegisteredUserController extends Controller
 
         // Generate verification URL
         $verificationUrl = URL::temporarySignedRoute(
-            'verification.verify',
+            'email.verify',
             now()->addMinutes(60),
             ['id' => $user->id, 'hash' => sha1($user->email)]
         );
 
-        // Send verification email using Brevo API
-        $result = $brevoMailService->sendVerificationEmail(
-            $user->email,
-            $user->name,
-            $verificationUrl
-        );
-
-        if (!$result['success']) {
+        // Send verification email using Laravel Mail
+        try {
+            Mail::to($user->email)->send(new EmailVerificationMail($user, $verificationUrl));
+        } catch (\Exception $e) {
             // If email sending fails, delete the user and return error
             $user->delete();
             return back()->withErrors(['email' => 'Failed to send verification email. Please try again.']);

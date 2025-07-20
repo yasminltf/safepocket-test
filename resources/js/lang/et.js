@@ -269,7 +269,14 @@ export default {
         verificationLinkSent: 'Kinnituslink saadetud',
         verificationEmailSent: 'Saatsime kinnituslingi aadressile',
         checkEmailAndClick: 'Palun kontrolli oma e-posti ja kliki lingil, et registreerimine lõpetada.',
-        didntReceiveEmail: 'Ei saanud e-kirja? Proovi uuesti'
+        didntReceiveEmail: 'Ei saanud e-kirja? Proovi uuesti',
+        emailVerified: 'E-post Kinnitatud!',
+        emailVerificationTitle: 'E-posti Kinnitamine',
+        emailVerificationSuccess: 'Teie e-post on edukalt kinnitatud!',
+        emailVerificationError: 'Vigane kinnituslink.',
+        emailAlreadyVerified: 'Teie e-post on juba kinnitatud.',
+        goToLogin: 'Mine Sisse Logima',
+        backToHome: 'Tagasi Avalehele'
     },
     verification: {
         passport: 'Pass',

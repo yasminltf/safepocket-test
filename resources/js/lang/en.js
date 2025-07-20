@@ -381,7 +381,14 @@ export default {
         verificationLinkSent: 'Verification Link Sent',
         verificationEmailSent: "We've sent a verification link to",
         checkEmailAndClick: 'Please check your email and click the link to complete your registration.',
-        didntReceiveEmail: "Didn't receive the email? Try again"
+        didntReceiveEmail: "Didn't receive the email? Try again",
+        emailVerified: 'Email Verified Successfully!',
+        emailVerificationTitle: 'Email Verification',
+        emailVerificationSuccess: 'Your email has been verified successfully!',
+        emailVerificationError: 'Invalid verification link.',
+        emailAlreadyVerified: 'Your email is already verified.',
+        goToLogin: 'Go to Login',
+        backToHome: 'Back to Home'
     },
     verification: {
         title: 'Verification',
