@@ -265,7 +265,14 @@ export default {
         verificationLinkSent: 'Ссылка для подтверждения отправлена',
         verificationEmailSent: 'Мы отправили ссылку для подтверждения на',
         checkEmailAndClick: 'Пожалуйста, проверьте вашу почту и нажмите на ссылку, чтобы завершить регистрацию.',
-        didntReceiveEmail: 'Не получили письмо? Попробуйте снова'
+        didntReceiveEmail: 'Не получили письмо? Попробуйте снова',
+        emailVerified: 'Email Подтвержден!',
+        emailVerificationTitle: 'Подтверждение Email',
+        emailVerificationSuccess: 'Ваш email успешно подтвержден!',
+        emailVerificationError: 'Недействительная ссылка для подтверждения.',
+        emailAlreadyVerified: 'Ваш email уже подтвержден.',
+        goToLogin: 'Перейти к Входу',
+        backToHome: 'Вернуться на Главную'
     },
     verification: {
         passport: 'Паспорт',
