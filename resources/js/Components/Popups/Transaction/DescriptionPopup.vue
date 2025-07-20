@@ -1,5 +1,6 @@
 <script setup>
 import { ref, watch } from 'vue';
+import { router } from '@inertiajs/vue3';
 import BaseModal from '@/Components/Modals/BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import TextInput from '@/Components/TextInput.vue';
@@ -21,6 +22,22 @@ watch(() => props.show, (newValue) => {
         description.value = props.initialData?.description || '';
         files.value = props.initialData?.files || [];
         filePreviews.value = {};
+        
+        // Generate previews for existing files
+        files.value.forEach((file, index) => {
+            if (file.mime_type && file.mime_type.startsWith('image/')) {
+                // For existing image files, try to get preview from server
+                if (file.path) {
+                    // Create a preview URL for existing images
+                    filePreviews.value[index] = `/api/transaction-files/${encodeURIComponent(file.path)}`;
+                } else {
+                    // Fallback to placeholder
+                    filePreviews.value[index] = null;
+                }
+            } else {
+                filePreviews.value[index] = getFileIcon(file.mime_type || 'application/octet-stream');
+            }
+        });
     }
 });
 
@@ -56,14 +73,23 @@ const removeFile = (index) => {
     // Rebuild previews object with new indices
     const newPreviews = {};
     files.value.forEach((file, newIndex) => {
-        if (file.type.startsWith('image/')) {
+        if (file.type && file.type.startsWith('image/')) {
+            // For new files (File objects)
             const reader = new FileReader();
             reader.onload = (e) => {
                 newPreviews[newIndex] = e.target.result;
             };
             reader.readAsDataURL(file);
+        } else if (file.mime_type && file.mime_type.startsWith('image/')) {
+            // For existing files (metadata)
+            if (file.path) {
+                newPreviews[newIndex] = `/api/transaction-files/${encodeURIComponent(file.path)}`;
+            } else {
+                newPreviews[newIndex] = null;
+            }
         } else {
-            newPreviews[newIndex] = getFileIcon(file.type);
+            // For non-image files
+            newPreviews[newIndex] = getFileIcon(file.type || file.mime_type || 'application/octet-stream');
         }
     });
     filePreviews.value = newPreviews;
@@ -93,6 +119,24 @@ const save = () => {
     });
     emit('close');
 };
+
+const openFilePicker = () => {
+    // Create a hidden file input and trigger it
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.multiple = true;
+    fileInput.accept = 'image/*,.pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx';
+    fileInput.style.display = 'none';
+    
+    fileInput.addEventListener('change', (event) => {
+        handleFileUpload(event);
+        // Clean up the temporary input
+        document.body.removeChild(fileInput);
+    });
+    
+    document.body.appendChild(fileInput);
+    fileInput.click();
+};
 </script>
 
 <template>
@@ -104,7 +148,8 @@ const save = () => {
                 class="w-full bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl" />
 
             <div class="space-y-4">
-                <div class="flex items-center justify-center rounded-xl bg-ex-black1 dark:bg-dark-ex-white p-4 border border-ex-gray3 dark:border-dark-ex-gray3">
+                <div class="flex items-center gap-3">
+                    <div class="flex-1 flex items-center justify-center rounded-xl bg-ex-black1 dark:bg-dark-ex-white p-4 border border-ex-gray3 dark:border-dark-ex-gray3">
                     <label class="cursor-pointer w-full">
                         <input type="file" multiple class="hidden" @change="handleFileUpload"
                             accept="image/*,.pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx">
@@ -113,6 +158,7 @@ const save = () => {
                             <span>{{ $t('transaction.create.delivery.uploadFiles') }}</span>
                         </div>
                     </label>
+                    </div>
                 </div>
 
                 <!-- File List with Previews -->
@@ -125,7 +171,7 @@ const save = () => {
                         class="bg-ex-black1 dark:bg-dark-ex-white rounded-3xl p-4 border border-ex-gray2 dark:border-dark-ex-gray2">
                         
                         <!-- Image Preview -->
-                        <div v-if="file.type.startsWith('image/')" class="space-y-3">
+                        <div v-if="(file.type && file.type.startsWith('image/')) || (file.mime_type && file.mime_type.startsWith('image/'))" class="space-y-3">
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-3">
                                     <div class="w-12 h-12 rounded-xl overflow-hidden bg-ex-black2 dark:bg-dark-ex-gray2 border border-ex-black1 dark:border-dark-ex-gray2">
@@ -175,7 +221,7 @@ const save = () => {
                 <!-- No Files Message -->
                 <div v-else class="text-center py-8">
                     <div class="text-ex-gray5 dark:text-dark-ex-gray5 mb-4">
-                        <Icon name="Upload-3" size="4xl" />
+                        <Icon @click="openFilePicker" name="Upload-3" size="4xl" />
                     </div>
                     <p class="text-ex-gray5 dark:text-dark-ex-gray5">
                         {{ $t('transaction.create.delivery.noFilesUploaded') }}

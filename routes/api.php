@@ -16,6 +16,7 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/transactions/{id}', [TransactionController::class, 'apiShow'])->name('api.transactions.show');
     Route::post('/transactions/{id}/ship', [TransactionController::class, 'ship'])->name('transactions.ship');
     Route::post('/transactions/{id}/confirm-delivery', [TransactionController::class, 'confirmDelivery'])->name('transaction.confirm-delivery');
+    Route::get('/transaction-files/{path}', [TransactionController::class, 'downloadFile'])->name('api.transaction-files.download')->where('path', '.*');
 
     // FCM Token management
     Route::post('/user/fcm-token', [FcmTokenController::class, 'store'])->name('api.fcm-token.store');

@@ -487,6 +487,15 @@ export default {
             chatWith: 'Vestlus ',
             edit: 'Muuda tehingut',
             close: 'Sulge tehing'
+        },
+        files: {
+            title: 'Tehingu failid',
+            subtitle: 'Tehinguga seotud failid',
+            attachedFiles: 'Manustatud failid',
+            noFilesAttached: 'Sellele tehingule pole faile manustatud',
+            viewFiles: 'Vaata faile',
+            download: 'Lae alla',
+            close: 'Sulge'
         }
     },
     transaction: {
@@ -501,7 +510,32 @@ export default {
         noSearchResults: 'Otsingule vastavaid kasutajaid ei leitud',
         deliveryAddressPopup: {
             newAddress: 'Uus aadress',
-            savedAddress: 'Salvestatud aadress'
+            savedAddress: 'Salvestatud aadress',
+            delivery_address_title: 'Tarneaadress',
+            please_select_buyers_address: 'Palun valige ostja aadress.',
+            new_address: 'Uus aadress',
+            saved_address: 'Salvestatud aadress',
+            title_placeholder: 'Pealkiri',
+            title_label: 'Pealkiri',
+            recipient_full_name_placeholder: 'Saaja täisnimi',
+            recipient_full_name_label: 'Saaja täisnimi',
+            recipient_mobile_number_placeholder: 'Saaja mobiiltelefon',
+            recipient_mobile_number_label: 'Saaja mobiiltelefon',
+            country_placeholder: 'Riik',
+            country_label: 'Riik',
+            state_placeholder: 'Osariik',
+            state_label: 'Osariik',
+            city_placeholder: 'Linn',
+            city_label: 'Linn',
+            zip_code_placeholder: 'Postiindeks',
+            zip_code_label: 'Postiindeks',
+            street_line_placeholder: 'Tänav',
+            street_line_label: 'Tänav',
+            creating: 'Loon...',
+            create_and_select: 'Loo ja vali',
+            no_saved_addresses_found: 'Salvestatud aadresse ei leitud',
+            no_buyer_addresses_found: 'Ostja aadresse ei leitud',
+            done: 'Valmis'
         },
         addBuyerModal: {
             title: 'Lisa Ostja',

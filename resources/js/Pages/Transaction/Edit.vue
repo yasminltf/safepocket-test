@@ -15,6 +15,7 @@ import BaseModal from '@/Components/Modals/BaseModal.vue';
 import { router } from '@inertiajs/vue3';
 import axios from 'axios';
 import { useI18n } from 'vue-i18n';
+import ToastService from '@/Services/ToastService';
 
 const { t } = useI18n();
 
@@ -39,9 +40,6 @@ const tabs = [
 
 const activeTab = ref(props.activeTab);
 
-// Debug: Log the transaction data structure
-console.log('Transaction data:', props.transaction);
-
 // Initialize with existing transaction data
 const productData = ref({
     categoryName: props.transaction.product?.category || '',
@@ -53,11 +51,33 @@ const productData = ref({
 });
 
 const partiesData = ref({
-    role: props.transaction.type === 'buy' ? 'buyer' : 'seller',
+    role: props.transaction.buyer?.isMe ? 'buyer' : 'seller',
     buyer: props.transaction.buyer || null,
     seller: props.transaction.seller || null,
     isPublic: props.transaction.type === 'public'
 });
+
+// Parse description and files from transaction product description
+const parseDescriptionAndFiles = (productDescription) => {
+    if (!productDescription) return { description: '', files: [] };
+    
+    try {
+        // Check if there are files in the description
+        const filesMatch = productDescription.match(/Files: (\[.*\])/);
+        if (filesMatch) {
+            const files = JSON.parse(filesMatch[1]);
+            const description = productDescription.replace(/\s*Files: (\[.*\])/, '').trim();
+            return { description, files };
+        } else {
+            return { description: productDescription, files: [] };
+        }
+    } catch (error) {
+        console.error('Error parsing description and files:', error);
+        return { description: productDescription, files: [] };
+    }
+};
+
+const { description: parsedDescription, files: parsedFiles } = parseDescriptionAndFiles(props.transaction.product?.description);
 
 const deliveryData = ref({
     address: props.transaction.delivery_details?.formatted_address || props.transaction.delivery_address || '',
@@ -69,8 +89,8 @@ const deliveryData = ref({
     },
     timeToConfirm: props.transaction.confirmation_deadline || null,
     paymentDeadline: props.transaction.payment_deadline || null,
-    description: props.transaction.description || '',
-    files: props.transaction.files || []
+    description: parsedDescription,
+    files: parsedFiles
 });
 
 // Handle tab changes
@@ -125,8 +145,10 @@ const updateTransaction = async () => {
         let requestData;
         let headers = {};
 
-        // Check if there are files to upload
-        if (deliveryData.value.files && deliveryData.value.files.length > 0) {
+        // Check if there are new files to upload (files that are File objects, not existing file metadata)
+        const newFiles = deliveryData.value.files.filter(file => file instanceof File);
+        
+        if (newFiles.length > 0) {
             // Use FormData for file uploads
             requestData = new FormData();
             
@@ -139,14 +161,14 @@ const updateTransaction = async () => {
             }));
             requestData.append('_method', 'PUT');
             
-            // Append files
-            deliveryData.value.files.forEach((file, index) => {
+            // Append only new files
+            newFiles.forEach((file, index) => {
                 requestData.append('files[]', file);
             });
 
             // Don't set Content-Type header for FormData, let axios handle it
         } else {
-            // No files, use regular JSON
+            // No new files, use regular JSON
             requestData = transactionData;
             headers['Content-Type'] = 'application/json';
         }
@@ -157,11 +179,76 @@ const updateTransaction = async () => {
             // Show success modal
             showSuccessModal.value = true;
         } else {
-            errorMessage.value = response.data.message || 'Failed to update transaction';
+            ToastService.error(response.data.message || 'Failed to update transaction', {
+                title: 'Error',
+                duration: 5000
+            });
         }
     } catch (error) {
         console.error('Transaction update error:', error);
-        errorMessage.value = error.response?.data?.message || 'An error occurred while updating the transaction';
+        
+        // Handle validation errors
+        if (error.response?.status === 422) {
+            const validationErrors = error.response.data.errors;
+            if (validationErrors) {
+                // Show each validation error as a toast
+                Object.keys(validationErrors).forEach(field => {
+                    validationErrors[field].forEach(message => {
+                        // Clean up field names for better user experience
+                        let cleanMessage = message;
+                        
+                        // Replace common field path patterns with user-friendly names
+                        const fieldMappings = {
+                            'product.product link': t('transaction.create.product.link'),
+                            'product.title': t('transaction.create.product.title'),
+                            'product.price': t('transaction.create.product.price'),
+                            'product.category id': t('transaction.create.product.category'),
+                            'parties.role': t('transaction.create.parties.myRole'),
+                            'parties.buyer': t('transaction.create.parties.buyer'),
+                            'parties.seller': t('transaction.create.parties.seller'),
+                            'delivery.address': t('transaction.create.delivery.deliveryAddress'),
+                            'delivery.shipping': t('transaction.create.delivery.shipping'),
+                            'delivery.time to confirm': t('transaction.create.delivery.timeToConfirm'),
+                            'delivery.payment deadline': t('transaction.create.delivery.paymentDeadline'),
+                            'delivery.description': t('transaction.create.delivery.description')
+                        };
+                        
+                        // Apply field name mappings
+                        Object.keys(fieldMappings).forEach(fieldPath => {
+                            const fieldName = fieldMappings[fieldPath];
+                            cleanMessage = cleanMessage.replace(
+                                new RegExp(`The ${fieldPath.replace(/\./g, '\\.')} field`, 'gi'),
+                                `The ${fieldName} field`
+                            );
+                            cleanMessage = cleanMessage.replace(
+                                new RegExp(`${fieldPath.replace(/\./g, '\\.')} field`, 'gi'),
+                                `${fieldName} field`
+                            );
+                        });
+                        
+                        ToastService.error(cleanMessage, {
+                            title: 'Validation Error',
+                            duration: 5000
+                        });
+                    });
+                });
+            } else {
+                ToastService.error(error.response.data.message || 'Validation failed', {
+                    title: 'Error',
+                    duration: 5000
+                });
+            }
+        } else {
+            // Handle other errors
+            const errorMessage = error.response?.data?.message || 'An error occurred while updating the transaction';
+            ToastService.error(errorMessage, {
+                title: 'Error',
+                duration: 5000
+            });
+        }
+        
+        // Clear the old error message since we're using toasts now
+        errorMessage.value = '';
     } finally {
         isLoading.value = false;
     }
@@ -570,16 +657,7 @@ const showSellerDropdown = ref(false);
                 </button>
             </div>
 
-            <!-- Error Message -->
-            <div v-if="errorMessage" class="bg-ex-error/10 border border-ex-error rounded-xl p-4 mt-4">
-                <div class="flex items-center gap-3">
-                    <Icon name="warning-2" size="xl" class="text-ex-error" />
-                    <div>
-                        <p class="text-ex-error font-semibold">{{ t('transaction.edit.error') }}</p>
-                        <p class="text-ex-error text-sm">{{ errorMessage }}</p>
-                    </div>
-                </div>
-            </div>
+            <!-- Error messages are now handled by ToastService -->
         </div>
 
         <!-- Success Modal -->
@@ -640,6 +718,8 @@ const showSellerDropdown = ref(false);
         :initial-data="{ address: deliveryData.address }"
         :role="partiesData.role"
         :parties-id="partiesData.role === 'buyer' ? partiesData.buyer?.id : partiesData.seller?.id"
+        :buyer-id="partiesData.buyer?.id"
+        :is-current-user-buyer="props.transaction.buyer?.isMe"
         :countries="props.countries"
         @close="showDeliveryAddressPopup = false"
         @save="handleAddressSelect"
