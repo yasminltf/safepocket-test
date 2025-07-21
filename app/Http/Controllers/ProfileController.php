@@ -273,9 +273,11 @@ class ProfileController extends Controller
         return Inertia::render('Profile/Level', [
             'userLevel' => $user->user_level,
             'verificationStatus' => [
+                'email' => $user->email_verified_at !== null,
                 'phone' => $verification->phone_verified,
                 'biometric' => $verification->biometric_verified,
                 'address' => $verification->address_verified,
+                'id_verification' => $verification->verification_status === 'approved',
             ]
         ]);
     }

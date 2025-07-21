@@ -74,9 +74,9 @@ export default {
         title: 'Профиль',
         personalinformation: 'Личная информация',
         level: {
-            basic: 'Базовая Верификация',
-            intermediate: 'Средняя Верификация',
-            advanced: 'Продвинутая Верификация',
+            basic: 'Базовая',
+                    intermediate: 'Средняя',
+        advanced: 'Продвинутая',
             trustedMerchant: 'Доверенный Торговец',
             joiningInBuyingAndSellingTransactions: 'Присоединение к покупкам и продажам',
             createSalesTransaction: 'Создание сделки продажи',
@@ -105,6 +105,16 @@ export default {
             requiresBankAccount: 'Требует банковский счет',
             requiresAddress: 'Требует верификацию адреса',
             requiresIdVerification: 'Требует верификацию ID',
+            idVerification: 'Верификация ID',
+            addressVerification: 'Верификация адреса',
+            biometricVerification: 'Биометрическая верификация',
+            canWithdrawFunds: 'Может выводить средства',
+            unlimitedOpenTransactions: 'Неограниченные открытые сделки',
+            lowerCommissionRate: 'Сниженная комиссия',
+            trustedMerchantRequirements: 'Требования доверенного продавца',
+            allVerificationsComplete: 'Все верификации завершены',
+            minimum98PercentSuccessRate: 'Минимальный 98% успех',
+            adminApprovalRequired: 'Требуется одобрение администратора',
         },
         verification: 'Верификация',
         address: 'Адрес',
@@ -129,7 +139,7 @@ export default {
         dateOfBirth: 'Дата рождения',
         gender: 'Пол',
         profileImage: 'Фото профиля',
-        address: {
+        addressDetails: {
             recipient: 'Имя Получателя',
             phone: 'Телефон Получателя',
             title: 'Название Адреса'

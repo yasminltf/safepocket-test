@@ -109,8 +109,9 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         $emailVerified = $this->email_verified_at !== null;
         $personalInfoComplete = $this->isPersonalInfoComplete();
         
-        // Get current verification config
-        $config = \App\Models\VerificationConfig::getByLevel($this->user_level);
+        // Get current verification config - use 'starter' as default if user_level is null
+        $userLevel = $this->user_level ?? 'starter';
+        $config = \App\Models\VerificationConfig::getByLevel($userLevel);
         
         if (!$config || !$config->can_create_transactions) {
             return false;
@@ -124,8 +125,9 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
         $emailVerified = $this->email_verified_at !== null;
         
-        // Get current verification config
-        $config = \App\Models\VerificationConfig::getByLevel($this->user_level);
+        // Get current verification config - use 'starter' as default if user_level is null
+        $userLevel = $this->user_level ?? 'starter';
+        $config = \App\Models\VerificationConfig::getByLevel($userLevel);
         
         if (!$config || !$config->can_join_transactions) {
             return false;
@@ -136,8 +138,9 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
     public function canWithdrawFunds()
     {
-        // Get current verification config
-        $config = \App\Models\VerificationConfig::getByLevel($this->user_level);
+        // Get current verification config - use 'starter' as default if user_level is null
+        $userLevel = $this->user_level ?? 'starter';
+        $config = \App\Models\VerificationConfig::getByLevel($userLevel);
         
         if (!$config) {
             return false;
@@ -151,13 +154,15 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
     public function getMaxTransactionAmount()
     {
-        $config = \App\Models\VerificationConfig::getByLevel($this->user_level);
+        $userLevel = $this->user_level ?? 'starter';
+        $config = \App\Models\VerificationConfig::getByLevel($userLevel);
         return $config ? $config->max_transaction_amount : 0;
     }
 
     public function getMaxOpenTransactions()
     {
-        $config = \App\Models\VerificationConfig::getByLevel($this->user_level);
+        $userLevel = $this->user_level ?? 'starter';
+        $config = \App\Models\VerificationConfig::getByLevel($userLevel);
         return $config ? $config->max_open_transactions : 1;
     }
 
@@ -168,8 +173,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
                 \App\TransactionStatus::PENDING->value,
                 \App\TransactionStatus::WAITING_CONFIRMATION->value,
                 \App\TransactionStatus::ACCEPTED->value,
-                \App\TransactionStatus::COMPLETED->value,
-                \App\TransactionStatus::SHIPPED->value,
             ])
             ->count() + 
             $this->sellerTransactions()
@@ -177,8 +180,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
                 \App\TransactionStatus::PENDING->value,
                 \App\TransactionStatus::WAITING_CONFIRMATION->value,
                 \App\TransactionStatus::ACCEPTED->value,
-                \App\TransactionStatus::COMPLETED->value,
-                \App\TransactionStatus::SHIPPED->value,
             ])
             ->count();
     }
@@ -213,7 +214,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
     public function getCommissionRate()
     {
-        $config = \App\Models\VerificationConfig::getByLevel($this->user_level);
+        $userLevel = $this->user_level ?? 'starter';
+        $config = \App\Models\VerificationConfig::getByLevel($userLevel);
         return $config ? $config->commission_rate : 0.025; // Default 2.5%
     }
 

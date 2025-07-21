@@ -136,40 +136,39 @@ class TransactionController extends Controller
 
             // Additional validation: if seller is creating, payment deadline is required
             if ($validated['parties']['role'] === 'seller' && empty($validated['delivery']['paymentDeadline'])) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Payment deadline is required when seller creates a transaction.'
-                ], 422);
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'Payment deadline is required when seller creates a transaction.'], 422);
+                }
+                return back()->withErrors([
+                    'general' => 'Payment deadline is required when seller creates a transaction.'
+                ]);
             }
 
             $user = Auth::user();
             
             // Check if user can create transaction
             if (!$user->canCreateTransaction()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'
-                ], 403);
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'], 403);
+                }
+                return back()->withErrors([
+                    'general' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'
+                ]);
             }
 
             // Check transaction amount limits
             $transactionAmount = (float) $validated['product']['price'];
             if (!$user->canCreateTransactionWithAmount($transactionAmount)) {
                 $maxAmount = $user->getMaxTransactionAmount();
-                return response()->json([
-                    'success' => false,
-                    'message' => "Transaction amount exceeds your limit. Maximum allowed: €{$maxAmount}"
-                ], 403);
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => "Transaction amount exceeds your limit. Maximum allowed: €{$maxAmount}"], 403);
+                }
+                return back()->withErrors([
+                    'general' => "Transaction amount exceeds your limit. Maximum allowed: €{$maxAmount}"
+                ]);
             }
 
-            // Check if user has reached transaction limit
-            if ($user->hasReachedTransactionLimit()) {
-                $maxTransactions = $user->getMaxOpenTransactions();
-                return response()->json([
-                    'success' => false,
-                    'message' => "You have reached your maximum number of open transactions ({$maxTransactions}). Please complete existing transactions first."
-                ], 403);
-            }
+
 
             // Determine buyer and seller based on role
             $buyerId = null;
@@ -423,32 +422,9 @@ class TransactionController extends Controller
             abort(403, 'Unauthorized access to transaction');
         }
 
-        // Check if user can join transaction
-        if (!$user->canJoinTransaction()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'You are not eligible to join transactions. Please complete your verification requirements first.'
-            ], 403);
-        }
-
-        // Check transaction amount limits for joining
-        $transactionAmount = (float) $transaction->product->price;
-        if (!$user->canJoinTransactionWithAmount($transactionAmount)) {
-            $maxAmount = $user->getMaxTransactionAmount();
-            return response()->json([
-                'success' => false,
-                'message' => "Transaction amount exceeds your limit. Maximum allowed: €{$maxAmount}"
-            ], 403);
-        }
-
-        // Check if user has reached transaction limit
-        if ($user->hasReachedTransactionLimit()) {
-            $maxTransactions = $user->getMaxOpenTransactions();
-            return response()->json([
-                'success' => false,
-                'message' => "You have reached your maximum number of open transactions ({$maxTransactions}). Please complete existing transactions first."
-            ], 403);
-        }
+        // Note: Verification checks are moved to the confirm/join methods
+        // Users can view transaction details regardless of their verification status
+        // The verification logic will be applied when they try to confirm/join the transaction
 
         // Format transaction for frontend using the existing method
         $formattedTransaction = $this->formatTransactionForFrontend($transaction, $user);
@@ -964,6 +940,7 @@ class TransactionController extends Controller
                     // Update transaction status to COMPLETED (payment successful, waiting for seller to ship)
                     $transaction->update([
                         'status' => \App\TransactionStatus::COMPLETED->value,
+                        'payment_completed_at' => now(),
                     ]);
 
                     // Send notifications to seller
@@ -1238,69 +1215,202 @@ class TransactionController extends Controller
      */
     public function confirm($id, Request $request)
     {
+        Log::info('Confirm method called - Transaction ID: ' . $id . ', User ID: ' . Auth::id());
         try {
             $user = Auth::user();
+            Log::info('User retrieved: ' . $user->id);
             $transaction = \App\Models\Transaction::with(['buyer', 'seller', 'creator'])->findOrFail($id);
+            Log::info('Transaction retrieved: ' . $transaction->id);
 
             // Check if user is part of this transaction
             if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'You are not authorized to confirm this transaction.'
-                ], 403);
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'You are not authorized to confirm this transaction.'], 403);
+                }
+                return back()->withErrors([
+                    'general' => 'You are not authorized to confirm this transaction.'
+                ]);
             }
 
+            // Check if user has reached transaction limit (excluding the current transaction being confirmed)
+            $currentOpenCount = $user->getCurrentOpenTransactionsCount();
+            $maxTransactions = $user->getMaxOpenTransactions();
+            
+            // If user is at the limit, check if this transaction is already counted in their open transactions
+            if ($currentOpenCount >= $maxTransactions) {
+                // Check if this specific transaction is already in their open transactions
+                $isCurrentTransactionOpen = $user->buyerTransactions()
+                    ->where('id', $transaction->id)
+                    ->whereIn('status', [
+                        \App\TransactionStatus::PENDING->value,
+                        \App\TransactionStatus::WAITING_CONFIRMATION->value,
+                        \App\TransactionStatus::ACCEPTED->value,
+                    ])
+                    ->exists() || 
+                    $user->sellerTransactions()
+                    ->where('id', $transaction->id)
+                    ->whereIn('status', [
+                        \App\TransactionStatus::PENDING->value,
+                        \App\TransactionStatus::WAITING_CONFIRMATION->value,
+                        \App\TransactionStatus::ACCEPTED->value,
+                    ])
+                    ->exists();
+                
+                // If this transaction is not in their open transactions, they can't confirm it
+                if (!$isCurrentTransactionOpen) {
+                    if ($request->expectsJson()) {
+                        return response()->json(['success' => false, 'message' => "You have reached your maximum number of open transactions ({$maxTransactions}). Please complete existing transactions first."], 403);
+                    }
+                    return back()->withErrors([
+                        'general' => "You have reached your maximum number of open transactions ({$maxTransactions}). Please complete existing transactions first."
+                    ]);
+                }
+                // If this transaction is already in their open transactions, they can confirm it
+            }
+
+            // Check if user can join transaction (verification requirements)
+            try {
+                // Debug: Log user verification status
+                Log::info('User verification check - User ID: ' . $user->id . ', Level: ' . ($user->user_level ?? 'null'));
+                Log::info('User verification check - Email verified: ' . ($user->email_verified_at ? 'yes' : 'no'));
+                Log::info('User verification check - Phone verified: ' . ($user->phoneVerification && $user->phoneVerification->verified ? 'yes' : 'no'));
+                
+                if (!$user->canJoinTransaction()) {
+                    if ($request->expectsJson()) {
+                        return response()->json(['success' => false, 'message' => 'You are not eligible to join transactions. Please complete your verification requirements first.'], 403);
+                    }
+                    return back()->withErrors([
+                        'general' => 'You are not eligible to join transactions. Please complete your verification requirements first.'
+                    ]);
+                }
+            } catch (\Exception $e) {
+                Log::error('Error checking canJoinTransaction: ' . $e->getMessage());
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'Unable to verify your eligibility. Please try again or contact support.'], 500);
+                }
+                return back()->withErrors([
+                    'general' => 'Unable to verify your eligibility. Please try again or contact support.'
+                ]);
+            }
+
+            // Check transaction amount limits for joining
+            try {
+                Log::info('Starting transaction amount check...');
+                // Make sure product relationship is loaded
+                if (!$transaction->relationLoaded('product')) {
+                    Log::info('Loading product relationship...');
+                    $transaction->load('product');
+                }
+                
+                $transactionAmount = (float) ($transaction->product->price ?? 0);
+                Log::info('Transaction amount: ' . $transactionAmount);
+                Log::info('Calling canJoinTransactionWithAmount...');
+                if (!$user->canJoinTransactionWithAmount($transactionAmount)) {
+                    Log::info('User cannot join transaction with amount - getting max amount');
+                    $maxAmount = $user->getMaxTransactionAmount();
+                    Log::info('Max amount: ' . $maxAmount);
+                    if ($request->expectsJson()) {
+                        return response()->json(['success' => false, 'message' => "Transaction amount exceeds your limit. Maximum allowed: €{$maxAmount}"], 403);
+                    }
+                    return back()->withErrors([
+                        'general' => "Transaction amount exceeds your limit. Maximum allowed: €{$maxAmount}"
+                    ]);
+                }
+                Log::info('Transaction amount check passed');
+            } catch (\Exception $e) {
+                Log::error('Error checking transaction amount limits: ' . $e->getMessage());
+                Log::error('Error stack trace: ' . $e->getTraceAsString());
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'Unable to verify transaction amount limits. Please try again or contact support.'], 500);
+                }
+                return back()->withErrors([
+                    'general' => 'Unable to verify transaction amount limits. Please try again or contact support.'
+                ]);
+            }
+
+
+
             // Check if transaction is in the right status
+            Log::info('Transaction status check - Status: ' . $transaction->status . ', Expected: ' . \App\TransactionStatus::WAITING_CONFIRMATION->value);
             if ($transaction->status !== \App\TransactionStatus::WAITING_CONFIRMATION->value) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Transaction is not in a confirmable state.'
-                ], 400);
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'Transaction is not in a confirmable state.'], 400);
+                }
+                return back()->withErrors([
+                    'general' => 'Transaction is not in a confirmable state.'
+                ]);
             }
 
             // Check if user is not the creator (creator is auto-confirmed)
+            Log::info('Creator check - Created by: ' . $transaction->created_by_user_id . ', Current user: ' . $user->id);
             if ($transaction->created_by_user_id === $user->id) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'You have already confirmed this transaction.'
-                ], 400);
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'You have already confirmed this transaction.'], 400);
+                }
+                return back()->withErrors([
+                    'general' => 'You have already confirmed this transaction.'
+                ]);
             }
 
             // Check confirmation deadline
-            if ($transaction->confirmation_deadline && $transaction->confirmation_deadline->isPast()) {
-                $transaction->update(['status' => \App\TransactionStatus::EXPIRED->value]);
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Confirmation deadline has passed. Transaction has been expired.'
-                ], 400);
+            try {
+                Log::info('Deadline check - Deadline: ' . ($transaction->confirmation_deadline ? $transaction->confirmation_deadline->toISOString() : 'null') . ', Is past: ' . ($transaction->confirmation_deadline && $transaction->confirmation_deadline->isPast() ? 'yes' : 'no'));
+                if ($transaction->confirmation_deadline && $transaction->confirmation_deadline->isPast()) {
+                    Log::info('Deadline has passed - updating transaction status to EXPIRED');
+                    $transaction->update(['status' => \App\TransactionStatus::EXPIRED->value]);
+                    if ($request->expectsJson()) {
+                        return response()->json(['success' => false, 'message' => 'Confirmation deadline has passed. Transaction has been expired.'], 400);
+                    }
+                    return back()->withErrors([
+                        'general' => 'Confirmation deadline has passed. Transaction has been expired.'
+                    ]);
+                }
+            } catch (\Exception $e) {
+                Log::error('Error checking deadline: ' . $e->getMessage());
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'Error checking transaction deadline. Please try again.'], 500);
+                }
+                return back()->withErrors([
+                    'general' => 'Error checking transaction deadline. Please try again.'
+                ]);
             }
 
             // Confirm the transaction for the current user
+            Log::info('Starting confirmation process - Buyer ID: ' . $transaction->buyer_id . ', Seller ID: ' . $transaction->seller_id . ', Current user: ' . $user->id);
+            
             if ($transaction->buyer_id === $user->id) {
                 $transaction->buyer_confirmed_at = now();
+                Log::info('Buyer confirmed at: ' . $transaction->buyer_confirmed_at);
             } else {
                 $transaction->seller_confirmed_at = now();
+                Log::info('Seller confirmed at: ' . $transaction->seller_confirmed_at);
             }
 
             // Check if both parties have confirmed
+            Log::info('Confirmation status - Buyer confirmed: ' . ($transaction->buyer_confirmed_at ? 'yes' : 'no') . ', Seller confirmed: ' . ($transaction->seller_confirmed_at ? 'yes' : 'no'));
             if ($transaction->buyer_confirmed_at && $transaction->seller_confirmed_at) {
                 $transaction->status = \App\TransactionStatus::ACCEPTED->value;
+                Log::info('Both parties confirmed - Setting status to ACCEPTED');
             }
 
+            Log::info('Saving transaction...');
             $transaction->save();
+            Log::info('Transaction saved successfully');
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Transaction confirmed successfully.',
-                'transaction' => $this->formatTransactionForFrontend($transaction, $user)
-            ]);
+            if ($request->expectsJson()) {
+                return response()->json(['success' => true, 'message' => 'Transaction confirmed successfully.']);
+            }
+            return back()->with('success', 'Transaction confirmed successfully.');
 
         } catch (\Exception $e) {
             Log::error('Transaction confirmation failed: ' . $e->getMessage());
-            return response()->json([
-                'success' => false,
-                'message' => 'An error occurred while confirming the transaction.'
-            ], 500);
+            Log::error('Transaction confirmation failed - Stack trace: ' . $e->getTraceAsString());
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'An error occurred while confirming the transaction. Please try again.'], 500);
+            }
+            return back()->withErrors([
+                'general' => 'An error occurred while confirming the transaction. Please try again.'
+            ]);
         }
     }
 
@@ -1315,10 +1425,9 @@ class TransactionController extends Controller
 
             // Check if user is part of this transaction
             if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'You are not authorized to close this transaction.'
-                ], 403);
+                return back()->withErrors([
+                    'general' => 'You are not authorized to close this transaction.'
+                ]);
             }
 
             // Check if transaction can be closed (before seller shipment)
@@ -1338,10 +1447,9 @@ class TransactionController extends Controller
             ];
 
             if (in_array($transaction->status, $nonClosableStatuses)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Transaction cannot be closed at this stage. It has progressed beyond the closable period.'
-                ], 400);
+                return back()->withErrors([
+                    'general' => 'Transaction cannot be closed at this stage. It has progressed beyond the closable period.'
+                ]);
             }
 
             // Determine who is closing the transaction
@@ -1355,18 +1463,13 @@ class TransactionController extends Controller
             // Close the transaction
             $transaction->update(['status' => $newStatus]);
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Transaction closed successfully.',
-                'transaction' => $this->formatTransactionForFrontend($transaction, $user)
-            ]);
+            return back()->with('success', 'Transaction closed successfully.');
 
         } catch (\Exception $e) {
             Log::error('Transaction close failed: ' . $e->getMessage());
-            return response()->json([
-                'success' => false,
-                'message' => 'An error occurred while closing the transaction.'
-            ], 500);
+            return back()->withErrors([
+                'general' => 'An error occurred while closing the transaction.'
+            ]);
         }
     }
 
@@ -1381,43 +1484,50 @@ class TransactionController extends Controller
 
             // Check if user is part of this transaction
             if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'You are not authorized to refuse this transaction.'
-                ], 403);
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'You are not authorized to refuse this transaction.'], 403);
+                }
+                return back()->withErrors([
+                    'general' => 'You are not authorized to refuse this transaction.'
+                ]);
             }
 
             // Check if transaction is in the right status
             if ($transaction->status !== \App\TransactionStatus::WAITING_CONFIRMATION->value) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Transaction is not in a refusable state.'
-                ], 400);
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'Transaction is not in a refusable state.'], 400);
+                }
+                return back()->withErrors([
+                    'general' => 'Transaction is not in a refusable state.'
+                ]);
             }
 
             // Check if user is not the creator
             if ($transaction->created_by_user_id === $user->id) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'You cannot refuse a transaction you created.'
-                ], 400);
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'You cannot refuse a transaction you created.'], 400);
+                }
+                return back()->withErrors([
+                    'general' => 'You cannot refuse a transaction you created.'
+                ]);
             }
 
             // Refuse the transaction
             $transaction->update(['status' => \App\TransactionStatus::REJECTED->value]);
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Transaction refused successfully.',
-                'transaction' => $this->formatTransactionForFrontend($transaction, $user)
-            ]);
+            if ($request->expectsJson()) {
+                return response()->json(['success' => true, 'message' => 'Transaction refused successfully.']);
+            }
+            return back()->with('success', 'Transaction refused successfully.');
 
         } catch (\Exception $e) {
             Log::error('Transaction refusal failed: ' . $e->getMessage());
-            return response()->json([
-                'success' => false,
-                'message' => 'An error occurred while refusing the transaction.'
-            ], 500);
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'An error occurred while refusing the transaction.'], 500);
+            }
+            return back()->withErrors([
+                'general' => 'An error occurred while refusing the transaction.'
+            ]);
         }
     }
 
@@ -1694,18 +1804,18 @@ class TransactionController extends Controller
 
             // Check if user is the seller
             if ($transaction->seller_id !== $user->id) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Only the seller can submit shipping details for this transaction.'
-                ], 403);
+                $errorMessage = 'Only the seller can submit shipping details for this transaction.';
+                return $request->expectsJson() 
+                    ? response()->json(['success' => false, 'message' => $errorMessage], 403)
+                    : back()->withErrors(['general' => $errorMessage]);
             }
 
             // Check if transaction is in the right status (waiting for shipping)
             if ($transaction->status !== \App\TransactionStatus::COMPLETED->value) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Transaction is not in a shippable state.'
-                ], 400);
+                $errorMessage = 'Transaction is not in a shippable state.';
+                return $request->expectsJson() 
+                    ? response()->json(['success' => false, 'message' => $errorMessage], 400)
+                    : back()->withErrors(['general' => $errorMessage]);
             }
 
             // Validate the request
@@ -1736,24 +1846,21 @@ class TransactionController extends Controller
                 'status' => \App\TransactionStatus::SHIPPED->value,
             ]);
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Shipping details submitted successfully.',
-                'transaction' => $this->formatTransactionForFrontend($transaction, $user)
-            ]);
+            $successMessage = 'Shipping details submitted successfully.';
+            return $request->expectsJson() 
+                ? response()->json(['success' => true, 'message' => $successMessage, 'transaction' => $transaction])
+                : back()->with('success', $successMessage);
 
         } catch (\Illuminate\Validation\ValidationException $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $e->errors()
-            ], 422);
+            return $request->expectsJson() 
+                ? response()->json(['success' => false, 'errors' => $e->errors()], 422)
+                : back()->withErrors($e->errors());
         } catch (\Exception $e) {
             Log::error('Shipping submission failed: ' . $e->getMessage());
-            return response()->json([
-                'success' => false,
-                'message' => 'An error occurred while submitting shipping details.'
-            ], 500);
+            $errorMessage = 'An error occurred while submitting shipping details.';
+            return $request->expectsJson() 
+                ? response()->json(['success' => false, 'message' => $errorMessage], 500)
+                : back()->withErrors(['general' => $errorMessage]);
         }
     }
 
@@ -1773,18 +1880,18 @@ class TransactionController extends Controller
 
             // Check if user is the buyer
             if ($transaction->buyer_id !== $user->id) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Only the buyer can confirm delivery for this transaction.'
-                ], 403);
+                $errorMessage = 'Only the buyer can confirm delivery for this transaction.';
+                return $request->expectsJson() 
+                    ? response()->json(['success' => false, 'message' => $errorMessage], 403)
+                    : back()->withErrors(['general' => $errorMessage]);
             }
 
             // Check if transaction is in the right status (shipped)
             if ($transaction->status !== \App\TransactionStatus::SHIPPED->value) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Transaction is not in a deliverable state.'
-                ], 400);
+                $errorMessage = 'Transaction is not in a deliverable state.';
+                return $request->expectsJson() 
+                    ? response()->json(['success' => false, 'message' => $errorMessage], 400)
+                    : back()->withErrors(['general' => $errorMessage]);
             }
 
             // Handle delivery image upload if provided
@@ -1835,24 +1942,21 @@ class TransactionController extends Controller
                 ]);
             }
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Delivery confirmed successfully.',
-                'transaction' => $this->formatTransactionForFrontend($transaction, $user)
-            ]);
+            $successMessage = 'Delivery confirmed successfully.';
+            return $request->expectsJson() 
+                ? response()->json(['success' => true, 'message' => $successMessage, 'transaction' => $transaction])
+                : back()->with('success', $successMessage);
 
         } catch (\Illuminate\Validation\ValidationException $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $e->errors()
-            ], 422);
+            return $request->expectsJson() 
+                ? response()->json(['success' => false, 'errors' => $e->errors()], 422)
+                : back()->withErrors($e->errors());
         } catch (\Exception $e) {
             Log::error('Delivery confirmation failed: ' . $e->getMessage());
-            return response()->json([
-                'success' => false,
-                'message' => 'An error occurred while confirming delivery.'
-            ], 500);
+            $errorMessage = 'An error occurred while confirming delivery.';
+            return $request->expectsJson() 
+                ? response()->json(['success' => false, 'message' => $errorMessage], 500)
+                : back()->withErrors(['general' => $errorMessage]);
         }
     }
 

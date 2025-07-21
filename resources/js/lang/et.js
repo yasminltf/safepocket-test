@@ -75,9 +75,9 @@ export default {
         title: 'Profiil',
         personalinformation: 'Isiklik informatsioon',
         level: {
-            basic: 'Põhiline Verifitseerimine',
-            intermediate: 'Keskmine Verifitseerimine',
-            advanced: 'Täiendav Verifitseerimine',
+            basic: 'Põhiline',
+                    intermediate: 'Keskmine',
+        advanced: 'Täiendav',
             trustedMerchant: 'Usaldusväärne Kaupmees',
             joiningInBuyingAndSellingTransactions: 'Ostude ja müükide tehingute liitumine',
             createSalesTransaction: 'Müügitehingu loomine',
@@ -106,6 +106,16 @@ export default {
             requiresBankAccount: 'Vajab pangakontot',
             requiresAddress: 'Vajab aadressi verifitseerimist',
             requiresIdVerification: 'Vajab ID verifitseerimist',
+            idVerification: 'ID verifitseerimine',
+            addressVerification: 'Aadressi verifitseerimine',
+            biometricVerification: 'Biomeetriline verifitseerimine',
+            canWithdrawFunds: 'Saab raha välja võtta',
+            unlimitedOpenTransactions: 'Piiramatud avatud tehingud',
+            lowerCommissionRate: 'Madalam komisjonitasu',
+            trustedMerchantRequirements: 'Usaldusväärse kaupmehe nõuded',
+            allVerificationsComplete: 'Kõik verifitseerimised on lõpetatud',
+            minimum98PercentSuccessRate: 'Minimaalne 98% edu määr',
+            adminApprovalRequired: 'Admin kinnitamine vajalik',
         },
         verification: 'Kinnitamine',
         address: 'Aadress',
@@ -130,7 +140,7 @@ export default {
         dateOfBirth: 'Sünniaeg',
         gender: 'Sugu',
         profileImage: 'Profiilipilt',
-        address: {
+        addressDetails: {
             recipient: 'Saaja Nimi',
             phone: 'Saaja Telefon',
             title: 'Aadressi Pealkiri'

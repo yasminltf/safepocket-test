@@ -4,6 +4,7 @@ import ConfirmationPopup from '@/Components/Chat/Popups/ConfirmationPopup.vue';
 import { ref, computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import axios from 'axios';
+import { useToast } from '@/composables/useToast';
 
 const props = defineProps({
     transaction: {
@@ -23,6 +24,7 @@ const props = defineProps({
 const emit = defineEmits(['toggle-expand', 'transaction-updated']);
 
 const showConfirmationModal = ref(false);
+const { showSuccess, showError } = useToast();
 
 // Get current user ID
 const currentUserId = computed(() => {
@@ -90,17 +92,26 @@ const handleConfirmTransaction = async () => {
         
         if (response.data.success) {
             console.log('Transaction confirmed successfully');
+            showSuccess('Transaction confirmed successfully');
             emit('transaction-updated');
         } else {
             console.error('Failed to confirm transaction:', response.data.message);
-            alert(response.data.message);
+            showError(response.data.message || 'Failed to confirm transaction');
         }
     } catch (error) {
         console.error('Error confirming transaction:', error);
-        if (error.response?.data?.message) {
-            alert(error.response.data.message);
+        
+        // Handle Inertia response with session errors
+        if (error.response?.data?.errors?.general) {
+            const errorMessage = error.response.data.errors.general[0];
+            console.log('Found general error:', errorMessage);
+            showError(errorMessage);
+        } else if (error.response?.data?.message) {
+            console.log('Found message error:', error.response.data.message);
+            showError(error.response.data.message);
         } else {
-            alert('An error occurred while confirming the transaction.');
+            console.log('No specific error found, showing generic error');
+            showError('An error occurred while confirming the transaction.');
         }
     } finally {
         closeConfirmationModal();
@@ -113,17 +124,23 @@ const handleRefuseTransaction = async () => {
         
         if (response.data.success) {
             console.log('Transaction refused successfully');
+            showSuccess('Transaction refused successfully');
             emit('transaction-updated');
         } else {
             console.error('Failed to refuse transaction:', response.data.message);
-            alert(response.data.message);
+            showError(response.data.message || 'Failed to refuse transaction');
         }
     } catch (error) {
         console.error('Error refusing transaction:', error);
-        if (error.response?.data?.message) {
-            alert(error.response.data.message);
+        
+        // Handle Inertia response with session errors
+        if (error.response?.data?.errors?.general) {
+            const errorMessage = error.response.data.errors.general[0];
+            showError(errorMessage);
+        } else if (error.response?.data?.message) {
+            showError(error.response.data.message);
         } else {
-            alert('An error occurred while refusing the transaction.');
+            showError('An error occurred while refusing the transaction.');
         }
     } finally {
         closeConfirmationModal();

@@ -96,7 +96,7 @@ export default {
         dateOfBirth: 'Date of Birth',
         gender: 'Gender',
         profileImage: 'Profile Image',
-        address: {
+        addressDetails: {
             recipient: "Recipient's Name",
             phone: "Recipient's Phone",
             title: "Address Title"
@@ -224,9 +224,10 @@ export default {
         later: 'Later'
     },
     level: {
-        basic: 'Basic Verification',
-        intermediate: 'Intermediate Verification',
-        advanced: 'Advanced Verification',
+        starter: 'Starter',
+        basic: 'Basic',
+        intermediate: 'Intermediate',
+        advanced: 'Advanced',
         trustedMerchant: 'Trusted Merchant',
         joiningInBuyingAndSellingTransactions: 'Joining In Buying And Selling Transactions',
         createSalesTransaction: 'Create Sales Transaction',
@@ -255,6 +256,16 @@ export default {
         requiresBankAccount: 'Requires Bank Account',
         requiresAddress: 'Requires Address Verification',
         requiresIdVerification: 'Requires ID Verification',
+        idVerification: 'ID Verification',
+        addressVerification: 'Address Verification',
+        biometricVerification: 'Biometric Verification',
+        canWithdrawFunds: 'Can Withdraw Funds',
+        unlimitedOpenTransactions: 'Unlimited Open Transactions',
+        lowerCommissionRate: 'Lower Commission Rate',
+        trustedMerchantRequirements: 'Trusted Merchant Requirements',
+        allVerificationsComplete: 'All verifications completed',
+        minimum98PercentSuccessRate: 'Minimum 98% success rate',
+        adminApprovalRequired: 'Admin approval required',
     },
     payment: {
         paymentWasSuccessful: 'Payment Was Successful.',
