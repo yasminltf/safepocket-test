@@ -41,6 +41,13 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'pin_enabled',
         'balance',
         'email_verified_at',
+        'is_trusted_merchant',
+        'success_rate',
+        'total_transactions',
+        'successful_transactions',
+        'monthly_limit',
+        'trusted_merchant_approved_at',
+        'trusted_merchant_approved_by',
     ];
 
     /**
@@ -66,6 +73,10 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'two_factor_enabled' => 'boolean',
             'pin_enabled' => 'boolean',
             'balance' => 'float',
+            'is_trusted_merchant' => 'boolean',
+            'success_rate' => 'decimal:2',
+            'monthly_limit' => 'decimal:2',
+            'trusted_merchant_approved_at' => 'datetime',
         ];
     }
 
@@ -95,7 +106,163 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function canCreateTransaction()
     {
         $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
-        return $this->email_verified_at !== null && $phoneVerified && $this->isPersonalInfoComplete();
+        $emailVerified = $this->email_verified_at !== null;
+        $personalInfoComplete = $this->isPersonalInfoComplete();
+        
+        // Get current verification config
+        $config = \App\Models\VerificationConfig::getByLevel($this->user_level);
+        
+        if (!$config || !$config->can_create_transactions) {
+            return false;
+        }
+        
+        return $emailVerified && $phoneVerified && $personalInfoComplete;
+    }
+
+    public function canJoinTransaction()
+    {
+        $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
+        $emailVerified = $this->email_verified_at !== null;
+        
+        // Get current verification config
+        $config = \App\Models\VerificationConfig::getByLevel($this->user_level);
+        
+        if (!$config || !$config->can_join_transactions) {
+            return false;
+        }
+        
+        return $emailVerified && $phoneVerified;
+    }
+
+    public function canWithdrawFunds()
+    {
+        // Get current verification config
+        $config = \App\Models\VerificationConfig::getByLevel($this->user_level);
+        
+        if (!$config) {
+            return false;
+        }
+        
+        // Check if user has verified bank account
+        $hasVerifiedBankAccount = $this->bankAccounts()->where('status', 'verified')->exists();
+        
+        return $config->can_withdraw_funds && $hasVerifiedBankAccount;
+    }
+
+    public function getMaxTransactionAmount()
+    {
+        $config = \App\Models\VerificationConfig::getByLevel($this->user_level);
+        return $config ? $config->max_transaction_amount : 0;
+    }
+
+    public function getMaxOpenTransactions()
+    {
+        $config = \App\Models\VerificationConfig::getByLevel($this->user_level);
+        return $config ? $config->max_open_transactions : 1;
+    }
+
+    public function getCurrentOpenTransactionsCount()
+    {
+        return $this->buyerTransactions()
+            ->whereIn('status', [
+                \App\TransactionStatus::PENDING->value,
+                \App\TransactionStatus::WAITING_CONFIRMATION->value,
+                \App\TransactionStatus::ACCEPTED->value,
+                \App\TransactionStatus::COMPLETED->value,
+                \App\TransactionStatus::SHIPPED->value,
+            ])
+            ->count() + 
+            $this->sellerTransactions()
+            ->whereIn('status', [
+                \App\TransactionStatus::PENDING->value,
+                \App\TransactionStatus::WAITING_CONFIRMATION->value,
+                \App\TransactionStatus::ACCEPTED->value,
+                \App\TransactionStatus::COMPLETED->value,
+                \App\TransactionStatus::SHIPPED->value,
+            ])
+            ->count();
+    }
+
+    public function canCreateTransactionWithAmount($amount)
+    {
+        if (!$this->canCreateTransaction()) {
+            return false;
+        }
+        
+        $maxAmount = $this->getMaxTransactionAmount();
+        return $amount <= $maxAmount;
+    }
+
+    public function canJoinTransactionWithAmount($amount)
+    {
+        if (!$this->canJoinTransaction()) {
+            return false;
+        }
+        
+        $maxAmount = $this->getMaxTransactionAmount();
+        return $amount <= $maxAmount;
+    }
+
+    public function hasReachedTransactionLimit()
+    {
+        $currentCount = $this->getCurrentOpenTransactionsCount();
+        $maxAllowed = $this->getMaxOpenTransactions();
+        
+        return $currentCount >= $maxAllowed;
+    }
+
+    public function getCommissionRate()
+    {
+        $config = \App\Models\VerificationConfig::getByLevel($this->user_level);
+        return $config ? $config->commission_rate : 0.025; // Default 2.5%
+    }
+
+    public function updateTransactionStats()
+    {
+        $allTransactions = $this->buyerTransactions()->get()->merge($this->sellerTransactions()->get());
+        
+        $totalTransactions = $allTransactions->count();
+        $successfulTransactions = $allTransactions->whereIn('status', [
+            \App\TransactionStatus::DELIVERED->value,
+            \App\TransactionStatus::COMPLETED->value
+        ])->count();
+        
+        $successRate = $totalTransactions > 0 ? ($successfulTransactions / $totalTransactions) * 100 : 0;
+        
+        $this->update([
+            'total_transactions' => $totalTransactions,
+            'successful_transactions' => $successfulTransactions,
+            'success_rate' => round($successRate, 2)
+        ]);
+        
+        // Check for trusted merchant eligibility
+        if ($this->verification) {
+            $this->verification->checkTrustedMerchantEligibility();
+        }
+    }
+
+    public function approveTrustedMerchantStatus($approvedBy = null)
+    {
+        $this->update([
+            'is_trusted_merchant' => true,
+            'user_level' => 'trusted_merchant',
+            'trusted_merchant_approved_at' => now(),
+            'trusted_merchant_approved_by' => $approvedBy
+        ]);
+    }
+
+    public function revokeTrustedMerchantStatus()
+    {
+        $this->update([
+            'is_trusted_merchant' => false,
+            'trusted_merchant_approved_at' => null,
+            'trusted_merchant_approved_by' => null
+        ]);
+        
+        // Recalculate user level
+        if ($this->verification) {
+            $this->verification->updateUserLevel();
+        }
     }
 
     public function isPersonalInfoComplete()

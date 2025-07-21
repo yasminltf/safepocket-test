@@ -17,6 +17,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Textarea;
 
 class UserVerificationResource extends Resource
 {
@@ -77,6 +78,19 @@ class UserVerificationResource extends Resource
                 Toggle::make('biometric_verified')
                     ->default(false),
                 
+                Select::make('verification_status')
+                    ->options([
+                        'pending' => 'Pending',
+                        'approved' => 'Approved',
+                        'rejected' => 'Rejected',
+                    ])
+                    ->default('pending'),
+                
+                Textarea::make('admin_comment')
+                    ->maxLength(1000)
+                    ->rows(3)
+                    ->helperText('Admin comment for verification status'),
+                
                 Select::make('stage')
                     ->options([
                         1 => 'Stage 1',
@@ -107,6 +121,15 @@ class UserVerificationResource extends Resource
                 ToggleColumn::make('address_verified'),
                 ToggleColumn::make('biometric_verified'),
                 
+                TextColumn::make('verification_status')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'pending' => 'warning',
+                        'approved' => 'success',
+                        'rejected' => 'danger',
+                        default => 'gray',
+                    }),
+                
                 TextColumn::make('stage')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
@@ -136,6 +159,12 @@ class UserVerificationResource extends Resource
                 Tables\Filters\TernaryFilter::make('phone_verified'),
                 Tables\Filters\TernaryFilter::make('address_verified'),
                 Tables\Filters\TernaryFilter::make('biometric_verified'),
+                Tables\Filters\SelectFilter::make('verification_status')
+                    ->options([
+                        'pending' => 'Pending',
+                        'approved' => 'Approved',
+                        'rejected' => 'Rejected',
+                    ]),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
