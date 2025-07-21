@@ -19,21 +19,17 @@
 
                     <div class="grid grid-cols-4 gap-2">
                         @foreach (['id_front_path', 'id_back_path', 'selfie_path', 'selfie_video_path'] as $field)
-                            @if($user->$field)
-                                <div>
-                                    @php
-                                        $mime = Storage::disk('private')->mimeType($user->$field);
-                                    @endphp
-
-                                    @if(Str::startsWith($mime, 'image/'))
-                                        <img src="{{ route('admin.files.preview', ['path' => $user->$field]) }}"
-                                            class="w-16 h-16 object-cover rounded cursor-pointer hover:scale-105 transition"
-                                            onclick="openModal('{{ route('admin.files.preview', ['path' => $user->$field]) }}', 'image')">
-                                    @elseif(Str::startsWith($mime, 'video/'))
+                            @if ($path = $user->verification->$field)
+                                <div>   
+                                    @if (Str::endsWith($path, ['.mp4', '.mov']))
                                         <video class="w-16 h-16 rounded cursor-pointer hover:scale-105 transition" 
-                                            onclick="openModal('{{ route('admin.files.preview', ['path' => $user->$field]) }}', 'video')">
-                                            <source src="{{ route('admin.files.preview', ['path' => $user->$field]) }}">
+                                            onclick="openModal('{{ route('admin.files.preview', ['path' => $path]) }}', 'video')">
+                                            <source src="{{ route('admin.files.preview', ['path' => $path]) }}">
                                         </video>
+                                    @else
+                                        <img src="{{ route('admin.files.preview', ['path' => $path]) }}"
+                                            class="w-16 h-16 object-cover rounded cursor-pointer hover:scale-105 transition"
+                                            onclick="openModal('{{ route('admin.files.preview', ['path' => $path]) }}', 'image')">
                                     @endif
                                 </div>
                             @else
