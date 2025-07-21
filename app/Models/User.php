@@ -146,10 +146,10 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             return false;
         }
         
-        // Check if user has verified bank account
-        $hasVerifiedBankAccount = $this->bankAccounts()->where('status', 'verified')->exists();
+        // Check if user has at least one bank account (no status field exists)
+        $hasBankAccount = $this->bankAccounts()->exists();
         
-        return $config->can_withdraw_funds && $hasVerifiedBankAccount;
+        return $config->can_withdraw_funds && $hasBankAccount;
     }
 
     public function getMaxTransactionAmount()

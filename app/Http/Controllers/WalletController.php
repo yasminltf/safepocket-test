@@ -84,7 +84,8 @@ class WalletController extends Controller
 
         return Inertia::render('Wallet/Index', [
             'balance' => $user->balance,
-            'transactions' => $allTransactions
+            'transactions' => $allTransactions,
+            'canWithdraw' => $user->canWithdrawFunds()
         ]);
     }
 
@@ -175,8 +176,17 @@ class WalletController extends Controller
      */
     public function withdraw()
     {
+        $user = Auth::user();
+        
+        // Check if user can withdraw based on verification level
+        if (!$user->canWithdrawFunds()) {
+            return redirect()->route('wallet.index')->withErrors([
+                'withdraw' => 'Withdrawal is not available for your current verification level. Please upgrade your account to withdraw funds.'
+            ]);
+        }
+        
         return Inertia::render('Wallet/Withdraw', [
-            'balance' => Auth::user()->balance,
+            'balance' => $user->balance,
         ]);
     }
 
@@ -188,6 +198,15 @@ class WalletController extends Controller
      */
     public function preWithdraw(Request $request)
     {
+        $user = Auth::user();
+        
+        // Check if user can withdraw based on verification level
+        if (!$user->canWithdrawFunds()) {
+            return redirect()->route('wallet.index')->withErrors([
+                'withdraw' => 'Withdrawal is not available for your current verification level. Please upgrade your account to withdraw funds.'
+            ]);
+        }
+        
         $withdrawData = $request->validate([
             'amount' => 'required|numeric|min:1',
             'bank_account_id' => 'required|integer|exists:bank_accounts,id',
@@ -220,6 +239,16 @@ class WalletController extends Controller
      */
     public function processWithdrawal(Request $request)
     {
+        $user = Auth::user();
+        
+        // Check if user can withdraw based on verification level
+        if (!$user->canWithdrawFunds()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Withdrawal is not available for your current verification level. Please upgrade your account to withdraw funds.'
+            ], 403);
+        }
+        
         $validated = $request->validate([
             'amount' => 'required|numeric|min:1',
             'bank_account_id' => 'required|integer|exists:bank_accounts,id',
@@ -230,7 +259,6 @@ class WalletController extends Controller
             'amountToReceive' => 'required|numeric'
         ]);
 
-        $user = Auth::user();
         $totalAmount = (float) $validated['amount']; // Total amount including fees
         $netAmount = (float) $validated['amountToReceive']; // Amount user will receive
         $fee = (float) $validated['fee'];

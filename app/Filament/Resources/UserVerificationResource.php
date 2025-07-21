@@ -111,15 +111,36 @@ class UserVerificationResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('user.name')
+                    ->label('User')
                     ->searchable()
                     ->sortable(),
                 
-                Tables\Columns\TextColumn::make('phone_number')
-                    ->searchable(),
+                Tables\Columns\TextColumn::make('user.email')
+                    ->label('Email')
+                    ->searchable()
+                    ->toggleable(),
                 
-                ToggleColumn::make('phone_verified'),
-                ToggleColumn::make('address_verified'),
-                ToggleColumn::make('biometric_verified'),
+                Tables\Columns\TextColumn::make('user.user_level')
+                    ->label('Current Level')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'starter' => 'gray',
+                        'intermediate' => 'warning',
+                        'advanced' => 'info',
+                        'trusted_merchant' => 'success',
+                        default => 'gray',
+                    }),
+                
+                Tables\Columns\TextColumn::make('phone_number')
+                    ->searchable()
+                    ->toggleable(),
+                
+                ToggleColumn::make('phone_verified')
+                    ->label('Phone'),
+                ToggleColumn::make('address_verified')
+                    ->label('Address'),
+                ToggleColumn::make('biometric_verified')
+                    ->label('Biometric'),
                 
                 TextColumn::make('verification_status')
                     ->badge()
@@ -129,6 +150,11 @@ class UserVerificationResource extends Resource
                         'rejected' => 'danger',
                         default => 'gray',
                     }),
+                
+                TextColumn::make('id_type')
+                    ->label('ID Type')
+                    ->formatStateUsing(fn ($state) => ucfirst(str_replace('_', ' ', $state)))
+                    ->toggleable(),
                 
                 TextColumn::make('stage')
                     ->badge()
@@ -167,8 +193,42 @@ class UserVerificationResource extends Resource
                     ]),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
                 Tables\Actions\ViewAction::make(),
+                Tables\Actions\EditAction::make(),
+                Tables\Actions\Action::make('approve_verification')
+                    ->label('Approve')
+                    ->icon('heroicon-o-check-circle')
+                    ->color('success')
+                    ->requiresConfirmation()
+                    ->action(function (UserVerification $record) {
+                        $record->update([
+                            'verification_status' => 'approved',
+                            'admin_comment' => 'Approved by admin on ' . now()->format('Y-m-d H:i:s')
+                        ]);
+                        
+                        // Update user level based on verification status
+                        $record->updateUserLevel();
+                        
+                        return redirect()->back()->with('success', 'Verification approved successfully');
+                    })
+                    ->visible(fn (UserVerification $record) => $record->verification_status !== 'approved'),
+                Tables\Actions\Action::make('reject_verification')
+                    ->label('Reject')
+                    ->icon('heroicon-o-x-circle')
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->action(function (UserVerification $record) {
+                        $record->update([
+                            'verification_status' => 'rejected',
+                            'admin_comment' => 'Rejected by admin on ' . now()->format('Y-m-d H:i:s')
+                        ]);
+                        
+                        // Update user level based on verification status
+                        $record->updateUserLevel();
+                        
+                        return redirect()->back()->with('success', 'Verification rejected');
+                    })
+                    ->visible(fn (UserVerification $record) => $record->verification_status !== 'rejected'),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
