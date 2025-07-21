@@ -338,10 +338,22 @@ class ProfileController extends Controller
                 }
             }
         }
+        // If both verification_method and verification_status are null, 
+        // it means no verification has been submitted yet - all methods should be available
 
+        // Only pass verification method and status if they actually exist in the database
+        // This prevents showing "pending" status when verification was reset
+        $verificationMethod = null;
+        $status = null;
+        
+        if ($verification->verification_method && $verification->verification_status) {
+            $verificationMethod = $request->verificationMethod ?? $verification->verification_method;
+            $status = $request->status ?? $verification->verification_status;
+        }
+        
         return Inertia::render('Profile/Verification', [
-            'verificationMethod' => $request->verificationMethod ?? $verification->verification_method,
-            'status' => $request->status ?? $verification->verification_status,
+            'verificationMethod' => $verificationMethod,
+            'status' => $status,
             'verificationMethods' => $verificationData,
             'biometricVerified' => $verification->biometric_verified,
         ]);

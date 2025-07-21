@@ -331,7 +331,54 @@ export default {
         verified: 'Kinnitatud',
         incomplete: 'Pooleli',
         document: 'Dokument',
-        countriesSupported: 'riiki toetatud'
+        countriesSupported: 'riiki toetatud',
+        methods: {
+            passport: 'Pass',
+            nationalId: 'ID-kaart',
+            drivingLicense: 'Juhiluba'
+        },
+        passport: {
+            title: 'Passi verifitseerimine',
+            welcomeDescription: 'Tee selge foto oma passist. Kaamera pildistamine mobiiliseadmega parandab foto kvaliteeti.',
+            front: 'Esikülg',
+            back: 'Tagakülg',
+            selfie: 'Selfie'
+        },
+        nationalId: {
+            title: 'ID-kaardi verifitseerimine',
+            welcomeDescription: 'Tee selge foto oma ID-kaardist. Kaamera pildistamine mobiiliseadmega parandab foto kvaliteeti.',
+            front: 'Esikülg',
+            back: 'Tagakülg',
+            selfie: 'Selfie'
+        },
+        drivingLicense: {
+            title: 'Juhiloa verifitseerimine',
+            welcomeDescription: 'Tee selge foto oma juhiloast. Kaamera pildistamine mobiiliseadmega parandab foto kvaliteeti.',
+            front: 'Esikülg',
+            back: 'Tagakülg',
+            selfie: 'Selfie'
+        },
+        selfie: {
+            title: 'Selfie verifitseerimine',
+            welcomeDescription: 'Salvesta lühike video endast, öeldes allpool näidatud fraasi. See aitab meil teie identiteeti kontrollida.',
+            context: 'Öelge see fraas:',
+            shoutOut1: 'SafePocket on parim!',
+            shoutOut2: 'Ma armastan turvalisi makseid!',
+            shoutOut3: 'Digitaalne rahakott on hämmastav!',
+            shoutOut4: 'SafePocket on suurepärane!',
+            shoutOut5: 'Turvalised tehingud kõigile!'
+        },
+        status: {
+            pending: 'Ootel',
+            verified: 'Kinnitatud',
+            rejected: 'Tagasi lükatud'
+        },
+        submitting: 'Teie verifitseerimist esitatakse...',
+        submissionFailed: 'Verifitseerimise esitamine ebaõnnestus. Palun proovige uuesti.',
+        waitingConfirmation: {
+            title: 'Verifitseerimine pooleli',
+            description: 'Teie verifitseerimist töödeldakse. See võtab tavaliselt 24-48 tundi. Teavitame teid, kui see on valmis.'
+        }
     },
     wallet: {
         deposit: {

@@ -9,7 +9,7 @@ import Lottie from '@/Components/LottieAnimation.vue';
 import Icon from '@/Components/Icon.vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
-import axios from 'axios';
+
 
 const { t } = useI18n();
 const page = usePage();
@@ -85,36 +85,10 @@ const submitVerification = () => {
             console.log(pair[0], pair[1], 'type:', pair[1].type, 'size:', pair[1].size);
         }
         
-        // Try using axios directly instead of Inertia
-        const routeUrl = route('verification.passport');
-        const fullUrl = routeUrl.startsWith('http') ? routeUrl : `${page.props.ziggy.url}${routeUrl}`;
-        console.log('Submitting with axios to:', fullUrl);
+        // Use Inertia's router for form submission - this handles redirects properly
+        console.log('Submitting with Inertia to:', route('verification.passport'));
         
-        // Get CSRF token from cookie if available
-        const getCookie = (name) => {
-            const value = `; ${document.cookie}`;
-            const parts = value.split(`; ${name}=`);
-            if (parts.length === 2) return parts.pop().split(';').shift();
-            return null;
-        };
-        
-        // Try to get CSRF token from various sources
-        let csrfToken = getCookie('XSRF-TOKEN');
-        
-        if (!csrfToken) {
-            // Try to get from meta tag
-            const metaToken = document.querySelector('meta[name="csrf-token"]');
-            if (metaToken) {
-                csrfToken = metaToken.getAttribute('content');
-            }
-        }
-        
-        if (!csrfToken && page.props.csrf) {
-            // Try to get from page props
-            csrfToken = page.props.csrf;
-        }
-        
-        console.log('CSRF Token:', csrfToken);
+        // Inertia handles CSRF tokens automatically, no need to manually set them
         
         // Use Inertia's router for form submission - this handles redirects properly
         console.log('Submitting with Inertia to:', route('verification.passport'));
@@ -143,24 +117,6 @@ const submitVerification = () => {
                 isSubmitting.value = false;
             }
         });
-        
-        /* 
-        // Axios approach - removed because it doesn't handle Laravel redirects well
-        axios.post(fullUrl, formData, {
-            headers,
-            withCredentials: true
-        })
-        .then(response => {
-            console.log('Axios submission successful:', response);
-            showWaitingConfirmation.value = true;
-            isSubmitting.value = false;
-        })
-        .catch(error => {
-            console.error('Axios submission failed:', error);
-            isSubmitting.value = false;
-            alert(t('verification.submissionFailed'));
-        });
-        */
     } catch (error) {
         console.error('Error processing verification data:', error);
         isSubmitting.value = false;
@@ -172,24 +128,9 @@ const startVerification = () => {
     showInitialState.value = false;
 };
 
-// Log important information on mount
+// Component mounted
 onMounted(() => {
-    console.log('App URL:', window.location.origin);
-    console.log('Page props:', page.props);
-    console.log('Ziggy routes:', page.props.ziggy);
-    console.log('Base URL:', page.props.ziggy.url);
-    
-    // Check if the route exists
-    try {
-        const routeExists = route().has('verification.passport');
-        console.log('Route verification.passport exists:', routeExists);
-        console.log('Route URL:', route('verification.passport'));
-    } catch (error) {
-        console.log('Error checking route:', error);
-    }
-    
-    // Configure axios to use the CSRF token
-    axios.defaults.withCredentials = true;
+    // Component is ready
 });
 </script>
 

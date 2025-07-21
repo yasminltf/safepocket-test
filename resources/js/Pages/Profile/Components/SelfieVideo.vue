@@ -64,6 +64,10 @@ const setupVideoPlayback = () => {
     recordedVideoRef.value.style.height = '100%';
     recordedVideoRef.value.style.objectFit = 'cover';
 
+    // Enable audio for playback
+    recordedVideoRef.value.muted = false;
+    recordedVideoRef.value.volume = 1.0;
+
     recordedVideoRef.value.addEventListener('ended', () => {
         isVideoPlaying.value = false;
     });
@@ -196,31 +200,51 @@ const openCamera = async () => {
 
         // Try different camera constraints in order of preference
         const constraintsList = [
-            // First try: Use selected camera with ideal resolution
+            // First try: Use selected camera with ideal resolution and audio
             {
                 video: {
                     deviceId: selectedCameraId.value ? { exact: selectedCameraId.value } : undefined,
                     width: { ideal: 1280 },
                     height: { ideal: 720 },
                     facingMode: { ideal: 'user' }
+                },
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true
                 }
             },
-            // Second try: Just use selected camera
+            // Second try: Just use selected camera with audio
             {
                 video: {
                     deviceId: selectedCameraId.value ? { exact: selectedCameraId.value } : undefined,
                     facingMode: { ideal: 'user' }
+                },
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true
                 }
             },
-            // Third try: Any front camera
+            // Third try: Any front camera with audio
             {
                 video: {
                     facingMode: { ideal: 'user' }
+                },
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true
                 }
             },
-            // Last try: Any camera
+            // Last try: Any camera with audio
             {
-                video: true
+                video: true,
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true
+                }
             }
         ];
 
@@ -254,7 +278,7 @@ const openCamera = async () => {
         }
 
         videoRef.value.srcObject = stream;
-        videoRef.value.muted = true;
+        videoRef.value.muted = true; // Keep muted during recording to prevent feedback
         videoRef.value.setAttribute('playsinline', true);
 
         // Update available cameras after successful stream
@@ -460,7 +484,7 @@ const startVerification = () => {
         <div v-if="!showInitialState && showRecordedVideo" class="fixed inset-0 bg-black">
             <div class="absolute inset-0">
                 <video ref="recordedVideoRef" class="w-full h-full object-cover" :key="recordedVideoUrl"
-                    @loadedmetadata="setupVideoPlayback">
+                    @loadedmetadata="setupVideoPlayback" controls>
                     <source :src="recordedVideoUrl" type="video/webm;codecs=vp8,opus">
                     {{ t('common.yourBrowserDoesNotSupportTheVideoTag') }}
                 </video>

@@ -458,6 +458,16 @@ export default {
             back: 'Back Side',
             selfie: 'Selfie'
         },
+        selfie: {
+            title: 'Selfie Verification',
+            welcomeDescription: 'Record a short video of yourself saying the phrase shown below. This helps us verify your identity.',
+            context: 'Say this phrase:',
+            shoutOut1: 'SafePocket is the best!',
+            shoutOut2: 'I love secure payments!',
+            shoutOut3: 'Digital wallet is amazing!',
+            shoutOut4: 'SafePocket rocks!',
+            shoutOut5: 'Secure transactions for everyone!'
+        },
         submitting: 'Submitting your verification...',
         submissionFailed: 'Verification submission failed. Please try again.',
         waitingConfirmation: {

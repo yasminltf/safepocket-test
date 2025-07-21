@@ -16,6 +16,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\SecurityController;
 use App\Http\Controllers\SupportController;
 use App\Http\Controllers\NotificationController;
+use Illuminate\Support\Facades\Auth;
 
 Route::get('/', function () {
     // return Inertia::render('Welcome', [
@@ -165,10 +166,47 @@ Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSucce
     Route::post('/transaction/{id}/confirm-delivery', [TransactionController::class, 'confirmDelivery'])->name('transaction.confirm-delivery');
 });
 
+
+
 Route::middleware('guest')->group(function () {
     // Signup routes are defined in auth.php
     // Remove duplicate routes to avoid conflicts
 });
+
+// Admin-only route for serving private verification files
+Route::get('/verification-files/{filename}', [\App\Http\Controllers\AdminVerificationFileController::class, 'serve'])
+    ->name('admin.verification-files')
+    ->middleware('auth');
+
+// Simple file serving route for admin panel
+Route::get('/admin-files/{filename}', function ($filename) {
+    $path = storage_path('app/private/' . $filename);
+    
+    if (!file_exists($path)) {
+        abort(404, 'File not found');
+    }
+    
+    // Determine content type based on file extension
+    $extension = pathinfo($filename, PATHINFO_EXTENSION);
+    $contentType = match ($extension) {
+        'jpg', 'jpeg' => 'image/jpeg',
+        'png' => 'image/png',
+        'gif' => 'image/gif',
+        'webp' => 'image/webp',
+        'mp4' => 'video/mp4',
+        'mov' => 'video/quicktime',
+        'avi' => 'video/x-msvideo',
+        'webm' => 'video/webm',
+        default => 'application/octet-stream',
+    };
+    
+    return response()->file($path, [
+        'Content-Type' => $contentType,
+        'Content-Disposition' => 'inline; filename="' . basename($filename) . '"'
+    ]);
+})->name('admin.files');
+
+
 
 Route::get('/offline', function () {
     return Inertia::render('Offline');

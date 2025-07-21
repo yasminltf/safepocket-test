@@ -108,41 +108,58 @@ class UserVerificationController extends Controller
 
     public function submitPassportVerification(Request $request)
     {
-        $request->validate([
-            'id_front' => 'required|image|max:5120', // 5MB max
-            'selfie_video' => 'required|file|mimes:mp4,mov,avi,webm|max:20480', // 20MB max
-        ]);
-
-        $user = Auth::user();
-        $verification = $user->verification;
-
-        if (!$verification) {
-            $verification = UserVerification::create([
-                'user_id' => $user->id,
-                'stage' => 1,
-                'max_transactions' => 3
+        try {
+            \Log::info('Passport verification submission started', [
+                'user_id' => Auth::id(),
+                'files' => $request->allFiles()
             ]);
+
+            $request->validate([
+                'id_front' => 'required|image|max:5120', // 5MB max
+                'selfie_video' => 'required|file|mimes:mp4,mov,avi,webm|max:20480', // 20MB max
+            ]);
+
+            $user = Auth::user();
+            $verification = $user->verification;
+
+            if (!$verification) {
+                $verification = UserVerification::create([
+                    'user_id' => $user->id,
+                    'stage' => 1,
+                    'max_transactions' => 3
+                ]);
+            }
+
+            // Store passport image
+            $frontPath = $request->file('id_front')->store('id-documents', 'private');
+
+            // Store selfie video
+            $videoPath = $request->file('selfie_video')->store('selfie-videos', 'private');
+
+            $verification->update([
+                'id_type' => 'passport',
+                'verification_method' => 'passport',
+                'id_front_path' => $frontPath,
+                'selfie_video_path' => $videoPath,
+                'verification_status' => 'pending',
+                'biometric_verified' => false // Will be set to true after admin approval
+            ]);
+
+            \Log::info('Passport verification submission successful', [
+                'user_id' => Auth::id(),
+                'verification_id' => $verification->id
+            ]);
+
+            return Inertia::location(route('profile.verification'));
+        } catch (\Exception $e) {
+            \Log::error('Passport verification submission failed', [
+                'user_id' => Auth::id(),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            return back()->withErrors(['error' => 'Verification submission failed: ' . $e->getMessage()]);
         }
-
-        // Store passport image
-        $frontPath = $request->file('id_front')->store('id-documents', 'private');
-
-        // Store selfie video
-        $videoPath = $request->file('selfie_video')->store('selfie-videos', 'private');
-
-        $verification->update([
-            'id_type' => 'passport',
-            'verification_method' => 'passport',
-            'id_front_path' => $frontPath,
-            'selfie_video_path' => $videoPath,
-            'verification_status' => 'pending',
-            'biometric_verified' => false // Will be set to true after admin approval
-        ]);
-
-        return redirect()->route('profile.verification', [
-            'verificationMethod' => 'passport',
-            'status' => 'pending'
-        ])->with('success', 'Passport verification submitted successfully. Waiting for admin approval.');
     }
 
     public function submitNationalIdVerification(Request $request)
@@ -181,10 +198,8 @@ class UserVerificationController extends Controller
             'biometric_verified' => false // Will be set to true after admin approval
         ]);
 
-        return redirect()->route('profile.verification', [
-            'verificationMethod' => 'national_id',
-            'status' => 'pending'
-        ])->with('success', 'National ID verification submitted successfully. Waiting for admin approval.');
+        return redirect()->route('profile.verification')
+            ->with('success', 'National ID verification submitted successfully. Waiting for admin approval.');
     }
 
     public function submitDriverLicenseVerification(Request $request)
@@ -223,10 +238,8 @@ class UserVerificationController extends Controller
             'biometric_verified' => false // Will be set to true after admin approval
         ]);
 
-        return redirect()->route('profile.verification', [
-            'verificationMethod' => 'driver_license',
-            'status' => 'pending'
-        ])->with('success', 'Driver License verification submitted successfully. Waiting for admin approval.');
+        return redirect()->route('profile.verification')
+            ->with('success', 'Driver License verification submitted successfully. Waiting for admin approval.');
     }
 
     public function getVerificationStatus()

@@ -38,45 +38,57 @@ class UserVerificationResource extends Resource
                 
                 TextInput::make('phone_number')
                     ->tel()
-                    ->maxLength(20),
+                    ->maxLength(20)
+                    ->disabled(),
                 
                 Toggle::make('phone_verified')
-                    ->default(false),
+                    ->default(false)
+                    ->disabled(),
                 
                 Forms\Components\Textarea::make('address')
                     ->maxLength(255)
-                    ->columnSpanFull(),
+                    ->columnSpanFull()
+                    ->disabled(),
                 
                 Toggle::make('address_verified')
-                    ->default(false),
+                    ->default(false)
+                    ->disabled(),
                 
                 Select::make('id_type')
                     ->options([
                         'passport' => 'Passport',
                         'drivers_license' => 'Driver\'s License',
                         'national_id' => 'National ID Card',
-                    ]),
+                    ])
+                    ->disabled(),
                 
-                FileUpload::make('id_front_path')
-                    ->image()
-                    ->directory('id-documents')
-                    ->visibility('private')
-                    ->maxSize(5120),
+                TextInput::make('id_front_path')
+                    ->label('ID Front Document')
+                    ->disabled()
+                    ->dehydrated(false)
+                    ->helperText('Click the link below to view the document'),
                 
-                FileUpload::make('id_back_path')
-                    ->image()
-                    ->directory('id-documents')
-                    ->visibility('private')
-                    ->maxSize(5120),
+                TextInput::make('id_back_path')
+                    ->label('ID Back Document')
+                    ->disabled()
+                    ->dehydrated(false)
+                    ->helperText('Click the link below to view the document'),
                 
-                FileUpload::make('selfie_path')
-                    ->image()
-                    ->directory('selfies')
-                    ->visibility('private')
-                    ->maxSize(5120),
+                TextInput::make('selfie_path')
+                    ->label('Selfie Image')
+                    ->disabled()
+                    ->dehydrated(false)
+                    ->helperText('Click the link below to view the image'),
+                
+                TextInput::make('selfie_video_path')
+                    ->label('Selfie Video')
+                    ->disabled()
+                    ->dehydrated(false)
+                    ->helperText('Click the link below to view the video'),
                 
                 Toggle::make('biometric_verified')
-                    ->default(false),
+                    ->default(false)
+                    ->disabled(),
                 
                 Select::make('verification_status')
                     ->options([
@@ -97,12 +109,114 @@ class UserVerificationResource extends Resource
                         2 => 'Stage 2',
                     ])
                     ->default(1)
-                    ->required(),
+                    ->required()
+                    ->disabled(),
                 
                 TextInput::make('max_transactions')
                     ->numeric()
                     ->default(3)
-                    ->required(),
+                    ->required()
+                    ->disabled(),
+                
+                // Custom file viewer section
+                Forms\Components\Section::make('Verification Files')
+                    ->description('View uploaded verification documents and media')
+                    ->schema([
+                        Forms\Components\Placeholder::make('verification_summary')
+                            ->label('Verification Summary')
+                            ->content(function ($record) {
+                                if (!$record) return 'No verification record';
+                                
+                                $files = [];
+                                if ($record->id_front_path && file_exists(storage_path('app/private/' . $record->id_front_path))) $files[] = 'ID Front';
+                                if ($record->id_back_path && file_exists(storage_path('app/private/' . $record->id_back_path))) $files[] = 'ID Back';
+                                if ($record->selfie_path && file_exists(storage_path('app/private/' . $record->selfie_path))) $files[] = 'Selfie';
+                                if ($record->selfie_video_path && file_exists(storage_path('app/private/' . $record->selfie_video_path))) $files[] = 'Selfie Video';
+                                
+                                $count = count($files);
+                                $status = $count > 0 ? "✅ {$count} file(s) uploaded" : "❌ No files uploaded";
+                                
+                                return "<div class='space-y-2'>
+                                    <div class='text-sm font-medium text-gray-900'>{$status}</div>
+                                    <div class='text-sm text-gray-600'>Files: " . implode(', ', $files) . "</div>
+                                </div>";
+                            }),
+                                                Forms\Components\Placeholder::make('id_front_link')
+                            ->label('ID Front Document')
+                            ->content(function ($record) {
+                                if ($record && $record->id_front_path) {
+                                    $path = storage_path('app/private/' . $record->id_front_path);
+                                    if (file_exists($path)) {
+                                        $size = filesize($path);
+                                        $sizeFormatted = $size > 1024 * 1024 ? round($size / (1024 * 1024), 2) . ' MB' : round($size / 1024, 2) . ' KB';
+                                        return "<div class='space-y-2'>
+                                            <div class='text-sm text-gray-600'>File: {$record->id_front_path}</div>
+                                            <div class='text-sm text-gray-600'>Size: {$sizeFormatted}</div>
+                                            <div class='text-sm text-gray-600'>Type: Image</div>
+                                            <div class='text-sm text-gray-600'>Status: ✅ File exists on server</div>
+                                        </div>";
+                                    }
+                                }
+                                return 'No file uploaded';
+                            }),
+                        
+                                                Forms\Components\Placeholder::make('id_back_link')
+                            ->label('ID Back Document')
+                            ->content(function ($record) {
+                                if ($record && $record->id_back_path) {
+                                    $path = storage_path('app/private/' . $record->id_back_path);
+                                    if (file_exists($path)) {
+                                        $size = filesize($path);
+                                        $sizeFormatted = $size > 1024 * 1024 ? round($size / (1024 * 1024), 2) . ' MB' : round($size / 1024, 2) . ' KB';
+                                        return "<div class='space-y-2'>
+                                            <div class='text-sm text-gray-600'>File: {$record->id_back_path}</div>
+                                            <div class='text-sm text-gray-600'>Size: {$sizeFormatted}</div>
+                                            <div class='text-sm text-gray-600'>Type: Image</div>
+                                            <div class='text-sm text-gray-600'>Status: ✅ File exists on server</div>
+                                        </div>";
+                                    }
+                                }
+                                return 'No file uploaded';
+                            }),
+                        
+                                                Forms\Components\Placeholder::make('selfie_link')
+                            ->label('Selfie Image')
+                            ->content(function ($record) {
+                                if ($record && $record->selfie_path) {
+                                    $path = storage_path('app/private/' . $record->selfie_path);
+                                    if (file_exists($path)) {
+                                        $size = filesize($path);
+                                        $sizeFormatted = $size > 1024 * 1024 ? round($size / (1024 * 1024), 2) . ' MB' : round($size / 1024, 2) . ' KB';
+                                        return "<div class='space-y-2'>
+                                            <div class='text-sm text-gray-600'>File: {$record->selfie_path}</div>
+                                            <div class='text-sm text-gray-600'>Size: {$sizeFormatted}</div>
+                                            <div class='text-sm text-gray-600'>Type: Image</div>
+                                            <div class='text-sm text-gray-600'>Status: ✅ File exists on server</div>
+                                        </div>";
+                                    }
+                                }
+                                return 'No file uploaded';
+                            }),
+                        
+                                                Forms\Components\Placeholder::make('selfie_video_link')
+                            ->label('Selfie Video')
+                            ->content(function ($record) {
+                                if ($record && $record->selfie_video_path) {
+                                    $path = storage_path('app/private/' . $record->selfie_video_path);
+                                    if (file_exists($path)) {
+                                        $size = filesize($path);
+                                        $sizeFormatted = $size > 1024 * 1024 ? round($size / (1024 * 1024), 2) . ' MB' : round($size / 1024, 2) . ' KB';
+                                        return "<div class='space-y-2'>
+                                            <div class='text-sm text-gray-600'>File: {$record->selfie_video_path}</div>
+                                            <div class='text-sm text-gray-600'>Size: {$sizeFormatted}</div>
+                                            <div class='text-sm text-gray-600'>Type: Video</div>
+                                            <div class='text-sm text-gray-600'>Status: ✅ File exists on server</div>
+                                        </div>";
+                                    }
+                                }
+                                return 'No file uploaded';
+                            }),
+                    ]),
             ]);
     }
 
@@ -194,7 +308,6 @@ class UserVerificationResource extends Resource
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
                 Tables\Actions\Action::make('approve_verification')
                     ->label('Approve')
                     ->icon('heroicon-o-check-circle')
@@ -248,8 +361,6 @@ class UserVerificationResource extends Resource
     {
         return [
             'index' => Pages\ListUserVerifications::route('/'),
-            'create' => Pages\CreateUserVerification::route('/create'),
-            'edit' => Pages\EditUserVerification::route('/{record}/edit'),
             'view' => Pages\ViewUserVerification::route('/{record}'),
         ];
     }
