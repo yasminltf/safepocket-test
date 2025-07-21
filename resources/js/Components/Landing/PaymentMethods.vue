@@ -260,7 +260,6 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 </div>
                 <div
                     class="h-[324px] flex items-center justify-center flex-col bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[55px] px-11 text-center border-2 border-[#00FFB73D]/30">
-                    style="width: calc(50% - 1rem);">
                     <div class="w-32 h-32 mx-auto mb-6">
                         <img src="/images/landing/payment-methods/payment.svg" alt="Online Banking"
                              class="w-full h-full object-contain" />

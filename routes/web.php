@@ -16,6 +16,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\SecurityController;
 use App\Http\Controllers\SupportController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Admin\PrivateFileController;
 
 Route::get('/', function () {
     // return Inertia::render('Welcome', [
@@ -173,5 +174,9 @@ Route::middleware('guest')->group(function () {
 Route::get('/offline', function () {
     return Inertia::render('Offline');
 });
+
+Route::get('/admin/files/preview', [PrivateFileController::class, 'show'])
+    ->middleware(['auth']) // Adjust middleware if needed
+    ->name('admin.files.preview');
 
 require __DIR__.'/auth.php';

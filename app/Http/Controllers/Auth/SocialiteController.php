@@ -117,4 +117,86 @@ class SocialiteController extends Controller
             return redirect()->route('login')->with('error', 'Google authentication failed: ' . $e->getMessage());
         }
     }
+
+
+    /**
+     * Redirect the user to Facebook authentication page.
+     */
+    public function redirectToFacebook()
+    {
+        Log::info('Redirecting to Facebook OAuth');
+        try {
+            return Socialite::driver('facebook')->redirect();
+        } catch (\Exception $e) {
+            Log::error('Error redirecting to Facebook: ' . $e->getMessage());
+            return redirect()->route('login')->with('error', 'Error redirecting to Facebook: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Handle Facebook callback.
+     */
+    public function handleFacebookCallback(DeviceService $deviceService)
+    {
+        Log::info('Handling Facebook callback');
+        try {
+            $facebookUser = Socialite::driver('facebook')
+                ->fields(['name', 'email', 'picture'])
+                ->user();
+
+            Log::info('Facebook user retrieved', ['email' => $facebookUser->getEmail()]);
+
+            $user = User::where('facebook_id', $facebookUser->getId())->first();
+
+            $facebookData = [
+                'facebook_id' => $facebookUser->getId(),
+                'avatar' => $facebookUser->getAvatar(),
+                'social_provider' => 'facebook',
+                'email_verified_at' => now(),
+                'name' => $facebookUser->getName(),
+                'facebook_token' => $facebookUser->token,
+                'facebook_refresh_token' => $facebookUser->refreshToken ?? null,
+            ];
+
+            if (!$user) {
+                $user = User::where('email', $facebookUser->getEmail())->first();
+
+                if ($user) {
+                    Log::info('Updating existing user with Facebook info', ['user_id' => $user->id]);
+                    $user->update($facebookData);
+                } else {
+                    Log::info('Creating new user from Facebook info', ['email' => $facebookUser->getEmail()]);
+
+                    $username = explode('@', $facebookUser->getEmail())[0];
+                    $baseUsername = $username;
+                    $i = 1;
+                    while (User::where('username', $username)->exists()) {
+                        $username = $baseUsername . $i;
+                        $i++;
+                    }
+
+                    $user = User::create(array_merge($facebookData, [
+                        'username' => $username,
+                        'email' => $facebookUser->getEmail(),
+                        'password' => Hash::make(Str::random(24)),
+                        'level' => 'starter',
+                    ]));
+                }
+            } else {
+                Log::info('Found existing user with Facebook ID', ['user_id' => $user->id]);
+                $user->update($facebookData);
+            }
+
+            Auth::login($user);
+            Log::info('User logged in successfully via Facebook', ['user_id' => $user->id]);
+
+            $deviceService->trackUserDevice($user, request());
+
+            return redirect()->route('dashboard');
+
+        } catch (\Exception $e) {
+            Log::error('Error in Facebook callback: ' . $e->getMessage());
+            return redirect()->route('login')->with('error', 'Facebook authentication failed: ' . $e->getMessage());
+        }
+    }
 }

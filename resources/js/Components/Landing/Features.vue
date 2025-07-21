@@ -420,8 +420,8 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
         </div>
         <!-- Right Hand -->
         <div class="relative">
-            <img src="/images/landing/right-hand.svg" alt="Right Hand"
-                 class="absolute right-hand-animate-right transform translate-x-[100%] w-[31vw] -right-[85px] -z-[1] bottom-[clamp(-240px,-5vw,-45px)]"
+            <img src="/images/landing/right-hand.svg" alt="Right Hand" style="bottom: calc(-23vw - -11vw)"
+                 class="absolute right-hand-animate-right transform translate-x-[100%] w-[31vw] -right-[85px] -z-[1]"
             />
         </div>
     </section>

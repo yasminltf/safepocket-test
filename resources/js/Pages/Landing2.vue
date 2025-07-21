@@ -1,6 +1,6 @@
 <script setup>
 
-import {onMounted, ref, watch, provide, nextTick} from "vue";
+import {onMounted, ref, watch, provide, nextTick, onUnmounted} from "vue";
 import etLang from "@/lang/et.js";
 import ruLang from "@/lang/ru.js";
 import enLang from "@/lang/en.js";
@@ -154,79 +154,181 @@ const screenWidth = ref(window.outerWidth);
 let isMobile = screenWidth.value < 1024;
 provide('isMobile', isMobile);
 
-onMounted(async () => {
-    await nextTick();
 
-    let lastScrollY = window.scrollY;
-    const totalSections = sections.value.length;
+let lastScrollY = window.scrollY;
+const totalSections = sections.value.length;
 
-    const showSection = (index) => {
-        if (index < 0 || index >= totalSections) return;
+const showSection = (index) => {
+    if (index < 0 || index >= totalSections) return;
 
-        isAnimating.value = true;
+    isAnimating.value = true;
 
-        // exit current
-        const prev = sections.value[currentIndex.value];
-        const next = sections.value[index];
+    // exit current
+    const prev = sections.value[currentIndex.value];
+    const next = sections.value[index];
 
-        const goingForward = index > currentIndex.value;
+    const goingForward = index > currentIndex.value;
 
-        if (!next || !prev)
-            return;
+    if (!next || !prev)
+        return;
 
-        if (isMobile && currentIndex.value === 0 && index === 1)
+    if (isMobile && currentIndex.value === 0 && index === 1)
+    {
+        prev.object?.exitAnimations().eventCallback('onComplete', () => {
+            currentIndex.value = index;
+            isAnimating.value = false;
+        }).play();
+    }
+
+    else if (!isMobile)
+    {
+        if (goingForward)
         {
-            prev.object?.exitAnimations().play().eventCallback('onComplete', () => {
-                currentIndex.value = index;
-                isAnimating.value = false;
-            });
+            const exitAnim = prev?.object.exitAnimations();
+            const enterAnim = next?.object.enterAnimations();
+
+            const masterTimeline = gsap.timeline(
+                {
+                    onComplete: () => {
+                        currentIndex.value = index;
+                        isAnimating.value = false;
+                    }
+                });
+
+            masterTimeline
+                .add(exitAnim)
+                .add(enterAnim, '<');
         }
 
-        else if (!isMobile)
+        else
         {
-            if (goingForward)
-            {
-                prev.object?.exitAnimations().play();
-                next.object?.enterAnimations().play().eventCallback('onComplete', () => {
-                    currentIndex.value = index;
-                    isAnimating.value = false;
-                });
-            }
+            const exitAnim = next?.object.exitAnimations();
+            const enterAnim = prev?.object.enterAnimations();
 
-            else
-            {
-                prev.object?.enterAnimations().reverse();
-                next.object?.exitAnimations().reverse().eventCallback('onReverseComplete', () => {
-                    currentIndex.value = index;
-                    isAnimating.value = false;
+            const masterTimeline = gsap.timeline(
+                {
+                    onReverseComplete: () => {
+                        currentIndex.value = index;
+                        isAnimating.value = false;
+                    }
                 });
-            }
+
+            masterTimeline
+                .add(enterAnim)
+                .add(exitAnim, '<');
+
+            masterTimeline.reverse(0);
         }
     }
+}
+
+let scrollTimeout;
+const handleWheel = (event) => {
+
+    if (isAnimating.value)
+        return;
+
+    clearTimeout(scrollTimeout);
+
+    scrollTimeout = setTimeout(() => {
+        const deltaY = event.deltaY;
+
+        if (deltaY > 0)
+            showSection(currentIndex.value + 1);
+        else
+            showSection(currentIndex.value - 1);
+    }, 100);
+};
+
+let isHeroSectionVisible = true;
+
+// Stores the initial Y position of a touch
+let touchStartY = 0;
+// Defines the minimum pixel distance to qualify as a swipe
+const sensitivity = 50;
+
+const handleTouchStart = (event) => {
+    // Guard against new touches if an animation is already running
+    if (isAnimating.value)
+    {
+        event.preventDefault();
+        return;
+    }
+
+    // Record the starting Y position from the first touch point
+    touchStartY = event.touches[0].clientY;
+};
+
+const handleTouchMove = (event) => {
+    // The most important guard: do nothing if an animation is playing
+    if (isAnimating.value)
+    {
+        event.preventDefault();
+        return;
+    }
+
+    const currentY = event.touches[0].clientY;
+    const deltaY = touchStartY - currentY;
+
+    // Check if the user has swiped up (scrolling down)
+    if (isHeroSectionVisible)
+    {
+        if (deltaY > sensitivity)
+        {
+            sections.value[0].object?.exitAnimations().eventCallback('onComplete', () => {
+                isHeroSectionVisible = false;
+                window.scrollTo(0, 0);
+                document.body.classList.remove('overflow-hidden');
+            }).play();
+        }
+    }
+
+    else
+    {
+        // Check for a "swipe down" gesture ONLY when at the top of the page
+        if (window.scrollY === 0 && deltaY < -sensitivity)
+        {
+            isAnimating.value = true;
+            document.body.classList.add('overflow-hidden'); // Re-lock the body
+
+            // Get the animation and play it in reverse
+            const heroExitAnim = sections.value[0].object?.exitAnimations();
+            heroExitAnim?.eventCallback('onReverseComplete', () => {
+                isHeroSectionVisible = true; // The hero is visible again
+                isAnimating.value = false;
+            }).reverse();
+        }
+    }
+
+    // By resetting the start Y, we ensure this swipe only triggers the animation once.
+    if (Math.abs(deltaY) > sensitivity)
+        touchStartY = currentY;
+};
+
+onMounted(async () => {
+    await nextTick();
 
     // initially show first section
     sections.value[0].object?.enterAnimations().play();
 
-    let scrollTimeout;
+    document.body.classList.add('overflow-hidden');
 
-    window.addEventListener('scroll', () => {
+    if (isMobile)
+    {
+        window.addEventListener('touchstart', handleTouchStart, { passive: false });
+        window.addEventListener('touchmove', handleTouchMove, { passive: false });
+    }
 
-        if (isAnimating.value) return;
+    else
+        window.addEventListener('wheel', handleWheel);
+});
 
-        clearTimeout(scrollTimeout);
-
-        scrollTimeout = setTimeout(() => {
-            const delta = window.scrollY - lastScrollY;
-
-            if (delta > 0 && currentIndex.value < totalSections - 1)
-                showSection(currentIndex.value + 1);
-
-            else if (delta < 0 && currentIndex.value > 0)
-                showSection(currentIndex.value - 1);
-
-            lastScrollY = window.scrollY;
-        }, 50);
-    });
+onUnmounted(() => {
+    // Cleanup on component destroy
+    window.removeEventListener('wheel', handleWheel);
+    window.removeEventListener('touchstart', handleTouchStart);
+    window.removeEventListener('touchmove', handleTouchMove);
+    document.body.classList.remove('overflow-hidden');
 });
 
 </script>
@@ -249,7 +351,7 @@ onMounted(async () => {
              class="z-[999999] right-hand block fixed min-w-[175px] w-[31%] max-[550px]:bottom-[28px] right-[20px] bottom-[20px]"
         />
 
-        <div :class="`${isMobile ? 'h-auto' : 'h-[700vh]'}`">
+        <div class="section-container">
             <Component
                 v-for="(section, index) in sections"
                 :key="index"
