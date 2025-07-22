@@ -717,7 +717,22 @@ export default {
         },
         wallet: {
             title: 'My Wallet',
-            balance: 'Balance'
+            balance: 'Balance',
+            transactionDetails: 'Transaction Details',
+            transactionDate: 'Date',
+            transactionAmount: 'Amount',
+            transactionPhone: 'Phone',
+            transactionProduct: 'Product',
+            receiptNumber: 'Receipt Number',
+            invoiceNumber: 'Invoice Number',
+            downloadReceipt: 'Download Receipt',
+            downloadInvoice: 'Download Invoice',
+            status: {
+                pending: 'Pending',
+                completed: 'Completed',
+                failed: 'Failed',
+                cancelled: 'Cancelled'
+            }
         },
         history: {
             title: 'Transaction History',

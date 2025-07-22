@@ -439,6 +439,21 @@ export default {
             noTransactions: 'Teil pole veel tehinguid',
             noPendingTransactions: 'Teil pole veel ootel tehinguid',
             noCompletedTransactions: 'Teil pole veel lõpetatud tehinguid'
+        },
+        transactionDetails: 'Tehingu Üksikasjad',
+        transactionDate: 'Kuupäev',
+        transactionAmount: 'Summa',
+        transactionPhone: 'Telefon',
+        transactionProduct: 'Toode',
+        receiptNumber: 'Kviitungi Number',
+        invoiceNumber: 'Arve Number',
+        downloadReceipt: 'Lae Kviitung Alla',
+        downloadInvoice: 'Lae Arve Alla',
+        status: {
+            pending: 'Ootel',
+            completed: 'Lõpetatud',
+            failed: 'Ebaõnnestus',
+            cancelled: 'Tühistatud'
         }
     },
     navigation: {

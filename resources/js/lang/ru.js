@@ -435,6 +435,21 @@ export default {
             noTransactions: 'У вас пока нет транзакций',
             noPendingTransactions: 'У вас пока нет ожидающих транзакций',
             noCompletedTransactions: 'У вас пока нет завершенных транзакций'
+        },
+        transactionDetails: 'Детали Транзакции',
+        transactionDate: 'Дата',
+        transactionAmount: 'Сумма',
+        transactionPhone: 'Телефон',
+        transactionProduct: 'Продукт',
+        receiptNumber: 'Номер Квитанции',
+        invoiceNumber: 'Номер Счета',
+        downloadReceipt: 'Скачать Квитанцию',
+        downloadInvoice: 'Скачать Счет',
+        status: {
+            pending: 'В Ожидании',
+            completed: 'Завершено',
+            failed: 'Ошибка',
+            cancelled: 'Отменено'
         }
     },
     navigation: {
