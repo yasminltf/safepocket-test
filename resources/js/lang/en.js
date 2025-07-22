@@ -1111,7 +1111,7 @@ export default {
         },
         contact: {
             phone: "+98216624754",
-            email: "info@safepocket.com",
+            email: "info{\'@\'}safepocket.com",
             formEmailPlaceholder: "Email Address*",
             formMessagePlaceholder: "Text Message*",
             sendButton: "SEND",
@@ -1221,7 +1221,7 @@ export default {
             item2: 'Correct inaccurate or incomplete data',
             item3: 'Request deletion of your data',
             item4: 'Withdraw consent at any time',
-            item5: 'File a complaint with the Estonian Data Protection Inspectorate (info@aki.ee)'
+            item5: 'File a complaint with the Estonian Data Protection Inspectorate (info{\'@\'}aki.ee)'
         },
         security: {
             title: 'Security Measures',
@@ -1247,7 +1247,7 @@ export default {
             title: 'ACCOUNT REGISTRATION AND SECURITY',
             p1: '2.1 To use SafePocket, users must register and log in using a valid email address and complete KYC (Know Your Customer) verification.',
             p2: '2.2 Users are responsible for keeping their login credentials secure. Any activity conducted through their account is considered their responsibility.',
-            p3: '2.3 Users may request account deletion by contacting support@safepocket.eu, provided there are no active transactions and the wallet balance is zero.'
+            p3: '2.3 Users may request account deletion by contacting support{\'@\'}safepocket.eu, provided there are no active transactions and the wallet balance is zero.'
         },
         transaction: {
             title: 'TRANSACTION PROCESS',
