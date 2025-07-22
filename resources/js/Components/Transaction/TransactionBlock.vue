@@ -350,17 +350,19 @@ const hasFiles = computed(() => {
                         >
                             {{ transaction.product.url }}
                             </div>
-                            <!-- Description Button -->
-                            <button 
-                                v-if="hasFiles"
-                                @click.stop.prevent="showFilesPopup = true"
-                                class="flex items-center gap-1 px-2 py-1 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors text-xs"
-                                :title="$t('transaction.files.viewFiles')"
-                            >
-                                <Icon name="Document" size="xs" />
-                                <span>{{ $t('transaction.description') }}</span>
-                            </button>
                         </div>
+                    </div>
+                    <!-- Description Button -->
+                    <div class="flex items-center gap-2">
+                        <button 
+                            v-if="hasFiles"
+                            @click.stop.prevent="showFilesPopup = true"
+                            class="flex items-center gap-1 px-2 py-1 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors text-xs"
+                            :title="$t('transaction.files.viewFiles')"
+                        >
+                            <Icon name="Document" size="xs" />
+                            <span>{{ $t('transaction.description') }}</span>
+                        </button>
                     </div>
                 </div>
 
