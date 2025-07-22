@@ -171,12 +171,6 @@ const handleFacebookAuth = () => {
     const redirectUrl = intendedUrl ? `${route('auth.facebook')}?intended=${encodeURIComponent(intendedUrl)}` : route('auth.facebook');
     window.location.href = redirectUrl;
 };
-
-
-// Function to handle Google SSO
-const handleFacebookAuth = () => {
-    window.location.href = route('auth.facebook');
-};
 </script>
 
 <template>
