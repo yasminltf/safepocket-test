@@ -15,11 +15,17 @@ const props = defineProps({
         default: () => ({
             status: '',
             type: '',
+            role: '',
             dateRange: {
                 from: null,
                 to: null
             }
         })
+    },
+    filterType: {
+        type: String,
+        default: 'transaction', // 'transaction' or 'chat'
+        validator: (value) => ['transaction', 'chat'].includes(value)
     }
 });
 
@@ -30,6 +36,7 @@ const fromDate = ref('');
 const toDate = ref('');
 const transactionType = ref('all');
 const transactionStatus = ref('all');
+const roleType = ref('all');
 
 // Debounced search function
 const debouncedSearch = debounce((query) => {
@@ -49,6 +56,12 @@ const transactionTypes = [
     { value: 'all', label: t('common.all') },
     { value: 'buy', label: t('transaction.role.buyer') },
     { value: 'sell', label: t('transaction.role.seller') }
+];
+
+const roleOptions = [
+    { value: 'all', label: t('common.all') },
+    { value: 'buyer', label: t('chat.buyer') },
+    { value: 'seller', label: t('chat.seller') }
 ];
 
 const statusOptions = [
@@ -76,6 +89,7 @@ watch(() => props.show, (newValue) => {
         toDate.value = props.currentFilters.dateRange?.to || '';
         transactionType.value = props.currentFilters.type || 'all';
         transactionStatus.value = props.currentFilters.status || 'all';
+        roleType.value = props.currentFilters.role || 'all';
     }
 });
 
@@ -83,6 +97,7 @@ const handleApply = () => {
     const filters = {
         status: transactionStatus.value === 'all' ? '' : transactionStatus.value,
         type: transactionType.value === 'all' ? '' : transactionType.value,
+        role: roleType.value === 'all' ? '' : roleType.value,
         dateRange: {
             from: fromDate.value || null,
             to: toDate.value || null
@@ -103,6 +118,7 @@ const handleClear = () => {
     toDate.value = '';
     transactionType.value = 'all';
     transactionStatus.value = 'all';
+    roleType.value = 'all';
     
     emit('clear');
 };
@@ -150,13 +166,25 @@ const handleSearchChange = (value) => {
             <div class="h-px bg-ex-gray2 dark:bg-dark-ex-gray2 my-3"></div>
 
             <!-- Transaction Type Filter -->
-            <div class="mb-6">
+            <div v-if="filterType === 'transaction'" class="mb-6">
                 <label class="block text-ex-gray4 dark:text-dark-ex-gray5 mb-4">{{ t('transaction.role.title') }}</label>
                 <Dropdown
                     v-model="transactionType"
                     :options="transactionTypes"
                     :label="t('transaction.role.title')"
                     :placeholder="t('transaction.role.title')"
+                    icon="profile-2user"
+                />
+            </div>
+
+            <!-- Role Filter for Chats -->
+            <div v-if="filterType === 'chat'" class="mb-6">
+                <label class="block text-ex-gray4 dark:text-dark-ex-gray5 mb-4">{{ t('chat.role.title') }}</label>
+                <Dropdown
+                    v-model="roleType"
+                    :options="roleOptions"
+                    :label="t('chat.role.title')"
+                    :placeholder="t('chat.role.title')"
                     icon="profile-2user"
                 />
             </div>

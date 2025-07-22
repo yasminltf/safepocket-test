@@ -589,9 +589,20 @@ export default {
         filter: 'Filter',
         noChats: 'No chats available',
         noChatsDescription: 'Start a transaction to begin chatting with other users',
+        noFilteredResults: 'No chats found matching your filters',
+        noFilteredResultsDescription: 'Try adjusting your search criteria or filters',
+        clearFiltersAndShowAll: 'Clear Filters & Show All',
+        activeFilters: 'Active Filters',
+        notification: {
+            newMessage: 'New message from {sender}',
+            messagePreview: '{message} - {product}'
+        },
         messagePlaceholder: 'Type your message...',
         buyer: 'Buyer',
         seller: 'Seller',
+        role: {
+            title: 'My Role'
+        },
         status: {
             completed: 'Completed',
             canceled: 'Canceled',

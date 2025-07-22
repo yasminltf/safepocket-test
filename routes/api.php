@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\FcmTokenController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Api\ReviewController;
@@ -19,6 +20,9 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::post('/transactions/{referenceCode}/ship', [TransactionController::class, 'ship'])->name('transactions.ship');
     Route::post('/transactions/{referenceCode}/confirm-delivery', [TransactionController::class, 'confirmDelivery'])->name('transaction.confirm-delivery');
     Route::get('/transaction-files/{path}', [TransactionController::class, 'downloadFile'])->name('api.transaction-files.download')->where('path', '.*');
+
+    // Chat routes
+    Route::get('/chats', [ChatController::class, 'apiIndex'])->name('api.chats.index');
 
     // FCM Token management
     Route::post('/user/fcm-token', [FcmTokenController::class, 'store'])->name('api.fcm-token.store');

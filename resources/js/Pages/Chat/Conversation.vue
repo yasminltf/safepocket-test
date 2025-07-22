@@ -1,7 +1,7 @@
 <script setup>
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
-import { ref, watch, computed } from 'vue';
+import { ref, watch, computed, nextTick, onMounted } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import TextInput from '@/Components/TextInput.vue';
 import SystemMessage from '@/Components/Chat/SystemMessage.vue';
@@ -70,6 +70,7 @@ const props = defineProps({
 const isBuyer = computed(() => props.transaction.type === 'buy');
 
 const newMessage = ref('');
+const messagesContainer = ref(null);
 
 const modalState = ref({
     confirmation: false,
@@ -100,6 +101,25 @@ const addresses = [
     }
 ];
 
+// Scroll to bottom of messages container
+const scrollToBottom = () => {
+    nextTick(() => {
+        if (messagesContainer.value) {
+            messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight;
+        }
+    });
+};
+
+// Auto-scroll to bottom when component mounts
+onMounted(() => {
+    scrollToBottom();
+});
+
+// Watch for new messages and scroll to bottom
+watch(() => props.messages.length, () => {
+    scrollToBottom();
+}, { flush: 'post' });
+
 const sendMessage = () => {
     if (!newMessage.value.trim()) return;
     
@@ -120,6 +140,8 @@ const sendMessage = () => {
             // Add the new message to the messages array
             props.messages.push(data.message);
             newMessage.value = '';
+            // Scroll to bottom after sending message
+            scrollToBottom();
         }
     })
     .catch(error => {
@@ -493,7 +515,7 @@ const confirmationDeadline = computed(() => {
                 </div>
 
                 <!-- Chat Messages Area -->
-                <div class="flex-1 overflow-y-auto px-6 py-4 bg-ex-gray1 dark:bg-dark-ex-gray1">
+                <div ref="messagesContainer" class="flex-1 overflow-y-auto px-6 py-4 bg-ex-gray1 dark:bg-dark-ex-gray1">
                     <template v-for="message in messages" :key="message.id">
                         <!-- System Message -->
                         <SystemMessage

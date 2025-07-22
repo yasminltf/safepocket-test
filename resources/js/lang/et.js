@@ -503,6 +503,14 @@ export default {
         filter: 'Filter',
         noChats: 'Vestlusi pole saadaval',
         noChatsDescription: 'Alusta tehingut, et teiste kasutajatega vestlema hakata',
+        noFilteredResults: 'Filtritele vastavaid vestlusi ei leitud',
+        noFilteredResultsDescription: 'Proovi oma otsingukriteeriumeid või filtreid muuta',
+        clearFiltersAndShowAll: 'Tühjenda filtrid ja näita kõiki',
+        activeFilters: 'Aktiivsed filtrid',
+        notification: {
+            newMessage: 'Uus sõnum kasutajalt {sender}',
+            messagePreview: '{message} - {product}'
+        },
         messagePlaceholder: 'Kirjuta oma sõnum...',
         buyer: 'Ostja',
         seller: 'Müüja',

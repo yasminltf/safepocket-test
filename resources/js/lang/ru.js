@@ -505,6 +505,14 @@ export default {
         filter: 'Фильтр',
         noChats: 'Нет доступных чатов',
         noChatsDescription: 'Начните транзакцию, чтобы начать общение с другими пользователями',
+        noFilteredResults: 'Чаты, соответствующие фильтрам, не найдены',
+        noFilteredResultsDescription: 'Попробуйте изменить критерии поиска или фильтры',
+        clearFiltersAndShowAll: 'Очистить фильтры и показать все',
+        activeFilters: 'Активные фильтры',
+        notification: {
+            newMessage: 'Новое сообщение от {sender}',
+            messagePreview: '{message} - {product}'
+        },
         messagePlaceholder: 'Введите ваше сообщение...',
         buyer: 'Покупатель',
         seller: 'Продавец',

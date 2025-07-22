@@ -466,10 +466,15 @@ trait NotificationService
      */
     public function createChatMessageNotification(User $user, array $metadata = []): Notification
     {
+        $senderName = $metadata['sender_name'] ?? 'User';
+        $message = $metadata['message'] ?? 'You have a new message.';
+        $productName = $metadata['product_name'] ?? 'Product';
+        
         return $this->createNotification($user, [
             'type' => Notification::TYPE_CHAT_MESSAGE,
-            'title' => $metadata['sender_name'] ?? 'User',
-            'message' => $metadata['message'] ?? 'You have a new message.',
+            'title' => "New message from {$senderName}",
+            'message' => "{$message} - {$productName}",
+            'icon' => 'message-text-1',
             'action_buttons' => [
                 [
                     'text' => 'View Chat',
