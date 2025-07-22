@@ -1236,6 +1236,39 @@ export default {
             intro: 'If you have any questions about this Privacy Policy or how your personal data is handled, please contact us at:'
         }
     },
+    accountDeletion: {
+        title: 'Account Deletion Instructions',
+        subtitle: 'Learn how to request deletion of your SafePocket account and associated data',
+        whatHappens: {
+            title: 'What Happens When You Delete Your Account',
+            point1: 'All your personal information will be permanently deleted from our systems',
+            point2: 'Your transaction history and wallet balance will be permanently removed',
+            point3: 'All your verification documents and uploaded files will be deleted',
+            point4: 'You will lose access to all SafePocket services and features'
+        },
+        requirements: {
+            title: 'Requirements Before Account Deletion',
+            point1: 'You must have no active or pending transactions',
+            point2: 'Your wallet balance must be zero (withdraw all funds first)',
+            point3: 'You must provide valid identification for verification purposes'
+        },
+        howToRequest: {
+            title: 'How to Request Account Deletion',
+            description: 'To request deletion of your account and associated data, you can contact our support team through the following methods:',
+            contactText: 'To request deletion of your account and associated data, please contact support{\'@\'}safepocket.eu or',
+            clickHere: 'click here',
+            submitRequest: 'to submit a request.'
+        },
+        processingTime: {
+            title: 'Processing Time',
+            description: 'Account deletion requests are typically processed within 30 days of receiving your request. You will receive a confirmation email once your account has been successfully deleted.'
+        },
+        contactInfo: {
+            title: 'Contact Information',
+            description: 'If you have any questions about account deletion or need assistance, please contact us:',
+            contactSupport: 'Contact Support'
+        }
+    },
     agreement: {
         title: 'Terms of Use Agreement',
         about: {

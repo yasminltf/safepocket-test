@@ -102,7 +102,8 @@ Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSucce
 
     // Legal routes
     Route::get('/agreement', [PageController::class, 'agreement'])->name('agreement');
-    Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
+Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
+Route::get('/account-deletion-instructions', [PageController::class, 'accountDeletionInstructions'])->name('account-deletion-instructions');
 
     // Verification routes
     Route::get('/user-level', [UserVerificationController::class, 'showUserLevel'])

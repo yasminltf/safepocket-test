@@ -15,4 +15,9 @@ class PageController extends Controller
     {
         return Inertia::render('Privacy/Index');
     }
+
+    public function accountDeletionInstructions()
+    {
+        return Inertia::render('AccountDeletionInstructions/Index');
+    }
 } 
