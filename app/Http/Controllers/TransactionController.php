@@ -1194,16 +1194,34 @@ class TransactionController extends Controller
         if (!$deadline) return '0h';
         
         $now = now();
-        $diff = $now->diffInHours($deadline, false);
+        $diffInHours = $now->diffInHours($deadline, false);
         
-        if ($diff <= 0) return '0h';
-        if ($diff < 24) return $diff . 'h';
+        if ($diffInHours <= 0) return '0h';
         
-        $days = intval($diff / 24);
-        $hours = $diff % 24;
+        // If less than 1 hour, show in minutes
+        if ($diffInHours < 1) {
+            $diffInMinutes = $now->diffInMinutes($deadline, false);
+            if ($diffInMinutes <= 0) return '0m';
+            return $diffInMinutes . 'm';
+        }
         
-        if ($hours > 0) {
-            return $days . 'd ' . $hours . 'h';
+        // If less than 24 hours, show hours and minutes
+        if ($diffInHours < 24) {
+            $hours = intval($diffInHours);
+            $minutes = intval(($diffInHours - $hours) * 60);
+            
+            if ($minutes > 0) {
+                return $hours . 'h ' . $minutes . 'm';
+            }
+            return $hours . 'h';
+        }
+        
+        // If 24 hours or more, show days and hours
+        $days = intval($diffInHours / 24);
+        $remainingHours = intval($diffInHours % 24);
+        
+        if ($remainingHours > 0) {
+            return $days . 'd ' . $remainingHours . 'h';
         }
         
         return $days . 'd';
@@ -1216,12 +1234,26 @@ class TransactionController extends Controller
     {
         if (!$hours) return '0h';
         
-        if ($hours < 24) {
-            return $hours . 'h';
+        // If less than 1 hour, show in minutes
+        if ($hours < 1) {
+            $minutes = intval($hours * 60);
+            return $minutes . 'm';
         }
         
+        // If less than 24 hours, show hours and minutes
+        if ($hours < 24) {
+            $wholeHours = intval($hours);
+            $minutes = intval(($hours - $wholeHours) * 60);
+            
+            if ($minutes > 0) {
+                return $wholeHours . 'h ' . $minutes . 'm';
+            }
+            return $wholeHours . 'h';
+        }
+        
+        // If 24 hours or more, show days and hours
         $days = intval($hours / 24);
-        $remainingHours = $hours % 24;
+        $remainingHours = intval($hours % 24);
         
         if ($remainingHours > 0) {
             return $days . 'd ' . $remainingHours . 'h';
