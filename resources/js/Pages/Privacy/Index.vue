@@ -7,6 +7,10 @@ const isCollapsed = ref(false);
 const toggleMenu = () => {
     isCollapsed.value = !isCollapsed.value;
 };
+
+const openEmail = (email) => {
+    window.location.href = `mailto:${email}`;
+};
 </script>
 
 <template>
@@ -101,7 +105,7 @@ const toggleMenu = () => {
                     <h2 class="text-2xl font-bold mb-2">11. {{ $t('privacy.contact.title') }}</h2>
                     <p>{{ $t('privacy.contact.intro') }}</p>
                     <p class="mt-2">
-                        Email: <a href="mailto:info@safepocket.eu" class="text-ex-blue hover:underline">info@safepocket.eu</a><br>
+                        Email: <a @click="openEmail('info@safepocket.eu')" class="text-ex-blue hover:underline cursor-pointer">info@safepocket.eu</a><br>
                         Address: Tedre tn 27-35, 11311 Tallinn, Estonia<br>
                         DigiXpress OÜ
                     </p>
