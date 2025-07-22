@@ -16,7 +16,7 @@
             <div class="absolute inset-0 bg-ex-black1/20 dark:bg-ex-black1/20"></div>
             
             <!-- Notification content -->
-            <div class="relative w-4/5 max-w-2xl bg-white/90 dark:bg-ex-black3/90 rounded-2xl p-6 shadow-2xl border border-ex-gray2 dark:border-ex-black2 backdrop-blur-md">
+            <div class="relative w-4/5 max-w-2xl bg-ex-black1/50 dark:bg-ex-black3/50 rounded-2xl p-6 shadow-2xl border border-ex-gray2 dark:border-ex-black2 backdrop-blur-md">
                 <!-- Header -->
                 <div class="flex items-start gap-3 mb-3">
                     <!-- Avatar or Icon -->
