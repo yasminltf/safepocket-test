@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\FcmTokenController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Api\ReviewController;
 use App\Models\TimeOption;
 
@@ -27,7 +28,15 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/review-subjects', [ReviewController::class, 'getReviewSubjects'])->name('api.review.subjects');
     Route::get('/transactions/{referenceCode}/can-review', [ReviewController::class, 'canReview'])->name('api.transactions.can-review');
     Route::post('/transactions/{referenceCode}/review', [ReviewController::class, 'submitReview'])->name('api.transactions.review');
+
+    // Notification routes
+    Route::get('/notifications/unread-count', [NotificationController::class, 'getUnreadCount']);
+    Route::post('/notifications/mark-read', [NotificationController::class, 'markAsRead']);
+    Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead']);
+    Route::post('/notifications/action', [NotificationController::class, 'handleAction']);
 });
+
+
 
 Route::get('/time-options', function () {
     $options = TimeOption::all()->groupBy('type')->map(function ($group) {

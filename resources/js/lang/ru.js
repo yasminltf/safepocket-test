@@ -1077,7 +1077,18 @@ export default {
         mark_all_read_error: 'Не удалось отметить уведомления как прочитанные',
         action_success: 'Действие выполнено успешно',
         action_error: 'Не удалось выполнить действие',
-        loading: 'Загрузка...'
+        loading: 'Загрузка...',
+        // New notification types
+        transaction_request: 'Новый Запрос Транзакции',
+        buy_request: 'Запрос На Покупку',
+        transaction_confirmed: 'Транзакция Подтверждена',
+        invoice_issued: 'Счет Выставлен',
+        payment_successful: 'Платеж Успешен',
+        payment_received: 'Платеж Получен',
+        item_shipped: 'Товар Отправлен',
+        delivery_confirmed: 'Доставка Подтверждена',
+        review_request: 'Оставить Отзыв',
+        wallet_credited: 'Кошелек Пополнен'
     },
     review: {
         title: 'Страница отзыва пользователя',

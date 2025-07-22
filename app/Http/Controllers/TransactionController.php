@@ -24,9 +24,11 @@ use App\Mail\TransactionNotificationMail;
 use Illuminate\Support\Facades\Mail;
 use App\Services\CommissionService;
 use App\TransactionStatus;
+use App\Traits\NotificationService;
 
 class TransactionController extends Controller
 {
+    use NotificationService;
     public function index()
     {
         $user = Auth::user();
@@ -354,27 +356,11 @@ class TransactionController extends Controller
                 if ($otherParty) {
                     // Create in-app notification based on the other party's role
                     if ($otherPartyRole === 'buyer') {
-                        // User is seller, other party is buyer
-                        create_transaction_request_notification($otherParty, [
-                            'transaction_id' => $transaction->id,
-                            'seller_name' => $user->first_name,
-                            'amount' => $product->price,
-                            'product_title' => $product->title,
-                            'reference_code' => $transaction->reference_code,
-                            'other_party_role' => 'buyer',
-                            'confirmation_deadline' => $transaction->confirmation_deadline
-                        ]);
+                        // User is seller, other party is buyer - send buy request notification
+                        $this->createBuyRequestNotification($otherParty, $transaction, $transaction->confirmation_deadline);
                     } else {
-                        // User is buyer, other party is seller
-                        create_transaction_request_notification($otherParty, [
-                            'transaction_id' => $transaction->id,
-                            'buyer_name' => $user->first_name,
-                            'amount' => $product->price,
-                            'product_title' => $product->title,
-                            'reference_code' => $transaction->reference_code,
-                            'other_party_role' => 'seller',
-                            'confirmation_deadline' => $transaction->confirmation_deadline
-                        ]);
+                        // User is buyer, other party is seller - send transaction request notification
+                        $this->createTransactionRequestNotification($otherParty, $transaction, $transaction->confirmation_deadline);
                     }
 
                     // Send email notification
@@ -981,27 +967,9 @@ class TransactionController extends Controller
                         'payment_completed_at' => now(),
                     ]);
 
-                    // Send notifications to seller
-                    create_transaction_success_notification($seller, [
-                        'transaction_id' => $transaction->id,
-                        'product_title' => $transaction->product->title,
-                        'buyer_name' => $user->name(),
-                        'amount_received' => $sellerAmount,
-                        'commission_deducted' => $commission
-                    ]);
-
-                    // Send wallet credit notification to seller
-                    create_notification($seller, [
-                        'type' => \App\Models\Notification::TYPE_WALLET_CREDIT,
-                        'title' => 'Wallet Credited',
-                        'message' => 'Your wallet has been credited with €' . number_format($sellerAmount, 2) . ' for transaction #' . $transaction->reference_code . '. Commission of €' . number_format($commission, 2) . ' has been deducted.',
-                        'metadata' => [
-                            'transaction_id' => $transaction->id,
-                            'amount_credited' => $sellerAmount,
-                            'commission_deducted' => $commission,
-                            'buyer_name' => $user->name()
-                        ]
-                    ]);
+                    // Send notifications to both parties
+                    $this->createWalletPaymentNotification($user, $transaction, $paymentBreakdown);
+                    $this->createPaymentReceivedNotification($seller, $transaction, $paymentBreakdown);
 
                     return response()->json([
                         'success' => true,
@@ -1087,6 +1055,9 @@ class TransactionController extends Controller
             // Send email to buyer with PDF attachment
             Mail::to($user->email)->send(new TransactionInvoiceMail($invoice));
 
+            // Send notification to buyer about invoice issued
+            $this->createInvoiceIssuedNotification($user, $transaction, $invoice->invoice_number);
+
             // Return JSON response with redirect URL for frontend to handle
             return response()->json([
                 'success' => true,
@@ -1160,19 +1131,6 @@ class TransactionController extends Controller
         // Verify user has access to this transaction
         if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
             abort(403, 'Unauthorized access to transaction');
-        }
-
-        // Create payment success notification for the seller
-        if ($transaction->seller_id && $transaction->seller_id !== $user->id) {
-            $seller = User::find($transaction->seller_id);
-            if ($seller) {
-                create_payment_success_notification($seller, [
-                    'transaction_id' => $transaction->id,
-                    'amount' => $validated['amount'],
-                    'buyer_name' => $user->first_name,
-                    'product_title' => $transaction->product->title
-                ]);
-            }
         }
 
         // Get invoice number if this is an invoice payment
@@ -1458,6 +1416,32 @@ class TransactionController extends Controller
             Log::info('Saving transaction...');
             $transaction->save();
             Log::info('Transaction saved successfully');
+
+            // Send notification to the other party when transaction is confirmed
+            
+            if ($transaction->buyer_confirmed_at && $transaction->seller_confirmed_at) {
+                // Both parties confirmed - send notification to the creator (who needs to proceed)
+                $creator = $transaction->creator;
+                Log::info('Both parties confirmed - creator: ' . $creator->id . ' (' . $creator->name . ')');
+                Log::info('Current user is creator: ' . ($creator->id === $user->id ? 'yes' : 'no'));
+                
+                // Only send notification to creator if they are not the current user (who just confirmed)
+                if ($creator->id !== $user->id) {
+                    Log::info('Sending notification to creator: ' . $creator->id . ' (' . $creator->name . ')');
+                    $this->createTransactionConfirmationNotification($creator, $transaction);
+                } else {
+                    Log::info('Current user is creator, not sending notification to self');
+                }
+            } else {
+                // Only one party confirmed - this should not happen in normal flow since creator is auto-confirmed
+                // But let's handle it just in case
+                Log::warning('Only one party confirmed - this should not happen in normal flow', [
+                    'user_id' => $user->id,
+                    'user_role' => $transaction->buyer_id === $user->id ? 'buyer' : 'seller',
+                    'buyer_confirmed' => $transaction->buyer_confirmed_at ? 'yes' : 'no',
+                    'seller_confirmed' => $transaction->seller_confirmed_at ? 'yes' : 'no'
+                ]);
+            }
 
             if ($request->expectsJson()) {
                 return response()->json(['success' => true, 'message' => 'Transaction confirmed successfully.']);
@@ -2062,6 +2046,10 @@ class TransactionController extends Controller
                 'status' => \App\TransactionStatus::SHIPPED->value,
             ]);
 
+            // Send notification to buyer that item has been shipped
+            $buyer = $transaction->buyer;
+            $this->createShippingNotification($buyer, $transaction);
+
             $successMessage = 'Shipping details submitted successfully.';
             return $request->expectsJson() 
                 ? response()->json(['success' => true, 'message' => $successMessage, 'transaction' => $transaction])
@@ -2142,21 +2130,46 @@ class TransactionController extends Controller
                 $transaction->shipping->update($updateData);
             }
 
+            // Send notifications to both parties
+            $seller = $transaction->seller;
+            $buyer = $transaction->buyer;
+            
+            // Send delivery confirmation notification to seller
+            $this->createDeliveryConfirmationNotification($seller, $transaction);
+            
             // Send review request notifications to both parties
-            $otherParty = $transaction->getOtherParty($user->id);
-            if ($otherParty) {
-                create_review_request_notification($user, [
-                    'transaction_id' => $transaction->id,
-                    'other_party_name' => $otherParty->name,
-                    'other_party_id' => $otherParty->id
-                ]);
-                
-                create_review_request_notification($otherParty, [
-                    'transaction_id' => $transaction->id,
-                    'other_party_name' => $user->name,
-                    'other_party_id' => $user->id
-                ]);
-            }
+            $this->createBuyerReviewRequestNotification($buyer, $transaction);
+            $this->createSellerReviewRequestNotification($seller, $transaction);
+            
+            // Credit seller's wallet and send notification
+            $commissionService = new CommissionService();
+            $breakdown = $commissionService->calculatePaymentBreakdown($transaction, $seller);
+            $netAmount = $breakdown['productPrice'] - $breakdown['commission'];
+            
+            // Credit seller's wallet
+            $seller->balance = ($seller->balance ?? 0) + $netAmount;
+            $seller->save();
+            
+            // Create wallet transaction record for seller
+            WalletTransaction::create([
+                'user_id' => $seller->id,
+                'type' => 'transaction_credit',
+                'amount' => $netAmount,
+                'balance_before' => ($seller->balance ?? 0) - $netAmount,
+                'balance_after' => $seller->balance,
+                'status' => 'completed',
+                'description' => 'Payment received for transaction #' . $transaction->reference_code . ' - ' . $transaction->product->title,
+                'related_transaction_id' => $transaction->id,
+                'metadata' => [
+                    'payment_breakdown' => $breakdown,
+                    'commission_deducted' => $breakdown['commission'],
+                    'buyer_name' => $buyer->name()
+                ],
+                'processed_at' => now()
+            ]);
+            
+            // Send wallet credit notification to seller
+            $this->createWalletCreditNotification($seller, $transaction);
 
             $successMessage = 'Delivery confirmed successfully.';
             return $request->expectsJson() 

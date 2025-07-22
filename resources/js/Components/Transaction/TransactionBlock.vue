@@ -79,7 +79,7 @@ const refreshTransactionData = async () => {
     } catch (error) {
         console.error('Error refreshing transaction data:', error);
         // Fallback to page reload if refresh fails
-        window.location.reload();
+    window.location.reload();
     }
 };
 

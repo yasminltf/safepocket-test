@@ -227,21 +227,62 @@ class NotificationController extends Controller
      */
     private function handleNavigate(Notification $notification, Request $request): JsonResponse
     {
+        \Log::info('=== HANDLE NAVIGATE DEBUG ===');
+        \Log::info('Notification action buttons:', $notification->action_buttons ?? []);
+        
         $route = $notification->action_buttons[0]['route'] ?? null;
         $params = $notification->action_buttons[0]['params'] ?? [];
         
+        \Log::info('Route:', ['route' => $route]);
+        \Log::info('Params:', ['params' => $params]);
+        
+        // Fallback for old notifications that might still have transaction_id
+        if (!$route && isset($notification->action_buttons[0]['transaction_id'])) {
+            $transactionId = $notification->action_buttons[0]['transaction_id'];
+            $transaction = \App\Models\Transaction::find($transactionId);
+            
+            if ($transaction && $transaction->reference_code) {
+                $route = 'transaction.show';
+                $params = ['referenceCode' => $transaction->reference_code];
+                
+                \Log::info('Using fallback route generation:', [
+                    'transaction_id' => $transactionId,
+                    'reference_code' => $transaction->reference_code,
+                    'route' => $route,
+                    'params' => $params
+                ]);
+            }
+        }
+        
         if (!$route) {
+            \Log::error('Route not found in notification action buttons');
             return response()->json([
                 'success' => false,
                 'message' => 'Route not found',
             ], 400);
         }
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Redirecting',
-            'redirect' => route($route, $params),
-        ]);
+        try {
+            $redirectUrl = route($route, $params);
+            \Log::info('Generated redirect URL:', ['url' => $redirectUrl]);
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Redirecting',
+                'redirect' => $redirectUrl,
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Error generating route:', [
+                'route' => $route,
+                'params' => $params,
+                'error' => $e->getMessage()
+            ]);
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid route or parameters',
+            ], 400);
+        }
     }
 
     /**
@@ -254,4 +295,6 @@ class NotificationController extends Controller
             'unread_count' => Auth::user()->unreadNotificationsCount(),
         ]);
     }
+
+
 }

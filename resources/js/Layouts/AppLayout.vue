@@ -1,13 +1,15 @@
 <script setup>
-import { ref, provide } from 'vue';
+import { ref, provide, onMounted, onUnmounted } from 'vue';
 import Icon from '@/Components/Icon.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { useDarkMode } from '@/composables/useDarkMode';
 import { useI18n } from 'vue-i18n';
 import { usePushNotifications } from '@/composables/usePushNotifications';
+import { useNotificationPolling } from '@/composables/useNotificationPolling';
 import UpdatePrompt from '@/Components/UpdatePrompt.vue';
 import ToastContainer from '@/Components/ToastContainer.vue';
 import PushNotificationPrompt from '@/Components/PushNotificationPrompt.vue';
+import NotificationPopup from '@/Components/NotificationPopup.vue';
 
 const { t } = useI18n();
 const $page = usePage();
@@ -31,6 +33,25 @@ const { isDark } = useDarkMode();
 
 // Initialize push notifications
 const { isSupported, isPermissionGranted, initialize } = usePushNotifications();
+
+// Initialize notification polling
+const { 
+    showPopup, 
+    currentNotification, 
+    startPolling, 
+    stopPolling, 
+    closePopup 
+} = useNotificationPolling();
+
+// Start polling when component mounts
+onMounted(() => {
+    startPolling();
+});
+
+// Stop polling when component unmounts
+onUnmounted(() => {
+    stopPolling();
+});
 
 const menuItems = [
     { name: t('common.home'), icon: 'Home-2', route: route('dashboard'), url: '/dashboard', activeIcon: 'Component', showOnMobile: true, showOnDesktop: true },
@@ -133,5 +154,12 @@ const handleLogout = () => {
         <UpdatePrompt />
         <ToastContainer />
         <PushNotificationPrompt />
+        
+        <!-- Notification Popup -->
+        <NotificationPopup 
+            :show="showPopup" 
+            :notification="currentNotification" 
+            @close="closePopup" 
+        />
     </div>
 </template>

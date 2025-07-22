@@ -221,7 +221,18 @@ export default {
         enablePush: 'Enable Push Notifications',
         enablePushDescription: 'Get instant updates about transactions, payments, and messages even when the app is closed.',
         enable: 'Enable',
-        later: 'Later'
+        later: 'Later',
+        // New notification types
+        transaction_request: 'New Transaction Request',
+        buy_request: 'Buy Request',
+        transaction_confirmed: 'Transaction Confirmed',
+        invoice_issued: 'Invoice Issued',
+        payment_successful: 'Payment Successful',
+        payment_received: 'Payment Received',
+        item_shipped: 'Item Shipped',
+        delivery_confirmed: 'Delivery Confirmed',
+        review_request: 'Leave a Review',
+        wallet_credited: 'Wallet Credited'
     },
     level: {
         starter: 'Starter',

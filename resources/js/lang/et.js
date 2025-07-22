@@ -1082,7 +1082,18 @@ export default {
         mark_all_read_error: 'Teateid ei õnnestunud märkida loetuks',
         action_success: 'Tegevus õnnestus',
         action_error: 'Tegevus ebaõnnestus',
-        loading: 'Laadimine...'
+        loading: 'Laadimine...',
+        // New notification types
+        transaction_request: 'Uus Tehingutaotlus',
+        buy_request: 'Ostutaotlus',
+        transaction_confirmed: 'Tehing Kinnitatud',
+        invoice_issued: 'Arve Väljastatud',
+        payment_successful: 'Makse Õnnestus',
+        payment_received: 'Makse Vastu Võetud',
+        item_shipped: 'Kaup Saadetud',
+        delivery_confirmed: 'Tarnimine Kinnitatud',
+        review_request: 'Jäta Hinnang',
+        wallet_credited: 'Rahakott Krediteeritud'
     },
     review: {
         title: 'Kasutaja hinnangu leht',
