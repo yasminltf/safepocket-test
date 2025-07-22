@@ -1126,4 +1126,37 @@ export default {
         quality: 'Kvaliteet: Kui rahul olite toote/teenuse kvaliteediga?',
         timeliness: 'Õigeaegsus: Kui õigeaegne oli kasutaja oma osa tehingus täitmisel?'
     },
+    accountDeletion: {
+        title: 'Konto kustutamise juhised',
+        subtitle: 'Õppige, kuidas taotleda SafePocket konto ja seotud andmete kustutamist',
+        whatHappens: {
+            title: 'Mis juhtub, kui kustutate oma konto',
+            point1: 'Kõik teie isiklikud andmed kustutatakse meie süsteemidest jäädavalt',
+            point2: 'Teie tehingu ajalugu ja rahakoti saldo eemaldatakse jäädavalt',
+            point3: 'Kõik teie verifitseerimisdokumendid ja üles laaditud failid kustutatakse',
+            point4: 'Kaotate juurdepääsu kõigile SafePocket teenustele ja funktsioonidele'
+        },
+        requirements: {
+            title: 'Nõuded enne konto kustutamist',
+            point1: 'Teil ei tohi olla aktiivseid ega ootel tehinguid',
+            point2: 'Teie rahakoti saldo peab olema null (võtke kõigepealt kõik rahad välja)',
+            point3: 'Peate esitama kehtiva identifitseerimise verifitseerimise eesmärgil'
+        },
+        howToRequest: {
+            title: 'Kuidas taotleda konto kustutamist',
+            description: 'Konto ja seotud andmete kustutamise taotlemiseks võite võtta ühendust meie toe meeskonnaga järgmiste meetoditega:',
+            contactText: 'Konto ja seotud andmete kustutamise taotlemiseks võtke ühendust support{\'@\'}safepocket.eu või',
+            clickHere: 'klõpsake siin',
+            submitRequest: 'taotluse esitamiseks.'
+        },
+        processingTime: {
+            title: 'Töötlemisaeg',
+            description: 'Konto kustutamise taotlusi töödeldakse tavaliselt 30 päeva jooksul pärast teie taotluse vastuvõtmist. Saate kinnituse e-kirja, kui teie konto on edukalt kustutatud.'
+        },
+        contactInfo: {
+            title: 'Kontaktandmed',
+            description: 'Kui teil on küsimusi konto kustutamise kohta või vajate abi, võtke meiega ühendust:',
+            contactSupport: 'Võta ühendust toega'
+        }
+    },
 };
