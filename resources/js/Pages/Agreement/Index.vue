@@ -7,6 +7,10 @@ const isCollapsed = ref(false);
 const toggleMenu = () => {
     isCollapsed.value = !isCollapsed.value;
 };
+
+const openEmail = (email) => {
+    window.location.href = `mailto:${email}`;
+};
 </script>
 
 <template>
@@ -96,7 +100,7 @@ const toggleMenu = () => {
                 </section>
 
                 <section>
-                    <p><strong>{{ $t('agreement.contact.title') }}</strong> <a href="mailto:support@safepocket.eu" class="text-ex-blue hover:underline">support@safepocket.eu</a></p>
+                    <p><strong>{{ $t('agreement.contact.title') }}</strong> <a @click="openEmail('support@safepocket.eu')" class="text-ex-blue hover:underline cursor-pointer">support@safepocket.eu</a></p>
                 </section>
             </div>
         </div>
