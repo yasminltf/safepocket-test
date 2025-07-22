@@ -18,7 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\AddNotificationCount::class,
         ]);
 
-        //
+        // Register custom middleware aliases
+        $middleware->alias([
+            'verification.level' => \App\Http\Middleware\CheckVerificationLevel::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

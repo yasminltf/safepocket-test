@@ -9,25 +9,71 @@ import PhoneModal from '@/Components/Modals/PhoneModal.vue';
 
 const { t } = useI18n();
 
+const props = defineProps({
+    userLevel: {
+        type: String,
+        default: 'basic'
+    },
+    verificationStatus: {
+        type: Object,
+        default: () => ({
+            email: false,
+            phone: false,
+            biometric: false,
+            address: false
+        })
+    }
+});
+
 const expandedLevel = ref('starter');
 const showPhoneModal = ref(false);
+const showBiometricModal = ref(false);
 
-const userLevel = ref(2);
+// Calculate user's actual level based on verification status
+const calculateUserLevel = () => {
+    const { email, phone, biometric, address } = props.verificationStatus;
+    
+    // Check if user is trusted merchant (this would come from backend)
+    if (props.userLevel === 'trusted_merchant') {
+        return 4;
+    }
+    
+    // Check verification requirements for each level
+    if (phone && biometric && address) {
+        return 3; // Advanced
+    } else if (email && phone) {
+        return 2; // Intermediate
+    } else if (phone) {
+        return 1; // Basic/Starter
+    } else {
+        return 1; // Basic/Starter (default)
+    }
+};
+
+const userLevel = ref(calculateUserLevel());
 
 const getIconClass = (levelId) => {
     if (userLevel.value === levelId) {
+        // Current level - white/active color
         return 'dark:text-dark-ex-black3 text-ex-black3';
     } else if (userLevel.value > levelId) {
+        // Completed level - green color
         return 'dark:text-ex-success text-ex-success';
     } else {
+        // Future level - gray color
         return 'dark:text-dark-ex-gray4 text-ex-gray4';
     }
 };
 
 const getTextClass = (levelId) => {
-    if (userLevel.value >= levelId) {
+    if (userLevel.value === levelId) {
+        // Current level - white/active color
         return 'dark:text-dark-ex-black3 text-ex-black3';
+    } else if (userLevel.value > levelId) {
+        // Completed level - green color
+        return 'dark:text-ex-success text-ex-success';
     } else {
+        // Future level - gray color
         return 'dark:text-dark-ex-gray4 text-ex-gray4';
     }
 };
@@ -36,8 +82,9 @@ const levels = [
     {
         id: 1,
         name: t('level.starter'),
-        isActive: true,
-        isCompleted: true,
+        isActive: userLevel.value >= 1,
+        isCompleted: userLevel.value > 1,
+        requirements: ['email', 'phone'],
         abilities: [
             t('level.joiningInBuyingAndSellingTransactions'),
             t('level.createSalesTransaction'),
@@ -49,8 +96,9 @@ const levels = [
     {
         id: 2,
         name: t('level.intermediate'),
-        isActive: false,
-        isCompleted: false,
+        isActive: userLevel.value >= 2,
+        isCompleted: userLevel.value > 2,
+        requirements: ['email', 'phone'],
         abilities: [
             t('level.joiningInBuyingAndSellingTransactions'),
             t('level.createSalesTransaction'),
@@ -62,27 +110,30 @@ const levels = [
     {
         id: 3,
         name: t('level.advanced'),
-        isActive: false,
-        isCompleted: false,
+        isActive: userLevel.value >= 3,
+        isCompleted: userLevel.value > 3,
+        requirements: ['email', 'phone', 'biometric', 'address'],
         abilities: [
             t('level.joiningInBuyingAndSellingTransactions'),
             t('level.createSalesTransaction'),
-            t('level.theWalletAmountCannotBeWithdrawn'),
-            t('level.maximumOneOpenTransaction'),
-            t('level.maximumTransactionAmount2000Euros')
+            t('level.canWithdrawFunds'),
+            t('level.unlimitedOpenTransactions'),
+            t('level.maximumTransactionAmount5000Euros')
         ]
     },
     {
         id: 4,
         name: t('level.trustedMerchant'),
-        isActive: false,
+        isActive: userLevel.value >= 4,
         isCompleted: false,
+        requirements: ['email', 'phone', 'biometric', 'address', '98_percent_success_rate'],
         abilities: [
             t('level.joiningInBuyingAndSellingTransactions'),
             t('level.createSalesTransaction'),
-            t('level.theWalletAmountCannotBeWithdrawn'),
-            t('level.maximumOneOpenTransaction'),
-            t('level.maximumTransactionAmount5000Euros')
+            t('level.canWithdrawFunds'),
+            t('level.unlimitedOpenTransactions'),
+            t('level.maximumTransactionAmount10000Euros'),
+            t('level.lowerCommissionRate')
         ]
     }
 ];
@@ -137,8 +188,9 @@ const toggleLevel = (levelId) => {
                             >
                                 <div v-if="expandedLevel === level.id"
                                     class="mt-4 space-y-4">
-                                    <!-- Verification Buttons for Starter -->
+                                    <!-- Verification Status for Each Level -->
                                     <template v-if="level.id === 1">
+                                        <!-- Email Verification -->
                                         <div class="ml-16 p-4 dark:bg-dark-ex-white bg-ex-black1 border border-dark-ex-gray3 rounded-xl flex items-center justify-between">
                                             <div class="flex items-center gap-3">
                                                 <div class="dark:text-dark-ex-gray5 text-ex-gray5 mt-2"><Icon name="Message-3" size="xl" /></div>
@@ -146,20 +198,72 @@ const toggleLevel = (levelId) => {
                                             </div>
                                             <span class="text-ex-success font-semibold">{{ t('common.done') }}</span>
                                         </div>
-                                        <button @click="showPhoneModal = true"
+                                        
+                                        <!-- Phone Verification -->
+                                        <div v-if="props.verificationStatus.phone" class="ml-16 p-4 dark:bg-dark-ex-white bg-ex-black1 border border-dark-ex-gray3 rounded-xl flex items-center justify-between">
+                                            <div class="flex items-center gap-3">
+                                                <div class="dark:text-dark-ex-gray5 text-ex-gray5 mt-2"><Icon name="phone" size="xl" /></div>
+                                                <span class="text-white">{{ t('level.mobileNumberVerification') }}</span>
+                                            </div>
+                                            <span class="text-ex-success font-semibold">{{ t('common.done') }}</span>
+                                        </div>
+                                        <button v-else @click="showPhoneModal = true"
                                             class="ml-16 w-[calc(100%-64px)] p-4 dark:bg-dark-ex-black4 bg-ex-white border border-dark-ex-gray3 rounded-xl flex items-center justify-center">
                                             <span class="text-dark-ex-gray1 font-semibold">{{ t('level.mobileNumberVerification') }}</span>
                                             <Icon name="arrow-right-1" size="xl" class="text-dark-ex-gray5" />
                                         </button>
                                     </template>
 
-                                    <!-- Verification Link for Intermediate -->
+                                    <!-- ID Verification for Intermediate -->
                                     <template v-if="level.id === 2">
                                         <Link :href="route('profile.verification')"
                                             class="ml-16 w-[calc(100%-64px)] p-4 dark:bg-dark-ex-black4 bg-ex-white border border-dark-ex-gray3 rounded-xl flex items-center justify-center">
-                                            <span class="text-dark-ex-gray1 font-semibold">{{ t('level.verification') }}</span>
+                                            <span class="text-dark-ex-gray1 font-semibold">{{ t('level.idVerification') }}</span>
                                             <Icon name="arrow-right-1" size="xl" class="text-dark-ex-gray5" />
                                         </Link>
+                                    </template>
+
+                                    <!-- Address and Biometric for Advanced -->
+                                    <template v-if="level.id === 3">
+                                        <!-- Address Verification -->
+                                        <div v-if="props.verificationStatus.address" class="ml-16 p-4 dark:bg-dark-ex-white bg-ex-black1 border border-dark-ex-gray3 rounded-xl flex items-center justify-between">
+                                            <div class="flex items-center gap-3">
+                                                <div class="dark:text-dark-ex-gray5 text-ex-gray5 mt-2"><Icon name="location" size="xl" /></div>
+                                                <span class="text-white">{{ t('level.addressVerification') }}</span>
+                                            </div>
+                                            <span class="text-ex-success font-semibold">{{ t('common.done') }}</span>
+                                        </div>
+                                        <Link v-else :href="route('profile.address')"
+                                            class="ml-16 w-[calc(100%-64px)] p-4 dark:bg-dark-ex-black4 bg-ex-white border border-dark-ex-gray3 rounded-xl flex items-center justify-center">
+                                            <span class="text-dark-ex-gray1 font-semibold">{{ t('level.addressVerification') }}</span>
+                                            <Icon name="arrow-right-1" size="xl" class="text-dark-ex-gray5" />
+                                        </Link>
+                                        
+                                        <!-- Biometric Verification -->
+                                        <div v-if="props.verificationStatus.biometric" class="ml-16 p-4 dark:bg-dark-ex-white bg-ex-black1 border border-dark-ex-gray3 rounded-xl flex items-center justify-between">
+                                            <div class="flex items-center gap-3">
+                                                <div class="dark:text-dark-ex-gray5 text-ex-gray5 mt-2"><Icon name="fingerprint" size="xl" /></div>
+                                                <span class="text-white">{{ t('level.biometricVerification') }}</span>
+                                            </div>
+                                            <span class="text-ex-success font-semibold">{{ t('common.done') }}</span>
+                                        </div>
+                                        <button v-else @click="showBiometricModal = true"
+                                            class="ml-16 w-[calc(100%-64px)] p-4 dark:bg-dark-ex-black4 bg-ex-white border border-dark-ex-gray3 rounded-xl flex items-center justify-center">
+                                            <span class="text-dark-ex-gray1 font-semibold">{{ t('level.biometricVerification') }}</span>
+                                            <Icon name="arrow-right-1" size="xl" class="text-dark-ex-gray5" />
+                                        </button>
+                                    </template>
+
+                                    <!-- Trusted Merchant Requirements -->
+                                    <template v-if="level.id === 4">
+                                        <div class="ml-16 p-4 dark:bg-dark-ex-black4 bg-ex-white border border-dark-ex-gray3 rounded-xl">
+                                            <div class="text-dark-ex-gray1 font-semibold mb-2">{{ t('level.trustedMerchantRequirements') }}:</div>
+                                            <div class="space-y-1 text-sm text-dark-ex-gray5">
+                                                <div>• {{ t('level.allVerificationsComplete') }}</div>
+                                                <div>• {{ t('level.minimum98PercentSuccessRate') }}</div>
+                                                <div>• {{ t('level.adminApprovalRequired') }}</div>
+                                            </div>
+                                        </div>
                                     </template>
 
                                     <!-- Abilities Section -->

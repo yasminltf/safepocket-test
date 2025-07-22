@@ -389,14 +389,14 @@ const canExpandStep = () => {
                         <!-- Recipient Information -->
                         <div class="space-y-3">
                             <div class="flex justify-between items-center">
-                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('profile.address.recipient') }}:</span>
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('profile.addressDetails.recipient') }}:</span>
                                 <span class="font-semibold text-ex-black1 dark:text-dark-ex-black1">
                                     {{ transaction.delivery_details.recipient_name }}
                                 </span>
                             </div>
                             
                             <div class="flex justify-between items-center">
-                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('profile.address.phone') }}:</span>
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('profile.addressDetails.phone') }}:</span>
                                 <span class="text-ex-black1 dark:text-dark-ex-black1">
                                     {{ transaction.delivery_details.recipient_phone }}
                                 </span>
@@ -409,7 +409,7 @@ const canExpandStep = () => {
                         <!-- Address Information -->
                         <div class="space-y-3">
                             <div class="flex justify-between items-center" v-if="transaction.delivery_details.address_title">
-                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('profile.address.title') }}:</span>
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('profile.addressDetails.title') }}:</span>
                                 <span class="text-ex-black1 dark:text-dark-ex-black1">
                                     {{ transaction.delivery_details.address_title }}
                                 </span>

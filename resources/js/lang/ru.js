@@ -73,7 +73,49 @@ export default {
     profile: {
         title: 'Профиль',
         personalinformation: 'Личная информация',
-        level: 'Уровень',
+        level: {
+            basic: 'Базовая',
+                    intermediate: 'Средняя',
+        advanced: 'Продвинутая',
+            trustedMerchant: 'Доверенный Торговец',
+            joiningInBuyingAndSellingTransactions: 'Присоединение к покупкам и продажам',
+            createSalesTransaction: 'Создание сделки продажи',
+            theWalletAmountCannotBeWithdrawn: 'Сумму кошелька нельзя вывести.',
+            maximumOneOpenTransaction: 'Максимум одна открытая сделка',
+            maximumTransactionAmount500Euros: 'Максимальная сумма сделки 500 евро',
+            maximumTransactionAmount1000Euros: 'Максимальная сумма сделки 1000 евро',
+            maximumTransactionAmount2000Euros: 'Максимальная сумма сделки 2000 евро',
+            maximumTransactionAmount5000Euros: 'Максимальная сумма сделки 5000 евро',
+            maximumTransactionAmount10000Euros: 'Максимальная сумма сделки 10000 евро',
+            youCan: 'Вы можете:',
+            emailConfirmation: 'Подтверждение email',
+            mobileNumberVerification: 'Верификация мобильного номера',
+            verification: 'Верификация',
+            basicDescription: 'Требуется подтверждение email и телефона. Можно присоединяться к сделкам как покупатель или продавец, создавать сделки только как продавец.',
+            intermediateDescription: 'Требуется подтверждение email, телефона и ID. Можно создавать сделки как продавец. Может потребоваться биометрическая верификация.',
+            advancedDescription: 'Все требования среднего уровня плюс верификация адреса и биометрия. Полный доступ к созданию и присоединению к сделкам.',
+            trustedMerchantDescription: 'Все верификации завершены. Требуется 98%+ успешность. Неограниченные сделки с более высокими лимитами.',
+            requirements: 'Требования',
+            transactionLimits: 'Лимиты сделок',
+            maxAmount: 'Максимальная сумма',
+            maxTransactions: 'Максимум открытых сделок',
+            commissionRate: 'Комиссия',
+            canWithdraw: 'Может выводить средства',
+            requiresBiometric: 'Требует биометрию',
+            requiresBankAccount: 'Требует банковский счет',
+            requiresAddress: 'Требует верификацию адреса',
+            requiresIdVerification: 'Требует верификацию ID',
+            idVerification: 'Верификация ID',
+            addressVerification: 'Верификация адреса',
+            biometricVerification: 'Биометрическая верификация',
+            canWithdrawFunds: 'Может выводить средства',
+            unlimitedOpenTransactions: 'Неограниченные открытые сделки',
+            lowerCommissionRate: 'Сниженная комиссия',
+            trustedMerchantRequirements: 'Требования доверенного продавца',
+            allVerificationsComplete: 'Все верификации завершены',
+            minimum98PercentSuccessRate: 'Минимальный 98% успех',
+            adminApprovalRequired: 'Требуется одобрение администратора',
+        },
         verification: 'Верификация',
         address: 'Адрес',
         bank: 'Банк',
@@ -97,7 +139,7 @@ export default {
         dateOfBirth: 'Дата рождения',
         gender: 'Пол',
         profileImage: 'Фото профиля',
-        address: {
+        addressDetails: {
             recipient: 'Имя Получателя',
             phone: 'Телефон Получателя',
             title: 'Название Адреса'
@@ -285,7 +327,54 @@ export default {
         verified: 'Подтверждено',
         incomplete: 'Не Завершено',
         document: 'Документ',
-        countriesSupported: 'стран поддерживается'
+        countriesSupported: 'стран поддерживается',
+        methods: {
+            passport: 'Паспорт',
+            nationalId: 'Удостоверение Личности',
+            drivingLicense: 'Водительские Права'
+        },
+        passport: {
+            title: 'Верификация Паспорта',
+            welcomeDescription: 'Сделайте четкое фото вашего паспорта. Съемка камерой мобильного устройства улучшит качество фото.',
+            front: 'Передняя Сторона',
+            back: 'Задняя Сторона',
+            selfie: 'Селфи'
+        },
+        nationalId: {
+            title: 'Верификация Удостоверения Личности',
+            welcomeDescription: 'Сделайте четкое фото вашего удостоверения личности. Съемка камерой мобильного устройства улучшит качество фото.',
+            front: 'Передняя Сторона',
+            back: 'Задняя Сторона',
+            selfie: 'Селфи'
+        },
+        drivingLicense: {
+            title: 'Верификация Водительских Прав',
+            welcomeDescription: 'Сделайте четкое фото ваших водительских прав. Съемка камерой мобильного устройства улучшит качество фото.',
+            front: 'Передняя Сторона',
+            back: 'Задняя Сторона',
+            selfie: 'Селфи'
+        },
+        selfie: {
+            title: 'Верификация Селфи',
+            welcomeDescription: 'Запишите короткое видео, произнося фразу, показанную ниже. Это поможет нам проверить вашу личность.',
+            context: 'Произнесите эту фразу:',
+            shoutOut1: 'SafePocket - лучший!',
+            shoutOut2: 'Я люблю безопасные платежи!',
+            shoutOut3: 'Цифровой кошелек потрясающий!',
+            shoutOut4: 'SafePocket отличный!',
+            shoutOut5: 'Безопасные транзакции для всех!'
+        },
+        status: {
+            pending: 'В Ожидании',
+            verified: 'Подтверждено',
+            rejected: 'Отклонено'
+        },
+        submitting: 'Отправка вашей верификации...',
+        submissionFailed: 'Не удалось отправить верификацию. Пожалуйста, попробуйте снова.',
+        waitingConfirmation: {
+            title: 'Верификация в Процессе',
+            description: 'Ваша верификация обрабатывается. Это обычно занимает 24-48 часов. Мы уведомим вас, когда она будет завершена.'
+        }
     },
     wallet: {
         deposit: {

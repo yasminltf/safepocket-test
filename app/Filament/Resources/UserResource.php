@@ -18,6 +18,10 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Colors\Color;
 use Filament\Tables\Actions\ActionGroup;
+use Filament\Tables\Actions\Action;
+use App\Services\TrustedMerchantService;
+use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\TextInput;
 
 class UserResource extends Resource
 {
@@ -102,13 +106,43 @@ class UserResource extends Resource
                             ->step(0.01),
                         Forms\Components\Select::make('user_level')
                             ->options([
-                                'starter' => 'Starter',
+                                'basic' => 'Basic',
                                 'intermediate' => 'Intermediate',
                                 'advanced' => 'Advanced',
+                                'trusted_merchant' => 'Trusted Merchant',
                             ])
-                            ->default('starter'),
+                            ->default('basic'),
                     ])
                     ->columns(2),
+
+                Forms\Components\Section::make('Trusted Merchant Status')
+                    ->schema([
+                        Toggle::make('is_trusted_merchant')
+                            ->label('Trusted Merchant')
+                            ->helperText('Special status for users with 98%+ success rate'),
+                        
+                        TextInput::make('success_rate')
+                            ->numeric()
+                            ->step(0.01)
+                            ->suffix('%')
+                            ->helperText('Transaction success rate percentage'),
+                        
+                        TextInput::make('total_transactions')
+                            ->numeric()
+                            ->helperText('Total number of transactions'),
+                        
+                        TextInput::make('successful_transactions')
+                            ->numeric()
+                            ->helperText('Number of successful transactions'),
+                        
+                        TextInput::make('monthly_limit')
+                            ->numeric()
+                            ->prefix('€')
+                            ->step(0.01)
+                            ->helperText('Monthly transaction limit for trusted merchants'),
+                    ])
+                    ->columns(2)
+                    ->collapsible(),
 
                 Forms\Components\Section::make('Roles & Permissions')
                     ->schema([
@@ -150,9 +184,10 @@ class UserResource extends Resource
                 Tables\Columns\TextColumn::make('user_level')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
-                        'starter' => 'gray',
+                        'basic' => 'gray',
                         'intermediate' => 'warning',
                         'advanced' => 'success',
+                        'trusted_merchant' => 'purple',
                         default => 'gray',
                     }),
 
@@ -175,6 +210,18 @@ class UserResource extends Resource
                     ->boolean()
                     ->icon(fn ($state) => $state ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
                     ->color(fn ($state) => $state ? 'success' : 'danger')
+                    ->toggleable(),
+
+                Tables\Columns\IconColumn::make('is_trusted_merchant')
+                    ->label('Trusted Merchant')
+                    ->boolean()
+                    ->icon(fn ($state) => $state ? 'heroicon-o-star' : 'heroicon-o-x-circle')
+                    ->color(fn ($state) => $state ? 'warning' : 'gray')
+                    ->toggleable(),
+
+                Tables\Columns\TextColumn::make('success_rate')
+                    ->label('Success Rate')
+                    ->formatStateUsing(fn ($state) => $state ? number_format($state, 1) . '%' : 'N/A')
                     ->toggleable(),
 
                 Tables\Columns\TextColumn::make('balance')
@@ -202,9 +249,10 @@ class UserResource extends Resource
             ->filters([
                 SelectFilter::make('user_level')
                     ->options([
-                        'starter' => 'Starter',
+                        'basic' => 'Basic',
                         'intermediate' => 'Intermediate', 
                         'advanced' => 'Advanced',
+                        'trusted_merchant' => 'Trusted Merchant',
                     ]),
                 
                 TernaryFilter::make('email_verified_at')
@@ -225,6 +273,9 @@ class UserResource extends Resource
                         false: fn (Builder $query) => $query->whereDoesntHave('verification')->orWhereHas('verification', fn ($q) => $q->where('biometric_verified', false)),
                     ),
 
+                TernaryFilter::make('is_trusted_merchant')
+                    ->label('Trusted Merchant Status'),
+
                 SelectFilter::make('roles')
                     ->relationship('roles', 'name')
                     ->multiple()
@@ -234,6 +285,72 @@ class UserResource extends Resource
                 ActionGroup::make([
                     Tables\Actions\ViewAction::make(),
                     Tables\Actions\EditAction::make(),
+                    
+                    Action::make('approve_trusted_merchant')
+                        ->label('Approve Trusted Merchant')
+                        ->icon('heroicon-o-star')
+                        ->color('warning')
+                        ->requiresConfirmation()
+                        ->modalHeading('Approve Trusted Merchant')
+                        ->modalDescription('Are you sure you want to approve this user as a trusted merchant? This will give them higher transaction limits and lower commission rates.')
+                        ->modalSubmitActionLabel('Approve')
+                        ->visible(fn ($record) => !$record->is_trusted_merchant)
+                        ->action(function ($record) {
+                            $service = new TrustedMerchantService();
+                            $eligibility = $service->checkEligibility($record);
+                            
+                            if (!$eligibility['eligible']) {
+                                throw new \Exception('User is not eligible: ' . implode(', ', $eligibility['reasons']));
+                            }
+                            
+                            $service->approveTrustedMerchant($record, \Illuminate\Support\Facades\Auth::user());
+                            
+                            \Filament\Notifications\Notification::make()
+                                ->title('Trusted Merchant Approved')
+                                ->success()
+                                ->send();
+                        }),
+                    
+                    Action::make('revoke_trusted_merchant')
+                        ->label('Revoke Trusted Merchant')
+                        ->icon('heroicon-o-x-mark')
+                        ->color('danger')
+                        ->requiresConfirmation()
+                        ->modalHeading('Revoke Trusted Merchant')
+                        ->modalDescription('Are you sure you want to revoke trusted merchant status from this user?')
+                        ->modalSubmitActionLabel('Revoke')
+                        ->visible(fn ($record) => $record->is_trusted_merchant)
+                        ->action(function ($record) {
+                            $service = new TrustedMerchantService();
+                            $service->revokeTrustedMerchant($record);
+                            
+                            \Filament\Notifications\Notification::make()
+                                ->title('Trusted Merchant Status Revoked')
+                                ->success()
+                                ->send();
+                        }),
+                    
+                    Action::make('check_eligibility')
+                        ->label('Check Trusted Merchant Eligibility')
+                        ->icon('heroicon-o-magnifying-glass')
+                        ->color('info')
+                        ->visible(fn ($record) => !$record->is_trusted_merchant)
+                        ->action(function ($record) {
+                            $service = new TrustedMerchantService();
+                            $eligibility = $service->checkEligibility($record);
+                            
+                            $message = $eligibility['eligible'] 
+                                ? 'User is eligible for trusted merchant status!'
+                                : 'User is not eligible: ' . implode(', ', $eligibility['reasons']);
+                            
+                            $type = $eligibility['eligible'] ? 'success' : 'warning';
+                            
+                            \Filament\Notifications\Notification::make()
+                                ->title('Eligibility Check')
+                                ->body($message)
+                                ->{$type}()
+                                ->send();
+                        }),
                 ])
             ])
             ->bulkActions([
@@ -266,9 +383,10 @@ class UserResource extends Resource
                                         Infolists\Components\TextEntry::make('user_level')
                                             ->badge()
                                             ->color(fn (string $state): string => match ($state) {
-                                                'starter' => 'gray',
+                                                'basic' => 'gray',
                                                 'intermediate' => 'warning', 
                                                 'advanced' => 'success',
+                                                'trusted_merchant' => 'purple',
                                                 default => 'gray',
                                             }),
                                         Infolists\Components\TextEntry::make('balance')

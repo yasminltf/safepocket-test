@@ -288,6 +288,7 @@ class TransactionResource extends Resource
                     ->query(fn (Builder $query): Builder => $query->where('payment_deadline', '<', now())->where('status', '!=', 'successful')),
             ])
             ->actions([
+                Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make(),
             ])
             ->bulkActions([
@@ -314,26 +315,50 @@ class TransactionResource extends Resource
                                         Infolists\Components\TextEntry::make('type')
                                             ->badge()
                                             ->color(fn (string $state): string => match ($state) {
-                                                'buy' => 'success',
-                                                'sell' => 'warning',
+                                                'public' => 'success',
+                                                'private' => 'warning',
                                                 default => 'gray',
                                             }),
                                         Infolists\Components\TextEntry::make('status')
                                             ->badge()
-                                            ->color(fn (string $state): string => match ($state) {
-                                                'pending' => 'gray',
-                                                'payment' => 'warning',
-                                                'confirmation' => 'info',
-                                                'shipping' => 'info',
-                                                'delivery' => 'info',
-                                                'successful' => 'success',
-                                                'canceled' => 'danger',
-                                                'expired' => 'danger',
-                                                'refunded' => 'warning',
+                                            ->formatStateUsing(fn ($state) => match ($state) {
+                                                0 => 'Pending',
+                                                1 => 'Waiting Confirmation',
+                                                2 => 'Accepted',
+                                                3 => 'Rejected',
+                                                4 => 'Cancelled',
+                                                5 => 'Completed',
+                                                6 => 'Shipped',
+                                                7 => 'Delivered',
+                                                8 => 'Expired',
+                                                9 => 'Dispute',
+                                                10 => 'Refunded',
+                                                11 => 'Cancelled by Seller',
+                                                12 => 'Cancelled by Buyer',
+                                                13 => 'Cancelled by Admin',
+                                                14 => 'Cancelled by System',
+                                                default => 'Unknown',
+                                            })
+                                            ->color(fn ($state) => match ($state) {
+                                                0 => 'gray',
+                                                1 => 'warning',
+                                                2 => 'success',
+                                                3 => 'danger',
+                                                4, 11, 12, 13, 14 => 'danger',
+                                                5 => 'success',
+                                                6 => 'info',
+                                                7 => 'success',
+                                                8 => 'danger',
+                                                9 => 'warning',
+                                                10 => 'warning',
                                                 default => 'gray',
                                             }),
                                         Infolists\Components\TextEntry::make('created_at')
                                             ->dateTime(),
+                                        Infolists\Components\TextEntry::make('payment_completed_at')
+                                            ->label('Payment Completed')
+                                            ->dateTime()
+                                            ->color('success'),
                                     ]),
                                     Infolists\Components\Group::make([
                                         Infolists\Components\TextEntry::make('product.title')
@@ -347,6 +372,10 @@ class TransactionResource extends Resource
                                             ->label('Condition'),
                                         Infolists\Components\TextEntry::make('product.category.name')
                                             ->label('Category'),
+                                        Infolists\Components\TextEntry::make('product.link')
+                                            ->label('Product Link')
+                                            ->url(fn ($state) => $state)
+                                            ->openUrlInNewTab(),
                                     ]),
                                 ]),
                         ]),
@@ -356,19 +385,19 @@ class TransactionResource extends Resource
                     ->schema([
                         Infolists\Components\Grid::make(3)
                             ->schema([
-                                                                        Infolists\Components\TextEntry::make('buyer.name')
-                                            ->label('Buyer')
-                                            ->getStateUsing(fn($record) => $record->buyer?->name()),
-                                        Infolists\Components\TextEntry::make('seller.name')
-                                            ->label('Seller')
-                                            ->getStateUsing(fn($record) => $record->seller?->name()),
-                                        Infolists\Components\TextEntry::make('creator.name')
-                                            ->label('Created By')
-                                            ->getStateUsing(fn($record) => $record->creator?->name()),
+                                Infolists\Components\TextEntry::make('buyer.name')
+                                    ->label('Buyer')
+                                    ->getStateUsing(fn($record) => $record->buyer?->name()),
+                                Infolists\Components\TextEntry::make('seller.name')
+                                    ->label('Seller')
+                                    ->getStateUsing(fn($record) => $record->seller?->name()),
+                                Infolists\Components\TextEntry::make('creator.name')
+                                    ->label('Created By')
+                                    ->getStateUsing(fn($record) => $record->creator?->name()),
                             ]),
                     ]),
 
-                Infolists\Components\Section::make('Shipping & Delivery')
+                Infolists\Components\Section::make('Shipping Details')
                     ->schema([
                         Infolists\Components\Grid::make(2)
                             ->schema([
@@ -390,6 +419,50 @@ class TransactionResource extends Resource
                     ])
                     ->collapsible(),
 
+                Infolists\Components\Section::make('Shipping Record')
+                    ->schema([
+                        Infolists\Components\Grid::make(2)
+                            ->schema([
+                                Infolists\Components\TextEntry::make('shipping.tracking_code')
+                                    ->label('Tracking Code')
+                                    ->copyable(),
+                                Infolists\Components\TextEntry::make('shipping.website')
+                                    ->label('Shipping Website')
+                                    ->url(fn ($state) => $state)
+                                    ->openUrlInNewTab(),
+                                Infolists\Components\TextEntry::make('shipping.shipped_at')
+                                    ->label('Shipped At')
+                                    ->dateTime(),
+                                Infolists\Components\TextEntry::make('shipping.delivered_at')
+                                    ->label('Delivered At')
+                                    ->dateTime(),
+                            ]),
+                        Infolists\Components\TextEntry::make('shipping.description')
+                            ->label('Shipping Description')
+                            ->columnSpanFull(),
+                    ])
+                    ->collapsible()
+                    ->collapsed(),
+
+                Infolists\Components\Section::make('Files & Documents')
+                    ->schema([
+                        Infolists\Components\Grid::make(2)
+                            ->schema([
+                                Infolists\Components\TextEntry::make('shipping.receipt_path')
+                                    ->label('Shipping Receipt')
+                                    ->url(fn ($state) => $state ? '/storage/' . $state : null)
+                                    ->openUrlInNewTab()
+                                    ->formatStateUsing(fn ($state) => $state ? 'View Receipt' : 'No receipt'),
+                                Infolists\Components\TextEntry::make('shipping.delivery_image_path')
+                                    ->label('Delivery Image')
+                                    ->url(fn ($state) => $state ? '/storage/' . $state : null)
+                                    ->openUrlInNewTab()
+                                    ->formatStateUsing(fn ($state) => $state ? 'View Image' : 'No image'),
+                            ]),
+                    ])
+                    ->collapsible()
+                    ->collapsed(),
+
                 Infolists\Components\Section::make('Timeline & Deadlines')
                     ->schema([
                         Infolists\Components\Grid::make(2)
@@ -406,7 +479,23 @@ class TransactionResource extends Resource
                                     ->dateTime(),
                             ]),
                     ])
-                    ->collapsible(),
+                    ->collapsible()
+                    ->collapsed(),
+
+                Infolists\Components\Section::make('User Feedback')
+                    ->schema([
+                        Infolists\Components\Grid::make(2)
+                            ->schema([
+                                Infolists\Components\TextEntry::make('feedbacks_count')
+                                    ->label('Total Reviews')
+                                    ->getStateUsing(fn($record) => $record->feedbacks()->count()),
+                                Infolists\Components\TextEntry::make('buyer_feedback_count')
+                                    ->label('Buyer Reviews')
+                                    ->getStateUsing(fn($record) => $record->feedbacks()->where('reviewer_id', $record->buyer_id)->count()),
+                            ]),
+                    ])
+                    ->collapsible()
+                    ->collapsed(),
 
                 Infolists\Components\Section::make('Timestamps')
                     ->schema([
@@ -426,7 +515,7 @@ class TransactionResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            \App\Filament\Resources\TransactionResource\RelationManagers\UserFeedbackRelationManager::class,
         ];
     }
 
@@ -434,6 +523,7 @@ class TransactionResource extends Resource
     {
         return [
             'index' => Pages\ListTransactions::route('/'),
+            'view' => Pages\ViewTransaction::route('/{record}'),
             'edit' => Pages\EditTransaction::route('/{record}/edit'),
         ];
     }

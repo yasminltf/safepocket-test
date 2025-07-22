@@ -74,7 +74,49 @@ export default {
     profile: {
         title: 'Profiil',
         personalinformation: 'Isiklik informatsioon',
-        level: 'Tase',
+        level: {
+            basic: 'Põhiline',
+                    intermediate: 'Keskmine',
+        advanced: 'Täiendav',
+            trustedMerchant: 'Usaldusväärne Kaupmees',
+            joiningInBuyingAndSellingTransactions: 'Ostude ja müükide tehingute liitumine',
+            createSalesTransaction: 'Müügitehingu loomine',
+            theWalletAmountCannotBeWithdrawn: 'Rahakoti summat ei saa välja võtta.',
+            maximumOneOpenTransaction: 'Maksimaalselt üks avatud tehing',
+            maximumTransactionAmount500Euros: 'Maksimaalne tehingu summa 500 eurot',
+            maximumTransactionAmount1000Euros: 'Maksimaalne tehingu summa 1000 eurot',
+            maximumTransactionAmount2000Euros: 'Maksimaalne tehingu summa 2000 eurot',
+            maximumTransactionAmount5000Euros: 'Maksimaalne tehingu summa 5000 eurot',
+            maximumTransactionAmount10000Euros: 'Maksimaalne tehingu summa 10000 eurot',
+            youCan: 'Sa saad:',
+            emailConfirmation: 'E-posti kinnitamine',
+            mobileNumberVerification: 'Mobiilinumbri verifitseerimine',
+            verification: 'Verifitseerimine',
+            basicDescription: 'E-posti ja telefoni verifitseerimine on vajalik. Saab liituda tehingutega ostjana või müüjana, luua tehinguid ainult müüjana.',
+            intermediateDescription: 'E-posti, telefoni ja ID verifitseerimine on vajalik. Saab luua tehinguid müüjana. Võib vajada biomeetrilist verifitseerimist.',
+            advancedDescription: 'Kõik keskmise taseme nõuded pluss aadressi verifitseerimine ja biomeetria. Täielik juurdepääs tehingute loomiseks ja liitumiseks.',
+            trustedMerchantDescription: 'Kõik verifitseerimised on lõpetatud. 98%+ edu määr on vajalik. Piiramatud tehingud kõrgemate piirangutega.',
+            requirements: 'Nõuded',
+            transactionLimits: 'Tehingu piirangud',
+            maxAmount: 'Maksimaalne summa',
+            maxTransactions: 'Maksimaalsed avatud tehingud',
+            commissionRate: 'Komisjoni määr',
+            canWithdraw: 'Saab raha välja võtta',
+            requiresBiometric: 'Vajab biomeetrilist verifitseerimist',
+            requiresBankAccount: 'Vajab pangakontot',
+            requiresAddress: 'Vajab aadressi verifitseerimist',
+            requiresIdVerification: 'Vajab ID verifitseerimist',
+            idVerification: 'ID verifitseerimine',
+            addressVerification: 'Aadressi verifitseerimine',
+            biometricVerification: 'Biomeetriline verifitseerimine',
+            canWithdrawFunds: 'Saab raha välja võtta',
+            unlimitedOpenTransactions: 'Piiramatud avatud tehingud',
+            lowerCommissionRate: 'Madalam komisjonitasu',
+            trustedMerchantRequirements: 'Usaldusväärse kaupmehe nõuded',
+            allVerificationsComplete: 'Kõik verifitseerimised on lõpetatud',
+            minimum98PercentSuccessRate: 'Minimaalne 98% edu määr',
+            adminApprovalRequired: 'Admin kinnitamine vajalik',
+        },
         verification: 'Kinnitamine',
         address: 'Aadress',
         bank: 'Pank',
@@ -98,7 +140,7 @@ export default {
         dateOfBirth: 'Sünniaeg',
         gender: 'Sugu',
         profileImage: 'Profiilipilt',
-        address: {
+        addressDetails: {
             recipient: 'Saaja Nimi',
             phone: 'Saaja Telefon',
             title: 'Aadressi Pealkiri'
@@ -289,7 +331,54 @@ export default {
         verified: 'Kinnitatud',
         incomplete: 'Pooleli',
         document: 'Dokument',
-        countriesSupported: 'riiki toetatud'
+        countriesSupported: 'riiki toetatud',
+        methods: {
+            passport: 'Pass',
+            nationalId: 'ID-kaart',
+            drivingLicense: 'Juhiluba'
+        },
+        passport: {
+            title: 'Passi verifitseerimine',
+            welcomeDescription: 'Tee selge foto oma passist. Kaamera pildistamine mobiiliseadmega parandab foto kvaliteeti.',
+            front: 'Esikülg',
+            back: 'Tagakülg',
+            selfie: 'Selfie'
+        },
+        nationalId: {
+            title: 'ID-kaardi verifitseerimine',
+            welcomeDescription: 'Tee selge foto oma ID-kaardist. Kaamera pildistamine mobiiliseadmega parandab foto kvaliteeti.',
+            front: 'Esikülg',
+            back: 'Tagakülg',
+            selfie: 'Selfie'
+        },
+        drivingLicense: {
+            title: 'Juhiloa verifitseerimine',
+            welcomeDescription: 'Tee selge foto oma juhiloast. Kaamera pildistamine mobiiliseadmega parandab foto kvaliteeti.',
+            front: 'Esikülg',
+            back: 'Tagakülg',
+            selfie: 'Selfie'
+        },
+        selfie: {
+            title: 'Selfie verifitseerimine',
+            welcomeDescription: 'Salvesta lühike video endast, öeldes allpool näidatud fraasi. See aitab meil teie identiteeti kontrollida.',
+            context: 'Öelge see fraas:',
+            shoutOut1: 'SafePocket on parim!',
+            shoutOut2: 'Ma armastan turvalisi makseid!',
+            shoutOut3: 'Digitaalne rahakott on hämmastav!',
+            shoutOut4: 'SafePocket on suurepärane!',
+            shoutOut5: 'Turvalised tehingud kõigile!'
+        },
+        status: {
+            pending: 'Ootel',
+            verified: 'Kinnitatud',
+            rejected: 'Tagasi lükatud'
+        },
+        submitting: 'Teie verifitseerimist esitatakse...',
+        submissionFailed: 'Verifitseerimise esitamine ebaõnnestus. Palun proovige uuesti.',
+        waitingConfirmation: {
+            title: 'Verifitseerimine pooleli',
+            description: 'Teie verifitseerimist töödeldakse. See võtab tavaliselt 24-48 tundi. Teavitame teid, kui see on valmis.'
+        }
     },
     wallet: {
         deposit: {

@@ -283,7 +283,15 @@ const handleConfirmation = async (confirm) => {
                 modalState.value.confirmation = false;
             }
         } catch (error) {
-            showError(error.response?.data?.message || t('toast.genericError'));
+            // Handle Inertia response with session errors
+            if (error.response?.data?.errors?.general) {
+                const errorMessage = error.response.data.errors.general[0];
+                showError(errorMessage);
+            } else if (error.response?.data?.message) {
+                showError(error.response.data.message);
+            } else {
+                showError(t('toast.genericError'));
+            }
             modalState.value.confirmation = false;
         }
     } else {
@@ -298,7 +306,15 @@ const handleConfirmation = async (confirm) => {
                 modalState.value.confirmation = false;
             }
         } catch (error) {
-            showError(error.response?.data?.message || t('toast.genericError'));
+            // Handle Inertia response with session errors
+            if (error.response?.data?.errors?.general) {
+                const errorMessage = error.response.data.errors.general[0];
+                showError(errorMessage);
+            } else if (error.response?.data?.message) {
+                showError(error.response.data.message);
+            } else {
+                showError(t('toast.genericError'));
+            }
             modalState.value.confirmation = false;
         }
     }

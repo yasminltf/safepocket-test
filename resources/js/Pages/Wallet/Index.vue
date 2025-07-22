@@ -5,11 +5,18 @@ import FilterModal from '@/Components/Modals/FilterModal.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import { Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import { useToast } from '@/composables/useToast.js';
 
 const props = defineProps({
     balance: Number,
-    transactions: Array
+    transactions: Array,
+    canWithdraw: {
+        type: Boolean,
+        default: false
+    }
 });
+
+const { showToast } = useToast();
 
 const balance = props.balance;
 const showFilters = ref(false);
@@ -62,6 +69,15 @@ const completedTransactions = props.transactions.filter(tx => tx.status === 'com
 const toggleFilters = () => {
     showFilters.value = !showFilters.value;
 };
+
+const handleWithdrawClick = () => {
+    if (!props.canWithdraw) {
+        showToast('error', 'Withdrawal requires advanced verification level. Please complete your biometric verification and upgrade your account to access withdrawals.');
+        return;
+    }
+    // If can withdraw, navigate to withdraw page
+    window.location.href = route('wallet.withdraw');
+};
 </script>
 
 <template>
@@ -94,11 +110,13 @@ const toggleFilters = () => {
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
-                        <Link :href="route('wallet.withdraw')"
-                            class="bg-white dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 text-ex-error py-2 px-4 rounded-xl flex items-center justify-center">
-                        <Icon name="Arrow---Up" size="xl" class="mr-auto text-ex-error dark:text-white" />
-                        <span class="ml-2">{{ $t('wallet.index.withdraw') }}</span>
-                        </Link>
+                        <div @click="handleWithdrawClick" 
+                            :class="canWithdraw ? 'bg-white dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 text-ex-error cursor-pointer hover:bg-ex-gray1 dark:hover:bg-ex-black2' : 'bg-ex-gray2 dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 text-ex-gray5 cursor-pointer hover:bg-ex-gray3 dark:hover:bg-ex-black1'"
+                            class="py-2 px-4 rounded-xl flex items-center justify-center transition-colors duration-200">
+                            <Icon name="Arrow---Up" size="xl" :class="canWithdraw ? 'mr-auto text-ex-error dark:text-white' : 'mr-auto text-ex-gray5'" />
+                            <span class="ml-2">{{ $t('wallet.index.withdraw') }}</span>
+                            <Icon v-if="!canWithdraw" name="lock-7" size="sm" class="ml-2 text-ex-gray5" />
+                        </div>
                         <Link :href="route('wallet.deposit')"
                             class="bg-ex-success dark:bg-ex-success text-white py-2 px-4 rounded-xl flex items-center justify-center">
                         <span>{{ $t('wallet.index.deposit') }}</span>

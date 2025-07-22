@@ -44,14 +44,20 @@ class UserVerification extends Model
      */
     public function getUserLevelAttribute()
     {
-        if ($this->phone_verified && $this->biometric_verified && $this->address_verified) {
+        // Check if user is a trusted merchant first
+        if ($this->user->is_trusted_merchant) {
+            return 'trusted_merchant';
+        }
+        
+        // Check verification requirements for each level
+        if ($this->phone_verified && $this->biometric_verified && $this->address_verified && $this->verification_status === 'approved') {
             return 'advanced';
-        } elseif ($this->phone_verified && $this->biometric_verified) {
+        } elseif ($this->phone_verified && $this->biometric_verified && $this->verification_status === 'approved') {
             return 'intermediate';
         } elseif ($this->phone_verified) {
-            return 'starter';
+            return 'basic';
         } else {
-            return 'starter';
+            return 'basic';
         }
     }
     
@@ -60,8 +66,77 @@ class UserVerification extends Model
      */
     public function updateUserLevel()
     {
+        $newLevel = $this->getUserLevelAttribute();
+        
         $this->user->update([
-            'user_level' => $this->getUserLevelAttribute()
+            'user_level' => $newLevel
         ]);
+        
+        // If user meets advanced requirements, check for trusted merchant eligibility
+        if ($newLevel === 'advanced') {
+            $this->checkTrustedMerchantEligibility();
+        }
+    }
+    
+    /**
+     * Check if user is eligible for trusted merchant status
+     */
+    public function checkTrustedMerchantEligibility()
+    {
+        $user = $this->user;
+        
+        // Calculate success rate
+        $totalTransactions = $user->total_transactions;
+        $successfulTransactions = $user->successful_transactions;
+        
+        if ($totalTransactions >= 10) { // Minimum 10 transactions
+            $successRate = ($successfulTransactions / $totalTransactions) * 100;
+            
+            // Update success rate
+            $user->update([
+                'success_rate' => round($successRate, 2)
+            ]);
+            
+            // Check if eligible for trusted merchant (98% success rate)
+            if ($successRate >= 98.0 && $this->allVerificationsComplete()) {
+                // User is eligible but needs admin approval
+                // This will be handled by admin panel
+            }
+        }
+    }
+    
+    /**
+     * Check if all verifications are complete
+     */
+    public function allVerificationsComplete()
+    {
+        return $this->phone_verified && 
+               $this->biometric_verified && 
+               $this->address_verified && 
+               $this->verification_status === 'approved';
+    }
+    
+    /**
+     * Check if user has verified bank account
+     */
+    public function hasVerifiedBankAccount()
+    {
+        return $this->user->bankAccounts()->where('status', 'verified')->exists();
+    }
+    
+    /**
+     * Get verification progress percentage
+     */
+    public function getVerificationProgressAttribute()
+    {
+        $totalChecks = 4; // phone, biometric, address, id_verification
+        $completedChecks = 0;
+        
+        if ($this->phone_verified) $completedChecks++;
+        if ($this->biometric_verified) $completedChecks++;
+        if ($this->address_verified) $completedChecks++;
+        if ($this->verification_status === 'approved') $completedChecks++;
+        
+        return round(($completedChecks / $totalChecks) * 100);
     }
 } 

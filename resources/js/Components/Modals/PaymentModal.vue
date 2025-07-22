@@ -6,6 +6,7 @@ import PaymentPinModal from './PaymentPinModal.vue';
 import PaymentConfirmModal from './PaymentConfirmModal.vue';
 import PaymentSuccessModal from './PaymentSuccessModal.vue';
 import axios from 'axios';
+import { router } from '@inertiajs/vue3';
 
 const props = defineProps({
     show: {
@@ -117,14 +118,17 @@ const handlePaymentSuccess = (paymentData) => {
     
     // For wallet payments, redirect to success page like invoice payments
     if (paymentData.method === 'wallet') {
-        // Redirect to payment success page with receipt information
-        window.location.href = route('transaction.payment.success') + '?' + new URLSearchParams({
+        // Use Inertia router to redirect to payment success page with receipt information
+        const params = new URLSearchParams({
             transactionId: props.transaction.id,
             amount: paymentData.amount,
             method: paymentData.method,
             receiptNumber: paymentData.receiptNumber || '',
             email: paymentData.email || props.transaction.buyer?.email || ''
         });
+        
+        // Use Inertia router for proper navigation
+        router.visit(route('transaction.payment.success') + '?' + params.toString());
     } else {
         emit('payment-success', paymentData);
         closeModal();
