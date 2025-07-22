@@ -15,16 +15,21 @@ const selectedPaymentMethod = ref(null);
 const isLoading = ref(false);
 
 const paymentMethods = [
-    { id: 'onlineBanking', name: 'Online Banking', icon: 'bank', fee: 1, disabled: true },
-    { id: 'card', name: 'Visa/Mastercard', icon: 'card', fee: 1, disabled: true },
-    { id: 'invoice', name: 'Payment By Invoice', icon: 'document-text', fee: 0, disabled: false }
+    { id: 'onlineBanking', name: 'Online Banking', icon: 'bank', fee: 1, disabled: false, comingSoon: true },
+    { id: 'card', name: 'Visa/Mastercard', icon: 'card', fee: 1, disabled: false, comingSoon: true },
+    { id: 'invoice', name: 'Payment By Invoice', icon: 'document-text', fee: 0, disabled: false, comingSoon: false }
 ];
 
 const buttonText = computed(() => {
     if (!depositAmount.value) return t('wallet.deposit.next');
+    
+    const selectedMethod = paymentMethods.find(m => m.id === selectedPaymentMethod.value);
+    if (selectedMethod?.comingSoon) {
+        return t('wallet.deposit.comingSoon') || 'Coming Soon';
+    }
+    
     const amount = Number(depositAmount.value);
-    const fee = selectedPaymentMethod.value ? 
-        paymentMethods.find(m => m.id === selectedPaymentMethod.value)?.fee || 0 : 0;
+    const fee = selectedMethod?.fee || 0;
     return `${t('wallet.deposit.totalPay')} ${t('currency.euro')}${(amount + fee).toLocaleString()}`;
 });
 
@@ -33,9 +38,10 @@ const handleNext = async () => {
         return;
     }
 
-    // Only allow invoice payment for now
-    if (selectedPaymentMethod.value !== 'invoice') {
-        showError(t('wallet.deposit.onlyInvoiceAllowed'));
+    // Check if selected method is coming soon
+    const selectedMethod = paymentMethods.find(m => m.id === selectedPaymentMethod.value);
+    if (selectedMethod?.comingSoon) {
+        showError(t('wallet.deposit.comingSoonMessage') || 'This payment method will be available soon!');
         return;
     }
 
@@ -126,7 +132,8 @@ const handleNext = async () => {
                             <div class="flex items-center space-x-4">
                                 <div :class="{
                                     'text-ex-gray5 dark:text-ex-gray0': selectedPaymentMethod !== method.id && !method.disabled,
-                                    'text-ex-success dark:text-dark-ex-success': selectedPaymentMethod === method.id && !method.disabled,
+                                    'text-ex-success dark:text-dark-ex-success': selectedPaymentMethod === method.id && !method.disabled && !method.comingSoon,
+                                    'text-ex-warning dark:text-dark-ex-warning': selectedPaymentMethod === method.id && method.comingSoon,
                                     'text-ex-gray4 dark:text-dark-ex-gray4': method.disabled
                                 }">
                                     <Icon :name="method.icon" size="2xl" />
@@ -136,7 +143,7 @@ const handleNext = async () => {
                                         'text-ex-black1 dark:text-ex-white': !method.disabled,
                                         'text-ex-gray4 dark:text-dark-ex-gray4': method.disabled
                                     }">{{ method.name }}</span>
-                                    <span v-if="method.disabled" class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('wallet.deposit.comingSoon') }}</span>
+                                    <span v-if="method.comingSoon" class="text-ex-warning dark:text-dark-ex-warning text-sm">{{ $t('wallet.deposit.comingSoon') }}</span>
                                 </div>
                             </div>
                             <div class="flex items-center space-x-2">
@@ -148,13 +155,18 @@ const handleNext = async () => {
                                     class="w-6 h-6 rounded-full border-2 flex items-center justify-center"
                                     :class="{
                                         'border-ex-success dark:border-dark-ex-success': selectedPaymentMethod === method.id && !method.disabled,
+                                        'border-ex-warning dark:border-dark-ex-warning': selectedPaymentMethod === method.id && method.comingSoon,
                                         'border-ex-gray2 dark:border-ex-black2': selectedPaymentMethod !== method.id || method.disabled,
                                         'border-ex-gray4 dark:border-dark-ex-gray4': method.disabled
                                     }"
                                 >
                                     <div
-                                        v-if="selectedPaymentMethod === method.id && !method.disabled"
+                                        v-if="selectedPaymentMethod === method.id && !method.disabled && !method.comingSoon"
                                         class="w-3 h-3 rounded-full bg-ex-success dark:bg-dark-ex-success"
+                                    ></div>
+                                    <div
+                                        v-if="selectedPaymentMethod === method.id && method.comingSoon"
+                                        class="w-3 h-3 rounded-full bg-ex-warning dark:bg-dark-ex-warning"
                                     ></div>
                                 </div>
                             </div>
@@ -168,7 +180,8 @@ const handleNext = async () => {
                     @click="handleNext"
                     class="w-full py-4 rounded-xl font-medium text-lg transition-all duration-200 flex items-center justify-center"
                     :class="{
-                        'bg-ex-success dark:bg-dark-ex-success text-white': depositAmount && selectedPaymentMethod && !isLoading,
+                        'bg-ex-success dark:bg-dark-ex-success text-white': depositAmount && selectedPaymentMethod && !isLoading && !paymentMethods.find(m => m.id === selectedPaymentMethod)?.comingSoon,
+                        'bg-ex-warning dark:bg-dark-ex-warning text-white': depositAmount && selectedPaymentMethod && !isLoading && paymentMethods.find(m => m.id === selectedPaymentMethod)?.comingSoon,
                         'bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray5 dark:text-ex-gray0': !depositAmount || !selectedPaymentMethod || isLoading
                     }"
                     :disabled="!depositAmount || !selectedPaymentMethod || isLoading"

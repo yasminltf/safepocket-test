@@ -395,6 +395,7 @@ export default {
             totalPay: 'Maksta kokku',
             next: 'Edasi',
             comingSoon: 'Tuleb varsti',
+            comingSoonMessage: 'See makseviis on saadaval varsti!',
             onlyInvoiceAllowed: 'Praegu on saadaval ainult arve makseviis.',
             invoiceSent: 'Arve on saadetud teie e-posti aadressile: {email}',
             invoiceSuccess: 'Sissemakse arve loodud edukalt!',

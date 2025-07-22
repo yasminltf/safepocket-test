@@ -519,6 +519,7 @@ export default {
             totalPay: 'Total Pay',
             next: 'Next',
             comingSoon: 'Coming Soon',
+            comingSoonMessage: 'This payment method will be available soon!',
             onlyInvoiceAllowed: 'Only payment by invoice is currently available.',
             invoiceSent: 'Invoice has been sent to your email address: {email}',
             invoiceSuccess: 'Deposit invoice created successfully!',

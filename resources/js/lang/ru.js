@@ -391,6 +391,7 @@ export default {
             totalPay: 'Итого к Оплате',
             next: 'Далее',
             comingSoon: 'Скоро',
+            comingSoonMessage: 'Этот способ оплаты будет доступен скоро!',
             onlyInvoiceAllowed: 'В настоящее время доступна только оплата по счету.',
             invoiceSent: 'Счет отправлен на ваш email: {email}',
             invoiceSuccess: 'Счет на пополнение создан успешно!',
