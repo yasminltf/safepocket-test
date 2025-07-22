@@ -136,7 +136,6 @@ const exitAnimations = () => {
     exitTimeline.to('.navigation', { duration: 3, padding: 20 }, '<');
     exitTimeline.fromTo('.animate-fade-entrance', { y: 0 }, { y: '-1000%' }, '<');
     exitTimeline.fromTo('.animate-slide-in-bottom', { y: 0 }, { y: '1000%' }, '<');
-    exitTimeline.to('.hero-section-bg-wrapper', { backgroundColor: 'transparent' }, '<');
     exitTimeline.fromTo(
         '.left-hand',
         {
@@ -206,7 +205,15 @@ const exitAnimations = () => {
         {opacity: 0, scale: 0.5, duration: 1},
         '<'
     );
+    exitTimeline.to('.hero-section-bg-wrapper', { backgroundColor: 'transparent' }, '<');
     exitTimeline.fromTo('.navigation-item, .navigation-item i, .logo-name', {color: 'white'}, {color: '#1E1E1E'}, '<');
+    exitTimeline.fromTo('.mobile-menu-icon svg g rect', {fill: 'white'}, {fill: 'black'}, '<');
+
+    if (isMobile)
+    {
+        exitTimeline.fromTo('.navigation', {backgroundColor: 'transparent', boxShadow: 'unset'}, {backgroundColor: '#D0FFF3', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)'}, '<');
+    }
+
     exitTimeline.fromTo('.navigation', {borderColor: '#FFFFFF1A'}, {borderColor: '#0000001A'}, '<');
     exitTimeline.fromTo('#hero', {zIndex: 10}, {zIndex: 0}, '>');
 
@@ -243,6 +250,18 @@ onMounted(() => {
     });
 });
 
+const selectedRole = ref('seller');
+const roleSelectorClicked = ref(false);
+
+const changeRole = (role) => {
+    selectedRole.value =  role;
+    roleSelectorClicked.value = false;
+};
+
+const toggleRoleSelector = () => {
+  roleSelectorClicked.value = !roleSelectorClicked.value;
+};
+
 onUnmounted(() => {
     clearInterval(carouselInterval);
 });
@@ -268,15 +287,18 @@ onUnmounted(() => {
                 <div class="relative animate-fade-entrance flex items-center justify-center">
                     <!-- Transaction Form -->
                     <div class="max-[400px]:gap-[10px] max-[400px]:py-0 max-[400px]:px-[14px] flex flex-col w-max min-[800px]:flex-row min-[800px]::items-center gap-5 min-[800px]::gap-3.5 px-[clamp(12px,1vw,20px)] py-[clamp(10px,1vw,16px)] bg-black/10 backdrop-blur-sm p-3 rounded-[32px]">
-                        <div class="relative w-full md:w-auto flex items-center gap-3.5 md:flex-shrink-0 overflow-hidden">
+                        <div class="relative w-full md:w-auto flex items-center gap-3.5 md:flex-shrink-0">
                             <span class="max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)] font-medium text-white">{{ lang.landing.hero.im }}</span>
-                            <div class="flex items-center justify-between gap-[2px]">
-                                <select
-                                    class="w-max bg-none appearance-none bg-transparent max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)] text-white p-0 font-bold border-none">
-                                    <option value="seller">{{ lang.landing.hero.sellerOption }}</option>
-                                    <option value="buyer">{{ lang.landing.hero.buyerOption }}</option>
-                                </select>
-                                <svg width="23" height="22" viewBox="0 0 23 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <div class="flex cursor-pointer items-center justify-between gap-[2px] relative">
+                                <span @click.stop="toggleRoleSelector" class="w-max bg-none appearance-none bg-transparent max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)] text-white p-0 font-bold border-none">
+                                    {{ selectedRole === 'seller' ? lang.landing.hero.sellerOption : lang.landing.hero.buyerOption }}
+                                </span>
+                                <div v-if="roleSelectorClicked" class="absolute rounded-[8px] py-2.5 lg:w-[10vw] w-[100px] z-[99] top-[38px] flex flex-col gap-[5px] bg-[#0B2526]">
+                                    <span @click="changeRole('seller')" class="max-[400px]:text-[14px] cursor-pointer hover:bg-[#0B2526]/30 text-[clamp(14px,1.4vw,22px)] text-white font-bold">{{ lang.landing.hero.sellerOption }}</span>
+                                    <span @click="changeRole('buyer')" class="max-[400px]:text-[14px] cursor-pointer hover:bg-[#0B2526]/30 text-[clamp(14px,1.4vw,22px)] text-white font-bold">{{ lang.landing.hero.buyerOption }}</span>
+                                </div>
+                                <input type="hidden" v-model="selectedRole" />
+                                <svg @click.stop="toggleRoleSelector" width="23" height="22" viewBox="0 0 23 22" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <mask id="mask0_3501_58612" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="23" height="22">
                                         <g clip-path="url(#clip0_3501_58612)">
                                             <path d="M10.3799 15.2257C10.2123 15.0973 10.0514 14.9604 9.89774 14.8156C8.38818 13.2573 7.14344 11.4629 6.21274 9.5031C6.03562 9.21088 5.94113 8.87606 5.93936 8.53436C5.93758 8.19265 6.02858 7.85687 6.20265 7.56282C6.37672 7.26877 6.62733 7.02748 6.92776 6.86468C7.22819 6.70187 7.56718 6.62366 7.90857 6.63838C9.06196 6.47219 10.2268 6.39813 11.3919 6.41691C12.5225 6.4065 13.6526 6.47183 14.7745 6.61248C15.1884 6.68465 15.596 6.78917 15.9936 6.92507C16.2632 7.05934 16.4905 7.26532 16.6506 7.52038C16.8107 7.77543 16.8973 8.06968 16.9011 8.3708V8.42258C16.83 8.8411 16.7037 9.24831 16.5252 9.6335C15.5994 11.5497 14.3706 13.304 12.8862 14.8289C12.4914 15.2303 11.9764 15.4916 11.4194 15.5733C11.0417 15.5906 10.6712 15.4667 10.3799 15.2257Z" fill="#717375"/>
@@ -470,7 +492,7 @@ onUnmounted(() => {
                 </div>
 
                 <!-- Carousel Section with Hands -->
-                <div class="relative w-screen -mx-[calc((100vw-100%)/2)]">
+                <div class="relative w-screen -mx-[calc((100vw-100%)/2)] -z-[1]">
                     <div class="flex items-center justify-center px-4 md:px-8">
 
                         <!-- Carousel -->

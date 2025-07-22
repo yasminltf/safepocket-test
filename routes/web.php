@@ -17,6 +17,7 @@ use App\Http\Controllers\SecurityController;
 use App\Http\Controllers\SupportController;
 use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\Admin\PrivateFileController;
 
 Route::get('/', function () {
     // return Inertia::render('Welcome', [
@@ -78,7 +79,7 @@ Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSucce
     Route::post('/profile/address', [ProfileController::class, 'storeAddress'])->name('profile.address.store');
     Route::get('/profile/address/{id}', [ProfileController::class, 'addressDetail'])->name('profile.address.detail');
     Route::get('/profile/bank', [ProfileController::class, 'bank'])->name('profile.bank');
-    
+
     // Bank account API routes
     Route::get('/api/bank-accounts', [\App\Http\Controllers\BankAccountController::class, 'index'])->name('api.bank-accounts.index');
     Route::post('/api/bank-accounts', [\App\Http\Controllers\BankAccountController::class, 'store'])->name('api.bank-accounts.store');
@@ -181,11 +182,11 @@ Route::get('/verification-files/{filename}', [\App\Http\Controllers\AdminVerific
 // Simple file serving route for admin panel
 Route::get('/admin-files/{filename}', function ($filename) {
     $path = storage_path('app/private/' . $filename);
-    
+
     if (!file_exists($path)) {
         abort(404, 'File not found');
     }
-    
+
     // Determine content type based on file extension
     $extension = pathinfo($filename, PATHINFO_EXTENSION);
     $contentType = match ($extension) {
@@ -199,7 +200,7 @@ Route::get('/admin-files/{filename}', function ($filename) {
         'webm' => 'video/webm',
         default => 'application/octet-stream',
     };
-    
+
     return response()->file($path, [
         'Content-Type' => $contentType,
         'Content-Disposition' => 'inline; filename="' . basename($filename) . '"'
@@ -211,5 +212,9 @@ Route::get('/admin-files/{filename}', function ($filename) {
 Route::get('/offline', function () {
     return Inertia::render('Offline');
 });
+
+Route::get('/admin/files/preview', [PrivateFileController::class, 'show'])
+    ->middleware(['auth']) // Adjust middleware if needed
+    ->name('admin.files.preview');
 
 require __DIR__.'/auth.php';

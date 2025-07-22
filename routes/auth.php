@@ -56,6 +56,11 @@ Route::middleware('guest')->group(function () {
     Route::get('auth/google/callback', [SocialiteController::class, 'handleGoogleCallback'])
         ->name('auth.google.callback');
 
+    Route::get('/auth/facebook/redirect', [SocialiteController::class, 'redirectToFacebook'])
+        ->name('auth.facebook');
+    Route::get('/auth/facebook/callback', [SocialiteController::class, 'handleFacebookCallback'])
+        ->name('auth.facebook.callback');
+
     // Email verification route (no auth required)
     Route::get('email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
         ->middleware('signed')

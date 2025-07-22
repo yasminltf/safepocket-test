@@ -159,6 +159,12 @@ const togglePasswordVisibility = (inputId) => {
 const handleGoogleAuth = () => {
     window.location.href = route('auth.google');
 };
+
+
+// Function to handle Google SSO
+const handleFacebookAuth = () => {
+    window.location.href = route('auth.facebook');
+};
 </script>
 
 <template>
@@ -292,7 +298,7 @@ const handleGoogleAuth = () => {
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
-                        <button type="button"
+                        <button type="button" @click="handleFacebookAuth"
                             class="flex items-center justify-center gap-2 bg-ex-black2 text-ex-white rounded-2xl py-4 px-4 border border-ex-black1">
                             <div>
                                 <img src="/images/social-media/facebook.svg" alt="Facebook" class="w-6 h-6" />
@@ -377,7 +383,7 @@ const handleGoogleAuth = () => {
                         </div>
 
                         <div class="grid grid-cols-2 gap-4">
-                            <button type="button"
+                            <button type="button" @click="handleFacebookAuth"
                                 class="flex items-center justify-center gap-2 bg-ex-black2 text-ex-white rounded-2xl py-4 px-4 border border-ex-black1">
                                 <div>
                                     <img src="/images/social-media/facebook.svg" alt="Facebook" class="w-6 h-6" />

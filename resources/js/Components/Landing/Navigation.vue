@@ -19,7 +19,7 @@ const emit = defineEmits(['changeLang', 'jumpToSection']);
 </script>
 
 <template>
-    <div id="lang-selector-dropdown" class="cursor-pointer z-[9999999999999999999] fixed right-[20px] top-[105px] p-[15px] bg-[#0B2526]/30 text-white px-5 py-4 rounded-bl-[15px] rounded-tl-[15px] font-mono font-semibold">
+    <div id="lang-selector-dropdown" class="cursor-pointer z-[9999999999999999999] hidden md:block fixed right-[20px] top-[105px] p-[15px] bg-[#0B2526]/30 text-white px-5 py-4 rounded-bl-[15px] rounded-tl-[15px] font-mono font-semibold">
         <div class="relative flex items-center justify-center gap-x-2.5">
             <span class="flex items-center justify-between text-[13px]">
                 {{ languages[currentLang] }}
@@ -29,7 +29,8 @@ const emit = defineEmits(['changeLang', 'jumpToSection']);
             </span>
         </div>
         <div id="languages-dropdown-options" class="absolute hidden flex-col gap-y-2.5 bg-[#0B2526] text-white p-2.5 rounded-[7px] font-mono font-semibold">
-            <span :class="`flex items-center justify-between text-[13px] py-1.5 px-1 ${currentLang == langCode ? 'bg-[#2c62661c]' : 'hover:bg-[#2c62661c]'} rounded-[5px]`"
+            <span class="flex items-center justify-between text-[13px] py-1.5 px-1 rounded-[5px]"
+                  :class="[currentLang == langCode ? 'bg-[#2c62661c]' : 'hover:bg-[#2c62661c]']"
                   v-for="(langName, langCode) in languages"
                   :key="langCode"
                   @click="emit('changeLang', langCode)">
@@ -38,10 +39,13 @@ const emit = defineEmits(['changeLang', 'jumpToSection']);
         </div>
     </div>
 
-    <nav class="navigation fixed top-0 left-0 right-0 z-50 pt-[42px] pb-[17px] mx-[50px] flex items-center justify-between border-b border-solid border-white/10">
+    <nav class="navigation fixed top-0 left-0 right-0 z-50 pt-[42px] pb-[17px] max-lg:container mx-auto lg:mx-[50px] px-9 lg:px-0 flex items-center justify-between border-b border-solid border-white/10">
         <!-- Logo - Left Side on Mobile, Hidden on Desktop -->
         <div class="navigation-item flex lg:hidden items-center gap-2">
-            <img src="/images/logo.svg" alt="{{ lang.landing.navigation.logo }}" class="h-8" />
+            <img src="/images/logo.svg" :alt="lang.landing.navigation.logo" class="h-8" />
+            <div class="text-white font-bold min-[420px]:text-[3.5vw] logo-name text-[14px]">
+                {{ lang.landing.footer.safe }}<span class="text-[#22D15E]">{{ lang.landing.footer.pocket }}</span>
+            </div>
         </div>
 
         <!-- Desktop Links -->
@@ -118,13 +122,24 @@ const emit = defineEmits(['changeLang', 'jumpToSection']);
         <!-- Mobile Right Side -->
         <div class="flex lg:hidden items-center gap-4">
             <Link :href="route('login')"
-                  class="bg-ex-success flex items-center gap-2 text-white px-4 py-2 rounded-xl hover:bg-ex-success-dark transition-colors">
+                  class="bg-ex-success flex items-center gap-2 text-white pr-4 py-2 max-[400px]:text-[4vw] rounded-xl hover:bg-ex-success-dark transition-colors">
                 <div class="w-6 h-6 flex items-center justify-center">
-                    <Icon name="Login-3" size="xl" />
+                    <Icon class="max-[400px]:text-[5vw]" name="Login-3" size="xl" />
                 </div>
+                <span>{{ lang.landing.navigation.signIn }}</span>
             </Link>
-            <button @click="isMobileMenuOpen = !isMobileMenuOpen" class="text-white">
-                <Icon name="menu" size="2xl" />
+            <button @click="isMobileMenuOpen = !isMobileMenuOpen" class="mobile-menu-icon text-white p-1.5 min-[365px]:p-2.5 border border-solid border-[#0000001A] rounded-[10px] flex items-center justify-enter">
+                <svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <mask id="mask0_2035_66239" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="25" height="25">
+                        <path opacity="0.4" fill-rule="evenodd" clip-rule="evenodd" d="M21.9741 7.52863C21.9741 9.57414 20.3152 11.233 18.2697 11.233C16.2242 11.233 14.5662 9.57414 14.5662 7.52863C14.5662 5.48313 16.2242 3.82422 18.2697 3.82422C20.3152 3.82422 21.9741 5.48313 21.9741 7.52863Z" stroke="#717375" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M11.2329 7.52863C11.2329 9.57414 9.57487 11.233 7.52846 11.233C5.48386 11.233 3.82495 9.57414 3.82495 7.52863C3.82495 5.48313 5.48386 3.82422 7.52846 3.82422C9.57487 3.82422 11.2329 5.48313 11.2329 7.52863Z" stroke="#717375" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M21.9741 18.2044C21.9741 20.2499 20.3152 21.9079 18.2697 21.9079C16.2242 21.9079 14.5662 20.2499 14.5662 18.2044C14.5662 16.1589 16.2242 14.5 18.2697 14.5C20.3152 14.5 21.9741 16.1589 21.9741 18.2044Z" stroke="#717375" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path opacity="0.4" fill-rule="evenodd" clip-rule="evenodd" d="M11.2329 18.2044C11.2329 20.2499 9.57487 21.9079 7.52846 21.9079C5.48386 21.9079 3.82495 20.2499 3.82495 18.2044C3.82495 16.1589 5.48386 14.5 7.52846 14.5C9.57487 14.5 11.2329 16.1589 11.2329 18.2044Z" stroke="#717375" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+                    </mask>
+                    <g mask="url(#mask0_2035_66239)">
+                        <rect width="24.2" height="24.2" transform="translate(0.800049 0.799805)" fill="white"/>
+                    </g>
+                </svg>
             </button>
         </div>
 
@@ -157,7 +172,7 @@ const emit = defineEmits(['changeLang', 'jumpToSection']);
                         <a href="#transaction-path" @click="isMobileMenuOpen = false" class="text-white hover:text-ex-success transition-colors">
                             <div class="flex items-center gap-2">
                                 <div class="w-6 h-6 flex text-white items-center justify-center">
-                                    <Icon name="roadmap" size="xl" />
+                                    <Icon name="routing-2" size="xl" />
                                 </div>
                                 <span class="text-xl">{{ lang.landing.navigation.transactionRoadmap }}</span>
                             </div>
@@ -173,7 +188,7 @@ const emit = defineEmits(['changeLang', 'jumpToSection']);
                         <Link :href="route('login')" @click="isMobileMenuOpen = false" class="text-white hover:text-ex-success transition-colors">
                             <div class="flex items-center gap-2">
                                 <div class="w-6 h-6 flex items-center justify-center">
-                                    <Icon name="Faq" size="xl" />
+                                    <Icon name="message-question" size="xl" />
                                 </div>
                                 <span class="text-xl">{{ lang.landing.navigation.faq }}</span>
                             </div>
@@ -195,6 +210,15 @@ const emit = defineEmits(['changeLang', 'jumpToSection']);
                             </div>
                         </Link>
                     </div>
+                    <div class="flex flex-col gap-2.5 mt-8">
+                        <span class="flex items-center font-mono justify-between text-[18px] py-1.5 px-1 relative rounded-[5px]"
+                              :class="{'active-lang': currentLang === langCode}"
+                              v-for="(langName, langCode) in languages"
+                              :key="langCode"
+                              @click="emit('changeLang', langCode);">
+                            {{ langName }}
+                        </span>
+                    </div>
                 </div>
             </div>
         </Teleport>
@@ -208,5 +232,23 @@ const emit = defineEmits(['changeLang', 'jumpToSection']);
     width: 100%;
     left: 0;
     right: 0;
+}
+
+.active-lang
+{
+    padding-left: 42px;
+}
+
+.active-lang::before
+{
+    content: '';
+    width: 25px;
+    height: 5px;
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 15px;
+    border-radius: 4px;
+    background-color: white;
 }
 </style>
