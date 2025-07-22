@@ -864,6 +864,9 @@ export default {
             done: "Готово",
             errorLoadingProviders: "Не удалось загрузить поставщиков доставки",
             selectProvider: "Пожалуйста, выберите поставщика доставки."
+        },
+        files: {
+            viewFiles: 'Просмотреть файлы'
         }
     },
     payment: {

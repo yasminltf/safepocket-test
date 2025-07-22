@@ -53,6 +53,15 @@ const isCreator = computed(() => props.transaction.creator.isMe);
 const otherParty = computed(() => isCreator.value ? 'buyer' : 'seller');
 const myRole = computed(() => isCreator.value ? 'seller' : 'buyer');
 
+// Get the other party's name for chat
+const otherPartyName = computed(() => {
+    if (isCreator.value) {
+        return props.transaction.buyer?.name || '';
+    } else {
+        return props.transaction.seller?.name || '';
+    }
+});
+
 // Format currency
 const formatCurrency = (amount) => {
     return `€${parseFloat(amount).toFixed(2)}`;
@@ -295,6 +304,16 @@ onMounted(() => {
                     <div class="text-ex-success dark:text-dark-ex-success text-sm font-medium">
                         ID: {{ transaction.reference_code || transaction.id }}
                     </div>
+                    <!-- Chat Button -->
+                    <button 
+                        @click="router.visit(route('chat.show', transaction.id))"
+                        class="flex items-center gap-2 px-3 py-2 rounded-lg bg-ex-info dark:bg-ex-info text-white hover:bg-opacity-90 transition-colors duration-200 text-sm"
+                    >
+                        <div class="flex items-center justify-center">
+                            <Icon name="Chat-3" size="sm" />
+                        </div>
+                        <span>{{ $t('transaction.tooltips.chatWith') }} {{ otherPartyName }}</span>
+                    </button>
                 </div>
 
                 <!-- Product Name -->

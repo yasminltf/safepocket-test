@@ -862,6 +862,9 @@ export default {
             done: "Valmis",
             errorLoadingProviders: "Saatmispakkujate laadimine ebaõnnestus",
             selectProvider: "Palun valige saatmispakkuja."
+        },
+        files: {
+            viewFiles: 'Vaata faile'
         }
     },
     payment: {
