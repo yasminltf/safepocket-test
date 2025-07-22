@@ -29,6 +29,11 @@ Route::get('/', function () {
     return Inertia::render('Landing2');
 });
 
+// Public legal routes
+Route::get('/agreement', [PageController::class, 'agreement'])->name('agreement');
+Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
+Route::get('/account-deletion-instructions', [PageController::class, 'accountDeletionInstructions'])->name('account-deletion-instructions');
+
 Route::middleware(['auth'])->group(function () {
     // Main routes
     Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');
@@ -99,11 +104,6 @@ Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSucce
     Route::get('/toast-demo', function () {
         return Inertia::render('ToastDemo');
     })->name('toast.demo');
-
-    // Legal routes
-    Route::get('/agreement', [PageController::class, 'agreement'])->name('agreement');
-Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
-Route::get('/account-deletion-instructions', [PageController::class, 'accountDeletionInstructions'])->name('account-deletion-instructions');
 
     // Verification routes
     Route::get('/user-level', [UserVerificationController::class, 'showUserLevel'])

@@ -1,108 +1,122 @@
 <script setup>
-import AppLayout from '@/Layouts/AppLayout.vue';
-import PageHeader from '@/Components/PageHeader.vue';
-import { ref } from 'vue';
-
-const isCollapsed = ref(false);
-const toggleMenu = () => {
-    isCollapsed.value = !isCollapsed.value;
-};
-
-const openEmail = (email) => {
-    window.location.href = `mailto:${email}`;
-};
+import PublicLayout from '@/Layouts/PublicLayout.vue';
+import Icon from '@/Components/Icon.vue';
 </script>
 
 <template>
-    <AppLayout>
-        <PageHeader
-            :title="$t('agreement.title')"
-            :is-menu-collapsed="isCollapsed"
-            :unread-count="$page.props.unreadNotificationsCount || 0"
-            @toggle-menu="toggleMenu"
-        />
+    <PublicLayout>
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-ex-black1 dark:text-dark-ex-black1 mb-4">
+                {{ $t('agreement.title') }}
+            </h1>
+            <p class="text-lg text-ex-gray5 dark:text-dark-ex-gray5 max-w-2xl mx-auto">
+                {{ $t('agreement.subtitle') }}
+            </p>
+        </div>
 
-        <div class="p-6 pt-28 text-ex-black1 dark:text-dark-ex-black1">
-            <div class="max-w-4xl mx-auto space-y-6">
+        <!-- Main Content -->
+        <div class="bg-ex-white dark:bg-dark-ex-white rounded-2xl shadow-lg p-8">
+            <div class="space-y-8">
                 <section>
-                    <h2 class="text-2xl font-bold mb-2">1. {{ $t('agreement.about.title') }}</h2>
-                    <p>{{ $t('agreement.about.p1') }}</p>
-                    <p>{{ $t('agreement.about.p2') }}</p>
+                    <h2 class="text-2xl font-bold mb-4 text-ex-black1 dark:text-dark-ex-black1">1. {{ $t('agreement.about.title') }}</h2>
+                    <div class="space-y-3">
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.about.p1') }}</p>
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.about.p2') }}</p>
+                    </div>
                 </section>
 
                 <section>
-                    <h2 class="text-2xl font-bold mb-2">2. {{ $t('agreement.account.title') }}</h2>
-                    <p>{{ $t('agreement.account.p1') }}</p>
-                    <p>{{ $t('agreement.account.p2') }}</p>
-                    <p>{{ $t('agreement.account.p3') }}</p>
+                    <h2 class="text-2xl font-bold mb-4 text-ex-black1 dark:text-dark-ex-black1">2. {{ $t('agreement.account.title') }}</h2>
+                    <div class="space-y-3">
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.account.p1') }}</p>
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.account.p2') }}</p>
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.account.p3') }}</p>
+                    </div>
                 </section>
 
                 <section>
-                    <h2 class="text-2xl font-bold mb-2">3. {{ $t('agreement.transaction.title') }}</h2>
-                    <p>{{ $t('agreement.transaction.p1') }}</p>
-                    <p>{{ $t('agreement.transaction.p2') }}</p>
-                    <p>{{ $t('agreement.transaction.p3') }}</p>
-                    <p>{{ $t('agreement.transaction.p4') }}</p>
+                    <h2 class="text-2xl font-bold mb-4 text-ex-black1 dark:text-dark-ex-black1">3. {{ $t('agreement.transaction.title') }}</h2>
+                    <div class="space-y-3">
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.transaction.p1') }}</p>
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.transaction.p2') }}</p>
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.transaction.p3') }}</p>
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.transaction.p4') }}</p>
+                    </div>
                 </section>
 
                 <section>
-                    <h2 class="text-2xl font-bold mb-2">4. {{ $t('agreement.fees.title') }}</h2>
-                    <p>{{ $t('agreement.fees.p1') }}</p>
+                    <h2 class="text-2xl font-bold mb-4 text-ex-black1 dark:text-dark-ex-black1">4. {{ $t('agreement.fees.title') }}</h2>
+                    <div class="space-y-3">
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.fees.p1') }}</p>
+                    </div>
                 </section>
 
                 <section>
-                    <h2 class="text-2xl font-bold mb-2">5. {{ $t('agreement.safety.title') }}</h2>
-                    <p>{{ $t('agreement.safety.p1') }}</p>
-                    <p>{{ $t('agreement.safety.p2') }}</p>
-                    <p>{{ $t('agreement.safety.p3') }}</p>
+                    <h2 class="text-2xl font-bold mb-4 text-ex-black1 dark:text-dark-ex-black1">5. {{ $t('agreement.safety.title') }}</h2>
+                    <div class="space-y-3">
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.safety.p1') }}</p>
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.safety.p2') }}</p>
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.safety.p3') }}</p>
+                    </div>
                 </section>
 
                 <section>
-                    <h2 class="text-2xl font-bold mb-2">6. {{ $t('agreement.dispute.title') }}</h2>
-                    <p>{{ $t('agreement.dispute.p1') }}</p>
-                    <p>{{ $t('agreement.dispute.p2') }}</p>
+                    <h2 class="text-2xl font-bold mb-4 text-ex-black1 dark:text-dark-ex-black1">6. {{ $t('agreement.dispute.title') }}</h2>
+                    <div class="space-y-3">
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.dispute.p1') }}</p>
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.dispute.p2') }}</p>
+                    </div>
                 </section>
 
                 <section>
-                    <h2 class="text-2xl font-bold mb-2">7. {{ $t('agreement.liability.title') }}</h2>
-                    <p>{{ $t('agreement.liability.p1') }}</p>
-                    <p>{{ $t('agreement.liability.p2') }}</p>
+                    <h2 class="text-2xl font-bold mb-4 text-ex-black1 dark:text-dark-ex-black1">7. {{ $t('agreement.liability.title') }}</h2>
+                    <div class="space-y-3">
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.liability.p1') }}</p>
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.liability.p2') }}</p>
+                    </div>
                 </section>
 
                 <section>
-                    <h2 class="text-2xl font-bold mb-2">8. {{ $t('agreement.responsibilities.title') }}</h2>
-                    <p>{{ $t('agreement.responsibilities.p1') }}</p>
-                    <p>{{ $t('agreement.responsibilities.p2') }}</p>
-                    <p>{{ $t('agreement.responsibilities.p3') }}</p>
+                    <h2 class="text-2xl font-bold mb-4 text-ex-black1 dark:text-dark-ex-black1">8. {{ $t('agreement.responsibilities.title') }}</h2>
+                    <div class="space-y-3">
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.responsibilities.p1') }}</p>
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.responsibilities.p2') }}</p>
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.responsibilities.p3') }}</p>
+                    </div>
                 </section>
 
                 <section>
-                    <h2 class="text-2xl font-bold mb-2">9. {{ $t('agreement.termination.title') }}</h2>
-                    <p>{{ $t('agreement.termination.p1') }}</p>
+                    <h2 class="text-2xl font-bold mb-4 text-ex-black1 dark:text-dark-ex-black1">9. {{ $t('agreement.termination.title') }}</h2>
+                    <div class="space-y-3">
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.termination.p1') }}</p>
+                    </div>
                 </section>
 
                 <section>
-                    <h2 class="text-2xl font-bold mb-2">10. {{ $t('agreement.data.title') }}</h2>
-                    <p>{{ $t('agreement.data.p1') }}</p>
-                    <p>{{ $t('agreement.data.p2') }}</p>
-                    <p>{{ $t('agreement.data.p3') }}</p>
-                    <p>{{ $t('agreement.data.p4') }}</p>
+                    <h2 class="text-2xl font-bold mb-4 text-ex-black1 dark:text-dark-ex-black1">10. {{ $t('agreement.data.title') }}</h2>
+                    <div class="space-y-3">
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.data.p1') }}</p>
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.data.p2') }}</p>
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.data.p3') }}</p>
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.data.p4') }}</p>
+                    </div>
                 </section>
 
                 <section>
-                    <h2 class="text-2xl font-bold mb-2">11. {{ $t('agreement.modifications.title') }}</h2>
-                    <p>{{ $t('agreement.modifications.p1') }}</p>
+                    <h2 class="text-2xl font-bold mb-4 text-ex-black1 dark:text-dark-ex-black1">11. {{ $t('agreement.modifications.title') }}</h2>
+                    <div class="space-y-3">
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.modifications.p1') }}</p>
+                    </div>
                 </section>
 
                 <section>
-                    <h2 class="text-2xl font-bold mb-2">12. {{ $t('agreement.governingLaw.title') }}</h2>
-                    <p>{{ $t('agreement.governingLaw.p1') }}</p>
-                </section>
-
-                <section>
-                    <p><strong>{{ $t('agreement.contact.title') }}</strong> <a @click="openEmail('support@safepocket.eu')" class="text-ex-blue hover:underline cursor-pointer">support@safepocket.eu</a></p>
+                    <h2 class="text-2xl font-bold mb-4 text-ex-black1 dark:text-dark-ex-black1">12. {{ $t('agreement.governingLaw.title') }}</h2>
+                    <div class="space-y-3">
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 leading-relaxed">{{ $t('agreement.governingLaw.p1') }}</p>
+                    </div>
                 </section>
             </div>
         </div>
-    </AppLayout>
+    </PublicLayout>
 </template> 

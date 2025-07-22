@@ -1174,6 +1174,7 @@ export default {
     },
     privacy: {
         title: 'Privacy and Policy',
+        subtitle: 'Learn how we collect, use, and protect your personal information',
         introduction: {
             title: 'Introduction',
             content: 'This Privacy Policy explains how personal data is collected and processed on the SafePocket platform, which is owned and operated by DigiXpress OÜ (registration number 17068120), located in Tallinn, Estonia. The company is committed to protecting your privacy and processing personal data in accordance with the General Data Protection Regulation (GDPR) of the European Union and applicable Estonian laws.'
@@ -1271,6 +1272,7 @@ export default {
     },
     agreement: {
         title: 'Terms of Use Agreement',
+        subtitle: 'Please read these terms carefully before using SafePocket services',
         about: {
             title: 'ABOUT THE COMPANY',
             p1: '1.1 SafePocket.eu is a digital platform developed and operated by DigiXpress OÜ (registry number: 17068120), a company registered under Estonian law with its legal address at Tedre tn 27-35, 11311 Tallinn, Estonia.',
