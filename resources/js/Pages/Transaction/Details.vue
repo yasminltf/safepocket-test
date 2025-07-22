@@ -58,6 +58,11 @@ const formatCurrency = (amount) => {
     return `€${parseFloat(amount).toFixed(2)}`;
 };
 
+// Format user ID (1000 + id)
+const formatUserId = (userId) => {
+    return userId ? (1000 + parseInt(userId)).toString() : 'N/A';
+};
+
 // Steps logic from TransactionBlock
 const expandedSteps = ref({
     1: false,
@@ -447,8 +452,14 @@ onMounted(() => {
                             <div class="text-ex-white dark:text-dark-ex-black4 font-medium text-base">
                                 {{ transaction.buyer.name }}
                             </div>
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
-                                {{ transaction.buyer.phone }}
+                            <div class="flex items-center gap-2">
+                                <span class="text-ex-success dark:text-dark-ex-success text-sm">
+                                    ID: {{ formatUserId(transaction.buyer.id) }}
+                                </span>
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">|</span>
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                                    {{ transaction.buyer.phone }}
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -483,7 +494,7 @@ onMounted(() => {
                             </div>
                             <div class="flex items-center gap-2">
                                 <span class="text-ex-success dark:text-dark-ex-success text-sm">
-                                    ID: {{ transaction.reference_code || transaction.id }}
+                                    ID: {{ formatUserId(transaction.seller.id) }}
                                 </span>
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">|</span>
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
