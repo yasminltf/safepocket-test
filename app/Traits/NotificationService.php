@@ -375,6 +375,40 @@ trait NotificationService
     }
 
     /**
+     * Create a wallet credit amount notification (specific amount credited)
+     */
+    public function createWalletCreditAmountNotification(User $seller, Transaction $transaction, $amount): Notification
+    {
+        $buyer = $transaction->buyer;
+        $formattedAmount = number_format($amount, 2);
+        
+        return $this->createNotification($seller, [
+            'type' => Notification::TYPE_WALLET_CREDIT,
+            'title' => 'Payment Received',
+            'message' => "€{$formattedAmount} has been credited to your wallet for transaction #{$transaction->reference_code} with {$buyer->name}.",
+            'icon' => 'wallet',
+            'action_buttons' => [
+                [
+                    'text' => 'View Wallet',
+                    'action' => 'navigate',
+                    'route' => 'wallet.index',
+                    'params' => [],
+                    'style' => 'primary'
+                ]
+            ],
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'buyer_name' => $buyer->name,
+                'buyer_id' => $buyer->id,
+                'buyer_avatar' => $buyer->avatar,
+                'amount' => $formattedAmount,
+                'transaction_completed' => true
+            ]
+        ]);
+    }
+
+    /**
      * Create a buy request notification
      */
     public function createBuyRequestNotification(User $recipient, Transaction $transaction, $confirmation_deadline = null): Notification

@@ -2135,7 +2135,7 @@ class TransactionController extends Controller
             $buyer = $transaction->buyer;
             
             // Send delivery confirmation notification to seller
-            $this->createDeliveryConfirmationNotification($seller, $transaction);
+            // $this->createDeliveryConfirmationNotification($seller, $transaction);
             
             // Send review request notifications to both parties
             $this->createBuyerReviewRequestNotification($buyer, $transaction);
@@ -2153,7 +2153,7 @@ class TransactionController extends Controller
             // Create wallet transaction record for seller
             WalletTransaction::create([
                 'user_id' => $seller->id,
-                'type' => 'transaction_credit',
+                'type' => 'transaction_payment',
                 'amount' => $netAmount,
                 'balance_before' => ($seller->balance ?? 0) - $netAmount,
                 'balance_after' => $seller->balance,
