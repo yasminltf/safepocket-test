@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
 import ProfileLayoutWithTabs from '@/Layouts/ProfileLayoutWithTabs.vue';
 import Icon from '@/Components/Icon.vue';
 import ConfirmationStep from '@/Components/Transaction/Steps/ConfirmationStep.vue';
@@ -158,10 +158,25 @@ const checkAndShowReviewModal = async () => {
     }
 };
 
+// Check if user has already submitted a review
+const hasSubmittedReview = ref(false);
+const checkReviewStatus = async () => {
+    try {
+        const response = await axios.get(`/api/transactions/${props.transaction.reference_code}/can-review`);
+        if (response.data.success) {
+            hasSubmittedReview.value = !response.data.can_review;
+        }
+    } catch (error) {
+        console.error('Error checking review status:', error);
+    }
+};
+
 // Handle review submission
 const handleReviewSubmitted = () => {
     showSuccess(t('review.submitted'));
     showReviewModal.value = false;
+    // Update review status after submission
+    hasSubmittedReview.value = true;
 };
 
 // Get step status based on transaction status
@@ -245,6 +260,14 @@ const hasFiles = computed(() => {
         return filesMatch !== null;
     } catch (error) {
         return false;
+    }
+});
+
+// Check review status when component mounts
+onMounted(() => {
+    // Check review status for completed transactions
+    if (props.transaction.status === 'delivered' || props.transaction.status === 'successful') {
+        checkReviewStatus();
     }
 });
 </script>
@@ -376,13 +399,28 @@ const hasFiles = computed(() => {
                 <div class="text-ex-black1 dark:text-dark-ex-black4 font-semibold text-lg mb-4">
                     {{ $t('review.title') }}
                 </div>
-                <button
-                    @click="checkAndShowReviewModal"
-                    class="w-full bg-ex-success dark:bg-ex-success text-white py-3 px-4 rounded-lg hover:bg-opacity-90 transition-colors duration-200 flex items-center justify-center gap-2"
-                >
-                    <Icon name="Star-3" size="lg" />
-                    <span>{{ $t('review.submit') }}</span>
-                </button>
+                
+                <!-- Show button if review not submitted -->
+                <div v-if="!hasSubmittedReview">
+                    <button
+                        @click="checkAndShowReviewModal"
+                        class="w-full bg-ex-success dark:bg-ex-success text-white py-3 px-4 rounded-lg hover:bg-opacity-90 transition-colors duration-200 flex items-center justify-center gap-2"
+                    >
+                        <Icon name="Star-3" size="lg" />
+                        <span>{{ $t('review.submit') }}</span>
+                    </button>
+                </div>
+                
+                <!-- Show message if review already submitted -->
+                <div v-else class="bg-ex-gray2 dark:bg-dark-ex-gray3 p-4 rounded-lg">
+                    <div class="flex items-center justify-center gap-2 text-ex-success dark:text-dark-ex-success">
+                        <Icon name="tick-circle" size="lg" />
+                        <span class="font-medium">{{ $t('review.alreadySubmitted') }}</span>
+                    </div>
+                    <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm text-center mt-2">
+                        {{ $t('review.alreadySubmittedDesc') }}
+                    </p>
+                </div>
             </div>
         </div>
 

@@ -1102,6 +1102,7 @@ export default {
         submitted: 'Hinnang edukalt esitatud!',
         error: 'Hinnangu esitamisel viga. Palun proovige uuesti.',
         alreadySubmitted: 'Olete selle tehingu kohta juba hinnangu esitanud.',
+        alreadySubmittedDesc: 'Täname tagasiside eest! Teie hinnang on edukalt esitatud.',
         errorChecking: 'Hinnangu õiguse kontrollimisel viga. Palun proovige uuesti.',
         reliability: 'Usaldusväärsus: Kui usaldusväärne oli kasutaja kokkulepitud tingimuste täitmisel?',
         communication: 'Suhtlemine: Kui hästi suhtles kasutaja kogu tehingu vältel?',

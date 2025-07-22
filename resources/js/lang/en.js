@@ -1282,6 +1282,7 @@ export default {
         submitted: 'Review submitted successfully!',
         error: 'Error submitting review. Please try again.',
         alreadySubmitted: 'You have already submitted a review for this transaction.',
+        alreadySubmittedDesc: 'Thank you for your feedback! Your review has been submitted successfully.',
         errorChecking: 'Error checking review eligibility. Please try again.',
         reliability: 'Reliability: How Reliable Was The User In Meeting The Agreed Terms Of The Transaction?',
         communication: 'Communication: How Well Did The User Communicate Throughout The Transaction?',
