@@ -1007,7 +1007,7 @@ export default {
         },
         contact: {
             phone: "+98216624754",
-            email: "info@safepocket.com",
+            email: "info{\'@\'}safepocket.com",
             formEmailPlaceholder: "E-posti aadress*",
             formMessagePlaceholder: "Sõnumi tekst*",
             sendButton: "SAADA",

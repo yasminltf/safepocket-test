@@ -1009,7 +1009,7 @@ export default {
         },
         contact: {
             phone: "+98216624754",
-            email: "info@safepocket.com",
+            email: "info{\'@\'}safepocket.com",
             formEmailPlaceholder: "Email адрес*",
             formMessagePlaceholder: "Текст сообщения*",
             sendButton: "ОТПРАВИТЬ",
