@@ -77,8 +77,18 @@ const handleClearFilters = async () => {
 };
 
 // Handle transaction updates
-const handleTransactionUpdated = async () => {
-    await refresh();
+const handleTransactionUpdated = async (updatedTransaction = null) => {
+    if (updatedTransaction) {
+        // Update the specific transaction in the list
+        const index = transactions.value.findIndex(t => t.id === updatedTransaction.id);
+        if (index !== -1) {
+            transactions.value[index] = updatedTransaction;
+            console.log('Transaction updated in index:', updatedTransaction.id);
+        }
+    } else {
+        // Fallback to full refresh if no specific transaction data provided
+        await refresh();
+    }
 };
 
 // Modal handlers

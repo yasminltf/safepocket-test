@@ -79,9 +79,33 @@ const toggleStepExpand = (stepNumber) => {
 };
 
 // Handle transaction updates from step components
-const handleTransactionUpdated = () => {
-    // Optionally refresh the page or update local state
-    window.location.reload();
+const handleTransactionUpdated = (updatedTransaction = null) => {
+    if (updatedTransaction) {
+        // Update the transaction data in the component
+        Object.assign(props.transaction, updatedTransaction);
+        console.log('Transaction updated in details:', updatedTransaction.id);
+    } else {
+        // Fallback to page reload if no specific transaction data provided
+        window.location.reload();
+    }
+};
+
+// Refresh transaction data without page reload
+const refreshTransactionData = async () => {
+    try {
+        console.log('Refreshing transaction data in details...');
+        const response = await axios.get(route('api.transactions.show', props.transaction.reference_code || props.transaction.id));
+        
+        if (response.data && response.data.transaction) {
+            // Update the transaction data in the component
+            Object.assign(props.transaction, response.data.transaction);
+            console.log('Transaction data refreshed successfully in details');
+        }
+    } catch (error) {
+        console.error('Error refreshing transaction data in details:', error);
+        // Fallback to page reload if refresh fails
+        window.location.reload();
+    }
 };
 
 // Handle delivery confirmation
@@ -96,6 +120,9 @@ const handleDeliveryConfirm = async (imageFile) => {
         if (response.data.success) {
             showSuccess('Transaction completed successfully!');
             showDeliveryConfirmation.value = false;
+            
+            // Refresh transaction data to get updated status
+            await refreshTransactionData();
             
             // Check if user can review and show review modal
             await checkAndShowReviewModal();

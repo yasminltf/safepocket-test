@@ -61,9 +61,18 @@ const closeCreateTransactionModal = () => {
 const canCreateTransaction = ref(props.canCreateTransaction);
 
 // Handle transaction updates
-const handleTransactionUpdated = () => {
-    // Optionally refresh the page or fetch new data
-    window.location.reload();
+const handleTransactionUpdated = (updatedTransaction = null) => {
+    if (updatedTransaction) {
+        // Update the specific transaction in the list
+        const index = transactions.value.findIndex(t => t.id === updatedTransaction.id);
+        if (index !== -1) {
+            transactions.value[index] = updatedTransaction;
+            console.log('Transaction updated in dashboard:', updatedTransaction.id);
+        }
+    } else {
+        // Fallback to page reload if no specific transaction data provided
+        window.location.reload();
+    }
 };
 </script>
 

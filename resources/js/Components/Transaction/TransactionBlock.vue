@@ -62,8 +62,25 @@ const toggleTooltip = (event) => {
 // Handle transaction updates from step components
 const handleTransactionUpdated = () => {
     emit('transaction-updated');
-    // Optionally refresh the page or update local state
-    window.location.reload();
+    refreshTransactionData();
+};
+
+// Refresh transaction data without page reload
+const refreshTransactionData = async () => {
+    try {
+        console.log('Refreshing transaction data...');
+        const response = await axios.get(route('api.transactions.show', props.transaction.reference_code || props.transaction.id));
+        
+        if (response.data && response.data.transaction) {
+            // Update the transaction data in the parent component
+            emit('transaction-updated', response.data.transaction);
+            console.log('Transaction data refreshed successfully');
+        }
+    } catch (error) {
+        console.error('Error refreshing transaction data:', error);
+        // Fallback to page reload if refresh fails
+        window.location.reload();
+    }
 };
 
 // Tooltip handlers
@@ -124,7 +141,7 @@ const handleDeliveryConfirm = async (imageFile) => {
         if (response.data.success) {
             showSuccess('Transaction completed successfully!');
             showDeliveryConfirmation.value = false;
-            window.location.reload();
+            refreshTransactionData();
         } else {
             showError(response.data.message || 'Something went wrong.');
             // Reset loading state in popup
