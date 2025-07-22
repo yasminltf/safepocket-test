@@ -19,4 +19,5 @@ enum TransactionStatus: int
     case CANCELLED_BY_BUYER = 12;
     case CANCELLED_BY_ADMIN = 13;
     case CANCELLED_BY_SYSTEM = 14;
+    case REPORTED = 15;
 }

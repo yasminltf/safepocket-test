@@ -16,11 +16,11 @@ class ReviewController extends Controller
     /**
      * Submit a review for a transaction
      */
-    public function submitReview(Request $request, $transactionId)
+    public function submitReview(Request $request, $referenceCode)
     {
         try {
             $user = Auth::user();
-            $transaction = Transaction::findOrFail($transactionId);
+            $transaction = Transaction::where('reference_code', $referenceCode)->firstOrFail();
 
             // Check if user is part of this transaction
             if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
@@ -55,7 +55,7 @@ class ReviewController extends Controller
             }
 
             // Check if user has already reviewed this transaction
-            $existingReview = UserFeedback::where('transaction_id', $transactionId)
+            $existingReview = UserFeedback::where('transaction_id', $transaction->id)
                 ->where('reviewer_id', $user->id)
                 ->where('reviewed_user_id', $validated['reviewed_user_id'])
                 ->first();
@@ -77,7 +77,7 @@ class ReviewController extends Controller
                 foreach ($reviewSubjects as $subject) {
                     if (isset($validated['ratings'][$subject->id])) {
                         UserFeedback::create([
-                            'transaction_id' => $transactionId,
+                            'transaction_id' => $transaction->id,
                             'reviewer_id' => $user->id,
                             'reviewed_user_id' => $validated['reviewed_user_id'],
                             'review_subject_id' => $subject->id,
@@ -130,10 +130,10 @@ class ReviewController extends Controller
     /**
      * Check if user can review a transaction
      */
-    public function canReview($transactionId)
+    public function canReview($referenceCode)
     {
         try {
-            \Log::info('canReview called for transaction: ' . $transactionId);
+            \Log::info('canReview called for transaction: ' . $referenceCode);
             
             $user = Auth::user();
             if (!$user) {
@@ -147,7 +147,7 @@ class ReviewController extends Controller
             
             \Log::info('User authenticated: ' . $user->id);
             
-            $transaction = Transaction::findOrFail($transactionId);
+            $transaction = Transaction::where('reference_code', $referenceCode)->firstOrFail();
             \Log::info('Transaction found: ' . $transaction->id . ', status: ' . $transaction->status);
 
             // Check if user is part of this transaction
@@ -178,7 +178,7 @@ class ReviewController extends Controller
             $otherParty = $transaction->getOtherParty($user->id);
             \Log::info('Other party found: ' . ($otherParty ? $otherParty->id : 'null'));
             
-            $existingReview = UserFeedback::where('transaction_id', $transactionId)
+            $existingReview = UserFeedback::where('transaction_id', $transaction->id)
                 ->where('reviewer_id', $user->id)
                 ->where('reviewed_user_id', $otherParty->id)
                 ->first();
@@ -194,7 +194,7 @@ class ReviewController extends Controller
 
         } catch (\Exception $e) {
             \Log::error('Error in canReview method', [
-                'transaction_id' => $transactionId,
+                'transaction_reference_code' => $referenceCode,
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);

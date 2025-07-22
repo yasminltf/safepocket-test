@@ -33,65 +33,7 @@ if (!function_exists('create_support_notification')) {
     }
 }
 
-if (!function_exists('create_transaction_request_notification')) {
-    /**
-     * Create a transaction request notification for a user
-     */
-    function create_transaction_request_notification(User $user, array $metadata = [])
-    {
-        return app('notification.service')->createTransactionRequestNotification($user, $metadata);
-    }
-}
 
-if (!function_exists('create_buy_request_notification')) {
-    /**
-     * Create a buy request notification for a user
-     */
-    function create_buy_request_notification(User $user, array $metadata = [])
-    {
-        return app('notification.service')->createBuyRequestNotification($user, $metadata);
-    }
-}
-
-if (!function_exists('create_payment_success_notification')) {
-    /**
-     * Create a payment success notification for a user
-     */
-    function create_payment_success_notification(User $user, array $metadata = [])
-    {
-        return app('notification.service')->createPaymentSuccessNotification($user, $metadata);
-    }
-}
-
-if (!function_exists('create_transaction_success_notification')) {
-    /**
-     * Create a transaction success notification for a user
-     */
-    function create_transaction_success_notification(User $user, array $metadata = [])
-    {
-        return app('notification.service')->createTransactionSuccessNotification($user, $metadata);
-    }
-}
-
-if (!function_exists('create_review_request_notification')) {
-    /**
-     * Create a review request notification for a user
-     */
-    function create_review_request_notification(User $user, array $metadata = [])
-    {
-        return app('notification.service')->createReviewRequestNotification($user, $metadata);
-    }
-}
-
-if (!function_exists('create_chat_message_notification')) {
-    /**
-     * Create a chat message notification for a user
-     */
-    function create_chat_message_notification(User $user, array $metadata = [])
-    {
-        return app('notification.service')->createChatMessageNotification($user, $metadata);
-    }
-}
 
 if (!function_exists('project_setting')) {
     /**

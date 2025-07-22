@@ -3,6 +3,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import FilterModal from '@/Components/Modals/FilterModal.vue';
 import PageHeader from '@/Components/PageHeader.vue';
+import WalletTransactionPopup from '@/Components/Popups/WalletTransactionPopup.vue';
 import { Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { useToast } from '@/composables/useToast.js';
@@ -20,6 +21,8 @@ const { showToast } = useToast();
 
 const balance = props.balance;
 const showFilters = ref(false);
+const showTransactionPopup = ref(false);
+const selectedTransaction = ref(null);
 
 const handleFilter = (filters) => {
     console.log('Filters:', filters);
@@ -77,6 +80,11 @@ const handleWithdrawClick = () => {
     }
     // If can withdraw, navigate to withdraw page
     window.location.href = route('wallet.withdraw');
+};
+
+const handleTransactionClick = (transaction) => {
+    selectedTransaction.value = transaction;
+    showTransactionPopup.value = true;
 };
 </script>
 
@@ -150,7 +158,8 @@ const handleWithdrawClick = () => {
                     <h3 class="text-ex-warning mb-4">{{ $t('wallet.index.pendingTransactions') }}</h3>
                     <div class="space-y-3">
                         <div v-for="tx in pendingTransactions" :key="tx.id"
-                            class="bg-ex-gray1 dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 p-4 rounded-2xl flex items-center">
+                            @click="handleTransactionClick(tx)"
+                            class="bg-ex-gray1 dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 p-4 rounded-2xl flex items-center cursor-pointer hover:bg-ex-gray2 dark:hover:bg-ex-black2 transition-colors duration-200">
                             <span class="mr-4">
                                 <div v-if="tx.type === 'deposit'" class="text-ex-warning">
                                     <Icon name="Arrow---Down" size="xl" />
@@ -181,7 +190,8 @@ const handleWithdrawClick = () => {
                     <h3 class="text-ex-black1 dark:text-white mb-4">{{ $t('wallet.index.completedTransactions') }}</h3>
                     <div class="space-y-3">
                         <div v-for="tx in completedTransactions" :key="tx.id"
-                            class="bg-ex-gray1 dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 p-4 rounded-2xl flex items-center">
+                            @click="handleTransactionClick(tx)"
+                            class="bg-ex-gray1 dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 p-4 rounded-2xl flex items-center cursor-pointer hover:bg-ex-gray2 dark:hover:bg-ex-black2 transition-colors duration-200">
                             <span class="mr-4">
                                 <div v-if="tx.type === 'deposit'" class="text-ex-success">
                                     <Icon name="Arrow---Down" size="xl" />
@@ -220,6 +230,13 @@ const handleWithdrawClick = () => {
         </div>
 
         <FilterModal :show="showFilters" @update:show="showFilters = $event" @filter="handleFilter" />
+        
+        <!-- Transaction Details Popup -->
+        <WalletTransactionPopup 
+            :show="showTransactionPopup" 
+            :transaction="selectedTransaction"
+            @update:show="showTransactionPopup = $event" 
+        />
     </AppLayout>
 </template>
 

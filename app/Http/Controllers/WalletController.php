@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use App\Models\WalletTransaction;
 use App\Models\Transaction;
+use App\Models\TransactionReceipt;
+use App\Models\TransactionInvoice;
 use App\TransactionStatus;
 use Illuminate\Support\Facades\DB;
 use App\Models\WalletInvoice;
@@ -57,7 +59,9 @@ class WalletController extends Controller
                     'amount' => number_format(abs($walletTx->amount), 2),
                     'type' => $walletTx->type,
                     'status' => 'pending',
-                    'description' => $walletTx->description
+                    'description' => $walletTx->description,
+                    'has_receipt' => false,
+                    'has_invoice' => false
                 ];
             });
 
@@ -67,6 +71,9 @@ class WalletController extends Controller
             ->orderBy('created_at', 'desc')
             ->get()
             ->map(function($walletTx) {
+                // Check if this wallet transaction has a receipt
+                $receipt = \App\Models\TransactionReceipt::where('wallet_transaction_id', $walletTx->id)->first();
+                
                 return [
                     'id' => 'wallet_' . $walletTx->id,
                     'name' => $this->getWalletTransactionName($walletTx),
@@ -75,12 +82,38 @@ class WalletController extends Controller
                     'amount' => number_format(abs($walletTx->amount), 2),
                     'type' => $walletTx->type,
                     'status' => 'completed',
-                    'description' => $walletTx->description
+                    'description' => $walletTx->description,
+                    'has_receipt' => $receipt ? true : false,
+                    'receipt_number' => $receipt ? $receipt->receipt_number : null,
+                    'has_invoice' => false
+                ];
+            });
+
+        // Get transaction invoices (pending invoices)
+        $pendingInvoices = \App\Models\TransactionInvoice::where('user_id', $user->id)
+            ->where('status', 'pending')
+            ->with(['transaction.product', 'transaction.seller'])
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function($invoice) {
+                return [
+                    'id' => 'invoice_' . $invoice->id,
+                    'name' => $invoice->transaction->seller->name,
+                    'phone' => $invoice->transaction->seller->phoneVerification?->phone_number ?? 'N/A',
+                    'date' => $invoice->created_at->format('Y M d H:i'),
+                    'amount' => number_format($invoice->amount, 2),
+                    'type' => 'transaction_invoice',
+                    'status' => 'pending',
+                    'description' => 'Invoice for transaction #' . $invoice->transaction->reference_code . ' - ' . $invoice->transaction->product->title,
+                    'has_receipt' => false,
+                    'has_invoice' => true,
+                    'invoice_number' => $invoice->invoice_number,
+                    'product_name' => $invoice->transaction->product->title
                 ];
             });
 
         // Combine and format all transactions
-        $allTransactions = $pendingDeals->concat($pendingWalletTransactions)->concat($completedWalletTransactions)->sortByDesc('date')->values();
+        $allTransactions = $pendingDeals->concat($pendingWalletTransactions)->concat($completedWalletTransactions)->concat($pendingInvoices)->sortByDesc('date')->values();
 
         return Inertia::render('Wallet/Index', [
             'balance' => $user->balance,

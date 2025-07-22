@@ -117,6 +117,7 @@ class HomeController extends Controller
         
         return [
             'id' => $transaction->id,
+            'reference_code' => $transaction->reference_code,
             'type' => $isBuyer ? 'buy' : 'sell',
             'status' => $this->mapTransactionStatus($transaction->status),
             'price' => number_format($transaction->product->price, 2),

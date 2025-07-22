@@ -221,7 +221,18 @@ export default {
         enablePush: 'Enable Push Notifications',
         enablePushDescription: 'Get instant updates about transactions, payments, and messages even when the app is closed.',
         enable: 'Enable',
-        later: 'Later'
+        later: 'Later',
+        // New notification types
+        transaction_request: 'New Transaction Request',
+        buy_request: 'Buy Request',
+        transaction_confirmed: 'Transaction Confirmed',
+        invoice_issued: 'Invoice Issued',
+        payment_successful: 'Payment Successful',
+        payment_received: 'Payment Received',
+        item_shipped: 'Item Shipped',
+        delivery_confirmed: 'Delivery Confirmed',
+        review_request: 'Leave a Review',
+        wallet_credited: 'Wallet Credited'
     },
     level: {
         starter: 'Starter',
@@ -269,7 +280,9 @@ export default {
     },
     payment: {
         paymentWasSuccessful: 'Payment Was Successful.',
-        paymentSuccessDetail: 'By Selecting The Payment Button, {amount} Will Be Deducted From Your Wallet.',
+        paymentSuccessDetail: 'Your payment of {amount} has been processed successfully.',
+        invoiceWasCreated: 'Invoice Created Successfully',
+        invoiceSuccessDetail: 'Your invoice for {amount} has been created and sent to your email.',
         payment: 'Payment',
         title: 'Payment',
         paymentMethod: 'Payment Method',
@@ -345,10 +358,14 @@ export default {
         receiptNumber: 'Receipt Number',
         receiptSentToEmail: 'Receipt sent to your email',
         downloadReceipt: 'Download Receipt',
+        downloadInvoice: 'Download Invoice',
         shareReceipt: 'Share Receipt',
         receiptDetails: 'Receipt Details',
         paymentReceipt: 'Payment Receipt',
-        walletPaymentReceipt: 'Wallet Payment Receipt'
+        walletPaymentReceipt: 'Wallet Payment Receipt',
+        invoiceDetails: 'Invoice Details',
+        invoiceNumber: 'Invoice Number',
+        invoiceSentToEmail: 'Invoice Sent to Email'
     },
     common: {
         home: 'Home',
@@ -391,12 +408,22 @@ export default {
         back: 'Back',
         confirmed: 'Confirmed',
         clearAll: 'Clear All',
+        all: 'All',
         loading: 'Loading',
         retry: 'Retry',
         previous: 'Previous',
         pageOf: 'Page {current} of {total}',
         ok: 'OK',
-        submitting: 'Submitting...'
+        submitting: 'Submitting...',
+        today: 'Today',
+        yesterday: 'Yesterday',
+        lastWeek: 'Last Week',
+        lastMonth: 'Last Month',
+        date: 'Date',
+        fromDate: 'From Date',
+        toDate: 'To Date',
+        apply: 'Apply',
+        next: 'Next'
     },
     auth: {
         login: 'Login',
@@ -411,6 +438,11 @@ export default {
         enterFullName: 'Enter Your Full Name',
         rememberMe: 'Remember Me',
         forgotPassword: 'Forgot Password?',
+        forgotPasswordDescription: 'No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.',
+        sendResetLink: 'Send Password Reset Link',
+        backToLogin: 'Back to Login',
+        resetPassword: 'Reset Password',
+        resetPasswordDescription: 'Enter your new password below to complete the password reset process.',
         acceptTerms: 'I Accept Terms Of Use & Privacy Policy',
         verificationLinkSent: 'Verification Link Sent',
         verificationEmailSent: "We've sent a verification link to",
@@ -497,6 +529,7 @@ export default {
             totalPay: 'Total Pay',
             next: 'Next',
             comingSoon: 'Coming Soon',
+            comingSoonMessage: 'This payment method will be available soon!',
             onlyInvoiceAllowed: 'Only payment by invoice is currently available.',
             invoiceSent: 'Invoice has been sent to your email address: {email}',
             invoiceSuccess: 'Deposit invoice created successfully!',
@@ -556,9 +589,20 @@ export default {
         filter: 'Filter',
         noChats: 'No chats available',
         noChatsDescription: 'Start a transaction to begin chatting with other users',
+        noFilteredResults: 'No chats found matching your filters',
+        noFilteredResultsDescription: 'Try adjusting your search criteria or filters',
+        clearFiltersAndShowAll: 'Clear Filters & Show All',
+        activeFilters: 'Active Filters',
+        notification: {
+            newMessage: 'New message from {sender}',
+            messagePreview: '{message} - {product}'
+        },
         messagePlaceholder: 'Type your message...',
         buyer: 'Buyer',
         seller: 'Seller',
+        role: {
+            title: 'My Role'
+        },
         status: {
             completed: 'Completed',
             canceled: 'Canceled',
@@ -706,13 +750,28 @@ export default {
         },
         wallet: {
             title: 'My Wallet',
-            balance: 'Balance'
+            balance: 'Balance',
+            transactionDetails: 'Transaction Details',
+            transactionDate: 'Date',
+            transactionAmount: 'Amount',
+            transactionPhone: 'Phone',
+            transactionProduct: 'Product',
+            receiptNumber: 'Receipt Number',
+            invoiceNumber: 'Invoice Number',
+            downloadReceipt: 'Download Receipt',
+            downloadInvoice: 'Download Invoice',
+            status: {
+                pending: 'Pending',
+                completed: 'Completed',
+                failed: 'Failed',
+                cancelled: 'Cancelled'
+            }
         },
         history: {
             title: 'Transaction History',
             seeDetails: 'See Details',
             requestTo: 'Request To',
-            transactionId: 'ID',
+            transactionId: 'Reference Code',
             product: 'Product',
             category: 'Category',
             stepDetails: 'Step details will go here...',
@@ -736,7 +795,7 @@ export default {
         newTransaction: 'New Transaction',
         requestTo: 'Request To',
         details: 'Transaction Details',
-        id: 'Transaction ID',
+        id: 'Transaction Reference Code',
         recent_transactions: 'People you had transaction with recently.',
         searchResults: 'Search results',
         noRecentTransactions: 'No recent transactions found',
@@ -810,7 +869,11 @@ export default {
             expired: 'Expired',
             dispute: 'Dispute',
             refunded: 'Refunded',
-            waiting_confirmation: 'Waiting Confirmation'
+            waiting_confirmation: 'Waiting Confirmation',
+            waitingConfirmation: 'Waiting Confirmation',
+            waiting_payment: 'Buyer Payment',
+            payment_confirmed: 'Payment Confirmed',
+            waiting_shipping: 'Seller Send'
         },
         productInfo: 'Product Information',
         productName: 'Product Name',
@@ -819,6 +882,7 @@ export default {
         description: 'Description',
         parties: 'Parties',
         role: {
+            title: 'Transaction Type',
             buyer: 'Buyer',
             seller: 'Seller'
         },
@@ -846,6 +910,9 @@ export default {
         noFilteredResults: 'No transactions found matching your filters',
         clearFiltersAndShowAll: 'Clear Filters & Show All',
         showingResults: 'Showing {from}-{to} of {total} results',
+        files: {
+            viewFiles: 'View Files'
+        },
         tabs: {
             product: 'Product',
             parties: 'Parties',
@@ -912,7 +979,7 @@ export default {
                 title: 'Transaction Created',
                 successMessage: 'Transaction Created Successfully.',
                 waitingForConfirmation: 'Waiting For {buyerName} To Confirm The Transaction',
-                transactionNumber: 'Your Transaction Was Created With Number:',
+                transactionNumber: 'Your Transaction Reference Code:',
                 copyLink: 'Copy Link',
                 share: 'Share',
                 timeLeft: '{time} {unit} Left',
@@ -922,6 +989,11 @@ export default {
                 minute: 'Minute',
                 hour: 'Hour',
                 day: 'Day'
+            },
+            email: {
+                transactionDescription: 'Transaction Description',
+                attachedFiles: 'Attached Files',
+                fileSize: 'KB'
             },
             error: 'An error occurred while creating the transaction'
         },
@@ -1089,7 +1161,7 @@ export default {
         showReceipt: 'Show Shipping Receipt',
         receiptTitle: 'Shipping Receipt',
         packageShipped: 'Package Shipped',
-        transactionIdLabel: 'Transaction ID',
+        transactionIdLabel: 'Transaction Reference Code',
         trackingCodeLabel: 'Tracking Code',
         websiteLabel: 'Shipping Website',
         shippedByLabel: 'Shipped By',
@@ -1240,6 +1312,7 @@ export default {
         submitted: 'Review submitted successfully!',
         error: 'Error submitting review. Please try again.',
         alreadySubmitted: 'You have already submitted a review for this transaction.',
+        alreadySubmittedDesc: 'Thank you for your feedback! Your review has been submitted successfully.',
         errorChecking: 'Error checking review eligibility. Please try again.',
         reliability: 'Reliability: How Reliable Was The User In Meeting The Agreed Terms Of The Transaction?',
         communication: 'Communication: How Well Did The User Communicate Throughout The Transaction?',

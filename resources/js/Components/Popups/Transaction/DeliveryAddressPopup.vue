@@ -289,7 +289,8 @@ onMounted(() => {
                             <div>
                                 <div class="font-medium text-white dark:text-dark-ex-black3">{{ address.title }}</div>
                                 <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">{{ address.recipient }}</div>
-                                <div class="text-xs text-ex-gray4 dark:text-dark-ex-gray4">
+                                <!-- Only show full address details if current user is the buyer -->
+                                <div v-if="props.isCurrentUserBuyer" class="text-xs text-ex-gray4 dark:text-dark-ex-gray4">
                                     {{ address.street_line }}, {{ address.city }}, {{ address.state }}
                                 </div>
                             </div>

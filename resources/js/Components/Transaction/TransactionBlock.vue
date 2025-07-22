@@ -40,6 +40,7 @@ const showTooltip = ref(false);
 // Modal state
 const showDeliveryConfirmation = ref(false);
 const showFilesPopup = ref(false);
+const deliveryConfirmationPopup = ref(null);
 
 // Toggle main expansion
 const toggleExpand = () => {
@@ -61,19 +62,36 @@ const toggleTooltip = (event) => {
 // Handle transaction updates from step components
 const handleTransactionUpdated = () => {
     emit('transaction-updated');
-    // Optionally refresh the page or update local state
+    refreshTransactionData();
+};
+
+// Refresh transaction data without page reload
+const refreshTransactionData = async () => {
+    try {
+        console.log('Refreshing transaction data...');
+        const response = await axios.get(route('api.transactions.show', props.transaction.reference_code || props.transaction.id));
+        
+        if (response.data && response.data.transaction) {
+            // Update the transaction data in the parent component
+            emit('transaction-updated', response.data.transaction);
+            console.log('Transaction data refreshed successfully');
+        }
+    } catch (error) {
+        console.error('Error refreshing transaction data:', error);
+        // Fallback to page reload if refresh fails
     window.location.reload();
+    }
 };
 
 // Tooltip handlers
 const reportProblem = () => {
-    console.log('Report problem for transaction:', props.transaction.id);
+            console.log('Report problem for transaction:', props.transaction.reference_code);
     // TODO: Implement report problem functionality
 };
 
 const startChat = () => {
     // Redirect to chat for this transaction
-    window.location.href = route('chat.transaction', props.transaction.id);
+    window.location.href = route('chat.transaction', props.transaction.reference_code);
 };
 
 const editTransaction = (event) => {
@@ -97,32 +115,47 @@ const editTransaction = (event) => {
     showTooltip.value = false;
     
     // Navigate to edit page using Inertia router
-    console.log('Navigating to:', route('transaction.edit', { id: props.transaction.id }));
-    router.visit(route('transaction.edit', { id: props.transaction.id }));
+                console.log('Navigating to:', route('transaction.edit', props.transaction.reference_code));
+            router.visit(route('transaction.edit', props.transaction.reference_code));
 };
 
 const closeTransaction = () => {
-    console.log('Close transaction:', props.transaction.id);
+            console.log('Close transaction:', props.transaction.reference_code);
     // TODO: Implement close transaction functionality
 };
 
 const handleDeliveryConfirm = async (imageFile) => {
+    console.log('handleDeliveryConfirm called with imageFile:', imageFile);
+    
     const formData = new FormData();
     formData.append('_token', document.querySelector('meta[name="csrf-token"]').getAttribute('content'));
     if (imageFile) {
         formData.append('delivery_image', imageFile);
     }
+    
     try {
-        const response = await axios.post(route('transaction.confirm-delivery', { id: props.transaction.id }), formData);
+        console.log('Sending delivery confirmation request...');
+        const response = await axios.post(route('transaction.confirm-delivery', props.transaction.reference_code || props.transaction.id), formData);
+        console.log('Response received:', response.data);
+        
         if (response.data.success) {
             showSuccess('Transaction completed successfully!');
             showDeliveryConfirmation.value = false;
-            window.location.reload();
+            refreshTransactionData();
         } else {
             showError(response.data.message || 'Something went wrong.');
+            // Reset loading state in popup
+            if (deliveryConfirmationPopup.value) {
+                deliveryConfirmationPopup.value.isLoading = false;
+            }
         }
     } catch (error) {
+        console.error('Error in handleDeliveryConfirm:', error);
         showError(error.response?.data?.message || 'Something went wrong.');
+        // Reset loading state in popup
+        if (deliveryConfirmationPopup.value) {
+            deliveryConfirmationPopup.value.isLoading = false;
+        }
     }
 };
 
@@ -236,7 +269,7 @@ const hasFiles = computed(() => {
 <template>
     <div class="bg-ex-black dark:bg-dark-ex-white rounded-xl overflow-hidden">
         <!-- Main Transaction Info -->
-        <Link :href="route('transaction.show', transaction.id)" class="block">
+        <Link :href="route('transaction.show', transaction.reference_code || transaction.id)" class="block">
             <div class="p-4">
                 <!-- Header -->
                 <div class="flex items-center justify-between mb-4 border-b border-ex-gray2 dark:border-dark-ex-gray2 pb-4">
@@ -293,7 +326,7 @@ const hasFiles = computed(() => {
                             {{ transaction.product.name }}
                         </div>
                         <div class="text-xs font-semibold text-ex-gray4 dark:text-dark-ex-gray5">
-                            ID: {{ transaction.id }}
+                            ID: {{ transaction.reference_code || transaction.id }}
                         </div>
                     </div>
                     <div class="flex items-center gap-4">
@@ -317,17 +350,18 @@ const hasFiles = computed(() => {
                         >
                             {{ transaction.product.url }}
                             </div>
-                            <!-- Description Button -->
-                            <button 
-                                v-if="hasFiles"
-                                @click.stop.prevent="showFilesPopup = true"
-                                class="flex items-center gap-1 px-2 py-1 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors text-xs"
-                                :title="$t('transaction.files.viewFiles')"
-                            >
-                                <Icon name="Document" size="xs" />
-                                <span>{{ $t('transaction.description') }}</span>
-                            </button>
                         </div>
+                    </div>
+                    <!-- Description Button -->
+                    <div class="flex items-center gap-2">
+                        <button 
+                            @click.stop.prevent="showFilesPopup = true"
+                            class="flex items-center gap-1 px-2 py-1 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors text-xs"
+                            :title="$t('transaction.files.viewFiles')"
+                        >
+                            <Icon name="Document" size="xs" />
+                            <span>{{ $t('transaction.description') }}</span>
+                        </button>
                     </div>
                 </div>
 
@@ -412,6 +446,7 @@ const hasFiles = computed(() => {
             :confirm-text="$t('chat.popups.deliveryConfirmation.confirm')"
             :report-problem-text="$t('chat.popups.deliveryConfirmation.reportProblem')"
             :upload-file-text="$t('chat.popups.deliveryConfirmation.uploadFile')"
+            ref="deliveryConfirmationPopup"
         />
 
         <!-- Transaction Files Popup -->

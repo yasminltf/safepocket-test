@@ -287,6 +287,7 @@ export default {
         confirm: 'Подтвердить',
         back: 'Назад',
         confirmed: 'Подтверждено',
+        all: 'Все',
         ok: 'ОК',
         submitting: 'Отправка...'
     },
@@ -303,6 +304,11 @@ export default {
         enterFullName: 'Введите ваше полное имя',
         rememberMe: 'Запомнить меня',
         forgotPassword: 'Забыли пароль?',
+        forgotPasswordDescription: 'Не проблема. Просто сообщите нам ваш адрес электронной почты, и мы отправим вам ссылку для сброса пароля, которая позволит вам выбрать новый.',
+        sendResetLink: 'Отправить ссылку для сброса пароля',
+        backToLogin: 'Вернуться к входу',
+        resetPassword: 'Сбросить пароль',
+        resetPasswordDescription: 'Введите новый пароль ниже, чтобы завершить процесс сброса пароля.',
         acceptTerms: 'Я принимаю условия использования и политику конфиденциальности',
         verificationLinkSent: 'Ссылка для подтверждения отправлена',
         verificationEmailSent: 'Мы отправили ссылку для подтверждения на',
@@ -386,6 +392,7 @@ export default {
             totalPay: 'Итого к Оплате',
             next: 'Далее',
             comingSoon: 'Скоро',
+            comingSoonMessage: 'Этот способ оплаты будет доступен скоро!',
             onlyInvoiceAllowed: 'В настоящее время доступна только оплата по счету.',
             invoiceSent: 'Счет отправлен на ваш email: {email}',
             invoiceSuccess: 'Счет на пополнение создан успешно!',
@@ -430,6 +437,21 @@ export default {
             noTransactions: 'У вас пока нет транзакций',
             noPendingTransactions: 'У вас пока нет ожидающих транзакций',
             noCompletedTransactions: 'У вас пока нет завершенных транзакций'
+        },
+        transactionDetails: 'Детали Транзакции',
+        transactionDate: 'Дата',
+        transactionAmount: 'Сумма',
+        transactionPhone: 'Телефон',
+        transactionProduct: 'Продукт',
+        receiptNumber: 'Номер Квитанции',
+        invoiceNumber: 'Номер Счета',
+        downloadReceipt: 'Скачать Квитанцию',
+        downloadInvoice: 'Скачать Счет',
+        status: {
+            pending: 'В Ожидании',
+            completed: 'Завершено',
+            failed: 'Ошибка',
+            cancelled: 'Отменено'
         }
     },
     navigation: {
@@ -458,7 +480,7 @@ export default {
             title: 'История Транзакций',
             seeDetails: 'Подробнее',
             requestTo: 'Запрос',
-            transactionId: 'ID',
+            transactionId: 'Код ссылки',
             product: 'Продукт',
             category: 'Категория',
             stepDetails: 'Детали этапа будут здесь...',
@@ -483,6 +505,14 @@ export default {
         filter: 'Фильтр',
         noChats: 'Нет доступных чатов',
         noChatsDescription: 'Начните транзакцию, чтобы начать общение с другими пользователями',
+        noFilteredResults: 'Чаты, соответствующие фильтрам, не найдены',
+        noFilteredResultsDescription: 'Попробуйте изменить критерии поиска или фильтры',
+        clearFiltersAndShowAll: 'Очистить фильтры и показать все',
+        activeFilters: 'Активные фильтры',
+        notification: {
+            newMessage: 'Новое сообщение от {sender}',
+            messagePreview: '{message} - {product}'
+        },
         messagePlaceholder: 'Введите ваше сообщение...',
         buyer: 'Покупатель',
         seller: 'Продавец',
@@ -650,7 +680,11 @@ export default {
             expired: 'Истекло',
             dispute: 'Спор',
             refunded: 'Возвращено',
-            waiting_confirmation: 'Ожидает подтверждения'
+            waiting_confirmation: 'Ожидает подтверждения',
+            waitingConfirmation: 'Ожидает подтверждения',
+            waiting_payment: 'Оплата покупателя',
+            payment_confirmed: 'Оплата подтверждена',
+            waiting_shipping: 'Продавец отправляет'
         },
         productInfo: 'Информация о продукте',
         productName: 'Название продукта',
@@ -745,7 +779,7 @@ export default {
                 title: 'Транзакция создана',
                 successMessage: 'Транзакция успешно создана.',
                 waitingForConfirmation: 'Ожидание подтверждения транзакции от {buyerName}',
-                transactionNumber: 'Ваша транзакция была создана с номером:',
+                transactionNumber: 'Код ссылки вашей транзакции:',
                 copyLink: 'Копировать ссылку',
                 share: 'Поделиться',
                 timeLeft: '{time} {unit} осталось',
@@ -755,6 +789,11 @@ export default {
                 minute: 'Минута',
                 hour: 'Час',
                 day: 'День'
+            },
+            email: {
+                transactionDescription: 'Описание транзакции',
+                attachedFiles: 'Прикрепленные файлы',
+                fileSize: 'КБ'
             },
             error: 'Произошла ошибка при создании транзакции'
         },
@@ -825,6 +864,9 @@ export default {
             done: "Готово",
             errorLoadingProviders: "Не удалось загрузить поставщиков доставки",
             selectProvider: "Пожалуйста, выберите поставщика доставки."
+        },
+        files: {
+            viewFiles: 'Просмотреть файлы'
         }
     },
     payment: {
@@ -841,6 +883,10 @@ export default {
         processing: 'Обработка...',
         bankPaymentComingSoon: 'Оплата банком скоро',
         bankPaymentNote: 'Опция оплаты банком скоро будет доступна.',
+        paymentWasSuccessful: 'Оплата успешна',
+        paymentSuccessDetail: 'Ваша оплата {amount} была успешно обработана.',
+        invoiceWasCreated: 'Счет успешно создан',
+        invoiceSuccessDetail: 'Ваш счет на {amount} был создан и отправлен на ваш email.',
         paymentSuccessful: 'Оплата успешна',
         paymentFailed: 'Ошибка оплаты',
         transactionCompleted: 'Транзакция успешно завершена',
@@ -893,10 +939,14 @@ export default {
         receiptNumber: 'Номер квитанции',
         receiptSentToEmail: 'Квитанция отправлена на ваш email',
         downloadReceipt: 'Скачать квитанцию',
+        downloadInvoice: 'Скачать счет',
         shareReceipt: 'Поделиться квитанцией',
         receiptDetails: 'Детали квитанции',
         paymentReceipt: 'Квитанция об оплате',
-        walletPaymentReceipt: 'Квитанция об оплате кошельком'
+        walletPaymentReceipt: 'Квитанция об оплате кошельком',
+        invoiceDetails: 'Детали счета',
+        invoiceNumber: 'Номер счета',
+        invoiceSentToEmail: 'Счет отправлен на email'
     },
     update: {
         title: 'Доступно Обновление',
@@ -1009,7 +1059,7 @@ export default {
         showReceipt: 'Показать квитанцию об отправке',
         receiptTitle: 'Квитанция об отправке',
         packageShipped: 'Посылка отправлена',
-        transactionIdLabel: 'ID транзакции',
+        transactionIdLabel: 'Код ссылки транзакции',
         trackingCodeLabel: 'Код отслеживания',
         websiteLabel: 'Сайт доставки',
         shippedByLabel: 'Отправлено',
@@ -1044,7 +1094,18 @@ export default {
         mark_all_read_error: 'Не удалось отметить уведомления как прочитанные',
         action_success: 'Действие выполнено успешно',
         action_error: 'Не удалось выполнить действие',
-        loading: 'Загрузка...'
+        loading: 'Загрузка...',
+        // New notification types
+        transaction_request: 'Новый Запрос Транзакции',
+        buy_request: 'Запрос На Покупку',
+        transaction_confirmed: 'Транзакция Подтверждена',
+        invoice_issued: 'Счет Выставлен',
+        payment_successful: 'Платеж Успешен',
+        payment_received: 'Платеж Получен',
+        item_shipped: 'Товар Отправлен',
+        delivery_confirmed: 'Доставка Подтверждена',
+        review_request: 'Оставить Отзыв',
+        wallet_credited: 'Кошелек Пополнен'
     },
     review: {
         title: 'Страница отзыва пользователя',
@@ -1053,6 +1114,7 @@ export default {
         submitted: 'Отзыв успешно отправлен!',
         error: 'Ошибка при отправке отзыва. Попробуйте еще раз.',
         alreadySubmitted: 'Вы уже отправили отзыв для этой транзакции.',
+        alreadySubmittedDesc: 'Спасибо за ваш отзыв! Ваш отзыв был успешно отправлен.',
         errorChecking: 'Ошибка при проверке возможности оставить отзыв. Попробуйте еще раз.',
         reliability: 'Надежность: Насколько надежен был пользователь в соблюдении согласованных условий транзакции?',
         communication: 'Коммуникация: Насколько хорошо пользователь общался на протяжении всей транзакции?',

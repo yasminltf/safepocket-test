@@ -4,108 +4,449 @@ namespace App\Traits;
 
 use App\Models\Notification;
 use App\Models\User;
+use App\Models\Transaction;
+use App\Services\CommissionService;
 
 trait NotificationService
 {
     /**
-     * Create a welcome notification
+     * Create a transaction request notification (when transaction is created)
      */
-    public function createWelcomeNotification(User $user): Notification
+    public function createTransactionRequestNotification(User $recipient, Transaction $transaction, $confirmation_deadline = null): Notification
     {
-        return $this->createNotification($user, [
-            'type' => Notification::TYPE_WELCOME,
-            'title' => 'Welcome To ' . $user->first_name,
-            'message' => 'Hello ' . $user->first_name . ', Welcome. Please Complete Your Personal Information So That You Can Use The Transaction Features.',
-            'action_buttons' => [
-                [
-                    'text' => 'Personal Information',
-                    'action' => 'navigate',
-                    'route' => 'profile.personal-information',
-                    'style' => 'primary'
-                ]
-            ]
-        ]);
-    }
-
-    /**
-     * Create a support notification
-     */
-    public function createSupportNotification(User $user): Notification
-    {
-        return $this->createNotification($user, [
-            'type' => Notification::TYPE_SUPPORT,
-            'title' => 'Safepocket Support',
-            'message' => 'Buyers Must Record Videos Of Receiving And Unboxing The Package, Including The Shipping Label And Details. These Videos Can Serve As Evidence If Needed Later. Missing Videos May Result In Liability For Disputes',
-        ]);
-    }
-
-    /**
-     * Create a transaction request notification
-     */
-    public function createTransactionRequestNotification(User $user, array $metadata = []): Notification
-    {
-        return $this->createNotification($user, [
+        $creator = $transaction->creator;
+        $deadlineText = $confirmation_deadline ? $confirmation_deadline->diffForHumans() : '48 hours';
+        
+        return $this->createNotification($recipient, [
             'type' => Notification::TYPE_TRANSACTION_REQUEST,
-            'title' => 'Transaction Request',
-            'message' => 'You Have Received Buy Request From ' . ($metadata['buyer_name'] ?? 'User') . '. You Have Up To 48 Hours To Confirm.',
+            'title' => 'New Transaction Request',
+            'message' => "{$creator->name} has created a transaction for {$transaction->product->name}. Please confirm within {$deadlineText}.",
+            'icon' => 'box-tick',
             'action_buttons' => [
                 [
                     'text' => 'Confirm',
                     'action' => 'transaction_confirm',
-                    'transaction_id' => $metadata['transaction_id'] ?? null,
                     'style' => 'primary'
                 ],
                 [
                     'text' => 'Cancel',
                     'action' => 'transaction_cancel',
-                    'transaction_id' => $metadata['transaction_id'] ?? null,
-                    'style' => 'danger'
+                    'style' => 'secondary'
                 ]
             ],
-            'metadata' => $metadata
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'creator_name' => $creator->name,
+                'product_name' => $transaction->product->name,
+                'amount' => $transaction->price,
+                'confirmation_deadline' => $confirmation_deadline
+            ]
+        ]);
+    }
+
+    /**
+     * Create a transaction confirmation notification (when other party confirms)
+     */
+    public function createTransactionConfirmationNotification(User $creator, Transaction $transaction): Notification
+    {
+        $confirmer = $transaction->buyer_id === $creator->id ? $transaction->seller : $transaction->buyer; // The one who confirmed
+        $creatorRole = $transaction->buyer_id === $creator->id ? 'buyer' : 'seller';
+        
+        // Different messages based on creator role
+        if ($creatorRole === 'buyer') {
+            // Creator is buyer - they need to make payment
+            $message = "{$confirmer->name} has confirmed the transaction. Please make the payment to proceed.";
+            $actionText = 'Make Payment';
+            $action = 'payment';
+        } else {
+            // Creator is seller - they need to wait for payment or just acknowledge confirmation
+            $message = "{$confirmer->name} has confirmed the transaction. Transaction is now active.";
+            $actionText = 'View Transaction';
+            $action = 'navigate';
+        }
+        
+        return $this->createNotification($creator, [
+            'type' => Notification::TYPE_TRANSACTION_REQUEST,
+            'title' => 'Transaction Confirmed',
+            'message' => $message,
+            'icon' => 'tick-circle',
+            'action_buttons' => [
+                [
+                    'text' => $actionText,
+                    'action' => $action,
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary'
+                ]
+            ],
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'confirmer_name' => $confirmer->name,
+                'confirmer_id' => $confirmer->id,
+                'confirmer_avatar' => $confirmer->avatar,
+                'creator_name' => $creator->name,
+                'creator_id' => $creator->id,
+                'creator_avatar' => $creator->avatar,
+                'creator_role' => $creatorRole,
+                'product_name' => $transaction->product->name,
+                'amount' => $transaction->price
+            ]
+        ]);
+    }
+
+    /**
+     * Create an invoice issued notification (when buyer pays via invoice)
+     */
+    public function createInvoiceIssuedNotification(User $buyer, Transaction $transaction, $invoiceNumber): Notification
+    {
+        return $this->createNotification($buyer, [
+            'type' => Notification::TYPE_PAYMENT_SUCCESS,
+            'title' => 'Invoice Issued',
+            'message' => "An invoice has been issued for transaction #{$transaction->reference_code}. Please check your email for payment instructions.",
+            'icon' => 'document',
+            'action_buttons' => [
+                [
+                    'text' => 'View Transaction',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary'
+                ]
+            ],
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'invoice_number' => $invoiceNumber,
+                'amount' => $transaction->price
+            ]
+        ]);
+    }
+
+    /**
+     * Create a wallet payment notification (when buyer pays via wallet)
+     */
+    public function createWalletPaymentNotification(User $buyer, Transaction $transaction, $paymentBreakdown = null): Notification
+    {
+        $seller = $transaction->seller;
+        
+        // Use payment breakdown if provided, otherwise calculate it
+        if (!$paymentBreakdown) {
+            $commissionService = new CommissionService();
+            $paymentBreakdown = $commissionService->calculatePaymentBreakdown($transaction, $buyer);
+        }
+        
+        $totalAmount = number_format($paymentBreakdown['total'], 2);
+        
+        return $this->createNotification($buyer, [
+            'type' => Notification::TYPE_PAYMENT_SUCCESS,
+            'title' => 'Wallet Payment',
+            'message' => "€{$totalAmount} has been deducted from your wallet for transaction #{$transaction->reference_code}. Please wait for the seller to ship the item.",
+            'icon' => 'wallet',
+            'action_buttons' => [
+                [
+                    'text' => 'View Transaction',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary'
+                ]
+            ],
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'seller_name' => $seller->name,
+                'seller_id' => $seller->id,
+                'seller_avatar' => $seller->avatar,
+                'amount' => $totalAmount,
+                'payment_method' => 'wallet',
+                'payment_breakdown' => $paymentBreakdown
+            ]
+        ]);
+    }
+
+    /**
+     * Create a payment received notification for seller (when buyer pays via wallet)
+     */
+    public function createPaymentReceivedNotification(User $seller, Transaction $transaction, $paymentBreakdown = null): Notification
+    {
+        $buyer = $transaction->buyer;
+        
+        // Use payment breakdown if provided, otherwise calculate it
+        if (!$paymentBreakdown) {
+            $commissionService = new CommissionService();
+            $paymentBreakdown = $commissionService->calculatePaymentBreakdown($transaction, $buyer);
+        }
+        
+        $totalPaid = number_format($paymentBreakdown['total'], 2);
+        $sellerAmount = number_format($paymentBreakdown['productPrice'] - $paymentBreakdown['commission'], 2);
+        
+        return $this->createNotification($seller, [
+            'type' => Notification::TYPE_PAYMENT_SUCCESS,
+            'title' => 'Payment Received',
+            'message' => "{$buyer->name} has paid €{$totalPaid} for transaction #{$transaction->reference_code}. Please ship the item.",
+            'icon' => 'wallet',
+            'action_buttons' => [
+                [
+                    'text' => 'Ship Item',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary'
+                ]
+            ],
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'buyer_name' => $buyer->name,
+                'buyer_id' => $buyer->id,
+                'buyer_avatar' => $buyer->avatar,
+                'amount' => $totalPaid,
+                'seller_amount' => $sellerAmount,
+                'payment_method' => 'wallet',
+                'payment_breakdown' => $paymentBreakdown
+            ]
+        ]);
+    }
+
+    /**
+     * Create a shipping notification (when seller ships the item)
+     */
+    public function createShippingNotification(User $buyer, Transaction $transaction): Notification
+    {
+        $seller = $transaction->seller;
+        
+        return $this->createNotification($buyer, [
+            'type' => Notification::TYPE_TRANSACTION_SUCCESS,
+            'title' => 'Item Shipped',
+            'message' => "{$seller->name} has shipped your item for transaction #{$transaction->reference_code}. Please confirm receipt when you receive it.",
+            'icon' => 'truck-time',
+            'action_buttons' => [
+                [
+                    'text' => 'Confirm Receipt',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary'
+                ]
+            ],
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'seller_name' => $seller->name,
+                'seller_id' => $seller->id,
+                'seller_avatar' => $seller->avatar,
+                'tracking_number' => $transaction->shipping->tracking_code ?? null
+            ]
+        ]);
+    }
+
+    /**
+     * Create a delivery confirmation notification (when buyer confirms receipt)
+     */
+    public function createDeliveryConfirmationNotification(User $seller, Transaction $transaction): Notification
+    {
+        $buyer = $transaction->buyer;
+        
+        return $this->createNotification($seller, [
+            'type' => Notification::TYPE_TRANSACTION_SUCCESS,
+            'title' => 'Delivery Confirmed',
+            'message' => "{$buyer->name} has confirmed receipt of the item for transaction #{$transaction->reference_code}. Please leave a review.",
+            'icon' => 'tick-circle',
+            'action_buttons' => [
+                [
+                    'text' => 'Leave Review',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary'
+                ]
+            ],
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'buyer_name' => $buyer->name,
+                'buyer_id' => $buyer->id,
+                'buyer_avatar' => $buyer->avatar
+            ]
+        ]);
+    }
+
+    /**
+     * Create a review request notification for buyer
+     */
+    public function createBuyerReviewRequestNotification(User $buyer, Transaction $transaction): Notification
+    {
+        $seller = $transaction->seller;
+        
+        return $this->createNotification($buyer, [
+            'type' => Notification::TYPE_REVIEW_REQUEST,
+            'title' => 'Leave a Review',
+            'message' => "Your transaction with {$seller->name} has been completed. Please leave a review to help other users.",
+            'icon' => 'star-3',
+            'action_buttons' => [
+                [
+                    'text' => 'Leave Review',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary'
+                ]
+            ],
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'other_party_name' => $seller->name,
+                'other_party_id' => $seller->id,
+                'other_party_avatar' => $seller->avatar,
+                'seller_name' => $seller->name,
+                'seller_id' => $seller->id,
+                'seller_avatar' => $seller->avatar
+            ]
+        ]);
+    }
+
+    /**
+     * Create a review request notification for seller
+     */
+    public function createSellerReviewRequestNotification(User $seller, Transaction $transaction): Notification
+    {
+        $buyer = $transaction->buyer;
+        
+        return $this->createNotification($seller, [
+            'type' => Notification::TYPE_REVIEW_REQUEST,
+            'title' => 'Leave a Review',
+            'message' => "Your transaction with {$buyer->name} has been completed. Please leave a review to help other users.",
+            'icon' => 'star-3',
+            'action_buttons' => [
+                [
+                    'text' => 'Leave Review',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary'
+                ]
+            ],
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'other_party_name' => $buyer->name,
+                'other_party_id' => $buyer->id,
+                'other_party_avatar' => $buyer->avatar,
+                'buyer_name' => $buyer->name,
+                'buyer_id' => $buyer->id,
+                'buyer_avatar' => $buyer->avatar
+            ]
+        ]);
+    }
+
+    /**
+     * Create a wallet credit notification for seller (when transaction is completed)
+     */
+    public function createWalletCreditNotification(User $seller, Transaction $transaction): Notification
+    {
+        $commissionService = new CommissionService();
+        $breakdown = $commissionService->calculatePaymentBreakdown($transaction, $seller);
+        $netAmount = $breakdown['productPrice'] - $breakdown['commission'];
+        
+        return $this->createNotification($seller, [
+            'type' => Notification::TYPE_WALLET_CREDIT,
+            'title' => 'Wallet Credited',
+            'message' => "€{$netAmount} has been credited to your wallet for completed transaction #{$transaction->reference_code}.",
+            'icon' => 'wallet',
+            'action_buttons' => [
+                [
+                    'text' => 'View Wallet',
+                    'action' => 'navigate',
+                    'route' => 'wallet.index',
+                    'params' => [],
+                    'style' => 'primary'
+                ]
+            ],
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'gross_amount' => $breakdown['productPrice'],
+                'commission' => $breakdown['commission'],
+                'net_amount' => $netAmount
+            ]
+        ]);
+    }
+
+    /**
+     * Create a wallet credit amount notification (specific amount credited)
+     */
+    public function createWalletCreditAmountNotification(User $seller, Transaction $transaction, $amount): Notification
+    {
+        $buyer = $transaction->buyer;
+        $formattedAmount = number_format($amount, 2);
+        
+        return $this->createNotification($seller, [
+            'type' => Notification::TYPE_WALLET_CREDIT,
+            'title' => 'Payment Received',
+            'message' => "€{$formattedAmount} has been credited to your wallet for transaction #{$transaction->reference_code} with {$buyer->name}.",
+            'icon' => 'wallet',
+            'action_buttons' => [
+                [
+                    'text' => 'View Wallet',
+                    'action' => 'navigate',
+                    'route' => 'wallet.index',
+                    'params' => [],
+                    'style' => 'primary'
+                ]
+            ],
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'buyer_name' => $buyer->name,
+                'buyer_id' => $buyer->id,
+                'buyer_avatar' => $buyer->avatar,
+                'amount' => $formattedAmount,
+                'transaction_completed' => true
+            ]
         ]);
     }
 
     /**
      * Create a buy request notification
      */
-    public function createBuyRequestNotification(User $user, array $metadata = []): Notification
+    public function createBuyRequestNotification(User $recipient, Transaction $transaction, $confirmation_deadline = null): Notification
     {
-        $amount = $metadata['amount'] ?? 0;
-        return $this->createNotification($user, [
+        $creator = $transaction->creator;
+        $deadlineText = $confirmation_deadline ? $confirmation_deadline->diffForHumans() : '48 hours';
+        
+        return $this->createNotification($recipient, [
             'type' => Notification::TYPE_BUY_REQUEST,
             'title' => 'Buy Request',
-            'message' => 'A Buy Request Has Been Sent To You From ' . ($metadata['seller_name'] ?? 'User') . '. You Have Up To 48 Hours To Pay.',
+            'message' => "{$creator->name} wants to buy {$transaction->product->name} from you. Please confirm within {$deadlineText}.",
+            'icon' => 'shopping-cart',
             'action_buttons' => [
                 [
-                    'text' => 'Pay $' . number_format($amount, 2),
-                    'action' => 'payment',
-                    'transaction_id' => $metadata['transaction_id'] ?? null,
+                    'text' => 'Accept',
+                    'action' => 'transaction_confirm',
                     'style' => 'primary'
                 ],
                 [
-                    'text' => 'Cancel',
+                    'text' => 'Decline',
                     'action' => 'transaction_cancel',
-                    'transaction_id' => $metadata['transaction_id'] ?? null,
-                    'style' => 'danger'
+                    'style' => 'secondary'
                 ]
             ],
-            'metadata' => $metadata
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'creator_name' => $creator->name,
+                'creator_id' => $creator->id,
+                'creator_avatar' => $creator->avatar,
+                'product_name' => $transaction->product->name,
+                'amount' => $transaction->price,
+                'confirmation_deadline' => $confirmation_deadline
+            ]
         ]);
     }
 
-    /**
-     * Create a payment success notification
-     */
-    public function createPaymentSuccessNotification(User $user, array $metadata = []): Notification
-    {
-        return $this->createNotification($user, [
-            'type' => Notification::TYPE_PAYMENT_SUCCESS,
-            'title' => 'Successful Payment',
-            'message' => 'Your Payment Was Successful. Please Wait For The Seller To Send It.',
-            'metadata' => $metadata
-        ]);
-    }
+
 
     /**
      * Create a transaction success notification
@@ -125,10 +466,15 @@ trait NotificationService
      */
     public function createChatMessageNotification(User $user, array $metadata = []): Notification
     {
+        $senderName = $metadata['sender_name'] ?? 'User';
+        $message = $metadata['message'] ?? 'You have a new message.';
+        $productName = $metadata['product_name'] ?? 'Product';
+        
         return $this->createNotification($user, [
             'type' => Notification::TYPE_CHAT_MESSAGE,
-            'title' => $metadata['sender_name'] ?? 'User',
-            'message' => $metadata['message'] ?? 'You have a new message.',
+            'title' => "New message from {$senderName}",
+            'message' => "{$message} - {$productName}",
+            'icon' => 'message-text-1',
             'action_buttons' => [
                 [
                     'text' => 'View Chat',
@@ -156,7 +502,7 @@ trait NotificationService
                     'text' => 'Leave Review',
                     'action' => 'navigate',
                     'route' => 'transaction.show',
-                    'params' => ['id' => $metadata['transaction_id'] ?? null],
+                    'params' => ['referenceCode' => $metadata['transaction_reference'] ?? null],
                     'style' => 'primary'
                 ]
             ],
@@ -177,6 +523,15 @@ trait NotificationService
      */
     protected function createNotification(User $user, array $data): Notification
     {
+        \Log::info('=== CREATING NOTIFICATION ===');
+        \Log::info('Creating notification for user', [
+            'user_id' => $user->id,
+            'user_name' => $user->name,
+            'type' => $data['type'],
+            'title' => $data['title'],
+            'message' => $data['message']
+        ]);
+
         $notification = Notification::create([
             'user_id' => $user->id,
             'type' => $data['type'],
@@ -186,6 +541,8 @@ trait NotificationService
             'action_buttons' => $data['action_buttons'] ?? null,
             'metadata' => $data['metadata'] ?? null,
         ]);
+
+        \Log::info('Notification created with ID: ' . $notification->id);
 
         // Send push notification if user has devices
         $this->sendPushNotification($user, $notification);
@@ -212,17 +569,29 @@ trait NotificationService
                 }
             }
 
+            // Prepare simplified metadata for Firebase (avoid complex nested structures)
+            $firebaseMetadata = [
+                'notification_id' => $notification->id,
+                'type' => $notification->type,
+                'url' => '/notifications'
+            ];
+            
+            // Add only essential metadata fields to avoid Firebase restrictions
+            if ($notification->metadata) {
+                $essentialFields = ['transaction_reference', 'amount'];
+                foreach ($essentialFields as $field) {
+                    if (isset($notification->metadata[$field])) {
+                        $firebaseMetadata[$field] = $notification->metadata[$field];
+                    }
+                }
+            }
+            
             // Send push notification using Firebase
             $firebaseService->sendToUser(
                 $user,
                 $notification->title,
                 $notification->message,
-                [
-                    'notification_id' => $notification->id,
-                    'type' => $notification->type,
-                    'metadata' => $notification->metadata,
-                    'url' => '/notifications'
-                ],
+                $firebaseMetadata,
                 $actions
             );
 

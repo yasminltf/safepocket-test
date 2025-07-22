@@ -78,7 +78,7 @@ const submitShipping = async () => {
         formData.append('description', form.description);
         formData.append('receipt', form.receipt);
 
-        const response = await axios.post(`/api/transactions/${props.transaction.id}/ship`, formData, {
+        const response = await axios.post(`/api/transactions/${props.transaction.reference_code}/ship`, formData, {
             headers: {
                 'Content-Type': 'multipart/form-data',
             }

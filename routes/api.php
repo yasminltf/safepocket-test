@@ -4,7 +4,9 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\FcmTokenController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Api\ReviewController;
 use App\Models\TimeOption;
 
@@ -14,10 +16,13 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/transactions', [TransactionController::class, 'apiIndex'])->name('api.transactions.index');
     Route::get('/transactions/recent-users', [TransactionController::class, 'recentUsers'])->name('transactions.recent-users');
     Route::get('/transactions/address/{role}/{partiesId}', [TransactionController::class, 'getAddresses'])->name('transactions.address');
-    Route::get('/transactions/{id}', [TransactionController::class, 'apiShow'])->name('api.transactions.show');
-    Route::post('/transactions/{id}/ship', [TransactionController::class, 'ship'])->name('transactions.ship');
-    Route::post('/transactions/{id}/confirm-delivery', [TransactionController::class, 'confirmDelivery'])->name('transaction.confirm-delivery');
+    Route::get('/transactions/{referenceCode}', [TransactionController::class, 'apiShow'])->name('api.transactions.show');
+    Route::post('/transactions/{referenceCode}/ship', [TransactionController::class, 'ship'])->name('transactions.ship');
+    Route::post('/transactions/{referenceCode}/confirm-delivery', [TransactionController::class, 'confirmDelivery'])->name('transaction.confirm-delivery');
     Route::get('/transaction-files/{path}', [TransactionController::class, 'downloadFile'])->name('api.transaction-files.download')->where('path', '.*');
+
+    // Chat routes
+    Route::get('/chats', [ChatController::class, 'apiIndex'])->name('api.chats.index');
 
     // FCM Token management
     Route::post('/user/fcm-token', [FcmTokenController::class, 'store'])->name('api.fcm-token.store');
@@ -25,9 +30,17 @@ Route::middleware(['web', 'auth'])->group(function () {
 
     // Review routes
     Route::get('/review-subjects', [ReviewController::class, 'getReviewSubjects'])->name('api.review.subjects');
-    Route::get('/transactions/{id}/can-review', [ReviewController::class, 'canReview'])->name('api.transactions.can-review');
-    Route::post('/transactions/{id}/review', [ReviewController::class, 'submitReview'])->name('api.transactions.review');
+    Route::get('/transactions/{referenceCode}/can-review', [ReviewController::class, 'canReview'])->name('api.transactions.can-review');
+    Route::post('/transactions/{referenceCode}/review', [ReviewController::class, 'submitReview'])->name('api.transactions.review');
+
+    // Notification routes
+    Route::get('/notifications/unread-count', [NotificationController::class, 'getUnreadCount']);
+    Route::post('/notifications/mark-read', [NotificationController::class, 'markAsRead']);
+    Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead']);
+    Route::post('/notifications/action', [NotificationController::class, 'handleAction']);
 });
+
+
 
 Route::get('/time-options', function () {
     $options = TimeOption::all()->groupBy('type')->map(function ($group) {

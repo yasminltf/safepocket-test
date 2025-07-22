@@ -1,7 +1,7 @@
 <script setup>
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
-import { ref, watch, computed } from 'vue';
+import { ref, watch, computed, nextTick, onMounted } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import TextInput from '@/Components/TextInput.vue';
 import SystemMessage from '@/Components/Chat/SystemMessage.vue';
@@ -70,6 +70,7 @@ const props = defineProps({
 const isBuyer = computed(() => props.transaction.type === 'buy');
 
 const newMessage = ref('');
+const messagesContainer = ref(null);
 
 const modalState = ref({
     confirmation: false,
@@ -100,6 +101,25 @@ const addresses = [
     }
 ];
 
+// Scroll to bottom of messages container
+const scrollToBottom = () => {
+    nextTick(() => {
+        if (messagesContainer.value) {
+            messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight;
+        }
+    });
+};
+
+// Auto-scroll to bottom when component mounts
+onMounted(() => {
+    scrollToBottom();
+});
+
+// Watch for new messages and scroll to bottom
+watch(() => props.messages.length, () => {
+    scrollToBottom();
+}, { flush: 'post' });
+
 const sendMessage = () => {
     if (!newMessage.value.trim()) return;
     
@@ -120,6 +140,8 @@ const sendMessage = () => {
             // Add the new message to the messages array
             props.messages.push(data.message);
             newMessage.value = '';
+            // Scroll to bottom after sending message
+            scrollToBottom();
         }
     })
     .catch(error => {
@@ -272,7 +294,7 @@ const handleConfirmation = async (confirm) => {
     if (isUserConfirmed.value) return;
     if (confirm) {
         try {
-            const response = await axios.post(route('transaction.confirm', { id: props.transaction.id }));
+            const response = await axios.post(route('transaction.confirm', props.transaction.reference_code));
             if (response.data.success) {
                 showSuccess(t('toast.transactionConfirmed'));
                 modalState.value.confirmation = false;
@@ -296,7 +318,7 @@ const handleConfirmation = async (confirm) => {
         }
     } else {
         try {
-            const response = await axios.post(route('transaction.refuse', { id: props.transaction.id }));
+            const response = await axios.post(route('transaction.refuse', props.transaction.reference_code));
             if (response.data.success) {
                 showSuccess(t('toast.transactionCancelled'));
                 modalState.value.confirmation = false;
@@ -321,7 +343,7 @@ const handleConfirmation = async (confirm) => {
 };
 
 const handleShippingSubmit = (formData) => {
-    router.post(route('transaction.ship', { id: props.transaction.id }), formData, {
+    router.post(route('transaction.ship', props.transaction.reference_code), formData, {
         onSuccess: () => {
             modalState.value.shipping = false;
             router.reload({ only: ['transaction'] });
@@ -340,7 +362,7 @@ const handleDeliveryConfirm = (imageFile) => {
         formData.append('delivery_image', imageFile);
     }
     
-    router.post(route('transaction.confirm-delivery', { id: props.transaction.id }), formData, {
+    router.post(route('transaction.confirm-delivery', props.transaction.reference_code), formData, {
         onSuccess: () => {
             modalState.value.deliveryConfirmation = false;
             router.reload({ only: ['transaction'] });
@@ -353,12 +375,12 @@ const handleDeliveryConfirm = (imageFile) => {
 
 const handleBuyerPaymentPay = () => {
     modalState.value.buyerPayment = false;
-    router.get(route('transaction.payment', { id: props.transaction.id }));
+    router.get(route('transaction.payment', props.transaction.reference_code));
 };
 
 const handleBuyerPaymentRefuse = async () => {
     try {
-        const response = await axios.post(route('transaction.refuse', { id: props.transaction.id }));
+        const response = await axios.post(route('transaction.refuse', props.transaction.reference_code));
         if (response.data.success) {
             showSuccess(t('toast.transactionCancelled'));
             modalState.value.buyerPayment = false;
@@ -388,7 +410,7 @@ const reportProblem = (chatId) => {
 
 const editTransaction = () => {
     // Navigate to transaction edit page
-    router.visit(route('transaction.edit', props.transaction.id));
+    router.visit(route('transaction.edit', props.transaction.reference_code));
 };
 
 const closeTransaction = () => {
@@ -399,7 +421,7 @@ const closeTransaction = () => {
 
 const handleCloseTransactionConfirm = async () => {
     try {
-        const response = await fetch(route('transaction.close', props.transaction.id), {
+        const response = await fetch(route('transaction.close', props.transaction.reference_code), {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -493,7 +515,7 @@ const confirmationDeadline = computed(() => {
                 </div>
 
                 <!-- Chat Messages Area -->
-                <div class="flex-1 overflow-y-auto px-6 py-4 bg-ex-gray1 dark:bg-dark-ex-gray1">
+                <div ref="messagesContainer" class="flex-1 overflow-y-auto px-6 py-4 bg-ex-gray1 dark:bg-dark-ex-gray1">
                     <template v-for="message in messages" :key="message.id">
                         <!-- System Message -->
                         <SystemMessage
@@ -631,7 +653,7 @@ const confirmationDeadline = computed(() => {
             :show="modalState.payment"
             @close="modalState.payment = false"
             @pay="() => {
-                router.get(route('transaction.payment', { id: transaction.id }));
+                router.get(route('transaction.payment', transaction.reference_code));
                 modalState.payment = false;
             }"
             @refuse="modalState.payment = false"

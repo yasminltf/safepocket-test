@@ -23,6 +23,11 @@ class SocialiteController extends Controller
     {
         Log::info('Redirecting to Google OAuth');
         try {
+            // Store intended URL if provided
+            if (request()->has('intended')) {
+                session()->put('url.intended', request('intended'));
+            }
+
             return Socialite::driver('google')->redirect();
         } catch (\Exception $e) {
             Log::error('Error redirecting to Google: ' . $e->getMessage());
@@ -108,8 +113,8 @@ class SocialiteController extends Controller
             // Track user device after successful login
             $deviceService->trackUserDevice($user, request());
 
-            // Redirect to dashboard
-            return redirect()->route('dashboard');
+            // Redirect to intended URL or dashboard
+            return redirect()->intended(route('dashboard'));
 
         } catch (\Exception $e) {
             Log::error('Error in Google callback: ' . $e->getMessage());

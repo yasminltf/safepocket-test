@@ -34,9 +34,17 @@
                     >
                         <!-- Notification header -->
                         <div class="flex items-start gap-3 mb-3">
-                            <!-- Icon -->
+                            <!-- Icon or Avatar -->
                             <div class="flex-shrink-0">
-                                <div class="w-10 h-10 rounded-full bg-ex-gray2 dark:bg-ex-black3 flex items-center justify-center">
+                                <div v-if="shouldShowAvatar(notification)" class="w-10 h-10 rounded-full overflow-hidden">
+                                    <img 
+                                        :src="getNotificationAvatar(notification)" 
+                                        :alt="getNotificationAvatarAlt(notification)"
+                                        class="w-full h-full object-cover"
+                                        @error="handleAvatarError"
+                                    />
+                                </div>
+                                <div v-else class="w-10 h-10 rounded-full bg-ex-gray2 dark:bg-ex-black3 flex items-center justify-center">
                                     <Icon 
                                         :name="getNotificationIcon(notification)" 
                                         size="lg" 
@@ -159,6 +167,69 @@ const getNotificationIcon = (notification) => {
     }
 };
 
+const shouldShowAvatar = (notification) => {
+    // Show avatar for transaction-related notifications that have other party info
+    const avatarTypes = [
+        'transaction_request',
+        'buy_request', 
+        'transaction_confirmed',
+        'payment_received',
+        'shipping',
+        'delivery_confirmation',
+        'review_request'
+    ];
+    
+    return avatarTypes.includes(notification.type) && 
+           notification.metadata && 
+           (notification.metadata.creator_name || 
+            notification.metadata.confirmer_name || 
+            notification.metadata.buyer_name || 
+            notification.metadata.seller_name ||
+            notification.metadata.other_party_name);
+};
+
+const getNotificationAvatar = (notification) => {
+    // Get the other party's avatar URL from metadata
+    const otherPartyAvatar = notification.metadata?.creator_avatar || 
+                            notification.metadata?.confirmer_avatar || 
+                            notification.metadata?.buyer_avatar || 
+                            notification.metadata?.seller_avatar ||
+                            notification.metadata?.other_party_avatar;
+    
+    if (otherPartyAvatar) {
+        // Return the user's real avatar URL
+        return otherPartyAvatar;
+    }
+    
+    // Fallback to generated avatar if no avatar URL
+    const otherPartyName = notification.metadata?.creator_name || 
+                          notification.metadata?.confirmer_name || 
+                          notification.metadata?.buyer_name || 
+                          notification.metadata?.seller_name ||
+                          notification.metadata?.other_party_name;
+    
+    if (otherPartyName) {
+        return `https://ui-avatars.com/api/?name=${encodeURIComponent(otherPartyName)}&background=22D15E&color=fff&size=40`;
+    }
+    
+    return null;
+};
+
+const getNotificationAvatarAlt = (notification) => {
+    return notification.metadata?.creator_name || 
+           notification.metadata?.confirmer_name || 
+           notification.metadata?.buyer_name || 
+           notification.metadata?.seller_name ||
+           notification.metadata?.other_party_name ||
+           'User';
+};
+
+const handleAvatarError = (event) => {
+    // Fallback to generated avatar if image fails to load
+    const name = event.target.alt || 'User';
+    event.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=22D15E&color=fff&size=40`;
+};
+
 const getButtonClasses = (style) => {
     switch (style) {
         case 'primary':
@@ -254,6 +325,17 @@ const handleAction = async (notificationId, button) => {
                 action: button.action
             })
         });
+
+        // Check if response is ok before trying to parse JSON
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        // Check if response has content before parsing
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+            throw new Error('Response is not JSON');
+        }
 
         const data = await response.json();
 

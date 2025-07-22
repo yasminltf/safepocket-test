@@ -9,9 +9,11 @@ use App\Models\Message;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use App\TransactionStatus;
+use App\Traits\NotificationService;
 
 class ChatController extends Controller
 {
+    use NotificationService;
     public function index()
     {
         $user = Auth::user();
@@ -57,7 +59,113 @@ class ChatController extends Controller
         });
 
         return Inertia::render('Chat/Index', [
-            'chats' => $chats
+            'chats' => $chats,
+            'totalCount' => $chats->count()
+        ]);
+    }
+
+    /**
+     * API endpoint to get chats with search and filter support
+     */
+    public function apiIndex(Request $request)
+    {
+        $user = Auth::user();
+        
+        $query = Transaction::where(function ($q) use ($user) {
+            $q->where('buyer_id', $user->id)
+              ->orWhere('seller_id', $user->id);
+        })
+        ->where('status', '!=', 'pending_join') // Exclude pending join transactions
+        ->whereHas('messages') // Only include transactions that have messages
+        ->with([
+            'buyer.phoneVerification',
+            'seller.phoneVerification',
+            'product.category',
+            'messages' => function ($query) {
+                $query->latest()->limit(1);
+            }
+        ]);
+
+        // Apply search
+        if ($request->filled('search')) {
+            $search = $request->get('search');
+            $query->where(function($q) use ($search) {
+                $q->whereHas('product', function($productQuery) use ($search) {
+                    $productQuery->where('title', 'like', "%{$search}%");
+                })
+                ->orWhereHas('buyer', function($userQuery) use ($search) {
+                    $userQuery->where('name', 'like', "%{$search}%");
+                })
+                ->orWhereHas('seller', function($userQuery) use ($search) {
+                    $userQuery->where('name', 'like', "%{$search}%");
+                })
+                ->orWhere('id', 'like', "%{$search}%");
+            });
+        }
+
+        // Apply status filter
+        if ($request->filled('status')) {
+            $statusValue = $this->reverseMapTransactionStatus($request->get('status'));
+            if ($statusValue !== null) {
+                $query->where('status', $statusValue);
+            }
+        }
+
+        // Apply role filter
+        if ($request->filled('role')) {
+            $role = $request->get('role');
+            if ($role === 'buyer') {
+                $query->where('buyer_id', $user->id);
+            } elseif ($role === 'seller') {
+                $query->where('seller_id', $user->id);
+            }
+        }
+
+        // Apply date range filter
+        if ($request->filled('date_from')) {
+            $query->whereDate('created_at', '>=', $request->get('date_from'));
+        }
+        if ($request->filled('date_to')) {
+            $query->whereDate('created_at', '<=', $request->get('date_to'));
+        }
+
+        // Order by latest first
+        $query->orderBy('updated_at', 'desc');
+
+        // Paginate
+        $perPage = $request->get('per_page', 10);
+        $transactions = $query->paginate($perPage);
+
+        // Format chat data
+        $chats = $transactions->getCollection()->map(function ($transaction) use ($user) {
+            $otherParty = $transaction->getOtherParty($user->id);
+            $lastMessage = $transaction->messages->first();
+            
+            return [
+                'id' => $transaction->id,
+                'transaction_id' => $transaction->id,
+                'name' => $otherParty->name(),
+                'role' => $transaction->buyer_id == $user->id ? 'Seller' : 'Buyer',
+                'phone' => $otherParty->phoneVerification?->phone_number ?? 'N/A',
+                'avatar' => $otherParty->avatar,
+                'product' => $transaction->product->title ?? 'N/A',
+                'price' => $transaction->product->price ?? '0.00',
+                'message' => $lastMessage ? $this->truncateMessage($lastMessage->content) : 'No messages yet',
+                'time' => $lastMessage ? $lastMessage->created_at->format('H:i') : '',
+                'status' => $this->mapTransactionStatus($transaction->status),
+                'unread_count' => $transaction->messages()->where('sender_id', '!=', $user->id)->unread()->count(),
+                'is_active' => $transaction->isActive(),
+            ];
+        });
+
+        return response()->json([
+            'data' => $chats,
+            'current_page' => $transactions->currentPage(),
+            'last_page' => $transactions->lastPage(),
+            'per_page' => $transactions->perPage(),
+            'total' => $transactions->total(),
+            'from' => $transactions->firstItem(),
+            'to' => $transactions->lastItem(),
         ]);
     }
 
@@ -148,6 +256,9 @@ class ChatController extends Controller
         // Update transaction's updated_at to move it to top of chat list
         $transaction->touch();
 
+        // Send notification to the other party
+        $this->sendChatMessageNotification($transaction, $user, $message);
+
         return response()->json([
             'message' => [
                 'id' => $message->id,
@@ -161,11 +272,11 @@ class ChatController extends Controller
         ]);
     }
 
-    public function createOrGetChat($transactionId)
+    public function createOrGetChat($referenceCode)
     {
         $user = Auth::user();
         
-        $transaction = Transaction::findOrFail($transactionId);
+        $transaction = Transaction::where('reference_code', $referenceCode)->firstOrFail();
 
         // Check if user is part of this transaction
         if ($transaction->buyer_id != $user->id && $transaction->seller_id != $user->id) {
@@ -178,7 +289,7 @@ class ChatController extends Controller
         }
 
         // Redirect to the conversation
-        return redirect()->route('chat.show', $transactionId);
+        return redirect()->route('chat.show', $transaction->id);
     }
 
     private function truncateMessage($message, $length = 35)
@@ -195,6 +306,7 @@ class ChatController extends Controller
         
         return [
             'id' => $transaction->id,
+            'reference_code' => $transaction->reference_code,
             'type' => $isBuyer ? 'buy' : 'sell',
             'status' => $this->mapTransactionStatus($transaction->status),
             'price' => number_format($transaction->product->price, 2),
@@ -306,6 +418,72 @@ class ChatController extends Controller
             default:
                 return 'pending_join';
         }
+    }
+
+    /**
+     * Reverse map transaction status from frontend string to database value
+     */
+    private function reverseMapTransactionStatus($status)
+    {
+        switch ($status) {
+            case 'pending_join':
+                return \App\TransactionStatus::PENDING->value;
+            case 'waiting_confirmation':
+                return \App\TransactionStatus::WAITING_CONFIRMATION->value;
+            case 'waiting_payment':
+                return \App\TransactionStatus::ACCEPTED->value;
+            case 'waiting_shipping':
+                return \App\TransactionStatus::COMPLETED->value;
+            case 'shipped':
+                return \App\TransactionStatus::SHIPPED->value;
+            case 'delivered':
+                return \App\TransactionStatus::DELIVERED->value;
+            case 'canceled':
+                return \App\TransactionStatus::CANCELLED->value;
+            case 'expired':
+                return \App\TransactionStatus::EXPIRED->value;
+            case 'dispute':
+                return \App\TransactionStatus::DISPUTE->value;
+            case 'refunded':
+                return \App\TransactionStatus::REFUNDED->value;
+            default:
+                return null;
+        }
+    }
+
+    /**
+     * Send chat message notification to the other party
+     */
+    private function sendChatMessageNotification(Transaction $transaction, User $sender, Message $message): void
+    {
+        // Get the recipient (the other party in the transaction)
+        $recipient = $transaction->buyer_id === $sender->id ? $transaction->seller : $transaction->buyer;
+        
+        // Don't send notification if recipient is the same as sender (shouldn't happen, but safety check)
+        if ($recipient->id === $sender->id) {
+            return;
+        }
+
+        // Truncate message for notification
+        $truncatedMessage = $this->truncateMessage($message->content, 50);
+        
+        // Create notification metadata
+        $metadata = [
+            'sender_id' => $sender->id,
+            'sender_name' => $sender->name(),
+            'sender_avatar' => $sender->avatar,
+            'message' => $truncatedMessage,
+            'full_message' => $message->content,
+            'conversation_id' => $transaction->id,
+            'transaction_id' => $transaction->id,
+            'transaction_reference' => $transaction->reference_code,
+            'product_name' => $transaction->product->title ?? 'Product',
+            'message_id' => $message->id,
+            'message_time' => $message->created_at->format('H:i'),
+        ];
+
+        // Create and send the notification
+        $this->createChatMessageNotification($recipient, $metadata);
     }
 
     /**

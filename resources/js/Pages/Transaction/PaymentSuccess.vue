@@ -21,6 +21,10 @@ const props = defineProps({
         type: String,
         default: ''
     },
+    invoiceNumber: {
+        type: String,
+        default: ''
+    },
     email: {
         type: String,
         default: ''
@@ -60,9 +64,19 @@ const isWalletPayment = computed(() => {
     return props.paymentMethod === 'wallet';
 });
 
+const isInvoicePayment = computed(() => {
+    return props.paymentMethod === 'invoice';
+});
+
 const handleDownloadReceipt = () => {
     if (props.receiptNumber) {
         window.open(route('transaction.receipt.download', props.receiptNumber), '_blank');
+    }
+};
+
+const handleDownloadInvoice = () => {
+    if (props.invoiceNumber) {
+        window.open(route('transaction.invoice.download', props.invoiceNumber), '_blank');
     }
 };
 
@@ -118,17 +132,20 @@ const handleShare = () => {
                         <!-- Success Message -->
                         <div class="bg-ex-black dark:bg-dark-ex-white rounded-xl p-4 text-center">
                             <h2 class="text-ex-success text-2xl font-bold">
-                                {{ $t('payment.paymentWasSuccessful') }}
+                                {{ isWalletPayment ? $t('payment.paymentWasSuccessful') : $t('payment.invoiceWasCreated') }}
                             </h2>
                             <p class="text-ex-gray4 dark:text-dark-ex-gray4 mt-2">
-                                {{ $t('payment.paymentSuccessDetail', { amount: formattedAmount }) }}
+                                {{ isWalletPayment 
+                                    ? $t('payment.paymentSuccessDetail', { amount: formattedAmount })
+                                    : $t('payment.invoiceSuccessDetail', { amount: formattedAmount })
+                                }}
                             </p>
                         </div>
 
                         <!-- Transaction Details Card -->
                         <div class="bg-ex-black dark:bg-dark-ex-white rounded-xl p-6">
                             <!-- Transaction Details Header -->
-                            <Link :href="route('transaction.show', { id: transaction.id })" class="flex items-center gap-3 mb-6">
+                            <Link :href="route('transaction.show', transaction.reference_code || transaction.id)" class="flex items-center gap-3 mb-6">
                                 <div class="">
                                     <Icon name="box-tick" size="xl" class="text-ex-white dark:text-dark-ex-black" />
                                 </div>
@@ -203,16 +220,16 @@ const handleShare = () => {
                             
                             <!-- Download Button -->
                             <button 
-                                @click="handleDownloadReceipt"
-                                :disabled="!isWalletPayment || !receiptNumber"
+                                @click="isWalletPayment ? handleDownloadReceipt() : handleDownloadInvoice()"
+                                :disabled="(isWalletPayment && !receiptNumber) || (isInvoicePayment && !invoiceNumber)"
                                 :class="[
                                     'flex-1 font-semibold py-4 px-6 rounded-xl transition-all duration-200',
-                                    isWalletPayment && receiptNumber
+                                    ((isWalletPayment && receiptNumber) || (isInvoicePayment && invoiceNumber))
                                         ? 'bg-ex-black dark:bg-dark-ex-white text-ex-white dark:text-dark-ex-black hover:bg-ex-black/90 dark:hover:bg-dark-ex-white/90'
                                         : 'bg-ex-gray3 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray4 cursor-not-allowed'
                                 ]"
                             >
-                                {{ isWalletPayment ? $t('payment.downloadReceipt') : $t('payment.download') }}
+                                {{ isWalletPayment ? $t('payment.downloadReceipt') : $t('payment.downloadInvoice') }}
                             </button>
                         </div>
 
@@ -234,6 +251,29 @@ const handleShare = () => {
                                 </div>
                                 <div v-if="email" class="flex items-center justify-between">
                                     <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.receiptSentToEmail') }}:</span>
+                                    <span class="text-ex-white dark:text-dark-ex-black font-medium">{{ email }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Invoice Information for Invoice Payments -->
+                        <div v-if="isInvoicePayment && invoiceNumber" class="bg-ex-black dark:bg-dark-ex-white rounded-xl p-4">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                                    <Icon name="invoice-2" size="lg" />
+                                </div>
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
+                                    {{ $t('payment.invoiceDetails') }}
+                                </span>
+                            </div>
+                            
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.invoiceNumber') }}:</span>
+                                    <span class="text-ex-white dark:text-dark-ex-black font-medium">{{ invoiceNumber }}</span>
+                                </div>
+                                <div v-if="email" class="flex items-center justify-between">
+                                    <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.invoiceSentToEmail') }}:</span>
                                     <span class="text-ex-white dark:text-dark-ex-black font-medium">{{ email }}</span>
                                 </div>
                             </div>

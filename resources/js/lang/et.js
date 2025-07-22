@@ -291,6 +291,7 @@ export default {
         confirm: 'Kinnita',
         back: 'Tagasi',
         confirmed: 'Kinnitatud',
+        all: 'Kõik',
         ok: 'OK',
         submitting: 'Esitamine...'
     },
@@ -307,6 +308,11 @@ export default {
         enterFullName: 'Sisesta oma täisnimi',
         rememberMe: 'Jäta mind meelde',
         forgotPassword: 'Unustasid parooli?',
+        forgotPasswordDescription: 'Pole probleemi. Andke meile teada oma e-posti aadress ja me saadame teile parooli lähtestamise lingi, mis võimaldab teil valida uue.',
+        sendResetLink: 'Saada parooli lähtestamise link',
+        backToLogin: 'Tagasi sisselogimise juurde',
+        resetPassword: 'Lähtesta parool',
+        resetPasswordDescription: 'Sisesta oma uus parool allpool, et lõpetada parooli lähtestamise protsess.',
         acceptTerms: 'Nõustun kasutustingimuste ja privaatsuspoliitikaga',
         verificationLinkSent: 'Kinnituslink saadetud',
         verificationEmailSent: 'Saatsime kinnituslingi aadressile',
@@ -390,6 +396,7 @@ export default {
             totalPay: 'Maksta kokku',
             next: 'Edasi',
             comingSoon: 'Tuleb varsti',
+            comingSoonMessage: 'See makseviis on saadaval varsti!',
             onlyInvoiceAllowed: 'Praegu on saadaval ainult arve makseviis.',
             invoiceSent: 'Arve on saadetud teie e-posti aadressile: {email}',
             invoiceSuccess: 'Sissemakse arve loodud edukalt!',
@@ -434,6 +441,21 @@ export default {
             noTransactions: 'Teil pole veel tehinguid',
             noPendingTransactions: 'Teil pole veel ootel tehinguid',
             noCompletedTransactions: 'Teil pole veel lõpetatud tehinguid'
+        },
+        transactionDetails: 'Tehingu Üksikasjad',
+        transactionDate: 'Kuupäev',
+        transactionAmount: 'Summa',
+        transactionPhone: 'Telefon',
+        transactionProduct: 'Toode',
+        receiptNumber: 'Kviitungi Number',
+        invoiceNumber: 'Arve Number',
+        downloadReceipt: 'Lae Kviitung Alla',
+        downloadInvoice: 'Lae Arve Alla',
+        status: {
+            pending: 'Ootel',
+            completed: 'Lõpetatud',
+            failed: 'Ebaõnnestus',
+            cancelled: 'Tühistatud'
         }
     },
     navigation: {
@@ -459,7 +481,7 @@ export default {
             title: 'Tehingute Ajalugu',
             seeDetails: 'Vaata Detaile',
             requestTo: 'Taotlus',
-            transactionId: 'ID',
+            transactionId: 'Viitenumber',
             stepDetails: 'Etapi üksikasjad tulevad siia...',
             status: {
                 successful: 'Edukas',
@@ -481,6 +503,14 @@ export default {
         filter: 'Filter',
         noChats: 'Vestlusi pole saadaval',
         noChatsDescription: 'Alusta tehingut, et teiste kasutajatega vestlema hakata',
+        noFilteredResults: 'Filtritele vastavaid vestlusi ei leitud',
+        noFilteredResultsDescription: 'Proovi oma otsingukriteeriumeid või filtreid muuta',
+        clearFiltersAndShowAll: 'Tühjenda filtrid ja näita kõiki',
+        activeFilters: 'Aktiivsed filtrid',
+        notification: {
+            newMessage: 'Uus sõnum kasutajalt {sender}',
+            messagePreview: '{message} - {product}'
+        },
         messagePlaceholder: 'Kirjuta oma sõnum...',
         buyer: 'Ostja',
         seller: 'Müüja',
@@ -657,7 +687,11 @@ export default {
             expired: 'Aegunud',
             dispute: 'Vaidlus',
             refunded: 'Tagasimakstud',
-            waiting_confirmation: 'Ootab kinnitust'
+            waiting_confirmation: 'Ootab kinnitust',
+            waitingConfirmation: 'Ootab kinnitust',
+            waiting_payment: 'Ostja makse',
+            payment_confirmed: 'Makse kinnitatud',
+            waiting_shipping: 'Müüja saadab'
         },
         productInfo: 'Toote informatsioon',
         productName: 'Toote nimi',
@@ -752,7 +786,7 @@ export default {
                 title: 'Tehing loodud',
                 successMessage: 'Tehing edukalt loodud.',
                 waitingForConfirmation: 'Ootan {buyerName} tehingu kinnitamist',
-                transactionNumber: 'Teie tehing loodi numbriga:',
+                transactionNumber: 'Teie tehingu viitekood:',
                 copyLink: 'Kopeeri link',
                 share: 'Jaga',
                 timeLeft: '{time} {unit} järel',
@@ -762,6 +796,11 @@ export default {
                 minute: 'Minut',
                 hour: 'Tund',
                 day: 'Päev'
+            },
+            email: {
+                transactionDescription: 'Tehingu kirjeldus',
+                attachedFiles: 'Manustatud failid',
+                fileSize: 'KB'
             },
             error: 'Tehingu loomisel tekkis viga'
         },
@@ -823,6 +862,9 @@ export default {
             done: "Valmis",
             errorLoadingProviders: "Saatmispakkujate laadimine ebaõnnestus",
             selectProvider: "Palun valige saatmispakkuja."
+        },
+        files: {
+            viewFiles: 'Vaata faile'
         }
     },
     payment: {
@@ -839,6 +881,10 @@ export default {
         processing: 'Töötlemisel...',
         bankPaymentComingSoon: 'Pangamakse tuleb varsti',
         bankPaymentNote: 'Pangamakse võimalus on varsti saadaval.',
+        paymentWasSuccessful: 'Makse õnnestus',
+        paymentSuccessDetail: 'Teie makse {amount} on edukalt töödeldud.',
+        invoiceWasCreated: 'Arve edukalt loodud',
+        invoiceSuccessDetail: 'Teie arve {amount} on loodud ja saadetud teie e-postile.',
         paymentSuccessful: 'Makse õnnestus',
         paymentFailed: 'Makse ebaõnnestus',
         transactionCompleted: 'Tehing edukalt lõpetatud',
@@ -891,10 +937,14 @@ export default {
         receiptNumber: 'Kviitungi number',
         receiptSentToEmail: 'Kviitung saadetud teie e-postile',
         downloadReceipt: 'Lae kviitung alla',
+        downloadInvoice: 'Lae arve alla',
         shareReceipt: 'Jaga kviitungit',
         receiptDetails: 'Kviitungi üksikasjad',
         paymentReceipt: 'Makse kviitung',
-        walletPaymentReceipt: 'Rahakoti makse kviitung'
+        walletPaymentReceipt: 'Rahakoti makse kviitung',
+        invoiceDetails: 'Arve üksikasjad',
+        invoiceNumber: 'Arve number',
+        invoiceSentToEmail: 'Arve saadetud e-mailile'
     },
     update: {
         title: 'Uuendus Saadaval',
@@ -1007,7 +1057,7 @@ export default {
         showReceipt: 'Näita saatekviitungit',
         receiptTitle: 'Saatekviitung',
         packageShipped: 'Pakk on teele pandud',
-        transactionIdLabel: 'Tehingu ID',
+        transactionIdLabel: 'Tehingu viitenumber',
         trackingCodeLabel: 'Jälgimiskood',
         websiteLabel: 'Saatmise veebisait',
         shippedByLabel: 'Saatja',
@@ -1049,7 +1099,18 @@ export default {
         mark_all_read_error: 'Teateid ei õnnestunud märkida loetuks',
         action_success: 'Tegevus õnnestus',
         action_error: 'Tegevus ebaõnnestus',
-        loading: 'Laadimine...'
+        loading: 'Laadimine...',
+        // New notification types
+        transaction_request: 'Uus Tehingutaotlus',
+        buy_request: 'Ostutaotlus',
+        transaction_confirmed: 'Tehing Kinnitatud',
+        invoice_issued: 'Arve Väljastatud',
+        payment_successful: 'Makse Õnnestus',
+        payment_received: 'Makse Vastu Võetud',
+        item_shipped: 'Kaup Saadetud',
+        delivery_confirmed: 'Tarnimine Kinnitatud',
+        review_request: 'Jäta Hinnang',
+        wallet_credited: 'Rahakott Krediteeritud'
     },
     review: {
         title: 'Kasutaja hinnangu leht',
@@ -1058,6 +1119,7 @@ export default {
         submitted: 'Hinnang edukalt esitatud!',
         error: 'Hinnangu esitamisel viga. Palun proovige uuesti.',
         alreadySubmitted: 'Olete selle tehingu kohta juba hinnangu esitanud.',
+        alreadySubmittedDesc: 'Täname tagasiside eest! Teie hinnang on edukalt esitatud.',
         errorChecking: 'Hinnangu õiguse kontrollimisel viga. Palun proovige uuesti.',
         reliability: 'Usaldusväärsus: Kui usaldusväärne oli kasutaja kokkulepitud tingimuste täitmisel?',
         communication: 'Suhtlemine: Kui hästi suhtles kasutaja kogu tehingu vältel?',

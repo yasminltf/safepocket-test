@@ -88,7 +88,7 @@ const closeConfirmationModal = () => {
 
 const handleConfirmTransaction = async () => {
     try {
-        const response = await axios.post(route('transaction.confirm', props.transaction.id));
+        const response = await axios.post(route('transaction.confirm', props.transaction.reference_code));
         
         if (response.data.success) {
             console.log('Transaction confirmed successfully');
@@ -120,7 +120,7 @@ const handleConfirmTransaction = async () => {
 
 const handleRefuseTransaction = async () => {
     try {
-        const response = await axios.post(route('transaction.refuse', props.transaction.id));
+        const response = await axios.post(route('transaction.refuse', props.transaction.reference_code));
         
         if (response.data.success) {
             console.log('Transaction refused successfully');

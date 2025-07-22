@@ -298,7 +298,7 @@ const canExpandStep = () => {
                             {{ $t('shippingStep.packageShipped') }}
                         </h3>
                         <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
-                            {{ $t('shippingStep.transactionIdLabel') }}: {{ transaction.id }}
+                            {{ $t('shippingStep.transactionIdLabel') }}: {{ transaction.reference_code || transaction.id }}
                         </p>
                     </div>
                     
@@ -348,7 +348,7 @@ const canExpandStep = () => {
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm block mb-2">{{ $t('shippingStep.receiptLabel') }}:</span>
                             <img :src="`/storage/${transaction.shipping.receipt_path}`" 
                                  alt="Shipping receipt" 
-                                 class="w-full max-h-48 object-cover rounded-lg border border-ex-gray3 dark:border-dark-ex-gray4">
+                                 class="w-full max-h-96 object-contain rounded-lg border border-ex-gray3 dark:border-dark-ex-gray4">
                         </div>
                     </div>
                 </div>
@@ -380,7 +380,7 @@ const canExpandStep = () => {
                             {{ $t('shippingStep.deliveryAddress') }}
                         </h3>
                         <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
-                            {{ $t('shippingStep.transactionIdLabel') }}: {{ transaction.id }}
+                            {{ $t('shippingStep.transactionIdLabel') }}: {{ transaction.reference_code || transaction.id }}
                         </p>
                     </div>
                     

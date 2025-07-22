@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
 import ProfileLayoutWithTabs from '@/Layouts/ProfileLayoutWithTabs.vue';
 import Icon from '@/Components/Icon.vue';
 import ConfirmationStep from '@/Components/Transaction/Steps/ConfirmationStep.vue';
@@ -40,7 +40,7 @@ const activeTab = ref(props.activeTab);
 
 // Watch for tab changes and update the URL
 watch(activeTab, (newTab) => {
-    router.get(route('transaction.show', props.transaction.id), { tab: newTab }, { preserveState: true, replace: true });
+    router.get(route('transaction.show', props.transaction.reference_code), { tab: newTab }, { preserveState: true, replace: true });
 });
 
 // Handle tab change from ProfileLayoutWithTabs
@@ -53,9 +53,23 @@ const isCreator = computed(() => props.transaction.creator.isMe);
 const otherParty = computed(() => isCreator.value ? 'buyer' : 'seller');
 const myRole = computed(() => isCreator.value ? 'seller' : 'buyer');
 
+// Get the other party's name for chat
+const otherPartyName = computed(() => {
+    if (isCreator.value) {
+        return props.transaction.buyer?.name || '';
+    } else {
+        return props.transaction.seller?.name || '';
+    }
+});
+
 // Format currency
 const formatCurrency = (amount) => {
     return `€${parseFloat(amount).toFixed(2)}`;
+};
+
+// Format user ID (1000 + id)
+const formatUserId = (userId) => {
+    return userId ? (1000 + parseInt(userId)).toString() : 'N/A';
 };
 
 // Steps logic from TransactionBlock
@@ -79,9 +93,33 @@ const toggleStepExpand = (stepNumber) => {
 };
 
 // Handle transaction updates from step components
-const handleTransactionUpdated = () => {
-    // Optionally refresh the page or update local state
-    window.location.reload();
+const handleTransactionUpdated = (updatedTransaction = null) => {
+    if (updatedTransaction) {
+        // Update the transaction data in the component
+        Object.assign(props.transaction, updatedTransaction);
+        console.log('Transaction updated in details:', updatedTransaction.id);
+    } else {
+        // Fallback to page reload if no specific transaction data provided
+        window.location.reload();
+    }
+};
+
+// Refresh transaction data without page reload
+const refreshTransactionData = async () => {
+    try {
+        console.log('Refreshing transaction data in details...');
+        const response = await axios.get(route('api.transactions.show', props.transaction.reference_code || props.transaction.id));
+        
+        if (response.data && response.data.transaction) {
+            // Update the transaction data in the component
+            Object.assign(props.transaction, response.data.transaction);
+            console.log('Transaction data refreshed successfully in details');
+        }
+    } catch (error) {
+        console.error('Error refreshing transaction data in details:', error);
+        // Fallback to page reload if refresh fails
+        window.location.reload();
+    }
 };
 
 // Handle delivery confirmation
@@ -92,10 +130,13 @@ const handleDeliveryConfirm = async (imageFile) => {
         formData.append('delivery_image', imageFile);
     }
     try {
-        const response = await axios.post(route('transaction.confirm-delivery', { id: props.transaction.id }), formData);
+        const response = await axios.post(route('transaction.confirm-delivery', props.transaction.reference_code), formData);
         if (response.data.success) {
             showSuccess('Transaction completed successfully!');
             showDeliveryConfirmation.value = false;
+            
+            // Refresh transaction data to get updated status
+            await refreshTransactionData();
             
             // Check if user can review and show review modal
             await checkAndShowReviewModal();
@@ -110,7 +151,7 @@ const handleDeliveryConfirm = async (imageFile) => {
 // Check if user can review and show review modal
 const checkAndShowReviewModal = async () => {
     try {
-        const response = await axios.get(`/api/transactions/${props.transaction.id}/can-review`);
+        const response = await axios.get(`/api/transactions/${props.transaction.reference_code}/can-review`);
         if (response.data.success) {
             if (response.data.can_review) {
                 // Get review subjects
@@ -131,10 +172,25 @@ const checkAndShowReviewModal = async () => {
     }
 };
 
+// Check if user has already submitted a review
+const hasSubmittedReview = ref(false);
+const checkReviewStatus = async () => {
+    try {
+        const response = await axios.get(`/api/transactions/${props.transaction.reference_code}/can-review`);
+        if (response.data.success) {
+            hasSubmittedReview.value = !response.data.can_review;
+        }
+    } catch (error) {
+        console.error('Error checking review status:', error);
+    }
+};
+
 // Handle review submission
 const handleReviewSubmitted = () => {
     showSuccess(t('review.submitted'));
     showReviewModal.value = false;
+    // Update review status after submission
+    hasSubmittedReview.value = true;
 };
 
 // Get step status based on transaction status
@@ -220,6 +276,14 @@ const hasFiles = computed(() => {
         return false;
     }
 });
+
+// Check review status when component mounts
+onMounted(() => {
+    // Check review status for completed transactions
+    if (props.transaction.status === 'delivered' || props.transaction.status === 'successful') {
+        checkReviewStatus();
+    }
+});
 </script>
 
 <template>
@@ -238,8 +302,18 @@ const hasFiles = computed(() => {
                 <!-- Transaction ID -->
                 <div class="flex items-center justify-between mb-3">
                     <div class="text-ex-success dark:text-dark-ex-success text-sm font-medium">
-                        ID: {{ transaction.id }}
+                        ID: {{ transaction.reference_code || transaction.id }}
                     </div>
+                    <!-- Chat Button -->
+                    <button 
+                        @click="router.visit(route('chat.show', transaction.id))"
+                        class="flex items-center gap-2 px-3 py-2 rounded-lg bg-ex-info dark:bg-ex-info text-white hover:bg-opacity-90 transition-colors duration-200 text-sm"
+                    >
+                        <div class="flex items-center justify-center">
+                            <Icon name="Chat-3" size="sm" />
+                        </div>
+                        <span>{{ $t('transaction.tooltips.chatWith') }} {{ otherPartyName }}</span>
+                    </button>
                 </div>
 
                 <!-- Product Name -->
@@ -349,13 +423,28 @@ const hasFiles = computed(() => {
                 <div class="text-ex-black1 dark:text-dark-ex-black4 font-semibold text-lg mb-4">
                     {{ $t('review.title') }}
                 </div>
-                <button
-                    @click="checkAndShowReviewModal"
-                    class="w-full bg-ex-success dark:bg-ex-success text-white py-3 px-4 rounded-lg hover:bg-opacity-90 transition-colors duration-200 flex items-center justify-center gap-2"
-                >
-                    <Icon name="Star-3" size="lg" />
-                    <span>{{ $t('review.submit') }}</span>
-                </button>
+                
+                <!-- Show button if review not submitted -->
+                <div v-if="!hasSubmittedReview">
+                    <button
+                        @click="checkAndShowReviewModal"
+                        class="w-full bg-ex-success dark:bg-ex-success text-white py-3 px-4 rounded-lg hover:bg-opacity-90 transition-colors duration-200 flex items-center justify-center gap-2"
+                    >
+                        <Icon name="Star-3" size="lg" />
+                        <span>{{ $t('review.submit') }}</span>
+                    </button>
+                </div>
+                
+                <!-- Show message if review already submitted -->
+                <div v-else class="bg-ex-gray2 dark:bg-dark-ex-gray3 p-4 rounded-lg">
+                    <div class="flex items-center justify-center gap-2 text-ex-success dark:text-dark-ex-success">
+                        <Icon name="tick-circle" size="lg" />
+                        <span class="font-medium">{{ $t('review.alreadySubmitted') }}</span>
+                    </div>
+                    <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm text-center mt-2">
+                        {{ $t('review.alreadySubmittedDesc') }}
+                    </p>
+                </div>
             </div>
         </div>
 
@@ -382,8 +471,14 @@ const hasFiles = computed(() => {
                             <div class="text-ex-white dark:text-dark-ex-black4 font-medium text-base">
                                 {{ transaction.buyer.name }}
                             </div>
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
-                                {{ transaction.buyer.phone }}
+                            <div class="flex items-center gap-2">
+                                <span class="text-ex-success dark:text-dark-ex-success text-sm">
+                                    ID: {{ formatUserId(transaction.buyer.id) }}
+                                </span>
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">|</span>
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                                    {{ transaction.buyer.phone }}
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -418,7 +513,7 @@ const hasFiles = computed(() => {
                             </div>
                             <div class="flex items-center gap-2">
                                 <span class="text-ex-success dark:text-dark-ex-success text-sm">
-                                    ID: {{ transaction.id }}
+                                    ID: {{ formatUserId(transaction.seller.id) }}
                                 </span>
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">|</span>
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">

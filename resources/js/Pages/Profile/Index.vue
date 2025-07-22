@@ -87,6 +87,11 @@ const bankStatus = computed(() => {
         };
     }
 });
+
+// Format user ID (1000 + id)
+const formatUserId = (userId) => {
+    return userId ? (1000 + parseInt(userId)).toString() : 'N/A';
+};
 </script>
 
 <template>
@@ -105,7 +110,7 @@ const bankStatus = computed(() => {
                         <Icon name="Arrow---Left-3" size="2xl" />
                     </Link>
                     <div class="text-ex-success dark:text-ex-success">
-                        {{ t('profile.userId') }}: {{ user.id }}
+                        {{ t('profile.userId') }}: {{ formatUserId(user.id) }}
                     </div>
                     <button @click="showMenuModal = true" class="text-ex-black1 dark:text-white bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-full p-3">
                         <Icon name="menu" size="2xl" />

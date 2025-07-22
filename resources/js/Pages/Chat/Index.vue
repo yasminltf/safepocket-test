@@ -1,10 +1,18 @@
 <script setup>
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
-import { ref } from 'vue';
+import { ref, onMounted, onUnmounted, watch } from 'vue';
 import TextInput from '@/Components/TextInput.vue';
-import { Link } from '@inertiajs/vue3';
+import FilterModal from '@/Components/Modals/FilterModal.vue';
+import { Link, router } from '@inertiajs/vue3';
 import ChatOptionsTooltip from "@/Components/Chat/ChatOptionsTooltip.vue";
+import CloseTransactionPopup from "@/Components/Chat/Popups/CloseTransactionPopup.vue";
+import { useToast } from '@/composables/useToast.js';
+import { useChats } from '@/composables/useChats.js';
+import { debounce } from 'lodash';
+
+const { showError, showSuccess } = useToast();
+
 const isCollapsed = ref(false);
 const toggleMenu = () => {
     isCollapsed.value = !isCollapsed.value;
@@ -14,8 +22,88 @@ const props = defineProps({
     chats: {
         type: Array,
         default: () => []
+    },
+    totalCount: {
+        type: Number,
+        default: 0
     }
 });
+
+// Use the chats composable
+const {
+    chats,
+    loading,
+    error,
+    searchQuery,
+    filters,
+    currentPage,
+    totalPages,
+    totalCount: composableTotalCount,
+    hasChats,
+    hasNextPage,
+    hasPreviousPage,
+    isFiltered,
+    fetchChats,
+    searchChats,
+    applyFilters,
+    clearFilters,
+    nextPage,
+    previousPage,
+    refresh
+} = useChats();
+
+// UI state
+const showFilterModal = ref(false);
+
+// Initialize with server-side data if available
+onMounted(async () => {
+    if (props.chats && props.chats.length > 0) {
+        chats.value = props.chats;
+        // Set initial pagination info for server-side data
+        composableTotalCount.value = props.totalCount || props.chats.length;
+        totalPages.value = 1;
+        currentPage.value = 1;
+    } else {
+        await fetchChats();
+    }
+});
+
+// Debounced search function
+const debouncedSearch = debounce(async (query) => {
+    await searchChats(query);
+}, 300);
+
+// Handle search input changes
+const handleSearchChange = (value) => {
+    debouncedSearch(value);
+};
+
+// Handle filter application
+const handleApplyFilters = async (newFilters) => {
+    await applyFilters(newFilters);
+    showFilterModal.value = false;
+};
+
+// Handle filter clearing
+const handleClearFilters = async () => {
+    await clearFilters();
+    showFilterModal.value = false;
+};
+
+// Handle search from filter modal
+const handleFilterSearch = async (query) => {
+    await searchChats(query);
+    showFilterModal.value = false;
+};
+
+// Modal handlers
+const openFilterModal = () => {
+    showFilterModal.value = true;
+};
+
+const closeFilterModal = () => {
+    showFilterModal.value = false;
+};
 
 const getStatusClass = (status) => {
     if (!status || typeof status !== 'string') {
@@ -35,22 +123,120 @@ const getStatusClass = (status) => {
 }
 
 let activeChatTooltip = ref(null);
+let showCloseTransactionPopup = ref(false);
+let selectedTransactionId = ref(null);
 
 const reportProblem = (chatId) => {
-    location.href = route('chat.show', chatId);
+    // Navigate to support ticket creation with chat context
+    router.visit(route('support.create', { chat_id: chatId }));
 };
 
 const openChat = (chatId) => {
-    location.href = route('chat.show', chatId);
+    // Navigate to chat conversation
+    router.visit(route('chat.show', chatId));
 };
 
-const closeTransaction = () => {
-    console.log('close transaction');
+const editTransaction = (chatId) => {
+    // Find the chat to get transaction ID
+    const chat = props.chats.find(c => c.id === chatId);
+    if (chat && chat.transaction_id) {
+        // Check if transaction is in an editable state
+        const editableStatuses = ['pending_join', 'waiting_confirmation', 'waiting_payment'];
+        if (editableStatuses.includes(chat.status)) {
+            // Transaction is editable, navigate to edit page
+            router.visit(route('transaction.edit', chat.transaction_id));
+        } else {
+            // Transaction is not editable, show toast message
+            showError('This transaction cannot be edited. Only transactions that are pending, waiting for confirmation, or waiting for payment can be edited.');
+        }
+    }
 };
+
+const closeTransaction = (chatId) => {
+    // Find the chat to get transaction ID
+    const chat = props.chats.find(c => c.id === chatId);
+    if (chat && chat.transaction_id) {
+        selectedTransactionId.value = chat.transaction_id;
+        showCloseTransactionPopup.value = true;
+    }
+};
+
+const handleCloseTransaction = async () => {
+    if (!selectedTransactionId.value) return;
+    
+    try {
+        const response = await fetch(route('transaction.close', selectedTransactionId.value), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        });
+        
+        if (response.ok) {
+            showSuccess('Transaction closed successfully');
+            // Refresh the page to update the chat list
+            window.location.reload();
+        } else {
+            const data = await response.json();
+            showError(data.message || 'Failed to close transaction');
+        }
+    } catch (error) {
+        showError('An error occurred while closing the transaction');
+    }
+    
+    showCloseTransactionPopup.value = false;
+    selectedTransactionId.value = null;
+};
+
+const handleMenuAction = (action, chatId) => {
+    switch (action) {
+        case 'report':
+            reportProblem(chatId);
+            break;
+        case 'open':
+            openChat(chatId);
+            break;
+        case 'editTransaction':
+            editTransaction(chatId);
+            break;
+        case 'closeTransaction':
+            closeTransaction(chatId);
+            break;
+    }
+    // Close the tooltip
+    activeChatTooltip.value = null;
+};
+
+// Click outside handler to close tooltip
+const handleClickOutside = (event) => {
+    if (activeChatTooltip.value && !event.target.closest('.chat-tooltip-container')) {
+        activeChatTooltip.value = null;
+    }
+};
+
+onMounted(() => {
+    document.addEventListener('click', handleClickOutside);
+});
+
+onUnmounted(() => {
+    document.removeEventListener('click', handleClickOutside);
+});
 </script>
 
 <template>
     <AppLayout>
+        <!-- Filter Modal -->
+        <FilterModal
+            :show="showFilterModal"
+            :current-filters="filters"
+            filter-type="chat"
+            @apply="handleApplyFilters"
+            @clear="handleClearFilters"
+            @close="closeFilterModal"
+            @search="handleFilterSearch"
+        />
+
         <!-- Header -->
         <div
             class="dark:bg-dark-ex-white bg-ex-black flex items-center mt-12 px-6 pb-12 pt-4 border-b dark:border-dark-ex-gray2 border-ex-black">
@@ -61,28 +247,92 @@ const closeTransaction = () => {
             <div class="top-[88px] left-0 right-0 px-6 py-6 bg-ex-black dark:bg-dark-ex-white">
                 <!-- Search Bar -->
                 <div class="relative flex items-center justify-between">
-                    <TextInput :placeholder="$t('chat.searchPlaceholder')" icon="Search-3" icon-size="xl" :label="$t('chat.searchPlaceholder')" class="w-full" />
+                    <TextInput 
+                        :model-value="searchQuery"
+                        @update:model-value="handleSearchChange"
+                        :placeholder="$t('chat.searchPlaceholder')" 
+                        icon="Search-3" 
+                        icon-size="xl" 
+                        :label="$t('chat.searchPlaceholder')" 
+                        class="w-full" 
+                    />
                     <button
-                        class="ml-4 border border-ex-gray2 dark:border-ex-black1 text-ex-black1 dark:text-dark-ex-black4 rounded-xl p-3"
+                        @click="openFilterModal"
+                        class="ml-4 border border-ex-gray2 dark:border-ex-black1 text-ex-black1 dark:text-dark-ex-black4 rounded-xl p-3 relative"
                         :title="$t('chat.filter')">
                         <Icon name="Filter-3" size="xl" />
+                        <!-- Filter indicator -->
+                        <div v-if="isFiltered" class="absolute -top-1 -right-1 w-3 h-3 bg-ex-info rounded-full"></div>
+                    </button>
+                </div>
+
+                <!-- Active Filters Display -->
+                <div v-if="isFiltered" class="mt-4 flex items-center gap-2 flex-wrap">
+                    <span class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('chat.activeFilters') }}:</span>
+                    
+                    <span v-if="searchQuery" class="inline-flex items-center gap-1 px-2 py-1 bg-ex-info text-white text-sm rounded-lg">
+                        Search: "{{ searchQuery }}"
+                        <button @click="searchChats('')" class="hover:bg-white hover:bg-opacity-20 rounded">
+                            <Icon name="close" size="sm" />
+                        </button>
+                    </span>
+                    
+                    <span v-if="filters.status" class="inline-flex items-center gap-1 px-2 py-1 bg-ex-info text-white text-sm rounded-lg">
+                        Status: {{ $t(`chat.status.${filters.status}`) }}
+                        <button @click="applyFilters({ status: '' })" class="hover:bg-white hover:bg-opacity-20 rounded">
+                            <Icon name="close" size="sm" />
+                        </button>
+                    </span>
+                    
+                    <span v-if="filters.role" class="inline-flex items-center gap-1 px-2 py-1 bg-ex-info text-white text-sm rounded-lg">
+                        Role: {{ $t(`chat.${filters.role}`) }}
+                        <button @click="applyFilters({ role: '' })" class="hover:bg-white hover:bg-opacity-20 rounded">
+                            <Icon name="close" size="sm" />
+                        </button>
+                    </span>
+                    
+                    <button @click="handleClearFilters" class="text-ex-error hover:underline text-sm">
+                        {{ $t('common.clearAll') }}
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div v-if="loading" class="flex-1 overflow-y-auto px-4 mt-4">
+                <div class="flex items-center justify-center py-12">
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-ex-info"></div>
+                    <span class="ml-3 text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('common.loading') }}...</span>
+                </div>
+            </div>
+
+            <!-- Error State -->
+            <div v-else-if="error" class="flex-1 overflow-y-auto px-4 mt-4">
+                <div class="flex flex-col items-center justify-center py-12">
+                    <Icon name="warning-2" size="3xl" class="text-ex-error mb-4" />
+                    <p class="text-ex-error mb-4">{{ error }}</p>
+                    <button @click="refresh" class="px-4 py-2 bg-ex-info text-white rounded-lg hover:bg-ex-info-dark">
+                        {{ $t('common.retry') }}
                     </button>
                 </div>
             </div>
 
             <!-- Chat List -->
-            <div class="flex-1 overflow-y-auto px-4 mt-4">
-                <div v-if="props.chats.length === 0" class="text-center py-8">
+            <div v-else class="flex-1 overflow-y-auto px-4 mt-4">
+                <div v-if="!hasChats" class="text-center py-8">
                     <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-lg">
-                        {{ $t('chat.noChats') }}
+                        {{ isFiltered ? $t('chat.noFilteredResults') : $t('chat.noChats') }}
                     </div>
                     <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mt-2">
-                        {{ $t('chat.noChatsDescription') }}
+                        {{ isFiltered ? $t('chat.noFilteredResultsDescription') : $t('chat.noChatsDescription') }}
+                    </div>
+                    <div v-if="isFiltered" class="mt-4">
+                        <button @click="handleClearFilters" class="px-4 py-2 bg-ex-info text-white rounded-lg hover:bg-ex-info-dark">
+                            {{ $t('chat.clearFiltersAndShowAll') }}
+                        </button>
                     </div>
                 </div>
-                <div v-for="chat in props.chats" :key="chat.id">
-                    <Link :href="route('chat.show', chat.id)"
-                          class="mb-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 flex gap-2 border border-ex-gray2 dark:border-dark-ex-gray2 relative">
+                <div v-for="chat in chats" :key="chat.id">
+                    <div class="mb-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 flex gap-2 border border-ex-gray2 dark:border-dark-ex-gray2 relative">
                         <!-- Left Side -->
                         <div class="flex flex-col items-center mt-2">
                             <img :src="chat.avatar" class="w-8 h-8 rounded-full" :alt="chat.name" />
@@ -93,7 +343,7 @@ const closeTransaction = () => {
                         </div>
 
                         <!-- Middle Section -->
-                        <div class="flex-1">
+                        <div class="flex-1 cursor-pointer" @click="openChat(chat.id)">
                             <div class="flex justify-between items-center">
                                 <div>
                                     <span class="text-ex-black1 dark:text-dark-ex-black3 font-semibold text-sm">{{ chat.name }}</span>
@@ -120,7 +370,7 @@ const closeTransaction = () => {
                                     {{ $t('chat.status.' + chat.status.toLowerCase(), chat.status) }}
                                 </span>
                                 <Icon name="more-square" size="xl"
-                                      @click.prevent="activeChatTooltip === chat.id ? activeChatTooltip = null : activeChatTooltip = chat.id"/>
+                                      @click.stop="activeChatTooltip === chat.id ? activeChatTooltip = null : activeChatTooltip = chat.id"/>
                             </div>
                             <div class="flex items-center gap-1 text-xs text-ex-gray4 dark:text-dark-ex-gray5">
                                 <Icon name="tick-double" size="xl" />
@@ -129,16 +379,27 @@ const closeTransaction = () => {
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5 font-semibold mt-2">${{ chat.price }}</span>
                         </div>
 
-                        <ChatOptionsTooltip
-                        :show="activeChatTooltip === chat.id"
-                        :username="chat.name"
-                        @report="reportProblem(chat.id)"
-                        @open="openChat(chat.id)"
-                        @closeTransaction="closeTransaction"/>
-                    </Link>
+                        <div class="chat-tooltip-container">
+                            <ChatOptionsTooltip
+                            :show="activeChatTooltip === chat.id"
+                            :username="chat.name"
+                            :transactionStatus="chat.status"
+                            @report="handleMenuAction('report', chat.id)"
+                            @open="handleMenuAction('open', chat.id)"
+                            @editTransaction="handleMenuAction('editTransaction', chat.id)"
+                            @closeTransaction="handleMenuAction('closeTransaction', chat.id)"/>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
+
+        <CloseTransactionPopup
+            :show="showCloseTransactionPopup"
+            :transactionId="selectedTransactionId"
+            @close="showCloseTransactionPopup = false; selectedTransactionId = null"
+            @confirm="handleCloseTransaction"
+        />
 
     </AppLayout>
 </template>

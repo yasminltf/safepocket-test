@@ -80,7 +80,7 @@
         <div class="receipt-details">
             <h3>Receipt Details</h3>
             <p><strong>Receipt Number:</strong> {{ $receipt->receipt_number }}</p>
-            <p><strong>Transaction ID:</strong> #{{ $transaction->id }}</p>
+            <p><strong>Transaction ID:</strong> #{{ $transaction->reference_code }}</p>
             <p><strong>Product:</strong> {{ $transaction->product->title ?? 'N/A' }}</p>
             <p><strong>Payment Method:</strong> SafePocket Wallet</p>
             <p><strong>Date:</strong> {{ $receipt->generated_at->format('F j, Y \a\t g:i A') }}</p>
@@ -95,7 +95,7 @@
         <p>You can view the full receipt details in the attached PDF file.</p>
         
         <div style="text-align: center;">
-            <a href="{{ route('transaction.show', $transaction->id) }}" class="button">View Transaction</a>
+            <a href="{{ route('transaction.show', $transaction->reference_code) }}" class="button">View Transaction</a>
         </div>
     </div>
 

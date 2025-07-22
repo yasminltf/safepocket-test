@@ -122,6 +122,6 @@ class SignUpController extends Controller
         // Log the user in
         Auth::login($user);
 
-        return redirect()->route('dashboard');
+        return redirect()->intended(route('dashboard'));
     }
 } 

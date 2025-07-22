@@ -69,7 +69,7 @@ const handlePayByBank = async () => {
     isProcessing.value = true;
 
     try {
-        const response = await fetch(route('transaction.pay.invoice', props.transaction.id), {
+        const response = await fetch(route('transaction.pay.invoice', props.transaction.reference_code), {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -83,14 +83,19 @@ const handlePayByBank = async () => {
         const data = await response.json();
 
         if (data.success) {
-            // Show success modal with invoice details
-            successData.value = {
-                title: 'Invoice Created Successfully!',
-                message: data.message,
-                invoiceNumber: data.invoice_number,
-                email: data.email
-            };
-            showSuccessModal.value = true;
+            // If there's a redirect URL, navigate to it
+            if (data.redirect_url) {
+                router.visit(data.redirect_url);
+            } else {
+                // Show success modal with invoice details (fallback)
+                successData.value = {
+                    title: 'Invoice Created Successfully!',
+                    message: data.message,
+                    invoiceNumber: data.invoice_number,
+                    email: data.email
+                };
+                showSuccessModal.value = true;
+            }
         } else {
             alert(data.message || 'Failed to create invoice. Please try again.');
         }

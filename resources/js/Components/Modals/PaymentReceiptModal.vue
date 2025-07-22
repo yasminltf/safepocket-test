@@ -45,7 +45,7 @@ const formatDate = (date) => {
                         {{ $t('payment.paymentSuccessful') }}
                     </h3>
                     <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
-                        {{ $t('transaction.id') }}: {{ transaction.id }}
+                        {{ $t('transaction.id') }}: {{ transaction.reference_code || transaction.id }}
                     </p>
                 </div>
                 

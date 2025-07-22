@@ -39,6 +39,10 @@ class Notification extends Model
     const TYPE_CHAT_MESSAGE = 'chat_message';
     const TYPE_REVIEW_REQUEST = 'review_request';
     const TYPE_WALLET_CREDIT = 'wallet_credit';
+    const TYPE_INVOICE_ISSUED = 'invoice_issued';
+    const TYPE_PAYMENT_RECEIVED = 'payment_received';
+    const TYPE_SHIPPING = 'shipping';
+    const TYPE_DELIVERY_CONFIRMATION = 'delivery_confirmation';
 
     /**
      * Get the user that owns the notification.
