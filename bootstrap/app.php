@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
             \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\AddNotificationCount::class,
+            \App\Http\Middleware\CaptureIntendedUrl::class,
         ]);
 
         // Register custom middleware aliases

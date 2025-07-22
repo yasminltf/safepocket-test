@@ -14,6 +14,7 @@ const props = defineProps({
     canResetPassword: Boolean,
     status: String,
     email: String,
+    intended: String,
     activeTab: {
         type: String,
         default: 'login'
@@ -124,8 +125,8 @@ const checkCantSubmit = () => {
 const loginSubmit = () => {
     loginForm.post(route('login'), {
         onSuccess: () => {
-            // Force redirect to dashboard on successful login
-            window.location.href = route('dashboard');
+            // The server will handle the redirect using redirect()->intended()
+            // This will redirect to the intended URL if available, otherwise to dashboard
         },
         onError: () => {
             loginForm.reset('password');
@@ -157,13 +158,18 @@ const togglePasswordVisibility = (inputId) => {
 
 // Function to handle Google SSO
 const handleGoogleAuth = () => {
-    window.location.href = route('auth.google');
+    // If there's an intended URL, pass it as a query parameter
+    const intendedUrl = props.intended;
+    const redirectUrl = intendedUrl ? `${route('auth.google')}?intended=${encodeURIComponent(intendedUrl)}` : route('auth.google');
+    window.location.href = redirectUrl;
 };
 
-
-// Function to handle Google SSO
+// Function to handle Facebook SSO
 const handleFacebookAuth = () => {
-    window.location.href = route('auth.facebook');
+    // If there's an intended URL, pass it as a query parameter
+    const intendedUrl = props.intended;
+    const redirectUrl = intendedUrl ? `${route('auth.facebook')}?intended=${encodeURIComponent(intendedUrl)}` : route('auth.facebook');
+    window.location.href = redirectUrl;
 };
 </script>
 
