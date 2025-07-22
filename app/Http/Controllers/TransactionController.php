@@ -1181,8 +1181,13 @@ class TransactionController extends Controller
         // Convert time string to minutes for the existing success page
         $timeInMinutes = $this->convertTimeToMinutes($request->timeToConfirm);
         
+        // Get transaction to fetch reference code
+        $transaction = \App\Models\Transaction::find($request->id);
+        $referenceCode = $transaction ? $transaction->reference_code : $request->id;
+        
         return Inertia::render('Transaction/TransactionSuccess', [
             'transactionId' => $request->id,
+            'referenceCode' => $referenceCode,
             'buyerName' => $request->buyerName,
             'timeToConfirm' => $timeInMinutes
         ]);

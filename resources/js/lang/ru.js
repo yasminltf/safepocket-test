@@ -750,7 +750,7 @@ export default {
                 title: 'Транзакция создана',
                 successMessage: 'Транзакция успешно создана.',
                 waitingForConfirmation: 'Ожидание подтверждения транзакции от {buyerName}',
-                transactionNumber: 'Ваша транзакция была создана с номером:',
+                transactionNumber: 'Код ссылки вашей транзакции:',
                 copyLink: 'Копировать ссылку',
                 share: 'Поделиться',
                 timeLeft: '{time} {unit} осталось',
@@ -760,6 +760,11 @@ export default {
                 minute: 'Минута',
                 hour: 'Час',
                 day: 'День'
+            },
+            email: {
+                transactionDescription: 'Описание транзакции',
+                attachedFiles: 'Прикрепленные файлы',
+                fileSize: 'КБ'
             },
             error: 'Произошла ошибка при создании транзакции'
         },

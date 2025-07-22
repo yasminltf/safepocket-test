@@ -46,6 +46,27 @@ class TransactionNotificationMail extends Mailable
      */
     public function content(): Content
     {
+        // Parse description and files from product description
+        $description = '';
+        $files = [];
+        
+        if ($this->transaction->product->description) {
+            $productDescription = $this->transaction->product->description;
+            
+            // Check if there are files in the description
+            if (preg_match('/Files: (\[.*\])/', $productDescription, $matches)) {
+                try {
+                    $files = json_decode($matches[1], true) ?? [];
+                    $description = trim(preg_replace('/\s*Files: (\[.*\])/', '', $productDescription));
+                } catch (\Exception $e) {
+                    $description = $productDescription;
+                    $files = [];
+                }
+            } else {
+                $description = $productDescription;
+            }
+        }
+        
         return new Content(
             view: 'emails.transaction-notification',
             with: [
@@ -53,6 +74,13 @@ class TransactionNotificationMail extends Mailable
                 'recipient' => $this->recipient,
                 'creator' => $this->creator,
                 'notificationType' => $this->notificationType,
+                'description' => $description,
+                'files' => $files,
+                'lang' => [
+                    'transactionDescription' => 'Transaction Description',
+                    'attachedFiles' => 'Attached Files',
+                    'fileSize' => 'KB'
+                ],
             ],
         );
     }

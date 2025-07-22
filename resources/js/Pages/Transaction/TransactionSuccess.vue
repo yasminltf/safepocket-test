@@ -10,6 +10,10 @@ const props = defineProps({
         type: String,
         required: true
     },
+    referenceCode: {
+        type: String,
+        required: true
+    },
     buyerName: {
         type: String,
         required: true
@@ -103,7 +107,7 @@ const copyLink = async () => {
 const share = async () => {
     const shareData = {
         title: 'SafePocket Transaction',
-        text: `Check out my transaction on SafePocket: ${props.transactionId}`,
+        text: `Check out my transaction on SafePocket: ${props.referenceCode}`,
         url: `${window.location.origin}/transaction/${props.transactionId}`
     };
 
@@ -182,7 +186,7 @@ const share = async () => {
                 <br><br><br><br>
                 <p class="text-xl text-[#1E1E1E] font-bold">{{ t('transaction.create.transactionSuccess.waitingForConfirmation', { buyerName: buyerName }) }}</p>
                 <p class="text-md text-[#1E1E1E]">{{ t('transaction.create.transactionSuccess.transactionNumber') }}</p>
-                <p class="text-xl font-bold text-[#1E1E1E]">{{ transactionId }}</p>
+                <p class="text-xl font-bold text-[#1E1E1E]">{{ referenceCode }}</p>
             </div>
         </div>
 

@@ -917,7 +917,7 @@ export default {
                 title: 'Transaction Created',
                 successMessage: 'Transaction Created Successfully.',
                 waitingForConfirmation: 'Waiting For {buyerName} To Confirm The Transaction',
-                transactionNumber: 'Your Transaction Was Created With Number:',
+                transactionNumber: 'Your Transaction Reference Code:',
                 copyLink: 'Copy Link',
                 share: 'Share',
                 timeLeft: '{time} {unit} Left',
@@ -927,6 +927,11 @@ export default {
                 minute: 'Minute',
                 hour: 'Hour',
                 day: 'Day'
+            },
+            email: {
+                transactionDescription: 'Transaction Description',
+                attachedFiles: 'Attached Files',
+                fileSize: 'KB'
             },
             error: 'An error occurred while creating the transaction'
         },

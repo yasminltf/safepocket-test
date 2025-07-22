@@ -757,7 +757,7 @@ export default {
                 title: 'Tehing loodud',
                 successMessage: 'Tehing edukalt loodud.',
                 waitingForConfirmation: 'Ootan {buyerName} tehingu kinnitamist',
-                transactionNumber: 'Teie tehing loodi numbriga:',
+                transactionNumber: 'Teie tehingu viitekood:',
                 copyLink: 'Kopeeri link',
                 share: 'Jaga',
                 timeLeft: '{time} {unit} järel',
@@ -767,6 +767,11 @@ export default {
                 minute: 'Minut',
                 hour: 'Tund',
                 day: 'Päev'
+            },
+            email: {
+                transactionDescription: 'Tehingu kirjeldus',
+                attachedFiles: 'Manustatud failid',
+                fileSize: 'KB'
             },
             error: 'Tehingu loomisel tekkis viga'
         },
