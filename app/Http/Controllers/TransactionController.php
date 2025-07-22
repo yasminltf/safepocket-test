@@ -20,6 +20,7 @@ use App\Models\TransactionReceipt;
 use App\Models\Notification;
 use App\Mail\TransactionInvoiceMail;
 use App\Mail\TransactionReceiptMail;
+use App\Mail\TransactionNotificationMail;
 use Illuminate\Support\Facades\Mail;
 use App\Services\CommissionService;
 use App\TransactionStatus;
@@ -333,28 +334,65 @@ class TransactionController extends Controller
                 ]);
             }
 
-            // Create notifications for the other party
-            if ($buyerId && $buyerId !== $user->id) {
-                $buyer = User::find($buyerId);
-                if ($buyer) {
-                    create_transaction_request_notification($buyer, [
-                        'transaction_id' => $transaction->id,
-                        'buyer_name' => $user->first_name,
-                        'amount' => $product->price,
-                        'product_title' => $product->title
-                    ]);
+            // Create notifications and send emails for the other party (only for private transactions)
+            if ($transaction->type === 'private') {
+                // Determine the other party and their role
+                $otherParty = null;
+                $otherPartyRole = null;
+                $notificationType = null;
+                
+                if ($buyerId && $buyerId !== $user->id) {
+                    $otherParty = User::find($buyerId);
+                    $otherPartyRole = 'buyer';
+                    $notificationType = 'buy_request';
+                } elseif ($sellerId && $sellerId !== $user->id) {
+                    $otherParty = User::find($sellerId);
+                    $otherPartyRole = 'seller';
+                    $notificationType = 'sell_request';
                 }
-            }
+                
+                if ($otherParty) {
+                    // Create in-app notification based on the other party's role
+                    if ($otherPartyRole === 'buyer') {
+                        // User is seller, other party is buyer
+                        create_transaction_request_notification($otherParty, [
+                            'transaction_id' => $transaction->id,
+                            'seller_name' => $user->first_name,
+                            'amount' => $product->price,
+                            'product_title' => $product->title,
+                            'reference_code' => $transaction->reference_code,
+                            'other_party_role' => 'buyer',
+                            'confirmation_deadline' => $transaction->confirmation_deadline
+                        ]);
+                    } else {
+                        // User is buyer, other party is seller
+                        create_transaction_request_notification($otherParty, [
+                            'transaction_id' => $transaction->id,
+                            'buyer_name' => $user->first_name,
+                            'amount' => $product->price,
+                            'product_title' => $product->title,
+                            'reference_code' => $transaction->reference_code,
+                            'other_party_role' => 'seller',
+                            'confirmation_deadline' => $transaction->confirmation_deadline
+                        ]);
+                    }
 
-            if ($sellerId && $sellerId !== $user->id) {
-                $seller = User::find($sellerId);
-                if ($seller) {
-                    create_buy_request_notification($seller, [
-                        'transaction_id' => $transaction->id,
-                        'seller_name' => $user->first_name,
-                        'amount' => $product->price,
-                        'product_title' => $product->title
-                    ]);
+                    // Send email notification
+                    try {
+                        Mail::to($otherParty->email)->send(new TransactionNotificationMail(
+                            $transaction,
+                            $otherParty,
+                            $user,
+                            $notificationType
+                        ));
+                    } catch (\Exception $e) {
+                        Log::error('Failed to send transaction notification email', [
+                            'other_party_id' => $otherParty->id,
+                            'other_party_role' => $otherPartyRole,
+                            'transaction_id' => $transaction->id,
+                            'error' => $e->getMessage()
+                        ]);
+                    }
                 }
             }
 
@@ -1469,6 +1507,159 @@ class TransactionController extends Controller
             Log::error('Transaction close failed: ' . $e->getMessage());
             return back()->withErrors([
                 'general' => 'An error occurred while closing the transaction.'
+            ]);
+        }
+    }
+
+    /**
+     * Report a transaction for review by support team
+     */
+    public function report($id, Request $request)
+    {
+        try {
+            $user = Auth::user();
+            $transaction = \App\Models\Transaction::with([
+                'product',
+                'buyer',
+                'seller'
+            ])->findOrFail($id);
+
+            // Validate request
+            $validated = $request->validate([
+                'reason' => 'required|string|max:1000',
+                'description' => 'nullable|string|max:2000'
+            ]);
+
+            // Check if user is part of this transaction
+            if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'You are not authorized to report this transaction.'
+                    ], 403);
+                }
+                return back()->withErrors([
+                    'general' => 'You are not authorized to report this transaction.'
+                ]);
+            }
+
+            // Check if transaction can be reported
+            $nonReportableStatuses = [
+                \App\TransactionStatus::COMPLETED->value,
+                \App\TransactionStatus::SHIPPED->value,
+                \App\TransactionStatus::DELIVERED->value,
+                \App\TransactionStatus::CANCELLED->value,
+                \App\TransactionStatus::CANCELLED_BY_BUYER->value,
+                \App\TransactionStatus::CANCELLED_BY_SELLER->value,
+                \App\TransactionStatus::CANCELLED_BY_ADMIN->value,
+                \App\TransactionStatus::CANCELLED_BY_SYSTEM->value,
+                \App\TransactionStatus::REJECTED->value,
+                \App\TransactionStatus::EXPIRED->value,
+                \App\TransactionStatus::DISPUTE->value,
+                \App\TransactionStatus::REFUNDED->value,
+                \App\TransactionStatus::REPORTED->value,
+            ];
+
+            if (in_array($transaction->status, $nonReportableStatuses)) {
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Transaction cannot be reported in its current state.'
+                    ], 400);
+                }
+                return back()->withErrors([
+                    'general' => 'Transaction cannot be reported in its current state.'
+                ]);
+            }
+
+            // Mark transaction as reported and closed
+            $transaction->update([
+                'status' => \App\TransactionStatus::REPORTED->value
+            ]);
+
+            // Create support ticket for the report
+            $supportTicket = \App\Models\SupportTicket::create([
+                'user_id' => $user->id,
+                'subject' => 'Transaction Report - #' . $transaction->reference_code,
+                'message' => "Transaction Report\n\nReference Code: {$transaction->reference_code}\nReason: {$validated['reason']}\nDescription: {$validated['description']}\n\nTransaction Details:\n- Product: {$transaction->product->title}\n- Amount: €{$transaction->product->price}\n- Buyer: {$transaction->buyer->name()}\n- Seller: {$transaction->seller->name()}\n- Created: {$transaction->created_at->format('Y-m-d H:i:s')}",
+                'priority' => 'high',
+                'status' => 'open',
+                'category' => 'transaction_dispute',
+                'metadata' => [
+                    'transaction_id' => $transaction->id,
+                    'reference_code' => $transaction->reference_code,
+                    'reported_by' => $user->id,
+                    'reported_by_name' => $user->name(),
+                    'report_reason' => $validated['reason'],
+                    'report_description' => $validated['description'] ?? ''
+                ]
+            ]);
+
+            // Send notification to the other party
+            $otherParty = $transaction->getOtherParty($user->id);
+            if ($otherParty) {
+                create_notification($otherParty, [
+                    'type' => \App\Models\Notification::TYPE_SUPPORT,
+                    'title' => 'Transaction Reported',
+                    'message' => 'Transaction #' . $transaction->reference_code . ' has been reported by ' . $user->name() . '. Our support team will review the issue.',
+                    'metadata' => [
+                        'transaction_id' => $transaction->id,
+                        'reference_code' => $transaction->reference_code,
+                        'reported_by' => $user->id,
+                        'reported_by_name' => $user->name(),
+                        'support_ticket_id' => $supportTicket->id
+                    ]
+                ]);
+            }
+
+            // Send notification to admin/support team
+            $admins = User::whereIn('email', ['admin@safepocket.eu', 'skhammari@safepocket.eu'])->get();
+            foreach ($admins as $admin) {
+                create_notification($admin, [
+                    'type' => \App\Models\Notification::TYPE_SUPPORT,
+                    'title' => 'Transaction Report - #' . $transaction->reference_code,
+                    'message' => 'A transaction has been reported by ' . $user->name() . '. Reason: ' . $validated['reason'],
+                    'metadata' => [
+                        'transaction_id' => $transaction->id,
+                        'reference_code' => $transaction->reference_code,
+                        'reported_by' => $user->id,
+                        'reported_by_name' => $user->name(),
+                        'support_ticket_id' => $supportTicket->id,
+                        'report_reason' => $validated['reason']
+                    ]
+                ]);
+            }
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Transaction reported successfully. Our support team will review the issue.',
+                    'transaction' => $this->formatTransactionForFrontend($transaction, $user),
+                    'support_ticket_id' => $supportTicket->id
+                ]);
+            }
+
+            return back()->with('success', 'Transaction reported successfully. Our support team will review the issue.');
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Validation failed',
+                    'errors' => $e->errors()
+                ], 422);
+            }
+            return back()->withErrors($e->errors());
+        } catch (\Exception $e) {
+            Log::error('Transaction report failed: ' . $e->getMessage());
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'An error occurred while reporting the transaction.'
+                ], 500);
+            }
+            return back()->withErrors([
+                'general' => 'An error occurred while reporting the transaction.'
             ]);
         }
     }

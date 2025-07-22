@@ -44,10 +44,28 @@ trait NotificationService
      */
     public function createTransactionRequestNotification(User $user, array $metadata = []): Notification
     {
+        $referenceCode = $metadata['reference_code'] ?? '';
+        $otherPartyRole = $metadata['other_party_role'] ?? 'buyer';
+        $confirmationDeadline = $metadata['confirmation_deadline'] ?? null;
+        
+        // If other party is buyer, then this user is seller (receiving a buy request)
+        if ($otherPartyRole === 'buyer') {
+            $deadlineText = $confirmationDeadline ? $confirmationDeadline->diffForHumans() : '48 hours';
+            $message = 'You Have Received A Buy Request From ' . ($metadata['seller_name'] ?? 'User') . '. You Have Up To ' . $deadlineText . ' To Confirm.';
+        } else {
+            // If other party is seller, then this user is buyer (receiving a sell request)
+            $deadlineText = $confirmationDeadline ? $confirmationDeadline->diffForHumans() : '48 hours';
+            $message = 'You Have Received A Sell Request From ' . ($metadata['buyer_name'] ?? 'User') . '. You Have Up To ' . $deadlineText . ' To Confirm.';
+        }
+        
+        if ($referenceCode) {
+            $message = 'Transaction #' . $referenceCode . ' - ' . $message;
+        }
+        
         return $this->createNotification($user, [
             'type' => Notification::TYPE_TRANSACTION_REQUEST,
             'title' => 'Transaction Request',
-            'message' => 'You Have Received Buy Request From ' . ($metadata['buyer_name'] ?? 'User') . '. You Have Up To 48 Hours To Confirm.',
+            'message' => $message,
             'action_buttons' => [
                 [
                     'text' => 'Confirm',
@@ -72,13 +90,30 @@ trait NotificationService
     public function createBuyRequestNotification(User $user, array $metadata = []): Notification
     {
         $amount = $metadata['amount'] ?? 0;
+        $referenceCode = $metadata['reference_code'] ?? '';
+        $otherPartyRole = $metadata['other_party_role'] ?? 'seller';
+        $confirmationDeadline = $metadata['confirmation_deadline'] ?? null;
+        
+        // If other party is seller, then this user is buyer (receiving a sell request)
+        if ($otherPartyRole === 'seller') {
+            $deadlineText = $confirmationDeadline ? $confirmationDeadline->diffForHumans() : '48 hours';
+            $message = 'A Sell Request Has Been Sent To You From ' . ($metadata['buyer_name'] ?? 'User') . '. You Have Up To ' . $deadlineText . ' To Pay.';
+        } else {
+            $deadlineText = $confirmationDeadline ? $confirmationDeadline->diffForHumans() : '48 hours';
+            $message = 'A Buy Request Has Been Sent To You From ' . ($metadata['seller_name'] ?? 'User') . '. You Have Up To ' . $deadlineText . ' To Pay.';
+        }
+        
+        if ($referenceCode) {
+            $message = 'Transaction #' . $referenceCode . ' - ' . $message;
+        }
+        
         return $this->createNotification($user, [
             'type' => Notification::TYPE_BUY_REQUEST,
             'title' => 'Buy Request',
-            'message' => 'A Buy Request Has Been Sent To You From ' . ($metadata['seller_name'] ?? 'User') . '. You Have Up To 48 Hours To Pay.',
+            'message' => $message,
             'action_buttons' => [
                 [
-                    'text' => 'Pay $' . number_format($amount, 2),
+                    'text' => 'Pay €' . number_format($amount, 2),
                     'action' => 'payment',
                     'transaction_id' => $metadata['transaction_id'] ?? null,
                     'style' => 'primary'

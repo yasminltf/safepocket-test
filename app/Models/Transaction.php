@@ -7,7 +7,7 @@ use App\TransactionStatus;
 
 class Transaction extends Model
 {
-    protected $fillable = ['buyer_id', 'seller_id', 'created_by_user_id', 'product_id', 'type', 'status', 'delivery_address', 'shipping_company_id', 'shipping_cost_on', 'shipping_time', 'offer_deadline', 'tracking_number', 'buyer_confirmed_at', 'seller_confirmed_at', 'confirmation_deadline', 'payment_deadline', 'payment_completed_at'];
+    protected $fillable = ['buyer_id', 'seller_id', 'created_by_user_id', 'product_id', 'type', 'status', 'delivery_address', 'shipping_company_id', 'shipping_cost_on', 'shipping_time', 'offer_deadline', 'tracking_number', 'buyer_confirmed_at', 'seller_confirmed_at', 'confirmation_deadline', 'payment_deadline', 'payment_completed_at', 'reference_code'];
 
     protected $casts = [
         'buyer_confirmed_at' => 'datetime',
@@ -93,5 +93,39 @@ class Transaction extends Model
     public function isActive()
     {
         return !in_array($this->status, ['successful', 'canceled', 'expired', 'refunded']);
+    }
+
+    /**
+     * Generate a unique transaction reference code
+     */
+    public static function generateReferenceCode(): string
+    {
+        $prefix = 'TXN';
+        $timestamp = now()->format('YmdHis');
+        $random = str_pad(mt_rand(1, 9999), 4, '0', STR_PAD_LEFT);
+        
+        $referenceCode = $prefix . $timestamp . $random;
+        
+        // Ensure uniqueness
+        while (self::where('reference_code', $referenceCode)->exists()) {
+            $random = str_pad(mt_rand(1, 9999), 4, '0', STR_PAD_LEFT);
+            $referenceCode = $prefix . $timestamp . $random;
+        }
+        
+        return $referenceCode;
+    }
+
+    /**
+     * Boot method to automatically generate reference code
+     */
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($transaction) {
+            if (empty($transaction->reference_code)) {
+                $transaction->reference_code = self::generateReferenceCode();
+            }
+        });
     }
 }
