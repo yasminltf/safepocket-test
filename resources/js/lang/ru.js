@@ -287,6 +287,7 @@ export default {
         confirm: 'Подтвердить',
         back: 'Назад',
         confirmed: 'Подтверждено',
+        all: 'Все',
         ok: 'ОК',
         submitting: 'Отправка...'
     },
@@ -671,7 +672,11 @@ export default {
             expired: 'Истекло',
             dispute: 'Спор',
             refunded: 'Возвращено',
-            waiting_confirmation: 'Ожидает подтверждения'
+            waiting_confirmation: 'Ожидает подтверждения',
+            waitingConfirmation: 'Ожидает подтверждения',
+            waiting_payment: 'Оплата покупателя',
+            payment_confirmed: 'Оплата подтверждена',
+            waiting_shipping: 'Продавец отправляет'
         },
         productInfo: 'Информация о продукте',
         productName: 'Название продукта',

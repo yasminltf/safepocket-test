@@ -291,6 +291,7 @@ export default {
         confirm: 'Kinnita',
         back: 'Tagasi',
         confirmed: 'Kinnitatud',
+        all: 'Kõik',
         ok: 'OK',
         submitting: 'Esitamine...'
     },
@@ -678,7 +679,11 @@ export default {
             expired: 'Aegunud',
             dispute: 'Vaidlus',
             refunded: 'Tagasimakstud',
-            waiting_confirmation: 'Ootab kinnitust'
+            waiting_confirmation: 'Ootab kinnitust',
+            waitingConfirmation: 'Ootab kinnitust',
+            waiting_payment: 'Ostja makse',
+            payment_confirmed: 'Makse kinnitatud',
+            waiting_shipping: 'Müüja saadab'
         },
         productInfo: 'Toote informatsioon',
         productName: 'Toote nimi',

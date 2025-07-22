@@ -56,6 +56,7 @@ class TransactionController extends Controller
         return Inertia::render('Transaction/Index', [
             'canCreateTransaction' => $user->canCreateTransaction(),
             'transactions' => $transactions,
+            'totalCount' => $transactions->count(),
         ]);
     }
 
@@ -1887,6 +1888,37 @@ class TransactionController extends Controller
     }
 
     /**
+     * Reverse map transaction status from frontend string to database value
+     */
+    private function reverseMapTransactionStatus($status)
+    {
+        switch ($status) {
+            case 'pending_join':
+                return \App\TransactionStatus::PENDING->value;
+            case 'waiting_confirmation':
+                return \App\TransactionStatus::WAITING_CONFIRMATION->value;
+            case 'waiting_payment':
+                return \App\TransactionStatus::ACCEPTED->value;
+            case 'waiting_shipping':
+                return \App\TransactionStatus::COMPLETED->value;
+            case 'shipped':
+                return \App\TransactionStatus::SHIPPED->value;
+            case 'delivered':
+                return \App\TransactionStatus::DELIVERED->value;
+            case 'canceled':
+                return \App\TransactionStatus::CANCELLED->value;
+            case 'expired':
+                return \App\TransactionStatus::EXPIRED->value;
+            case 'dispute':
+                return \App\TransactionStatus::DISPUTE->value;
+            case 'refunded':
+                return \App\TransactionStatus::REFUNDED->value;
+            default:
+                return null;
+        }
+    }
+
+    /**
      * Shorten URL for display
      */
     private function shortenUrl($url, $maxLength = 40)
@@ -2247,21 +2279,27 @@ class TransactionController extends Controller
             $search = $request->get('search');
             $query->where(function($q) use ($search) {
                 $q->whereHas('product', function($productQuery) use ($search) {
-                    $productQuery->where('name', 'like', "%{$search}%");
+                    $productQuery->where('title', 'like', "%{$search}%")
+                                ->orWhere('description', 'like', "%{$search}%");
                 })
                 ->orWhereHas('buyer', function($userQuery) use ($search) {
-                    $userQuery->where('name', 'like', "%{$search}%");
+                    $userQuery->where('name', 'like', "%{$search}%")
+                              ->orWhere('username', 'like', "%{$search}%");
                 })
                 ->orWhereHas('seller', function($userQuery) use ($search) {
-                    $userQuery->where('name', 'like', "%{$search}%");
+                    $userQuery->where('name', 'like', "%{$search}%")
+                              ->orWhere('username', 'like', "%{$search}%");
                 })
-                ->orWhere('id', 'like', "%{$search}%");
+                ->orWhere('reference_code', 'like', "%{$search}%");
             });
         }
 
         // Apply status filter
         if ($request->filled('status')) {
-            $query->where('status', $request->get('status'));
+            $statusValue = $this->reverseMapTransactionStatus($request->get('status'));
+            if ($statusValue !== null) {
+                $query->where('status', $statusValue);
+            }
         }
 
         // Apply type filter

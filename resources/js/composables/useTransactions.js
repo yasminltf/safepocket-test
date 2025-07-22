@@ -29,7 +29,7 @@ export function useTransactions() {
         error.value = null;
         
         try {
-            const response = await axios.get('/api/transactions', {
+            const response = await axios.get(route('api.transactions.index'), {
                 params: {
                     search: searchQuery.value,
                     status: filters.value.status,
@@ -62,7 +62,7 @@ export function useTransactions() {
         error.value = null;
         
         try {
-            const response = await axios.get(`/api/transactions/${id}`);
+            const response = await axios.get(route('api.transactions.show', id));
             return response.data;
         } catch (err) {
             error.value = err.response?.data?.message || 'Failed to fetch transaction';

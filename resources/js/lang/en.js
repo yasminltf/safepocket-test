@@ -408,12 +408,22 @@ export default {
         back: 'Back',
         confirmed: 'Confirmed',
         clearAll: 'Clear All',
+        all: 'All',
         loading: 'Loading',
         retry: 'Retry',
         previous: 'Previous',
         pageOf: 'Page {current} of {total}',
         ok: 'OK',
-        submitting: 'Submitting...'
+        submitting: 'Submitting...',
+        today: 'Today',
+        yesterday: 'Yesterday',
+        lastWeek: 'Last Week',
+        lastMonth: 'Last Month',
+        date: 'Date',
+        fromDate: 'From Date',
+        toDate: 'To Date',
+        apply: 'Apply',
+        next: 'Next'
     },
     auth: {
         login: 'Login',
@@ -848,7 +858,11 @@ export default {
             expired: 'Expired',
             dispute: 'Dispute',
             refunded: 'Refunded',
-            waiting_confirmation: 'Waiting Confirmation'
+            waiting_confirmation: 'Waiting Confirmation',
+            waitingConfirmation: 'Waiting Confirmation',
+            waiting_payment: 'Buyer Payment',
+            payment_confirmed: 'Payment Confirmed',
+            waiting_shipping: 'Seller Send'
         },
         productInfo: 'Product Information',
         productName: 'Product Name',
@@ -857,6 +871,7 @@ export default {
         description: 'Description',
         parties: 'Parties',
         role: {
+            title: 'Transaction Type',
             buyer: 'Buyer',
             seller: 'Seller'
         },
@@ -884,6 +899,9 @@ export default {
         noFilteredResults: 'No transactions found matching your filters',
         clearFiltersAndShowAll: 'Clear Filters & Show All',
         showingResults: 'Showing {from}-{to} of {total} results',
+        files: {
+            viewFiles: 'View Files'
+        },
         tabs: {
             product: 'Product',
             parties: 'Parties',

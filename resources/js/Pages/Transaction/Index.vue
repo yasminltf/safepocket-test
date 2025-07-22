@@ -14,6 +14,10 @@ import { debounce } from 'lodash';
 const props = defineProps({
     canCreateTransaction: Boolean,
     transactions: Array, // Initial transactions from server
+    totalCount: {
+        type: Number,
+        default: 0
+    }
 });
 
 // Use the transactions composable
@@ -42,26 +46,29 @@ const {
 // UI state
 const showCreateTransactionModal = ref(false);
 const showFilterModal = ref(false);
-const searchInput = ref('');
 
 // Initialize with server-side data if available
 onMounted(async () => {
     if (props.transactions && props.transactions.length > 0) {
         transactions.value = props.transactions;
+        // Set initial pagination info for server-side data
+        totalCount.value = props.totalCount || props.transactions.length;
+        totalPages.value = 1;
+        currentPage.value = 1;
     } else {
         await fetchTransactions();
     }
 });
 
-// Debounced search
+// Debounced search function
 const debouncedSearch = debounce(async (query) => {
     await searchTransactions(query);
 }, 300);
 
-// Watch search input
-watch(searchInput, (newValue) => {
-    debouncedSearch(newValue);
-});
+// Handle search input changes
+const handleSearchChange = (value) => {
+    debouncedSearch(value);
+};
 
 // Handle filter application
 const handleApplyFilters = async (newFilters) => {
@@ -71,8 +78,13 @@ const handleApplyFilters = async (newFilters) => {
 
 // Handle filter clearing
 const handleClearFilters = async () => {
-    searchInput.value = '';
     await clearFilters();
+    showFilterModal.value = false;
+};
+
+// Handle search from filter modal
+const handleFilterSearch = async (query) => {
+    await searchTransactions(query);
     showFilterModal.value = false;
 };
 
@@ -163,6 +175,7 @@ const getStatusIcon = (status) => {
             @apply="handleApplyFilters"
             @clear="handleClearFilters"
             @close="closeFilterModal"
+            @search="handleFilterSearch"
         />
 
         <!-- Header -->
@@ -187,7 +200,8 @@ const getStatusIcon = (status) => {
         <div class="bg-ex-black dark:bg-dark-ex-white px-6 py-6">
             <div class="flex items-center gap-4">
                 <TextInput 
-                    v-model="searchInput"
+                    :model-value="searchQuery"
+                    @update:model-value="handleSearchChange"
                     :placeholder="$t('transaction.search')" 
                     :label="$t('transaction.search')" 
                     icon="Search-3" 
@@ -211,20 +225,20 @@ const getStatusIcon = (status) => {
                 
                 <span v-if="searchQuery" class="inline-flex items-center gap-1 px-2 py-1 bg-ex-info text-white text-sm rounded-lg">
                     Search: "{{ searchQuery }}"
-                    <button @click="searchInput = ''; searchTransactions('')" class="hover:bg-white hover:bg-opacity-20 rounded">
+                    <button @click="searchTransactions('')" class="hover:bg-white hover:bg-opacity-20 rounded">
                         <Icon name="close" size="sm" />
                     </button>
                 </span>
                 
                 <span v-if="filters.status" class="inline-flex items-center gap-1 px-2 py-1 bg-ex-info text-white text-sm rounded-lg">
-                    Status: {{ filters.status }}
+                    Status: {{ $t(`transaction.status.${filters.status}`) }}
                     <button @click="applyFilters({ status: '' })" class="hover:bg-white hover:bg-opacity-20 rounded">
                         <Icon name="close" size="sm" />
                     </button>
                 </span>
                 
                 <span v-if="filters.type" class="inline-flex items-center gap-1 px-2 py-1 bg-ex-info text-white text-sm rounded-lg">
-                    Type: {{ filters.type }}
+                    Type: {{ $t(`transaction.role.${filters.type}`) }}
                     <button @click="applyFilters({ type: '' })" class="hover:bg-white hover:bg-opacity-20 rounded">
                         <Icon name="close" size="sm" />
                     </button>
