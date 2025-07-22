@@ -40,7 +40,7 @@ const activeTab = ref(props.activeTab);
 
 // Watch for tab changes and update the URL
 watch(activeTab, (newTab) => {
-    router.get(route('transaction.show', props.transaction.id), { tab: newTab }, { preserveState: true, replace: true });
+    router.get(route('transaction.show', props.transaction.reference_code), { tab: newTab }, { preserveState: true, replace: true });
 });
 
 // Handle tab change from ProfileLayoutWithTabs
@@ -92,7 +92,7 @@ const handleDeliveryConfirm = async (imageFile) => {
         formData.append('delivery_image', imageFile);
     }
     try {
-        const response = await axios.post(route('transaction.confirm-delivery', { id: props.transaction.id }), formData);
+        const response = await axios.post(route('transaction.confirm-delivery', props.transaction.reference_code), formData);
         if (response.data.success) {
             showSuccess('Transaction completed successfully!');
             showDeliveryConfirmation.value = false;
@@ -110,7 +110,7 @@ const handleDeliveryConfirm = async (imageFile) => {
 // Check if user can review and show review modal
 const checkAndShowReviewModal = async () => {
     try {
-        const response = await axios.get(`/api/transactions/${props.transaction.id}/can-review`);
+        const response = await axios.get(`/api/transactions/${props.transaction.reference_code}/can-review`);
         if (response.data.success) {
             if (response.data.can_review) {
                 // Get review subjects
@@ -238,7 +238,7 @@ const hasFiles = computed(() => {
                 <!-- Transaction ID -->
                 <div class="flex items-center justify-between mb-3">
                     <div class="text-ex-success dark:text-dark-ex-success text-sm font-medium">
-                        ID: {{ transaction.id }}
+                        ID: {{ transaction.reference_code || transaction.id }}
                     </div>
                 </div>
 
@@ -418,7 +418,7 @@ const hasFiles = computed(() => {
                             </div>
                             <div class="flex items-center gap-2">
                                 <span class="text-ex-success dark:text-dark-ex-success text-sm">
-                                    ID: {{ transaction.id }}
+                                    ID: {{ transaction.reference_code || transaction.id }}
                                 </span>
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">|</span>
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">

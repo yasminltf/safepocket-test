@@ -143,12 +143,21 @@ class NotificationController extends Controller
             ], 400);
         }
 
+        // Get transaction to get reference code
+        $transaction = \App\Models\Transaction::find($transactionId);
+        if (!$transaction) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Transaction not found',
+            ], 404);
+        }
+
         // Here you would implement the transaction confirmation logic
         // For now, we'll just return a success response
         return response()->json([
             'success' => true,
             'message' => 'Transaction confirmed',
-            'redirect' => route('transaction.show', $transactionId),
+            'redirect' => route('transaction.show', $transaction->reference_code),
         ]);
     }
 
@@ -166,11 +175,20 @@ class NotificationController extends Controller
             ], 400);
         }
 
+        // Get transaction to get reference code
+        $transaction = \App\Models\Transaction::find($transactionId);
+        if (!$transaction) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Transaction not found',
+            ], 404);
+        }
+
         // Here you would implement the transaction cancellation logic
         return response()->json([
             'success' => true,
             'message' => 'Transaction cancelled',
-            'redirect' => route('transaction.show', $transactionId),
+            'redirect' => route('transaction.show', $transaction->reference_code),
         ]);
     }
 
@@ -188,10 +206,19 @@ class NotificationController extends Controller
             ], 400);
         }
 
+        // Get transaction to get reference code
+        $transaction = \App\Models\Transaction::find($transactionId);
+        if (!$transaction) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Transaction not found',
+            ], 404);
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'Redirecting to payment',
-            'redirect' => route('transaction.payment', $transactionId),
+            'redirect' => route('transaction.payment', $transaction->reference_code),
         ]);
     }
 

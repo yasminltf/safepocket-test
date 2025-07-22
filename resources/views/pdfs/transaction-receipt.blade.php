@@ -218,7 +218,7 @@
             <div class="product-title">{{ $transaction->product->title ?? 'Product' }}</div>
             <div class="product-info">
                 <div><strong>Category:</strong> {{ $transaction->product->category->name ?? 'N/A' }}</div>
-                <div><strong>Transaction ID:</strong> #{{ $transaction->id }}</div>
+                <div><strong>Transaction ID:</strong> #{{ $transaction->reference_code }}</div>
                 <div><strong>Payment Method:</strong> SafePocket Wallet</div>
                 <div><strong>Payment Date:</strong> {{ $receipt->generated_at->format('F j, Y \a\t g:i A') }}</div>
             </div>

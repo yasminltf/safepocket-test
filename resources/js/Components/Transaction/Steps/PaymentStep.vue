@@ -179,7 +179,7 @@ const canExpandStep = () => {
             
             <!-- Payment Buttons -->
             <div v-if="shouldShowActionButtons()" class="flex gap-2 justify-center mt-4">
-                <Link :href="route('transaction.payment', transaction.id)" 
+                <Link :href="route('transaction.payment', transaction.reference_code)" 
                       class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl text-center">
                     {{ $t('chat.steps.pay') }} ${{ transaction.price }}
                 </Link>

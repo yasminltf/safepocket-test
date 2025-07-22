@@ -96,12 +96,12 @@ const deliveryData = ref({
 // Handle tab changes
 const handleTabChange = (tabId) => {
     activeTab.value = tabId;
-    router.get(route('transaction.edit', props.transaction.id), { tab: tabId }, { preserveState: true, replace: true });
+    router.get(route('transaction.edit', props.transaction.reference_code), { tab: tabId }, { preserveState: true, replace: true });
 };
 
 // Watch for tab changes and update the URL
 watch(activeTab, (newTab) => {
-    router.get(route('transaction.edit', props.transaction.id), { tab: newTab }, { preserveState: true, replace: true });
+    router.get(route('transaction.edit', props.transaction.reference_code), { tab: newTab }, { preserveState: true, replace: true });
 });
 
 const isLoading = ref(false);
@@ -174,7 +174,7 @@ const updateTransaction = async () => {
         }
 
         // Submit the transaction data to the backend
-        const response = await axios.put(route('transaction.update', props.transaction.id), requestData, { headers });
+        const response = await axios.put(route('transaction.update', props.transaction.reference_code), requestData, { headers });
         if (response.data.success) {
             // Show success modal
             showSuccessModal.value = true;
@@ -257,7 +257,7 @@ const updateTransaction = async () => {
 const handleSuccessModalClose = () => {
     showSuccessModal.value = false;
     // Navigate back to transaction details
-    router.visit(route('transaction.show', props.transaction.id));
+    router.visit(route('transaction.show', props.transaction.reference_code));
 };
 
 // Add modal states
@@ -327,7 +327,7 @@ const showSellerDropdown = ref(false);
         :title="t('transaction.edit.title')"
         :tabs="tabs"
         :active-tab="activeTab"
-        :back-button-route="route('transaction.show', transaction.id)"
+        :back-button-route="route('transaction.show', transaction.reference_code)"
         :clickable-tabs="true"
         @tab-change="handleTabChange"
     >
@@ -520,7 +520,7 @@ const showSellerDropdown = ref(false);
                                     </div>
                                     <div class="flex items-center gap-2">
                                         <span class="text-ex-success dark:text-dark-ex-success text-sm">
-                                            ID: {{ transaction.id }}
+                                            ID: {{ transaction.reference_code || transaction.id }}
                                         </span>
                                         <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">|</span>
                                         <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
@@ -683,7 +683,7 @@ const showSellerDropdown = ref(false);
                         {{ t('transaction.edit.success.transactionDetail') }}
                     </button>
                     <button 
-                        @click="router.visit(route('chat.transaction', transaction.id))"
+                        @click="router.visit(route('chat.transaction', transaction.reference_code))"
                         class="flex-1 bg-transparent border-2 border-ex-success text-ex-success font-semibold py-3 px-4 rounded-xl hover:bg-ex-success hover:text-white transition-all duration-200"
                     >
                         {{ t('transaction.edit.success.chat') }}

@@ -6,10 +6,6 @@ import Icon from '@/Components/Icon.vue';
 import Lottie from '@/Components/LottieAnimation.vue';
 
 const props = defineProps({
-    transactionId: {
-        type: String,
-        required: true
-    },
     referenceCode: {
         type: String,
         required: true
@@ -82,7 +78,7 @@ const handleBack = () => {
 };
 
 const copyLink = async () => {
-    const url = `${window.location.origin}/transaction/${props.transactionId}`;
+    const url = `${window.location.origin}/transaction/${props.referenceCode}`;
     try {
         await navigator.clipboard.writeText(url);
         // You can add a toast notification here
@@ -108,7 +104,7 @@ const share = async () => {
     const shareData = {
         title: 'SafePocket Transaction',
         text: `Check out my transaction on SafePocket: ${props.referenceCode}`,
-        url: `${window.location.origin}/transaction/${props.transactionId}`
+        url: `${window.location.origin}/transaction/${props.referenceCode}`
     };
 
     // Try Web Share API first

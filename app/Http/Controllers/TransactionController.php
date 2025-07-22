@@ -437,7 +437,7 @@ class TransactionController extends Controller
 
 
 
-    public function show($id, Request $request)
+    public function show($referenceCode, Request $request)
     {
         $user = Auth::user();
         
@@ -453,7 +453,7 @@ class TransactionController extends Controller
             'shippingCompany',
             'shipping',
             'deliveryDetails.shippingCompany'
-        ])->findOrFail($id);
+        ])->where('reference_code', $referenceCode)->firstOrFail();
 
         // Check if user is part of this transaction
         if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
@@ -519,7 +519,7 @@ class TransactionController extends Controller
         ]);
     }
 
-    public function edit($id)
+    public function edit($referenceCode)
     {
         $user = Auth::user();
         $transaction = \App\Models\Transaction::with([
@@ -528,7 +528,7 @@ class TransactionController extends Controller
             'seller.phoneVerification',
             'shippingCompany',
             'deliveryDetails.shippingCompany'
-        ])->findOrFail($id);
+        ])->where('reference_code', $referenceCode)->firstOrFail();
 
         // Check if user is part of this transaction
         if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
@@ -549,7 +549,7 @@ class TransactionController extends Controller
         ]);
     }
 
-    public function update($id, Request $request)
+    public function update($referenceCode, Request $request)
     {
         $user = Auth::user();
         $transaction = \App\Models\Transaction::with([
@@ -558,7 +558,7 @@ class TransactionController extends Controller
             'seller',
             'shippingCompany',
             'deliveryDetails'
-        ])->findOrFail($id);
+        ])->where('reference_code', $referenceCode)->firstOrFail();
 
         // Check if user is part of this transaction
         if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
@@ -582,7 +582,7 @@ class TransactionController extends Controller
 
         try {
             \Log::info('Starting transaction update', [
-                'transaction_id' => $id,
+                'transaction_reference_code' => $referenceCode,
                 'user_id' => $user->id,
                 'request_data' => $request->all()
             ]);
@@ -750,7 +750,7 @@ class TransactionController extends Controller
             $transaction->save();
 
             \Log::info('Transaction updated successfully', [
-                'transaction_id' => $id,
+                'transaction_reference_code' => $referenceCode,
                 'new_status' => $transaction->status
             ]);
 
@@ -763,7 +763,7 @@ class TransactionController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
             \Log::error('Transaction update error: ' . $e->getMessage(), [
-                'transaction_id' => $id,
+                'transaction_reference_code' => $referenceCode,
                 'user_id' => $user->id,
                 'request_data' => $request->all(),
                 'trace' => $e->getTraceAsString()
@@ -787,7 +787,7 @@ class TransactionController extends Controller
         }
     }
 
-    public function payment($id)
+    public function payment($referenceCode)
     {
         $user = Auth::user();
         $transaction = \App\Models\Transaction::with([
@@ -798,7 +798,7 @@ class TransactionController extends Controller
             'shippingCompany',
             'shipping',
             'deliveryDetails.shippingCompany'
-        ])->findOrFail($id);
+        ])->where('reference_code', $referenceCode)->firstOrFail();
 
         // Check if user is part of this transaction
         if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
@@ -807,7 +807,7 @@ class TransactionController extends Controller
 
         // Check if transaction is in payment state
         if ($transaction->status !== \App\TransactionStatus::ACCEPTED->value) {
-            return redirect()->route('transaction.show', $id)
+            return redirect()->route('transaction.show', $referenceCode)
                 ->with('error', 'Transaction is not ready for payment');
         }
 
@@ -830,7 +830,7 @@ class TransactionController extends Controller
         ]);
     }
 
-    public function processPayment($id, Request $request)
+    public function processPayment($referenceCode, Request $request)
     {
         try {
             $user = Auth::user();
@@ -838,7 +838,7 @@ class TransactionController extends Controller
                 'product',
                 'shippingCompany',
                 'seller'
-            ])->findOrFail($id);
+            ])->where('reference_code', $referenceCode)->firstOrFail();
 
             // Validate request
             $validated = $request->validate([
@@ -902,7 +902,7 @@ class TransactionController extends Controller
                         'balance_before' => $buyerBalanceBefore,
                         'balance_after' => $buyerBalanceAfter,
                         'status' => 'completed',
-                        'description' => 'Payment for transaction #' . $transaction->id . ' - ' . $transaction->product->title,
+                        'description' => 'Payment for transaction #' . $transaction->reference_code . ' - ' . $transaction->product->title,
                         'related_transaction_id' => $transaction->id,
                         'metadata' => [
                             'payment_breakdown' => $paymentBreakdown,
@@ -959,7 +959,7 @@ class TransactionController extends Controller
                         'balance_before' => $sellerBalanceBefore,
                         'balance_after' => $sellerBalanceAfter,
                         'status' => 'completed',
-                        'description' => 'Transaction payment received for #' . $transaction->id . ' - ' . $transaction->product->title,
+                        'description' => 'Transaction payment received for #' . $transaction->reference_code . ' - ' . $transaction->product->title,
                         'related_transaction_id' => $transaction->id,
                         'metadata' => [
                             'transaction_id' => $transaction->id,
@@ -994,7 +994,7 @@ class TransactionController extends Controller
                     create_notification($seller, [
                         'type' => \App\Models\Notification::TYPE_WALLET_CREDIT,
                         'title' => 'Wallet Credited',
-                        'message' => 'Your wallet has been credited with €' . number_format($sellerAmount, 2) . ' for transaction #' . $transaction->id . '. Commission of €' . number_format($commission, 2) . ' has been deducted.',
+                        'message' => 'Your wallet has been credited with €' . number_format($sellerAmount, 2) . ' for transaction #' . $transaction->reference_code . '. Commission of €' . number_format($commission, 2) . ' has been deducted.',
                         'metadata' => [
                             'transaction_id' => $transaction->id,
                             'amount_credited' => $sellerAmount,
@@ -1028,7 +1028,7 @@ class TransactionController extends Controller
         }
     }
 
-    public function createPaymentInvoice($id, Request $request)
+    public function createPaymentInvoice($referenceCode, Request $request)
     {
         try {
             $user = Auth::user();
@@ -1037,7 +1037,7 @@ class TransactionController extends Controller
                 'buyer',
                 'seller',
                 'shippingCompany'
-            ])->findOrFail($id);
+            ])->where('reference_code', $referenceCode)->firstOrFail();
 
             // Validate request
             $validated = $request->validate([
@@ -1206,7 +1206,6 @@ class TransactionController extends Controller
         $referenceCode = $transaction ? $transaction->reference_code : $request->id;
         
         return Inertia::render('Transaction/TransactionSuccess', [
-            'transactionId' => $request->id,
             'referenceCode' => $referenceCode,
             'buyerName' => $request->buyerName,
             'timeToConfirm' => $timeInMinutes
@@ -1276,13 +1275,13 @@ class TransactionController extends Controller
     /**
      * Confirm transaction by the invited party
      */
-    public function confirm($id, Request $request)
+    public function confirm($referenceCode, Request $request)
     {
-        Log::info('Confirm method called - Transaction ID: ' . $id . ', User ID: ' . Auth::id());
+        Log::info('Confirm method called - Transaction Reference Code: ' . $referenceCode . ', User ID: ' . Auth::id());
         try {
             $user = Auth::user();
             Log::info('User retrieved: ' . $user->id);
-            $transaction = \App\Models\Transaction::with(['buyer', 'seller', 'creator'])->findOrFail($id);
+            $transaction = \App\Models\Transaction::with(['buyer', 'seller', 'creator'])->where('reference_code', $referenceCode)->firstOrFail();
             Log::info('Transaction retrieved: ' . $transaction->id);
 
             // Check if user is part of this transaction
@@ -1480,11 +1479,11 @@ class TransactionController extends Controller
     /**
      * Close transaction by either party
      */
-    public function close($id, Request $request)
+    public function close($referenceCode, Request $request)
     {
         try {
             $user = Auth::user();
-            $transaction = \App\Models\Transaction::with(['buyer', 'seller', 'creator'])->findOrFail($id);
+            $transaction = \App\Models\Transaction::with(['buyer', 'seller', 'creator'])->where('reference_code', $referenceCode)->firstOrFail();
 
             // Check if user is part of this transaction
             if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
@@ -1539,7 +1538,7 @@ class TransactionController extends Controller
     /**
      * Report a transaction for review by support team
      */
-    public function report($id, Request $request)
+    public function report($referenceCode, Request $request)
     {
         try {
             $user = Auth::user();
@@ -1547,7 +1546,7 @@ class TransactionController extends Controller
                 'product',
                 'buyer',
                 'seller'
-            ])->findOrFail($id);
+            ])->where('reference_code', $referenceCode)->firstOrFail();
 
             // Validate request
             $validated = $request->validate([
@@ -1692,11 +1691,11 @@ class TransactionController extends Controller
     /**
      * Refuse transaction by the invited party
      */
-    public function refuse($id, Request $request)
+    public function refuse($referenceCode, Request $request)
     {
         try {
             $user = Auth::user();
-            $transaction = \App\Models\Transaction::with(['buyer', 'seller', 'creator'])->findOrFail($id);
+            $transaction = \App\Models\Transaction::with(['buyer', 'seller', 'creator'])->where('reference_code', $referenceCode)->firstOrFail();
 
             // Check if user is part of this transaction
             if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
@@ -1756,6 +1755,7 @@ class TransactionController extends Controller
         
         return [
             'id' => $transaction->id,
+            'reference_code' => $transaction->reference_code,
             'type' => $isBuyer ? 'buy' : 'sell',
             'status' => $this->mapTransactionStatus($transaction->status),
             'price' => number_format($transaction->product->price, 2),
@@ -2007,7 +2007,7 @@ class TransactionController extends Controller
     /**
      * Handle shipping submission by seller
      */
-    public function ship($id, Request $request)
+    public function ship($referenceCode, Request $request)
     {
         try {
             $user = Auth::user();
@@ -2016,7 +2016,7 @@ class TransactionController extends Controller
                 'buyer',
                 'seller',
                 'shippingCompany'
-            ])->findOrFail($id);
+            ])->where('reference_code', $referenceCode)->firstOrFail();
 
             // Check if user is the seller
             if ($transaction->seller_id !== $user->id) {
@@ -2083,7 +2083,7 @@ class TransactionController extends Controller
     /**
      * Handle delivery confirmation by buyer
      */
-    public function confirmDelivery($id, Request $request)
+    public function confirmDelivery($referenceCode, Request $request)
     {
         try {
             $user = Auth::user();
@@ -2092,7 +2092,7 @@ class TransactionController extends Controller
                 'buyer',
                 'seller',
                 'shipping'
-            ])->findOrFail($id);
+            ])->where('reference_code', $referenceCode)->firstOrFail();
 
             // Check if user is the buyer
             if ($transaction->buyer_id !== $user->id) {
@@ -2263,7 +2263,7 @@ class TransactionController extends Controller
     /**
      * API endpoint to get a single transaction
      */
-    public function apiShow($id)
+    public function apiShow($referenceCode)
     {
         $user = Auth::user();
         
@@ -2275,7 +2275,7 @@ class TransactionController extends Controller
             'shippingCompany',
             'shipping',
             'deliveryDetails.shippingCompany'
-        ])->findOrFail($id);
+        ])->where('reference_code', $referenceCode)->firstOrFail();
 
         // Check if user is part of this transaction
         if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {

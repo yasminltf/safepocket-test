@@ -28,7 +28,7 @@ const handlePayment = async () => {
     isProcessing.value = true;
     
     try {
-        const response = await axios.post(route('transaction.pay', props.transaction.id), {
+        const response = await axios.post(route('transaction.pay', props.transaction.reference_code), {
             method: 'wallet',
             amount: props.amount
         });

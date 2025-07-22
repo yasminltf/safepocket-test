@@ -73,7 +73,7 @@ const submitReview = async () => {
             ratings: ratings.value
         };
         
-        const response = await fetch('/api/transactions/' + props.transaction.id + '/review', {
+        const response = await fetch('/api/transactions/' + props.transaction.reference_code + '/review', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

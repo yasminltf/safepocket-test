@@ -14,9 +14,9 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/transactions', [TransactionController::class, 'apiIndex'])->name('api.transactions.index');
     Route::get('/transactions/recent-users', [TransactionController::class, 'recentUsers'])->name('transactions.recent-users');
     Route::get('/transactions/address/{role}/{partiesId}', [TransactionController::class, 'getAddresses'])->name('transactions.address');
-    Route::get('/transactions/{id}', [TransactionController::class, 'apiShow'])->name('api.transactions.show');
-    Route::post('/transactions/{id}/ship', [TransactionController::class, 'ship'])->name('transactions.ship');
-    Route::post('/transactions/{id}/confirm-delivery', [TransactionController::class, 'confirmDelivery'])->name('transaction.confirm-delivery');
+    Route::get('/transactions/{referenceCode}', [TransactionController::class, 'apiShow'])->name('api.transactions.show');
+    Route::post('/transactions/{referenceCode}/ship', [TransactionController::class, 'ship'])->name('transactions.ship');
+    Route::post('/transactions/{referenceCode}/confirm-delivery', [TransactionController::class, 'confirmDelivery'])->name('transaction.confirm-delivery');
     Route::get('/transaction-files/{path}', [TransactionController::class, 'downloadFile'])->name('api.transaction-files.download')->where('path', '.*');
 
     // FCM Token management
@@ -25,8 +25,8 @@ Route::middleware(['web', 'auth'])->group(function () {
 
     // Review routes
     Route::get('/review-subjects', [ReviewController::class, 'getReviewSubjects'])->name('api.review.subjects');
-    Route::get('/transactions/{id}/can-review', [ReviewController::class, 'canReview'])->name('api.transactions.can-review');
-    Route::post('/transactions/{id}/review', [ReviewController::class, 'submitReview'])->name('api.transactions.review');
+    Route::get('/transactions/{referenceCode}/can-review', [ReviewController::class, 'canReview'])->name('api.transactions.can-review');
+    Route::post('/transactions/{referenceCode}/review', [ReviewController::class, 'submitReview'])->name('api.transactions.review');
 });
 
 Route::get('/time-options', function () {

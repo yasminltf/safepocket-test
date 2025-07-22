@@ -104,7 +104,7 @@ class WalletController extends Controller
                     'amount' => number_format($invoice->amount, 2),
                     'type' => 'transaction_invoice',
                     'status' => 'pending',
-                    'description' => 'Invoice for transaction #' . $invoice->transaction->id . ' - ' . $invoice->transaction->product->title,
+                    'description' => 'Invoice for transaction #' . $invoice->transaction->reference_code . ' - ' . $invoice->transaction->product->title,
                     'has_receipt' => false,
                     'has_invoice' => true,
                     'invoice_number' => $invoice->invoice_number,

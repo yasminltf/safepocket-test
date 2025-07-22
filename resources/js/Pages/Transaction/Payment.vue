@@ -102,7 +102,7 @@ const formatPrice = (price) => {
     <ProfileLayoutWithTabs 
         :title="$t('payment.title')" 
         :active-tab="activeTab" 
-        :back-button-route="route('transaction.show', transaction.id)"
+        :back-button-route="route('transaction.show', transaction.reference_code)"
         :clickable-tabs="false"
     >
         <!-- Payment Modal -->

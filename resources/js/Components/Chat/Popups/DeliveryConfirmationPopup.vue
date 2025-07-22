@@ -12,7 +12,14 @@ const props = defineProps({
     uploadFileText: { type: String, required: true }
 });
 
+const isLoading = ref(false);
+
 const emit = defineEmits(['close', 'confirm', 'report-problem', 'upload-file']);
+
+// Expose isLoading to parent component
+defineExpose({
+    isLoading
+});
 
 const selectedFile = ref(null);
 const previewUrl = ref(null);
@@ -39,7 +46,9 @@ const handleFileSelect = (event) => {
     }
 };
 
-const handleConfirm = () => {
+const handleConfirm = async () => {
+    console.log('Confirm button clicked, emitting confirm event with file:', selectedFile.value);
+    isLoading.value = true;
     emit('confirm', selectedFile.value);
 };
 
@@ -60,6 +69,7 @@ watch(() => props.show, (newShow) => {
             previewUrl.value = null;
         }
         selectedFile.value = null;
+        isLoading.value = false;
     }
 });
 </script>
@@ -109,9 +119,14 @@ watch(() => props.show, (newShow) => {
       <div class="flex gap-3">
         <button
           @click="handleConfirm"
-          class="flex-1 px-4 py-3 rounded-xl bg-ex-success text-white font-semibold text-base transition-colors hover:bg-opacity-90"
+          :disabled="isLoading"
+          class="flex-1 px-4 py-3 rounded-xl bg-ex-success text-white font-semibold text-base transition-colors hover:bg-opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {{ confirmText }}
+          <span v-if="isLoading" class="flex items-center justify-center gap-2">
+            <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+            {{ $t('common.loading') }}
+          </span>
+          <span v-else>{{ confirmText }}</span>
         </button>
         <button
           @click="handleReportProblem"

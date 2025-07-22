@@ -479,7 +479,7 @@ export default {
             title: 'Tehingute Ajalugu',
             seeDetails: 'Vaata Detaile',
             requestTo: 'Taotlus',
-            transactionId: 'ID',
+            transactionId: 'Viitenumber',
             stepDetails: 'Etapi üksikasjad tulevad siia...',
             status: {
                 successful: 'Edukas',
@@ -1040,7 +1040,7 @@ export default {
         showReceipt: 'Näita saatekviitungit',
         receiptTitle: 'Saatekviitung',
         packageShipped: 'Pakk on teele pandud',
-        transactionIdLabel: 'Tehingu ID',
+        transactionIdLabel: 'Tehingu viitenumber',
         trackingCodeLabel: 'Jälgimiskood',
         websiteLabel: 'Saatmise veebisait',
         shippedByLabel: 'Saatja',

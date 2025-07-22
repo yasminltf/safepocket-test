@@ -224,8 +224,8 @@
             <p>You have <strong>{{ $transaction->confirmation_deadline->diffForHumans() }}</strong> to respond to this transaction.</p>
             
             <div class="action-buttons">
-                <a href="{{ route('transaction.show', $transaction->id) }}" class="btn btn-primary">Confirm Transaction</a>
-                <a href="{{ route('transaction.show', $transaction->id) }}?action=report" class="btn btn-danger">Report Issue</a>
+                <a href="{{ route('transaction.show', $transaction->reference_code) }}" class="btn btn-primary">Confirm Transaction</a>
+<a href="{{ route('transaction.show', $transaction->reference_code) }}?action=report" class="btn btn-danger">Report Issue</a>
             </div>
             
             <p>Please review the transaction details and take appropriate action. If you have any questions or concerns, please contact our support team.</p>

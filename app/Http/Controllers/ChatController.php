@@ -161,11 +161,11 @@ class ChatController extends Controller
         ]);
     }
 
-    public function createOrGetChat($transactionId)
+    public function createOrGetChat($referenceCode)
     {
         $user = Auth::user();
         
-        $transaction = Transaction::findOrFail($transactionId);
+        $transaction = Transaction::where('reference_code', $referenceCode)->firstOrFail();
 
         // Check if user is part of this transaction
         if ($transaction->buyer_id != $user->id && $transaction->seller_id != $user->id) {
@@ -178,7 +178,7 @@ class ChatController extends Controller
         }
 
         // Redirect to the conversation
-        return redirect()->route('chat.show', $transactionId);
+        return redirect()->route('chat.show', $transaction->id);
     }
 
     private function truncateMessage($message, $length = 35)
@@ -195,6 +195,7 @@ class ChatController extends Controller
         
         return [
             'id' => $transaction->id,
+            'reference_code' => $transaction->reference_code,
             'type' => $isBuyer ? 'buy' : 'sell',
             'status' => $this->mapTransactionStatus($transaction->status),
             'price' => number_format($transaction->product->price, 2),

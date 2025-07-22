@@ -101,7 +101,7 @@
                     Total Amount: €{{ number_format($invoice->amount, 2) }}
                 </div>
                 
-                <p><strong>Description:</strong> Payment for transaction #{{ $transaction->id }}</p>
+                <p><strong>Description:</strong> Payment for transaction #{{ $transaction->reference_code }}</p>
                 <p><strong>Status:</strong> {{ ucfirst($invoice->status) }}</p>
                 @if($invoice->expires_at)
                     <p><strong>Expires:</strong> {{ $invoice->expires_at->format('Y-m-d H:i:s') }}</p>
@@ -110,7 +110,7 @@
             
             <div class="transaction-details">
                 <h3>Transaction Details</h3>
-                <p><strong>Transaction ID:</strong> #{{ $transaction->id }}</p>
+                <p><strong>Transaction ID:</strong> #{{ $transaction->reference_code }}</p>
                 <p><strong>Product:</strong> {{ $transaction->product->title }}</p>
                 <p><strong>Seller:</strong> {{ $transaction->seller->name() }}</p>
                 <p><strong>Product Price:</strong> €{{ number_format($transaction->product->price, 2) }}</p>

@@ -69,7 +69,7 @@ const handlePayByBank = async () => {
     isProcessing.value = true;
 
     try {
-        const response = await fetch(route('transaction.pay.invoice', props.transaction.id), {
+        const response = await fetch(route('transaction.pay.invoice', props.transaction.reference_code), {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

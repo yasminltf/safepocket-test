@@ -145,7 +145,7 @@ const handleShare = () => {
                         <!-- Transaction Details Card -->
                         <div class="bg-ex-black dark:bg-dark-ex-white rounded-xl p-6">
                             <!-- Transaction Details Header -->
-                            <Link :href="route('transaction.show', { id: transaction.id })" class="flex items-center gap-3 mb-6">
+                            <Link :href="route('transaction.show', transaction.reference_code || transaction.id)" class="flex items-center gap-3 mb-6">
                                 <div class="">
                                     <Icon name="box-tick" size="xl" class="text-ex-white dark:text-dark-ex-black" />
                                 </div>
