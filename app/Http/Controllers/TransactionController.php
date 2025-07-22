@@ -1087,11 +1087,19 @@ class TransactionController extends Controller
             // Send email to buyer with PDF attachment
             Mail::to($user->email)->send(new TransactionInvoiceMail($invoice));
 
+            // Return JSON response with redirect URL for frontend to handle
             return response()->json([
                 'success' => true,
                 'message' => 'Invoice created and sent successfully',
                 'invoice_number' => $invoice->invoice_number,
-                'email' => $user->email
+                'email' => $user->email,
+                'redirect_url' => route('transaction.payment.success', [
+                    'transactionId' => $transaction->id,
+                    'amount' => $totalAmount,
+                    'method' => 'invoice',
+                    'invoiceNumber' => $invoice->invoice_number,
+                    'email' => $user->email
+                ])
             ]);
 
         } catch (\Illuminate\Validation\ValidationException $e) {
@@ -1167,11 +1175,23 @@ class TransactionController extends Controller
             }
         }
 
+        // Get invoice number if this is an invoice payment
+        $invoiceNumber = null;
+        if ($validated['method'] === 'invoice') {
+            $invoice = TransactionInvoice::where('transaction_id', $transaction->id)
+                ->where('user_id', $user->id)
+                ->where('status', 'pending')
+                ->latest()
+                ->first();
+            $invoiceNumber = $invoice ? $invoice->invoice_number : null;
+        }
+
         return Inertia::render('Transaction/PaymentSuccess', [
             'transaction' => $this->formatTransactionForFrontend($transaction, $user),
             'paymentAmount' => (float) $validated['amount'],
             'paymentMethod' => $validated['method'],
             'receiptNumber' => $request->get('receiptNumber'),
+            'invoiceNumber' => $request->get('invoiceNumber') ?? $invoiceNumber,
             'email' => $request->get('email')
         ]);
     }
@@ -2390,6 +2410,44 @@ class TransactionController extends Controller
         
         // For other files, return as download
         return response()->download($fullPath);
+    }
+
+    public function downloadInvoice($invoiceNumber)
+    {
+        try {
+            $user = Auth::user();
+            
+            // Find the invoice
+            $invoice = TransactionInvoice::where('invoice_number', $invoiceNumber)
+                ->where('user_id', $user->id)
+                ->with(['transaction', 'user'])
+                ->first();
+            
+            if (!$invoice) {
+                abort(404, 'Invoice not found');
+            }
+            
+            // Generate PDF
+            $pdfPath = \App\Services\InvoicePdfService::generateTransactionInvoicePdf($invoice);
+            
+            if (!$pdfPath || !Storage::exists($pdfPath)) {
+                abort(500, 'Failed to generate invoice PDF');
+            }
+            
+            // Return file download response
+            return response()->download(
+                Storage::path($pdfPath),
+                'transaction-invoice-' . $invoice->invoice_number . '.pdf',
+                [
+                    'Content-Type' => 'application/pdf',
+                    'Content-Disposition' => 'attachment; filename="transaction-invoice-' . $invoice->invoice_number . '.pdf"'
+                ]
+            );
+            
+        } catch (\Exception $e) {
+            Log::error('Invoice download failed: ' . $e->getMessage());
+            abort(500, 'Failed to download invoice');
+        }
     }
 
     public function downloadReceipt($receiptNumber)

@@ -269,7 +269,9 @@ export default {
     },
     payment: {
         paymentWasSuccessful: 'Payment Was Successful.',
-        paymentSuccessDetail: 'By Selecting The Payment Button, {amount} Will Be Deducted From Your Wallet.',
+        paymentSuccessDetail: 'Your payment of {amount} has been processed successfully.',
+        invoiceWasCreated: 'Invoice Created Successfully',
+        invoiceSuccessDetail: 'Your invoice for {amount} has been created and sent to your email.',
         payment: 'Payment',
         title: 'Payment',
         paymentMethod: 'Payment Method',
@@ -345,10 +347,14 @@ export default {
         receiptNumber: 'Receipt Number',
         receiptSentToEmail: 'Receipt sent to your email',
         downloadReceipt: 'Download Receipt',
+        downloadInvoice: 'Download Invoice',
         shareReceipt: 'Share Receipt',
         receiptDetails: 'Receipt Details',
         paymentReceipt: 'Payment Receipt',
-        walletPaymentReceipt: 'Wallet Payment Receipt'
+        walletPaymentReceipt: 'Wallet Payment Receipt',
+        invoiceDetails: 'Invoice Details',
+        invoiceNumber: 'Invoice Number',
+        invoiceSentToEmail: 'Invoice Sent to Email'
     },
     common: {
         home: 'Home',

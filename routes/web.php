@@ -52,6 +52,7 @@ Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSucce
     Route::post('/transaction/{id}/pay', [TransactionController::class, 'processPayment'])->name('transaction.pay');
     Route::post('/transaction/{id}/pay/invoice', [TransactionController::class, 'createPaymentInvoice'])->name('transaction.pay.invoice');
     Route::get('/transaction/receipt/{receiptNumber}/download', [TransactionController::class, 'downloadReceipt'])->name('transaction.receipt.download');
+    Route::get('/transaction/invoice/{invoiceNumber}/download', [TransactionController::class, 'downloadInvoice'])->name('transaction.invoice.download');
     Route::get('/transaction/payment/success', [TransactionController::class, 'paymentSuccess'])->name('transaction.payment.success');
     Route::post('/transaction/payment/success', [TransactionController::class, 'paymentSuccess'])->name('transaction.payment.success');
     Route::post('/transaction/{id}/confirm', [TransactionController::class, 'confirm'])->name('transaction.confirm');

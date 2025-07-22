@@ -851,6 +851,10 @@ export default {
         processing: 'Обработка...',
         bankPaymentComingSoon: 'Оплата банком скоро',
         bankPaymentNote: 'Опция оплаты банком скоро будет доступна.',
+        paymentWasSuccessful: 'Оплата успешна',
+        paymentSuccessDetail: 'Ваша оплата {amount} была успешно обработана.',
+        invoiceWasCreated: 'Счет успешно создан',
+        invoiceSuccessDetail: 'Ваш счет на {amount} был создан и отправлен на ваш email.',
         paymentSuccessful: 'Оплата успешна',
         paymentFailed: 'Ошибка оплаты',
         transactionCompleted: 'Транзакция успешно завершена',
@@ -903,10 +907,14 @@ export default {
         receiptNumber: 'Номер квитанции',
         receiptSentToEmail: 'Квитанция отправлена на ваш email',
         downloadReceipt: 'Скачать квитанцию',
+        downloadInvoice: 'Скачать счет',
         shareReceipt: 'Поделиться квитанцией',
         receiptDetails: 'Детали квитанции',
         paymentReceipt: 'Квитанция об оплате',
-        walletPaymentReceipt: 'Квитанция об оплате кошельком'
+        walletPaymentReceipt: 'Квитанция об оплате кошельком',
+        invoiceDetails: 'Детали счета',
+        invoiceNumber: 'Номер счета',
+        invoiceSentToEmail: 'Счет отправлен на email'
     },
     update: {
         title: 'Доступно Обновление',

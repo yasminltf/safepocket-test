@@ -849,6 +849,10 @@ export default {
         processing: 'Töötlemisel...',
         bankPaymentComingSoon: 'Pangamakse tuleb varsti',
         bankPaymentNote: 'Pangamakse võimalus on varsti saadaval.',
+        paymentWasSuccessful: 'Makse õnnestus',
+        paymentSuccessDetail: 'Teie makse {amount} on edukalt töödeldud.',
+        invoiceWasCreated: 'Arve edukalt loodud',
+        invoiceSuccessDetail: 'Teie arve {amount} on loodud ja saadetud teie e-postile.',
         paymentSuccessful: 'Makse õnnestus',
         paymentFailed: 'Makse ebaõnnestus',
         transactionCompleted: 'Tehing edukalt lõpetatud',
@@ -901,10 +905,14 @@ export default {
         receiptNumber: 'Kviitungi number',
         receiptSentToEmail: 'Kviitung saadetud teie e-postile',
         downloadReceipt: 'Lae kviitung alla',
+        downloadInvoice: 'Lae arve alla',
         shareReceipt: 'Jaga kviitungit',
         receiptDetails: 'Kviitungi üksikasjad',
         paymentReceipt: 'Makse kviitung',
-        walletPaymentReceipt: 'Rahakoti makse kviitung'
+        walletPaymentReceipt: 'Rahakoti makse kviitung',
+        invoiceDetails: 'Arve üksikasjad',
+        invoiceNumber: 'Arve number',
+        invoiceSentToEmail: 'Arve saadetud e-mailile'
     },
     update: {
         title: 'Uuendus Saadaval',
