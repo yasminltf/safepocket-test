@@ -150,7 +150,7 @@ class UserVerificationController extends Controller
                 'verification_id' => $verification->id
             ]);
 
-            return Inertia::location(route('profile.verification'));
+            return Inertia::location(route('profile.index'));
         } catch (\Exception $e) {
             \Log::error('Passport verification submission failed', [
                 'user_id' => Auth::id(),
@@ -198,7 +198,7 @@ class UserVerificationController extends Controller
             'biometric_verified' => false // Will be set to true after admin approval
         ]);
 
-        return redirect()->route('profile.verification')
+        return redirect()->route('profile.index')
             ->with('success', 'National ID verification submitted successfully. Waiting for admin approval.');
     }
 
@@ -238,7 +238,7 @@ class UserVerificationController extends Controller
             'biometric_verified' => false // Will be set to true after admin approval
         ]);
 
-        return redirect()->route('profile.verification')
+        return redirect()->route('profile.index')
             ->with('success', 'Driver License verification submitted successfully. Waiting for admin approval.');
     }
 

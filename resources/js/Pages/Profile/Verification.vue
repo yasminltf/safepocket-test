@@ -114,7 +114,7 @@ const getStatusClass = (status) => {
     switch (status) {
         case 'verified': return 'text-ex-success';
         case 'pending': return 'text-ex-warning';
-        case 'rejected': return 'text-ex-danger';
+        case 'rejected': return 'text-red-500 dark:text-red-400';
         default: return 'text-ex-black3 dark:text-dark-ex-black3';
     }
 };

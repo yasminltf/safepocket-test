@@ -57,6 +57,13 @@ const verificationStatus = computed(() => {
         props.user.verificationMethods.driving_license_verified
     );
     
+    // Check if any verification method is rejected
+    const hasRejectedVerification = props.user.verificationMethods && (
+        props.user.verificationMethods.passport_rejected ||
+        props.user.verificationMethods.national_id_rejected ||
+        props.user.verificationMethods.driving_license_rejected
+    );
+    
     if (hasVerifiedVerification) {
         return {
             text: t('verification.status.verified'),
@@ -66,6 +73,11 @@ const verificationStatus = computed(() => {
         return {
             text: t('common.pending'),
             class: 'text-ex-warning dark:text-dark-ex-warning'
+        };
+    } else if (hasRejectedVerification) {
+        return {
+            text: t('verification.status.rejected'),
+            class: 'text-red-500 dark:text-red-400'
         };
     } else {
         return {
@@ -115,6 +127,8 @@ const bankStatus = computed(() => {
 const formatUserId = (userId) => {
     return userId ? (1000 + parseInt(userId)).toString() : 'N/A';
 };
+
+
 
 // Handle verification click based on status
 const handleVerificationClick = () => {
