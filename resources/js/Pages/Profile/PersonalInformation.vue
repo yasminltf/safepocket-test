@@ -377,7 +377,7 @@ const getFormattedGender = () => {
             </button>
 
             <!-- Date of Birth -->
-            <button @click="showDateOfBirthModal = true"
+            <div v-if="userData.dateOfBirth.day && userData.dateOfBirth.month && userData.dateOfBirth.year" 
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
                     <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
@@ -389,7 +389,23 @@ const getFormattedGender = () => {
                     </div>
                 </div>
                 <div class="text-ex-gray4 dark:text-dark-ex-gray4">
-                    <Icon :name="userData.dateOfBirth.day && userData.dateOfBirth.month && userData.dateOfBirth.year ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
+                    <Icon name="Check-3" size="2xl" />
+                </div>
+            </div>
+            
+            <button v-else @click="showDateOfBirthModal = true"
+                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <Icon name="Calendar-3" size="2xl" />
+                    </div>
+                    <div class="flex flex-col items-start">
+                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.dateOfBirth') }}</div>
+                        <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedDateOfBirth() }}</div>
+                    </div>
+                </div>
+                <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <Icon name="Plus-3" size="2xl" />
                 </div>
             </button>
 
