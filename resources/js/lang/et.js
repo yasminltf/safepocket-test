@@ -514,6 +514,9 @@ export default {
         messagePlaceholder: 'Kirjuta oma sõnum...',
         buyer: 'Ostja',
         seller: 'Müüja',
+        errors: {
+            sendFailed: 'Sõnumi saatmine ebaõnnestus. Palun proovige uuesti.'
+        },
         status: {
             completed: 'Lõpetatud',
             canceled: 'Tühistatud',

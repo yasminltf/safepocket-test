@@ -18,6 +18,12 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\Actions\Action;
+use Filament\Forms\Components\Section;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Grid;
+use Filament\Forms\Components\Actions;
+use App\Traits\NotificationService;
 
 class UserVerificationResource extends Resource
 {
@@ -119,10 +125,10 @@ class UserVerificationResource extends Resource
                     ->disabled(),
                 
                 // Custom file viewer section
-                Forms\Components\Section::make('Verification Files')
+                Section::make('Verification Files')
                     ->description('View uploaded verification documents and media')
                     ->schema([
-                        Forms\Components\Placeholder::make('verification_summary')
+                        Placeholder::make('verification_summary')
                             ->label('Verification Summary')
                             ->content(function ($record) {
                                 if (!$record) return 'No verification record';
@@ -136,86 +142,135 @@ class UserVerificationResource extends Resource
                                 $count = count($files);
                                 $status = $count > 0 ? "✅ {$count} file(s) uploaded" : "❌ No files uploaded";
                                 
-                                return "<div class='space-y-2'>
-                                    <div class='text-sm font-medium text-gray-900'>{$status}</div>
-                                    <div class='text-sm text-gray-600'>Files: " . implode(', ', $files) . "</div>
-                                </div>";
-                            }),
-                                                Forms\Components\Placeholder::make('id_front_link')
-                            ->label('ID Front Document')
-                            ->content(function ($record) {
-                                if ($record && $record->id_front_path) {
-                                    $path = storage_path('app/private/' . $record->id_front_path);
-                                    if (file_exists($path)) {
-                                        $size = filesize($path);
-                                        $sizeFormatted = $size > 1024 * 1024 ? round($size / (1024 * 1024), 2) . ' MB' : round($size / 1024, 2) . ' KB';
-                                        return "<div class='space-y-2'>
-                                            <div class='text-sm text-gray-600'>File: {$record->id_front_path}</div>
-                                            <div class='text-sm text-gray-600'>Size: {$sizeFormatted}</div>
-                                            <div class='text-sm text-gray-600'>Type: Image</div>
-                                            <div class='text-sm text-gray-600'>Status: ✅ File exists on server</div>
-                                        </div>";
-                                    }
-                                }
-                                return 'No file uploaded';
+                                return "{$status}\nFiles: " . implode(', ', $files);
                             }),
                         
-                                                Forms\Components\Placeholder::make('id_back_link')
-                            ->label('ID Back Document')
-                            ->content(function ($record) {
-                                if ($record && $record->id_back_path) {
-                                    $path = storage_path('app/private/' . $record->id_back_path);
-                                    if (file_exists($path)) {
-                                        $size = filesize($path);
-                                        $sizeFormatted = $size > 1024 * 1024 ? round($size / (1024 * 1024), 2) . ' MB' : round($size / 1024, 2) . ' KB';
-                                        return "<div class='space-y-2'>
-                                            <div class='text-sm text-gray-600'>File: {$record->id_back_path}</div>
-                                            <div class='text-sm text-gray-600'>Size: {$sizeFormatted}</div>
-                                            <div class='text-sm text-gray-600'>Type: Image</div>
-                                            <div class='text-sm text-gray-600'>Status: ✅ File exists on server</div>
-                                        </div>";
-                                    }
-                                }
-                                return 'No file uploaded';
-                            }),
-                        
-                                                Forms\Components\Placeholder::make('selfie_link')
-                            ->label('Selfie Image')
-                            ->content(function ($record) {
-                                if ($record && $record->selfie_path) {
-                                    $path = storage_path('app/private/' . $record->selfie_path);
-                                    if (file_exists($path)) {
-                                        $size = filesize($path);
-                                        $sizeFormatted = $size > 1024 * 1024 ? round($size / (1024 * 1024), 2) . ' MB' : round($size / 1024, 2) . ' KB';
-                                        return "<div class='space-y-2'>
-                                            <div class='text-sm text-gray-600'>File: {$record->selfie_path}</div>
-                                            <div class='text-sm text-gray-600'>Size: {$sizeFormatted}</div>
-                                            <div class='text-sm text-gray-600'>Type: Image</div>
-                                            <div class='text-sm text-gray-600'>Status: ✅ File exists on server</div>
-                                        </div>";
-                                    }
-                                }
-                                return 'No file uploaded';
-                            }),
-                        
-                                                Forms\Components\Placeholder::make('selfie_video_link')
-                            ->label('Selfie Video')
-                            ->content(function ($record) {
-                                if ($record && $record->selfie_video_path) {
-                                    $path = storage_path('app/private/' . $record->selfie_video_path);
-                                    if (file_exists($path)) {
-                                        $size = filesize($path);
-                                        $sizeFormatted = $size > 1024 * 1024 ? round($size / (1024 * 1024), 2) . ' MB' : round($size / 1024, 2) . ' KB';
-                                        return "<div class='space-y-2'>
-                                            <div class='text-sm text-gray-600'>File: {$record->selfie_video_path}</div>
-                                            <div class='text-sm text-gray-600'>Size: {$sizeFormatted}</div>
-                                            <div class='text-sm text-gray-600'>Type: Video</div>
-                                            <div class='text-sm text-gray-600'>Status: ✅ File exists on server</div>
-                                        </div>";
-                                    }
-                                }
-                                return 'No file uploaded';
-                            }),
+                        Grid::make(2)
+                            ->schema([
+                                // ID Front Document
+                                Section::make('ID Front Document')
+                                    ->schema([
+                                        Placeholder::make('id_front_info')
+                                            ->content(function ($record) {
+                                                if ($record && $record->id_front_path) {
+                                                    $path = storage_path('app/private/' . $record->id_front_path);
+                                                    if (file_exists($path)) {
+                                                        $size = filesize($path);
+                                                        $sizeFormatted = $size > 1024 * 1024 ? round($size / (1024 * 1024), 2) . ' MB' : round($size / 1024, 2) . ' KB';
+                                                        return "File: {$record->id_front_path}\nSize: {$sizeFormatted}\nType: Image\nStatus: ✅ File exists on server";
+                                                    }
+                                                }
+                                                return 'No file uploaded';
+                                            }),
+                                        Actions::make([
+                                            Action::make('view_id_front')
+                                                ->label('View Document')
+                                                ->icon('heroicon-o-eye')
+                                                ->color('primary')
+                                                ->url(function ($record) {
+                                                    if ($record && $record->id_front_path) {
+                                                        return route('admin.files', ['filename' => $record->id_front_path]);
+                                                    }
+                                                    return '#';
+                                                })
+                                                ->openUrlInNewTab()
+                                                ->visible(fn ($record) => $record && $record->id_front_path && file_exists(storage_path('app/private/' . $record->id_front_path))),
+                                        ]),
+                                    ]),
+                                
+                                // ID Back Document
+                                Section::make('ID Back Document')
+                                    ->schema([
+                                        Placeholder::make('id_back_info')
+                                            ->content(function ($record) {
+                                                if ($record && $record->id_back_path) {
+                                                    $path = storage_path('app/private/' . $record->id_back_path);
+                                                    if (file_exists($path)) {
+                                                        $size = filesize($path);
+                                                        $sizeFormatted = $size > 1024 * 1024 ? round($size / (1024 * 1024), 2) . ' MB' : round($size / 1024, 2) . ' KB';
+                                                        return "File: {$record->id_back_path}\nSize: {$sizeFormatted}\nType: Image\nStatus: ✅ File exists on server";
+                                                    }
+                                                }
+                                                return 'No file uploaded';
+                                            }),
+                                        Actions::make([
+                                            Action::make('view_id_back')
+                                                ->label('View Document')
+                                                ->icon('heroicon-o-eye')
+                                                ->color('primary')
+                                                ->url(function ($record) {
+                                                    if ($record && $record->id_back_path) {
+                                                        return route('admin.files', ['filename' => $record->id_back_path]);
+                                                    }
+                                                    return '#';
+                                                })
+                                                ->openUrlInNewTab()
+                                                ->visible(fn ($record) => $record && $record->id_back_path && file_exists(storage_path('app/private/' . $record->id_back_path))),
+                                        ]),
+                                    ]),
+                                
+                                // Selfie Image
+                                Section::make('Selfie Image')
+                                    ->schema([
+                                        Placeholder::make('selfie_info')
+                                            ->content(function ($record) {
+                                                if ($record && $record->selfie_path) {
+                                                    $path = storage_path('app/private/' . $record->selfie_path);
+                                                    if (file_exists($path)) {
+                                                        $size = filesize($path);
+                                                        $sizeFormatted = $size > 1024 * 1024 ? round($size / (1024 * 1024), 2) . ' MB' : round($size / 1024, 2) . ' KB';
+                                                        return "File: {$record->selfie_path}\nSize: {$sizeFormatted}\nType: Image\nStatus: ✅ File exists on server";
+                                                    }
+                                                }
+                                                return 'No file uploaded';
+                                            }),
+                                        Actions::make([
+                                            Action::make('view_selfie')
+                                                ->label('View Image')
+                                                ->icon('heroicon-o-eye')
+                                                ->color('primary')
+                                                ->url(function ($record) {
+                                                    if ($record && $record->selfie_path) {
+                                                        return route('admin.files', ['filename' => $record->selfie_path]);
+                                                    }
+                                                    return '#';
+                                                })
+                                                ->openUrlInNewTab()
+                                                ->visible(fn ($record) => $record && $record->selfie_path && file_exists(storage_path('app/private/' . $record->selfie_path))),
+                                        ]),
+                                    ]),
+                                
+                                // Selfie Video
+                                Section::make('Selfie Video')
+                                    ->schema([
+                                        Placeholder::make('selfie_video_info')
+                                            ->content(function ($record) {
+                                                if ($record && $record->selfie_video_path) {
+                                                    $path = storage_path('app/private/' . $record->selfie_video_path);
+                                                    if (file_exists($path)) {
+                                                        $size = filesize($path);
+                                                        $sizeFormatted = $size > 1024 * 1024 ? round($size / (1024 * 1024), 2) . ' MB' : round($size / 1024, 2) . ' KB';
+                                                        return "File: {$record->selfie_video_path}\nSize: {$sizeFormatted}\nType: Video\nStatus: ✅ File exists on server";
+                                                    }
+                                                }
+                                                return 'No file uploaded';
+                                            }),
+                                        Actions::make([
+                                            Action::make('view_selfie_video')
+                                                ->label('View Video')
+                                                ->icon('heroicon-o-eye')
+                                                ->color('primary')
+                                                ->url(function ($record) {
+                                                    if ($record && $record->selfie_video_path) {
+                                                        return route('admin.files', ['filename' => $record->selfie_video_path]);
+                                                    }
+                                                    return '#';
+                                                })
+                                                ->openUrlInNewTab()
+                                                ->visible(fn ($record) => $record && $record->selfie_video_path && file_exists(storage_path('app/private/' . $record->selfie_video_path))),
+                                        ]),
+                                    ]),
+                            ]),
                     ]),
             ]);
     }
@@ -313,6 +368,9 @@ class UserVerificationResource extends Resource
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->requiresConfirmation()
+                    ->modalHeading('Approve Verification')
+                    ->modalDescription('Are you sure you want to approve this verification? This will upgrade the user\'s level and send them a notification.')
+                    ->modalSubmitActionLabel('Yes, Approve')
                     ->action(function (UserVerification $record) {
                         $record->update([
                             'verification_status' => 'approved',
@@ -322,24 +380,38 @@ class UserVerificationResource extends Resource
                         // Update user level based on verification status
                         $record->updateUserLevel();
                         
-                        return redirect()->back()->with('success', 'Verification approved successfully');
+                        // Send notification to user
+                        $record->sendVerificationApprovedNotification();
+                        
+                        return redirect()->back()->with('success', 'Verification approved successfully. User has been notified.');
                     })
                     ->visible(fn (UserVerification $record) => $record->verification_status !== 'approved'),
                 Tables\Actions\Action::make('reject_verification')
                     ->label('Reject')
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
-                    ->requiresConfirmation()
-                    ->action(function (UserVerification $record) {
+                    ->form([
+                        Textarea::make('rejection_reason')
+                            ->label('Rejection Reason (Optional)')
+                            ->placeholder('Please provide a reason for rejection...')
+                            ->rows(3)
+                            ->maxLength(500)
+                    ])
+                    ->action(function (UserVerification $record, array $data) {
+                        $rejectionReason = $data['rejection_reason'] ?? 'Rejected by admin on ' . now()->format('Y-m-d H:i:s');
+                        
                         $record->update([
                             'verification_status' => 'rejected',
-                            'admin_comment' => 'Rejected by admin on ' . now()->format('Y-m-d H:i:s')
+                            'admin_comment' => $rejectionReason
                         ]);
                         
                         // Update user level based on verification status
                         $record->updateUserLevel();
                         
-                        return redirect()->back()->with('success', 'Verification rejected');
+                        // Send notification to user
+                        $record->sendVerificationRejectedNotification($rejectionReason);
+                        
+                        return redirect()->back()->with('success', 'Verification rejected. User has been notified.');
                     })
                     ->visible(fn (UserVerification $record) => $record->verification_status !== 'rejected'),
             ])

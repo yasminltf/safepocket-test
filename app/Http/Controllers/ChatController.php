@@ -292,6 +292,47 @@ class ChatController extends Controller
         return redirect()->route('chat.show', $transaction->id);
     }
 
+    /**
+     * API endpoint to fetch messages for a specific transaction
+     */
+    public function getMessages($transactionId)
+    {
+        $user = Auth::user();
+        
+        $transaction = Transaction::with([
+            'messages.sender'
+        ])->findOrFail($transactionId);
+
+        // Check if user is part of this transaction
+        if ($transaction->buyer_id != $user->id && $transaction->seller_id != $user->id) {
+            abort(403, 'Unauthorized access to this conversation');
+        }
+
+        // Mark messages as read for the current user
+        $transaction->messages()
+            ->where('sender_id', '!=', $user->id)
+            ->unread()
+            ->update(['is_read' => true]);
+
+        // Format messages
+        $messages = $transaction->messages->map(function ($message) use ($user) {
+            return [
+                'id' => $message->id,
+                'type' => $message->type,
+                'content' => $message->content,
+                'sender_id' => $message->sender_id,
+                'sender_name' => $message->sender->name(),
+                'time' => $message->created_at->format('H:i'),
+                'is_mine' => $message->sender_id == $user->id,
+            ];
+        });
+
+        return response()->json([
+            'messages' => $messages,
+            'transaction' => $this->formatTransactionForFrontend($transaction, $user)
+        ]);
+    }
+
     private function truncateMessage($message, $length = 35)
     {
         return strlen($message) > $length ? substr($message, 0, $length) . '...' : $message;

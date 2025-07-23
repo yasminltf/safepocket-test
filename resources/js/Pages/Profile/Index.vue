@@ -1,14 +1,18 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import { ref, computed } from 'vue';
 import MenuModal from '@/Components/Modals/MenuModal.vue';
+import WaitingConfirmation from './Components/WaitingConfirmation.vue';
+import VerificationSuccess from './Components/VerificationSuccess.vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
 
 const showMenuModal = ref(false);
+const showWaitingConfirmation = ref(false);
+const showVerificationSuccess = ref(false);
 
 const props = defineProps({
     user: {
@@ -39,10 +43,41 @@ const userLevelText = computed(() => {
 
 // Compute verification status text and class
 const verificationStatus = computed(() => {
-    if (props.user.biometric_verified) {
+    // Check if any verification method is pending
+    const hasPendingVerification = props.user.verificationMethods && (
+        props.user.verificationMethods.passport_pending ||
+        props.user.verificationMethods.national_id_pending ||
+        props.user.verificationMethods.driving_license_pending
+    );
+    
+    // Check if any verification method is verified
+    const hasVerifiedVerification = props.user.verificationMethods && (
+        props.user.verificationMethods.passport_verified ||
+        props.user.verificationMethods.national_id_verified ||
+        props.user.verificationMethods.driving_license_verified
+    );
+    
+    // Check if any verification method is rejected
+    const hasRejectedVerification = props.user.verificationMethods && (
+        props.user.verificationMethods.passport_rejected ||
+        props.user.verificationMethods.national_id_rejected ||
+        props.user.verificationMethods.driving_license_rejected
+    );
+    
+    if (hasVerifiedVerification) {
         return {
             text: t('verification.status.verified'),
             class: 'text-ex-success dark:text-ex-success'
+        };
+    } else if (hasPendingVerification) {
+        return {
+            text: t('common.pending'),
+            class: 'text-ex-warning dark:text-dark-ex-warning'
+        };
+    } else if (hasRejectedVerification) {
+        return {
+            text: t('verification.status.rejected'),
+            class: 'text-red-500 dark:text-red-400'
         };
     } else {
         return {
@@ -91,6 +126,46 @@ const bankStatus = computed(() => {
 // Format user ID (1000 + id)
 const formatUserId = (userId) => {
     return userId ? (1000 + parseInt(userId)).toString() : 'N/A';
+};
+
+
+
+// Handle verification click based on status
+const handleVerificationClick = () => {
+    // Check if any verification method is verified
+    const hasVerifiedVerification = props.user.verificationMethods && (
+        props.user.verificationMethods.passport_verified ||
+        props.user.verificationMethods.national_id_verified ||
+        props.user.verificationMethods.driving_license_verified
+    );
+    
+    // Check if any verification method is pending
+    const hasPendingVerification = props.user.verificationMethods && (
+        props.user.verificationMethods.passport_pending ||
+        props.user.verificationMethods.national_id_pending ||
+        props.user.verificationMethods.driving_license_pending
+    );
+    
+    // Check if any verification method is rejected
+    const hasRejectedVerification = props.user.verificationMethods && (
+        props.user.verificationMethods.passport_rejected ||
+        props.user.verificationMethods.national_id_rejected ||
+        props.user.verificationMethods.driving_license_rejected
+    );
+    
+    if (hasVerifiedVerification) {
+        // Show success modal
+        showVerificationSuccess.value = true;
+    } else if (hasPendingVerification) {
+        // Show waiting confirmation modal
+        showWaitingConfirmation.value = true;
+    } else if (hasRejectedVerification) {
+        // Allow user to try again - navigate to verification page
+        router.visit(route('profile.verification'));
+    } else {
+        // Navigate to verification page
+        router.visit(route('profile.verification'));
+    }
 };
 </script>
 
@@ -188,7 +263,7 @@ const formatUserId = (userId) => {
                 </div>
             </Link>
 
-            <Link :href="route('profile.verification')" class="flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2">
+            <div @click="handleVerificationClick" class="flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2 cursor-pointer">
                 <div class="flex items-center gap-4">
                     <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                         <Icon name="Scan-3" size="2xl" />
@@ -201,7 +276,7 @@ const formatUserId = (userId) => {
                         <Icon name="arrow-right-1" size="xl" />
                     </div>
                 </div>
-            </Link>
+            </div>
 
             <Link :href="route('profile.address')" class="flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2">
                 <div class="flex items-center gap-4">
@@ -250,5 +325,16 @@ const formatUserId = (userId) => {
 
         <!-- Menu Modal -->
         <MenuModal v-model:show="showMenuModal" />
+        
+        <!-- Waiting Confirmation Modal -->
+        <WaitingConfirmation
+            v-model:show="showWaitingConfirmation"
+        />
+        
+        <!-- Verification Success Modal -->
+        <VerificationSuccess
+            v-model:show="showVerificationSuccess"
+            :user-level="user.user_level"
+        />
     </AppLayout>
 </template> 

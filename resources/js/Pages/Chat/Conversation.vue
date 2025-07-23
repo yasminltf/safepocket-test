@@ -1,7 +1,7 @@
 <script setup>
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
-import { ref, watch, computed, nextTick, onMounted } from 'vue';
+import { ref, watch, computed, nextTick, onMounted, onUnmounted } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import TextInput from '@/Components/TextInput.vue';
 import SystemMessage from '@/Components/Chat/SystemMessage.vue';
@@ -18,9 +18,24 @@ import { useI18n } from 'vue-i18n';
 import ChatOptionsTooltip from "@/Components/Chat/ChatOptionsTooltip.vue";
 import axios from 'axios';
 import { useToast } from '@/composables/useToast.js';
+import { useChatPolling } from '@/composables/useChatPolling.js';
 const { showError, showSuccess } = useToast();
 
 const { t } = useI18n();
+
+// Initialize chat polling
+const {
+    messages: polledMessages,
+    transaction: polledTransaction,
+    loading: pollingLoading,
+    error: pollingError,
+    isPolling,
+    startPolling,
+    stopPolling,
+    fetchMessages,
+    updateLastMessageId,
+    reset
+} = useChatPolling();
 
 const props = defineProps({
     chat: {
@@ -67,7 +82,11 @@ const props = defineProps({
     }
 });
 
-const isBuyer = computed(() => props.transaction.type === 'buy');
+// Use polled data if available, otherwise fall back to props
+const currentMessages = computed(() => polledMessages.value.length > 0 ? polledMessages.value : props.messages);
+const currentTransaction = computed(() => polledTransaction.value || props.transaction);
+
+const isBuyer = computed(() => currentTransaction.value.type === 'buy');
 
 const newMessage = ref('');
 const messagesContainer = ref(null);
@@ -113,15 +132,31 @@ const scrollToBottom = () => {
 // Auto-scroll to bottom when component mounts
 onMounted(() => {
     scrollToBottom();
+    
+    // Start polling for new messages
+    if (props.chat.transaction_id) {
+        startPolling(props.chat.transaction_id);
+    }
+});
+
+// Stop polling when component unmounts
+onUnmounted(() => {
+    stopPolling();
 });
 
 // Watch for new messages and scroll to bottom
-watch(() => props.messages.length, () => {
+watch(() => currentMessages.value.length, () => {
     scrollToBottom();
 }, { flush: 'post' });
 
 const sendMessage = () => {
     if (!newMessage.value.trim()) return;
+    
+    // Store the message content and clear input immediately
+    const messageContent = newMessage.value.trim();
+    newMessage.value = '';
+    
+    console.log('Sending message:', messageContent);
     
     // Send message via API
     fetch(route('chat.send', props.chat.transaction_id), {
@@ -131,21 +166,29 @@ const sendMessage = () => {
             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
         },
         body: JSON.stringify({
-            content: newMessage.value
+            content: messageContent
         })
     })
-    .then(response => response.json())
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Failed to send message');
+        }
+        return response.json();
+    })
     .then(data => {
         if (data.message) {
-            // Add the new message to the messages array
-            props.messages.push(data.message);
-            newMessage.value = '';
+            console.log('Message sent successfully:', data.message);
+            // Update the last message ID to prevent polling from adding it again
+            updateLastMessageId(data.message.id);
             // Scroll to bottom after sending message
             scrollToBottom();
         }
     })
     .catch(error => {
         console.error('Error sending message:', error);
+        // Restore the message if sending failed
+        newMessage.value = messageContent;
+        showError(t('chat.errors.sendFailed'));
     });
 };
 
@@ -160,7 +203,7 @@ const getStepClass = (step) => {
 };
 
 const steps = computed(() => {
-    const status = props.transaction.status;
+    const status = currentTransaction.value.status;
     return [
         {
             key: 'confirmation',
@@ -197,7 +240,7 @@ const steps = computed(() => {
 
 const isStepDisabled = (step) => {
     // If transaction is canceled, all buttons should be disabled
-    if (props.transaction.status === 'canceled') {
+    if (currentTransaction.value.status === 'canceled') {
         return true;
     }
 
@@ -246,18 +289,18 @@ const isStepDisabled = (step) => {
 };
 
 // Check if current user is the creator of the transaction
-const isCreator = computed(() => props.transaction.createdBy === props.transaction.currentUserId);
+const isCreator = computed(() => currentTransaction.value.createdBy === currentTransaction.value.currentUserId);
 
 // Check if current user has already confirmed the transaction
 const isUserConfirmed = computed(() => {
-    const currentUserId = props.transaction.currentUserId;
-    const confirmed = Array.isArray(props.transaction.confirmedUsers) ? props.transaction.confirmedUsers : [];
+    const currentUserId = currentTransaction.value.currentUserId;
+    const confirmed = Array.isArray(currentTransaction.value.confirmedUsers) ? currentTransaction.value.confirmedUsers : [];
     return confirmed.includes(currentUserId);
 });
 
 // Only allow the party who has not confirmed yet and is not the creator to open the confirmation popup
 const canShowConfirmationPopup = computed(() => {
-    return !isUserConfirmed.value && !isCreator.value && props.transaction.status === 'waiting_confirmation';
+    return !isUserConfirmed.value && !isCreator.value && currentTransaction.value.status === 'waiting_confirmation';
 });
 
 const handleStepClick = (step) => {
@@ -294,7 +337,7 @@ const handleConfirmation = async (confirm) => {
     if (isUserConfirmed.value) return;
     if (confirm) {
         try {
-            const response = await axios.post(route('transaction.confirm', props.transaction.reference_code));
+            const response = await axios.post(route('transaction.confirm', currentTransaction.value.reference_code));
             if (response.data.success) {
                 showSuccess(t('toast.transactionConfirmed'));
                 modalState.value.confirmation = false;
@@ -318,7 +361,7 @@ const handleConfirmation = async (confirm) => {
         }
     } else {
         try {
-            const response = await axios.post(route('transaction.refuse', props.transaction.reference_code));
+            const response = await axios.post(route('transaction.refuse', currentTransaction.value.reference_code));
             if (response.data.success) {
                 showSuccess(t('toast.transactionCancelled'));
                 modalState.value.confirmation = false;
@@ -343,7 +386,7 @@ const handleConfirmation = async (confirm) => {
 };
 
 const handleShippingSubmit = (formData) => {
-    router.post(route('transaction.ship', props.transaction.reference_code), formData, {
+    router.post(route('transaction.ship', currentTransaction.value.reference_code), formData, {
         onSuccess: () => {
             modalState.value.shipping = false;
             router.reload({ only: ['transaction'] });
@@ -362,7 +405,7 @@ const handleDeliveryConfirm = (imageFile) => {
         formData.append('delivery_image', imageFile);
     }
     
-    router.post(route('transaction.confirm-delivery', props.transaction.reference_code), formData, {
+    router.post(route('transaction.confirm-delivery', currentTransaction.value.reference_code), formData, {
         onSuccess: () => {
             modalState.value.deliveryConfirmation = false;
             router.reload({ only: ['transaction'] });
@@ -375,12 +418,12 @@ const handleDeliveryConfirm = (imageFile) => {
 
 const handleBuyerPaymentPay = () => {
     modalState.value.buyerPayment = false;
-    router.get(route('transaction.payment', props.transaction.reference_code));
+            router.get(route('transaction.payment', currentTransaction.value.reference_code));
 };
 
 const handleBuyerPaymentRefuse = async () => {
     try {
-        const response = await axios.post(route('transaction.refuse', props.transaction.reference_code));
+        const response = await axios.post(route('transaction.refuse', currentTransaction.value.reference_code));
         if (response.data.success) {
             showSuccess(t('toast.transactionCancelled'));
             modalState.value.buyerPayment = false;
@@ -402,7 +445,7 @@ const reportProblem = (chatId) => {
     // Create a support ticket for this transaction
     router.visit(route('support.create'), {
         data: {
-            transaction_id: props.transaction.id,
+            transaction_id: currentTransaction.value.id,
             chat_id: chatId
         }
     });
@@ -410,7 +453,7 @@ const reportProblem = (chatId) => {
 
 const editTransaction = () => {
     // Navigate to transaction edit page
-    router.visit(route('transaction.edit', props.transaction.reference_code));
+    router.visit(route('transaction.edit', currentTransaction.value.reference_code));
 };
 
 const closeTransaction = () => {
@@ -421,7 +464,7 @@ const closeTransaction = () => {
 
 const handleCloseTransactionConfirm = async () => {
     try {
-        const response = await fetch(route('transaction.close', props.transaction.reference_code), {
+        const response = await fetch(route('transaction.close', currentTransaction.value.reference_code), {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -454,7 +497,7 @@ watch(modalState, (newState) => {
 
 // Get confirmation deadline for the user who hasn't confirmed yet
 const confirmationDeadline = computed(() => {
-    return props.transaction.confirmation_deadline || '--:--';
+    return currentTransaction.value.confirmation_deadline || '--:--';
 });
 </script>
 
@@ -516,7 +559,7 @@ const confirmationDeadline = computed(() => {
 
                 <!-- Chat Messages Area -->
                 <div ref="messagesContainer" class="flex-1 overflow-y-auto px-6 py-4 bg-ex-gray1 dark:bg-dark-ex-gray1">
-                    <template v-for="message in messages" :key="message.id">
+                    <template v-for="message in currentMessages" :key="message.id">
                         <!-- System Message -->
                         <SystemMessage
                             v-if="message.type === 'system'"
@@ -595,7 +638,7 @@ const confirmationDeadline = computed(() => {
                                             ? 'opacity-50 cursor-not-allowed' 
                                             : 'cursor-pointer hover:bg-opacity-80'
                                     ]"
-                                    :disabled="isStepDisabled(step) || transaction.status === 'canceled'"
+                                    :disabled="isStepDisabled(step) || currentTransaction.status === 'canceled'"
                                 >
                                         <span class="text-xs whitespace-nowrap">{{ step.title }}</span>
                                     </button>
@@ -646,14 +689,14 @@ const confirmationDeadline = computed(() => {
             :refuse-text="$t('chat.popups.confirmation.refuse')"
             :is-user-confirmed="isUserConfirmed"
             :confirmation-deadline="confirmationDeadline"
-            :transaction-id="transaction.id"
+            :transaction-id="currentTransaction.id"
         />
 
         <PaymentPopup
             :show="modalState.payment"
             @close="modalState.payment = false"
             @pay="() => {
-                router.get(route('transaction.payment', transaction.reference_code));
+                router.get(route('transaction.payment', currentTransaction.reference_code));
                 modalState.payment = false;
             }"
             @refuse="modalState.payment = false"
@@ -666,9 +709,9 @@ const confirmationDeadline = computed(() => {
 
         <BuyerPaymentPopup
             :show="modalState.buyerPayment"
-            :transaction="transaction"
-            :price="transaction.price"
-            :payment-deadline="transaction.payment_deadline || '--:--'"
+            :transaction="currentTransaction"
+            :price="currentTransaction.price"
+            :payment-deadline="currentTransaction.payment_deadline || '--:--'"
             @close="modalState.buyerPayment = false"
             @pay="handleBuyerPaymentPay"
             @refuse="handleBuyerPaymentRefuse"
@@ -678,23 +721,23 @@ const confirmationDeadline = computed(() => {
             :show="modalState.shipping"
             @close="modalState.shipping = false"
             @submit="handleShippingSubmit"
-            :seller-name="transaction.seller.name"
+            :seller-name="currentTransaction.seller.name"
             :title="$t('chat.popups.shipping.title')"
-            :message="$t('chat.popups.shipping.message', { sellerName: transaction.seller.name, time: transaction.deliveryTimeToPost || transaction.delivery_details?.shipping_time_hours + 'h' || '--:--' })"
+            :message="$t('chat.popups.shipping.message', { sellerName: currentTransaction.seller.name, time: currentTransaction.deliveryTimeToPost || currentTransaction.delivery_details?.shipping_time_hours + 'h' || '--:--' })"
         />
 
         <WaitForShippingPopup
             :show="modalState.waitForShipping"
             @close="modalState.waitForShipping = false"
             :title="$t('chat.popups.waitForShipping.title')"
-            :message="$t('chat.popups.waitForShipping.message', { sellerName: transaction.seller.name })"
+            :message="$t('chat.popups.waitForShipping.message', { sellerName: currentTransaction.seller.name })"
         />
 
         <ShippingReceiptPopup
             :show="modalState.shippingReceipt"
             @close="modalState.shippingReceipt = false"
-            :tracking-code="transaction.shipping?.tracking_code"
-            :receipt-image="transaction.shipping?.receipt_path"
+            :tracking-code="currentTransaction.shipping?.tracking_code"
+            :receipt-image="currentTransaction.shipping?.receipt_path"
             :title="$t('chat.popups.shippingReceipt.title')"
             :tracking-label="$t('chat.popups.shippingReceipt.trackingCode')"
             :view-receipt-text="$t('chat.popups.shippingReceipt.viewReceipt')"
@@ -707,7 +750,7 @@ const confirmationDeadline = computed(() => {
             @report-problem="() => {
                 modalState.deliveryConfirmation = false;
                 router.visit(route('support.create'), {
-                    data: { transaction_id: transaction.id }
+                    data: { transaction_id: currentTransaction.id }
                 });
             }"
             :title="$t('chat.popups.deliveryConfirmation.title')"
@@ -719,7 +762,7 @@ const confirmationDeadline = computed(() => {
 
         <CloseTransactionPopup
             :show="modalState.closeTransaction"
-            :transaction-id="transaction.id"
+            :transaction-id="currentTransaction.id"
             @close="modalState.closeTransaction = false"
             @confirm="handleCloseTransactionConfirm"
         />

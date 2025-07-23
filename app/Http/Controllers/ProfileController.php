@@ -99,6 +99,51 @@ class ProfileController extends Controller
 
         $phoneVerification = $user->phoneVerification()->where('verified', true)->exists();
 
+        // Get verification methods data
+        $verificationData = [
+            'passport_verified' => false,
+            'passport_pending' => false,
+            'passport_rejected' => false,
+            'national_id_verified' => false,
+            'national_id_pending' => false,
+            'national_id_rejected' => false,
+            'driving_license_verified' => false,
+            'driving_license_pending' => false,
+            'driving_license_rejected' => false,
+        ];
+
+        // Update verification method status if it exists
+        if ($verification->verification_method && $verification->verification_status) {
+            $method = $verification->verification_method;
+            $status = $verification->verification_status;
+
+            if ($method === 'passport') {
+                if ($status === 'approved') {
+                    $verificationData['passport_verified'] = true;
+                } elseif ($status === 'pending') {
+                    $verificationData['passport_pending'] = true;
+                } elseif ($status === 'rejected') {
+                    $verificationData['passport_rejected'] = true;
+                }
+            } elseif ($method === 'national_id') {
+                if ($status === 'approved') {
+                    $verificationData['national_id_verified'] = true;
+                } elseif ($status === 'pending') {
+                    $verificationData['national_id_pending'] = true;
+                } elseif ($status === 'rejected') {
+                    $verificationData['national_id_rejected'] = true;
+                }
+            } elseif ($method === 'driver_license') {
+                if ($status === 'approved') {
+                    $verificationData['driving_license_verified'] = true;
+                } elseif ($status === 'pending') {
+                    $verificationData['driving_license_pending'] = true;
+                } elseif ($status === 'rejected') {
+                    $verificationData['driving_license_rejected'] = true;
+                }
+            }
+        }
+
         // Calculate transaction statistics
         $transactionStats = [
             'total' => $user->buyerTransactions()->count() + $user->sellerTransactions()->count(),
@@ -153,6 +198,7 @@ class ProfileController extends Controller
                 'bank_status' => $bankStatus,
                 'biometric_verified' => $verification->biometric_verified,
                 'average_rating' => $user->average_rating,
+                'verificationMethods' => $verificationData,
             ],
             'transactionStats' => $transactionStats
         ]);

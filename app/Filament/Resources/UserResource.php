@@ -106,12 +106,12 @@ class UserResource extends Resource
                             ->step(0.01),
                         Forms\Components\Select::make('user_level')
                             ->options([
-                                'basic' => 'Basic',
+                                'starter' => 'Starter',
                                 'intermediate' => 'Intermediate',
                                 'advanced' => 'Advanced',
                                 'trusted_merchant' => 'Trusted Merchant',
                             ])
-                            ->default('basic'),
+                            ->default('starter'),
                     ])
                     ->columns(2),
 
@@ -184,7 +184,7 @@ class UserResource extends Resource
                 Tables\Columns\TextColumn::make('user_level')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
-                        'basic' => 'gray',
+                        'starter' => 'gray',
                         'intermediate' => 'warning',
                         'advanced' => 'success',
                         'trusted_merchant' => 'purple',
@@ -249,7 +249,7 @@ class UserResource extends Resource
             ->filters([
                 SelectFilter::make('user_level')
                     ->options([
-                        'basic' => 'Basic',
+                        'starter' => 'Starter',
                         'intermediate' => 'Intermediate', 
                         'advanced' => 'Advanced',
                         'trusted_merchant' => 'Trusted Merchant',
@@ -383,7 +383,7 @@ class UserResource extends Resource
                                         Infolists\Components\TextEntry::make('user_level')
                                             ->badge()
                                             ->color(fn (string $state): string => match ($state) {
-                                                'basic' => 'gray',
+                                                'starter' => 'gray',
                                                 'intermediate' => 'warning', 
                                                 'advanced' => 'success',
                                                 'trusted_merchant' => 'purple',
