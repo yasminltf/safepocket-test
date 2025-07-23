@@ -135,9 +135,13 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         }
 
         if ($phoneVerified && $emailVerified) {
-            $finalLevel = 'intermediate';
+            $finalLevel = 'starter';
         }
         
+        if ($phoneVerified && $emailVerified && $biometricVerified) {
+            $finalLevel = 'intermediate';
+        }
+
         if ($phoneVerified && $emailVerified && $biometricVerified && $addressVerified) {
             $finalLevel = 'advanced';
         }

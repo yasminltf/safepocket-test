@@ -192,7 +192,7 @@ class ProfileController extends Controller
                 'name' => $user->first_name ? $user->first_name . ' ' . $user->middle_name . ' ' . $user->last_name : $user->name,
                 'email' => $user->email,
                 'avatar' => $user->profile_image ? '/storage/' . $user->profile_image : $user->avatar,
-                'user_level' => $user->user_level,
+                'user_level' => $user->calculateUserLevel(),
                 'phone_verified' => $phoneVerification,
                 'address_status' => $addressStatus,
                 'bank_status' => $bankStatus,

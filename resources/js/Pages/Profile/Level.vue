@@ -31,22 +31,38 @@ const showBiometricModal = ref(false);
 
 // Calculate user's actual level based on verification status
 const calculateUserLevel = () => {
-    const { email, phone, biometric, address } = props.verificationStatus;
+    // const { email, phone, biometric, address } = props.verificationStatus;
     
-    // Check if user is trusted merchant (this would come from backend)
+    // // Check if user is trusted merchant (this would come from backend)
+    // if (props.userLevel === 'trusted_merchant') {
+    //     return 4;
+    // }
+    
+    // // Check verification requirements for each level
+    // if (phone && biometric && address) {
+    //     return 3; // Advanced
+    // } else if (email && phone) {
+    //     return 2; // Intermediate
+    // } else if (phone) {
+    //     return 1; // Basic/Starter
+    // } else {
+    //     return 1; // Basic/Starter (default)
+    // }
+
     if (props.userLevel === 'trusted_merchant') {
         return 4;
     }
-    
-    // Check verification requirements for each level
-    if (phone && biometric && address) {
-        return 3; // Advanced
-    } else if (email && phone) {
-        return 2; // Intermediate
-    } else if (phone) {
-        return 1; // Basic/Starter
-    } else {
-        return 1; // Basic/Starter (default)
+
+    if (props.userLevel === 'advanced') {
+        return 4;
+    }
+
+    if (props.userLevel === 'intermediate') {
+        return 2;
+    }
+
+    if (props.userLevel === 'starter') {
+        return 1;
     }
 };
 
