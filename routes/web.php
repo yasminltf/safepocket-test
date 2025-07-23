@@ -184,10 +184,13 @@ Route::get('/verification-files/{filename}', [\App\Http\Controllers\AdminVerific
 
 // Simple file serving route for admin panel
 Route::get('/admin-files/{filename}', function ($filename) {
+    // Decode the filename in case it's URL encoded
+    $filename = urldecode($filename);
+    
     $path = storage_path('app/private/' . $filename);
 
     if (!file_exists($path)) {
-        abort(404, 'File not found');
+        abort(404, 'File not found: ' . $filename);
     }
 
     // Determine content type based on file extension
@@ -208,7 +211,7 @@ Route::get('/admin-files/{filename}', function ($filename) {
         'Content-Type' => $contentType,
         'Content-Disposition' => 'inline; filename="' . basename($filename) . '"'
     ]);
-})->name('admin.files');
+})->where('filename', '.*')->name('admin.files');
 
 
 

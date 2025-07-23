@@ -14,7 +14,7 @@ class CheckVerificationLevel
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
-    public function handle(Request $request, Closure $next, string $requiredLevel = 'basic'): Response
+    public function handle(Request $request, Closure $next, string $requiredLevel = 'starter'): Response
     {
         if (!Auth::check()) {
             return response()->json([
@@ -28,7 +28,7 @@ class CheckVerificationLevel
 
         // Define level hierarchy
         $levels = [
-            'basic' => 1,
+            'starter' => 1,
             'intermediate' => 2,
             'advanced' => 3,
             'trusted_merchant' => 4

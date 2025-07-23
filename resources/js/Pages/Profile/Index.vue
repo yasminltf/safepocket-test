@@ -132,12 +132,22 @@ const handleVerificationClick = () => {
         props.user.verificationMethods.driving_license_pending
     );
     
+    // Check if any verification method is rejected
+    const hasRejectedVerification = props.user.verificationMethods && (
+        props.user.verificationMethods.passport_rejected ||
+        props.user.verificationMethods.national_id_rejected ||
+        props.user.verificationMethods.driving_license_rejected
+    );
+    
     if (hasVerifiedVerification) {
         // Show success modal
         showVerificationSuccess.value = true;
     } else if (hasPendingVerification) {
         // Show waiting confirmation modal
         showWaitingConfirmation.value = true;
+    } else if (hasRejectedVerification) {
+        // Allow user to try again - navigate to verification page
+        router.visit(route('profile.verification'));
     } else {
         // Navigate to verification page
         router.visit(route('profile.verification'));

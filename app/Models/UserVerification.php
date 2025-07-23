@@ -4,9 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Traits\NotificationService;
 
 class UserVerification extends Model
 {
+    use NotificationService;
     protected $fillable = [
         'user_id',
         'phone_verified',
@@ -55,9 +57,9 @@ class UserVerification extends Model
         } elseif ($this->phone_verified && $this->biometric_verified && $this->verification_status === 'approved') {
             return 'intermediate';
         } elseif ($this->phone_verified) {
-            return 'basic';
+            return 'starter';
         } else {
-            return 'basic';
+            return 'starter';
         }
     }
     
@@ -138,5 +140,78 @@ class UserVerification extends Model
         if ($this->verification_status === 'approved') $completedChecks++;
         
         return round(($completedChecks / $totalChecks) * 100);
+    }
+    
+    /**
+     * Send verification approved notification to user
+     */
+    public function sendVerificationApprovedNotification()
+    {
+        $user = $this->user;
+        $newLevel = $this->getUserLevelAttribute();
+        
+        // Get user-friendly level name
+        $levelName = match($newLevel) {
+            'starter' => 'Starter',
+            'intermediate' => 'Intermediate',
+            'advanced' => 'Advanced',
+            'trusted_merchant' => 'Trusted Merchant',
+            default => 'Starter'
+        };
+        
+        $this->createCustomNotification($user, [
+            'type' => 'verification_approved',
+            'title' => 'Verification Approved',
+            'message' => "Your verification has been approved! Your user level has been upgraded to {$levelName}.",
+            'icon' => 'tick-circle',
+            'action_buttons' => [
+                [
+                    'text' => 'View Profile',
+                    'action' => 'navigate',
+                    'route' => 'profile.index',
+                    'style' => 'primary'
+                ]
+            ],
+            'metadata' => [
+                'verification_id' => $this->id,
+                'new_user_level' => $newLevel,
+                'verification_method' => $this->verification_method,
+                'approved_at' => now()->toISOString()
+            ]
+        ]);
+    }
+    
+    /**
+     * Send verification rejected notification to user
+     */
+    public function sendVerificationRejectedNotification($rejectionReason = null)
+    {
+        $user = $this->user;
+        
+        $message = "Your verification has been rejected.";
+        if ($rejectionReason) {
+            $message .= " Reason: " . $rejectionReason;
+        }
+        $message .= " You can try again by visiting your verification page.";
+        
+        $this->createCustomNotification($user, [
+            'type' => 'verification_rejected',
+            'title' => 'Verification Rejected',
+            'message' => $message,
+            'icon' => 'close-circle',
+            'action_buttons' => [
+                [
+                    'text' => 'Try Again',
+                    'action' => 'navigate',
+                    'route' => 'profile.verification',
+                    'style' => 'primary'
+                ]
+            ],
+            'metadata' => [
+                'verification_id' => $this->id,
+                'rejection_reason' => $rejectionReason,
+                'rejected_at' => now()->toISOString()
+            ]
+        ]);
     }
 } 
