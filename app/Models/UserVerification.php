@@ -51,15 +51,25 @@ class UserVerification extends Model
             return 'trusted_merchant';
         }
         
-        // Check verification requirements for each level
-        if ($this->phone_verified && $this->biometric_verified && $this->address_verified && $this->verification_status === 'approved') {
+        // Check if verification is approved
+        if ($this->verification_status !== 'approved') {
+            return 'starter';
+        }
+        
+        // Check if phone and biometric are verified
+        if (!$this->phone_verified || !$this->biometric_verified) {
+            return 'starter';
+        }
+        
+        // Check address verification status
+        $hasVerifiedAddress = $this->user->addresses()->where('status', 'verified')->exists();
+        
+        // If address is verified, upgrade to advanced
+        if ($hasVerifiedAddress) {
             return 'advanced';
-        } elseif ($this->phone_verified && $this->biometric_verified && $this->verification_status === 'approved') {
-            return 'intermediate';
-        } elseif ($this->phone_verified) {
-            return 'starter';
         } else {
-            return 'starter';
+            // If address is not verified but phone and biometric are, upgrade to intermediate
+            return 'intermediate';
         }
     }
     
@@ -112,9 +122,11 @@ class UserVerification extends Model
      */
     public function allVerificationsComplete()
     {
+        $hasVerifiedAddress = $this->user->addresses()->where('status', 'verified')->exists();
+        
         return $this->phone_verified && 
                $this->biometric_verified && 
-               $this->address_verified && 
+               $hasVerifiedAddress && 
                $this->verification_status === 'approved';
     }
     
