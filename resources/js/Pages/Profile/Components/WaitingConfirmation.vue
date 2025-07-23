@@ -21,16 +21,16 @@ const closeModal = () => {
 </script>
 
 <template>
-    <BaseModal 
-        :show="show" 
+    <BaseModal
+        :show="show"
         @close="closeModal"
         :title="t('verification.waitingConfirmation.title')"
     >
         <div class="p-4 space-y-6">
             <div class="w-full aspect-square mb-6 mx-auto">
-                <Lottie path="/lottie-files/waiting.json" :loop="true" />
+                <Lottie path="/lottie-files/waiting-confirm.json" :loop="true" />
             </div>
-            
+
             <div class="space-y-4 text-center">
                 <p class="dark:text-dark-ex-black3 text-ex-black3 text-sm">
                     {{ t('verification.waitingConfirmation.description') }}
@@ -38,4 +38,4 @@ const closeModal = () => {
             </div>
         </div>
     </BaseModal>
-</template> 
+</template>

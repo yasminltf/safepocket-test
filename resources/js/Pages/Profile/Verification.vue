@@ -27,7 +27,7 @@ const props = defineProps({
 });
 
 const showWaitingConfirmation = ref(false);
-const showIntro = ref(true);
+const showIntro = ref(true); // Always show intro animation
 
 const verificationMethods = ref([
     {
@@ -103,6 +103,11 @@ const handleMethodClick = (methodId) => {
     if (method && (method.status === 'pending' || method.status === 'verified')) return;
 
     router.visit(route(method.route));
+};
+
+// Function to reset intro animation (for testing purposes)
+const resetIntroAnimation = () => {
+    showIntro.value = true;
 };
 
 const getStatusClass = (status) => {
