@@ -43,7 +43,8 @@ const userData = ref({
         year: ''
     },
     gender: props.userData.gender || '',
-    profileImage: props.userData.profileImage || ''
+    profileImage: props.userData.profileImage || '',
+    biometricVerification: props.userData.biometricVerification || false
 });
 
 // Loading and error states
@@ -338,7 +339,7 @@ const getFormattedGender = () => {
             </div>
 
             <!-- Full Name -->
-            <button @click="showNameModal = true"
+            <button @click="showNameModal = true" :disabled="userData.biometricVerification"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
                     <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
@@ -349,7 +350,7 @@ const getFormattedGender = () => {
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFullName() }}</div>
                     </div>
                 </div>
-                <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                <div v-if="!userData.biometricVerification" class="text-ex-gray4 dark:text-dark-ex-gray4">
                     <Icon :name="userData.firstName ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
                 </div>
             </button>

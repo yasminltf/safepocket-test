@@ -120,6 +120,32 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $emailVerified && $phoneVerified && $personalInfoComplete;
     }
 
+    public function calculateUserLevel()
+    {
+        $emailVerified = $this->email_verified_at !== null;
+        $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
+        $addressVerified = $this->addresses->where('status', 'verified')->count() > 0;
+        $biometricVerified = $this->verification && $this->verification->verification_status === 'approved';
+
+        $finalLevel = 'starter';
+
+        if ($this->user_level === 'trusted_merchant') {
+            $finalLevel = 'trusted_merchant';
+            return $finalLevel;
+        }
+
+        if ($phoneVerified && $emailVerified) {
+            $finalLevel = 'intermediate';
+        }
+        
+        if ($phoneVerified && $emailVerified && $biometricVerified && $addressVerified) {
+            $finalLevel = 'advanced';
+        }
+
+        return $finalLevel;
+        
+    }
+
     public function personalInfoStatus()
     {
         $personalInfoBool = $this->first_name !== null && $this->last_name !== null && $this->date_of_birth !== null && $this->gender !== null;
