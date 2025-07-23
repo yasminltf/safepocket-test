@@ -600,6 +600,9 @@ export default {
         messagePlaceholder: 'Type your message...',
         buyer: 'Buyer',
         seller: 'Seller',
+        errors: {
+            sendFailed: 'Failed to send message. Please try again.'
+        },
         role: {
             title: 'My Role'
         },

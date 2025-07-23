@@ -23,6 +23,7 @@ Route::middleware(['web', 'auth'])->group(function () {
 
     // Chat routes
     Route::get('/chats', [ChatController::class, 'apiIndex'])->name('api.chats.index');
+    Route::get('/chat/{transactionId}/messages', [ChatController::class, 'getMessages'])->name('api.chat.messages');
 
     // FCM Token management
     Route::post('/user/fcm-token', [FcmTokenController::class, 'store'])->name('api.fcm-token.store');

@@ -516,6 +516,9 @@ export default {
         messagePlaceholder: 'Введите ваше сообщение...',
         buyer: 'Покупатель',
         seller: 'Продавец',
+        errors: {
+            sendFailed: 'Не удалось отправить сообщение. Пожалуйста, попробуйте еще раз.'
+        },
         status: {
             completed: 'Завершено',
             canceled: 'Отменено',
