@@ -159,7 +159,6 @@ export default {
         support: 'Support',
     },
     address: {
-        title: 'Address',
         addNew: 'Add New Address',
         recipientName: "Recipient's Full Name",
         recipientPhone: "Recipient's Mobile Number",
@@ -342,7 +341,6 @@ export default {
         enterYourPin: 'Enter Your Pin 1',
         verifyingPin: 'Verifying PIN...',
         walletDeductionNote: 'By Selecting The Payment Button, {amount} Will Be Deducted From Your Wallet.',
-        paymentReceipt: 'Payment Receipt',
         amountPaid: 'Amount Paid',
         paidBy: 'Paid By',
         paymentDate: 'Payment Date',
@@ -352,12 +350,10 @@ export default {
         cancelledToPay: 'Cancelled To Pay',
         wallet: 'Wallet',
         invoiceSuccess: 'Invoice Sent Successfully',
-        invoiceNumber: 'Invoice Number',
         sentToEmail: 'Sent to Email',
         receiptSuccess: 'Receipt Generated Successfully',
         receiptNumber: 'Receipt Number',
         receiptSentToEmail: 'Receipt sent to your email',
-        downloadReceipt: 'Download Receipt',
         downloadInvoice: 'Download Invoice',
         shareReceipt: 'Share Receipt',
         receiptDetails: 'Receipt Details',
@@ -394,7 +390,6 @@ export default {
         more: 'More',
         address: 'Address',
         ticket: 'Ticket',
-        home: 'Home',
         wallet: 'Wallet',
         transaction: 'Transaction',
         chat: 'Chat',
@@ -517,7 +512,8 @@ export default {
         swiftCode: 'Swift/Bic Code',
         additionalInfo: 'Additional Information',
         country: 'Country',
-        logo: 'Logo'
+        logo: 'Logo',
+        withdrawalNote: 'We will only withdraw money to accounts that belong to you and not to somebody else.'
     },
     wallet: {
         deposit: {
@@ -586,7 +582,6 @@ export default {
     chat: {
         title: 'Chat',
         searchPlaceholder: 'Search chats...',
-        filter: 'Filter',
         noChats: 'No chats available',
         noChatsDescription: 'Start a transaction to begin chatting with other users',
         noFilteredResults: 'No chats found matching your filters',
@@ -852,11 +847,6 @@ export default {
             errorLoadingProviders: "Failed to load shipping providers",
             selectProvider: "Please select a shipping provider."
         },
-        tabs: {
-            product: 'Product',
-            parties: 'Parties',
-            delivery: 'Delivery'
-        },
         status: {
             title: 'Latest Transaction Status',
             latestTransactionStatus: 'Latest Transaction Status',
@@ -913,9 +903,6 @@ export default {
         noFilteredResults: 'No transactions found matching your filters',
         clearFiltersAndShowAll: 'Clear Filters & Show All',
         showingResults: 'Showing {from}-{to} of {total} results',
-        files: {
-            viewFiles: 'View Files'
-        },
         tabs: {
             product: 'Product',
             parties: 'Parties',
@@ -924,8 +911,6 @@ export default {
         joinConfirmationText: 'By joining this transaction, you agree to the terms and conditions. Once you join, you will be able to chat with the other party and proceed with the transaction.',
         confirm: 'Confirm',
         cancel: 'Cancel',
-        filter: 'Filter',
-        search: 'Search transactions...',
         create: {
             title: 'Create New Transaction',
             product: {
