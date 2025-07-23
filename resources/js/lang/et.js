@@ -74,6 +74,10 @@ export default {
     profile: {
         title: 'Profiil',
         personalinformation: 'Isiklik informatsioon',
+        personalInformationVerified: 'Kinnitatud',
+        personalInformationNotVerified: 'Kinnitamata',
+        personalInformationSet: 'Määratud',
+        personalInformationNotSet: 'Määramata',
         level: {
             basic: 'Põhiline',
                     intermediate: 'Keskmine',
@@ -396,7 +400,7 @@ export default {
         additionalInfo: 'Lisa Teave',
         country: 'Riik',
         logo: 'Logo',
-        withdrawalNote: 'Võtame raha välja ainult kontodele, mis kuuluvad teile ja mitte kellelegi teisele.'
+        withdrawalNote: 'Me korraga laekuvad ainult pangakontod, mis kuuluvad sulle, mitte midagi muud.'
     },
     wallet: {
         deposit: {

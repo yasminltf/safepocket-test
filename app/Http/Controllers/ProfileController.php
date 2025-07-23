@@ -199,6 +199,7 @@ class ProfileController extends Controller
                 'biometric_verified' => $verification->biometric_verified,
                 'average_rating' => $user->average_rating,
                 'verificationMethods' => $verificationData,
+                'personalInfoStatus' => $user->personalInfoStatus(),
             ],
             'transactionStats' => $transactionStats
         ]);

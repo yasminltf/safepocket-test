@@ -73,6 +73,10 @@ export default {
     profile: {
         title: 'Профиль',
         personalinformation: 'Личная информация',
+        personalInformationVerified: 'Подтверждено',
+        personalInformationNotVerified: 'Не подтверждено',
+        personalInformationSet: 'Установлено',
+        personalInformationNotSet: 'Не установлено',
         level: {
             basic: 'Базовая',
                     intermediate: 'Средняя',
@@ -393,7 +397,7 @@ export default {
         additionalInfo: 'Дополнительная Информация',
         country: 'Страна',
         logo: 'Логотип',
-        withdrawalNote: 'Мы будем выводить деньги только на счета, которые принадлежат вам, а не кому-то другому.'
+        withdrawalNote: 'Мы будем выводить деньги только на счета, которые принадлежат вам, а не кому-то другому.',
     },
     wallet: {
         deposit: {

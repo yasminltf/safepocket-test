@@ -73,6 +73,10 @@ export default {
     profile: {
         title: 'Profile',
         personalinformation: 'Personal Information',
+        personalInformationVerified: 'Verified',
+        personalInformationNotVerified: 'Not Verified',
+        personalInformationSet: 'Set',
+        personalInformationNotSet: 'Not Set',
         level: 'Level',
         verification: 'Verification',
         address: 'Address',

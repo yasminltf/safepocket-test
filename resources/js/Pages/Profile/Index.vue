@@ -30,6 +30,10 @@ const props = defineProps({
     }
 });
 
+const personalInfoStatus = computed(() => {
+    return props.user.personalInfoStatus;
+});
+
 // Compute user level text based on user_level property
 const userLevelText = computed(() => {
     switch(props.user.user_level) {
@@ -243,8 +247,11 @@ const handleVerificationClick = () => {
                     </div>
                     <span class="text-ex-black1 dark:text-white text-lg">{{ t('profile.personalInformation') }}</span>
                 </div>
-                <div class="text-ex-black3 dark:text-dark-ex-black3 ml-2 mt-2">
-                    <Icon name="arrow-right-1" size="xl" />
+                <div class="flex items-center gap-2">
+                    <span v-if="personalInfoStatus" class="text-ex-success dark:text-ex-success">{{ t('profile.personalInformationSet') }}</span>
+                    <div class="text-ex-black3 dark:text-dark-ex-black3 ml-2 mt-2">
+                        <Icon name="arrow-right-1" size="xl" />
+                    </div>
                 </div>
             </Link>
 

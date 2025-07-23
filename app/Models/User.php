@@ -120,6 +120,13 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $emailVerified && $phoneVerified && $personalInfoComplete;
     }
 
+    public function personalInfoStatus()
+    {
+        $personalInfoBool = $this->first_name !== null && $this->last_name !== null && $this->date_of_birth !== null && $this->gender !== null;
+        $personalInfoVerified = $this->phoneVerification && $this->phoneVerification->verified;
+        return $personalInfoBool && $personalInfoVerified;
+    }
+
     public function canJoinTransaction()
     {
         $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
