@@ -27,7 +27,7 @@
                         :key="notification.id"
                         class="bg-white dark:bg-dark-ex-white rounded-3xl p-4 transition-all duration-200"
                         :class="[
-                            notification.read_at ? 'opacity-70' : 'opacity-100',
+                            notification.read_at ? 'opacity-100' : 'opacity-100',
                             'hover:bg-ex-gray1 dark:hover:bg-ex-black3'
                         ]"
                         @click="markAsRead(notification.id)"
@@ -59,11 +59,11 @@
                                     <h3 class="text-sm font-semibold text-ex-black1 dark:text-ex-white truncate">
                                         {{ notification.title }}
                                     </h3>
-                                    <span class="text-xs text-ex-gray5 dark:text-ex-gray5 ml-2">
+                                    <span class="text-xs text-ex-gray3 dark:text-ex-gray3 ml-2">
                                         {{ formatTime(notification.created_at) }}
                                     </span>
                                 </div>
-                                <p class="text-sm text-ex-gray5 dark:text-ex-gray5 leading-relaxed">
+                                <p class="text-sm text-ex-gray4 dark:text-ex-gray4 leading-relaxed">
                                     {{ notification.message }}
                                 </p>
                             </div>

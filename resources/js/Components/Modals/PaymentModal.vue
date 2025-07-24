@@ -5,6 +5,7 @@ import Icon from '@/Components/Icon.vue';
 import PaymentPinModal from './PaymentPinModal.vue';
 import PaymentConfirmModal from './PaymentConfirmModal.vue';
 import PaymentSuccessModal from './PaymentSuccessModal.vue';
+import PinRequiredModal from './PinRequiredModal.vue';
 import axios from 'axios';
 import { router } from '@inertiajs/vue3';
 
@@ -20,6 +21,10 @@ const props = defineProps({
     userWalletBalance: {
         type: Number,
         default: 0
+    },
+    pinEnabled: {
+        type: Boolean,
+        default: false
     }
 });
 
@@ -30,6 +35,7 @@ const isProcessing = ref(false);
 const showPinModal = ref(false);
 const showConfirmModal = ref(false);
 const showSuccessModal = ref(false);
+const showPinRequiredModal = ref(false);
 const selectedBankMethod = ref('invoice'); // Default to invoice
 const successData = ref({});
 
@@ -52,6 +58,12 @@ const canPayByWallet = computed(() => {
 const handlePayByWallet = async () => {
     if (!canPayByWallet.value) {
         // Show insufficient balance message
+        return;
+    }
+
+    // Check if user has PIN enabled
+    if (!props.pinEnabled) {
+        showPinRequiredModal.value = true;
         return;
     }
 
@@ -108,8 +120,10 @@ const handlePayByBank = async () => {
 };
 
 const handlePinVerified = () => {
-    // Close PIN modal and show confirmation modal
+    // Close PIN modal first
     showPinModal.value = false;
+    
+    // Show confirmation modal  
     showConfirmModal.value = true;
 };
 
@@ -158,6 +172,7 @@ const closeModal = () => {
     showPinModal.value = false;
     showConfirmModal.value = false;
     showSuccessModal.value = false;
+    showPinRequiredModal.value = false;
     selectedBankMethod.value = 'invoice';
     successData.value = {};
 };
@@ -394,11 +409,14 @@ const goToDeposit = () => {
         <!-- Payment Success Modal -->
         <PaymentSuccessModal
             :show="showSuccessModal"
-            :title="successData.title"
-            :message="successData.message"
-            :invoice-number="successData.invoiceNumber"
-            :email="successData.email"
+            :success-data="successData"
             @close="handleSuccessModalClose"
+        />
+
+        <!-- PIN Required Modal -->
+        <PinRequiredModal
+            :show="showPinRequiredModal"
+            @update:show="showPinRequiredModal = $event"
         />
     </BaseModal>
 </template> 

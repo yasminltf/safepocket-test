@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\UserVerification;
 use App\Models\Country;
 use App\Models\Address;
+use App\Models\VerificationAddress;
 use App\Models\Transaction;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
@@ -335,15 +336,23 @@ class ProfileController extends Controller
             ]);
         }
 
+        $countries = Country::all()->map(function ($country) {
+            return [
+                'value' => $country->id,
+                'label' => $country->name,
+            ];
+        });
+
         return Inertia::render('Profile/Level', [
             'userLevel' => $user->calculateUserLevel(),
             'verificationStatus' => [
                 'email' => $user->email_verified_at !== null,
                 'phone' => $verification->phone_verified,
                 'biometric' => $verification->verification_status === 'approved',
-                'address' => $user->addresses->where('status', 'verified')->count() > 0,
+                'address' => $user->verificationAddress && $user->verificationAddress->isApproved(),
                 'id_verification' => $verification->verification_status === 'approved',
-            ]
+            ],
+            'countries' => $countries,
         ]);
     }
 
@@ -438,7 +447,6 @@ class ProfileController extends Controller
                 'state' => $address->state,
                 'zip' => $address->zip,
                 'country' => $address->country->name,
-                'status' => $address->status,
                 'recipient' => $address->recipient,
                 'phone' => $address->phone,
                 'street_line' => $address->street_line,
@@ -531,7 +539,6 @@ class ProfileController extends Controller
             'state' => $address->state,
             'zipCode' => $address->zip,
             'country' => $address->country->name,
-            'status' => $address->status,
             'recipient' => $address->recipient,
             'phone' => $address->phone,
             'streetLine' => $address->street_line,
@@ -546,6 +553,103 @@ class ProfileController extends Controller
         return Inertia::render('Profile/AddressDetail', [
             'address' => $formattedAddress,
             'countries' => $countries
+        ]);
+    }
+
+    public function getAddressesApi()
+    {
+        $user = Auth::user();
+        $addresses = $user->addresses;
+
+        $formattedAddresses = $addresses->map(function ($address) {
+            return [
+                'id' => $address->id,
+                'title' => $address->title,
+                'city' => $address->city,
+                'state' => $address->state,
+                'zip' => $address->zip,
+                'country' => $address->country->name,
+                'recipient' => $address->recipient,
+                'phone' => $address->phone,
+                'street_line' => $address->street_line,
+            ];
+        });
+
+        return response()->json([
+            'addresses' => $formattedAddresses
+        ]);
+    }
+
+    public function storeVerificationAddress(Request $request)
+    {
+        $request->validate([
+            'street_line' => 'required|string|max:255',
+            'city' => 'required|string|max:255',
+            'state' => 'nullable|string|max:255',
+            'zip' => 'required|string|max:255',
+            'country_id' => 'required|exists:countries,id',
+            'images' => 'required|array|min:1',
+            'images.*' => 'required|image|mimes:jpeg,png,jpg|max:5120', // 5MB max per image
+        ]);
+
+        $user = Auth::user();
+
+        // Delete existing verification address if any
+        $user->verificationAddress()?->delete();
+
+        $imagePaths = [];
+
+        // Store uploaded images
+        foreach ($request->file('images') as $index => $image) {
+            $path = $image->store('verification-addresses/' . $user->id, 'private');
+            $imagePaths[] = $path;
+        }
+
+        // Create new verification address
+        $verificationAddress = $user->verificationAddress()->create([
+            'street_line' => $request->street_line,
+            'city' => $request->city,
+            'state' => $request->state,
+            'zip' => $request->zip,
+            'country_id' => $request->country_id,
+            'image_paths' => $imagePaths,
+            'status' => 'pending',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Verification address submitted successfully',
+            'data' => $verificationAddress
+        ]);
+    }
+
+    public function getVerificationAddressApi()
+    {
+        $user = Auth::user();
+        $verificationAddress = $user->verificationAddress;
+
+        if (!$verificationAddress) {
+            return response()->json([
+                'verification_address' => null
+            ]);
+        }
+
+        return response()->json([
+            'verification_address' => [
+                'id' => $verificationAddress->id,
+                'street_line' => $verificationAddress->street_line,
+                'city' => $verificationAddress->city,
+                'state' => $verificationAddress->state,
+                'zip' => $verificationAddress->zip,
+                'country' => $verificationAddress->country->name,
+                'country_id' => $verificationAddress->country_id,
+                'status' => $verificationAddress->status,
+                'admin_comment' => $verificationAddress->admin_comment,
+                'full_address' => $verificationAddress->full_address,
+                'image_urls' => $verificationAddress->image_urls,
+                'created_at' => $verificationAddress->created_at,
+                'verified_at' => $verificationAddress->verified_at,
+            ]
         ]);
     }
 

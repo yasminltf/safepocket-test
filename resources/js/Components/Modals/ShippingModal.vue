@@ -151,12 +151,13 @@ const submitShipping = async () => {
             <div>
                 <label class="block text-ex-white text-sm font-medium mb-4">
                     {{ $t('shipping.pleaseUploadPostalReceipt') }}
+                    <span class="text-ex-error dark:text-dark-ex-error text-xl">*</span>
                 </label>
                 
                 <!-- Upload Button -->
                 <div class="mb-4">
                     <label class="cursor-pointer inline-flex items-center px-6 py-3 bg-ex-gray-dark border border-ex-gray-dark rounded-lg text-ex-white hover:bg-ex-gray-dark/80 transition-colors">
-                        <div class="w-5 h-5 mr-2 text-ex-white">
+                        <div class="w-5 h-5 mr-2 mb-1 text-ex-white">
                             <Icon name="Upload" />
                         </div>
                         {{ $t('shipping.uploadFile') }}
@@ -181,8 +182,8 @@ const submitShipping = async () => {
                         @click="removeFile"
                         class="absolute top-2 right-2 w-8 h-8 bg-ex-danger rounded-full flex items-center justify-center text-white hover:bg-red-700 transition-colors"
                     >
-                        <div class="w-4 h-4">
-                            <Icon name="Trash" />
+                        <div class="w-4 h-4 text-ex-error dark:text-dark-ex-error mb-2">
+                            <Icon name="image-remove" />
                         </div>
                     </button>
                 </div>
