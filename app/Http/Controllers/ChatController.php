@@ -315,13 +315,29 @@ class ChatController extends Controller
             'files.*' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120' // 5MB max per file
         ]);
 
-        // Store uploaded files
+        // Store uploaded files in transaction-specific directory
         $uploadedFiles = [];
         if ($request->hasFile('files')) {
+            $transactionDirectory = 'chat-files/transaction-' . $transaction->id;
+            
             foreach ($request->file('files') as $file) {
-                $path = $file->store('chat-files', 'private');
+                // Generate unique filename to prevent conflicts
+                $originalName = $file->getClientOriginalName();
+                $extension = $file->getClientOriginalExtension();
+                $nameWithoutExt = pathinfo($originalName, PATHINFO_FILENAME);
+                $uniqueName = $nameWithoutExt . '_' . time() . '_' . uniqid() . '.' . $extension;
+                
+                $path = $file->storeAs($transactionDirectory, $uniqueName, 'private');
+                
+                \Log::info('Chat file uploaded', [
+                    'transaction_id' => $transaction->id,
+                    'original_name' => $originalName,
+                    'stored_path' => $path,
+                    'user_id' => $user->id
+                ]);
+                
                 $uploadedFiles[] = [
-                    'name' => $file->getClientOriginalName(),
+                    'name' => $originalName, // Keep original name for display
                     'path' => $path,
                     'size' => $file->getSize(),
                     'mime_type' => $file->getMimeType(),
@@ -679,37 +695,54 @@ class ChatController extends Controller
             abort(403, 'Access denied');
         }
 
+        // Extract transaction ID from path if it follows the new structure
+        $transactionId = null;
+        if (preg_match('/^chat-files\/transaction-(\d+)\//', $decodedPath, $matches)) {
+            $transactionId = (int) $matches[1];
+        }
+
         // Check if file exists
         if (!Storage::disk('private')->exists($decodedPath)) {
             abort(404, 'File not found');
         }
 
-        // Check if user has access to this file by checking if they're part of any transaction
-        // that has this file in its message metadata
-        $messages = Message::where('type', 'files')
-            ->whereHas('transaction', function($query) use ($user) {
-                $query->where(function($q) use ($user) {
-                    $q->where('buyer_id', $user->id)
-                      ->orWhere('seller_id', $user->id);
-                });
-            })
-            ->get();
-
+        // Check if user has access to this file
         $hasAccess = false;
-        foreach ($messages as $message) {
-            if ($message->metadata) {
-                try {
-                    $files = json_decode($message->metadata, true);
-                    if (is_array($files)) {
-                        foreach ($files as $file) {
-                            if (isset($file['path']) && $file['path'] === $decodedPath) {
-                                $hasAccess = true;
-                                break 2;
+
+        if ($transactionId) {
+            // For new transaction-specific directories, check if user is part of that transaction
+            $transaction = Transaction::find($transactionId);
+            if ($transaction && ($transaction->buyer_id === $user->id || $transaction->seller_id === $user->id)) {
+                $hasAccess = true;
+            }
+        }
+
+        // Fallback: check by message metadata for older files or additional verification
+        if (!$hasAccess) {
+            $messages = Message::where('type', 'files')
+                ->whereHas('transaction', function($query) use ($user) {
+                    $query->where(function($q) use ($user) {
+                        $q->where('buyer_id', $user->id)
+                          ->orWhere('seller_id', $user->id);
+                    });
+                })
+                ->get();
+
+            foreach ($messages as $message) {
+                if ($message->metadata) {
+                    try {
+                        $files = json_decode($message->metadata, true);
+                        if (is_array($files)) {
+                            foreach ($files as $file) {
+                                if (isset($file['path']) && $file['path'] === $decodedPath) {
+                                    $hasAccess = true;
+                                    break 2;
+                                }
                             }
                         }
+                    } catch (\Exception $e) {
+                        continue;
                     }
-                } catch (\Exception $e) {
-                    continue;
                 }
             }
         }
@@ -733,5 +766,43 @@ class ChatController extends Controller
 
         // For other files, return as download
         return response()->download($fullPath);
+    }
+
+    /**
+     * Clean up chat files for a specific transaction
+     * This method can be called when a transaction is deleted or archived
+     */
+    public function cleanupTransactionFiles($transactionId)
+    {
+        try {
+            $transactionDirectory = 'chat-files/transaction-' . $transactionId;
+            
+            if (Storage::disk('private')->exists($transactionDirectory)) {
+                // Get all files in the transaction directory
+                $files = Storage::disk('private')->allFiles($transactionDirectory);
+                
+                // Delete all files
+                Storage::disk('private')->delete($files);
+                
+                // Delete the directory itself
+                Storage::disk('private')->deleteDirectory($transactionDirectory);
+                
+                \Log::info('Chat files cleaned up for transaction', [
+                    'transaction_id' => $transactionId,
+                    'files_deleted' => count($files)
+                ]);
+                
+                return true;
+            }
+            
+            return false;
+        } catch (\Exception $e) {
+            \Log::error('Failed to cleanup chat files for transaction', [
+                'transaction_id' => $transactionId,
+                'error' => $e->getMessage()
+            ]);
+            
+            return false;
+        }
     }
 }
