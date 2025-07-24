@@ -220,7 +220,7 @@ trait NotificationService
         return $this->createNotification($buyer, [
             'type' => Notification::TYPE_TRANSACTION_SUCCESS,
             'title' => 'Item Shipped',
-            'message' => "{$seller->name} has shipped your item for transaction #{$transaction->reference_code}. Please confirm receipt when you receive it.",
+            'message' => "{$seller->name} has shipped your item for transaction #{$transaction->reference_code}. Please record a video of the package when you receive it to verify everything is OK, then confirm receipt.",
             'icon' => 'truck-time',
             'action_buttons' => [
                 [
