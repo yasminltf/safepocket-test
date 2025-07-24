@@ -52,6 +52,8 @@ class ChatController extends Controller
                 'price' => $transaction->product->price ?? '0.00',
                 'message' => $lastMessage ? $this->truncateMessage($lastMessage->content) : 'No messages yet',
                 'time' => $lastMessage ? $lastMessage->created_at->format('H:i') : '',
+                'created_at' => $lastMessage ? $lastMessage->created_at->toISOString() : null,
+                'updated_at' => $transaction->updated_at->toISOString(),
                 'status' => $this->mapTransactionStatus($transaction->status),
                 'unread_count' => $transaction->messages()->where('sender_id', '!=', $user->id)->unread()->count(),
                 'is_active' => $transaction->isActive(),
@@ -152,6 +154,8 @@ class ChatController extends Controller
                 'price' => $transaction->product->price ?? '0.00',
                 'message' => $lastMessage ? $this->truncateMessage($lastMessage->content) : 'No messages yet',
                 'time' => $lastMessage ? $lastMessage->created_at->format('H:i') : '',
+                'created_at' => $lastMessage ? $lastMessage->created_at->toISOString() : null,
+                'updated_at' => $transaction->updated_at->toISOString(),
                 'status' => $this->mapTransactionStatus($transaction->status),
                 'unread_count' => $transaction->messages()->where('sender_id', '!=', $user->id)->unread()->count(),
                 'is_active' => $transaction->isActive(),
@@ -216,6 +220,7 @@ class ChatController extends Controller
                 'sender_id' => $message->sender_id,
                 'sender_name' => $message->sender->name(),
                 'time' => $message->created_at->format('H:i'),
+                'created_at' => $message->created_at->toISOString(),
                 'is_mine' => $message->sender_id == $user->id,
             ];
         });
@@ -267,6 +272,7 @@ class ChatController extends Controller
                 'sender_id' => $message->sender_id,
                 'sender_name' => $user->name(),
                 'time' => $message->created_at->format('H:i'),
+                'created_at' => $message->created_at->toISOString(),
                 'is_mine' => true,
             ]
         ]);
@@ -323,6 +329,7 @@ class ChatController extends Controller
                 'sender_id' => $message->sender_id,
                 'sender_name' => $message->sender->name(),
                 'time' => $message->created_at->format('H:i'),
+                'created_at' => $message->created_at->toISOString(),
                 'is_mine' => $message->sender_id == $user->id,
             ];
         });

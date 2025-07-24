@@ -23,6 +23,48 @@ const { showError, showSuccess } = useToast();
 
 const { t } = useI18n();
 
+// Function to format message time based on user's system clock
+const formatMessageTime = (timestamp, fallbackTime) => {
+    if (!timestamp && !fallbackTime) return '--:--';
+    
+    try {
+        let date;
+        
+        // Try to use the full timestamp first (ISO string from backend)
+        if (timestamp && typeof timestamp === 'string') {
+            date = new Date(timestamp);
+        } else if (timestamp instanceof Date) {
+            date = timestamp;
+        } else if (fallbackTime && typeof fallbackTime === 'string') {
+            // Fallback to formatted time string
+            if (/^\d{1,2}:\d{2}$/.test(fallbackTime)) {
+                const [hours, minutes] = fallbackTime.split(':');
+                date = new Date();
+                date.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+            } else {
+                date = new Date(fallbackTime);
+            }
+        } else {
+            return '--:--';
+        }
+        
+        // Check if date is valid
+        if (isNaN(date.getTime())) {
+            return '--:--';
+        }
+        
+        // Format time based on user's locale and 24-hour format
+        return date.toLocaleTimeString([], { 
+            hour: '2-digit', 
+            minute: '2-digit',
+            hour12: false 
+        });
+    } catch (error) {
+        console.error('Error formatting message time:', error, 'timestamp:', timestamp, 'fallback:', fallbackTime);
+        return fallbackTime || '--:--';
+    }
+};
+
 // Initialize chat polling
 const {
     messages: polledMessages,
@@ -549,7 +591,7 @@ const confirmationDeadline = computed(() => {
                             </div>
                         </div>
                         <div class="flex items-center gap-3">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 font-semibold">${{ chat.price }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 font-semibold">{{ $t('currency.euro') }}{{ chat.price }}</div>
                             <div class="text-ex-success mt-1">
                                 <Icon name="Edit-Square-3" size="xl" />
                             </div>
@@ -613,7 +655,7 @@ const confirmationDeadline = computed(() => {
                                         'text-xs text-right mt-1',
                                         message.is_mine ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-white dark:text-dark-ex-black3'
                                     ]">
-                                        {{ message.time }}
+                                        {{ formatMessageTime(message.created_at, message.time) }}
                                         <Icon v-if="message.is_mine" name="tick-double" size="sm" class="ml-1" />
                                     </div>
                                 </div>

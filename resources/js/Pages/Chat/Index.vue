@@ -13,6 +13,8 @@ import { debounce } from 'lodash';
 
 const { showError, showSuccess } = useToast();
 
+
+
 const isCollapsed = ref(false);
 const toggleMenu = () => {
     isCollapsed.value = !isCollapsed.value;
@@ -111,12 +113,20 @@ const getStatusClass = (status) => {
     }
     
     switch (status.toLowerCase()) {
-        case 'successful':
         case 'delivered':
             return 'text-ex-success'
         case 'canceled':
+        case 'cancelled':
         case 'expired':
+        case 'refunded':
+        case 'rejected':
             return 'text-ex-error'
+        case 'shipped':
+        case 'waiting_shipping':
+        case 'waiting_payment':
+        case 'waiting_confirmation':
+        case 'pending_join':
+            return 'text-ex-warning dark:text-dark-ex-warning'
         default:
             return 'text-ex-gray4'
     }
@@ -374,9 +384,9 @@ onUnmounted(() => {
                             </div>
                             <div class="flex items-center gap-1 text-xs text-ex-gray4 dark:text-dark-ex-gray5">
                                 <Icon name="tick-double" size="xl" />
-                                <span class="font-semibold">{{ chat.time }}</span>
+                                <span class="font-semibold">{{ chat.created_at ? new Date(chat.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }) : chat.time }}</span>
                             </div>
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray5 font-semibold mt-2">${{ chat.price }}</span>
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray5 font-semibold mt-2">{{ $t('currency.euro') }}{{ chat.price }}</span>
                         </div>
 
                         <div class="chat-tooltip-container">
