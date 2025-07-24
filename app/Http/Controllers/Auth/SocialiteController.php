@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\SocialLoginNotificationMail;
 
 class SocialiteController extends Controller
 {
@@ -49,6 +51,7 @@ class SocialiteController extends Controller
 
             // Check if user already exists with this Google ID
             $user = User::where('google_id', $googleUser->getId())->first();
+            $isFirstLogin = false;
 
             // If not found with Google ID, try to find by email
             if (!$user) {
@@ -64,6 +67,9 @@ class SocialiteController extends Controller
                         'email_verified_at' => now(), // Google accounts are already verified
                         'name' => $googleUser->getName(),
                     ]);
+                    
+                    // This is a first-time Google login for existing email user
+                    $isFirstLogin = true;
                 } else {
                     Log::info('Creating new user from Google info', ['email' => $googleUser->getEmail()]);
                     // Generate a username from the email
@@ -88,6 +94,9 @@ class SocialiteController extends Controller
                         'social_provider' => 'google',
                         'level' => 'starter',
                     ]);
+                    
+                    // This is a brand new user created via Google
+                    $isFirstLogin = true;
                 }
             } else {
                 Log::info('Found existing user with Google ID', ['user_id' => $user->id]);
@@ -104,11 +113,27 @@ class SocialiteController extends Controller
                 Log::info($user);
 
                 Log::info('User updated successfully', ['user_id' => $user->id]);
+                // This is a returning Google user, not a first login
+                $isFirstLogin = false;
             }
 
             // Login the user
             Auth::login($user);
             Log::info('User logged in successfully', ['user_id' => $user->id]);
+
+            // Send email notification for first-time Google login
+            if ($isFirstLogin) {
+                try {
+                    Mail::to($user->email)->send(new SocialLoginNotificationMail($user, 'google', true));
+                    Log::info('Google login notification email sent', ['user_id' => $user->id, 'email' => $user->email]);
+                } catch (\Exception $e) {
+                    Log::error('Failed to send Google login notification email', [
+                        'user_id' => $user->id,
+                        'email' => $user->email,
+                        'error' => $e->getMessage()
+                    ]);
+                }
+            }
 
             // Track user device after successful login
             $deviceService->trackUserDevice($user, request());
@@ -157,6 +182,7 @@ class SocialiteController extends Controller
             Log::info('Facebook user retrieved', ['email' => $facebookUser->getEmail()]);
 
             $user = User::where('facebook_id', $facebookUser->getId())->first();
+            $isFirstLoginFacebook = false;
 
             $facebookData = [
                 'facebook_id' => $facebookUser->getId(),
@@ -174,6 +200,8 @@ class SocialiteController extends Controller
                 if ($user) {
                     Log::info('Updating existing user with Facebook info', ['user_id' => $user->id]);
                     $user->update($facebookData);
+                    // This is a first-time Facebook login for existing email user
+                    $isFirstLoginFacebook = true;
                 } else {
                     Log::info('Creating new user from Facebook info', ['email' => $facebookUser->getEmail()]);
 
@@ -191,14 +219,33 @@ class SocialiteController extends Controller
                         'password' => Hash::make(Str::random(24)),
                         'level' => 'starter',
                     ]));
+                    
+                    // This is a brand new user created via Facebook
+                    $isFirstLoginFacebook = true;
                 }
             } else {
                 Log::info('Found existing user with Facebook ID', ['user_id' => $user->id]);
                 $user->update($facebookData);
+                // This is a returning Facebook user, not a first login
+                $isFirstLoginFacebook = false;
             }
 
             Auth::login($user);
             Log::info('User logged in successfully via Facebook', ['user_id' => $user->id]);
+
+            // Send email notification for first-time Facebook login
+            if ($isFirstLoginFacebook) {
+                try {
+                    Mail::to($user->email)->send(new SocialLoginNotificationMail($user, 'facebook', true));
+                    Log::info('Facebook login notification email sent', ['user_id' => $user->id, 'email' => $user->email]);
+                } catch (\Exception $e) {
+                    Log::error('Failed to send Facebook login notification email', [
+                        'user_id' => $user->id,
+                        'email' => $user->email,
+                        'error' => $e->getMessage()
+                    ]);
+                }
+            }
 
             $deviceService->trackUserDevice($user, request());
 
