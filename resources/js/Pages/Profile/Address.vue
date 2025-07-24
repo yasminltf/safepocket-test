@@ -99,8 +99,6 @@ const goToAddressDetail = (addressId) => {
                                 </div>
                             </div>
                             <div class="flex items-center gap-2">
-                                <span v-if="address.status === 'waiting'" class="text-ex-warning">{{ $t('common.pending') }}</span>
-                                <span v-else class="text-ex-success">{{ $t('common.verified') }}</span>
                                 <div class="text-ex-gray4 cursor-pointer mt-2" @click.stop>
                                     <Icon name="more-square" size="xl" />
                                 </div>

@@ -244,7 +244,9 @@ const toggleLevel = (levelId) => {
                                         <!-- Address Verification -->
                                         <div v-if="props.verificationStatus.address" class="ml-16 p-4 dark:bg-dark-ex-white bg-ex-black1 border border-dark-ex-gray3 rounded-xl flex items-center justify-between">
                                             <div class="flex items-center gap-3">
-                                                <div class="dark:text-dark-ex-gray5 text-ex-gray5 mt-2"><Icon name="location" size="xl" /></div>
+                                                <div class="dark:text-dark-ex-gray5 text-ex-gray5 mt-2">
+                                                    <Icon name="Location-3" size="xl" />
+                                                </div>
                                                 <span class="text-white">{{ t('level.addressVerification') }}</span>
                                             </div>
                                             <span class="text-ex-success font-semibold">{{ t('common.done') }}</span>
