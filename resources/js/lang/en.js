@@ -738,6 +738,17 @@ export default {
             edit: 'Edit Transaction',
             close: 'Close Transaction'
         },
+        fileUpload: {
+            title: 'Upload Files',
+            dropFiles: 'Drop files here or click to select',
+            supportedFormats: 'Supported formats: JPG, PNG, PDF',
+            selectFiles: 'Select Files',
+            selectedFiles: 'Selected Files',
+            send: 'Send',
+            remove: 'Remove',
+            preview: 'Preview',
+            filesSentSuccessfully: '{count} file(s) sent successfully'
+        },
     },
     support: {
         title: 'Support',

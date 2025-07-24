@@ -70,6 +70,8 @@ Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSucce
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     Route::get('/chat/{transactionId}', [ChatController::class, 'show'])->name('chat.show');
     Route::post('/chat/{transactionId}/message', [ChatController::class, 'sendMessage'])->name('chat.send');
+    Route::post('/chat/{transactionId}/files', [ChatController::class, 'sendFiles'])->name('chat.send.files');
+    Route::get('/api/chat-files/{filePath}', [ChatController::class, 'getChatFile'])->name('chat.files.get')->where('filePath', '.*');
     Route::get('/chat/transaction/{referenceCode}', [ChatController::class, 'createOrGetChat'])->name('chat.transaction');
     Route::get('/transaction/{referenceCode}/edit', [TransactionController::class, 'edit'])->name('transaction.edit');
     Route::put('/transaction/{referenceCode}', [TransactionController::class, 'update'])->name('transaction.update');

@@ -654,6 +654,17 @@ export default {
             edit: 'Редактировать транзакцию',
             close: 'Закрыть транзакцию'
         },
+        fileUpload: {
+            title: 'Загрузка файлов',
+            dropFiles: 'Перетащите файлы сюда или нажмите для выбора',
+            supportedFormats: 'Поддерживаемые форматы: JPG, PNG, PDF',
+            selectFiles: 'Выбрать файлы',
+            selectedFiles: 'Выбранные файлы',
+            send: 'Отправить',
+            remove: 'Удалить',
+            preview: 'Предпросмотр',
+            filesSentSuccessfully: '{count} файл(ов) успешно отправлено'
+        },
     },
     transaction: {
         title: 'Транзакции',

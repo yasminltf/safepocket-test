@@ -14,11 +14,13 @@ class Message extends Model
         'sender_id',
         'content',
         'type',
-        'is_read'
+        'is_read',
+        'metadata'
     ];
 
     protected $casts = [
         'is_read' => 'boolean',
+        'metadata' => 'json',
     ];
 
     public function transaction()

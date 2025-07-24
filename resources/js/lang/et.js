@@ -651,6 +651,17 @@ export default {
             edit: 'Muuda tehingut',
             close: 'Sulge tehing'
         },
+        fileUpload: {
+            title: 'Failide üleslaadimine',
+            dropFiles: 'Lohista failid siia või klõpsa valimiseks',
+            supportedFormats: 'Toetatud vormingud: JPG, PNG, PDF',
+            selectFiles: 'Vali failid',
+            selectedFiles: 'Valitud failid',
+            send: 'Saada',
+            remove: 'Eemalda',
+            preview: 'Eelvaade',
+            filesSentSuccessfully: '{count} faili edukalt saadetud'
+        },
         files: {
             title: 'Tehingu failid',
             subtitle: 'Tehinguga seotud failid',

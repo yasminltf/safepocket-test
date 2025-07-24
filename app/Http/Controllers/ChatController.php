@@ -8,6 +8,7 @@ use App\Models\Transaction;
 use App\Models\Message;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use App\TransactionStatus;
 use App\Traits\NotificationService;
 
@@ -213,7 +214,7 @@ class ChatController extends Controller
 
         // Format messages
         $messages = $transaction->messages->map(function ($message) use ($user) {
-            return [
+            $messageData = [
                 'id' => $message->id,
                 'type' => $message->type,
                 'content' => $message->content,
@@ -223,6 +224,14 @@ class ChatController extends Controller
                 'created_at' => $message->created_at->toISOString(),
                 'is_mine' => $message->sender_id == $user->id,
             ];
+
+            // Add metadata for file messages
+            if ($message->type === 'files' && $message->metadata) {
+                $messageData['metadata'] = $message->metadata;
+                $messageData['files'] = is_string($message->metadata) ? json_decode($message->metadata, true) : $message->metadata;
+            }
+
+            return $messageData;
         });
 
         return Inertia::render('Chat/Conversation', [
@@ -264,7 +273,82 @@ class ChatController extends Controller
         // Send notification to the other party
         $this->sendChatMessageNotification($transaction, $user, $message);
 
+        $messageData = [
+            'id' => $message->id,
+            'type' => $message->type,
+            'content' => $message->content,
+            'sender_id' => $message->sender_id,
+            'sender_name' => $user->name(),
+            'time' => $message->created_at->format('H:i'),
+            'created_at' => $message->created_at->toISOString(),
+            'is_mine' => true,
+        ];
+
+        // Add metadata for file messages
+        if ($message->type === 'files' && $message->metadata) {
+            $messageData['metadata'] = $message->metadata;
+            $messageData['files'] = is_string($message->metadata) ? json_decode($message->metadata, true) : $message->metadata;
+        }
+
         return response()->json([
+            'message' => $messageData
+        ]);
+    }
+
+    public function sendFiles(Request $request, $transactionId)
+    {
+        $user = Auth::user();
+        
+        $transaction = Transaction::findOrFail($transactionId);
+
+        // Check if user is part of this transaction
+        if ($transaction->buyer_id != $user->id && $transaction->seller_id != $user->id) {
+            abort(403, 'Unauthorized access to this conversation');
+        }
+
+        // Check if transaction is still active
+        if (!$transaction->isActive()) {
+            return response()->json(['error' => 'Cannot send files to closed transactions'], 400);
+        }
+
+        $validated = $request->validate([
+            'files.*' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120' // 5MB max per file
+        ]);
+
+        // Store uploaded files
+        $uploadedFiles = [];
+        if ($request->hasFile('files')) {
+            foreach ($request->file('files') as $file) {
+                $path = $file->store('chat-files', 'private');
+                $uploadedFiles[] = [
+                    'name' => $file->getClientOriginalName(),
+                    'path' => $path,
+                    'size' => $file->getSize(),
+                    'mime_type' => $file->getMimeType(),
+                ];
+            }
+        }
+
+        // Create message with file metadata
+        $filesData = json_encode($uploadedFiles);
+        $fileCount = count($uploadedFiles);
+        $filesList = implode(', ', array_column($uploadedFiles, 'name'));
+        
+        $message = $transaction->messages()->create([
+            'sender_id' => $user->id,
+            'content' => "Sent {$fileCount} file(s): {$filesList}",
+            'type' => 'files',
+            'metadata' => $filesData
+        ]);
+
+        // Update transaction's updated_at to move it to top of chat list
+        $transaction->touch();
+
+        // Send notification to the other party
+        $this->sendChatMessageNotification($transaction, $user, $message);
+
+        return response()->json([
+            'success' => true,
             'message' => [
                 'id' => $message->id,
                 'type' => $message->type,
@@ -274,6 +358,7 @@ class ChatController extends Controller
                 'time' => $message->created_at->format('H:i'),
                 'created_at' => $message->created_at->toISOString(),
                 'is_mine' => true,
+                'files' => $uploadedFiles
             ]
         ]);
     }
@@ -322,7 +407,7 @@ class ChatController extends Controller
 
         // Format messages
         $messages = $transaction->messages->map(function ($message) use ($user) {
-            return [
+            $messageData = [
                 'id' => $message->id,
                 'type' => $message->type,
                 'content' => $message->content,
@@ -332,6 +417,14 @@ class ChatController extends Controller
                 'created_at' => $message->created_at->toISOString(),
                 'is_mine' => $message->sender_id == $user->id,
             ];
+
+            // Add metadata for file messages
+            if ($message->type === 'files' && $message->metadata) {
+                $messageData['metadata'] = $message->metadata;
+                $messageData['files'] = is_string($message->metadata) ? json_decode($message->metadata, true) : $message->metadata;
+            }
+
+            return $messageData;
         });
 
         return response()->json([
@@ -565,5 +658,80 @@ class ChatController extends Controller
         }
         
         return $domain;
+    }
+
+    /**
+     * Serve chat file for download/preview
+     */
+    public function getChatFile($filePath)
+    {
+        $user = Auth::user();
+
+        if (!$user) {
+            abort(401, 'Authentication required');
+        }
+
+        // Decode the file path
+        $decodedPath = urldecode($filePath);
+
+        // Security check: ensure the path is within chat-files directory
+        if (!str_starts_with($decodedPath, 'chat-files/')) {
+            abort(403, 'Access denied');
+        }
+
+        // Check if file exists
+        if (!Storage::disk('private')->exists($decodedPath)) {
+            abort(404, 'File not found');
+        }
+
+        // Check if user has access to this file by checking if they're part of any transaction
+        // that has this file in its message metadata
+        $messages = Message::where('type', 'files')
+            ->whereHas('transaction', function($query) use ($user) {
+                $query->where(function($q) use ($user) {
+                    $q->where('buyer_id', $user->id)
+                      ->orWhere('seller_id', $user->id);
+                });
+            })
+            ->get();
+
+        $hasAccess = false;
+        foreach ($messages as $message) {
+            if ($message->metadata) {
+                try {
+                    $files = json_decode($message->metadata, true);
+                    if (is_array($files)) {
+                        foreach ($files as $file) {
+                            if (isset($file['path']) && $file['path'] === $decodedPath) {
+                                $hasAccess = true;
+                                break 2;
+                            }
+                        }
+                    }
+                } catch (\Exception $e) {
+                    continue;
+                }
+            }
+        }
+
+        if (!$hasAccess) {
+            abort(403, 'Access denied');
+        }
+
+        $fullPath = Storage::disk('private')->path($decodedPath);
+
+        // Get file info
+        $mimeType = mime_content_type($fullPath);
+
+        // For images, return as image response with caching
+        if (str_starts_with($mimeType, 'image/')) {
+            return response()->file($fullPath, [
+                'Content-Type' => $mimeType,
+                'Cache-Control' => 'public, max-age=3600'
+            ]);
+        }
+
+        // For other files, return as download
+        return response()->download($fullPath);
     }
 }
