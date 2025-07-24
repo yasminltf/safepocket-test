@@ -91,6 +91,7 @@ Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSucce
     Route::get('/api/bank-accounts', [\App\Http\Controllers\BankAccountController::class, 'index'])->name('api.bank-accounts.index');
     Route::post('/api/bank-accounts', [\App\Http\Controllers\BankAccountController::class, 'store'])->name('api.bank-accounts.store');
     Route::delete('/api/bank-accounts/{bankAccount}', [\App\Http\Controllers\BankAccountController::class, 'destroy'])->name('api.bank-accounts.destroy');
+    Route::get('/api/addresses', [ProfileController::class, 'getAddressesApi'])->name('api.addresses.index');
     Route::get('/profile/passport-verification', [ProfileController::class, 'passportVerification'])->name('profile.passport-verification');
     Route::get('/profile/national-id-verification', [ProfileController::class, 'nationalIdVerification'])->name('profile.national-id-verification');
     Route::get('/profile/driver-license-verification', [ProfileController::class, 'driverLicenseVerification'])->name('profile.driver-license-verification');

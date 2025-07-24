@@ -549,6 +549,31 @@ class ProfileController extends Controller
         ]);
     }
 
+    public function getAddressesApi()
+    {
+        $user = Auth::user();
+        $addresses = $user->addresses;
+
+        $formattedAddresses = $addresses->map(function ($address) {
+            return [
+                'id' => $address->id,
+                'title' => $address->title,
+                'city' => $address->city,
+                'state' => $address->state,
+                'zip' => $address->zip,
+                'country' => $address->country->name,
+                'status' => $address->status,
+                'recipient' => $address->recipient,
+                'phone' => $address->phone,
+                'street_line' => $address->street_line,
+            ];
+        });
+
+        return response()->json([
+            'addresses' => $formattedAddresses
+        ]);
+    }
+
     public function bank()
     {
         return Inertia::render('Profile/Bank');
