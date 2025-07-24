@@ -896,7 +896,7 @@ export default {
             shippingCostOnMe: "Стоимость доставки на мне.",
             shippingCostOnBuyer: "Стоимость доставки на покупателе.",
             shippingCostOnSeller: "Стоимость доставки на продавце.",
-            deliveryTimeToPost: "Время до отправки",
+            shippingDeliveryTime: "Время доставки до почтового отделения",
             shippingDelivery: "Доставка",
             tryAgain: "Попробовать снова",
             done: "Готово",

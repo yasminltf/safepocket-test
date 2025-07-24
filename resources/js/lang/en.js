@@ -862,7 +862,7 @@ export default {
             shippingCostOnMe: "The Shipping Cost Is On Me.",
             shippingCostOnBuyer: "The shipping cost is on the buyer.",
             shippingCostOnSeller: "The shipping cost is on the seller.",
-            deliveryTimeToPost: "Delivery Time To Post",
+            deliveryTimeToPost: "Time of delivery to Post Office by Seller",
             shippingDelivery: "Shipping Delivery",
             tryAgain: "Try Again",
             done: "Done",

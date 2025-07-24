@@ -893,7 +893,7 @@ export default {
             shippingCostOnMe: "Saatmiskulu on minu kanda.",
             shippingCostOnBuyer: "Saatmiskulu on ostja kanda.",
             shippingCostOnSeller: "Saatmiskulu on müüja kanda.",
-            deliveryTimeToPost: "Saatmise aeg",
+            shippingDeliveryTime: "Saatmise aeg Posti Ofitserini",
             shippingDelivery: "Saatmine",
             tryAgain: "Proovi uuesti",
             done: "Valmis",
