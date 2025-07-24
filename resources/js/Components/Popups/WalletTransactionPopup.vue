@@ -56,6 +56,8 @@ const getTransactionTypeIcon = (type) => {
             return 'Arrow---Up';
         case 'transaction_payment':
             return 'box-tick';
+        case 'payment_received':
+            return 'Arrow---Down';
         case 'transaction_invoice':
             return 'invoice-2';
         case 'deal_payment':
@@ -68,8 +70,9 @@ const getTransactionTypeIcon = (type) => {
 const getTransactionTypeColor = (type) => {
     switch (type) {
         case 'deposit':
-        case 'transaction_payment':
+        case 'payment_received':
             return 'text-ex-success';
+        case 'transaction_payment':
         case 'withdraw':
             return 'text-ex-error';
         case 'transaction_invoice':

@@ -889,7 +889,7 @@ class TransactionController extends Controller
                     $buyerWalletTransaction = WalletTransaction::create([
                         'user_id' => $user->id,
                         'type' => 'transaction_payment',
-                        'amount' => $expectedAmount,
+                        'amount' => -$expectedAmount, // Negative for buyer (deduction)
                         'balance_before' => $buyerBalanceBefore,
                         'balance_after' => $buyerBalanceAfter,
                         'status' => 'completed',
@@ -2193,10 +2193,10 @@ class TransactionController extends Controller
             $seller->save();
 
             // Create wallet transaction record for seller
-            WalletTransaction::create([
+            $sellerWalletTransaction = WalletTransaction::create([
                 'user_id' => $seller->id,
-                'type' => 'transaction_payment',
-                'amount' => $sellerAmount,
+                'type' => 'payment_received',
+                'amount' => $sellerAmount, // Positive for seller (addition)
                 'balance_before' => $sellerBalanceBefore,
                 'balance_after' => $seller->balance,
                 'status' => 'completed',
@@ -2209,6 +2209,39 @@ class TransactionController extends Controller
                 ],
                 'processed_at' => now()
             ]);
+
+            // Generate seller receipt
+            $sellerReceipt = TransactionReceipt::create([
+                'user_id' => $seller->id,
+                'transaction_id' => $transaction->id,
+                'wallet_transaction_id' => $sellerWalletTransaction->id,
+                'amount' => $sellerAmount,
+                'receipt_number' => TransactionReceipt::generateReceiptNumber(),
+                'payment_method' => 'transaction_completion',
+                'generated_at' => now(),
+                'sent_at' => now(),
+                'metadata' => [
+                    'seller_payout' => $sellerPayout,
+                    'buyer_name' => $buyer->name(),
+                    'seller_name' => $seller->name(),
+                    'product_title' => $transaction->product->title,
+                    'product_price' => $sellerPayout['productPrice'],
+                    'shipping_cost' => $sellerPayout['shippingCost'],
+                    'shipping_paid_by' => $sellerPayout['shippingPaidBy'],
+                    'transaction_type' => 'seller_payout'
+                ]
+            ]);
+
+            // Send receipt email to seller
+            try {
+                Mail::to($seller->email)->send(new \App\Mail\SellerReceiptMail($sellerReceipt));
+            } catch (\Exception $e) {
+                \Log::error('Failed to send seller receipt email', [
+                    'user_id' => $seller->id,
+                    'receipt_number' => $sellerReceipt->receipt_number,
+                    'error' => $e->getMessage()
+                ]);
+            }
 
             // Send wallet credit notification to seller
             $this->createWalletCreditNotification($seller, $transaction);
