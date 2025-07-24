@@ -3,6 +3,9 @@ import { ref, computed } from 'vue';
 import BaseModal from './BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import axios from 'axios';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = defineProps({
     show: Boolean,

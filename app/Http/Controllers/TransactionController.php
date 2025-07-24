@@ -819,6 +819,7 @@ class TransactionController extends Controller
         return Inertia::render('Transaction/Payment', [
             'transaction' => $formattedTransaction,
             'userWalletBalance' => $user->balance ?? 0, // Get from user's wallet
+            'pinEnabled' => $user->pin_enabled ?? false, // Add PIN status
         ]);
     }
 
