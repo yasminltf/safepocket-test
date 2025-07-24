@@ -78,16 +78,16 @@ class UserVerification extends Model
      */
     public function updateUserLevel()
     {
-        $newLevel = $this->getUserLevelAttribute();
+        $newLevel = $this->user->calculateUserLevel();
         
         $this->user->update([
             'user_level' => $newLevel
         ]);
         
         // If user meets advanced requirements, check for trusted merchant eligibility
-        if ($newLevel === 'advanced') {
-            $this->checkTrustedMerchantEligibility();
-        }
+        // if ($newLevel === 'advanced') {
+        //     $this->checkTrustedMerchantEligibility();
+        // }
     }
     
     /**
@@ -160,7 +160,7 @@ class UserVerification extends Model
     public function sendVerificationApprovedNotification()
     {
         $user = $this->user;
-        $newLevel = $this->getUserLevelAttribute();
+        $newLevel = $user->calculateUserLevel();
         
         // Get user-friendly level name
         $levelName = match($newLevel) {

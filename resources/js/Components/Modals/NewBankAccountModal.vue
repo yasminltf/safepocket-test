@@ -1,11 +1,15 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import BaseModal from './BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import TextInput from '@/Components/TextInput.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 const props = defineProps({
-    show: Boolean
+    show: Boolean,
+    userFullName: {
+        type: String,
+        default: ''
+    }
 });
 
 const countries = ref([
@@ -16,10 +20,15 @@ const emit = defineEmits(['update:show', 'save']);
 const formData = ref({
     country: '',
     bankName: '',
-    accountName: '',
+    accountName: props.userFullName,
     swiftCode: '',
     iban: '',
     additionalInfo: ''
+});
+
+// Watch for changes in userFullName prop and update form data
+watch(() => props.userFullName, (newName) => {
+    formData.value.accountName = newName;
 });
 
 const save = () => {
@@ -30,7 +39,7 @@ const save = () => {
     formData.value = {
         country: '',
         bankName: '',
-        accountName: '',
+        accountName: props.userFullName,
         swiftCode: '',
         iban: '',
         additionalInfo: ''
@@ -66,6 +75,7 @@ const save = () => {
                 :label="$t('bank.name')"
                 :placeholder="$t('bank.name')"
                 icon="Profile-3"
+                :disabled="true"
             />
 
             <TextInput

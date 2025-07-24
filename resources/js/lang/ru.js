@@ -73,6 +73,10 @@ export default {
     profile: {
         title: 'Профиль',
         personalinformation: 'Личная информация',
+        personalInformationVerified: 'Подтверждено',
+        personalInformationNotVerified: 'Не подтверждено',
+        personalInformationSet: 'Установлено',
+        personalInformationNotSet: 'Не установлено',
         level: {
             basic: 'Базовая',
                     intermediate: 'Средняя',
@@ -381,6 +385,19 @@ export default {
             title: 'Верификация в Процессе',
             description: 'Ваша верификация обрабатывается. Это обычно занимает 24-48 часов. Мы уведомим вас, когда она будет завершена.'
         }
+    },
+    bank: {
+        title: 'Банк',
+        addNew: 'Добавить Новый Банковский Счет',
+        description: 'Пожалуйста, введите информацию о вашем банковском счете',
+        name: 'Имя Владельца Счета',
+        bank: 'Название Банка',
+        iban: 'IBAN',
+        swiftCode: 'Swift/Bic Код',
+        additionalInfo: 'Дополнительная Информация',
+        country: 'Страна',
+        logo: 'Логотип',
+        withdrawalNote: 'Мы будем выводить деньги только на счета, которые принадлежат вам, а не кому-то другому.',
     },
     wallet: {
         deposit: {

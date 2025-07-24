@@ -74,6 +74,10 @@ export default {
     profile: {
         title: 'Profiil',
         personalinformation: 'Isiklik informatsioon',
+        personalInformationVerified: 'Kinnitatud',
+        personalInformationNotVerified: 'Kinnitamata',
+        personalInformationSet: 'Määratud',
+        personalInformationNotSet: 'Määramata',
         level: {
             basic: 'Põhiline',
                     intermediate: 'Keskmine',
@@ -209,7 +213,6 @@ export default {
         }
     },
     address: {
-        title: 'Aadress',
         addNew: 'Lisa Uus Aadress',
         recipientName: 'Saaja Täisnimi',
         recipientPhone: 'Saaja Mobiilinumber',
@@ -385,6 +388,19 @@ export default {
             title: 'Verifitseerimine pooleli',
             description: 'Teie verifitseerimist töödeldakse. See võtab tavaliselt 24-48 tundi. Teavitame teid, kui see on valmis.'
         }
+    },
+    bank: {
+        title: 'Pank',
+        addNew: 'Lisa Uus Pangakonto',
+        description: 'Palun sisestage oma pangakonto teave',
+        name: 'Konto Omaniku Nimi',
+        bank: 'Panga Nimi',
+        iban: 'IBAN',
+        swiftCode: 'Swift/Bic Kood',
+        additionalInfo: 'Lisa Teave',
+        country: 'Riik',
+        logo: 'Logo',
+        withdrawalNote: 'Me korraga laekuvad ainult pangakontod, mis kuuluvad sulle, mitte midagi muud.'
     },
     wallet: {
         deposit: {

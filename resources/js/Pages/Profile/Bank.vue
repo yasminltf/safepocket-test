@@ -1,5 +1,6 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
@@ -9,7 +10,20 @@ import { useToast } from '@/composables/useToast.js';
 const showNewBankModal = ref(false);
 const bankAccounts = ref([]);
 const loading = ref(true);
-const { showToast } = useToast();
+const { showToast, showError, showSuccess } = useToast();
+
+// Get user data from page props
+const page = usePage();
+const user = computed(() => page.props.auth.user);
+
+// Get user's full name
+const getUserFullName = () => {
+    if (user.value.first_name && user.value.last_name) {
+        const middleName = user.value.middle_name ? ` ${user.value.middle_name}` : '';
+        return `${user.value.first_name}${middleName} ${user.value.last_name}`;
+    }
+    return user.value.name || '';
+};
 
 // Fetch bank accounts from API
 const fetchBankAccounts = async () => {
@@ -21,15 +35,15 @@ const fetchBankAccounts = async () => {
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
             }
         });
-        
+
         if (response.ok) {
             bankAccounts.value = await response.json();
         } else {
-            showToast('error', 'Failed to load bank accounts');
+            showError('Failed to load bank accounts');
         }
     } catch (error) {
         console.error('Error fetching bank accounts:', error);
-        showToast('error', 'Failed to load bank accounts');
+        showError( 'Failed to load bank accounts');
     } finally {
         loading.value = false;
     }
@@ -58,15 +72,15 @@ const handleSaveBankAccount = async (formData) => {
         const result = await response.json();
 
         if (response.ok) {
-            showToast('success', result.message || 'Bank account added successfully');
+            showSuccess( result.message || 'Bank account added successfully');
             await fetchBankAccounts(); // Refresh the list
             showNewBankModal.value = false;
         } else {
-            showToast('error', result.message || 'Failed to add bank account');
+            showError( result.message || 'Failed to add bank account');
         }
     } catch (error) {
         console.error('Error saving bank account:', error);
-        showToast('error', 'Failed to add bank account');
+        showError( 'Failed to add bank account');
     }
 };
 
@@ -88,14 +102,14 @@ const handleDeleteBankAccount = async (accountId) => {
         const result = await response.json();
 
         if (response.ok) {
-            showToast('success', result.message || 'Bank account deleted successfully');
+            showSuccess( result.message || 'Bank account deleted successfully');
             await fetchBankAccounts(); // Refresh the list
         } else {
-            showToast('error', result.message || 'Failed to delete bank account');
+            showError( result.message || 'Failed to delete bank account');
         }
     } catch (error) {
         console.error('Error deleting bank account:', error);
-        showToast('error', 'Failed to delete bank account');
+        showError( 'Failed to delete bank account');
     }
 };
 
@@ -108,6 +122,20 @@ onMounted(() => {
 <template>
     <AppLayout>
         <ProfileLayout :title="$t('bank.title')">
+            <!-- Withdrawal Note -->
+            <div class="w-full dark:bg-dark-ex-warning bg-ex-warning rounded-xl p-4 mb-4">
+                <div class="flex items-start gap-3">
+                    <div class="dark:text-dark-ex-gray5 text-ex-gray5">
+                        <Icon name="info-circle" size="xl" />
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm leading-relaxed">
+                            {{ $t('bank.withdrawalNote') }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
             <!-- Add New Bank Account Button -->
             <button @click="showNewBankModal = true"
                 class="w-full dark:bg-dark-ex-white bg-ex-black1 rounded-xl py-4 px-2 flex items-center justify-between">
@@ -129,7 +157,7 @@ onMounted(() => {
 
             <!-- Bank Accounts List -->
             <div v-else-if="bankAccounts.length > 0" class="mt-4 space-y-4">
-                <div v-for="account in bankAccounts" 
+                <div v-for="account in bankAccounts"
                      :key="account.id"
                      class="w-full dark:bg-dark-ex-white bg-ex-black1 rounded-xl p-2 flex items-center justify-between">
                     <div class="flex items-center gap-4">
@@ -157,9 +185,10 @@ onMounted(() => {
         </ProfileLayout>
 
         <!-- New Bank Account Modal -->
-        <NewBankAccountModal 
+        <NewBankAccountModal
             v-model:show="showNewBankModal"
+            :user-full-name="getUserFullName()"
             @save="handleSaveBankAccount($event)"
         />
     </AppLayout>
-</template> 
+</template>

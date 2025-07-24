@@ -192,13 +192,14 @@ class ProfileController extends Controller
                 'name' => $user->first_name ? $user->first_name . ' ' . $user->middle_name . ' ' . $user->last_name : $user->name,
                 'email' => $user->email,
                 'avatar' => $user->profile_image ? '/storage/' . $user->profile_image : $user->avatar,
-                'user_level' => $user->user_level,
+                'user_level' => $user->calculateUserLevel(),
                 'phone_verified' => $phoneVerification,
                 'address_status' => $addressStatus,
                 'bank_status' => $bankStatus,
                 'biometric_verified' => $verification->biometric_verified,
                 'average_rating' => $user->average_rating,
                 'verificationMethods' => $verificationData,
+                'personalInfoStatus' => $user->personalInfoStatus(),
             ],
             'transactionStats' => $transactionStats
         ]);
@@ -223,6 +224,7 @@ class ProfileController extends Controller
                     'year' => $user->date_of_birth->format('Y'),
                 ] : null,
                 'gender' => $user->gender,
+                'biometricVerification' => $user->verification && in_array($user->verification->verification_status, ['pending', 'rejected', 'approved']),
                 'profileImage' => $user->profile_image ? '/storage/' . $user->profile_image : $user->avatar ?? 'https://ui-avatars.com/api/?name=' . $user->name . '&background=22D15E',
             ]
         ]);
@@ -256,6 +258,23 @@ class ProfileController extends Controller
         if (isset($validated['dateOfBirth'])) {
             $dob = $validated['dateOfBirth'];
             $updateData['date_of_birth'] = "{$dob['year']}-{$dob['month']}-{$dob['day']}";
+        }
+
+        // check to see if dob is already set
+        if ($user->date_of_birth) {
+            unset($updateData['date_of_birth']);
+        }
+
+        // check to see if gender is already set
+        if ($user->gender) {
+            unset($updateData['gender']);
+        }
+
+        // check to see if biometric is already set (pending or rejected or approved) then don't allow to update name
+        if ($user->verification && in_array($user->verification->verification_status, ['pending', 'rejected', 'approved'])) {
+            unset($updateData['first_name']);
+            unset($updateData['middle_name']);
+            unset($updateData['last_name']);
         }
 
         // Update user data
@@ -317,12 +336,12 @@ class ProfileController extends Controller
         }
 
         return Inertia::render('Profile/Level', [
-            'userLevel' => $user->user_level,
+            'userLevel' => $user->calculateUserLevel(),
             'verificationStatus' => [
                 'email' => $user->email_verified_at !== null,
                 'phone' => $verification->phone_verified,
-                'biometric' => $verification->biometric_verified,
-                'address' => $verification->address_verified,
+                'biometric' => $verification->verification_status === 'approved',
+                'address' => $user->addresses->where('status', 'verified')->count() > 0,
                 'id_verification' => $verification->verification_status === 'approved',
             ]
         ]);
