@@ -53,7 +53,7 @@ const props = defineProps({
                                 </div>
                                 <span class="text-ex-black1 dark:text-dark-ex-black4">{{ $t('navigation.wallet') }}</span>
                             </div>
-                            <span class="text-ex-black1 dark:text-dark-ex-black4 font-bold">${{ withdrawData.amount }}</span>
+                            <span class="text-ex-black1 dark:text-dark-ex-black4 font-bold">{{ $t('currency.euro') }}{{ withdrawData.amount }}</span>
                         </div>
 
                         <div class="flex items-center justify-center">
@@ -69,7 +69,7 @@ const props = defineProps({
                                 </div>
                                 <span class="text-ex-black1 dark:text-dark-ex-black4">{{ $t('bank.title') }}</span>
                             </div>
-                            <span class="text-ex-black1 dark:text-dark-ex-black4 font-bold">${{ withdrawData.amountToReceive }}</span>
+                            <span class="text-ex-black1 dark:text-dark-ex-black4 font-bold">{{ $t('currency.euro') }}{{ withdrawData.amountToReceive }}</span>
                         </div>
                     </div>
                 </div>

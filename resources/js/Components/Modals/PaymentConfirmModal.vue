@@ -21,7 +21,7 @@ const emit = defineEmits(['update:show', 'payment-success', 'payment-error']);
 const isProcessing = ref(false);
 
 const formattedAmount = computed(() => {
-    return `$${props.amount.toFixed(2)}`;
+    return `${t('currency.euro')}${props.amount.toFixed(2)}`;
 });
 
 const handlePayment = async () => {
