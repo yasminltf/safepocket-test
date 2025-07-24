@@ -498,6 +498,17 @@ const editTransaction = () => {
     router.visit(route('transaction.edit', currentTransaction.value.reference_code));
 };
 
+// Navigation functions for product info section
+const navigateToTransactionDetails = () => {
+    // Navigate to transaction details page
+    router.visit(route('transaction.show', currentTransaction.value.reference_code));
+};
+
+const navigateToTransactionEdit = () => {
+    // Navigate to transaction edit page
+    router.visit(route('transaction.edit', currentTransaction.value.reference_code));
+};
+
 const closeTransaction = () => {
     // Show confirmation popup
     modalState.value.closeTransaction = true;
@@ -582,17 +593,17 @@ const confirmationDeadline = computed(() => {
                 <!-- Product Info -->
                 <div class="bg-ex-black dark:bg-dark-ex-white px-6 py-2">
                     <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-3 cursor-pointer" @click="navigateToTransactionDetails">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5">
                                 <Icon name="package-box-01" size="xl" />
                             </div>
                             <div>
-                                <div class="text-ex-black1 dark:text-dark-ex-black3 font-semibold">{{ chat.product }}</div>
+                                <div class="text-ex-black1 dark:text-dark-ex-black3 font-semibold hover:text-ex-success dark:hover:text-dark-ex-success transition-colors">{{ chat.product }}</div>
                             </div>
                         </div>
                         <div class="flex items-center gap-3">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 font-semibold">{{ $t('currency.euro') }}{{ chat.price }}</div>
-                            <div class="text-ex-success mt-1">
+                            <div class="text-ex-success mt-1 cursor-pointer hover:text-ex-warning transition-colors" @click="navigateToTransactionEdit">
                                 <Icon name="Edit-Square-3" size="xl" />
                             </div>
                         </div>
