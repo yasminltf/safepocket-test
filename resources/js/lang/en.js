@@ -1042,7 +1042,7 @@ export default {
         timeLeftToConfirmInvitation: 'Time Left To Confirm Invitation',
         shippingPost: 'Shipping/Post',
         shippingDelivery: 'Shipping Delivery',
-        deliveryTimeToPost: 'Delivery Time To Post',
+        deliveryTimeToPost: 'Time of delivery to Post Office by Seller',
         shippingCostQuestion: 'Shipping Cost?',
         tooltips: {
             report: 'Report Problem',

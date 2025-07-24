@@ -870,7 +870,7 @@ export default {
         timeLeftToConfirmInvitation: 'Время на подтверждение приглашения',
         shippingPost: 'Доставка/Почта',
         shippingDelivery: 'Доставка',
-        deliveryTimeToPost: 'Время до отправки',
+        deliveryTimeToPost: 'Время доставки до почтового отделения продавца',
         shippingCostQuestion: 'Стоимость доставки?',
         tooltips: {
             report: 'Сообщить о проблеме',

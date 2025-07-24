@@ -876,7 +876,7 @@ export default {
         timeLeftToConfirmInvitation: 'Aeg kutse kinnitamiseks',
         shippingPost: 'Saatmine/Post',
         shippingDelivery: 'Saatmine',
-        deliveryTimeToPost: 'Saatmise aeg',
+        deliveryTimeToPost: 'Saatmise aeg Müüja poolt Posti Ofitserini',
         shippingCostQuestion: 'Saatmiskulu?',
         tooltips: {
             report: 'Probleem teatada',
