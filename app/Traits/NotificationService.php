@@ -346,14 +346,23 @@ trait NotificationService
      */
     public function createWalletCreditNotification(User $seller, Transaction $transaction): Notification
     {
-        $commissionService = new CommissionService();
-        $breakdown = $commissionService->calculatePaymentBreakdown($transaction, $seller);
-        $netAmount = $breakdown['productPrice'] - $breakdown['commission'];
+        $sellerPayout = CommissionService::calculateSellerPayout($transaction);
+        $creditedAmount = $sellerPayout['sellerReceives'];
+        $productPrice = $sellerPayout['productPrice'];
+        $shippingCost = $sellerPayout['shippingCost'];
+        $shippingPaidBy = $sellerPayout['shippingPaidBy'];
+        
+        // Create message based on shipping responsibility
+        if ($shippingPaidBy === 'buyer' && $shippingCost > 0) {
+            $message = "€{$creditedAmount} has been credited to your wallet for completed transaction #{$transaction->reference_code} (€{$productPrice} product + €{$shippingCost} shipping).";
+        } else {
+            $message = "€{$creditedAmount} has been credited to your wallet for completed transaction #{$transaction->reference_code}.";
+        }
         
         return $this->createNotification($seller, [
             'type' => Notification::TYPE_WALLET_CREDIT,
             'title' => 'Wallet Credited',
-            'message' => "€{$netAmount} has been credited to your wallet for completed transaction #{$transaction->reference_code}.",
+            'message' => $message,
             'icon' => 'wallet',
             'action_buttons' => [
                 [
@@ -367,9 +376,10 @@ trait NotificationService
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
-                'gross_amount' => $breakdown['productPrice'],
-                'commission' => $breakdown['commission'],
-                'net_amount' => $netAmount
+                'product_price' => $productPrice,
+                'shipping_cost' => $shippingCost,
+                'shipping_paid_by' => $shippingPaidBy,
+                'total_credited' => $creditedAmount
             ]
         ]);
     }

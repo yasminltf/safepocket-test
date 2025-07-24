@@ -878,10 +878,8 @@ class TransactionController extends Controller
                         ], 400);
                     }
 
-                    // Calculate amounts
-                    $productPrice = (float) $transaction->product->price;
+                    // Commission is paid by buyer, not deducted from seller
                     $commission = $paymentBreakdown['commission'];
-                    $sellerAmount = $productPrice - $commission; // Seller gets product price minus commission
 
                     // Process buyer's payment
                     $buyerBalanceBefore = $user->balance;
@@ -939,34 +937,7 @@ class TransactionController extends Controller
                     $user->balance = $buyerBalanceAfter;
                     $user->save();
 
-                    // Process seller's wallet credit
-                    $seller = $transaction->seller;
-                    $sellerBalanceBefore = $seller->balance ?? 0;
-                    $sellerBalanceAfter = $sellerBalanceBefore + $sellerAmount;
-
-                    // Create seller's wallet transaction record (deposit)
-                    WalletTransaction::create([
-                        'user_id' => $seller->id,
-                        'type' => 'deposit',
-                        'amount' => $sellerAmount,
-                        'balance_before' => $sellerBalanceBefore,
-                        'balance_after' => $sellerBalanceAfter,
-                        'status' => 'completed',
-                        'description' => 'Transaction payment received for #' . $transaction->reference_code . ' - ' . $transaction->product->title,
-                        'related_transaction_id' => $transaction->id,
-                        'metadata' => [
-                            'transaction_id' => $transaction->id,
-                            'product_title' => $transaction->product->title,
-                            'buyer_name' => $user->name(),
-                            'commission_deducted' => $commission,
-                            'original_amount' => $productPrice
-                        ],
-                        'processed_at' => now()
-                    ]);
-
-                    // Credit seller's wallet
-                    $seller->balance = $sellerBalanceAfter;
-                    $seller->save();
+                    // Note: Seller will be paid when delivery is confirmed, not during payment
 
                     // Update transaction status to COMPLETED (payment successful, waiting for seller to ship)
                     $transaction->update([
@@ -975,6 +946,7 @@ class TransactionController extends Controller
                     ]);
 
                     // Send notifications to both parties
+                    $seller = $transaction->seller;
                     $this->createWalletPaymentNotification($user, $transaction, $paymentBreakdown);
                     $this->createPaymentReceivedNotification($seller, $transaction, $paymentBreakdown);
 
@@ -2212,28 +2184,28 @@ class TransactionController extends Controller
             $this->createSellerReviewRequestNotification($seller, $transaction);
 
             // Credit seller's wallet and send notification
-            $commissionService = new CommissionService();
-            $breakdown = $commissionService->calculatePaymentBreakdown($transaction, $seller);
-            $netAmount = $breakdown['productPrice'] - $breakdown['commission'];
+            $sellerPayout = CommissionService::calculateSellerPayout($transaction);
+            $sellerAmount = $sellerPayout['sellerReceives'];
 
             // Credit seller's wallet
-            $seller->balance = ($seller->balance ?? 0) + $netAmount;
+            $sellerBalanceBefore = $seller->balance ?? 0;
+            $seller->balance = $sellerBalanceBefore + $sellerAmount;
             $seller->save();
 
             // Create wallet transaction record for seller
             WalletTransaction::create([
                 'user_id' => $seller->id,
                 'type' => 'transaction_payment',
-                'amount' => $netAmount,
-                'balance_before' => ($seller->balance ?? 0) - $netAmount,
+                'amount' => $sellerAmount,
+                'balance_before' => $sellerBalanceBefore,
                 'balance_after' => $seller->balance,
                 'status' => 'completed',
                 'description' => 'Payment received for transaction #' . $transaction->reference_code . ' - ' . $transaction->product->title,
                 'related_transaction_id' => $transaction->id,
                 'metadata' => [
-                    'payment_breakdown' => $breakdown,
-                    'commission_deducted' => $breakdown['commission'],
-                    'buyer_name' => $buyer->name()
+                    'seller_payout' => $sellerPayout,
+                    'buyer_name' => $buyer->name(),
+                    'shipping_paid_by' => $transaction->shipping_cost_on
                 ],
                 'processed_at' => now()
             ]);
