@@ -62,7 +62,7 @@ class UserVerification extends Model
         }
         
         // Check address verification status
-        $hasVerifiedAddress = $this->user->addresses()->where('status', 'verified')->exists();
+        $hasVerifiedAddress = $this->user->verificationAddress && $this->user->verificationAddress->isApproved();
         
         // If address is verified, upgrade to advanced
         if ($hasVerifiedAddress) {
@@ -122,7 +122,7 @@ class UserVerification extends Model
      */
     public function allVerificationsComplete()
     {
-        $hasVerifiedAddress = $this->user->addresses()->where('status', 'verified')->exists();
+        $hasVerifiedAddress = $this->user->verificationAddress && $this->user->verificationAddress->isApproved();
         
         return $this->phone_verified && 
                $this->biometric_verified && 

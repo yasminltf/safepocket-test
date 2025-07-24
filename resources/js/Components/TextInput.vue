@@ -16,11 +16,11 @@
                     icon ? 'pl-10' : '',
                     'transition-colors duration-200',
                     error
-                        ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
+                        ? 'border-ex-danger focus:ring-ex-danger focus:border-ex-danger'
                         : 'border-ex-gray2 dark:border-dark-ex-gray2 focus:ring-ex-gray3 dark:focus:ring-dark-ex-gray2 focus:border-ex-gray3 dark:focus:border-dark-ex-gray2',
                     disabled
                         ? 'opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-800'
-                        : 'bg-white dark:bg-dark-ex-white',
+                        : 'bg-ex-white dark:bg-dark-ex-white',
                     'text-ex-black1 dark:text-dark-ex-black1',
                     'placeholder-ex-gray4 dark:placeholder-dark-ex-gray3'
                 ]"
@@ -40,11 +40,11 @@
                     icon ? 'pl-10 pr-10' : 'pl-4 pr-4',
                     'transition-colors duration-200',
                     error
-                        ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
+                        ? 'border-ex-danger focus:ring-ex-danger focus:border-ex-danger'
                         : 'border-ex-gray2 dark:border-dark-ex-gray2 focus:ring-ex-gray3 dark:focus:ring-dark-ex-gray2 focus:border-ex-gray3 dark:focus:border-dark-ex-gray2',
                     disabled
                         ? 'opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-800'
-                        : 'bg-white dark:bg-dark-ex-white',
+                        : 'bg-ex-white dark:bg-dark-ex-white',
                     'text-ex-black1 dark:text-dark-ex-black1',
                     'placeholder-ex-gray4 dark:placeholder-dark-ex-gray3'
                 ]"
@@ -57,17 +57,17 @@
                     'absolute left-10 px-1 transition-all duration-200',
                     icon ? 'left-10' : 'left-4',
                     'cursor-text',
-                    'bg-white dark:bg-dark-ex-white',
+                    'bg-ex-white dark:bg-dark-ex-white',
                     error
-                        ? 'text-red-500'
-                        : 'text-ex-gray4 dark:text-dark-ex-gray4',
+                        ? 'text-ex-danger dark:text-dark-ex-danger'
+                        : 'text-ex-gray5 dark:text-dark-ex-gray5',
                     (isFocused || modelValue)
                         ? '-top-2 left-3 text-xs'
                         : 'top-2.5 text-sm mt-1'
                 ]"
             >
                 {{ label }}
-                <span v-if="required" class="text-ex-error">*</span>
+                <span v-if="required" class="text-dark-ex-error">*</span>
             </label>
 
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -93,7 +93,7 @@
         </div>
 
         <div v-if="hint || error || maxLength" class="ml-3 mt-1 text-xs flex justify-between">
-            <span :class="error ? 'text-ex-danger' : 'text-ex-gray0 dark:text-dark-ex-gray5'">
+            <span :class="error ? 'text-ex-error dark:text-dark-ex-error' : 'text-ex-gray0 dark:text-dark-ex-gray5'">
                 {{ error || hint }}
             </span>
             <span v-if="maxLength" class="text-ex-gray0 dark:text-dark-ex-gray5">

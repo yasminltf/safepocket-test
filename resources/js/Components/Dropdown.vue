@@ -75,9 +75,9 @@ const handleClear = () => {
                         ? 'border-ex-danger focus:ring-ex-danger focus:border-ex-danger'
                         : 'border-ex-gray2 dark:border-dark-ex-gray2 focus:ring-ex-gray3 dark:focus:ring-dark-ex-gray2 focus:border-ex-gray3 dark:focus:border-dark-ex-gray2',
                     disabled
-                        ? 'opacity-50 cursor-not-allowed bg-white dark:bg-dark-ex-white'
-                        : 'bg-white dark:bg-dark-ex-white cursor-pointer',
-                    'text-ex-black1 dark:text-ex-gray3'
+                        ? 'opacity-50 cursor-not-allowed bg-ex-white dark:bg-dark-ex-white'
+                        : 'bg-ex-white dark:bg-dark-ex-white cursor-pointer',
+                    'text-ex-black1 dark:text-dark-ex-black1'
                 ]"
             >
                 <option value="" disabled selected>{{ isFocused ? placeholder : '' }}</option>
@@ -92,17 +92,17 @@ const handleClear = () => {
                 :class="[
                     'absolute left-10 px-1 transition-all duration-200',
                     'cursor-text',
-                    'bg-white dark:bg-dark-ex-white',
+                    'bg-ex-white dark:bg-dark-ex-white',
                     error
-                        ? 'text-ex-danger'
-                        : 'text-ex-gray4 dark:text-dark-ex-gray4',
+                        ? 'text-ex-danger dark:text-dark-ex-danger'
+                        : 'text-ex-gray5 dark:text-dark-ex-gray5',
                     (isFocused || modelValue)
                         ? '-top-2.5 text-sm'
                         : 'top-3'
                 ]"
             >
                 {{ label }}
-                <span v-if="required" class="text-ex-error">*</span>
+                <span v-if="required" class="text-dark-ex-error">*</span>
             </label>
 
             <div v-if="icon" class="absolute left-3 top-1/2 -translate-y-1/2 text-ex-gray4 dark:text-dark-ex-gray4">
@@ -121,7 +121,7 @@ const handleClear = () => {
             </div>
         </div>
 
-        <div v-if="error" class="mt-1 text-sm text-ex-error">
+        <div v-if="error" class="mt-1 text-sm text-ex-danger dark:text-dark-ex-danger">
             {{ error }}
         </div>
 

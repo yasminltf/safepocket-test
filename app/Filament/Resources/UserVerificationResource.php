@@ -41,25 +41,25 @@ class UserVerificationResource extends Resource
                     ->relationship('user', 'name')
                     ->required()
                     ->searchable(),
-                
+
                 TextInput::make('phone_number')
                     ->tel()
                     ->maxLength(20)
                     ->disabled(),
-                
+
                 Toggle::make('phone_verified')
                     ->default(false)
                     ->disabled(),
-                
+
                 // Forms\Components\Textarea::make('address')
                 //     ->maxLength(255)
                 //     ->columnSpanFull()
                 //     ->disabled(),
-                
+
                 // Toggle::make('address_verified')
                 //     ->default(false)
                 //     ->disabled(),
-                
+
                 Select::make('id_type')
                     ->options([
                         'passport' => 'Passport',
@@ -67,35 +67,35 @@ class UserVerificationResource extends Resource
                         'national_id' => 'National ID Card',
                     ])
                     ->disabled(),
-                
+
                 TextInput::make('id_front_path')
                     ->label('ID Front Document')
                     ->disabled()
                     ->dehydrated(false)
                     ->helperText('Click the link below to view the document'),
-                
+
                 TextInput::make('id_back_path')
                     ->label('ID Back Document')
                     ->disabled()
                     ->dehydrated(false)
                     ->helperText('Click the link below to view the document'),
-                
+
                 TextInput::make('selfie_path')
                     ->label('Selfie Image')
                     ->disabled()
                     ->dehydrated(false)
                     ->helperText('Click the link below to view the image'),
-                
+
                 TextInput::make('selfie_video_path')
                     ->label('Selfie Video')
                     ->disabled()
                     ->dehydrated(false)
                     ->helperText('Click the link below to view the video'),
-                
+
                 // Toggle::make('biometric_verified')
                 //     ->default(false)
                 //     ->disabled(),
-                
+
                 Select::make('verification_status')
                     ->options([
                         'pending' => 'Pending',
@@ -103,12 +103,12 @@ class UserVerificationResource extends Resource
                         'rejected' => 'Rejected',
                     ])
                     ->default('pending'),
-                
+
                 Textarea::make('admin_comment')
                     ->maxLength(1000)
                     ->rows(3)
                     ->helperText('Admin comment for verification status'),
-                
+
                 // Select::make('stage')
                 //     ->options([
                 //         1 => 'Stage 1',
@@ -117,13 +117,13 @@ class UserVerificationResource extends Resource
                 //     ->default(1)
                 //     ->required()
                 //     ->disabled(),
-                
+
                 TextInput::make('max_transactions')
                     ->numeric()
                     ->default(3)
                     ->required()
                     ->disabled(),
-                
+
                 // Custom file viewer section
                 Section::make('Verification Files')
                     ->description('View uploaded verification documents and media')
@@ -132,19 +132,19 @@ class UserVerificationResource extends Resource
                             ->label('Verification Summary')
                             ->content(function ($record) {
                                 if (!$record) return 'No verification record';
-                                
+
                                 $files = [];
                                 if ($record->id_front_path && file_exists(storage_path('app/private/' . $record->id_front_path))) $files[] = 'ID Front';
                                 if ($record->id_back_path && file_exists(storage_path('app/private/' . $record->id_back_path))) $files[] = 'ID Back';
                                 if ($record->selfie_path && file_exists(storage_path('app/private/' . $record->selfie_path))) $files[] = 'Selfie';
                                 if ($record->selfie_video_path && file_exists(storage_path('app/private/' . $record->selfie_video_path))) $files[] = 'Selfie Video';
-                                
+
                                 $count = count($files);
                                 $status = $count > 0 ? "✅ {$count} file(s) uploaded" : "❌ No files uploaded";
-                                
+
                                 return "{$status}\nFiles: " . implode(', ', $files);
                             }),
-                        
+
                         Grid::make(2)
                             ->schema([
                                 // ID Front Document
@@ -177,7 +177,7 @@ class UserVerificationResource extends Resource
                                                 ->visible(fn ($record) => $record && $record->id_front_path && file_exists(storage_path('app/private/' . $record->id_front_path))),
                                         ]),
                                     ]),
-                                
+
                                 // ID Back Document
                                 Section::make('ID Back Document')
                                     ->schema([
@@ -208,7 +208,7 @@ class UserVerificationResource extends Resource
                                                 ->visible(fn ($record) => $record && $record->id_back_path && file_exists(storage_path('app/private/' . $record->id_back_path))),
                                         ]),
                                     ]),
-                                
+
                                 // Selfie Image
                                 Section::make('Selfie Image')
                                     ->schema([
@@ -239,7 +239,7 @@ class UserVerificationResource extends Resource
                                                 ->visible(fn ($record) => $record && $record->selfie_path && file_exists(storage_path('app/private/' . $record->selfie_path))),
                                         ]),
                                     ]),
-                                
+
                                 // Selfie Video
                                 Section::make('Selfie Video')
                                     ->schema([
@@ -271,6 +271,279 @@ class UserVerificationResource extends Resource
                                         ]),
                                     ]),
                             ]),
+                    ]),
+
+                // Address Verification Section
+                Section::make('Address Verification')
+                    ->description('View and manage user address verification')
+                    ->schema([
+                        Placeholder::make('address_summary')
+                            ->label('Address Status')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user) return 'No user record';
+                                
+                                $verificationAddress = $record->user->verificationAddress;
+                                if (!$verificationAddress) {
+                                    return "❌ No address verification submitted";
+                                }
+                                
+                                $status = match($verificationAddress->status) {
+                                    'pending' => '⏳ Pending Review',
+                                    'approved' => '✅ Approved',
+                                    'rejected' => '❌ Rejected',
+                                    default => '❓ Unknown Status'
+                                };
+                                
+                                $imageCount = $verificationAddress->image_paths ? count($verificationAddress->image_paths) : 0;
+                                
+                                return "{$status}\nAddress: {$verificationAddress->full_address}\nImages: {$imageCount} uploaded\nSubmitted: {$verificationAddress->created_at->format('Y-m-d H:i')}";
+                            }),
+                        
+                        // Address Details
+                        Section::make('Address Details')
+                            ->schema([
+                                Placeholder::make('address_details')
+                                    ->content(function ($record) {
+                                        if (!$record || !$record->user || !$record->user->verificationAddress) {
+                                            return 'No address verification submitted';
+                                        }
+                                        
+                                        $addr = $record->user->verificationAddress;
+                                        return "Street: {$addr->street_line}\nCity: {$addr->city}\nState: {$addr->state}\nZIP: {$addr->zip}\nCountry: {$addr->country->name}\nStatus: {$addr->status}";
+                                    }),
+                                
+                                // Address Verification Actions
+                                Actions::make([
+                                    Action::make('approve_address')
+                                        ->label('Approve Address')
+                                        ->icon('heroicon-o-check-circle')
+                                        ->color('success')
+                                        ->requiresConfirmation()
+                                        ->action(function ($record) {
+                                            if ($record->user && $record->user->verificationAddress) {
+                                                $record->user->verificationAddress->update([
+                                                    'status' => 'approved',
+                                                    'verified_at' => now(),
+                                                    'verified_by' => \Illuminate\Support\Facades\Auth::id(),
+                                                    'admin_comment' => 'Address approved by admin on ' . now()->format('Y-m-d H:i:s')
+                                                ]);
+                                                
+                                                // Update user level
+                                                $oldLevel = $record->user->user_level;
+                                                $record->updateUserLevel();
+                                                $newLevel = $record->user->fresh()->user_level;
+                                                
+                                                // Send notification to user
+                                                $record->createCustomNotification($record->user, [
+                                                    'type' => 'address_verification_approved',
+                                                    'title' => 'Address Verification Approved',
+                                                    'message' => 'Your address verification has been approved! This may unlock new features and increase your transaction limits.',
+                                                    'icon' => 'tick-circle',
+                                                    'action_buttons' => [
+                                                        [
+                                                            'text' => 'View Profile',
+                                                            'action' => 'navigate',
+                                                            'route' => 'profile.level',
+                                                            'style' => 'primary'
+                                                        ]
+                                                    ],
+                                                    'metadata' => [
+                                                        'verification_type' => 'address',
+                                                        'old_level' => $oldLevel,
+                                                        'new_level' => $newLevel,
+                                                        'approved_at' => now()->toISOString(),
+                                                        'admin_id' => \Illuminate\Support\Facades\Auth::id()
+                                                    ]
+                                                ]);
+                                                
+                                                \Filament\Notifications\Notification::make()
+                                                    ->title('Address verification approved successfully')
+                                                    ->success()
+                                                    ->send();
+                                            }
+                                        })
+                                        ->visible(fn ($record) => $record->user && $record->user->verificationAddress && $record->user->verificationAddress->status !== 'approved'),
+                                    
+                                    Action::make('reject_address')
+                                        ->label('Reject Address')
+                                        ->icon('heroicon-o-x-circle')
+                                        ->color('danger')
+                                        ->form([
+                                            Textarea::make('rejection_reason')
+                                                ->label('Rejection Reason')
+                                                ->placeholder('Please provide a reason for rejection...')
+                                                ->required()
+                                                ->rows(3)
+                                                ->maxLength(500)
+                                        ])
+                                        ->action(function ($record, array $data) {
+                                            if ($record->user && $record->user->verificationAddress) {
+                                                $record->user->verificationAddress->update([
+                                                    'status' => 'rejected',
+                                                    'admin_comment' => $data['rejection_reason'],
+                                                    'verified_by' => \Illuminate\Support\Facades\Auth::id(),
+                                                ]);
+                                                
+                                                // Update user level
+                                                $record->updateUserLevel();
+                                                
+                                                // Send notification to user
+                                                $record->createCustomNotification($record->user, [
+                                                    'type' => 'address_verification_rejected',
+                                                    'title' => 'Address Verification Rejected',
+                                                    'message' => 'Your address verification has been rejected. Reason: ' . $data['rejection_reason'] . '. You can submit a new verification from your profile.',
+                                                    'icon' => 'close-circle',
+                                                    'action_buttons' => [
+                                                        [
+                                                            'text' => 'Submit New Verification',
+                                                            'action' => 'navigate',
+                                                            'route' => 'profile.level',
+                                                            'style' => 'primary'
+                                                        ]
+                                                    ],
+                                                    'metadata' => [
+                                                        'verification_type' => 'address',
+                                                        'rejection_reason' => $data['rejection_reason'],
+                                                        'rejected_at' => now()->toISOString(),
+                                                        'admin_id' => \Illuminate\Support\Facades\Auth::id()
+                                                    ]
+                                                ]);
+                                                
+                                                \Filament\Notifications\Notification::make()
+                                                    ->title('Address verification rejected successfully')
+                                                    ->success()
+                                                    ->send();
+                                            }
+                                        })
+                                        ->visible(fn ($record) => $record->user && $record->user->verificationAddress && $record->user->verificationAddress->status !== 'rejected'),
+                                ])
+                                ->visible(fn ($record) => $record->user && $record->user->verificationAddress),
+                            ])
+                            ->visible(fn ($record) => $record->user && $record->user->verificationAddress),
+                        
+                        // Address Images Section
+                        Section::make('Address Verification Images')
+                            ->schema([
+                                Placeholder::make('address_images')
+                                    ->content(function ($record) {
+                                        if (!$record || !$record->user || !$record->user->verificationAddress) {
+                                            return 'No address verification submitted';
+                                        }
+                                        
+                                        $verificationAddress = $record->user->verificationAddress;
+                                        if (!$verificationAddress->image_paths || empty($verificationAddress->image_paths)) {
+                                            return 'No images uploaded';
+                                        }
+                                        
+                                        $imageLinks = [];
+                                        foreach ($verificationAddress->image_paths as $index => $imagePath) {
+                                            $path = storage_path('app/private/' . $imagePath);
+                                            if (file_exists($path)) {
+                                                $size = filesize($path);
+                                                $sizeFormatted = $size > 1024 * 1024 ? round($size / (1024 * 1024), 2) . ' MB' : round($size / 1024, 2) . ' KB';
+                                                $imageLinks[] = "Image " . ($index + 1) . ": {$sizeFormatted} - Click 'View Image " . ($index + 1) . "' to open";
+                                            }
+                                        }
+                                        
+                                        return count($imageLinks) . " images uploaded:\n" . implode("\n", $imageLinks);
+                                    }),
+                                
+                                // Static actions for first few images (simplified approach)
+                                Actions::make([
+                                    Action::make('view_address_image_1')
+                                        ->label('View Image 1')
+                                        ->icon('heroicon-o-eye')
+                                        ->color('primary')
+                                        ->url(function ($record) {
+                                            if ($record && $record->user && $record->user->verificationAddress && isset($record->user->verificationAddress->image_paths[0])) {
+                                                return route('admin.files', ['filename' => $record->user->verificationAddress->image_paths[0]]);
+                                            }
+                                            return '#';
+                                        })
+                                        ->openUrlInNewTab()
+                                        ->visible(fn ($record) => $record && $record->user && $record->user->verificationAddress && isset($record->user->verificationAddress->image_paths[0])),
+                                    
+                                    Action::make('view_address_image_2')
+                                        ->label('View Image 2')
+                                        ->icon('heroicon-o-eye')
+                                        ->color('primary')
+                                        ->url(function ($record) {
+                                            if ($record && $record->user && $record->user->verificationAddress && isset($record->user->verificationAddress->image_paths[1])) {
+                                                return route('admin.files', ['filename' => $record->user->verificationAddress->image_paths[1]]);
+                                            }
+                                            return '#';
+                                        })
+                                        ->openUrlInNewTab()
+                                        ->visible(fn ($record) => $record && $record->user && $record->user->verificationAddress && isset($record->user->verificationAddress->image_paths[1])),
+                                    
+                                    Action::make('view_address_image_3')
+                                        ->label('View Image 3')
+                                        ->icon('heroicon-o-eye')
+                                        ->color('primary')
+                                        ->url(function ($record) {
+                                            if ($record && $record->user && $record->user->verificationAddress && isset($record->user->verificationAddress->image_paths[2])) {
+                                                return route('admin.files', ['filename' => $record->user->verificationAddress->image_paths[2]]);
+                                            }
+                                            return '#';
+                                        })
+                                        ->openUrlInNewTab()
+                                        ->visible(fn ($record) => $record && $record->user && $record->user->verificationAddress && isset($record->user->verificationAddress->image_paths[2])),
+                                ]),
+                            ])
+                            ->visible(fn ($record) => $record->user && $record->user->verificationAddress),
+                    ]),
+                
+                // Level Management Section
+                Section::make('User Level Management')
+                    ->description('View and manage user level based on verification status')
+                    ->schema([
+                        Placeholder::make('level_comparison')
+                            ->label('Level Status')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user) return 'No user record';
+                                
+                                $currentLevel = $record->user->user_level;
+                                $calculatedLevel = $record->user_level; // This uses the getUserLevelAttribute accessor
+                                
+                                $levelMatch = $currentLevel === $calculatedLevel ? '✅' : '⚠️';
+                                
+                                return "Current Level: {$currentLevel}\nCalculated Level: {$calculatedLevel}\nStatus: {$levelMatch} " . 
+                                       ($currentLevel === $calculatedLevel ? 'Levels match' : 'Levels do not match - sync needed');
+                            }),
+                        
+                        Actions::make([
+                            Action::make('sync_user_level')
+                                ->label('Sync User Level')
+                                ->icon('heroicon-o-arrow-path')
+                                ->color('warning')
+                                ->requiresConfirmation()
+                                ->modalHeading('Sync User Level')
+                                ->modalDescription(function ($record) {
+                                    if (!$record || !$record->user) return 'No user record';
+                                    
+                                    $currentLevel = $record->user->user_level;
+                                    $calculatedLevel = $record->user_level;
+                                    
+                                    return "This will update the user's level from '{$currentLevel}' to '{$calculatedLevel}' based on their verification status.";
+                                })
+                                ->modalSubmitActionLabel('Yes, Sync Level')
+                                ->action(function ($record) {
+                                    if ($record->user) {
+                                        $oldLevel = $record->user->user_level;
+                                        $record->updateUserLevel();
+                                        $newLevel = $record->user->fresh()->user_level;
+                                        
+                                        \Filament\Notifications\Notification::make()
+                                            ->title("User level updated from '{$oldLevel}' to '{$newLevel}' successfully")
+                                            ->success()
+                                            ->send();
+                                    }
+                                })
+                                ->visible(function ($record) {
+                                    if (!$record || !$record->user) return false;
+                                    return $record->user->user_level !== $record->user_level;
+                                }),
+                        ]),
                     ])
             ]);
     }
@@ -283,12 +556,12 @@ class UserVerificationResource extends Resource
                     ->label('User')
                     ->searchable()
                     ->sortable(),
-                
+
                 Tables\Columns\TextColumn::make('user.email')
                     ->label('Email')
                     ->searchable()
                     ->toggleable(),
-                
+
                 Tables\Columns\TextColumn::make('user.user_level')
                     ->label('Current Level')
                     ->badge()
@@ -299,18 +572,18 @@ class UserVerificationResource extends Resource
                         'trusted_merchant' => 'success',
                         default => 'gray',
                     }),
-                
+
                 Tables\Columns\TextColumn::make('phone_number')
                     ->searchable()
                     ->toggleable(),
-                
+
                 // ToggleColumn::make('phone_verified')
                 //     ->label('Phone'),
                 // ToggleColumn::make('address_verified')
                 //     ->label('Address'),
                 // ToggleColumn::make('biometric_verified')
                 //     ->label('Biometric'),
-                
+
                 TextColumn::make('verification_status')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
@@ -319,12 +592,24 @@ class UserVerificationResource extends Resource
                         'rejected' => 'danger',
                         default => 'gray',
                     }),
-                
+
+                TextColumn::make('user.verificationAddress.status')
+                    ->label('Address Verification')
+                    ->badge()
+                    ->color(fn (?string $state): string => match ($state) {
+                        'pending' => 'warning',
+                        'approved' => 'success',
+                        'rejected' => 'danger',
+                        default => 'gray',
+                    })
+                    ->formatStateUsing(fn (?string $state): string => $state ? ucfirst($state) : 'Not Submitted')
+                    ->toggleable(),
+
                 TextColumn::make('id_type')
                     ->label('ID Type')
                     ->formatStateUsing(fn ($state) => ucfirst(str_replace('_', ' ', $state)))
                     ->toggleable(),
-                
+
                 TextColumn::make('stage')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
@@ -332,14 +617,14 @@ class UserVerificationResource extends Resource
                         '2' => 'success',
                         default => 'gray',
                     }),
-                
+
                 TextColumn::make('max_transactions'),
-                
+
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                
+
                 TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable()
@@ -378,14 +663,17 @@ class UserVerificationResource extends Resource
                             'verification_status' => 'approved',
                             'admin_comment' => 'Approved by admin on ' . now()->format('Y-m-d H:i:s')
                         ]);
-                        
+
                         // Update user level based on verification status
                         $record->updateUserLevel();
-                        
+
                         // Send notification to user
                         $record->sendVerificationApprovedNotification();
-                        
-                        return redirect()->back()->with('success', 'Verification approved successfully. User has been notified.');
+
+                        \Filament\Notifications\Notification::make()
+                            ->title('Verification approved successfully. User has been notified.')
+                            ->success()
+                            ->send();
                     })
                     ->visible(fn (UserVerification $record) => $record->verification_status !== 'approved'),
                 Tables\Actions\Action::make('reject_verification')
@@ -401,21 +689,55 @@ class UserVerificationResource extends Resource
                     ])
                     ->action(function (UserVerification $record, array $data) {
                         $rejectionReason = $data['rejection_reason'] ?? 'Rejected by admin on ' . now()->format('Y-m-d H:i:s');
-                        
+
                         $record->update([
                             'verification_status' => 'rejected',
                             'admin_comment' => $rejectionReason
                         ]);
-                        
+
                         // Update user level based on verification status
                         $record->updateUserLevel();
-                        
+
                         // Send notification to user
                         $record->sendVerificationRejectedNotification($rejectionReason);
-                        
-                        return redirect()->back()->with('success', 'Verification rejected. User has been notified.');
+
+                        \Filament\Notifications\Notification::make()
+                            ->title('Verification rejected. User has been notified.')
+                            ->success()
+                            ->send();
                     })
                     ->visible(fn (UserVerification $record) => $record->verification_status !== 'rejected'),
+                Tables\Actions\Action::make('sync_user_level')
+                    ->label('Sync Level')
+                    ->icon('heroicon-o-arrow-path')
+                    ->color('warning')
+                    ->requiresConfirmation()
+                    ->modalHeading('Sync User Level')
+                    ->modalDescription(function ($record) {
+                        if (!$record || !$record->user) return 'No user record';
+                        
+                        $currentLevel = $record->user->user_level;
+                        $calculatedLevel = $record->user_level;
+                        
+                        return "This will update the user's level from '{$currentLevel}' to '{$calculatedLevel}' based on their verification status.";
+                    })
+                    ->modalSubmitActionLabel('Yes, Sync Level')
+                    ->action(function ($record) {
+                        if ($record->user) {
+                            $oldLevel = $record->user->user_level;
+                            $record->updateUserLevel();
+                            $newLevel = $record->user->fresh()->user_level;
+                            
+                            \Filament\Notifications\Notification::make()
+                                ->title("User level updated from '{$oldLevel}' to '{$newLevel}' successfully")
+                                ->success()
+                                ->send();
+                        }
+                    })
+                    ->visible(function ($record) {
+                        if (!$record || !$record->user) return false;
+                        return $record->user->user_level !== $record->user_level;
+                    }),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -443,4 +765,4 @@ class UserVerificationResource extends Resource
     {
         return static::getModel()::where('biometric_verified', false)->count();
     }
-} 
+}
