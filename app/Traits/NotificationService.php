@@ -409,7 +409,7 @@ trait NotificationService
     }
 
     /**
-     * Create a buy request notification
+     * Create a buy request notification (when buyer wants to buy from seller)
      */
     public function createBuyRequestNotification(User $recipient, Transaction $transaction, $confirmation_deadline = null): Notification
     {
@@ -419,7 +419,7 @@ trait NotificationService
         return $this->createNotification($recipient, [
             'type' => Notification::TYPE_BUY_REQUEST,
             'title' => 'Buy Request',
-            'message' => "{$creator->name} wants to buy {$transaction->product->name} from you. Please confirm within {$deadlineText}.",
+            'message' => "{$creator->name} wants to buy {$transaction->product->title} from you. Please confirm within {$deadlineText}.",
             'icon' => 'shopping-cart',
             'action_buttons' => [
                 [
@@ -439,8 +439,46 @@ trait NotificationService
                 'creator_name' => $creator->name,
                 'creator_id' => $creator->id,
                 'creator_avatar' => $creator->avatar,
-                'product_name' => $transaction->product->name,
-                'amount' => $transaction->price,
+                'product_name' => $transaction->product->title,
+                'amount' => $transaction->product->price,
+                'confirmation_deadline' => $confirmation_deadline
+            ]
+        ]);
+    }
+
+    /**
+     * Create a sell request notification (when seller wants to sell to buyer)
+     */
+    public function createSellRequestNotification(User $recipient, Transaction $transaction, $confirmation_deadline = null): Notification
+    {
+        $creator = $transaction->creator;
+        $deadlineText = $confirmation_deadline ? $confirmation_deadline->diffForHumans() : '48 hours';
+        
+        return $this->createNotification($recipient, [
+            'type' => Notification::TYPE_TRANSACTION_REQUEST,
+            'title' => 'Sell Request', 
+            'message' => "{$creator->name} wants to sell {$transaction->product->title} to you. Please confirm within {$deadlineText}.",
+            'icon' => 'box-tick',
+            'action_buttons' => [
+                [
+                    'text' => 'Accept',
+                    'action' => 'transaction_confirm',
+                    'style' => 'primary'
+                ],
+                [
+                    'text' => 'Decline',
+                    'action' => 'transaction_cancel',
+                    'style' => 'secondary'
+                ]
+            ],
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'creator_name' => $creator->name,
+                'creator_id' => $creator->id,
+                'creator_avatar' => $creator->avatar,
+                'product_name' => $transaction->product->title,
+                'amount' => $transaction->product->price,
                 'confirmation_deadline' => $confirmation_deadline
             ]
         ]);
