@@ -293,7 +293,6 @@ const handleVerificationClick = () => {
                     <span class="text-ex-black1 dark:text-white text-lg">{{ t('profile.address') }}</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span :class="addressStatus.class">{{ addressStatus.text }}</span>
                     <div class="text-ex-black3 dark:text-dark-ex-black3 ml-2 mt-2">
                         <Icon name="arrow-right-1" size="xl" />
                     </div>
