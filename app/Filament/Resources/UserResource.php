@@ -206,7 +206,7 @@ class UserResource extends Resource
 
                 Tables\Columns\IconColumn::make('biometric_verified')
                     ->label('Biometric')
-                    ->getStateUsing(fn($record) => $record->verification?->biometric_verified ?? false)
+                    ->getStateUsing(fn($record) => $record->verification?->verification_status === 'approved' ?? false)
                     ->boolean()
                     ->icon(fn ($state) => $state ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
                     ->color(fn ($state) => $state ? 'success' : 'danger')
@@ -269,8 +269,8 @@ class UserResource extends Resource
                 TernaryFilter::make('biometric_verified')
                     ->label('Biometric Verified')
                     ->queries(
-                        true: fn (Builder $query) => $query->whereHas('verification', fn ($q) => $q->where('biometric_verified', true)),
-                        false: fn (Builder $query) => $query->whereDoesntHave('verification')->orWhereHas('verification', fn ($q) => $q->where('biometric_verified', false)),
+                        true: fn (Builder $query) => $query->whereHas('verification', fn ($q) => $q->where('verification_status', 'approved')),
+                        false: fn (Builder $query) => $query->whereDoesntHave('verification')->orWhereHas('verification', fn ($q) => $q->where('verification_status', 'pending')),
                     ),
 
                 TernaryFilter::make('is_trusted_merchant')
@@ -283,8 +283,55 @@ class UserResource extends Resource
             ])
             ->actions([
                 ActionGroup::make([
-                    Tables\Actions\ViewAction::make(),
-                    Tables\Actions\EditAction::make(),
+                    // Tables\Actions\ViewAction::make(),
+                    // Tables\Actions\EditAction::make(),
+
+                    Action::make('verify address')
+                        ->label('Verify Address')
+                        ->icon('heroicon-o-map-pin')
+                        ->color('info')
+                        ->action(function ($record) {
+                            $record->addresses->where('status', 'pending')->each(function ($address) {
+                                $address->update([
+                                    'status' => 'verified',
+                                ]);
+                            });
+
+                            $record->verification->updateUserLevel();
+                        }),
+
+                    Action::make('verify email')
+                        ->label('Verify Email')
+                        ->icon('heroicon-o-envelope')
+                        ->color('info')
+                        ->action(function ($record) {
+                            $record->email_verified_at = now();
+
+                            $record->verification->updateUserLevel();
+                            
+                            \Filament\Notifications\Notification::make()
+                                ->title('Email Verified')
+                                ->success()
+                                ->send();
+                        }),
+
+                    Action::make('verify mobile')
+                        ->label('Verify Mobile')
+                        ->icon('heroicon-o-phone')
+                        ->color('info')
+                        ->action(function ($record) {
+                            $record->phoneVerification->update([
+                                'verified' => true,
+                            ]);
+
+                            $record->verification->updateUserLevel();
+                            
+                            \Filament\Notifications\Notification::make()
+                                ->title('Mobile Verified')
+                                ->success()
+                                ->send();
+
+                        }),
                     
                     Action::make('approve_trusted_merchant')
                         ->label('Approve Trusted Merchant')
@@ -423,14 +470,14 @@ class UserResource extends Resource
 
                                 Infolists\Components\IconEntry::make('biometric_verified')
                                     ->label('Biometric Verified')
-                                    ->getStateUsing(fn($record) => $record->verification?->biometric_verified ?? false)
+                                    ->getStateUsing(fn($record) => $record->verification?->verification_status === 'approved' ?? false)
                                     ->boolean()
                                     ->icon(fn ($state) => $state ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
                                     ->color(fn ($state) => $state ? 'success' : 'danger'),
 
                                 Infolists\Components\IconEntry::make('address_verified')
                                     ->label('Address Verified')
-                                    ->getStateUsing(fn($record) => $record->verification?->address_verified ?? false)
+                                    ->getStateUsing(fn($record) => $record->addresses->where('status', 'verified')->count() > 0 ?? false)
                                     ->boolean()
                                     ->icon(fn ($state) => $state ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
                                     ->color(fn ($state) => $state ? 'success' : 'danger'),

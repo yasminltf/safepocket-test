@@ -51,14 +51,14 @@ class UserVerificationResource extends Resource
                     ->default(false)
                     ->disabled(),
                 
-                Forms\Components\Textarea::make('address')
-                    ->maxLength(255)
-                    ->columnSpanFull()
-                    ->disabled(),
+                // Forms\Components\Textarea::make('address')
+                //     ->maxLength(255)
+                //     ->columnSpanFull()
+                //     ->disabled(),
                 
-                Toggle::make('address_verified')
-                    ->default(false)
-                    ->disabled(),
+                // Toggle::make('address_verified')
+                //     ->default(false)
+                //     ->disabled(),
                 
                 Select::make('id_type')
                     ->options([
@@ -92,9 +92,9 @@ class UserVerificationResource extends Resource
                     ->dehydrated(false)
                     ->helperText('Click the link below to view the video'),
                 
-                Toggle::make('biometric_verified')
-                    ->default(false)
-                    ->disabled(),
+                // Toggle::make('biometric_verified')
+                //     ->default(false)
+                //     ->disabled(),
                 
                 Select::make('verification_status')
                     ->options([
@@ -109,14 +109,14 @@ class UserVerificationResource extends Resource
                     ->rows(3)
                     ->helperText('Admin comment for verification status'),
                 
-                Select::make('stage')
-                    ->options([
-                        1 => 'Stage 1',
-                        2 => 'Stage 2',
-                    ])
-                    ->default(1)
-                    ->required()
-                    ->disabled(),
+                // Select::make('stage')
+                //     ->options([
+                //         1 => 'Stage 1',
+                //         2 => 'Stage 2',
+                //     ])
+                //     ->default(1)
+                //     ->required()
+                //     ->disabled(),
                 
                 TextInput::make('max_transactions')
                     ->numeric()
@@ -271,7 +271,7 @@ class UserVerificationResource extends Resource
                                         ]),
                                     ]),
                             ]),
-                    ]),
+                    ])
             ]);
     }
 
@@ -304,12 +304,12 @@ class UserVerificationResource extends Resource
                     ->searchable()
                     ->toggleable(),
                 
-                ToggleColumn::make('phone_verified')
-                    ->label('Phone'),
-                ToggleColumn::make('address_verified')
-                    ->label('Address'),
-                ToggleColumn::make('biometric_verified')
-                    ->label('Biometric'),
+                // ToggleColumn::make('phone_verified')
+                //     ->label('Phone'),
+                // ToggleColumn::make('address_verified')
+                //     ->label('Address'),
+                // ToggleColumn::make('biometric_verified')
+                //     ->label('Biometric'),
                 
                 TextColumn::make('verification_status')
                     ->badge()
@@ -345,22 +345,24 @@ class UserVerificationResource extends Resource
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->filters([
-                Tables\Filters\SelectFilter::make('stage')
-                    ->options([
-                        1 => 'Stage 1',
-                        2 => 'Stage 2',
-                    ]),
-                Tables\Filters\TernaryFilter::make('phone_verified'),
-                Tables\Filters\TernaryFilter::make('address_verified'),
-                Tables\Filters\TernaryFilter::make('biometric_verified'),
-                Tables\Filters\SelectFilter::make('verification_status')
-                    ->options([
-                        'pending' => 'Pending',
-                        'approved' => 'Approved',
-                        'rejected' => 'Rejected',
-                    ]),
-            ])
+            // ->filters([
+            //     Tables\Filters\SelectFilter::make('user_level')
+            //         ->options([
+            //             'starter' => 'Starter',
+            //             'intermediate' => 'Intermediate',
+            //             'advanced' => 'Advanced',
+            //             'trusted_merchant' => 'Trusted Merchant',
+            //         ]),
+            //     Tables\Filters\TernaryFilter::make('phone_verified'),
+            //     // Tables\Filters\TernaryFilter::make('address_verified'),
+            //     // Tables\Filters\TernaryFilter::make('biometric_verified'),
+            //     Tables\Filters\SelectFilter::make('verification_status')
+            //         ->options([
+            //             'pending' => 'Pending',
+            //             'approved' => 'Approved',
+            //             'rejected' => 'Rejected',
+            //         ]),
+            // ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
                 Tables\Actions\Action::make('approve_verification')
