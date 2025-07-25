@@ -315,8 +315,12 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
              class="relative w-full mt-[60px] z-[1]">
         <div class="relative rounded-[50px] z-[1] flex px-2.5 py-3.5 flex-col items-center justify-center w-full text-center gap-4 bg-gradient-to-t from-[#c5ffef5c] to-[#51FFE2]">
             <span class="flex items-center justify-center w-full rounded-[50px]">
-                <img src="/images/landing/faq.png" alt="Low Transaction Fees"
-                     class="w-full h-full object-cover" />
+<!--                <img src="/images/landing/faq.png" alt="Low Transaction Fees"-->
+<!--                     class="w-full h-full object-cover" />-->
+                <video width="640" height="360" controls>
+                    <source src="/images/landing/explainer_video.mp4" type="video/mp4" />
+                    Your browser does not support the video tag.
+                </video>
             </span>
             <div class="flex flex-col items-center w-full text-center">
                 <h2 class="text-[26px] font-bold text-[#0C2828]">
