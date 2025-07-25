@@ -239,7 +239,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             class="payment-method-box2 ml-auto h-[21vw] max-h-[340px] mt-auto w-[clamp(200px,17vw,250px)] min-h-[250px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] py-[clamp(12px,2vw,32px)] px-[clamp(14px,2vw,32px)] text-center border-2 border-[#00FFB73D]/30">
                             <div class="w-[clamp(100px,8vw,128px)] mb-2.5 mx-auto">
                                 <img src="/images/landing/payment-methods/invoice.svg" alt="Payment By Invoice"
-                                     class="w-full h-max-[80px] object-contain" />
+                                     class="w-full max-h-[80px] object-contain" />
                             </div>
                             <h3 class="text-[clamp(16px,1.4vw,20px)] font-bold text-[#1E1E1E] mb-3">{{ paymentMethods[1].title }}</h3>
                             <p class="text-[clamp(14px,1.15vw,16px)] text-[#1E1E1E]/70">
