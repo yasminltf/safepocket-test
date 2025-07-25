@@ -254,8 +254,12 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         class="left-side-animate bg-gradient-to-b from-[#51FFE2]/80 to-[#C5FFEF]/0 backdrop-blur-md rounded-[48px] p-3 h-full">
                         <!-- Image Container -->
                         <div class="rounded-[32px] w-full h-1/2 overflow-hidden mb-8 aspect-[4/3]">
-                            <img src="/images/landing/faq.png" alt="Low Transaction Fees"
-                                 class="w-full h-full object-cover" />
+<!--                            <img src="/images/landing/faq.png" alt="Low Transaction Fees"-->
+<!--                                 class="w-full h-full object-cover" />-->
+                            <video width="640" height="360" controls>
+                                <source src="/images/landing/explainer_video.mp4" type="video/mp4" />
+                                Your browser does not support the video tag.
+                            </video>
                         </div>
 
                         <!-- Content -->
