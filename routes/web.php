@@ -70,6 +70,8 @@ Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSucce
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     Route::get('/chat/{transactionId}', [ChatController::class, 'show'])->name('chat.show');
     Route::post('/chat/{transactionId}/message', [ChatController::class, 'sendMessage'])->name('chat.send');
+    Route::post('/chat/{transactionId}/files', [ChatController::class, 'sendFiles'])->name('chat.send.files');
+    Route::get('/api/chat-files/{filePath}', [ChatController::class, 'getChatFile'])->name('chat.files.get')->where('filePath', '.*');
     Route::get('/chat/transaction/{referenceCode}', [ChatController::class, 'createOrGetChat'])->name('chat.transaction');
     Route::get('/transaction/{referenceCode}/edit', [TransactionController::class, 'edit'])->name('transaction.edit');
     Route::put('/transaction/{referenceCode}', [TransactionController::class, 'update'])->name('transaction.update');
@@ -91,6 +93,9 @@ Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSucce
     Route::get('/api/bank-accounts', [\App\Http\Controllers\BankAccountController::class, 'index'])->name('api.bank-accounts.index');
     Route::post('/api/bank-accounts', [\App\Http\Controllers\BankAccountController::class, 'store'])->name('api.bank-accounts.store');
     Route::delete('/api/bank-accounts/{bankAccount}', [\App\Http\Controllers\BankAccountController::class, 'destroy'])->name('api.bank-accounts.destroy');
+    Route::get('/api/addresses', [ProfileController::class, 'getAddressesApi'])->name('api.addresses.index');
+    Route::post('/api/verification-address', [ProfileController::class, 'storeVerificationAddress'])->name('api.verification-address.store');
+    Route::get('/api/verification-address', [ProfileController::class, 'getVerificationAddressApi'])->name('api.verification-address.show');
     Route::get('/profile/passport-verification', [ProfileController::class, 'passportVerification'])->name('profile.passport-verification');
     Route::get('/profile/national-id-verification', [ProfileController::class, 'nationalIdVerification'])->name('profile.national-id-verification');
     Route::get('/profile/driver-license-verification', [ProfileController::class, 'driverLicenseVerification'])->name('profile.driver-license-verification');

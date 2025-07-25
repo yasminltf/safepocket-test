@@ -1,11 +1,13 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import PhoneModal from '@/Components/Modals/PhoneModal.vue';
+import AddressVerificationModal from '@/Components/Modals/AddressVerificationModal.vue';
+import axios from 'axios';
 
 const { t } = useI18n();
 
@@ -22,39 +24,52 @@ const props = defineProps({
             biometric: false,
             address: false
         })
+    },
+    countries: {
+        type: Array,
+        default: () => []
     }
 });
 
 const expandedLevel = ref('starter');
 const showPhoneModal = ref(false);
 const showBiometricModal = ref(false);
+const showAddressVerificationModal = ref(false);
+const verificationAddress = ref(null);
+const isLoadingAddress = ref(false);
+
+// Load verification address data
+const loadVerificationAddress = async () => {
+    try {
+        isLoadingAddress.value = true;
+        const response = await axios.get('/api/verification-address');
+        verificationAddress.value = response.data.verification_address;
+    } catch (error) {
+        console.error('Error loading verification address:', error);
+    } finally {
+        isLoadingAddress.value = false;
+    }
+};
+
+// Handle address verification submission
+const handleAddressVerificationSubmit = async () => {
+    await loadVerificationAddress();
+    // You might want to show a success message here
+};
+
+// Load data on mount
+onMounted(() => {
+    loadVerificationAddress();
+});
 
 // Calculate user's actual level based on verification status
 const calculateUserLevel = () => {
-    // const { email, phone, biometric, address } = props.verificationStatus;
-    
-    // // Check if user is trusted merchant (this would come from backend)
-    // if (props.userLevel === 'trusted_merchant') {
-    //     return 4;
-    // }
-    
-    // // Check verification requirements for each level
-    // if (phone && biometric && address) {
-    //     return 3; // Advanced
-    // } else if (email && phone) {
-    //     return 2; // Intermediate
-    // } else if (phone) {
-    //     return 1; // Basic/Starter
-    // } else {
-    //     return 1; // Basic/Starter (default)
-    // }
-
     if (props.userLevel === 'trusted_merchant') {
         return 4;
     }
 
     if (props.userLevel === 'advanced') {
-        return 4;
+        return 3;
     }
 
     if (props.userLevel === 'intermediate') {
@@ -69,12 +84,12 @@ const calculateUserLevel = () => {
 const userLevel = ref(calculateUserLevel());
 
 const getIconClass = (levelId) => {
-    if (userLevel.value === levelId) {
-        // Current level - white/active color
-        return 'dark:text-dark-ex-black3 text-ex-black3';
-    } else if (userLevel.value > levelId) {
-        // Completed level - green color
+    if (userLevel.value >= levelId) {
+        // Current or completed level - green color (achieved)
         return 'dark:text-ex-success text-ex-success';
+    } else if (userLevel.value + 1 === levelId) {
+        // Next level to reach - white/active color
+        return 'dark:text-dark-ex-black3 text-ex-black3';
     } else {
         // Future level - gray color
         return 'dark:text-dark-ex-gray4 text-ex-gray4';
@@ -82,12 +97,12 @@ const getIconClass = (levelId) => {
 };
 
 const getTextClass = (levelId) => {
-    if (userLevel.value === levelId) {
-        // Current level - white/active color
-        return 'dark:text-dark-ex-black3 text-ex-black3';
-    } else if (userLevel.value > levelId) {
-        // Completed level - green color
+    if (userLevel.value >= levelId) {
+        // Current or completed level - green color (achieved)
         return 'dark:text-ex-success text-ex-success';
+    } else if (userLevel.value + 1 === levelId) {
+        // Next level to reach - white/active color
+        return 'dark:text-dark-ex-black3 text-ex-black3';
     } else {
         // Future level - gray color
         return 'dark:text-dark-ex-gray4 text-ex-gray4';
@@ -244,16 +259,58 @@ const toggleLevel = (levelId) => {
                                         <!-- Address Verification -->
                                         <div v-if="props.verificationStatus.address" class="ml-16 p-4 dark:bg-dark-ex-white bg-ex-black1 border border-dark-ex-gray3 rounded-xl flex items-center justify-between">
                                             <div class="flex items-center gap-3">
-                                                <div class="dark:text-dark-ex-gray5 text-ex-gray5 mt-2"><Icon name="location" size="xl" /></div>
+                                                <div class="dark:text-dark-ex-gray5 text-ex-gray5 mt-2">
+                                                    <Icon name="Location-3" size="xl" />
+                                                </div>
                                                 <span class="text-white">{{ t('level.addressVerification') }}</span>
                                             </div>
                                             <span class="text-ex-success font-semibold">{{ t('common.done') }}</span>
                                         </div>
-                                        <Link v-else :href="route('profile.address')"
-                                            class="ml-16 w-[calc(100%-64px)] p-4 dark:bg-dark-ex-black4 bg-ex-white border border-dark-ex-gray3 rounded-xl flex items-center justify-center">
+                                        <div v-else-if="verificationAddress && verificationAddress.status === 'pending'" class="ml-16 p-4 dark:bg-dark-ex-white bg-ex-black1 border border-dark-ex-gray3 rounded-xl flex items-center justify-between">
+                                            <div class="flex items-center gap-3">
+                                                <div class="dark:text-dark-ex-gray5 text-ex-gray5 mt-2">
+                                                    <Icon name="Location-3" size="xl" />
+                                                </div>
+                                                <span class="text-white">{{ t('level.addressVerification') }}</span>
+                                            </div>
+                                            <span class="text-ex-warning font-semibold">{{ t('common.pending') }}</span>
+                                        </div>
+                                        <div v-else-if="verificationAddress && verificationAddress.status === 'rejected'" class="ml-16 space-y-3">
+                                            <!-- Rejected Status Display -->
+                                            <div class="p-4 dark:bg-dark-ex-white bg-ex-black1 border border-ex-error rounded-xl flex items-center justify-between">
+                                                <div class="flex items-center gap-3">
+                                                    <div class="dark:text-dark-ex-gray5 text-ex-gray5 mt-2">
+                                                        <Icon name="Location-3" size="xl" />
+                                                    </div>
+                                                    <div>
+                                                        <span class="text-white block">{{ t('level.addressVerification') }}</span>
+                                                        <span class="text-ex-error text-sm" v-if="verificationAddress.admin_comment">{{ verificationAddress.admin_comment }}</span>
+                                                    </div>
+                                                </div>
+                                                <span class="text-ex-error font-semibold">{{ t('verification.status.rejected') }}</span>
+                                            </div>
+                                            <!-- Submit New Verification Button -->
+                                            <button @click="showAddressVerificationModal = true"
+                                                :disabled="isLoadingAddress"
+                                                class="w-full p-4 dark:bg-dark-ex-black4 bg-ex-white border border-dark-ex-gray3 rounded-xl flex items-center justify-center"
+                                                :class="{ 'opacity-50': isLoadingAddress }">
+                                                <div v-if="isLoadingAddress" class="animate-spin mr-2">
+                                                    <Icon name="Loading-3" size="sm" />
+                                                </div>
+                                                <span class="text-dark-ex-gray1 font-semibold">{{ t('level.submitNewVerification') }}</span>
+                                                <Icon name="arrow-right-1" size="xl" class="text-dark-ex-gray5 ml-2" />
+                                            </button>
+                                        </div>
+                                        <button v-else @click="showAddressVerificationModal = true"
+                                            :disabled="isLoadingAddress"
+                                            class="ml-16 w-[calc(100%-64px)] p-4 dark:bg-dark-ex-black4 bg-ex-white border border-dark-ex-gray3 rounded-xl flex items-center justify-center"
+                                            :class="{ 'opacity-50': isLoadingAddress }">
+                                            <div v-if="isLoadingAddress" class="animate-spin mr-2">
+                                                <Icon name="Loading-3" size="sm" />
+                                            </div>
                                             <span class="text-dark-ex-gray1 font-semibold">{{ t('level.addressVerification') }}</span>
-                                            <Icon name="arrow-right-1" size="xl" class="text-dark-ex-gray5" />
-                                        </Link>
+                                            <Icon name="arrow-right-1" size="xl" class="text-dark-ex-gray5 ml-2" />
+                                        </button>
                                         
                                         <!-- Biometric Verification -->
                                         <div v-if="props.verificationStatus.biometric" class="ml-16 p-4 dark:bg-dark-ex-white bg-ex-black1 border border-dark-ex-gray3 rounded-xl flex items-center justify-between">
@@ -307,6 +364,12 @@ const toggleLevel = (levelId) => {
 
         <!-- Phone Modal -->
         <PhoneModal v-model:show="showPhoneModal" />
+        <AddressVerificationModal 
+            v-model:show="showAddressVerificationModal" 
+            :countries="countries"
+            :initial-data="verificationAddress || {}" 
+            @submit="handleAddressVerificationSubmit" 
+        />
     </AppLayout>
 </template>
 

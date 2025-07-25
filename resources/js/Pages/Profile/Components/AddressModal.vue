@@ -15,6 +15,10 @@ const props = defineProps({
     countries: {
         type: Array,
         default: () => []
+    },
+    isLoading: {
+        type: Boolean,
+        default: false
     }
 });
 
@@ -33,6 +37,7 @@ const form = ref({
 });
 
 const handleSubmit = () => {
+    if (props.isLoading) return;
     emit('submit', { ...form.value });
 };
 </script>
@@ -47,6 +52,7 @@ const handleSubmit = () => {
                     :placeholder="$t('address.delivery.title2')"
                     icon="Document-3"
                     :label="$t('address.delivery.title2')"
+                    :disabled="isLoading"
                     required
                 />
 
@@ -56,6 +62,7 @@ const handleSubmit = () => {
                     :placeholder="$t('address.delivery.recipientName')"
                     icon="Profile-3"
                     :label="$t('address.delivery.recipientName')"
+                    :disabled="isLoading"
                     required
                 />
 
@@ -65,6 +72,7 @@ const handleSubmit = () => {
                     :placeholder="$t('address.delivery.recipientPhone')"
                     icon="Call-3"
                     :label="$t('address.delivery.recipientPhone')"
+                    :disabled="isLoading"
                     required
                 />
 
@@ -74,6 +82,7 @@ const handleSubmit = () => {
                     :placeholder="$t('address.country')"
                     icon="Location-3"
                     :label="$t('address.country')"
+                    :disabled="isLoading"
                     required
                 />
 
@@ -83,6 +92,7 @@ const handleSubmit = () => {
                     :placeholder="$t('address.state')"
                     icon="Location-3"
                     :label="$t('address.state')"
+                    :disabled="isLoading"
                     required
                 />
 
@@ -92,6 +102,7 @@ const handleSubmit = () => {
                     :placeholder="$t('address.city')"
                     icon="Location-3"
                     :label="$t('address.city')"
+                    :disabled="isLoading"
                     required
                 />
 
@@ -101,6 +112,7 @@ const handleSubmit = () => {
                     :placeholder="$t('address.zipCode')"
                     icon="Location-3"
                     :label="$t('address.zipCode')"
+                    :disabled="isLoading"
                     required
                 />
 
@@ -110,12 +122,18 @@ const handleSubmit = () => {
                     :placeholder="$t('address.streetLine')"
                     icon="Location-3"
                     :label="$t('address.streetLine')"
+                    :disabled="isLoading"
                     required
                 />
 
                 <button type="submit"
-                    class="w-full bg-ex-success text-white rounded-xl py-4 font-semibold mt-6">
-                    {{ $t('common.save') }}
+                    :disabled="isLoading"
+                    :class="{ 'opacity-50 cursor-not-allowed': isLoading }"
+                    class="w-full bg-ex-success text-white rounded-xl py-4 font-semibold mt-6 flex items-center justify-center gap-2">
+                    <div v-if="isLoading" class="animate-spin">
+                        <Icon name="Loading-3" size="lg" />
+                    </div>
+                    {{ isLoading ? $t('common.loading') : $t('common.save') }}
                 </button>
             </form>
         </div>

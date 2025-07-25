@@ -161,7 +161,7 @@ const handleTransactionClick = (transaction) => {
                             @click="handleTransactionClick(tx)"
                             class="bg-ex-gray1 dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 p-4 rounded-2xl flex items-center cursor-pointer hover:bg-ex-gray2 dark:hover:bg-ex-black2 transition-colors duration-200">
                             <span class="mr-4">
-                                <div v-if="tx.type === 'deposit'" class="text-ex-warning">
+                                <div v-if="tx.type === 'deposit' || tx.type === 'payment_received'" class="text-ex-warning">
                                     <Icon name="Arrow---Down" size="xl" />
                                 </div>
                                 <div v-else class="text-ex-warning">
@@ -174,7 +174,7 @@ const handleTransactionClick = (transaction) => {
                             </div>
                             <div class="flex flex-col items-end">
                                 <span class="text-ex-gray5 dark:text-ex-gray5">
-                                    {{ tx.type === 'deposit' ? '+' : '-' }} {{ $t('currency.euro') }}{{ tx.amount }}
+                                    {{ (tx.type === 'deposit' || tx.type === 'payment_received') ? '+' : '-' }} {{ $t('currency.euro') }}{{ Math.abs(parseFloat(tx.amount.replace(',', ''))) }}
                                 </span>
                                 <span class="text-ex-warning">{{ $t('wallet.index.pending') }}</span>
                             </div>
@@ -193,7 +193,7 @@ const handleTransactionClick = (transaction) => {
                             @click="handleTransactionClick(tx)"
                             class="bg-ex-gray1 dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 p-4 rounded-2xl flex items-center cursor-pointer hover:bg-ex-gray2 dark:hover:bg-ex-black2 transition-colors duration-200">
                             <span class="mr-4">
-                                <div v-if="tx.type === 'deposit'" class="text-ex-success">
+                                <div v-if="tx.type === 'deposit' || tx.type === 'payment_received'" class="text-ex-success">
                                     <Icon name="Arrow---Down" size="xl" />
                                 </div>
                                 <div v-else class="text-ex-error">
@@ -205,7 +205,7 @@ const handleTransactionClick = (transaction) => {
                                 <div class="text-ex-gray5 dark:text-ex-gray5 text-sm">{{ tx.date }}</div>
                             </div>
                             <div class="text-ex-gray1">
-                                {{ tx.type === 'deposit' ? '+' : '-' }} {{ $t('currency.euro') }}{{ tx.amount }}
+                                {{ (tx.type === 'deposit' || tx.type === 'payment_received') ? '+' : '-' }} {{ $t('currency.euro') }}{{ Math.abs(parseFloat(tx.amount.replace(',', ''))) }}
                             </div>
                         </div>
                     </div>

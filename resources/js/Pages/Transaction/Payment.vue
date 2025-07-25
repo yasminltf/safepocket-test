@@ -16,6 +16,10 @@ const props = defineProps({
     userWalletBalance: {
         type: Number,
         default: 0
+    },
+    pinEnabled: {
+        type: Boolean,
+        default: false
     }
 });
 
@@ -110,6 +114,7 @@ const formatPrice = (price) => {
             :show="showPaymentModal"
             :transaction="transaction"
             :user-wallet-balance="userWalletBalance"
+            :pin-enabled="pinEnabled"
             @close="closePaymentModal"
             @payment-success="handlePaymentSuccess"
         />

@@ -56,7 +56,7 @@ class WalletController extends Controller
                     'name' => $this->getWalletTransactionName($walletTx),
                     'phone' => '',
                     'date' => $walletTx->created_at->format('Y M d H:i'),
-                    'amount' => number_format(abs($walletTx->amount), 2),
+                    'amount' => number_format($walletTx->amount, 2), // Keep the sign for proper display
                     'type' => $walletTx->type,
                     'status' => 'pending',
                     'description' => $walletTx->description,
@@ -79,7 +79,7 @@ class WalletController extends Controller
                     'name' => $this->getWalletTransactionName($walletTx),
                     'phone' => '',
                     'date' => $walletTx->created_at->format('Y M d H:i'),
-                    'amount' => number_format(abs($walletTx->amount), 2),
+                    'amount' => number_format($walletTx->amount, 2), // Keep the sign for proper display
                     'type' => $walletTx->type,
                     'status' => 'completed',
                     'description' => $walletTx->description,
@@ -136,6 +136,10 @@ class WalletController extends Controller
                 return $walletTx->relatedTransaction ? 
                     'Payment to ' . $walletTx->relatedTransaction->seller->name : 
                     'Transaction Payment';
+            case 'payment_received':
+                return $walletTx->relatedTransaction ? 
+                    'Payment from ' . $walletTx->relatedTransaction->buyer->name : 
+                    'Payment Received';
             case 'transaction_refund':
                 return 'Transaction Refund';
             default:

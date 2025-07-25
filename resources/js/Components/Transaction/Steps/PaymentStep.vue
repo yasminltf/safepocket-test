@@ -54,7 +54,7 @@ const getPaymentStatus = () => {
         case 'shipped':
         case 'delivered':
         case 'successful':
-            return `$${props.transaction.product?.price || props.transaction.price} ${t('payment.paid')}`;
+            return `${t('currency.euro')}${props.transaction.product?.price || props.transaction.price} ${t('payment.paid')}`;
         case 'canceled':
         case 'expired':
             return t('payment.cancelledToPay');
@@ -155,7 +155,7 @@ const canExpandStep = () => {
         <!-- Step Content -->
         <div v-if="isExpanded && canExpandStep()" class="ml-8 space-y-4">
             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
-                {{ $t('chat.steps.buyerMustPay') }} ${{ transaction.price }} {{ $t('chat.steps.by') }} {{ getStepDeadline() }}.
+                {{ $t('chat.steps.buyerMustPay') }} {{ $t('currency.euro') }}{{ transaction.price }} {{ $t('chat.steps.by') }} {{ getStepDeadline() }}.
             </div>
             
             <!-- Payment User -->
@@ -181,7 +181,7 @@ const canExpandStep = () => {
             <div v-if="shouldShowActionButtons()" class="flex gap-2 justify-center mt-4">
                 <Link :href="route('transaction.payment', transaction.reference_code)" 
                       class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl text-center">
-                    {{ $t('chat.steps.pay') }} ${{ transaction.price }}
+                                            {{ $t('chat.steps.pay') }} {{ $t('currency.euro') }}{{ transaction.price }}
                 </Link>
                 <button class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
                     {{ $t('common.cancel') }}

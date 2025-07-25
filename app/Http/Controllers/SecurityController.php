@@ -147,7 +147,10 @@ class SecurityController extends Controller
         $user->pin_enabled = true;
         $user->save();
 
-        return redirect()->route('profile.security')->with('message', 'PIN set successfully');
+        return response()->json([
+            'success' => true,
+            'message' => 'PIN set successfully'
+        ]);
     }
 
     public function validatePin(Request $request)

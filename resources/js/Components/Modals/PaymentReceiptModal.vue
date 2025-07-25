@@ -54,7 +54,7 @@ const formatDate = (date) => {
                     <div class="flex justify-between items-center">
                         <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('payment.amountPaid') }}:</span>
                         <span class="font-semibold text-ex-black1 dark:text-dark-ex-black1">
-                            ${{ transaction.product?.price || transaction.price }}
+                            {{ $t('currency.euro') }}{{ transaction.product?.price || transaction.price }}
                         </span>
                     </div>
                     

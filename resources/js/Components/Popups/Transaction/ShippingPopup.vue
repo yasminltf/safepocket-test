@@ -108,8 +108,8 @@ const save = () => {
 </script>
 
 <template>
-    <BaseModal 
-        :show="show" 
+    <BaseModal
+        :show="show"
         :title="t('transaction.shippingPopup.title')"
         :subtitle="t('transaction.shippingPopup.subtitle')"
         @update:show="$emit('close')"
@@ -118,14 +118,14 @@ const save = () => {
             <div>
                 <h3 class="text-xl font-bold mb-4">{{ t('transaction.shippingPopup.shippingCost') }}</h3>
                 <div class="flex gap-4 bg-ex-black1 dark:bg-dark-ex-gray1 rounded-xl p-1">
-                    <button 
+                    <button
                         class="flex-1 py-3 rounded-xl text-center"
                         :class="payer === 'buyer' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : ''"
                         @click="payer = 'buyer'"
                     >
                         {{ buyerButtonText }}
                     </button>
-                    <button 
+                    <button
                         class="flex-1 py-3 rounded-xl text-center"
                         :class="payer === 'seller' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : ''"
                         @click="payer = 'seller'"
@@ -139,7 +139,7 @@ const save = () => {
             <div class="w-full h-[1px] bg-ex-gray2 dark:bg-dark-ex-gray2"></div>
 
             <div>
-                <h3 class="text-xl font-bold mb-4">{{ t('transaction.shippingPopup.deliveryTimeToPost') }}</h3>
+                <h3 class="text-xl font-bold mb-4">{{ t('transaction.deliveryTimeToPost') }}</h3>
                 <div class="flex gap-2 flex-nowrap overflow-x-scroll overflow-y-hidden scrollbar-hide scrollbar-transparent">
                     <button v-for="time in deliveryTimes" :key="time"
                         class=" px-6 py-4 rounded-xl text-center"
@@ -156,12 +156,12 @@ const save = () => {
 
             <div>
                 <h3 class="text-xl font-bold mb-4">{{ t('transaction.shippingPopup.shippingDelivery') }}</h3>
-                
+
                 <!-- Loading state -->
                 <div v-if="isLoading" class="flex justify-center items-center py-10">
                     <div class="w-8 h-8 border-4 border-ex-success dark:border-dark-ex-success border-t-transparent dark:border-t-transparent rounded-full animate-spin"></div>
                 </div>
-                
+
                 <!-- Error state -->
                 <div v-else-if="error" class="bg-ex-danger bg-opacity-10 text-ex-danger p-4 rounded-xl text-center">
                     {{ t('transaction.shippingPopup.errorLoadingProviders') }}
@@ -169,7 +169,7 @@ const save = () => {
                         {{ t('transaction.shippingPopup.tryAgain') }}
                     </button>
                 </div>
-                
+
                 <!-- Shipping providers list -->
                 <div v-else class="space-y-3">
                     <div v-for="provider in providers" :key="provider.id"
@@ -179,9 +179,9 @@ const save = () => {
                     >
                         <div class="flex items-center gap-4">
                             <div class="w-12 h-12 rounded-full bg-ex-black2 dark:bg-dark-ex-gray2 p-0.5 border border-ex-black1 dark:border-dark-ex-gray2 flex items-center justify-center overflow-hidden">
-                                <img 
-                                    :src="provider.logo" 
-                                    :alt="provider.name" 
+                                <img
+                                    :src="provider.logo"
+                                    :alt="provider.name"
                                     class="w-full h-full object-contain rounded-full"
                                     @error="console.error('Failed to load image:', provider.logo)"
                                     @load="console.log('Image loaded successfully:', provider.logo)"
@@ -202,7 +202,7 @@ const save = () => {
             </div>
         </div>
 
-        <button 
+        <button
             @click="save"
             class="w-full bg-ex-success dark:bg-dark-ex-success text-black font-bold rounded-2xl py-4 mt-8 flex items-center justify-center text-lg"
             :disabled="!selectedProvider || isLoading"
@@ -210,4 +210,4 @@ const save = () => {
             {{ t('transaction.shippingPopup.done') }}
         </button>
     </BaseModal>
-</template> 
+</template>

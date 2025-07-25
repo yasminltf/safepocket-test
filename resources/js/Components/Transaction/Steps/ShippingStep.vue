@@ -215,8 +215,8 @@ const canExpandStep = () => {
             
             <!-- Recipient Address Button -->
             <div class="mt-4 flex justify-center">
-                <button @click="openAddressModal" class="w-full sm:w-auto sm:px-8 py-3 px-4 border border-ex-gray3 dark:border-dark-ex-gray3 rounded-xl flex items-center justify-center gap-2 text-ex-gray4 dark:text-dark-ex-gray4">
-                    <Icon name="location" size="lg" />
+                <button @click="openAddressModal" class="w-full sm:w-auto sm:px-8 py-3 px-4 border border-ex-black1 dark:border-dark-ex-black1 rounded-xl flex items-center justify-center gap-2 text-ex-black1 dark:text-dark-ex-black1">
+                    <Icon name="Location" size="lg" />
                     <span>{{ $t('chat.steps.recipientAddress') }}</span>
                     <Icon v-if="shouldShowAddressArrow()" name="arrow-right" size="lg" class="ml-auto" />
                 </button>
@@ -225,6 +225,7 @@ const canExpandStep = () => {
             <!-- Action buttons for shipping step - Only for seller -->
             <div v-if="shouldShowActionButtons()" class="flex flex-col sm:flex-row gap-3 mt-4 sm:justify-center">
                 <button @click="openShippingModal" class="w-full sm:w-auto sm:px-8 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
+                    <Icon name="truck-time" size="lg" class="mr-1" />
                     {{ $t('chat.steps.iSent') }}
                 </button>
                 <button v-if="shouldShowCancelButton()" class="w-full sm:w-auto sm:px-8 py-3 border border-ex-error dark:border-dark-ex-error text-ex-error dark:text-dark-ex-error font-semibold rounded-xl">

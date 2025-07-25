@@ -4,6 +4,10 @@ import { router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
+import { useToast } from '@/composables/useToast';
+import axios from 'axios';
+
+const { showSuccess, showError } = useToast();
 
 const pin = ref('');
 const errors = ref({});
@@ -14,55 +18,75 @@ const pinDisplay = ref(Array(pinLength).fill(''));
 const timeouts = ref([]);
 
 const handleNumberInput = (number) => {
-    if (pin.value.length < pinLength) {
-        const currentPosition = pin.value.length;
-        
-        // Clear any existing timeout for this position
-        if (timeouts.value[currentPosition]) {
-            clearTimeout(timeouts.value[currentPosition]);
-        }
-
-        pin.value += number;
-        pinDisplay.value[currentPosition] = number;
-
-        // Set new timeout to mask the number
-        timeouts.value[currentPosition] = setTimeout(() => {
-            if (pinDisplay.value[currentPosition] !== '') {
-                pinDisplay.value[currentPosition] = '*';
-            }
-        }, 300);
+    if (processing.value || pin.value.length >= pinLength) return;
+    
+    const currentPosition = pin.value.length;
+    
+    // Clear any existing timeout for this position
+    if (timeouts.value[currentPosition]) {
+        clearTimeout(timeouts.value[currentPosition]);
     }
+
+    pin.value += number;
+    pinDisplay.value[currentPosition] = number;
+
+    // Set new timeout to mask the number
+    timeouts.value[currentPosition] = setTimeout(() => {
+        if (pinDisplay.value[currentPosition] !== '') {
+            pinDisplay.value[currentPosition] = '*';
+        }
+    }, 300);
 };
 
 const handleBackspace = () => {
-    if (pin.value.length > 0) {
-        const position = pin.value.length - 1;
-        
-        // Clear timeout for the removed number
-        if (timeouts.value[position]) {
-            clearTimeout(timeouts.value[position]);
-            timeouts.value[position] = null;
-        }
-        
-        pin.value = pin.value.slice(0, -1);
-        pinDisplay.value[position] = '';
+    if (processing.value || pin.value.length === 0) return;
+    
+    const position = pin.value.length - 1;
+    
+    // Clear timeout for the removed number
+    if (timeouts.value[position]) {
+        clearTimeout(timeouts.value[position]);
+        timeouts.value[position] = null;
     }
+    
+    pin.value = pin.value.slice(0, -1);
+    pinDisplay.value[position] = '';
 };
 
-const savePin = () => {
+const savePin = async () => {
     if (pin.value.length === pinLength) {
         processing.value = true;
-        router.post(route('profile.security.set-pin'), { pin: pin.value }, {
-            preserveScroll: true,
-            onError: (e) => {
-                errors.value = e;
-                pin.value = '';
-                pinDisplay.value = Array(pinLength).fill('');
-            },
-            onFinish: () => {
-                processing.value = false;
-            },
-        });
+        
+        try {
+            const response = await axios.post(route('profile.security.set-pin'), { pin: pin.value });
+            
+            // Show success message
+            showSuccess('PIN set successfully');
+            
+            // Manually redirect to Security page
+            router.visit(route('profile.security'));
+            
+        } catch (error) {
+            console.error('PIN setup error:', error);
+            
+            // Handle validation errors
+            if (error.response && error.response.status === 422 && error.response.data.errors) {
+                errors.value = error.response.data.errors;
+                if (error.response.data.errors.pin) {
+                    showError(error.response.data.errors.pin[0]);
+                }
+            } else {
+                // Generic error fallback
+                const errorMsg = 'Failed to set PIN. Please try again.';
+                errors.value = { pin: errorMsg };
+                showError(errorMsg);
+            }
+            
+            pin.value = '';
+            pinDisplay.value = Array(pinLength).fill('');
+        } finally {
+            processing.value = false;
+        }
     }
 };
 
@@ -94,9 +118,17 @@ const openForgotPin = () => {
                                     readonly
                                     v-for="(digit, index) in pinDisplay" 
                                     :key="index"
-                                    class="w-12 h-16 rounded-xl border-2 bg-ex-white dark:bg-dark-ex-white border-ex-info dark:border-ex-info flex items-center justify-center text-xl font-medium text-ex-black3 dark:text-ex-white text-center"
+                                    :class="[
+                                        'w-12 h-16 rounded-xl border-2 bg-ex-white dark:bg-dark-ex-white border-ex-info dark:border-ex-info flex items-center justify-center text-xl font-medium text-ex-black3 dark:text-ex-white text-center',
+                                        { 'opacity-50': processing }
+                                    ]"
                                     :value="digit" 
                                 />
+                            </div>
+
+                            <!-- Loading indicator -->
+                            <div v-if="processing" class="text-center text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
+                                {{ $t('common.loading') }}...
                             </div>
                         </div>
                     </div>
@@ -107,27 +139,44 @@ const openForgotPin = () => {
                             v-for="number in 9"
                             :key="number"
                             @click="handleNumberInput(number)"
-                            class="h-14 rounded-xl bg-ex-white dark:bg-dark-ex-white flex items-center justify-center text-xl font-medium text-ex-black3 dark:text-ex-white"
+                            :disabled="processing"
+                            :class="[
+                                'h-14 rounded-xl bg-ex-white dark:bg-dark-ex-white flex items-center justify-center text-xl font-medium text-ex-black3 dark:text-ex-white transition-opacity',
+                                { 'opacity-50 cursor-not-allowed': processing }
+                            ]"
                         >
                             {{ number }}
                         </button>
                         <button
                             @click="handleNumberInput(0)"
-                            class="h-14 rounded-xl bg-ex-white dark:bg-dark-ex-white flex items-center justify-center text-xl font-medium text-ex-black3 dark:text-ex-white"
+                            :disabled="processing"
+                            :class="[
+                                'h-14 rounded-xl bg-ex-white dark:bg-dark-ex-white flex items-center justify-center text-xl font-medium text-ex-black3 dark:text-ex-white transition-opacity',
+                                { 'opacity-50 cursor-not-allowed': processing }
+                            ]"
                         >
                             0
                         </button>
                         <button
                             @click="handleBackspace"
-                            class="h-14 rounded-xl bg-ex-white dark:bg-dark-ex-white flex items-center justify-center text-xl font-medium text-ex-black3 dark:text-ex-white"
+                            :disabled="processing"
+                            :class="[
+                                'h-14 rounded-xl bg-ex-white dark:bg-dark-ex-white flex items-center justify-center text-xl font-medium text-ex-black3 dark:text-ex-white transition-opacity',
+                                { 'opacity-50 cursor-not-allowed': processing }
+                            ]"
                         >
                             <Icon name="arrow-left-3" class="w-6 h-6 mt-2" />
                         </button>
                         <button
                             @click="savePin"
-                            class="h-14 rounded-xl bg-ex-info dark:bg-dark-ex-info flex items-center justify-center text-xl font-medium text-ex-white dark:text-ex-white"
+                            :disabled="processing"
+                            :class="[
+                                'h-14 rounded-xl bg-ex-info dark:bg-dark-ex-info flex items-center justify-center text-xl font-medium text-ex-white dark:text-ex-white transition-opacity',
+                                { 'opacity-50 cursor-not-allowed': processing }
+                            ]"
                         >
-                            <Icon name="Tick-Square-3" size="2xl" />
+                            <div v-if="processing" class="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                            <Icon v-else name="Tick-Square-3" size="2xl" />
                         </button>
                     </div>
 

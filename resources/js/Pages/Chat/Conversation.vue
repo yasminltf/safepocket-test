@@ -14,6 +14,7 @@ import ShippingReceiptPopup from '@/Components/Chat/Popups/ShippingReceiptPopup.
 import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
 import WaitForShippingPopup from '@/Components/Chat/Popups/WaitForShippingPopup.vue';
 import CloseTransactionPopup from '@/Components/Chat/Popups/CloseTransactionPopup.vue';
+import FileUploadModal from '@/Components/Modals/FileUploadModal.vue';
 import { useI18n } from 'vue-i18n';
 import ChatOptionsTooltip from "@/Components/Chat/ChatOptionsTooltip.vue";
 import axios from 'axios';
@@ -22,6 +23,48 @@ import { useChatPolling } from '@/composables/useChatPolling.js';
 const { showError, showSuccess } = useToast();
 
 const { t } = useI18n();
+
+// Function to format message time based on user's system clock
+const formatMessageTime = (timestamp, fallbackTime) => {
+    if (!timestamp && !fallbackTime) return '--:--';
+    
+    try {
+        let date;
+        
+        // Try to use the full timestamp first (ISO string from backend)
+        if (timestamp && typeof timestamp === 'string') {
+            date = new Date(timestamp);
+        } else if (timestamp instanceof Date) {
+            date = timestamp;
+        } else if (fallbackTime && typeof fallbackTime === 'string') {
+            // Fallback to formatted time string
+            if (/^\d{1,2}:\d{2}$/.test(fallbackTime)) {
+                const [hours, minutes] = fallbackTime.split(':');
+                date = new Date();
+                date.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+            } else {
+                date = new Date(fallbackTime);
+            }
+        } else {
+            return '--:--';
+        }
+        
+        // Check if date is valid
+        if (isNaN(date.getTime())) {
+            return '--:--';
+        }
+        
+        // Format time based on user's locale and 24-hour format
+        return date.toLocaleTimeString([], { 
+            hour: '2-digit', 
+            minute: '2-digit',
+            hour12: false 
+        });
+    } catch (error) {
+        console.error('Error formatting message time:', error, 'timestamp:', timestamp, 'fallback:', fallbackTime);
+        return fallbackTime || '--:--';
+    }
+};
 
 // Initialize chat polling
 const {
@@ -100,7 +143,17 @@ const modalState = ref({
     waitForShipping: false, // New modal state
     shippingReceipt: false,
     deliveryConfirmation: false,
-    closeTransaction: false
+    closeTransaction: false,
+    fileUpload: false,
+    imagePreview: false
+});
+
+// Image preview state
+const imagePreviewData = ref({
+    src: '',
+    alt: '',
+    fileName: '',
+    filePath: ''
 });
 
 const addresses = [
@@ -456,6 +509,17 @@ const editTransaction = () => {
     router.visit(route('transaction.edit', currentTransaction.value.reference_code));
 };
 
+// Navigation functions for product info section
+const navigateToTransactionDetails = () => {
+    // Navigate to transaction details page
+    router.visit(route('transaction.show', currentTransaction.value.reference_code));
+};
+
+const navigateToTransactionEdit = () => {
+    // Navigate to transaction edit page
+    router.visit(route('transaction.edit', currentTransaction.value.reference_code));
+};
+
 const closeTransaction = () => {
     // Show confirmation popup
     modalState.value.closeTransaction = true;
@@ -499,6 +563,143 @@ watch(modalState, (newState) => {
 const confirmationDeadline = computed(() => {
     return currentTransaction.value.confirmation_deadline || '--:--';
 });
+
+// Handle file upload and send
+const handleFileSend = async (files) => {
+    if (!files || files.length === 0) return;
+    
+    try {
+        const formData = new FormData();
+        
+        // Add files to form data
+        files.forEach((file, index) => {
+            formData.append('files[]', file);
+        });
+        
+        // Add CSRF token
+        formData.append('_token', document.querySelector('meta[name="csrf-token"]').getAttribute('content'));
+        
+        // Send files via API
+        const response = await fetch(route('chat.send.files', props.chat.transaction_id), {
+            method: 'POST',
+            body: formData
+        });
+        
+        if (!response.ok) {
+            throw new Error('Failed to send files');
+        }
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            showSuccess(t('chat.fileUpload.filesSentSuccessfully', { count: files.length }));
+            modalState.value.fileUpload = false;
+            
+            // Update last message ID to prevent polling from adding it again
+            if (data.message) {
+                updateLastMessageId(data.message.id);
+            }
+            
+            // Scroll to bottom after sending files
+            scrollToBottom();
+        } else {
+            showError(data.message || t('toast.genericError'));
+        }
+    } catch (error) {
+        console.error('Error sending files:', error);
+        showError(t('chat.errors.sendFailed'));
+    }
+};
+
+// Helper functions for file handling
+const getMessageFiles = (message) => {
+    if (message.type !== 'files') return [];
+    
+    // First try the files property (already parsed)
+    if (message.files && Array.isArray(message.files)) {
+        return message.files;
+    }
+    
+    // Fallback to parsing metadata
+    if (message.metadata) {
+        try {
+            return typeof message.metadata === 'string' ? JSON.parse(message.metadata) : message.metadata;
+        } catch (e) {
+            console.error('Error parsing message metadata:', e);
+            return [];
+        }
+    }
+    
+    return [];
+};
+
+const getFileIcon = (mimeType) => {
+    if (mimeType.startsWith('image/')) {
+        return 'Image';
+    } else if (mimeType === 'application/pdf') {
+        return 'pdf';
+    }
+    return 'document';
+};
+
+const isImage = (mimeType) => {
+    return mimeType.startsWith('image/');
+};
+
+const formatFileSize = (bytes) => {
+    if (bytes === 0) return '0 Bytes';
+    
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+};
+
+const previewChatFile = (file) => {
+    if (isImage(file.mime_type)) {
+        const fileUrl = route('chat.files.get', encodeURIComponent(file.path));
+        imagePreviewData.value = {
+            src: fileUrl,
+            alt: file.name,
+            fileName: file.name,
+            filePath: file.path
+        };
+        modalState.value.imagePreview = true;
+        
+        // Add keyboard event listener
+        document.addEventListener('keydown', handleImagePreviewKeydown);
+    }
+};
+
+const closeImagePreview = () => {
+    modalState.value.imagePreview = false;
+    imagePreviewData.value = {
+        src: '',
+        alt: '',
+        fileName: '',
+        filePath: ''
+    };
+    
+    // Remove keyboard event listener
+    document.removeEventListener('keydown', handleImagePreviewKeydown);
+};
+
+const handleImagePreviewKeydown = (event) => {
+    if (event.key === 'Escape') {
+        closeImagePreview();
+    }
+};
+
+const downloadChatFile = (file) => {
+    const fileUrl = route('chat.files.get', encodeURIComponent(file.path));
+    const link = document.createElement('a');
+    link.href = fileUrl;
+    link.download = file.name;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+};
 </script>
 
 <template>
@@ -540,17 +741,17 @@ const confirmationDeadline = computed(() => {
                 <!-- Product Info -->
                 <div class="bg-ex-black dark:bg-dark-ex-white px-6 py-2">
                     <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-3 cursor-pointer" @click="navigateToTransactionDetails">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5">
                                 <Icon name="package-box-01" size="xl" />
                             </div>
                             <div>
-                                <div class="text-ex-black1 dark:text-dark-ex-black3 font-semibold">{{ chat.product }}</div>
+                                <div class="text-ex-black1 dark:text-dark-ex-black3 font-semibold hover:text-ex-success dark:hover:text-dark-ex-success transition-colors">{{ chat.product }}</div>
                             </div>
                         </div>
                         <div class="flex items-center gap-3">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 font-semibold">${{ chat.price }}</div>
-                            <div class="text-ex-success mt-1">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 font-semibold">{{ $t('currency.euro') }}{{ chat.price }}</div>
+                            <div class="text-ex-success mt-1 cursor-pointer hover:text-ex-warning transition-colors" @click="navigateToTransactionEdit">
                                 <Icon name="Edit-Square-3" size="xl" />
                             </div>
                         </div>
@@ -599,22 +800,118 @@ const confirmationDeadline = computed(() => {
 
                                 <!-- Message Bubble -->
                                 <div :class="[
-                                    'max-w-[70%] rounded-2xl p-4 flex flex-row items-center gap-2',
+                                    'max-w-[70%] rounded-2xl p-4',
                                     message.is_mine
                                         ? 'bg-ex-success'
                                         : 'bg-ex-black1 dark:bg-dark-ex-white'
                                 ]">
-                                    <div :class="[
-                                        message.is_mine ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-gray1 dark:text-dark-ex-black3'
-                                    ]">
-                                        {{ message.content }}
+                                    <!-- Text Message -->
+                                    <div v-if="message.type === 'message'" class="flex flex-row items-center gap-2">
+                                        <div :class="[
+                                            message.is_mine ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-gray1 dark:text-dark-ex-black3'
+                                        ]">
+                                            {{ message.content }}
+                                        </div>
+                                        <div :class="[
+                                            'text-xs text-right mt-1',
+                                            message.is_mine ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-white dark:text-dark-ex-black3'
+                                        ]">
+                                            {{ formatMessageTime(message.created_at, message.time) }}
+                                            <Icon v-if="message.is_mine" name="tick-double" size="sm" class="ml-1" />
+                                        </div>
                                     </div>
-                                    <div :class="[
-                                        'text-xs text-right mt-1',
-                                        message.is_mine ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-white dark:text-dark-ex-black3'
-                                    ]">
-                                        {{ message.time }}
-                                        <Icon v-if="message.is_mine" name="tick-double" size="sm" class="ml-1" />
+
+                                    <!-- Files Message -->
+                                    <div v-else-if="message.type === 'files'" class="space-y-3">
+                                        <div :class="[
+                                            'text-sm',
+                                            message.is_mine ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-gray1 dark:text-dark-ex-black3'
+                                        ]">
+                                            {{ message.content }}
+                                        </div>
+                                        
+                                        <!-- File List -->
+                                        <div v-if="getMessageFiles(message).length > 0" class="space-y-2">
+                                            <div
+                                                v-for="(file, index) in getMessageFiles(message)"
+                                                :key="index"
+                                                class="flex items-center gap-3 p-2 bg-black bg-opacity-10 rounded-lg"
+                                                :class="{ 'cursor-pointer hover:bg-black hover:bg-opacity-20 transition-colors': isImage(file.mime_type) }"
+                                                @click="isImage(file.mime_type) ? previewChatFile(file) : null"
+                                            >
+                                                <!-- File Icon/Thumbnail -->
+                                                <div class="flex-shrink-0">
+                                                    <div v-if="isImage(file.mime_type)" class="w-12 h-12 bg-gray-200 dark:bg-gray-700 rounded-lg overflow-hidden">
+                                                        <img 
+                                                            :src="route('chat.files.get', encodeURIComponent(file.path))" 
+                                                            :alt="file.name"
+                                                            class="w-full h-full object-cover"
+                                                        />
+                                                    </div>
+                                                    <div v-else :class="[
+                                                        'text-lg',
+                                                        message.is_mine ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-gray1 dark:text-dark-ex-black3'
+                                                    ]">
+                                                        <Icon :name="getFileIcon(file.mime_type)" size="lg" />
+                                                    </div>
+                                                </div>
+                                                
+                                                <!-- File Info -->
+                                                <div class="flex-1 min-w-0">
+                                                    <p :class="[
+                                                        'font-medium text-xs truncate',
+                                                        message.is_mine ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-gray1 dark:text-dark-ex-black3'
+                                                    ]">
+                                                        {{ file.name }}
+                                                    </p>
+                                                    <p :class="[
+                                                        'text-xs',
+                                                        message.is_mine ? 'text-ex-black3 dark:text-dark-ex-black3 opacity-80' : 'text-ex-gray1 dark:text-dark-ex-black3 opacity-80'
+                                                    ]">
+                                                        {{ formatFileSize(file.size) }}
+                                                    </p>
+                                                </div>
+                                                
+                                                <!-- Action Buttons -->
+                                                <div class="flex items-center gap-1">
+                                                    <!-- Preview Button for Images -->
+                                                    <button
+                                                        v-if="isImage(file.mime_type)"
+                                                        @click="previewChatFile(file)"
+                                                        :class="[
+                                                            'p-1 rounded transition-colors',
+                                                            message.is_mine 
+                                                                ? 'text-ex-black3 dark:text-dark-ex-black3 hover:bg-black hover:bg-opacity-20' 
+                                                                : 'text-ex-gray1 dark:text-dark-ex-black3 hover:bg-white hover:bg-opacity-20'
+                                                        ]"
+                                                    >
+                                                        <Icon name="eye" size="sm" />
+                                                    </button>
+                                                    
+                                                    <!-- Download Button -->
+                                                    <button
+                                                        @click="downloadChatFile(file)"
+                                                        :class="[
+                                                            'p-1 rounded transition-colors',
+                                                            message.is_mine 
+                                                                ? 'text-ex-black3 dark:text-dark-ex-black3 hover:bg-black hover:bg-opacity-20' 
+                                                                : 'text-ex-gray1 dark:text-dark-ex-black3 hover:bg-white hover:bg-opacity-20'
+                                                        ]"
+                                                    >
+                                                        <Icon name="Download" size="sm" />
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Time -->
+                                        <div :class="[
+                                            'text-xs text-right',
+                                            message.is_mine ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-white dark:text-dark-ex-black3'
+                                        ]">
+                                            {{ formatMessageTime(message.created_at, message.time) }}
+                                            <Icon v-if="message.is_mine" name="tick-double" size="sm" class="ml-1" />
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -653,15 +950,27 @@ const confirmationDeadline = computed(() => {
                     <!-- Message Input -->
                     <div class="px-6 py-4 border-t dark:border-dark-ex-gray2 border-ex-black">
                         <div class="flex items-center gap-4">
-                            <TextInput
-                                v-model="newMessage"
-                                type="text"
-                                class="flex-1"
-                                label="Message"
-                                icon="attachment"
-                                :placeholder="$t('chat.messagePlaceholder')"
-                                @keyup.enter="sendMessage"
-                            />
+                            <div class="relative flex-1">
+                                <input
+                                    v-model="newMessage"
+                                    type="text"
+                                    :placeholder="$t('chat.messagePlaceholder')"
+                                    @keyup.enter="sendMessage"
+                                    class="w-full px-4 py-2.5 pl-12 pr-4 rounded-lg border-2 border-ex-gray2 dark:border-dark-ex-gray2 focus:ring-ex-gray3 dark:focus:ring-dark-ex-gray2 focus:border-ex-gray3 dark:focus:border-dark-ex-gray2 bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1 placeholder-ex-gray4 dark:placeholder-dark-ex-gray3 transition-colors duration-200"
+                                />
+                                
+                                <!-- Attachment Button -->
+                                <button
+                                    @click="modalState.fileUpload = true"
+                                    class="absolute inset-y-0 left-0 pl-3 flex items-center text-ex-gray4 dark:text-dark-ex-gray5 hover:text-ex-success dark:hover:text-dark-ex-success transition-colors"
+                                    type="button"
+                                >
+                                    <div class="text-ex-gray4 dark:text-dark-ex-gray5 hover:text-ex-success dark:hover:text-dark-ex-success transition-colors">
+                                        <Icon name="attachment" size="2xl" />
+                                    </div>
+                                </button>
+                            </div>
+                            
                             <button
                                 @click="sendMessage"
                                 class="text-ex-black1 dark:text-dark-ex-black1 rotate-45"
@@ -766,6 +1075,68 @@ const confirmationDeadline = computed(() => {
             @close="modalState.closeTransaction = false"
             @confirm="handleCloseTransactionConfirm"
         />
+
+        <FileUploadModal
+            :show="modalState.fileUpload"
+            @close="modalState.fileUpload = false"
+            @send="handleFileSend"
+        />
+
+        <!-- Image Preview Modal -->
+        <Transition
+            enter-active-class="transition-all duration-150 ease-out"
+            enter-from-class="opacity-0"
+            enter-to-class="opacity-100"
+            leave-active-class="transition-all duration-100 ease-in"
+            leave-from-class="opacity-100"
+            leave-to-class="opacity-0"
+        >
+            <div
+                v-if="modalState.imagePreview"
+                class="fixed inset-0 z-50 bg-black bg-opacity-90 flex items-center justify-center p-4"
+                @click="closeImagePreview"
+            >
+                <Transition
+                    enter-active-class="transition-all duration-150 ease-out"
+                    enter-from-class="scale-75 opacity-0"
+                    enter-to-class="scale-100 opacity-100"
+                    leave-active-class="transition-all duration-100 ease-in"
+                    leave-from-class="scale-100 opacity-100"
+                    leave-to-class="scale-75 opacity-0"
+                >
+                    <div class="relative max-w-4xl max-h-full" @click.stop>
+                        <img
+                            :src="imagePreviewData.src"
+                            :alt="imagePreviewData.alt"
+                            class="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
+                        />
+                        
+                        <!-- Close Button -->
+                        <button
+                            @click="closeImagePreview"
+                            class="absolute top-4 right-4 p-2 bg-black bg-opacity-50 text-white rounded-full hover:bg-opacity-75 transition-colors"
+                        >
+                            <Icon name="Close-Square-3" size="lg" />
+                        </button>
+                        
+                        <!-- Download Button -->
+                        <button
+                            @click="downloadChatFile({ name: imagePreviewData.fileName, path: imagePreviewData.filePath })"
+                            class="absolute top-4 left-4 p-2 bg-black bg-opacity-50 text-white rounded-full hover:bg-opacity-75 transition-colors"
+                        >
+                            <Icon name="Download" size="lg" />
+                        </button>
+                        
+                        <!-- File Name -->
+                        <div class="absolute bottom-4 left-4 right-4 text-center">
+                            <p class="text-white bg-black bg-opacity-60 px-4 py-2 rounded-lg backdrop-blur-sm">
+                                {{ imagePreviewData.fileName }}
+                            </p>
+                        </div>
+                    </div>
+                </Transition>
+            </div>
+        </Transition>
     </AppLayout>
 </template>
 

@@ -361,7 +361,7 @@ onMounted(() => {
                             {{ $t('transaction.price') }}:
                         </span>
                         <span class="text-ex-white dark:text-dark-ex-black4 font-bold text-xl">
-                            ${{ transaction.product.price || transaction.price }}
+                            {{ $t('currency.euro') }}{{ transaction.product.price || transaction.price }}
                         </span>
                     </div>
                 </div>

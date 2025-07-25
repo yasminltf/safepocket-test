@@ -11,7 +11,7 @@ const props = defineProps({
     },
     subtitle: {
         type: String,
-        default: 'Enter Your Pin 1'
+        default: 'Enter Your Pin'
     }
 });
 

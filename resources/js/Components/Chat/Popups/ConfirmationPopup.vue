@@ -47,7 +47,7 @@ const emit = defineEmits(['close', 'confirm', 'refuse']);
     <BasePopup
         :show="show"
         :title="title"
-        @close="emit('close')"
+        @update:show="(value) => !value && emit('close')"
     >
         <div class="flex flex-col gap-6">
             <p class="text-ex-black dark:text-dark-ex-black text-center">{{ message }}</p>

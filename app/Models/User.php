@@ -124,7 +124,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     {
         $emailVerified = $this->email_verified_at !== null;
         $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
-        $addressVerified = $this->addresses->where('status', 'verified')->count() > 0;
+        $addressVerified = $this->verificationAddress && $this->verificationAddress->isApproved();
         $biometricVerified = $this->verification && $this->verification->verification_status === 'approved';
 
         $finalLevel = 'starter';
@@ -356,6 +356,11 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function addresses()
     {
         return $this->hasMany(Address::class);
+    }
+
+    public function verificationAddress()
+    {
+        return $this->hasOne(VerificationAddress::class);
     }
 
     public function devices()
