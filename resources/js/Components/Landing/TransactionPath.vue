@@ -12,99 +12,125 @@ const currentLang = inject('currentLanguage');
 const RuTransactionSteps = [
     {
         id: 1,
-        title: 'Покупатель и продавец согласовывают условия',
-        description: 'Покупатель и продавец должны сначала подтвердить созданную транзакцию.',
+        title: 'Покупатель и продавец договариваются о сделке',
+        description: 'Обе стороны подтверждают цену, детали товара и условия доставки.',
         icon: '/images/landing/steps/handshake.svg'
     },
     {
         id: 2,
-        title: 'Покупатель осуществляет платеж',
-        description: 'Покупатель должен оплатить согласованную в транзакции сумму.',
+        title: 'Покупатель отправляет платёж в SafePocket',
+        description: 'Покупатель оплачивает безопасно через SafePocket. Средства замораживаются до подтверждения доставки.',
         icon: '/images/landing/steps/payment.svg'
     },
     {
         id: 3,
-        title: 'Продавец доставляет товар или услугу покупателю',
-        description: 'Транзакцию может создать как покупатель, так и продавец.',
+        title: 'Продавец отправляет товар',
+        description: 'После подтверждения оплаты продавец отправляет товар.',
         icon: '/images/landing/steps/delivery.svg'
     },
     {
         id: 4,
-        title: 'Покупатель подтверждает получение товара или услуги',
-        description: 'Продавец должен отправить заказ после оплаты.',
+        title: 'Покупатель подтверждает получение',
+        description: 'Покупатель проверяет товар и подтверждает, если всё в порядке.',
         icon: '/images/landing/steps/approve.svg'
     },
     {
         id: 5,
-        title: 'SafePocket переводит средства продавцу',
-        description: 'Продавец должен отправить заказ после оплаты.',
+        title: 'SafePocket переводит платёж продавцу',
+        description: 'После подтверждения SafePocket сразу переводит деньги продавцу.',
         icon: '/images/landing/steps/release.svg'
     }
 ];
 const EtTransactionSteps = [
     {
         id: 1,
-        title: 'Ostja ja müüja lepivad tingimustes kokku',
-        description: 'Ostja ja müüja peavad esmalt kinnitama loodud tehingu.',
+        title: 'Ostja ja müüja lepivad tehingus kokku',
+        description: 'Mõlemad pooled kinnitavad hinna, kauba üksikasjad ja tarnetingimused.',
         icon: '/images/landing/steps/handshake.svg'
     },
     {
         id: 2,
-        title: 'Ostja teostab makse',
-        description: 'Ostja peab maksma tehingus kokku lepitud summa.',
+        title: 'Ostja kannab makse SafePocketi',
+        description: 'Ostja maksab turvaliselt SafePocketi kaudu. Raha hoitakse kinni kuni tarne kinnitamiseni.',
         icon: '/images/landing/steps/payment.svg'
     },
     {
         id: 3,
-        title: 'Müüja tarnib kauba või teenuse ostjale',
-        description: 'Tehingu võib luua nii ostja kui müüja.',
+        title: 'Müüja saadab kauba',
+        description: 'Kui makse on kinnitatud, saadab müüja kauba välja.',
         icon: '/images/landing/steps/delivery.svg'
     },
     {
         id: 4,
-        title: 'Ostja kinnitab kauba või teenuse vastuvõtmise',
-        description: 'Müüja peab tellimuse saatma peale makset.',
+        title: 'Ostja kinnitab kauba kättesaamise',
+        description: 'Ostja kontrollib kauba vastavust kokkulepitule ja kinnitab tehingu.',
         icon: '/images/landing/steps/approve.svg'
     },
     {
         id: 5,
         title: 'SafePocket vabastab makse müüjale',
-        description: 'Müüja peab tellimuse saatma peale makset.',
+        description: 'Pärast kinnitamist kannab SafePocket raha koheselt müüjale edasi.',
         icon: '/images/landing/steps/release.svg'
     }
 ];
 const EnTransactionSteps = [
     {
         id: 1,
-        title: 'Buyer And Seller Agree To Terms',
-        description: 'The buyer and seller must first confirm the transaction created.',
+        title: 'Buyer and Seller Agree on the Deal',
+        description: 'Both sides confirm the price, item details, and any delivery terms.',
         icon: '/images/landing/steps/handshake.svg'
     },
     {
         id: 2,
-        title: 'Buyer Submits Payment',
-        description: 'The buyer must pay the amount agreed upon in the transaction.',
+        title: 'Buyer Sends Payment to SafePocket',
+        description: 'The buyer pays securely through SafePocket. Funds are held until delivery is confirmed.',
         icon: '/images/landing/steps/payment.svg'
     },
     {
         id: 3,
-        title: 'Seller Delivers Goods Or Service To Buyer',
-        description: 'Either the buyer or the seller can create the transaction.',
+        title: 'Seller Ships the Item',
+        description: 'Once payment is confirmed, the seller proceeds with delivery.',
         icon: '/images/landing/steps/delivery.svg'
     },
     {
         id: 4,
-        title: 'Buyer Approves Goods Or Services',
-        description: 'The seller must ship the order after payment.',
+        title: 'Buyer Confirms Delivery',
+        description: 'The buyer checks the item and approves it if everything is as agreed.',
         icon: '/images/landing/steps/approve.svg'
     },
     {
         id: 5,
-        title: 'SafePocket Releases Payment To Seller',
-        description: 'The seller must ship the order after payment.',
+        title: 'SafePocket Releases Payment to the Seller',
+        description: 'Once approved, SafePocket instantly transfers the payment to the seller.',
         icon: '/images/landing/steps/release.svg'
     }
 ];
+
+const enSectionTitle = 'A Secure and Transparent Way to Buy and Sell Goods Online';
+const etSectionTitle = 'Turvaline ja läbipaistev viis kaupade ostmiseks ja müümiseks veebis';
+const ruSectionTitle = 'Безопасный и прозрачный способ покупки и продажи товаров онлайн';
+
+const enSectionTitleDesc = 'With SafePocket, your funds are held in trust until both buyer and seller are fully protected — no scams, no risks.';
+const etSectionTitleDesc = 'SafePocketi abil hoitakse raha usaldusfondis seni, kuni nii ostja kui ka müüja on täielikult kaitstud — ei mingit pettust ega riske.';
+const ruSectionTitleDesc = 'С SafePocket ваши средства хранятся на эскроу-счёте до тех пор, пока и покупатель, и продавец не будут полностью защищены — никакого обмана, никаких рисков.';
+
+const sectionTitleDesc = computed(() => {
+    switch (currentLang.value)
+    {
+        case 'et': return etSectionTitleDesc;
+        case 'ru': return ruSectionTitleDesc;
+        default: return enSectionTitleDesc;
+    }
+});
+
+const sectionTitle = computed(() => {
+    switch (currentLang.value)
+    {
+        case 'et': return etSectionTitle;
+        case 'ru': return ruSectionTitle;
+        default: return enSectionTitle;
+    }
+});
 
 let transactionSteps = computed(() => {
     switch (currentLang.value)
@@ -236,11 +262,11 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             <!-- Content -->
             <div class="relative z-10 content-rotate-animate">
                 <div class="max-w-3xl mx-auto text-center mb-[2vw] pt-[2vw]">
-                    <h2 class="text-[clamp(28px,3vw,48px)] font-bold text-[#1E1E1E] leading-[42px] mb-4">
-                        {{ lang.landing.transactionPath.title }}
+                    <h2 class="text-[clamp(28px,3vw,48px)] font-bold text-[#1E1E1E] leading-[52px] mb-4">
+                        {{ sectionTitle }}
                     </h2>
                     <p class="text-[clamp(14px,1.3vw,18px)] text-[#1E1E1E]/80">
-                        {{ lang.landing.transactionPath.description }}
+                        {{ sectionTitleDesc }}
                     </p>
                 </div>
 
@@ -303,10 +329,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
         <div class="w-full bg-gradient-to-t from-[rgba(255,255,255,0.21)] to-[rgba(150,255,225,0.85)] rounded-tl-[100px] rounded-tr-[100px] flex flex-col px-2.5 pt-[62px]">
             <div class="w-full flex flex-col items-center justify-center text-center gap-2.5">
                 <span class="font-bold text-[26px] text-[#0C2828]">
-                    {{ lang.landing.transactionPath.title }}
+                    {{ sectionTitle }}
                 </span>
                 <span class="text-[#0C2828] text[15px] font-medium">
-                    {{ lang.landing.transactionPath.description }}
+                    {{ sectionTitleDesc }}
                 </span>
             </div>
             <div class="mt-[35px] flex flex-col w-full gap-[18px]">

@@ -15,55 +15,93 @@ let carouselInterval;
 const currentSlide = ref(0);
 const EnSlides = [
     {
-        title: 'Successful Experience.',
-        description: 'With Safepocket, Every Transaction Is A Successful Experience.',
+        title: 'Deal With Real People only on SafePocket',
+        description: 'Buy and Sell goods with Verified People, Not Marketplace Strangers.',
         icon: '/images/landing/carousel/cash.svg'
     },
     {
-        title: 'Secure Transactions',
-        description: 'Your transactions are protected with our escrow service.',
+        title: 'Funds Are Protected Until the Deal Is Done Right',
+        description: 'We hold the money in SafePocket escrow and release it once both sides are satisfied.',
         icon: '/images/landing/carousel/safe.svg'
     },
     {
-        title: 'Easy Process',
-        description: 'Simple and straightforward transaction process.',
+        title: 'Smooth. Safe. Start to Finish',
+        description: 'From payment to delivery, SafePocket keeps the process smooth and safe.',
         icon: '/images/landing/carousel/calculator.svg'
     }
 ];
 const EtSlides = [
     {
-        title: 'Edukas kogemus',
-        description: 'Safepocketiga on iga tehing edukas kogemus.',
+        title: 'Tee tehinguid ainult päris inimestega SafePocketis',
+        description: 'Osta ja müü kaupu ainult kontrollitud kasutajatega, mitte anonüümsete turuplatsi võõrastega.',
         icon: '/images/landing/carousel/cash.svg'
     },
     {
-        title: 'Turvalised tehingud',
-        description: 'Teie tehingud on kaitstud meie eskrooteenusega.',
+        title: 'Raha on kaitstud kuni tehing on korrektselt tehtud',
+        description: 'Hoiame raha SafePocketi deposiidis ja vabastame selle alles siis, kui mõlemad pooled on rahul.',
         icon: '/images/landing/carousel/safe.svg'
     },
     {
-        title: 'Lihtne protsess',
-        description: 'Lihtne ja arusaadav tehinguprotsess.',
+        title: 'Sujuv. Turvaline. Algusest lõpuni.',
+        description: 'Maksest kohaletoimetamiseni – SafePocket tagab sujuva ja turvalise tehingu igal sammul.',
         icon: '/images/landing/carousel/calculator.svg'
     }
 ];
 const RuSlides = [
     {
-        title: 'Успешный опыт',
-        description: 'С Safepocket каждая транзакция - это успешный опыт.',
+        title: 'Совершайте сделки только с настоящими людьми на SafePocket',
+        description: 'Покупайте и продавайте товары только проверенным пользователям, а не незнакомцам с маркетплейса.',
         icon: '/images/landing/carousel/cash.svg'
     },
     {
-        title: 'Безопасные транзакции',
-        description: 'Ваши транзакции защищены нашим эскроу-сервисом.',
+        title: 'Средства защищены, пока сделка не будет завершена правильно',
+        description: 'Мы держим деньги в эскроу SafePocket и переводим их только после подтверждения обеих сторон.',
         icon: '/images/landing/carousel/safe.svg'
     },
     {
-        title: 'Простой процесс',
-        description: 'Простой и понятный процесс проведения транзакций.',
+        title: 'Плавно. Безопасно. От начала до конца.',
+        description: 'От оплаты до доставки — SafePocket делает процесс простым и безопасным.',
         icon: '/images/landing/carousel/calculator.svg'
     }
 ];
+
+const enSectionTitle = 'Real People. Real Deals. Real Safety.';
+const enSectionSubTitle = 'With SafePocket.';
+const etSectionTitle = 'Päris inimesed. Päris pakkumised. Päris turvalisus.';
+const etSectionSubTitle = 'SafePocketiga';
+const ruSectionTitle = 'Настоящие люди. Настоящие предложения. Настоящая безопасность.';
+const ruSectionSubTitle = 'С SafePocket.';
+
+const enSectionTitleDesc = 'Verified users, secure payments, and built-in safety features so every trade is stress-free.';
+const etSectionTitleDesc = 'Kontrollitud kasutajad, turvalised maksed ja sisseehitatud turvafunktsioonid – et iga tehing kulgeks';
+const ruSectionTitleDesc = 'Проверенные пользователи, безопасные платежи и встроенные функции безопасности — чтобы каждая сделка проходила без стресса.';
+
+const sectionTitleDesc = computed(() => {
+    switch (currentLang.value)
+    {
+        case 'et': return etSectionTitleDesc;
+        case 'ru': return ruSectionTitleDesc;
+        default: return enSectionTitleDesc;
+    }
+});
+
+const sectionSubTitle = computed(() => {
+    switch (currentLang.value)
+    {
+        case 'et': return etSectionSubTitle;
+        case 'ru': return ruSectionSubTitle;
+        default: return enSectionSubTitle;
+    }
+});
+
+const sectionTitle = computed(() => {
+    switch (currentLang.value)
+    {
+        case 'et': return etSectionTitle;
+        case 'ru': return ruSectionTitle;
+        default: return enSectionTitle;
+    }
+});
 
 const slides = computed(() => {
     switch (currentLang.value)
@@ -281,7 +319,7 @@ onUnmounted(() => {
         <div class="relative z-10 mt-10 container mx-auto px-4 h-full flex flex-col items-center justify-start md:justify-center transition-all duration-500">
             <div class="text-center mb-16 h-full max-[430px]:w-[86%]">
                 <h1 :class="`text-[20px] ${currentLang === 'en' ? 'min-[380px]:text-[clamp(26px,5.3vw,72px)]' : 'min-[380px]:text-[clamp(26px,4vw,72px)]'} mt-[clamp(68px,12vw,120px)] font-bold text-white mb-[clamp(18px,2vw,50px)] leading-tight tracking-tight animate-fade-entrance`">
-                    {{ lang.landing.hero.title1 }}<br />{{ lang.landing.hero.title2 }}
+                    {{ sectionTitle }}<br /> {{ sectionSubTitle }}
                 </h1>
                 <!-- Transaction Box -->
                 <div class="relative animate-fade-entrance flex items-center justify-center">

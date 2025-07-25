@@ -110,7 +110,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 <div class="w-6 h-6 text-black flex items-center justify-center">
                                     <Icon name="Call-3" size="xl" />
                                 </div>
-                                <span class="text-[#1E1E1E] font-medium">+98216624754</span>
+                                <span class="text-[#1E1E1E] font-medium">+372 5550 6004</span>
                             </div>
 
                             <!-- Email -->
@@ -271,7 +271,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         </svg>
                     </span>
                     <span class="grow text-[20px] font-medium text-[#121212]">
-                        +98216624754
+                        +372 5550 6004
                     </span>
                 </span>
                 <span class="w-full flex rounded-[10px] items-center py-5 px-[30px] border border-solid border-[#E6E7EA]">

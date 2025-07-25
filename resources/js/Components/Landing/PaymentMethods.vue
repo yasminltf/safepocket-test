@@ -11,19 +11,22 @@ const EnPaymentMethods = [
     {
         id: 1,
         title: 'Visa/Mastercard',
-        description: 'Pay securely with your credit or debit card through our encrypted payment gateway.',
+        description: 'Pay instantly with your credit or debit card through our secure gateway.',
+        subdesc: 'Quick, easy, and protected.',
         icon: '/images/landing/payment/card.svg'
     },
     {
         id: 2,
         title: 'Payment By Invoice',
-        description: 'Receive a detailed invoice and pay through bank transfer or other methods.',
+        description: 'Receive a detailed invoice and pay via direct bank transfer.',
+        subdesc: 'Ideal for account-based transactions and business purchases.',
         icon: '/images/landing/payment/invoice.svg'
     },
     {
         id: 3,
         title: 'Online Banking',
-        description: 'Connect directly with your bank for seamless and secure transactions.',
+        description: 'Use your local bank to make secure payments directly.',
+        subdesc: 'A smooth and safe option for EU and international users.',
         icon: '/images/landing/payment/bank.svg'
     }
 ];
@@ -31,19 +34,22 @@ const EtPaymentMethods = [
     {
         id: 1,
         title: 'Visa/Mastercard',
-        description: 'Maksta turvaliselt oma krediit- või deebetkaardiga meie krüpteeritud maksevärava kaudu.',
+        description: 'Maksa kiiresti ja turvaliselt oma krediit- või deebetkaardiga.',
+        subdesc: 'Lihtne, kiire ja kaitstud.',
         icon: '/images/landing/payment/card.svg'
     },
     {
         id: 2,
-        title: 'Arve järgi makse',
-        description: 'Saage üksikasjalik arve ja makske pangaülekande või muude meetodite abil.',
+        title: 'Arve alusel maksmine',
+        description: 'Saad üksikasjaliku arve ja maksad otse oma pangast.',
+        subdesc: 'Ideaalne konto- või äriklientidele.',
         icon: '/images/landing/payment/invoice.svg'
     },
     {
         id: 3,
-        title: 'Internetipangandus',
-        description: 'Ühenduge otse oma pangaga sujuvate ja turvaliste tehingute jaoks.',
+        title: 'Pangalingi kaudu maksmine',
+        description: 'Kasuta oma kodupanka turvaliseks otsemakseks.',
+        subdesc: 'Sujuv ja turvaline valik ELi ja rahvusvahelistele kasutajatele.',
         icon: '/images/landing/payment/bank.svg'
     }
 ];
@@ -51,22 +57,51 @@ const RuPaymentMethods = [
     {
         id: 1,
         title: 'Visa/Mastercard',
-        description: 'Безопасная оплата вашей кредитной или дебетовой картой через наш зашифрованный платежный шлюз.',
+        description: 'Мгновенная оплата с помощью кредитной или дебетовой карты через наш защищённый шлюз.',
+        subdesc: 'Быстро, удобно и безопасно.',
         icon: '/images/landing/payment/card.svg'
     },
     {
         id: 2,
-        title: 'Оплата по счету',
-        description: 'Получите детализированный счет и оплатите через банковский перевод или другими способами.',
+        title: 'Оплата по счёту',
+        description: 'Получите подробный счёт и оплатите через прямой банковский перевод.',
+        subdesc: 'Идеально для корпоративных клиентов и безналичных сделок.',
         icon: '/images/landing/payment/invoice.svg'
     },
     {
         id: 3,
         title: 'Интернет-банкинг',
-        description: 'Подключитесь напрямую к вашему банку для бесперебойных и безопасных транзакций.',
+        description: 'Оплачивайте напрямую через свой местный банк.',
+        subdesc: 'Надёжный и удобный вариант для пользователей из ЕС и других стран.',
         icon: '/images/landing/payment/bank.svg'
     }
 ];
+
+const enSectionTitle = 'Multiple Secure Payment Options for Every Transaction';
+const etSectionTitle = 'Mitmed turvalised makseviisid iga tehingu jaoks';
+const ruSectionTitle = 'Несколько безопасных способов оплаты для каждой сделки';
+
+const enSectionTitleDesc = 'Choose how you want to pay. All methods are encrypted, verified, and protected by SafePocket. Whether you\'re a buyer or a seller, you\'re always in control.';
+const etSectionTitleDesc = 'Vali ise, kuidas soovid maksta. Kõik meetodid on krüpteeritud, kontrollitud ja SafePocketi poolt kaitstud. Olenemata sellest, kas oled ostja või müüja – kontroll on alati sinu käes.';
+const ruSectionTitleDesc = 'Выберите удобный для вас способ оплаты. Все методы зашифрованы, проверены и защищены системой SafePocket. Вы — покупатель или продавец — всегда контролируете процесс.';
+
+const sectionTitleDesc = computed(() => {
+    switch (currentLang.value)
+    {
+        case 'et': return etSectionTitleDesc;
+        case 'ru': return ruSectionTitleDesc;
+        default: return enSectionTitleDesc;
+    }
+});
+
+const sectionTitle = computed(() => {
+    switch (currentLang.value)
+    {
+        case 'et': return etSectionTitle;
+        case 'ru': return ruSectionTitle;
+        default: return enSectionTitle;
+    }
+});
 
 const paymentMethods = computed(() => {
     switch (currentLang)
@@ -176,10 +211,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                  class="w-full h-full object-contain" />
                         </div>
                         <h2 class="secure-icon-heading text-[clamp(20px,2vw,36px)] font-bold text-[#1E1E1E] mb-4 text-center">
-                            {{ lang.landing.paymentMethods.title }}
+                            {{ sectionTitle }}
                         </h2>
                         <p class="secure-icon-desc text-[clamp(14px,1.2vw,18px)] text-[#1E1E1E]/80 text-center">
-                            {{ lang.landing.paymentMethods.description }}
+                            {{ sectionTitleDesc }}
                         </p>
                     </div>
                 </div>
@@ -189,23 +224,27 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-7 relative z-10">
                         <!-- Top Row - Two Cards -->
                         <div
-                            class="payment-method-box1 ml-auto h-[250px] w-[clamp(200px,17vw,250px)] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] py-[clamp(12px,2vw,32px)] px-[clamp(14px,2vw,32px)] text-center border-2 border-[#00FFB73D]/30">
+                            class="payment-method-box1 ml-auto h-auto w-[clamp(200px,17vw,250px)] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] py-[clamp(12px,2vw,32px)] px-[clamp(14px,2vw,32px)] text-center border-2 border-[#00FFB73D]/30">
                             <div class="w-[clamp(100px,8vw,128px)] mb-2.5 mx-auto">
                                 <img src="/images/landing/payment-methods/visa.svg" alt="Visa/Mastercard"
                                      class="w-full h-full object-contain" />
                             </div>
-                            <h3 class="text-[clamp(16px,1.4vw,20px)] font-bold text-[#1E1E1E] mb-3">{{ lang.landing.paymentMethods.visaTitle }}</h3>
-                            <p class="text-[clamp(14px,1.15vw,16px)] text-[#1E1E1E]/70">{{ lang.landing.paymentMethods.visaDescription }}</p>
+                            <h3 class="text-[clamp(16px,1.4vw,20px)] font-bold text-[#1E1E1E] mb-3">{{ paymentMethods[0].title }}</h3>
+                            <p class="text-[clamp(14px,1.15vw,16px)] text-[#1E1E1E]/70">
+                                {{ paymentMethods[0].description }} <br /> {{ paymentMethods[0].subdesc }}
+                            </p>
                         </div>
 
                         <div
                             class="payment-method-box2 ml-auto h-[21vw] max-h-[340px] mt-auto w-[clamp(200px,17vw,250px)] min-h-[250px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] py-[clamp(12px,2vw,32px)] px-[clamp(14px,2vw,32px)] text-center border-2 border-[#00FFB73D]/30">
                             <div class="w-[clamp(100px,8vw,128px)] mb-2.5 mx-auto">
                                 <img src="/images/landing/payment-methods/invoice.svg" alt="Payment By Invoice"
-                                     class="w-full h-full object-contain" />
+                                     class="w-full h-max-[80px] object-contain" />
                             </div>
-                            <h3 class="text-[clamp(16px,1.4vw,20px)] font-bold text-[#1E1E1E] mb-3">{{ lang.landing.paymentMethods.invoiceTitle }}</h3>
-                            <p class="text-[clamp(14px,1.15vw,16px)] text-[#1E1E1E]/70">{{ lang.landing.paymentMethods.invoiceDescription }}</p>
+                            <h3 class="text-[clamp(16px,1.4vw,20px)] font-bold text-[#1E1E1E] mb-3">{{ paymentMethods[1].title }}</h3>
+                            <p class="text-[clamp(14px,1.15vw,16px)] text-[#1E1E1E]/70">
+                                {{ paymentMethods[1].description }} <br /> {{ paymentMethods[1].subdesc }}
+                            </p>
                         </div>
 
                         <!-- Bottom Row - Centered Card -->
@@ -215,8 +254,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 <img src="/images/landing/payment-methods/payment.svg" alt="Online Banking"
                                      class="w-full h-full object-contain" />
                             </div>
-                            <h3 class="text-[clamp(16px,1.4vw,20px)] font-bold text-[#1E1E1E] mb-3">{{ lang.landing.paymentMethods.bankingTitle }}</h3>
-                            <p class="text-[clamp(14px,1.15vw,16px)] text-[#1E1E1E]/70">{{ lang.landing.paymentMethods.bankingDescription }}</p>
+                            <h3 class="text-[clamp(16px,1.4vw,20px)] font-bold text-[#1E1E1E] mb-3">{{ paymentMethods[2].title }}</h3>
+                            <p class="text-[clamp(14px,1.15vw,16px)] text-[#1E1E1E]/70">
+                                {{ paymentMethods[2].description }} <br /> {{ paymentMethods[2].subdesc }}
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -233,10 +274,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             </div>
             <div class="flex flex-col gap-2.5 text-center mb-[43px]">
                 <h2 class="text-[26px] font-bold text-[#0C2828]">
-                    {{ lang.landing.paymentMethods.title }}
+                    {{ sectionTitle }}
                 </h2>
                 <span class="text-[15px] font-medium text-[#0C2828]">
-                    {{ lang.landing.paymentMethods.description }}
+                    {{ sectionTitleDesc }}
                 </span>
             </div>
             <div class="flex flex-col gap-[35px]">
@@ -246,8 +287,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         <img src="/images/landing/payment-methods/visa.svg" alt="Visa/Mastercard"
                              class="w-full h-full object-contain" />
                     </div>
-                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ lang.landing.paymentMethods.visaTitle }}</h3>
-                    <p class="text-[#1E1E1E]/70">{{ lang.landing.paymentMethods.visaDescription }}</p>
+                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ paymentMethods[0].title }}</h3>
+                    <p class="text-[#1E1E1E]/70">
+                        {{ paymentMethods[0].description }} <br /> {{ paymentMethods[0].subdesc }}
+                    </p>
                 </div>
                 <div
                     class="h-[324px] flex items-center justify-center flex-col bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[55px] px-11 text-center border-2 border-[#00FFB73D]/30">
@@ -255,8 +298,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         <img src="/images/landing/payment-methods/invoice.svg" alt="Payment By Invoice"
                              class="w-full h-full object-contain" />
                     </div>
-                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ lang.landing.paymentMethods.invoiceTitle }}</h3>
-                    <p class="text-[#1E1E1E]/70">{{ lang.landing.paymentMethods.invoiceDescription }}</p>
+                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ paymentMethods[1].title }}</h3>
+                    <p class="text-[#1E1E1E]/70">
+                        {{ paymentMethods[1].description }} <br /> {{ paymentMethods[1].subdesc }}
+                    </p>
                 </div>
                 <div
                     class="h-[324px] flex items-center justify-center flex-col bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[55px] px-11 text-center border-2 border-[#00FFB73D]/30">
@@ -264,8 +309,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         <img src="/images/landing/payment-methods/payment.svg" alt="Online Banking"
                              class="w-full h-full object-contain" />
                     </div>
-                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ lang.landing.paymentMethods.bankingTitle }}</h3>
-                    <p class="text-[#1E1E1E]/70">{{ lang.landing.paymentMethods.bankingDescription }}</p>
+                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ paymentMethods[2].title }}</h3>
+                    <p class="text-[#1E1E1E]/70">
+                        {{ paymentMethods[2].description }} <br /> {{ paymentMethods[2].subdesc }}
+                    </p>
                 </div>
             </div>
         </div>

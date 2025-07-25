@@ -12,114 +12,114 @@ const emit = defineEmits(['faqToggle']);
 const EnFaqItems = ref([
     {
         id: 1,
-        question: 'Are there any limits on the ability to withdraw from the wallet?',
-        answer: 'No. You can withdraw any amount you have in your wallet at any time.',
+        question: 'How does SafePocket ensure transaction security?',
+        answer: 'SafePocket acts as a secure intermediary, holding the buyer’s payment in escrow until the transaction is completed. Once the payment is confirmed, the seller is notified and can safely ship the item. The funds will not be released to the seller until the buyer confirms receipt and satisfaction. In case of any dispute, our team reviews both sides’ evidence and makes a fair decision.',
         isOpen: true
     },
     {
         id: 2,
-        question: 'Should payment for transactions be made only through wallets?',
-        answer: 'No, we offer multiple payment methods including credit cards, bank transfers, and digital wallets for maximum flexibility.',
+        question: 'What happens if a dispute arises between buyer and seller?',
+        answer: 'Each transaction includes the option to open a dispute. If any issue occurs, either party can submit evidence to SafePocket. Our dispute resolution team steps in, reviews the case, and resolves the conflict fairly and professionally.',
         isOpen: false
     },
     {
         id: 3,
-        question: 'What is the transaction limit for user accounts?',
-        answer: 'Transaction limits vary based on account verification level and user history. Contact support for specific details.',
+        question: 'How are payments made and received via SafePocket?',
+        answer: 'Buyers can pay using bank links, European debit/credit cards, or via account-to-account transfer by topping up their SafePocket balance. Once the deal is completed, the seller can withdraw the funds to their personal bank account.',
         isOpen: false
     },
     {
         id: 4,
-        question: 'In what cases is it possible to cancel the transaction?',
-        answer: 'Transactions can be cancelled before the seller confirms shipment or service delivery.',
+        question: 'Does SafePocket charge a fee?',
+        answer: 'Yes, SafePocket charges a small fee based on the total transaction value. This fee covers the cost of secure payment handling, identity verification, and dispute resolution. All fees are shown transparently at the start of the transaction.',
         isOpen: false
     },
     {
         id: 5,
-        question: 'Should payment for transactions be made only through wallets?',
-        answer: 'No, multiple payment options are available including direct bank transfers and credit cards.',
+        question: 'How do I know the other party is real and verified?',
+        answer: 'You’re dealing with real individuals. All users on SafePocket must complete identity verification before any transaction. This prevents fraudsters from using fake accounts and ensures that legal action can be taken if necessary. SafePocket is designed to be a secure space for legitimate users and a barrier for scammers.',
         isOpen: false
     },
     {
         id: 6,
-        question: 'What user levels are defined?',
-        answer: 'We have Basic, Verified, and Premium user levels, each with different benefits and transaction limits.',
+        question: 'What kind of transactions is SafePocket ideal for?',
+        answer: 'SafePocket is designed for peer-to-peer transactions, especially for physical item sales on platforms like Facebook Marketplace. It adds a critical layer of trust and security where buyers and sellers don’t personally know each other.',
         isOpen: false
     }
 ]);
 const RuFaqItems = ref([
     {
         id: 1,
-        question: 'Есть ли ограничения на вывод средств из кошелька?',
-        answer: 'Нет. Вы можете вывести любую сумму из вашего кошелька в любое время.',
+        question: 'Как SafePocket обеспечивает безопасность сделки?',
+        answer: 'SafePocket выступает в роли надёжного посредника — платёж покупателя удерживается на эскроу-счёте до завершения сделки. После подтверждения оплаты продавец получает уведомление и может безопасно отправить товар. Средства переводятся продавцу только после того, как покупатель подтвердит получение и удовлетворение. В случае спора наша команда анализирует доказательства обеих сторон и выносит справедливое решение.',
         isOpen: true
     },
     {
         id: 2,
-        question: 'Должна ли оплата транзакций производиться только через кошельки?',
-        answer: 'Нет, мы предлагаем несколько способов оплаты, включая кредитные карты, банковские переводы и цифровые кошельки для максимальной гибкости.',
+        question: 'Что делать, если между покупателем и продавцом возникает спор?',
+        answer: 'В каждой сделке доступна функция подачи спора. Любая сторона может предоставить доказательства. Команда по разрешению споров SafePocket рассматривает дело и решает вопрос профессионально и беспристрастно.',
         isOpen: false
     },
     {
         id: 3,
-        question: 'Каков лимит транзакций для пользовательских аккаунтов?',
-        answer: 'Лимиты транзакций зависят от уровня верификации аккаунта и истории пользователя. Для уточнения деталей обратитесь в поддержку.',
+        question: 'Как осуществляется оплата и получение денег через SafePocket?',
+        answer: 'Покупатели могут оплачивать через банковские ссылки, европейские дебетовые/кредитные карты или переводом с пополнением баланса SafePocket. После завершения сделки продавец может вывести средства на свой банковский счёт.',
         isOpen: false
     },
     {
         id: 4,
-        question: 'В каких случаях можно отменить транзакцию?',
-        answer: 'Транзакции можно отменить до того, как продавец подтвердит отправку товара или оказание услуги.',
+        question: 'Взимает ли SafePocket комиссию?',
+        answer: 'Да, SafePocket взимает небольшую комиссию, основанную на общей сумме сделки. Это покрывает расходы на безопасную обработку платежей, верификацию личности и решение споров. Все комиссии отображаются прозрачно в начале сделки.',
         isOpen: false
     },
     {
         id: 5,
-        question: 'Должна ли оплата транзакций производиться только через кошельки?',
-        answer: 'Нет, доступно несколько способов оплаты, включая прямые банковские переводы и кредитные карты.',
+        question: 'Как я узнаю, что другой участник настоящая и проверенная личность?',
+        answer: 'Вы работаете с реальными людьми. Все пользователи должны пройти обязательную верификацию личности до начала сделок. Это исключает мошенников и позволяет применять юридические меры при необходимости. SafePocket — это безопасное пространство для настоящих пользователей.',
         isOpen: false
     },
     {
         id: 6,
-        question: 'Какие уровни пользователей определены?',
-        answer: 'У нас есть уровни пользователей: Базовый, Верифицированный и Премиум, каждый с разными преимуществами и лимитами транзакций.',
+        question: 'Для каких сделок SafePocket подходит лучше всего?',
+        answer: 'SafePocket идеально подходит для сделок между частными лицами, особенно при продаже физических товаров на платформах типа Facebook Marketplace. Это добавляет уровень доверия и защиты, когда стороны лично друг друга не знают.',
         isOpen: false
     }
 ]);
 const EtFaqItems = ref([
     {
         id: 1,
-        question: 'Kas rahakotist raha väljavõtmisele on piiranguid?',
-        answer: 'Ei. Saate välja võtta mis tahes summa oma rahakotist igal ajal.',
+        question: 'Kuidas tagab SafePocket tehingu turvalisuse?',
+        answer: 'SafePocket toimib usaldusväärse vahendajana – ostja makse hoitakse deponeerituna seni, kuni tehing on lõpule viidud. Kui makse on kinnitatud, saab müüja teavituse ning võib kauba turvaliselt teele panna. Raha vabastatakse alles pärast seda, kui ostja on kauba kätte saanud ja rahulolu kinnitanud. Vaidluse korral hindab meie meeskond mõlema poole esitatud tõendeid ja teeb õiglaselt otsuse.',
         isOpen: true
     },
     {
         id: 2,
-        question: 'Kas tehingute eest tuleb maksta ainult rahakottide kaudu?',
-        answer: 'Ei, pakume mitut makseviisi, sealhulgas krediitkaarte, pangaülekandeid ja digitaalseid rahakotte maksimaalse paindlikkuse saavutamiseks.',
+        question: 'Mis juhtub, kui ostja ja müüja vahel tekib vaidlus?',
+        answer: 'Iga tehingu juures on võimalik alustada vaidlust. Probleemi korral saab kumbki pool esitada oma tõendid SafePocketile. Meie vaidluste lahendamise meeskond analüüsib juhtumit ja lahendab selle õiglaselt ja professionaalselt.',
         isOpen: false
     },
     {
         id: 3,
-        question: 'Millised on kasutajakontode tehingupiirangud?',
-        answer: 'Tehingupiirangud sõltuvad konto verifitseerimistasemest ja kasutaja ajaloost. Konkreetsete detailide saamiseks võtke ühendust klienditoega.',
+        question: 'Kuidas toimuvad maksed SafePocketi kaudu?',
+        answer: 'Ostjad saavad maksta pangalingi, Euroopa deebet-/krediitkaardi või konto-kontole ülekande kaudu (laadides SafePocketi saldot). Kui tehing on lõpetatud, saab müüja raha kanda oma isiklikule pangakontole.',
         isOpen: false
     },
     {
         id: 4,
-        question: 'Millistel juhtudel on tehingu tühistamine võimalik?',
-        answer: 'Tehinguid saab tühistada enne, kui müüja kinnitab kauba saatmise või teenuse osutamise.',
+        question: 'Kas SafePocket võtab tasu?',
+        answer: 'Jah, SafePocket võtab väikese teenustasu, mis sõltub tehingu koguväärtusest. See katab turvalise maksetöötluse, isikutuvastuse ja vaidluste lahendamise kulud. Kõik tasud on tehingu alguses selgelt välja toodud.',
         isOpen: false
     },
     {
         id: 5,
-        question: 'Kas tehingute eest tuleb maksta ainult rahakottide kaudu?',
-        answer: 'Ei, saadaval on mitu makseviisi, sealhulgas otsepangaülekanded ja krediitkaardid.',
+        question: 'Kuidas ma tean, et teine osapool on päris ja kontrollitud?',
+        answer: 'SafePocketis suhtled päris inimestega. Kõik kasutajad peavad enne tehingu tegemist läbima isikutuvastuse. See välistab petturid ja võimaldab vajadusel võtta seaduslikke meetmeid. SafePocket loob turvalise keskkonna ausatele kasutajatele.',
         isOpen: false
     },
     {
         id: 6,
-        question: 'Millised kasutajatasemed on määratletud?',
-        answer: 'Meil on kasutajatasemed: Algne, Kinnitatud ja Premium, igaühel erinevad eelised ja tehingupiirangud.',
+        question: 'Millisteks tehinguteks on SafePocket sobilik?',
+        answer: 'SafePocket sobib ideaalselt üksikisikute vahelisteks tehinguteks, eriti füüsiliste esemete müügiks (nt Facebook Marketplace\'is). See lisab vajaliku turvakihi olukorras, kus pooled ei tunne teineteist isiklikult.',
         isOpen: false
     }
 ]);

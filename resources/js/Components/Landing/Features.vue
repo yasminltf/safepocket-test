@@ -150,6 +150,58 @@ const Features = computed(() => {
     }
 });
 
+const enChat1 = 'Hi Krista, I’ve completed the payment. Can you ship it today?';
+const etChat1 = 'Tere, Krista. Olen makse teinud. Kas saadaksid täna kauba teele?';
+const ruChat1 = 'Привет, Криста. Я завершил оплату. Можешь отправить сегодня?';
+
+const enChat2 = 'Yes, shipping it out now. You’ll get the tracking code shortly.';
+const etChat2 = 'Jah, panen selle kohe teele. Saad varsti jälgimiskoodi.';
+const ruChat2 = 'Да, уже отправляю. Скоро получишь трек-номер.';
+
+const enWallet = 'Hold, send, and withdraw funds with full control. Your money stays safe until the deal is complete.';
+const etWallet = 'Hoia, saada ja võta raha välja täieliku kontrolliga. Sinu raha on turvaliselt hoitud kuni tehingu lõpuni.';
+const ruWallet = 'Храните, отправляйте и выводите средства с полным контролем. Ваши деньги в безопасности до завершения сделки.';
+
+const enFeatures = 'From identity verification to secure payments and dispute handling, SafePocket has everything built in.';
+const etFeatures = 'Alates isikutuvastusest kuni turvaliste maksete ja vaidluste lahendamiseni – SafePocketis on kõik vajalik sisseehitatud.';
+const ruFeatures = 'От верификации личности до безопасных платежей и разрешения споров — всё встроено в SafePocket.';
+
+const chat1 = computed(() => {
+    switch (currentLang.value)
+    {
+        case 'et': return etChat1;
+        case 'ru': return ruChat1;
+        default: return enChat1;
+    }
+});
+
+const chat2 = computed(() => {
+    switch (currentLang.value)
+    {
+        case 'et': return etChat2;
+        case 'ru': return ruChat2;
+        default: return enChat2;
+    }
+});
+
+const walletDesc = computed(() => {
+    switch (currentLang.value)
+    {
+        case 'et': return etWallet;
+        case 'ru': return ruWallet;
+        default: return enWallet;
+    }
+});
+
+const featureDesc = computed(() => {
+    switch (currentLang.value)
+    {
+        case 'et': return etFeatures;
+        case 'ru': return ruFeatures;
+        default: return enFeatures;
+    }
+});
+
 let enterTimeline;
 let exitTimeline;
 let topChat;
@@ -351,7 +403,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             </div>
                             <div
                                 :class="`chat-1 bg-[#22D15E] ${currentLang === 'ru' ? 'text-[clamp(12px,1vw,16px)]' : 'text-[clamp(12px,1.1vw,16px)]'} transform -rotate-2 flex items-center justify-between text-white p-[clamp(10px,1vw,16px)] rounded-2xl mb-4 max-w-[80%]`">
-                                <span>{{ lang.landing.chatSamples.user1Message }}</span>
+                                <span>{{ chat1 }}</span>
                                 <span class="text-sm ml-auto">16:50</span>
                             </div>
                             <div class="chat-2 flex items-center gap-4 mb-2 justify-end">
@@ -361,13 +413,13 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             </div>
                             <div
                                 class="chat-2 bg-white transform rotate-2 text-[clamp(12px,1.1vw,16px)] flex items-center justify-between text-[#1E1E1E] p-[clamp(10px,1vw,16px)] rounded-2xl mb-4 max-w-[80%] ml-auto border border-[#1E1E1E]/10">
-                                <span>{{ lang.landing.chatSamples.user2Message }}</span>
+                                <span>{{ chat2 }}</span>
                                 <span class="text-sm ml-auto">16:50</span>
                             </div>
                             <h3 class="text-[clamp(32px,3vw,60px)] font-bold text-[#1E1E1E] mt-[clamp(10px,1vw,32px)] mb-4">{{ lang.landing.features.chat }}</h3>
-                            <p :class="`text-[#1E1E1E]/70 ${currentLang === 'ru' ? 'text-[clamp(12px,1vw,16px)]' : 'text-[clamp(12px,1.1vw,16px)]'}`">
-                                {{ lang.landing.features.chatDescription }}
-                            </p>
+<!--                            <p :class="`text-[#1E1E1E]/70 ${currentLang === 'ru' ? 'text-[clamp(12px,1vw,16px)]' : 'text-[clamp(12px,1.1vw,16px)]'}`">-->
+<!--                                {{ lang.landing.features.chatDescription }}-->
+<!--                            </p>-->
                         </div>
                     </div>
 
@@ -395,7 +447,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             </div>
                             <h3 class="text-[clamp(32px,3vw,60px)] font-bold text-[#1E1E1E] mb-4">{{ lang.landing.features.wallet }}</h3>
                             <p :class="`text-[#1E1E1E]/70 ${currentLang === 'ru' ? 'text-[clamp(12px,1vw,16px)]' : 'text-[clamp(12px,1.1vw,16px)]'}`">
-                                {{ lang.landing.features.walletDescription }}
+                                {{ walletDesc }}
                             </p>
                         </div>
                     </div>
@@ -412,7 +464,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         </div>
                         <span class="text-[60px] font-bold text-[#1E1E1E] mb-4">{{ lang.landing.features.featuresTitle }}</span>
                         <p class="text-[#1E1E1E]/70 text-center text-[14px] font-medium">
-                            {{ lang.landing.features.featuresDescription }}
+                            {{ featureDesc }}
                         </p>
                     </div>
                 </div>
@@ -439,7 +491,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     {{ lang.landing.features.featuresTitle }}
                 </span>
                     <span class="text-[15px] font-medium text-[#0C2828]">
-                    {{ lang.landing.features.featuresDescription }}
+                    {{ featureDesc }}
                 </span>
                 </div>
             </div>
@@ -457,7 +509,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 </div>
                 <div
                     class="chat-1 bg-[#22D15E] transform -rotate-2 flex items-center justify-between text-white p-4 rounded-2xl mb-4 max-w-[80%]">
-                    <span>{{ lang.landing.chatSamples.user1Message }}</span>
+                    <span>{{ chat1 }}</span>
                     <span class="text-sm ml-auto">16:50</span>
                 </div>
                 <div class="chat-2 flex items-center gap-4 mb-2 justify-end">
@@ -467,13 +519,13 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 </div>
                 <div
                     class="chat-2 bg-white transform rotate-2 flex items-center justify-between text-[#1E1E1E] p-4 rounded-2xl mb-4 max-w-[80%] ml-auto border border-[#1E1E1E]/10">
-                    <span>{{ lang.landing.chatSamples.user2Message }}</span>
+                    <span>{{ chat2 }}</span>
                     <span class="text-sm ml-auto">16:50</span>
                 </div>
                 <h3 class="text-5xl font-bold text-[#1E1E1E] mt-8 mb-4">{{ lang.landing.features.chat }}</h3>
-                <p class="text-[#1E1E1E]/70">
-                    {{ lang.landing.features.chatDescription }}
-                </p>
+<!--                <p class="text-[#1E1E1E]/70">-->
+<!--                    {{ lang.landing.features.chatDescription }}-->
+<!--                </p>-->
             </div>
             <div
                 class="bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[45px] py-10 px-7 text-center border-2 border-[#00FFB73D]/30 relative">
@@ -497,7 +549,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 </div>
                 <h3 class="text-5xl font-bold text-[#1E1E1E] mb-4">{{ lang.landing.features.wallet }}</h3>
                 <p class="text-[#1E1E1E]/70">
-                    {{ lang.landing.features.walletDescription }}
+                    {{ walletDesc }}
                 </p>
             </div>
         </div>
