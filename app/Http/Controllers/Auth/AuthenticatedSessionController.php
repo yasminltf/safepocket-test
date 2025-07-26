@@ -59,6 +59,12 @@ class AuthenticatedSessionController extends Controller
         // Track user device after successful login
         $deviceService->trackUserDevice(Auth::user(), $request);
 
+        if (session()->has('saved_form_data')) 
+        {
+            return redirect()->route('transaction.create')
+                            ->with('form_data', session()->pull('saved_form_data'));
+        }
+
         return redirect()->intended(RouteServiceProvider::HOME);
     }
 

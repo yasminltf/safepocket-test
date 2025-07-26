@@ -200,6 +200,8 @@ onMounted(() => {
 
 const selectedRole = ref('seller');
 const roleSelectorClicked = ref(false);
+const goodsName = ref('');
+const goodsPrice = ref('');
 
 const changeRole = (role) => {
     selectedRole.value =  role;
@@ -262,13 +264,13 @@ onUnmounted(() => {
                                     </defs>
                                 </svg>
                             </div>
-                            <input type="text" :placeholder="lang.landing.hero.goodsPlaceholder"
+                            <input type="text" :placeholder="lang.landing.hero.goodsPlaceholder" v-model="goodsName"
                                    class="w-[clamp(153px,14vw,235px)] grow md:flex-1 bg-transparent text-white border-t-0 border-r-0 border-l-0 pl-2.5 pb-2.5 border-b border-solid border-white/10 placeholder-white/60 max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)] font-bold" />
                         </div>
 
                         <div class="relative w-full md:w-auto md:flex-shrink-0 flex items-center gap-3.5">
                             <span class="text-white font-bold max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)]">{{ lang.landing.hero.pricePlaceholder }}</span>
-                            <input type="number" placeholder="800"
+                            <input type="number" placeholder="800" v-model="goodsPrice"
                                    class="w-[clamp(153px,12vw,183px)] flex-grow border-b border-t-0 border-r-0 border-l-0 border-solid border-white/10 bg-transparent text-white pl-2.5 pb-2.5 placeholder-white/60 font-bold max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)]" />
                         </div>
 
@@ -430,7 +432,7 @@ onUnmounted(() => {
                                 </svg>
                             </div>
 
-                            <Link :href="route('login')"
+                            <Link :href="route('landing.transaction.store', { name: goodsName, price: goodsPrice, role: selectedRole })"
                                   class="max-[400px]:text-[14px] w-full bg-gradient-to-r from-[#42FF8A] to-[#00E7B1] hover:opacity-90 transition-opacity rounded-[20px] px-[clamp(12px,1.5vw,20px)] py-[clamp(10px,2vh,16px)] text-white font-semibold flex items-center justify-center gap-2">
                                 <Icon name="add-circle" class="text-xl" />
                                 <span class="text-[clamp(14px,1.4vw,22px)]">{{ lang.landing.hero.createTransaction }}</span>

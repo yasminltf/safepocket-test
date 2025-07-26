@@ -265,7 +265,10 @@ Route::get('/offline', function () {
 });
 
 Route::get('/admin/files/preview', [PrivateFileController::class, 'show'])
-    ->middleware(['auth']) // Adjust middleware if needed
+    ->middleware(['auth'])
     ->name('admin.files.preview');
+
+Route::get('/landing/transaction/create', [TransactionController::class, 'createFromLanding'])
+    ->name('landing.transaction.store');
 
 require __DIR__.'/auth.php';
