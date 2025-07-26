@@ -177,7 +177,7 @@ class LandingPageSettingSeeder extends Seeder
     {
         return [
             'main_card' => [
-                'icon' => '/images/landing/payment-methods/card.svg',
+                'icon' => '/images/landing/payment-methods/password.svg',
                 'title' => [
                     'en' => 'Multiple Secure Payment Options for Every Transaction',
                     'et' => 'Mitmed turvalised makseviisid iga tehingu jaoks',
@@ -190,7 +190,7 @@ class LandingPageSettingSeeder extends Seeder
                 ],
             ],
             'top_card' => [
-                'icon' => '/images/landing/payment-methods/card.svg',
+                'icon' => '/images/landing/payment-methods/visa.svg',
                 'title' => [
                     'en' => 'Visa/Mastercard',
                     'et' => 'Visa/Mastercard',
@@ -216,7 +216,7 @@ class LandingPageSettingSeeder extends Seeder
                 ],
             ],
             'bottom_card' => [
-                'icon' => '/images/landing/payment-methods/bank.svg',
+                'icon' => '/images/landing/payment-methods/payment.svg',
                 'title' => [
                     'en' => 'Online Banking',
                     'et' => 'Pangalingi kaudu maksmine',
