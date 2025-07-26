@@ -73,12 +73,17 @@ const canProceed = computed(() => {
                    productData.value.price;
         case 'parties':
             return partiesData.value.role &&
-                   ((partiesData.value.role === 'buyer' && partiesData.value.seller) ||
+                   ((partiesData.value.role === 'buyer' && (partiesData.value.isPublic || partiesData.value.seller)) ||
                     (partiesData.value.role === 'seller' && (partiesData.value.isPublic || partiesData.value.buyer)));
         case 'delivery':
-            const baseRequirements = deliveryData.value.address &&
+            // For public transactions created by sellers, don't require delivery address
+            const addressRequired = !(partiesData.value.isPublic && partiesData.value.role === 'seller');
+            // For public transactions, don't require timeToConfirm (hardcoded to 1 week in backend)
+            const timeToConfirmRequired = !partiesData.value.isPublic;
+            
+            const baseRequirements = (addressRequired ? deliveryData.value.address : true) &&
                                    deliveryData.value.shipping.provider &&
-                                   deliveryData.value.timeToConfirm;
+                                   (timeToConfirmRequired ? deliveryData.value.timeToConfirm : true);
 
             // If seller is creating the transaction, also require payment deadline
             if (partiesData.value.role === 'seller') {
@@ -583,7 +588,8 @@ partiesData.value.seller = {
 
                 <!-- Delivery Step -->
                 <div v-show="isCurrentStep('delivery')" class="space-y-4 pb-20">
-                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDeliveryAddressPopup = true">
+                    <!-- Only show delivery address for non-public transactions or when buyer is creating -->
+                    <div v-if="!(partiesData.isPublic && partiesData.role === 'seller')" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDeliveryAddressPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="routing" size="2xl" class="text-gray-400" />
@@ -618,7 +624,8 @@ partiesData.value.seller = {
                         </div>
                     </div>
 
-                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showTimeToConfirmPopup = true">
+                    <!-- Only show time to confirm for non-public transactions -->
+                    <div v-if="!partiesData.isPublic" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showTimeToConfirmPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="stopwatch-fast" size="2xl" class="text-gray-400" />

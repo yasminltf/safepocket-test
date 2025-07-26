@@ -1072,7 +1072,13 @@ export default {
             viewFiles: 'View Files',
             download: 'Download',
             close: 'Close'
-        }
+        },
+        waitingForParty: 'Waiting for party',
+        waitingForBuyer: 'Waiting for buyer',
+        waitingForSeller: 'Waiting for seller',
+        publicTransaction: 'Public transaction',
+        joinAsBuyer: 'Join as Buyer',
+        joinAsSeller: 'Join as Seller'
     },
     update: {
         title: 'Update Available',
@@ -1312,7 +1318,7 @@ export default {
             title: 'TRANSACTION PROCESS',
             p1: '3.1 Transactions can only be conducted in euros (EUR).',
             p2: '3.2 Funds are released only after the buyer confirms receipt of the item and expresses satisfaction.',
-            p3: '3.3 If the buyer does not respond within the set timeframe or refuses to confirm the transaction without valid reason, SafePocket.eu has the right to review all provided evidence and make a fair decision. In cases where the buyer remains unresponsive, the system may confirm the transaction in favor of the seller and release the funds to the seller’s wallet.',
+            p3: '3.3 If the buyer does not respond within the set timeframe or refuses to confirm the transaction without valid reason, SafePocket.eu has the right to review all provided evidence and make a fair decision. In cases where the buyer remains unresponsive, the system may confirm the transaction in favor of the seller and release the funds to the seller\'s wallet.',
             p4: '3.4 All withdrawal fees, whether upon cancellation or transaction confirmation, are automatically calculated and applied by the system at the lowest available rate to either the buyer or seller.'
         },
         fees: {

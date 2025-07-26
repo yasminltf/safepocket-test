@@ -111,15 +111,15 @@ class TransactionController extends Controller
             $validated = $request->validate([
                 'product.categoryId' => 'required|exists:categories,id',
                 'product.title' => 'required|string|max:255',
-                'product.price' => 'required|numeric|min:0',
                 'product.condition' => 'required|in:new,used',
+                'product.price' => 'required|numeric|min:0.01',
                 'product.productLink' => 'nullable|url',
                 'parties.role' => 'required|in:buyer,seller',
-                'parties.isPublic' => 'boolean',
+                'parties.isPublic' => 'required|boolean',
                 'parties.buyer.id' => 'nullable|exists:users,id',
                 'parties.seller.id' => 'nullable|exists:users,id',
                 // Address can be either a string or an object with address details
-                'delivery.address' => 'required',
+                'delivery.address' => 'nullable', // Made optional for public transactions created by sellers
                 'delivery.address.id' => 'nullable|exists:addresses,id',
                 'delivery.address.title' => 'nullable|string',
                 'delivery.address.recipient' => 'nullable|string',
@@ -132,11 +132,32 @@ class TransactionController extends Controller
                 'delivery.shipping.provider.id' => 'required|exists:shipping_companies,id',
                 'delivery.shipping.payer' => 'required|in:buyer,seller',
                 'delivery.shipping.timeToPost' => 'required|string',
-                'delivery.timeToConfirm' => 'required|string',
+                'delivery.timeToConfirm' => 'nullable|string', // Made optional for public transactions
                 'delivery.paymentDeadline' => 'nullable|string', // Only required for sellers
                 'delivery.description' => 'nullable|string',
                 'files.*' => 'nullable|file|max:5120', // 5MB max per file
             ]);
+
+            // Custom validation: timeToConfirm is required for non-public transactions
+            if (!$validated['parties']['isPublic'] && empty($validated['delivery']['timeToConfirm'])) {
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'Time to confirm is required for private transactions.'], 422);
+                }
+                return back()->withErrors([
+                    'general' => 'Time to confirm is required for private transactions.'
+                ]);
+            }
+
+            // Custom validation: delivery address is required for private transactions and public transactions created by buyers
+            $addressRequired = !$validated['parties']['isPublic'] || $validated['parties']['role'] === 'buyer';
+            if ($addressRequired && empty($validated['delivery']['address'])) {
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'Delivery address is required.'], 422);
+                }
+                return back()->withErrors([
+                    'general' => 'Delivery address is required.'
+                ]);
+            }
 
             // Additional validation: if seller is creating, payment deadline is required
             if ($validated['parties']['role'] === 'seller' && empty($validated['delivery']['paymentDeadline'])) {
@@ -213,7 +234,14 @@ class TransactionController extends Controller
 
             // Convert time strings to hours
             $timeToPostHours = $this->convertTimeToHours($validated['delivery']['shipping']['timeToPost']);
-            $timeToConfirmHours = $this->convertTimeToHours($validated['delivery']['timeToConfirm']);
+            
+            // For public transactions, hardcode confirmation deadline to 1 week (168 hours)
+            if ($validated['parties']['isPublic']) {
+                $timeToConfirmHours = 168; // 1 week = 7 days * 24 hours
+                Log::info('Using hardcoded 1 week confirmation deadline for public transaction');
+            } else {
+                $timeToConfirmHours = $this->convertTimeToHours($validated['delivery']['timeToConfirm']);
+            }
 
             // Convert payment deadline to hours (only for seller-created transactions)
             $paymentDeadlineHours = null;
@@ -221,12 +249,16 @@ class TransactionController extends Controller
                 $paymentDeadlineHours = $this->convertTimeToHours($validated['delivery']['paymentDeadline']);
             }
 
-            // Process address - handle both string and object formats
-            $deliveryAddress = $validated['delivery']['address'];
+            // Process address - handle both string and object formats, or null for public transactions created by sellers
+            $deliveryAddress = $validated['delivery']['address'] ?? null;
             $addressData = null;
             $formattedAddress = '';
 
-            if (is_array($deliveryAddress) && isset($deliveryAddress['id'])) {
+            if ($deliveryAddress === null) {
+                // No address provided (public transaction created by seller)
+                $formattedAddress = '';
+                Log::info('No delivery address provided for public transaction created by seller');
+            } elseif (is_array($deliveryAddress) && isset($deliveryAddress['id'])) {
                 // If it's an address object with ID, get the address from database
                 $address = \App\Models\Address::with('country')->find($deliveryAddress['id']);
                 if ($address) {
@@ -394,7 +426,7 @@ class TransactionController extends Controller
                 'message' => 'Transaction created successfully',
                 'id' => $transaction->id,
                 'buyerName' => $buyerId ? \App\Models\User::find($buyerId)->name() : 'Public',
-                'timeToConfirm' => $validated['delivery']['timeToConfirm']
+                'timeToConfirm' => $timeToConfirmHours . 'h'
             ]);
 
         } catch (\Illuminate\Validation\ValidationException $e) {
@@ -447,8 +479,12 @@ class TransactionController extends Controller
             'deliveryDetails.shippingCompany'
         ])->where('reference_code', $referenceCode)->firstOrFail();
 
-        // Check if user is part of this transaction
-        if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
+        // Check if user is part of this transaction or if it's a public transaction they can potentially join
+        $isPartOfTransaction = ($transaction->buyer_id === $user->id || $transaction->seller_id === $user->id);
+        $canViewPublicTransaction = ($transaction->type === 'public' && 
+                                   ($transaction->buyer_id === null || $transaction->seller_id === null));
+        
+        if (!$isPartOfTransaction && !$canViewPublicTransaction) {
             abort(403, 'Unauthorized access to transaction');
         }
 
@@ -1253,14 +1289,41 @@ class TransactionController extends Controller
             $transaction = \App\Models\Transaction::with(['buyer', 'seller', 'creator'])->where('reference_code', $referenceCode)->firstOrFail();
             Log::info('Transaction retrieved: ' . $transaction->id);
 
-            // Check if user is part of this transaction
-            if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
+            // Check if user is part of this transaction or can join a public transaction
+            $isPartOfTransaction = ($transaction->buyer_id === $user->id || $transaction->seller_id === $user->id);
+            $canJoinPublicTransaction = ($transaction->type === 'public' && 
+                                       ($transaction->buyer_id === null || $transaction->seller_id === null) &&
+                                       !$isPartOfTransaction);
+            
+            if (!$isPartOfTransaction && !$canJoinPublicTransaction) {
                 if ($request->expectsJson()) {
                     return response()->json(['success' => false, 'message' => 'You are not authorized to confirm this transaction.'], 403);
                 }
                 return back()->withErrors([
                     'general' => 'You are not authorized to confirm this transaction.'
                 ]);
+            }
+            
+            // If joining a public transaction, assign the user to the missing role
+            if ($canJoinPublicTransaction) {
+                if ($transaction->buyer_id === null) {
+                    $transaction->buyer_id = $user->id;
+                    Log::info('Assigned user as buyer to public transaction', ['user_id' => $user->id, 'transaction_id' => $transaction->id]);
+                } elseif ($transaction->seller_id === null) {
+                    $transaction->seller_id = $user->id;
+                    Log::info('Assigned user as seller to public transaction', ['user_id' => $user->id, 'transaction_id' => $transaction->id]);
+                }
+                
+                // Update status to WAITING_CONFIRMATION now that both parties are assigned
+                $transaction->status = \App\TransactionStatus::WAITING_CONFIRMATION->value;
+                Log::info('Updated public transaction status to WAITING_CONFIRMATION after user joined');
+                
+                // Save the transaction with the new party assignment
+                $transaction->save();
+                
+                // Refresh relationships to ensure buyer and seller are properly loaded
+                $transaction->refresh();
+                $transaction->load(['buyer', 'seller', 'creator']);
             }
 
             // Check if user has reached transaction limit (excluding the current transaction being confirmed)
@@ -1362,8 +1425,15 @@ class TransactionController extends Controller
 
 
             // Check if transaction is in the right status
-            Log::info('Transaction status check - Status: ' . $transaction->status . ', Expected: ' . \App\TransactionStatus::WAITING_CONFIRMATION->value);
-            if ($transaction->status !== \App\TransactionStatus::WAITING_CONFIRMATION->value) {
+            Log::info('Transaction status check - Status: ' . $transaction->status . ', Expected: ' . \App\TransactionStatus::WAITING_CONFIRMATION->value . ' or ' . \App\TransactionStatus::PENDING->value . ' for public transactions');
+            $allowedStatuses = [\App\TransactionStatus::WAITING_CONFIRMATION->value];
+            
+            // For public transactions, also allow PENDING status
+            if ($transaction->type === 'public') {
+                $allowedStatuses[] = \App\TransactionStatus::PENDING->value;
+            }
+            
+            if (!in_array($transaction->status, $allowedStatuses)) {
                 if ($request->expectsJson()) {
                     return response()->json(['success' => false, 'message' => 'Transaction is not in a confirmable state.'], 400);
                 }
@@ -1409,6 +1479,47 @@ class TransactionController extends Controller
             // Confirm the transaction for the current user
             Log::info('Starting confirmation process - Buyer ID: ' . $transaction->buyer_id . ', Seller ID: ' . $transaction->seller_id . ', Current user: ' . $user->id);
 
+            // Handle delivery address for public transactions
+            if ($transaction->type === 'public' && $request->has('delivery_address')) {
+                $deliveryAddress = $request->input('delivery_address');
+                
+                // Update delivery address in the transaction
+                if (is_array($deliveryAddress)) {
+                    // Format the address data
+                    $addressData = [
+                        'recipient_name' => $deliveryAddress['recipient'] ?? $user->name,
+                        'recipient_phone' => $deliveryAddress['phone'] ?? $user->phone,
+                        'address_title' => $deliveryAddress['title'] ?? '',
+                        'street_line' => $deliveryAddress['street_line'] ?? '',
+                        'city' => $deliveryAddress['city'] ?? '',
+                        'state' => $deliveryAddress['state'] ?? '',
+                        'zip_code' => $deliveryAddress['zip'] ?? '',
+                        'country' => $deliveryAddress['country'] ?? '',
+                        'shipping_company_id' => $transaction->shipping_company_id,
+                        'shipping_cost_on' => $transaction->shipping_cost_on,
+                        'shipping_time_hours' => $transaction->shipping_time,
+                    ];
+                    
+                    // Update or create delivery details
+                    $deliveryDetails = $transaction->deliveryDetails ?? new \App\Models\TransactionDeliveryDetails();
+                    $deliveryDetails->transaction_id = $transaction->id;
+                    $deliveryDetails->fill($addressData);
+                    $deliveryDetails->save();
+                    
+                    // Update the transaction's delivery_address field
+                    $formattedAddress = implode(', ', array_filter([
+                        $deliveryAddress['street_line'] ?? '',
+                        $deliveryAddress['city'] ?? '',
+                        $deliveryAddress['state'] ?? '',
+                        $deliveryAddress['zip'] ?? '',
+                        $deliveryAddress['country'] ?? ''
+                    ]));
+                    $transaction->delivery_address = $formattedAddress;
+                    
+                    Log::info('Updated delivery address for public transaction', ['address' => $formattedAddress]);
+                }
+            }
+
             if ($transaction->buyer_id === $user->id) {
                 $transaction->buyer_confirmed_at = now();
                 Log::info('Buyer confirmed at: ' . $transaction->buyer_confirmed_at);
@@ -1439,7 +1550,14 @@ class TransactionController extends Controller
                 // Only send notification to creator if they are not the current user (who just confirmed)
                 if ($creator->id !== $user->id) {
                     Log::info('Sending notification to creator: ' . $creator->id . ' (' . $creator->name . ')');
-                    $this->createTransactionConfirmationNotification($creator, $transaction);
+                    
+                    // For public transactions, use the special join notification with email
+                    if ($transaction->type === 'public') {
+                        $this->createPublicTransactionJoinNotification($creator, $transaction, $user);
+                    } else {
+                        // For private transactions, use the regular confirmation notification
+                        $this->createTransactionConfirmationNotification($creator, $transaction);
+                    }
                 } else {
                     Log::info('Current user is creator, not sending notification to self');
                 }
@@ -1747,11 +1865,11 @@ class TransactionController extends Controller
     private function formatTransactionForFrontend($transaction, $user)
     {
         $isBuyer = $transaction->buyer_id === $user->id;
-
+        
         return [
             'id' => $transaction->id,
             'reference_code' => $transaction->reference_code,
-            'type' => $isBuyer ? 'buy' : 'sell',
+            'type' => $transaction->type === 'public' ? 'public' : ($isBuyer ? 'buy' : 'sell'),
             'status' => $this->mapTransactionStatus($transaction->status),
             'price' => number_format($transaction->product->price, 2),
             'created_at' => $transaction->created_at->format('Y-m-d H:i'),
@@ -1762,22 +1880,22 @@ class TransactionController extends Controller
                 $transaction->buyer_confirmed_at ? $transaction->buyer_id : null,
                 $transaction->seller_confirmed_at ? $transaction->seller_id : null,
             ]),
-            'buyer' => [
+            'buyer' => $transaction->buyer ? [
                 'id' => $transaction->buyer_id,
                 'name' => $transaction->buyer->name(),
                 'phone' => $transaction->buyer->phoneVerification?->phone_number ?? 'N/A',
                 'avatar' => $transaction->buyer->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->buyer->id % 10),
                 'verified' => $transaction->buyer->verified ?? false,
                 'isMe' => $transaction->buyer_id === $user->id
-            ],
-            'seller' => [
+            ] : null,
+            'seller' => $transaction->seller ? [
                 'id' => $transaction->seller_id,
                 'name' => $transaction->seller->name(),
                 'phone' => $transaction->seller->phoneVerification?->phone_number ?? 'N/A',
                 'avatar' => $transaction->seller->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->seller->id % 10),
                 'verified' => $transaction->seller->verified ?? false,
                 'isMe' => $transaction->seller_id === $user->id
-            ],
+            ] : null,
             'product' => [
                 'name' => $transaction->product->title,
                 'category' => $transaction->product->category->name,

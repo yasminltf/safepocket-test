@@ -1,10 +1,12 @@
 <script setup>
 import Icon from '@/Components/Icon.vue';
 import ConfirmationPopup from '@/Components/Chat/Popups/ConfirmationPopup.vue';
+import DeliveryAddressPopup from '@/Components/Popups/Transaction/DeliveryAddressPopup.vue';
 import { ref, computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import { useToast } from '@/composables/useToast';
+import { useI18n } from 'vue-i18n';
 
 const props = defineProps({
     transaction: {
@@ -24,15 +26,39 @@ const props = defineProps({
 const emit = defineEmits(['toggle-expand', 'transaction-updated']);
 
 const showConfirmationModal = ref(false);
+const showDeliveryAddressPopup = ref(false);
+const selectedDeliveryAddress = ref(null);
 const { showSuccess, showError } = useToast();
+const { t } = useI18n();
 
 // Get current user ID
 const currentUserId = computed(() => {
     const page = usePage();
-    return props.transaction.currentUserId || 
-           props.transaction.auth?.user?.id || 
+    return props.transaction.currentUserId ||
+           props.transaction.auth?.user?.id ||
            page.props.auth?.user?.id ||
            window.Laravel?.user?.id;
+});
+
+// Check if this is a public transaction that needs delivery address
+const isPublicTransactionNeedingAddress = computed(() => {
+    return props.transaction.type === 'public' &&
+           (!props.transaction.delivery_details || !props.transaction.delivery_details.street_line);
+});
+
+// Check if current user is the buyer in a public transaction
+const isCurrentUserBuyerInPublicTransaction = computed(() => {
+    const userId = currentUserId.value;
+    return props.transaction.type === 'public' &&
+           (props.transaction.buyer_id === userId || !props.transaction.buyer_id);
+});
+
+// Get countries list - this would typically come from props or API
+const countries = computed(() => {
+    // You might want to fetch this from a props or store
+    return [
+        { code: 'EE', name: 'Estonia' },
+    ];
 });
 
 // Check if user has confirmed
@@ -61,14 +87,35 @@ const shouldShowAsConfirmed = (userId) => {
 // Check if confirmation button should be shown
 const shouldShowConfirmationButton = () => {
     const status = props.transaction.status;
-    if (status !== 'pending_join' && status !== 'waiting_confirmation') {
+    if (status !== 'pending_join' && status !== 'waiting_confirmation' && status !== 'pending') {
+        return false;
+    }
+
+    const userId = currentUserId.value;
+    if (!userId) return false;
+
+    const isCurrentUserCreator = userId === props.transaction.createdBy;
+    
+    // For public transactions, allow non-creators to join even if they're not part of the transaction yet
+    if (props.transaction.type === 'public') {
+        const isCurrentUserBuyer = props.transaction.buyer_id === userId;
+        const isCurrentUserSeller = props.transaction.seller_id === userId;
+        const isPartOfTransaction = isCurrentUserBuyer || isCurrentUserSeller;
+        
+        // Show button if user is not the creator and either:
+        // 1. They're not part of the transaction yet (can join)
+        // 2. They're part of the transaction but haven't confirmed yet
+        if (!isCurrentUserCreator) {
+            if (!isPartOfTransaction) {
+                return true; // Can join the public transaction
+            } else {
+                return !isUserConfirmed(userId); // Part of transaction but not confirmed
+            }
+        }
         return false;
     }
     
-    const userId = currentUserId.value;
-    if (!userId) return false;
-    
-    const isCurrentUserCreator = userId === props.transaction.createdBy;
+    // For private transactions, only show if user is not the creator
     return !isCurrentUserCreator;
 };
 
@@ -82,17 +129,61 @@ const openConfirmationModal = () => {
     showConfirmationModal.value = true;
 };
 
+// Handle joining as buyer in public transaction
+const joinAsBuyer = () => {
+    // For joining as buyer in public transaction, always show delivery address popup first
+    if (props.transaction.type === 'public' && !props.transaction.buyer_id) {
+        showDeliveryAddressPopup.value = true;
+    } else {
+        // Fallback to regular confirmation
+        showConfirmationModal.value = true;
+    }
+};
+
+// Handle joining as seller in public transaction  
+const joinAsSeller = () => {
+    // For joining as seller, just show confirmation modal
+    showConfirmationModal.value = true;
+};
+
 const closeConfirmationModal = () => {
     showConfirmationModal.value = false;
 };
 
+const handleDeliveryAddressSelect = async (data) => {
+    selectedDeliveryAddress.value = data.address;
+    showDeliveryAddressPopup.value = false;
+    
+    // For public transactions where user is joining as buyer (buyer_id is null), automatically confirm after selecting address
+    if (props.transaction.type === 'public' && !props.transaction.buyer_id) {
+        await handleConfirmTransaction();
+    } else {
+        // For other cases, show the confirmation modal
+        showConfirmationModal.value = true;
+    }
+};
+
 const handleConfirmTransaction = async () => {
     try {
-        const response = await axios.post(route('transaction.confirm', props.transaction.reference_code));
-        
+        let requestData = {};
+
+        // If we have a selected delivery address, include it in the request
+        if (selectedDeliveryAddress.value) {
+            requestData.delivery_address = selectedDeliveryAddress.value;
+        }
+
+        const response = await axios.post(route('transaction.confirm', props.transaction.reference_code), requestData);
+
         if (response.data.success) {
-            console.log('Transaction confirmed successfully');
             showSuccess('Transaction confirmed successfully');
+            
+            // Close any open modals
+            showConfirmationModal.value = false;
+            showDeliveryAddressPopup.value = false;
+            
+            // Reset selected delivery address
+            selectedDeliveryAddress.value = null;
+            
             emit('transaction-updated');
         } else {
             console.error('Failed to confirm transaction:', response.data.message);
@@ -100,7 +191,7 @@ const handleConfirmTransaction = async () => {
         }
     } catch (error) {
         console.error('Error confirming transaction:', error);
-        
+
         // Handle Inertia response with session errors
         if (error.response?.data?.errors?.general) {
             const errorMessage = error.response.data.errors.general[0];
@@ -115,13 +206,14 @@ const handleConfirmTransaction = async () => {
         }
     } finally {
         closeConfirmationModal();
+        selectedDeliveryAddress.value = null; // Reset the selected address
     }
 };
 
 const handleRefuseTransaction = async () => {
     try {
         const response = await axios.post(route('transaction.refuse', props.transaction.reference_code));
-        
+
         if (response.data.success) {
             console.log('Transaction refused successfully');
             showSuccess('Transaction refused successfully');
@@ -132,7 +224,7 @@ const handleRefuseTransaction = async () => {
         }
     } catch (error) {
         console.error('Error refusing transaction:', error);
-        
+
         // Handle Inertia response with session errors
         if (error.response?.data?.errors?.general) {
             const errorMessage = error.response.data.errors.general[0];
@@ -203,78 +295,132 @@ const canExpandStep = () => {
                 </div>
             </div>
         </div>
-        
+
         <!-- Step Content -->
         <div v-if="isExpanded && canExpandStep()" class="ml-8 space-y-4">
             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
                 {{ $t('chat.steps.buyerAndSellerMustConfirmTransactionBy') }} {{ getStepDeadline() }}.
             </div>
-            
+
             <!-- Confirmation Users with Details -->
             <div class="space-y-3">
                 <!-- Buyer -->
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
-                        <img :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="w-10 h-10 rounded-full">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.buyer.name }}</span>
-                                <div v-if="transaction.buyer.verified" class="text-ex-success dark:text-dark-ex-success">
-                                    <Icon name="verify" size="sm" />
+                        <div v-if="transaction.buyer" class="flex items-center gap-3">
+                            <img :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="w-10 h-10 rounded-full">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.buyer.name }}</span>
+                                    <div v-if="transaction.buyer.verified" class="text-ex-success dark:text-dark-ex-success">
+                                        <Icon name="verify" size="sm" />
+                                    </div>
                                 </div>
+                                <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.buyer.phone }}</div>
                             </div>
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.buyer.phone }}</div>
+                        </div>
+                        <!-- Anonymous buyer for public transactions -->
+                        <div v-else class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-ex-gray3 dark:bg-dark-ex-gray3 flex items-center justify-center">
+                                <Icon name="Profile" size="lg" class="text-ex-gray4 dark:text-dark-ex-gray4" />
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-ex-gray5 dark:text-dark-ex-gray5 font-medium">{{ $t('transaction.waitingForBuyer') }}</span>
+                                </div>
+                                <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ $t('transaction.publicTransaction') }}</div>
+                            </div>
                         </div>
                     </div>
-                    <div v-if="shouldShowAsConfirmed(transaction.buyer.id)" 
+                    <div v-if="transaction.buyer && shouldShowAsConfirmed(transaction.buyer.id)"
                          class="text-ex-success dark:text-dark-ex-success font-semibold">
                         {{ $t('common.confirmed') }}
                     </div>
+                    <div v-else-if="!transaction.buyer"
+                         class="text-ex-warning dark:text-dark-ex-warning font-semibold">
+                        {{ $t('common.pending') }}
+                    </div>
                 </div>
-                
+
                 <!-- Buyer Action Buttons -->
-                <div v-if="!shouldShowAsConfirmed(transaction.buyer.id) && shouldShowConfirmationButton() && currentUserId === transaction.buyer.id" 
+                <div v-if="transaction.buyer && !shouldShowAsConfirmed(transaction.buyer.id) && shouldShowConfirmationButton() && currentUserId === transaction.buyer.id"
                      class="flex gap-2 ml-13 justify-center">
-                    <button @click="openConfirmationModal" 
+                    <button @click="transaction.type === 'public' ? joinAsBuyer() : openConfirmationModal()"
                             class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
                         {{ $t('common.confirmed') }}
                     </button>
-                    <button @click="handleRefuseTransaction" 
+                    <button @click="handleRefuseTransaction"
                             class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
                         {{ $t('common.cancel') }}
                     </button>
                 </div>
-                
+
+                <!-- Join as Buyer Button for Public Transactions -->
+                <div v-if="!transaction.buyer && transaction.type === 'public' && shouldShowConfirmationButton()"
+                     class="flex gap-2 ml-13 justify-center">
+                    <button @click="joinAsBuyer"
+                            class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
+                        {{ $t('transaction.joinAsBuyer') }}
+                    </button>
+                </div>
+
                 <!-- Seller -->
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
-                        <img :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-10 h-10 rounded-full">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.seller.name }}</span>
-                                <div v-if="transaction.seller.verified" class="text-ex-success dark:text-dark-ex-success">
-                                    <Icon name="verify" size="sm" />
+                        <div v-if="transaction.seller" class="flex items-center gap-3">
+                            <img :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-10 h-10 rounded-full">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.seller.name }}</span>
+                                    <div v-if="transaction.seller.verified" class="text-ex-success dark:text-dark-ex-success">
+                                        <Icon name="verify" size="sm" />
+                                    </div>
                                 </div>
+                                <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.seller.phone }}</div>
                             </div>
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.seller.phone }}</div>
+                        </div>
+                        <!-- Anonymous seller for public transactions -->
+                        <div v-else class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-ex-gray3 dark:bg-dark-ex-gray3 flex items-center justify-center">
+                                <Icon name="Profile" size="lg" class="text-ex-gray4 dark:text-dark-ex-gray4" />
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-ex-gray4 dark:text-dark-ex-gray4 font-medium">{{ $t('transaction.waitingForSeller') }}</span>
+                                </div>
+                                <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ $t('transaction.publicTransaction') }}</div>
+                            </div>
                         </div>
                     </div>
-                    <div v-if="shouldShowAsConfirmed(transaction.seller.id)" 
+                    <div v-if="transaction.seller && shouldShowAsConfirmed(transaction.seller.id)"
                          class="text-ex-success dark:text-dark-ex-success font-semibold">
                         {{ $t('common.confirmed') }}
                     </div>
+                    <div v-else-if="!transaction.seller"
+                         class="text-ex-gray4 dark:text-dark-ex-gray4 font-semibold">
+                        {{ $t('common.pending') }}
+                    </div>
                 </div>
-                
+
                 <!-- Seller Action Buttons -->
-                <div v-if="!shouldShowAsConfirmed(transaction.seller.id) && shouldShowConfirmationButton() && currentUserId === transaction.seller.id" 
+                <div v-if="transaction.seller && !shouldShowAsConfirmed(transaction.seller.id) && shouldShowConfirmationButton() && currentUserId === transaction.seller.id"
                      class="flex gap-2 ml-13 justify-center">
-                    <button @click="openConfirmationModal" 
+                    <button @click="openConfirmationModal"
                             class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
                         {{ $t('common.confirmed') }}
                     </button>
-                    <button @click="handleRefuseTransaction" 
+                    <button @click="handleRefuseTransaction"
                             class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
                         {{ $t('common.cancel') }}
+                    </button>
+                </div>
+
+                <!-- Join as Seller Button for Public Transactions -->
+                <div v-if="!transaction.seller && transaction.type === 'public' && shouldShowConfirmationButton()"
+                     class="flex gap-2 ml-13 justify-center">
+                    <button @click="joinAsSeller"
+                            class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
+                        {{ $t('transaction.joinAsSeller') }}
                     </button>
                 </div>
             </div>
@@ -292,5 +438,18 @@ const canExpandStep = () => {
             @confirm="handleConfirmTransaction"
             @refuse="handleRefuseTransaction"
         />
+
+        <!-- Delivery Address Popup -->
+        <DeliveryAddressPopup
+            :show="showDeliveryAddressPopup"
+            :initial-data="{ address: selectedDeliveryAddress }"
+            :role="'buyer'"
+            :parties-id="currentUserId?.toString() || ''"
+            :buyer-id="currentUserId?.toString() || ''"
+            :is-current-user-buyer="true"
+            :countries="countries"
+            @close="showDeliveryAddressPopup = false"
+            @save="handleDeliveryAddressSelect"
+        />
     </div>
-</template> 
+</template>

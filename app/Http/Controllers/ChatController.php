@@ -464,7 +464,7 @@ class ChatController extends Controller
         return [
             'id' => $transaction->id,
             'reference_code' => $transaction->reference_code,
-            'type' => $isBuyer ? 'buy' : 'sell',
+            'type' => $transaction->type === 'public' ? 'public' : ($isBuyer ? 'buy' : 'sell'),
             'status' => $this->mapTransactionStatus($transaction->status),
             'price' => number_format($transaction->product->price, 2),
             'created_at' => $transaction->created_at->format('Y-m-d H:i'),
@@ -475,22 +475,22 @@ class ChatController extends Controller
                 $transaction->buyer_confirmed_at ? $transaction->buyer_id : null,
                 $transaction->seller_confirmed_at ? $transaction->seller_id : null,
             ]),
-            'buyer' => [
+            'buyer' => $transaction->buyer ? [
                 'id' => $transaction->buyer_id,
                 'name' => $transaction->buyer->name(),
                 'phone' => $transaction->buyer->phoneVerification?->phone_number ?? 'N/A',
                 'avatar' => $transaction->buyer->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->buyer->id % 10),
                 'verified' => $transaction->buyer->verified ?? false,
                 'isMe' => $transaction->buyer_id === $user->id
-            ],
-            'seller' => [
+            ] : null,
+            'seller' => $transaction->seller ? [
                 'id' => $transaction->seller_id,
                 'name' => $transaction->seller->name(),
                 'phone' => $transaction->seller->phoneVerification?->phone_number ?? 'N/A',
                 'avatar' => $transaction->seller->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->seller->id % 10),
                 'verified' => $transaction->seller->verified ?? false,
                 'isMe' => $transaction->seller_id === $user->id
-            ],
+            ] : null,
             'product' => [
                 'name' => $transaction->product->title,
                 'category' => $transaction->product->category->name,

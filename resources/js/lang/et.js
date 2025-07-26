@@ -995,7 +995,13 @@ export default {
         walletPaymentReceipt: 'Rahakoti makse kviitung',
         invoiceDetails: 'Arve üksikasjad',
         invoiceNumber: 'Arve number',
-        invoiceSentToEmail: 'Arve saadetud e-mailile'
+        invoiceSentToEmail: 'Arve saadetud e-mailile',
+        waitingForParty: 'Ootan osapoolt',
+        waitingForBuyer: 'Ootan ostjat',
+        waitingForSeller: 'Ootan müüjat',
+        publicTransaction: 'Avalik tehing',
+        joinAsBuyer: 'Liitu ostjana',
+        joinAsSeller: 'Liitu müüjana'
     },
     update: {
         title: 'Uuendus Saadaval',
@@ -1209,5 +1215,12 @@ export default {
             description: 'Kui teil on küsimusi konto kustutamise kohta või vajate abi, võtke meiega ühendust:',
             contactSupport: 'Võta ühendust toega'
         }
+    },
+    transaction: {
+        title: 'TEHINGU PROTSESS',
+        p1: '3.1 Tehinguid saab teha ainult eurodes (EUR).',
+        p2: '3.2 Raha vabastatakse alles pärast seda, kui ostja kinnitab kauba kättesaamist ja väljendab rahulolu.',
+        p3: '3.3 Kui ostja ei vasta kindlaksmääratud aja jooksul või keeldub tehingut kinnitamast ilma põhjendatud põhjuseta, on SafePocket.eu-l õigus läbi vaadata kõik esitatud tõendid ja teha õiglane otsus. Juhul, kui ostja jääb vastuseta, võib süsteem kinnitada tehingu müüja kasuks ja vabastada raha müüja rahakotti.',
+        p4: '3.4 Kõik väljavõtu tasud, olgu need tühistamise või tehingu kinnitamise korral, arvutatakse ja rakendatakse automaatselt süsteemi poolt madalaima võimaliku määraga kas ostjale või müüjale.'
     },
 };

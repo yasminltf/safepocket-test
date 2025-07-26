@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue';
+import {ref, computed, watch, onMounted} from 'vue';
 import ProfileLayoutWithTabs from '@/Layouts/ProfileLayoutWithTabs.vue';
 import Icon from '@/Components/Icon.vue';
 import ConfirmationStep from '@/Components/Transaction/Steps/ConfirmationStep.vue';
@@ -9,13 +9,15 @@ import DeliveryStep from '@/Components/Transaction/Steps/DeliveryStep.vue';
 import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
 import UserReviewModal from '@/Components/Modals/UserReviewModal.vue';
 import TransactionFilesPopup from '@/Components/Popups/Transaction/TransactionFilesPopup.vue';
-import { router } from '@inertiajs/vue3';
-import { useI18n } from 'vue-i18n';
+import {router, usePage} from '@inertiajs/vue3';
+import {useI18n} from 'vue-i18n';
 import axios from 'axios';
-import { useToast } from '@/composables/useToast.js';
-const { showSuccess, showError } = useToast();
+import {useToast} from '@/composables/useToast.js';
+import {useTransactionPolling} from '@/composables/useTransactionPolling.js';
 
-const { t } = useI18n();
+const {showSuccess, showError} = useToast();
+
+const {t} = useI18n();
 
 const props = defineProps({
     transaction: {
@@ -28,11 +30,21 @@ const props = defineProps({
     }
 });
 
+// Setup transaction polling for automatic updates
+const handleTransactionUpdate = (updatedTransaction) => {
+    Object.assign(props.transaction, updatedTransaction);
+};
+
+const { startTemporaryPolling } = useTransactionPolling(
+    props.transaction.reference_code,
+    handleTransactionUpdate
+);
+
 // Define tabs
 const tabs = [
-    { id: 'product', name: t('transaction.tabs.product'), icon: 'box-tick' },
-    { id: 'parties', name: t('transaction.tabs.parties'), icon: 'profile-2user' },
-    { id: 'delivery', name: t('transaction.tabs.delivery'), icon: 'truck-time' }
+    {id: 'product', name: t('transaction.tabs.product'), icon: 'box-tick'},
+    {id: 'parties', name: t('transaction.tabs.parties'), icon: 'profile-2user'},
+    {id: 'delivery', name: t('transaction.tabs.delivery'), icon: 'truck-time'}
 ];
 
 // Active tab
@@ -40,7 +52,10 @@ const activeTab = ref(props.activeTab);
 
 // Watch for tab changes and update the URL
 watch(activeTab, (newTab) => {
-    router.get(route('transaction.show', props.transaction.reference_code), { tab: newTab }, { preserveState: true, replace: true });
+    router.get(route('transaction.show', props.transaction.reference_code), {tab: newTab}, {
+        preserveState: true,
+        replace: true
+    });
 });
 
 // Handle tab change from ProfileLayoutWithTabs
@@ -53,8 +68,25 @@ const isCreator = computed(() => props.transaction.creator.isMe);
 const otherParty = computed(() => isCreator.value ? 'buyer' : 'seller');
 const myRole = computed(() => isCreator.value ? 'seller' : 'buyer');
 
+// Check if current user is part of the transaction
+const isCurrentUserPartOfTransaction = computed(() => {
+    // For public transactions, check if user is actually assigned as buyer or seller
+    const page = usePage();
+    const currentUserId = props.transaction.currentUserId ||
+                         props.transaction.auth?.user?.id ||
+                         page.props.auth?.user?.id ||
+                         window.Laravel?.user?.id;
+    
+    return props.transaction.buyer_id === currentUserId || props.transaction.seller_id === currentUserId;
+});
+
 // Get the other party's name for chat
 const otherPartyName = computed(() => {
+    // Only show other party name if current user is part of the transaction
+    if (!isCurrentUserPartOfTransaction.value) {
+        return '';
+    }
+    
     if (isCreator.value) {
         return props.transaction.buyer?.name || '';
     } else {
@@ -93,14 +125,13 @@ const toggleStepExpand = (stepNumber) => {
 };
 
 // Handle transaction updates from step components
-const handleTransactionUpdated = (updatedTransaction = null) => {
+const handleTransactionUpdated = async (updatedTransaction = null) => {
     if (updatedTransaction) {
         // Update the transaction data in the component
         Object.assign(props.transaction, updatedTransaction);
-        console.log('Transaction updated in details:', updatedTransaction.id);
     } else {
-        // Fallback to page reload if no specific transaction data provided
-        window.location.reload();
+        // Start temporary polling to catch updates (poll for 1 minute)
+        startTemporaryPolling(60000);
     }
 };
 
@@ -109,11 +140,15 @@ const refreshTransactionData = async () => {
     try {
         console.log('Refreshing transaction data in details...');
         const response = await axios.get(route('api.transactions.show', props.transaction.reference_code || props.transaction.id));
-        
+
         if (response.data && response.data.transaction) {
             // Update the transaction data in the component
             Object.assign(props.transaction, response.data.transaction);
             console.log('Transaction data refreshed successfully in details');
+        } else {
+            console.error('Invalid response format when refreshing transaction data');
+            // Fallback to page reload if API response is invalid
+            window.location.reload();
         }
     } catch (error) {
         console.error('Error refreshing transaction data in details:', error);
@@ -134,10 +169,10 @@ const handleDeliveryConfirm = async (imageFile) => {
         if (response.data.success) {
             showSuccess('Transaction completed successfully!');
             showDeliveryConfirmation.value = false;
-            
+
             // Refresh transaction data to get updated status
             await refreshTransactionData();
-            
+
             // Check if user can review and show review modal
             await checkAndShowReviewModal();
         } else {
@@ -196,7 +231,7 @@ const handleReviewSubmitted = () => {
 // Get step status based on transaction status
 const getStepStatus = (step) => {
     const status = props.transaction.status;
-    
+
     switch (step) {
         case 1: // Confirmation
             if (['pending_join', 'waiting_confirmation'].includes(status)) return 'pending';
@@ -267,7 +302,7 @@ const getStatusIcon = (status) => {
 // Check if transaction has files
 const hasFiles = computed(() => {
     if (!props.transaction?.product?.description) return false;
-    
+
     try {
         const description = props.transaction.product.description;
         const filesMatch = description.match(/Files: (\[.*\])/);
@@ -287,10 +322,10 @@ onMounted(() => {
 </script>
 
 <template>
-    <ProfileLayoutWithTabs 
-        :title="$t('transaction.details')" 
-        :tabs="tabs" 
-        :active-tab="activeTab" 
+    <ProfileLayoutWithTabs
+        :title="$t('transaction.details')"
+        :tabs="tabs"
+        :active-tab="activeTab"
         :back-button-route="route('transaction.index')"
         :clickable-tabs="true"
         @tab-change="handleTabChange"
@@ -305,12 +340,13 @@ onMounted(() => {
                         ID: {{ transaction.reference_code || transaction.id }}
                     </div>
                     <!-- Chat Button -->
-                    <button 
+                    <button
+                        v-if="otherPartyName"
                         @click="router.visit(route('chat.show', transaction.id))"
                         class="flex items-center gap-2 px-3 py-2 rounded-lg bg-ex-info dark:bg-ex-info text-white hover:bg-opacity-90 transition-colors duration-200 text-sm"
                     >
                         <div class="flex items-center justify-center">
-                            <Icon name="Chat-3" size="sm" />
+                            <Icon name="Chat-3" size="sm"/>
                         </div>
                         <span>{{ $t('transaction.tooltips.chatWith') }} {{ otherPartyName }}</span>
                     </button>
@@ -330,30 +366,31 @@ onMounted(() => {
                     <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                         {{ $t('transaction.createdDate') }}: {{ transaction.created_at }}
                     </span>
-                    </div>
-                    
+                </div>
+
                 <!-- Category and URL on same line -->
                 <div class="flex items-center gap-4 mb-4">
-                    <div class="bg-ex-gray3 dark:bg-dark-ex-gray3 px-2 py-1 rounded text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
-                            {{ transaction.product.category }}
+                    <div
+                        class="bg-ex-gray3 dark:bg-dark-ex-gray3 px-2 py-1 rounded text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                        {{ transaction.product.category }}
                     </div>
                     <div class="flex items-center gap-2">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                             {{ transaction.product.url }}
                         </div>
                         <!-- Description Button -->
-                        <button 
+                        <button
                             v-if="hasFiles"
                             @click="showFilesPopup = true"
                             class="flex items-center gap-1 px-2 py-1 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors text-xs"
                             :title="$t('transaction.files.viewFiles')"
                         >
-                            <Icon name="Document" size="xs" />
+                            <Icon name="Document" size="xs"/>
                             <span>{{ $t('transaction.description') }}</span>
                         </button>
-                        </div>
                     </div>
-                    
+                </div>
+
                 <!-- Price -->
                 <div class="border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-4">
                     <div class="flex items-center justify-between">
@@ -372,10 +409,11 @@ onMounted(() => {
                 <div class="text-ex-black1 dark:text-dark-ex-black4 font-semibold text-lg mb-4">
                     {{ $t('transaction.status.latestTransactionStatus') }}
                 </div>
-                
+
                 <div class="relative">
                     <!-- Vertical Line -->
-                    <div class="absolute z-1 left-2 top-0 bottom-0 w-px bg-ex-gray4 dark:bg-dark-ex-gray4 opacity-20"></div>
+                    <div
+                        class="absolute z-1 left-2 top-0 bottom-0 w-px bg-ex-gray4 dark:bg-dark-ex-gray4 opacity-20"></div>
 
                     <!-- Steps -->
                     <div class="space-y-6">
@@ -395,7 +433,7 @@ onMounted(() => {
                             :is-expanded="expandedSteps[2]"
                             @toggle-expand="() => toggleStepExpand(2)"
                         />
-                            
+
                         <!-- Step 3: Shipping -->
                         <ShippingStep
                             :transaction="transaction"
@@ -404,7 +442,7 @@ onMounted(() => {
                             @toggle-expand="() => toggleStepExpand(3)"
                             @transaction-updated="handleTransactionUpdated"
                         />
-                    
+
                         <!-- Step 4: Delivery -->
                         <DeliveryStep
                             :transaction="transaction"
@@ -419,26 +457,27 @@ onMounted(() => {
             </div>
 
             <!-- Review Button for Completed Transactions -->
-            <div v-if="transaction.status === 'delivered' || transaction.status === 'successful'" class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+            <div v-if="transaction.status === 'delivered' || transaction.status === 'successful'"
+                 class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="text-ex-black1 dark:text-dark-ex-black4 font-semibold text-lg mb-4">
                     {{ $t('review.title') }}
                 </div>
-                
+
                 <!-- Show button if review not submitted -->
                 <div v-if="!hasSubmittedReview">
                     <button
                         @click="checkAndShowReviewModal"
                         class="w-full bg-ex-success dark:bg-ex-success text-white py-3 px-4 rounded-lg hover:bg-opacity-90 transition-colors duration-200 flex items-center justify-center gap-2"
                     >
-                        <Icon name="Star-3" size="lg" />
+                        <Icon name="Star-3" size="lg"/>
                         <span>{{ $t('review.submit') }}</span>
                     </button>
                 </div>
-                
+
                 <!-- Show message if review already submitted -->
                 <div v-else class="bg-ex-gray2 dark:bg-dark-ex-gray3 p-4 rounded-lg">
                     <div class="flex items-center justify-center gap-2 text-ex-success dark:text-dark-ex-success">
-                        <Icon name="tick-circle" size="lg" />
+                        <Icon name="tick-circle" size="lg"/>
                         <span class="font-medium">{{ $t('review.alreadySubmitted') }}</span>
                     </div>
                     <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm text-center mt-2">
@@ -454,7 +493,7 @@ onMounted(() => {
             <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
-                        <Icon name="Edit-Square-3" size="lg" />
+                        <Icon name="Edit-Square-3" size="lg"/>
                     </div>
                     <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
                         {{ $t('transaction.buyer') }}
@@ -463,9 +502,11 @@ onMounted(() => {
                 <!-- divider -->
                 <div class="h-px bg-ex-gray3 dark:bg-dark-ex-gray3 my-3"></div>
                 <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-full border border-ex-gray3 dark:border-dark-ex-gray3 p-1 overflow-hidden">
-                            <img :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="w-full h-full rounded-full object-cover" />
+                    <div v-if="transaction.buyer" class="flex items-center gap-3">
+                        <div
+                            class="w-12 h-12 rounded-full border border-ex-gray3 dark:border-dark-ex-gray3 p-1 overflow-hidden">
+                            <img :src="transaction.buyer.avatar" :alt="transaction.buyer.name"
+                                 class="w-full h-full rounded-full object-cover"/>
                         </div>
                         <div>
                             <div class="text-ex-white dark:text-dark-ex-black4 font-medium text-base">
@@ -482,19 +523,35 @@ onMounted(() => {
                             </div>
                         </div>
                     </div>
-                    <div v-if="transaction.buyer.isMe" class="">
+                    <!-- Anonymous buyer for public transactions -->
+                    <div v-else class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-ex-gray3 dark:bg-dark-ex-gray3 flex items-center justify-center border border-ex-gray3 dark:border-dark-ex-gray3">
+                            <Icon name="Profile" size="lg" class="text-ex-gray4 dark:text-dark-ex-gray4" />
+                        </div>
+                        <div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-medium text-base">
+                                {{ $t('transaction.waitingForBuyer') }}
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                                    {{ $t('transaction.publicTransaction') }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-if="transaction.buyer?.isMe" class="">
                         <span class="text-ex-black1 dark:text-dark-ex-black4 text-sm font-medium">
                             {{ $t('transaction.me') }}
                         </span>
                     </div>
-                    </div>
                 </div>
-                
+            </div>
+
             <!-- Seller Section -->
             <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
-                        <Icon name="Edit-Square-3" size="lg" />
+                        <Icon name="Edit-Square-3" size="lg"/>
                     </div>
                     <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
                         {{ $t('transaction.seller') }}
@@ -503,9 +560,11 @@ onMounted(() => {
                 <!-- divider -->
                 <div class="h-px bg-ex-gray3 dark:bg-dark-ex-gray3 my-3"></div>
                 <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-full border border-ex-gray3 dark:border-dark-ex-gray3 p-1 overflow-hidden">
-                            <img :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-full h-full rounded-full object-cover" />
+                    <div v-if="transaction.seller" class="flex items-center gap-3">
+                        <div
+                            class="w-12 h-12 rounded-full border border-ex-gray3 dark:border-dark-ex-gray3 p-1 overflow-hidden">
+                            <img :src="transaction.seller.avatar" :alt="transaction.seller.name"
+                                 class="w-full h-full rounded-full object-cover"/>
                         </div>
                         <div>
                             <div class="text-ex-white dark:text-dark-ex-black4 font-medium text-base">
@@ -522,7 +581,23 @@ onMounted(() => {
                             </div>
                         </div>
                     </div>
-                    <div v-if="transaction.seller.isMe" class="">
+                    <!-- Anonymous seller for public transactions -->
+                    <div v-else class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-ex-gray3 dark:bg-dark-ex-gray3 flex items-center justify-center border border-ex-gray3 dark:border-dark-ex-gray3">
+                            <Icon name="Profile" size="lg" class="text-ex-gray4 dark:text-dark-ex-gray4" />
+                        </div>
+                        <div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-medium text-base">
+                                {{ $t('transaction.waitingForSeller') }}
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                                    {{ $t('transaction.publicTransaction') }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-if="transaction.seller?.isMe" class="">
                         <span class="text-ex-black1 dark:text-dark-ex-black4 text-sm font-medium">
                             {{ $t('transaction.me') }}
                         </span>
@@ -537,49 +612,52 @@ onMounted(() => {
             <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
-                        <Icon name="truck-time" size="lg" />
+                        <Icon name="truck-time" size="lg"/>
                     </div>
                     <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
                         {{ $t('transaction.deliveryAddress') }}
                     </span>
                 </div>
-                
+
                 <!-- Address Fields -->
                 <div class="space-y-4 p-2">
                     <!-- Recipient's Full Name -->
-                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                    <div
+                        class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
-                            <Icon name="profile-circle" size="lg" />
+                            <Icon name="profile-circle" size="lg"/>
                         </div>
                         <div class="flex-1">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
                                 {{ $t('transaction.recipientFullName') }}
                             </div>
                             <div class="text-ex-white dark:text-dark-ex-black4 font-medium">
-                                {{ transaction.delivery_details?.recipient_name || transaction.buyer.name }}
+                                {{ transaction.delivery_details?.recipient_name || transaction.buyer?.name || 'N/A' }}
                             </div>
                         </div>
                     </div>
 
                     <!-- Recipient's Mobile Number -->
-                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                    <div
+                        class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
-                            <Icon name="Call-3" size="lg" />
+                            <Icon name="Call-3" size="lg"/>
                         </div>
                         <div class="flex-1">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
                                 {{ $t('transaction.recipientMobileNumber') }}
                             </div>
                             <div class="text-ex-white dark:text-dark-ex-black4 font-medium">
-                                {{ transaction.delivery_details?.recipient_phone || transaction.buyer.phone }}
+                                {{ transaction.delivery_details?.recipient_phone || transaction.buyer?.phone || 'N/A' }}
                             </div>
                         </div>
                     </div>
 
                     <!-- Country -->
-                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                    <div
+                        class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
-                            <Icon name="Location-3" size="lg" />
+                            <Icon name="Location-3" size="lg"/>
                         </div>
                         <div class="flex-1">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
@@ -590,11 +668,12 @@ onMounted(() => {
                             </div>
                         </div>
                     </div>
-                    
+
                     <!-- State -->
-                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                    <div
+                        class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
-                            <Icon name="Location-3" size="lg" />
+                            <Icon name="Location-3" size="lg"/>
                         </div>
                         <div class="flex-1">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
@@ -605,11 +684,12 @@ onMounted(() => {
                             </div>
                         </div>
                     </div>
-                    
+
                     <!-- City -->
-                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                    <div
+                        class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
-                            <Icon name="Location-3" size="lg" />
+                            <Icon name="Location-3" size="lg"/>
                         </div>
                         <div class="flex-1">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
@@ -620,11 +700,12 @@ onMounted(() => {
                             </div>
                         </div>
                     </div>
-                    
+
                     <!-- Zip/Postal Code -->
-                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                    <div
+                        class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
-                            <Icon name="Location-3" size="lg" />
+                            <Icon name="Location-3" size="lg"/>
                         </div>
                         <div class="flex-1">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
@@ -635,11 +716,12 @@ onMounted(() => {
                             </div>
                         </div>
                     </div>
-                    
+
                     <!-- Street Line -->
-                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                    <div
+                        class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
-                            <Icon name="Location-3" size="lg" />
+                            <Icon name="Location-3" size="lg"/>
                         </div>
                         <div class="flex-1">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
@@ -653,12 +735,12 @@ onMounted(() => {
                 </div>
             </div>
 
-            <!-- Time Left To Confirm Invitation -->
-            <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+            <!-- Time Left To Confirm Invitation - Hide for public transactions -->
+            <div v-if="transaction.type !== 'public'" class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
-                            <Icon name="timer" size="lg" />
+                            <Icon name="timer" size="lg"/>
                         </div>
                         <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
                             {{ $t('transaction.timeLeftToConfirmInvitation') }}
@@ -667,55 +749,64 @@ onMounted(() => {
                     <span class="text-ex-white dark:text-dark-ex-black4 font-medium text-lg">
                         {{ transaction.confirmation_deadline || 'N/A' }}
                     </span>
-        </div>
+                </div>
             </div>
 
             <!-- Shipping/Post -->
             <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
-                        <Icon name="truck-time" size="lg" />
-        </div>
+                        <Icon name="truck-time" size="lg"/>
+                    </div>
                     <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
                         {{ $t('transaction.shippingPost') }}
                     </span>
-        </div>
+                </div>
 
                 <!-- Content -->
                 <div class="space-y-4 p-2">
                     <!-- Shipping Delivery -->
-                    <div class="flex items-center justify-between border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                    <div
+                        class="flex items-center justify-between border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                             {{ $t('transaction.shippingDelivery') }}
                         </span>
                         <span class="text-ex-white dark:text-dark-ex-black4 font-medium">
-                            {{ transaction.delivery_details?.shipping_company?.name || transaction.shipping_company?.name || 'N/A' }}
+                            {{
+                                transaction.delivery_details?.shipping_company?.name || transaction.shipping_company?.name || 'N/A'
+                            }}
                         </span>
                     </div>
 
                     <!-- Delivery Time To Post -->
-                    <div class="flex items-center justify-between border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                    <div
+                        class="flex items-center justify-between border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                             {{ $t('transaction.deliveryTimeToPost') }}
                         </span>
                         <span class="text-ex-white dark:text-dark-ex-black4 font-medium">
-                            {{ transaction.delivery_details?.shipping_time_hours ? transaction.delivery_details.shipping_time_hours + 'h' : 'N/A' }}
+                            {{
+                                transaction.delivery_details?.shipping_time_hours ? transaction.delivery_details.shipping_time_hours + 'h' : 'N/A'
+                            }}
                         </span>
                     </div>
 
                     <!-- Shipping Cost -->
-                    <div class="flex items-center justify-between border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                    <div
+                        class="flex items-center justify-between border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                             {{ $t('transaction.shippingCostQuestion') }}
                         </span>
                         <span class="text-ex-white dark:text-dark-ex-black4 font-medium">
-                            {{ transaction.delivery_details?.shipping_cost_on === 'buyer' ? $t('transaction.buyer') + ' (' + $t('transaction.me') + ')' : $t('transaction.seller') }}
+                            {{
+                                transaction.delivery_details?.shipping_cost_on === 'buyer' ? $t('transaction.buyer') + ' (' + $t('transaction.me') + ')' : $t('transaction.seller')
+                            }}
                         </span>
                     </div>
                 </div>
             </div>
         </div>
-        
+
         <!-- Delivery Confirmation Popup -->
         <DeliveryConfirmationPopup
             :show="showDeliveryConfirmation"
@@ -752,4 +843,4 @@ onMounted(() => {
             @close="showFilesPopup = false"
         />
     </ProfileLayoutWithTabs>
-</template> 
+</template>

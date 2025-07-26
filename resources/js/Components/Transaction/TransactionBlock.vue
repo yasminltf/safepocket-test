@@ -70,7 +70,7 @@ const refreshTransactionData = async () => {
     try {
         console.log('Refreshing transaction data...');
         const response = await axios.get(route('api.transactions.show', props.transaction.reference_code || props.transaction.id));
-        
+
         if (response.data && response.data.transaction) {
             // Update the transaction data in the parent component
             emit('transaction-updated', response.data.transaction);
@@ -100,20 +100,20 @@ const editTransaction = (event) => {
         event.preventDefault();
         event.stopPropagation();
     }
-    
+
     console.log('Current transaction status:', props.transaction.status);
     console.log('Transaction object:', props.transaction);
-    
+
     // Only allow editing if transaction is before payment
     if (!['pending_join', 'waiting_confirmation', 'waiting_payment'].includes(props.transaction.status)) {
         console.log('Status check failed - not editable');
         alert(t('transaction.edit.notEditable'));
         return;
     }
-    
+
     // Close tooltip
     showTooltip.value = false;
-    
+
     // Navigate to edit page using Inertia router
                 console.log('Navigating to:', route('transaction.edit', props.transaction.reference_code));
             router.visit(route('transaction.edit', props.transaction.reference_code));
@@ -126,18 +126,18 @@ const closeTransaction = () => {
 
 const handleDeliveryConfirm = async (imageFile) => {
     console.log('handleDeliveryConfirm called with imageFile:', imageFile);
-    
+
     const formData = new FormData();
     formData.append('_token', document.querySelector('meta[name="csrf-token"]').getAttribute('content'));
     if (imageFile) {
         formData.append('delivery_image', imageFile);
     }
-    
+
     try {
         console.log('Sending delivery confirmation request...');
         const response = await axios.post(route('transaction.confirm-delivery', props.transaction.reference_code || props.transaction.id), formData);
         console.log('Response received:', response.data);
-        
+
         if (response.data.success) {
             showSuccess('Transaction completed successfully!');
             showDeliveryConfirmation.value = false;
@@ -161,8 +161,43 @@ const handleDeliveryConfirm = async (imageFile) => {
 
 // Get other party name for tooltip
 const getOtherPartyName = () => {
-    return props.transaction.type === 'buy' ? props.transaction.seller.name : props.transaction.buyer.name;
+    // For public transactions, check if we have both buyer and seller
+    if (props.transaction.type === 'public') {
+        if (!props.transaction.buyer || !props.transaction.seller) {
+            return t('transaction.waitingForParty');
+        }
+    }
+    return props.transaction.type === 'buy' ? props.transaction.seller?.name : props.transaction.buyer?.name;
 };
+
+// Check if transaction is public and missing a party
+const isPublicWithMissingParty = computed(() => {
+    return props.transaction.type === 'public' &&
+           (!props.transaction.buyer || !props.transaction.seller);
+});
+
+// Get display name for missing party
+const getMissingPartyDisplay = computed(() => {
+    if (!isPublicWithMissingParty.value) return null;
+
+    // If buyer is missing, show "Waiting for buyer"
+    if (!props.transaction.buyer) {
+        return {
+            name: t('transaction.waitingForBuyer'),
+            avatar: '/images/default-avatar.png' // You might want to use a default avatar
+        };
+    }
+
+    // If seller is missing, show "Waiting for seller"
+    if (!props.transaction.seller) {
+        return {
+            name: t('transaction.waitingForSeller'),
+            avatar: '/images/default-avatar.png'
+        };
+    }
+
+    return null;
+});
 
 // Click outside handler
 const handleClickOutside = (event) => {
@@ -183,7 +218,7 @@ onUnmounted(() => {
 // Get step status based on transaction status
 const getStepStatus = (step) => {
     const status = props.transaction.status;
-    
+
     switch (step) {
         case 1: // Confirmation
             if (['pending_join', 'waiting_confirmation'].includes(status)) return 'pending';
@@ -255,7 +290,7 @@ const getStatusIcon = (status) => {
 // Check if transaction has files
 const hasFiles = computed(() => {
     if (!props.transaction?.product?.description) return false;
-    
+
     try {
         const description = props.transaction.product.description;
         const filesMatch = description.match(/Files: (\[.*\])/);
@@ -274,24 +309,40 @@ const hasFiles = computed(() => {
                 <!-- Header -->
                 <div class="flex items-center justify-between mb-4 border-b border-ex-gray2 dark:border-dark-ex-gray2 pb-4">
                     <div class="flex items-center gap-3">
-                        <div class="flex items-center gap-2 rounded-full overflow-hidden p-[2px] border border-ex-gray2 dark:border-dark-ex-gray3">
-                            <img :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="w-8 h-8 rounded-full">
-                            <img :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-8 h-8 rounded-full ml-[-20px]">
+                        <!-- Avatar section for public transactions with missing party -->
+                        <div v-if="isPublicWithMissingParty" class="flex items-center gap-2 rounded-full overflow-hidden p-[2px] border border-ex-gray2 dark:border-dark-ex-gray3">
+                            <img v-if="transaction.buyer" :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="w-8 h-8 rounded-full">
+                            <img v-if="transaction.seller" :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-8 h-8 rounded-full">
+                            <!-- Show placeholder for missing party -->
+                            <div class="w-8 h-8 rounded-full bg-ex-gray3 dark:bg-dark-ex-gray3 flex items-center justify-center" :class="{ 'ml-[-20px]': transaction.buyer || transaction.seller }">
+                                <Icon name="Profile" size="sm" class="text-ex-gray4 dark:text-dark-ex-gray4" />
+                            </div>
+                        </div>
+                        <!-- Normal avatar section for complete transactions -->
+                        <div v-else class="flex items-center gap-2 rounded-full overflow-hidden p-[2px] border border-ex-gray2 dark:border-dark-ex-gray3">
+                            <img v-if="transaction.buyer" :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="w-8 h-8 rounded-full">
+                            <img v-if="transaction.seller" :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-8 h-8 rounded-full ml-[-20px]">
                         </div>
                         <div class="flex items-center gap-2">
                             <div class="flex">
                                 <span class="text-ex-black1 dark:text-dark-ex-black3">
                                     <span class="text-ex-info dark:text-dark-ex-info font-semibold mr-1">
-                                        {{ transaction.type === 'buy' ? 'Buy' : 'Sell' }}
+                                        {{ transaction.type === 'buy' ? $t('transaction.buy') : $t('transaction.sell') }}
                                     </span>
-                                    <span class="text-ex-black1 dark:text-dark-ex-black3 mr-1">
+                                    <span v-if="isPublicWithMissingParty" class="text-ex-black1 dark:text-dark-ex-black3 mr-1">
+                                        -
+                                    </span>
+                                    <span v-if="!isPublicWithMissingParty" class="text-ex-black1 dark:text-dark-ex-black3 mr-1">
                                         {{ $t('transaction.requestTo') }}
                                     </span>
                                     <span class="text-ex-black1 dark:text-dark-ex-black3">
-                                        {{ transaction.buyer.name }}
+                                        {{ isPublicWithMissingParty ? getMissingPartyDisplay.name : (transaction.buyer?.name || 'N/A') }}
                                     </span>
-                                    <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                                    <div v-if="!isPublicWithMissingParty && transaction.buyer" class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                                         {{ transaction.buyer.phone }}
+                                    </div>
+                                    <div v-else-if="isPublicWithMissingParty" class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                                        {{ $t('transaction.publicTransaction') }}
                                     </div>
                                 </span>
                             </div>
@@ -305,7 +356,7 @@ const hasFiles = computed(() => {
                             <button @click.stop.prevent="toggleTooltip" class="p-1">
                                 <Icon name="more-square" size="xl" />
                             </button>
-                            
+
                             <!-- Tooltip -->
                             <TransactionOptionsTooltip
                                 :show="showTooltip"
@@ -334,18 +385,18 @@ const hasFiles = computed(() => {
                             {{ transaction.product.category }}
                         </div>
                         <div class="flex items-center gap-2">
-                        <a 
-                            v-if="transaction.product.fullUrl && transaction.product.fullUrl !== 'N/A'" 
-                            :href="transaction.product.fullUrl" 
-                            target="_blank" 
+                        <a
+                            v-if="transaction.product.fullUrl && transaction.product.fullUrl !== 'N/A'"
+                            :href="transaction.product.fullUrl"
+                            target="_blank"
                             rel="noopener noreferrer"
                             class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm hover:underline"
                             @click.stop
                         >
                             {{ transaction.product.url }}
                         </a>
-                        <div 
-                            v-else 
+                        <div
+                            v-else
                             class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm"
                         >
                             {{ transaction.product.url }}
@@ -354,7 +405,7 @@ const hasFiles = computed(() => {
                     </div>
                     <!-- Description Button -->
                     <div class="flex items-center gap-2">
-                        <button 
+                        <button
                             @click.stop.prevent="showFilesPopup = true"
                             class="flex items-center gap-1 px-2 py-1 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors text-xs"
                             :title="$t('transaction.files.viewFiles')"
@@ -407,7 +458,7 @@ const hasFiles = computed(() => {
                         :is-expanded="expandedSteps[2]"
                         @toggle-expand="toggleStepExpand(2)"
                     />
-                        
+
                     <!-- Step 3: Shipping -->
                     <ShippingStep
                         :transaction="transaction"
@@ -416,7 +467,7 @@ const hasFiles = computed(() => {
                         @toggle-expand="toggleStepExpand(3)"
                         @transaction-updated="handleTransactionUpdated"
                     />
-                            
+
                     <!-- Step 4: Delivery -->
                     <DeliveryStep
                         :transaction="transaction"
@@ -429,7 +480,7 @@ const hasFiles = computed(() => {
                 </div>
             </div>
         </div>
-        
+
         <!-- Delivery Confirmation Popup -->
         <DeliveryConfirmationPopup
             :show="showDeliveryConfirmation"
