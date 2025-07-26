@@ -435,6 +435,9 @@ export default {
         pageOf: 'Page {current} of {total}',
         ok: 'OK',
         submitting: 'Submitting...',
+        processing: 'Processing',
+        completed: 'Completed',
+        backToSettings: 'Back to Settings',
         today: 'Today',
         yesterday: 'Yesterday',
         lastWeek: 'Last Week',
@@ -610,9 +613,11 @@ export default {
         noChats: 'No chats available',
         noChatsDescription: 'Start a transaction to begin chatting with other users',
         noFilteredResults: 'No chats found matching your filters',
-        noFilteredResultsDescription: 'Try adjusting your search criteria or filters',
+        noFilteredResultsDescription: 'Try adjusting your filters or search terms.',
         clearFiltersAndShowAll: 'Clear Filters & Show All',
+        regularChats: 'Regular Chats',
         activeFilters: 'Active Filters',
+        you: 'You',
         notification: {
             newMessage: 'New message from {sender}',
             messagePreview: '{message} - {product}'
@@ -1072,7 +1077,13 @@ export default {
             viewFiles: 'View Files',
             download: 'Download',
             close: 'Close'
-        }
+        },
+        waitingForParty: 'Waiting for party',
+        waitingForBuyer: 'Waiting for buyer',
+        waitingForSeller: 'Waiting for seller',
+        publicTransaction: 'Public transaction',
+        joinAsBuyer: 'Join as Buyer',
+        joinAsSeller: 'Join as Seller'
     },
     update: {
         title: 'Update Available',
@@ -1312,7 +1323,7 @@ export default {
             title: 'TRANSACTION PROCESS',
             p1: '3.1 Transactions can only be conducted in euros (EUR).',
             p2: '3.2 Funds are released only after the buyer confirms receipt of the item and expresses satisfaction.',
-            p3: '3.3 If the buyer does not respond within the set timeframe or refuses to confirm the transaction without valid reason, SafePocket.eu has the right to review all provided evidence and make a fair decision. In cases where the buyer remains unresponsive, the system may confirm the transaction in favor of the seller and release the funds to the seller’s wallet.',
+            p3: '3.3 If the buyer does not respond within the set timeframe or refuses to confirm the transaction without valid reason, SafePocket.eu has the right to review all provided evidence and make a fair decision. In cases where the buyer remains unresponsive, the system may confirm the transaction in favor of the seller and release the funds to the seller\'s wallet.',
             p4: '3.4 All withdrawal fees, whether upon cancellation or transaction confirmation, are automatically calculated and applied by the system at the lowest available rate to either the buyer or seller.'
         },
         fees: {
@@ -1363,6 +1374,82 @@ export default {
         contact: {
             title: 'Contact: '
         }
+    },
+    dispute: {
+        title: 'Dispute',
+        reason: 'Reason',
+        active: 'Active',
+        clickToView: 'Click to View',
+        activeDisputes: 'Active Disputes',
+        regularChats: 'Regular Chats',
+        adminMessagePlaceholder: 'Type your message as admin...',
+        systemMessage: 'System Message',
+        disputeOpened: 'Dispute Opened',
+        disputeCancelled: 'Dispute Cancelled',
+        adminJoined: 'Admin Joined',
+        admin: 'Admin',
+        opened: 'Opened',
+        cancelled: 'Cancelled',
+        join: 'Join',
+        leave: 'Leave',
+        cancelDispute: 'Cancel Dispute',
+        cancelError: 'Error cancelling dispute',
+        cancelSuccess: 'Dispute cancelled successfully',
+        openDispute: 'Open Dispute',
+        infoMessage: 'If you have an issue with this transaction that cannot be resolved directly with the other party, you can open a dispute. An admin will intervene to help resolve the issue. Disputes can be opened as soon as both parties confirm the transaction and until the buyer confirms receipt. You can open multiple disputes if needed.',
+        selectReason: 'Select a common reason or write your own:',
+        reasonLabel: 'Dispute Reason',
+        reasonPlaceholder: 'Please describe the issue with this transaction in detail...',
+        warning: {
+            title: 'Important Notice',
+            message: 'Opening a dispute will pause the transaction and notify an admin. Only open a dispute if you cannot resolve the issue directly with the other party.'
+        },
+        reasons: {
+            notReceived: 'I did not receive the product',
+            differentProduct: 'The product received is different from what was described',
+            damaged: 'The product was damaged during shipping',
+            notAsDescribed: 'The product does not match the description',
+            sellerUnresponsive: 'The seller is not responding to messages',
+            paymentIssue: 'There was an issue with the payment',
+            other: 'Other (please specify)'
+        },
+        disputeMessage: 'New dispute message',
+        viewDispute: 'View Dispute',
+        status: {
+            open: 'Open',
+            in_progress: 'In Progress',
+            resolved: 'Resolved',
+            cancelled: 'Cancelled'
+        },
+        assignedTo: 'Assigned to',
+        adminModeActive: 'Admin Mode Active',
+        cancel: 'Cancel Dispute',
+        cancelConfirmTitle: 'Cancel Dispute?',
+        cancelConfirmMessage: 'Are you sure you want to cancel this dispute? This action cannot be undone and the transaction will return to its previous state.',
+    },
+    deleteAccount: {
+        title: 'Delete Account',
+        warningTitle: 'Account Deletion Warning',
+        warningDescription: 'This action will permanently delete your account and all associated data. This process cannot be undone once completed. Your account will be scheduled for deletion in 14 days, during which time you can cancel the request by logging in.',
+        requirementsTitle: 'Requirements Before Deletion',
+        noOpenTransactions: 'No Open Transactions',
+        openTransactionsDescription: 'All your transactions must be completed, cancelled, or expired before you can delete your account.',
+        openTransactions: 'open transactions',
+        zeroWalletBalance: 'Zero Wallet Balance',
+        walletBalanceDescription: 'You must withdraw all funds from your wallet before deleting your account.',
+        requestDeletion: 'Request Account Deletion',
+        verificationTitle: 'Email Verification Required',
+        verificationDescription: 'We have sent a verification code to your email address. Please enter the code to confirm your account deletion request.',
+        verificationCode: 'Verification Code',
+        enterCode: 'Enter 6-digit code',
+        confirmDeletion: 'Confirm Deletion Request',
+        deletionScheduled: 'Account Deletion Scheduled',
+        deletionScheduledDescription: 'Your account has been scheduled for deletion. You will receive a confirmation email once the deletion is complete.',
+        daysRemaining: 'days remaining',
+        countdownDescription: 'Your account will be permanently deleted after this period unless you cancel the request.',
+        cancellationInfo: 'Cancellation Information',
+        cancellationDescription: 'You can cancel this deletion request at any time by logging into your account. Simply visit this page again and click "Cancel Deletion Request".',
+        cancelDeletion: 'Cancel Deletion Request'
     },
     review: {
         title: 'User Review Page',

@@ -25,12 +25,19 @@ class ChatController extends Controller
                   ->orWhere('seller_id', $user->id);
         })
         ->where('status', '!=', 'pending_join') // Exclude pending join transactions
-        ->whereHas('messages') // Only include transactions that have messages
+        ->where(function ($query) {
+            $query->whereHas('messages') // Regular transactions with messages
+                  ->orWhereHas('dispute'); // Or transactions with disputes
+        })
         ->with([
             'buyer.phoneVerification',
             'seller.phoneVerification',
             'product.category',
+            'dispute',
             'messages' => function ($query) {
+                $query->latest()->limit(1);
+            },
+            'dispute.messages' => function ($query) {
                 $query->latest()->limit(1);
             }
         ])
@@ -41,6 +48,23 @@ class ChatController extends Controller
         $chats = $transactions->map(function ($transaction) use ($user) {
             $otherParty = $transaction->getOtherParty($user->id);
             $lastMessage = $transaction->messages->first();
+            $lastDisputeMessage = $transaction->dispute ? $transaction->dispute->messages->first() : null;
+            
+            // Determine if this is a dispute chat
+            $isDispute = $transaction->status === TransactionStatus::DISPUTE->value;
+            
+            // Use dispute message if available and this is a dispute
+            $displayMessage = $isDispute && $lastDisputeMessage 
+                ? $this->truncateMessage($lastDisputeMessage->content) 
+                : ($lastMessage ? $this->truncateMessage($lastMessage->content) : 'No messages yet');
+            
+            $displayTime = $isDispute && $lastDisputeMessage 
+                ? $lastDisputeMessage->created_at->format('H:i')
+                : ($lastMessage ? $lastMessage->created_at->format('H:i') : '');
+            
+            $displayCreatedAt = $isDispute && $lastDisputeMessage 
+                ? $lastDisputeMessage->created_at->toISOString()
+                : ($lastMessage ? $lastMessage->created_at->toISOString() : null);
             
             return [
                 'id' => $transaction->id,
@@ -51,13 +75,17 @@ class ChatController extends Controller
                 'avatar' => $otherParty->avatar,
                 'product' => $transaction->product->title ?? 'N/A',
                 'price' => $transaction->product->price ?? '0.00',
-                'message' => $lastMessage ? $this->truncateMessage($lastMessage->content) : 'No messages yet',
-                'time' => $lastMessage ? $lastMessage->created_at->format('H:i') : '',
-                'created_at' => $lastMessage ? $lastMessage->created_at->toISOString() : null,
+                'message' => $displayMessage,
+                'time' => $displayTime,
+                'created_at' => $displayCreatedAt,
                 'updated_at' => $transaction->updated_at->toISOString(),
                 'status' => $this->mapTransactionStatus($transaction->status),
                 'unread_count' => $transaction->messages()->where('sender_id', '!=', $user->id)->unread()->count(),
                 'is_active' => $transaction->isActive(),
+                'is_dispute' => $isDispute,
+                'dispute_id' => $transaction->dispute ? $transaction->dispute->id : null,
+                'dispute_status' => $transaction->dispute ? $transaction->dispute->status : null,
+                'dispute_reason' => $transaction->dispute ? $transaction->dispute->reason : null,
             ];
         });
 
@@ -79,12 +107,19 @@ class ChatController extends Controller
               ->orWhere('seller_id', $user->id);
         })
         ->where('status', '!=', 'pending_join') // Exclude pending join transactions
-        ->whereHas('messages') // Only include transactions that have messages
+        ->where(function ($query) {
+            $query->whereHas('messages') // Regular transactions with messages
+                  ->orWhereHas('dispute'); // Or transactions with disputes
+        })
         ->with([
             'buyer.phoneVerification',
             'seller.phoneVerification',
             'product.category',
+            'dispute',
             'messages' => function ($query) {
+                $query->latest()->limit(1);
+            },
+            'dispute.messages' => function ($query) {
                 $query->latest()->limit(1);
             }
         ]);
@@ -143,6 +178,23 @@ class ChatController extends Controller
         $chats = $transactions->getCollection()->map(function ($transaction) use ($user) {
             $otherParty = $transaction->getOtherParty($user->id);
             $lastMessage = $transaction->messages->first();
+            $lastDisputeMessage = $transaction->dispute ? $transaction->dispute->messages->first() : null;
+            
+            // Determine if this is a dispute chat
+            $isDispute = $transaction->status === TransactionStatus::DISPUTE->value;
+            
+            // Use dispute message if available and this is a dispute
+            $displayMessage = $isDispute && $lastDisputeMessage 
+                ? $this->truncateMessage($lastDisputeMessage->content) 
+                : ($lastMessage ? $this->truncateMessage($lastMessage->content) : 'No messages yet');
+            
+            $displayTime = $isDispute && $lastDisputeMessage 
+                ? $lastDisputeMessage->created_at->format('H:i')
+                : ($lastMessage ? $lastMessage->created_at->format('H:i') : '');
+            
+            $displayCreatedAt = $isDispute && $lastDisputeMessage 
+                ? $lastDisputeMessage->created_at->toISOString()
+                : ($lastMessage ? $lastMessage->created_at->toISOString() : null);
             
             return [
                 'id' => $transaction->id,
@@ -153,13 +205,17 @@ class ChatController extends Controller
                 'avatar' => $otherParty->avatar,
                 'product' => $transaction->product->title ?? 'N/A',
                 'price' => $transaction->product->price ?? '0.00',
-                'message' => $lastMessage ? $this->truncateMessage($lastMessage->content) : 'No messages yet',
-                'time' => $lastMessage ? $lastMessage->created_at->format('H:i') : '',
-                'created_at' => $lastMessage ? $lastMessage->created_at->toISOString() : null,
+                'message' => $displayMessage,
+                'time' => $displayTime,
+                'created_at' => $displayCreatedAt,
                 'updated_at' => $transaction->updated_at->toISOString(),
                 'status' => $this->mapTransactionStatus($transaction->status),
                 'unread_count' => $transaction->messages()->where('sender_id', '!=', $user->id)->unread()->count(),
                 'is_active' => $transaction->isActive(),
+                'is_dispute' => $isDispute,
+                'dispute_id' => $transaction->dispute ? $transaction->dispute->id : null,
+                'dispute_status' => $transaction->dispute ? $transaction->dispute->status : null,
+                'dispute_reason' => $transaction->dispute ? $transaction->dispute->reason : null,
             ];
         });
 
@@ -464,7 +520,9 @@ class ChatController extends Controller
         return [
             'id' => $transaction->id,
             'reference_code' => $transaction->reference_code,
-            'type' => $isBuyer ? 'buy' : 'sell',
+            'buyer_id' => $transaction->buyer_id,
+            'seller_id' => $transaction->seller_id,
+            'type' => $transaction->type === 'public' ? 'public' : ($isBuyer ? 'buy' : 'sell'),
             'status' => $this->mapTransactionStatus($transaction->status),
             'price' => number_format($transaction->product->price, 2),
             'created_at' => $transaction->created_at->format('Y-m-d H:i'),
@@ -475,22 +533,22 @@ class ChatController extends Controller
                 $transaction->buyer_confirmed_at ? $transaction->buyer_id : null,
                 $transaction->seller_confirmed_at ? $transaction->seller_id : null,
             ]),
-            'buyer' => [
+            'buyer' => $transaction->buyer ? [
                 'id' => $transaction->buyer_id,
                 'name' => $transaction->buyer->name(),
                 'phone' => $transaction->buyer->phoneVerification?->phone_number ?? 'N/A',
                 'avatar' => $transaction->buyer->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->buyer->id % 10),
                 'verified' => $transaction->buyer->verified ?? false,
                 'isMe' => $transaction->buyer_id === $user->id
-            ],
-            'seller' => [
+            ] : null,
+            'seller' => $transaction->seller ? [
                 'id' => $transaction->seller_id,
                 'name' => $transaction->seller->name(),
                 'phone' => $transaction->seller->phoneVerification?->phone_number ?? 'N/A',
                 'avatar' => $transaction->seller->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->seller->id % 10),
                 'verified' => $transaction->seller->verified ?? false,
                 'isMe' => $transaction->seller_id === $user->id
-            ],
+            ] : null,
             'product' => [
                 'name' => $transaction->product->title,
                 'category' => $transaction->product->category->name,

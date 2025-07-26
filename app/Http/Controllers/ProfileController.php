@@ -10,6 +10,7 @@ use App\Models\Country;
 use App\Models\Address;
 use App\Models\VerificationAddress;
 use App\Models\Transaction;
+use App\TransactionStatus;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,8 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Services\DeviceService;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 
 class ProfileController extends Controller
 {
@@ -732,5 +735,199 @@ class ProfileController extends Controller
         session()->put('locale', $request->language);
 
         return Inertia::location(url()->previous());
+    }
+
+    /**
+     * Show the delete account page
+     */
+    public function deleteAccount()
+    {
+        return Inertia::render('Profile/DeleteAccount');
+    }
+
+    /**
+     * Check account status for deletion
+     */
+    public function checkDeleteAccountStatus(Request $request)
+    {
+        $user = $request->user();
+
+        // Check for open transactions - only count transactions that are actually open/active
+        // Use a more explicit query to avoid the OR operator precedence issue
+        $openTransactions = Transaction::where(function($query) use ($user) {
+            $query->where('buyer_id', $user->id)
+                  ->orWhere('seller_id', $user->id);
+        })
+        ->whereIn('status', [
+            \App\TransactionStatus::PENDING->value,
+            \App\TransactionStatus::WAITING_CONFIRMATION->value,
+            \App\TransactionStatus::ACCEPTED->value,
+        ])
+        ->count();
+
+        $hasOpenTransactions = $openTransactions > 0;
+        $walletBalance = $user->balance ?? 0;
+
+        return response()->json([
+            'hasOpenTransactions' => $hasOpenTransactions,
+            'openTransactionsCount' => $openTransactions,
+            'walletBalance' => $walletBalance,
+            'deletionRequestedAt' => $user->deletion_requested_at,
+        ]);
+    }
+
+    /**
+     * Send verification code for account deletion
+     */
+    public function sendDeleteAccountCode(Request $request)
+    {
+        $user = $request->user();
+
+        // Check if user has open transactions - only count transactions that are actually open/active
+        $openTransactions = Transaction::where(function($query) use ($user) {
+            $query->where('buyer_id', $user->id)
+                  ->orWhere('seller_id', $user->id);
+        })
+        ->whereIn('status', [
+            TransactionStatus::PENDING->value,
+            TransactionStatus::WAITING_CONFIRMATION->value,
+            TransactionStatus::ACCEPTED->value,
+        ])
+        ->count();
+
+        if ($openTransactions > 0) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You have open transactions that must be completed before deleting your account.'
+            ], 400);
+        }
+
+        // Check if wallet balance is zero
+        if (($user->balance ?? 0) > 0) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You must withdraw all funds from your wallet before deleting your account.'
+            ], 400);
+        }
+
+        // Generate and send verification code
+        $code = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        
+        // Store the code in session for verification
+        $request->session()->put('delete_account_code', $code);
+        $request->session()->put('delete_account_code_expires', now()->addMinutes(10));
+
+        // Send email with verification code
+        try {
+            \Mail::to($user->email)->send(new \App\Mail\AccountDeletionVerificationMail($user, $code));
+        } catch (\Exception $e) {
+            \Log::error('Failed to send account deletion verification email', [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'error' => $e->getMessage()
+            ]);
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to send verification email. Please try again.'
+            ], 500);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Verification code sent to your email.'
+        ]);
+    }
+
+    /**
+     * Submit account deletion request
+     */
+    public function submitDeleteAccount(Request $request)
+    {
+        $request->validate([
+            'code' => 'required|string|size:6',
+        ]);
+
+        $user = $request->user();
+
+        // Verify the code
+        $storedCode = $request->session()->get('delete_account_code');
+        $codeExpires = $request->session()->get('delete_account_code_expires');
+
+        if (!$storedCode || !$codeExpires || now()->isAfter($codeExpires)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Verification code has expired. Please request a new one.'
+            ], 400);
+        }
+
+        if ($request->code !== $storedCode) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid verification code. Please try again.'
+            ], 400);
+        }
+
+        // Check again for open transactions and wallet balance
+        $openTransactions = Transaction::where(function($query) use ($user) {
+            $query->where('buyer_id', $user->id)
+                  ->orWhere('seller_id', $user->id);
+        })
+        ->whereIn('status', [
+            TransactionStatus::PENDING->value,
+            TransactionStatus::WAITING_CONFIRMATION->value,
+            TransactionStatus::ACCEPTED->value,
+        ])
+        ->count();
+
+        if ($openTransactions > 0) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You have open transactions that must be completed before deleting your account.'
+            ], 400);
+        }
+
+        if (($user->balance ?? 0) > 0) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You must withdraw all funds from your wallet before deleting your account.'
+            ], 400);
+        }
+
+        // Schedule account for deletion
+        $user->deletion_requested_at = now();
+        $user->save();
+
+        // Clear the verification code from session
+        $request->session()->forget(['delete_account_code', 'delete_account_code_expires']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Account deletion request submitted successfully. Your account will be deleted in 14 days unless you cancel the request.'
+        ]);
+    }
+
+    /**
+     * Cancel account deletion request
+     */
+    public function cancelDeleteAccount(Request $request)
+    {
+        $user = $request->user();
+
+        if (!$user->deletion_requested_at) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No deletion request found.'
+            ], 400);
+        }
+
+        // Cancel the deletion request
+        $user->deletion_requested_at = null;
+        $user->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Account deletion request cancelled successfully.'
+        ]);
     }
 }

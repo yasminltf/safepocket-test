@@ -5,6 +5,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\AgreementController;
 use App\Http\Controllers\PrivacyController;
 use Illuminate\Foundation\Application;
@@ -77,6 +78,14 @@ Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSucce
     Route::put('/transaction/{referenceCode}', [TransactionController::class, 'update'])->name('transaction.update');
     Route::get('/api/transaction-files/{filePath}', [TransactionController::class, 'getTransactionFile'])->name('transaction.files.get');
 
+    // Dispute routes
+    Route::post('/transaction/{referenceCode}/dispute/open', [DisputeController::class, 'open'])->name('dispute.open');
+    Route::post('/transaction/{transactionId}/dispute/cancel', [DisputeController::class, 'cancel'])->name('dispute.cancel');
+    Route::get('/dispute/{transactionId}', [DisputeController::class, 'show'])->name('dispute.show');
+    Route::post('/dispute/{transactionId}/message', [DisputeController::class, 'sendMessage'])->name('dispute.send');
+    Route::post('/dispute/{transactionId}/files', [DisputeController::class, 'sendFiles'])->name('dispute.send.files');
+    Route::get('/api/dispute/{transactionId}/messages', [DisputeController::class, 'getMessages'])->name('dispute.messages');
+
     // Profile routes
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::get('/profile/personal-information', [ProfileController::class, 'personalInformation'])->name('profile.personal-information');
@@ -104,6 +113,13 @@ Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSucce
     Route::get('/profile/devices', [ProfileController::class, 'devices'])->name('profile.devices');
     Route::post('/profile/update-language', [ProfileController::class, 'updateLanguage'])->name('profile.update-language');
     Route::post('/profile/devices/{deviceId}/terminate', [ProfileController::class, 'terminateSession'])->name('profile.devices.terminate');
+
+    // Account deletion routes
+    Route::get('/profile/delete-account', [ProfileController::class, 'deleteAccount'])->name('profile.delete-account');
+    Route::post('/profile/delete-account/check-status', [ProfileController::class, 'checkDeleteAccountStatus'])->name('profile.delete-account.check-status');
+    Route::post('/profile/delete-account/send-code', [ProfileController::class, 'sendDeleteAccountCode'])->name('profile.delete-account.send-code');
+    Route::post('/profile/delete-account/submit', [ProfileController::class, 'submitDeleteAccount'])->name('profile.delete-account.submit');
+    Route::post('/profile/delete-account/cancel', [ProfileController::class, 'cancelDeleteAccount'])->name('profile.delete-account.cancel');
 
     // Toast demo route
     Route::get('/toast-demo', function () {

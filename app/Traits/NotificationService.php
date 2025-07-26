@@ -494,7 +494,90 @@ trait NotificationService
         ]);
     }
 
-
+    /**
+     * Create notification when someone joins a public transaction
+     */
+    public function createPublicTransactionJoinNotification(User $creator, Transaction $transaction, User $joiner): Notification
+    {
+        $joinerRole = $transaction->buyer_id === $joiner->id ? 'buyer' : 'seller';
+        $creatorRole = $transaction->buyer_id === $creator->id ? 'buyer' : 'seller';
+        
+        // Different messages and actions based on the roles
+        if ($joinerRole === 'seller' && $creatorRole === 'buyer') {
+            // Seller joined, creator is buyer - needs to make payment
+            $message = "{$joiner->name} has joined your public transaction as seller. Please make payment to proceed.";
+            $actionText = 'Make Payment';
+            $action = 'payment';
+        } elseif ($joinerRole === 'buyer' && $creatorRole === 'seller') {
+            // Buyer joined, creator is seller - just view/wait for payment
+            $message = "{$joiner->name} has joined your public transaction as buyer. The transaction is now active.";
+            $actionText = 'View Transaction';
+            $action = 'navigate';
+        } else {
+            // Default message
+            $message = "{$joiner->name} has joined your public transaction as {$joinerRole}. The transaction is now confirmed and active.";
+            $actionText = 'View Transaction';
+            $action = 'navigate';
+        }
+        
+        // Create the notification
+        $notification = $this->createNotification($creator, [
+            'type' => Notification::TYPE_TRANSACTION_REQUEST,
+            'title' => 'Someone Joined Your Transaction',
+            'message' => $message,
+            'icon' => 'tick-circle',
+            'action_buttons' => [
+                [
+                    'text' => $actionText,
+                    'action' => $action,
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary'
+                ]
+            ],
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'joiner_name' => $joiner->name,
+                'joiner_id' => $joiner->id,
+                'joiner_avatar' => $joiner->avatar,
+                'joiner_role' => $joinerRole,
+                'creator_name' => $creator->name,
+                'creator_id' => $creator->id,
+                'creator_avatar' => $creator->avatar,
+                'creator_role' => $creatorRole,
+                'product_name' => $transaction->product->name,
+                'amount' => $transaction->price
+            ]
+        ]);
+        
+        // Send email notification
+        try {
+            \Mail::to($creator->email)->send(new \App\Mail\TransactionNotificationMail(
+                $transaction,
+                $creator,
+                $joiner, // This will be referenced as $creator in the email template, which is correct for our message
+                'public_join'
+            ));
+            
+            \Log::info('Public transaction join email sent', [
+                'creator_id' => $creator->id,
+                'creator_email' => $creator->email,
+                'joiner_id' => $joiner->id,
+                'transaction_id' => $transaction->id
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Failed to send public transaction join email', [
+                'creator_id' => $creator->id,
+                'creator_email' => $creator->email,
+                'joiner_id' => $joiner->id,
+                'transaction_id' => $transaction->id,
+                'error' => $e->getMessage()
+            ]);
+        }
+        
+        return $notification;
+    }
 
     /**
      * Create a transaction success notification
@@ -592,68 +675,6 @@ trait NotificationService
 
         \Log::info('Notification created with ID: ' . $notification->id);
 
-        // Send push notification if user has devices
-        $this->sendPushNotification($user, $notification);
-
         return $notification;
-    }
-
-    /**
-     * Send push notification to user devices
-     */
-    protected function sendPushNotification(User $user, Notification $notification): void
-    {
-        try {
-            $firebaseService = app(\App\Services\FirebaseService::class);
-            
-            // Prepare action buttons for push notification
-            $actions = [];
-            if ($notification->action_buttons) {
-                foreach ($notification->action_buttons as $button) {
-                    $actions[] = [
-                        'action' => $button['action'] ?? 'view',
-                        'title' => $button['text'] ?? 'View'
-                    ];
-                }
-            }
-
-            // Prepare simplified metadata for Firebase (avoid complex nested structures)
-            $firebaseMetadata = [
-                'notification_id' => $notification->id,
-                'type' => $notification->type,
-                'url' => '/notifications'
-            ];
-            
-            // Add only essential metadata fields to avoid Firebase restrictions
-            if ($notification->metadata) {
-                $essentialFields = ['transaction_reference', 'amount'];
-                foreach ($essentialFields as $field) {
-                    if (isset($notification->metadata[$field])) {
-                        $firebaseMetadata[$field] = $notification->metadata[$field];
-                    }
-                }
-            }
-            
-            // Send push notification using Firebase
-            $firebaseService->sendToUser(
-                $user,
-                $notification->title,
-                $notification->message,
-                $firebaseMetadata,
-                $actions
-            );
-
-            \Log::info('Push notification sent via Firebase', [
-                'user_id' => $user->id,
-                'notification_id' => $notification->id,
-                'title' => $notification->title
-            ]);
-        } catch (\Exception $e) {
-            \Log::error('Failed to send push notification via Firebase', [
-                'user_id' => $user->id,
-                'notification_id' => $notification->id,
-                'error' => $e->getMessage()
-            ]);
-        }
     }
 } 

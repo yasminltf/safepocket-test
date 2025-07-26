@@ -74,6 +74,11 @@ class Transaction extends Model
         return $this->hasMany(UserFeedback::class);
     }
 
+    public function dispute()
+    {
+        return $this->hasOne(Dispute::class);
+    }
+
     /**
      * Get the other party in the transaction for a given user
      */

@@ -61,6 +61,18 @@
             border-radius: 8px;
             margin: 15px 0;
         }
+        .payment-info {
+            background-color: #fff3cd;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #ffc107;
+            text-align: center;
+        }
+        .payment-info p {
+            margin: 10px 0;
+            color: #856404;
+        }
         .action-buttons {
             text-align: center;
             margin: 30px 0;
@@ -156,6 +168,19 @@
                 <p><strong>{{ $creator->name() }}</strong> has sent you a buy request for the following transaction. Please confirm if you want to proceed:</p>
             @elseif($notificationType === 'sell_request')
                 <p><strong>{{ $creator->name() }}</strong> has sent you a sell request for the following transaction. Please confirm if you want to proceed:</p>
+            @elseif($notificationType === 'public_join')
+                @php
+                    $joinerRole = $transaction->buyer_id === $creator->id ? 'buyer' : 'seller';
+                    $recipientRole = $transaction->buyer_id === $recipient->id ? 'buyer' : 'seller';
+                @endphp
+                
+                @if($joinerRole === 'seller' && $recipientRole === 'buyer')
+                    <p>Great news! <strong>{{ $creator->name() }}</strong> has joined your public transaction as seller. Please make payment to proceed with the transaction:</p>
+                @elseif($joinerRole === 'buyer' && $recipientRole === 'seller')
+                    <p>Great news! <strong>{{ $creator->name() }}</strong> has joined your public transaction as buyer. The transaction is now active and waiting for payment:</p>
+                @else
+                    <p>Great news! <strong>{{ $creator->name() }}</strong> has joined your public transaction. The transaction is now confirmed and ready to proceed:</p>
+                @endif
             @else
                 <p><strong>{{ $creator->name() }}</strong> has created a new transaction with you:</p>
             @endif
@@ -218,15 +243,48 @@
                     <p><strong>Delivery Address:</strong> {{ $transaction->delivery_address }}</p>
                 @endif
                 
-                <p><strong>Confirmation Deadline:</strong> {{ $transaction->confirmation_deadline->format('F j, Y \a\t g:i A') }}</p>
+                @if($notificationType !== 'public_join')
+                    <p><strong>Confirmation Deadline:</strong> {{ $transaction->confirmation_deadline->format('F j, Y \a\t g:i A') }}</p>
+                @endif
             </div>
             
-            <p>You have <strong>{{ $transaction->confirmation_deadline->diffForHumans() }}</strong> to respond to this transaction.</p>
-            
-            <div class="action-buttons">
-                <a href="{{ route('transaction.show', $transaction->reference_code) }}" class="btn btn-primary">Confirm Transaction</a>
-<a href="{{ route('transaction.show', $transaction->reference_code) }}?action=report" class="btn btn-danger">Report Issue</a>
-            </div>
+            @if($notificationType === 'public_join')
+                {{-- For public transaction joins, show different content based on who joined --}}
+                @php
+                    $joinerRole = $transaction->buyer_id === $creator->id ? 'buyer' : 'seller';
+                    $recipientRole = $transaction->buyer_id === $recipient->id ? 'buyer' : 'seller';
+                @endphp
+                
+                @if($joinerRole === 'seller' && $recipientRole === 'buyer')
+                    {{-- Seller joined, recipient is buyer - show payment deadline --}}
+                    @if($transaction->payment_deadline)
+                        <div class="payment-info">
+                            <p><strong>Payment Required:</strong> You have until <strong>{{ $transaction->payment_deadline->format('F j, Y \a\t g:i A') }}</strong> to complete payment.</p>
+                            <p>Time remaining: <strong>{{ $transaction->payment_deadline->diffForHumans() }}</strong></p>
+                        </div>
+                    @endif
+                    
+                    <div class="action-buttons">
+                        <a href="{{ route('transaction.show', $transaction->reference_code) }}" class="btn btn-primary">Make Payment</a>
+                    </div>
+                @elseif($joinerRole === 'buyer' && $recipientRole === 'seller')
+                    {{-- Buyer joined, recipient is seller - no action needed, just view --}}
+                    <div class="action-buttons">
+                        <a href="{{ route('transaction.show', $transaction->reference_code) }}" class="btn btn-primary">View Transaction</a>
+                    </div>
+                @else
+                    {{-- Default case --}}
+                    <div class="action-buttons">
+                        <a href="{{ route('transaction.show', $transaction->reference_code) }}" class="btn btn-primary">View Transaction</a>
+                    </div>
+                @endif
+            @else
+                {{-- Original buttons for other notification types --}}
+                <div class="action-buttons">
+                    <a href="{{ route('transaction.show', $transaction->reference_code) }}" class="btn btn-primary">Confirm Transaction</a>
+                    <a href="{{ route('transaction.show', $transaction->reference_code) }}?action=report" class="btn btn-danger">Report Issue</a>
+                </div>
+            @endif
             
             <p>Please review the transaction details and take appropriate action. If you have any questions or concerns, please contact our support team.</p>
             
