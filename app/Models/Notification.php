@@ -43,6 +43,9 @@ class Notification extends Model
     const TYPE_PAYMENT_RECEIVED = 'payment_received';
     const TYPE_SHIPPING = 'shipping';
     const TYPE_DELIVERY_CONFIRMATION = 'delivery_confirmation';
+    const TYPE_DISPUTE_MESSAGE = 'dispute_message';
+    const TYPE_DISPUTE_OPENED = 'dispute_opened';
+    const TYPE_DISPUTE_CANCELLED = 'dispute_cancelled';
 
     /**
      * Get the user that owns the notification.
@@ -120,6 +123,9 @@ class Notification extends Model
             self::TYPE_CHAT_MESSAGE => 'profile',
             self::TYPE_REVIEW_REQUEST => 'star',
             self::TYPE_WALLET_CREDIT => 'wallet',
+            self::TYPE_DISPUTE_MESSAGE => 'warning-2',
+            self::TYPE_DISPUTE_OPENED => 'warning-2',
+            self::TYPE_DISPUTE_CANCELLED => 'warning-2',
             default => 'info-circle',
         };
     }

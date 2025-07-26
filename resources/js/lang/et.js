@@ -314,7 +314,10 @@ export default {
         confirmed: 'Kinnitatud',
         all: 'Kõik',
         ok: 'OK',
-        submitting: 'Esitamine...'
+        submitting: 'Esitamine...',
+        processing: 'Töötlemine',
+        completed: 'Lõpetatud',
+        backToSettings: 'Tagasi seadetesse'
     },
     auth: {
         login: 'Logi sisse',
@@ -541,6 +544,7 @@ export default {
         noFilteredResultsDescription: 'Proovi oma otsingukriteeriumeid või filtreid muuta',
         clearFiltersAndShowAll: 'Tühjenda filtrid ja näita kõiki',
         activeFilters: 'Aktiivsed filtrid',
+        you: 'Sina',
         notification: {
             newMessage: 'Uus sõnum kasutajalt {sender}',
             messagePreview: '{message} - {product}'
@@ -995,7 +999,13 @@ export default {
         walletPaymentReceipt: 'Rahakoti makse kviitung',
         invoiceDetails: 'Arve üksikasjad',
         invoiceNumber: 'Arve number',
-        invoiceSentToEmail: 'Arve saadetud e-mailile'
+        invoiceSentToEmail: 'Arve saadetud e-mailile',
+        waitingForParty: 'Ootan osapoolt',
+        waitingForBuyer: 'Ootan ostjat',
+        waitingForSeller: 'Ootan müüjat',
+        publicTransaction: 'Avalik tehing',
+        joinAsBuyer: 'Liitu ostjana',
+        joinAsSeller: 'Liitu müüjana'
     },
     update: {
         title: 'Uuendus Saadaval',
@@ -1209,5 +1219,88 @@ export default {
             description: 'Kui teil on küsimusi konto kustutamise kohta või vajate abi, võtke meiega ühendust:',
             contactSupport: 'Võta ühendust toega'
         }
+    },
+    transaction: {
+        title: 'TEHINGU PROTSESS',
+        p1: '3.1 Tehinguid saab teha ainult eurodes (EUR).',
+        p2: '3.2 Raha vabastatakse alles pärast seda, kui ostja kinnitab kauba kättesaamist ja väljendab rahulolu.',
+        p3: '3.3 Kui ostja ei vasta kindlaksmääratud aja jooksul või keeldub tehingut kinnitamast ilma põhjendatud põhjuseta, on SafePocket.eu-l õigus läbi vaadata kõik esitatud tõendid ja teha õiglane otsus. Juhul, kui ostja jääb vastuseta, võib süsteem kinnitada tehingu müüja kasuks ja vabastada raha müüja rahakotti.',
+        p4: '3.4 Kõik väljavõtu tasud, olgu need tühistamise või tehingu kinnitamise korral, arvutatakse ja rakendatakse automaatselt süsteemi poolt madalaima võimaliku määraga kas ostjale või müüjale.'
+    },
+    deleteAccount: {
+        title: 'Konto kustutamine',
+        warningTitle: 'Konto kustutamise hoiatus',
+        warningDescription: 'See toiming kustutab teie konto ja kõik seotud andmed jäädavalt. Seda protsessi ei saa pärast lõpetamist tagasi pöörata. Teie konto plaanitakse kustutada 14 päeva jooksul, mille jooksul saate taotluse tühistada sisse logides.',
+        requirementsTitle: 'Nõuded enne kustutamist',
+        noOpenTransactions: 'Pole avatud tehinguid',
+        openTransactionsDescription: 'Kõik teie tehingud peavad olema lõpetatud, tühistatud või aegunud enne konto kustutamist.',
+        openTransactions: 'avatud tehingut',
+        zeroWalletBalance: 'Null rahakoti saldo',
+        walletBalanceDescription: 'Peate kõik rahad rahakotist välja võtma enne konto kustutamist.',
+        requestDeletion: 'Taotle konto kustutamist',
+        verificationTitle: 'E-posti kinnitamine nõutav',
+        verificationDescription: 'Oleme saanud kinnituskoodi teie e-posti aadressile. Palun sisestage kood, et kinnitada oma konto kustutamise taotlus.',
+        verificationCode: 'Kinnituskood',
+        enterCode: 'Sisesta 6-kohaline kood',
+        confirmDeletion: 'Kinnita kustutamise taotlus',
+        deletionScheduled: 'Konto kustutamine planeeritud',
+        deletionScheduledDescription: 'Teie konto on planeeritud kustutamiseks. Saate kinnituse e-kirja, kui kustutamine on lõpetatud.',
+        daysRemaining: 'päeva järel',
+        countdownDescription: 'Teie konto kustutatakse jäädavalt pärast seda perioodi, kui te ei tühista taotlust.',
+        cancellationInfo: 'Tühistamise teave',
+        cancellationDescription: 'Saate selle kustutamise taotluse tühistada igal ajal sisse logides. Lihtsalt külastage seda lehte uuesti ja klõpsake "Tühista kustutamise taotlus".',
+        cancelDeletion: 'Tühista kustutamise taotlus'
+    },
+    dispute: {
+        title: 'Vaie',
+        reason: 'Põhjus',
+        active: 'Aktiivne',
+        clickToView: 'Kliki vaatamiseks',
+        activeDisputes: 'Aktiivsed vaidlused',
+        regularChats: 'Tavalised vestlused',
+        adminMessagePlaceholder: 'Kirjuta oma sõnum administraatorina...',
+        systemMessage: 'Süsteemi sõnum',
+        disputeOpened: 'Vaidlus avatud',
+        disputeCancelled: 'Vaidlus tühistatud',
+        adminJoined: 'Administraator liitus',
+        admin: 'Administraator',
+        opened: 'Avatud',
+        cancelled: 'Tühistatud',
+        join: 'Liitu',
+        leave: 'Lahku',
+        cancelDispute: 'Tühista vaidlus',
+        cancelError: 'Vaidluse tühistamise viga',
+        cancelSuccess: 'Vaidlus tühistatud edukalt',
+        openDispute: 'Avaa vaidlus',
+        infoMessage: 'Kui teil on probleem selle tehinguga, mida ei saa otseselt teise osapoolega lahendada, võite avada vaidluse. Administraator sekkub, et aidata probleemi lahendada. Vaidlusi saab avada niipea, kui mõlemad osapooled tehingu kinnitavad, ja kuni ostja ei kinnita saamist. Vajadusel saate avada mitu vaidlust.',
+        selectReason: 'Vali tavaline põhjus või kirjuta oma:',
+        reasonLabel: 'Vaidluse põhjus',
+        reasonPlaceholder: 'Palun kirjeldage detailselt probleemi selle tehinguga...',
+        warning: {
+            title: 'Oluline teade',
+            message: 'Vaidluse avamine peatab tehingu ja teavitab administraatorit. Avage vaidlus ainult siis, kui ei saa probleemi otseselt teise osapoolega lahendada.'
+        },
+        reasons: {
+            notReceived: 'Ma ei saanud toodet',
+            differentProduct: 'Saadud toode erineb kirjeldatust',
+            damaged: 'Toode sai transportimisel kahjustada',
+            notAsDescribed: 'Toode ei vasta kirjeldusele',
+            sellerUnresponsive: 'Müüja ei vasta sõnumitele',
+            paymentIssue: 'Maksega oli probleem',
+            other: 'Muu (täpsustage)'
+        },
+        disputeMessage: 'Uus vaidluse sõnum',
+        viewDispute: 'Vaata vaidlust',
+        status: {
+            open: 'Avatud',
+            in_progress: 'Töös',
+            resolved: 'Lahendatud',
+            cancelled: 'Tühistatud'
+        },
+        assignedTo: 'Määratud',
+        adminModeActive: 'Administraatori režiim aktiivne',
+        cancel: 'Tühista vaidlus',
+        cancelConfirmTitle: 'Tühista vaidlus?',
+        cancelConfirmMessage: 'Kas olete kindel, et soovite selle vaidluse tühistada? Seda toimingut ei saa tagasi pöörata ja tehing naaseb eelmisse olekusse.',
     },
 };

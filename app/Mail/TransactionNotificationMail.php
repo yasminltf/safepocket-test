@@ -33,6 +33,7 @@ class TransactionNotificationMail extends Mailable
         $subject = match($this->notificationType) {
             'buy_request' => 'New Buy Request - Please Confirm - Transaction #' . $this->transaction->reference_code,
             'sell_request' => 'New Sell Request - Please Confirm - Transaction #' . $this->transaction->reference_code,
+            'public_join' => 'Someone Joined Your Public Transaction #' . $this->transaction->reference_code,
             default => 'New Transaction Request - Please Confirm - #' . $this->transaction->reference_code
         };
 

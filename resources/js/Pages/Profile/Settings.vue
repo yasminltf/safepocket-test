@@ -40,6 +40,10 @@ const goToSecurity = () => {
 const goToDevices = () => {
     router.visit(route('profile.devices'));
 };
+
+const goToDeleteAccount = () => {
+    router.visit(route('profile.delete-account'));
+};
 </script>
 
 <template>
@@ -106,6 +110,20 @@ const goToDevices = () => {
                                     <Icon name="monitor-mobbile" size="2xl" />
                                 </div>
                                 <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">{{ $t('settings.devices') }}</span>
+                            </div>
+                            <Icon name="arrow-right-3" class="text-ex-gray4" size="xl" />
+                        </div>
+                    </div>
+
+                    <!-- Delete Account -->
+                    <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
+                        @click="goToDeleteAccount">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div class="text-ex-error">
+                                    <Icon name="trash" size="2xl" />
+                                </div>
+                                <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">{{ $t('deleteAccount.title') }}</span>
                             </div>
                             <Icon name="arrow-right-3" class="text-ex-gray4" size="xl" />
                         </div>
