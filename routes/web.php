@@ -18,6 +18,9 @@ use App\Http\Controllers\SupportController;
 use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Admin\PrivateFileController;
+use App\Models\LandingPageSetting;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 
 Route::get('/', function () {
     // return Inertia::render('Welcome', [
@@ -26,7 +29,44 @@ Route::get('/', function () {
     //     'laravelVersion' => Application::VERSION,
     //     'phpVersion' => PHP_VERSION,
     // ]);
-    return Inertia::render('Landing2');
+
+    $convertPathsToUrls = function (&$data) use (&$convertPathsToUrls)
+    {
+        $assetKeys = ['icon', 'file'];
+        $defaultAssetDir = 'images';
+
+        foreach ($data as $key => &$value)
+        {
+            if (is_array($value))
+                $convertPathsToUrls($value);
+
+            elseif (in_array($key, $assetKeys) && is_string($value) && !empty($value))
+            {
+                // If the path starts with our known default asset directory
+                if (Str::startsWith(ltrim($value, '/'), $defaultAssetDir . '/'))
+                    $value = asset($value);
+
+                else
+                    $value = Storage::disk('public')->url($value);
+            }
+        }
+    };
+
+    return Inertia::render(
+        'Landing2',
+        [
+            'settings' => function () use ($convertPathsToUrls)
+            {
+                $settings = LandingPageSetting::first();
+                if (!$settings) return null;
+
+                $settingsArray = $settings->toArray();
+                $convertPathsToUrls($settingsArray);
+                
+                return $settingsArray;
+            },
+        ]
+    );
 });
 
 // Public legal routes
@@ -191,7 +231,7 @@ Route::get('/verification-files/{filename}', [\App\Http\Controllers\AdminVerific
 Route::get('/admin-files/{filename}', function ($filename) {
     // Decode the filename in case it's URL encoded
     $filename = urldecode($filename);
-    
+
     $path = storage_path('app/private/' . $filename);
 
     if (!file_exists($path)) {

@@ -11,106 +11,16 @@ const currentLang = inject('currentLanguage');
 
 const roleSelector = ref(null);
 let carouselInterval;
-
 const currentSlide = ref(0);
-const EnSlides = [
-    {
-        title: 'Deal With Real People only on SafePocket',
-        description: 'Buy and Sell goods with Verified People, Not Marketplace Strangers.',
-        icon: '/images/landing/carousel/cash.svg'
-    },
-    {
-        title: 'Funds Are Protected Until the Deal Is Done Right',
-        description: 'We hold the money in SafePocket escrow and release it once both sides are satisfied.',
-        icon: '/images/landing/carousel/safe.svg'
-    },
-    {
-        title: 'Smooth. Safe. Start to Finish',
-        description: 'From payment to delivery, SafePocket keeps the process smooth and safe.',
-        icon: '/images/landing/carousel/calculator.svg'
-    }
-];
-const EtSlides = [
-    {
-        title: 'Tee tehinguid ainult päris inimestega SafePocketis',
-        description: 'Osta ja müü kaupu ainult kontrollitud kasutajatega, mitte anonüümsete turuplatsi võõrastega.',
-        icon: '/images/landing/carousel/cash.svg'
-    },
-    {
-        title: 'Raha on kaitstud kuni tehing on korrektselt tehtud',
-        description: 'Hoiame raha SafePocketi deposiidis ja vabastame selle alles siis, kui mõlemad pooled on rahul.',
-        icon: '/images/landing/carousel/safe.svg'
-    },
-    {
-        title: 'Sujuv. Turvaline. Algusest lõpuni.',
-        description: 'Maksest kohaletoimetamiseni – SafePocket tagab sujuva ja turvalise tehingu igal sammul.',
-        icon: '/images/landing/carousel/calculator.svg'
-    }
-];
-const RuSlides = [
-    {
-        title: 'Совершайте сделки только с настоящими людьми на SafePocket',
-        description: 'Покупайте и продавайте товары только проверенным пользователям, а не незнакомцам с маркетплейса.',
-        icon: '/images/landing/carousel/cash.svg'
-    },
-    {
-        title: 'Средства защищены, пока сделка не будет завершена правильно',
-        description: 'Мы держим деньги в эскроу SafePocket и переводим их только после подтверждения обеих сторон.',
-        icon: '/images/landing/carousel/safe.svg'
-    },
-    {
-        title: 'Плавно. Безопасно. От начала до конца.',
-        description: 'От оплаты до доставки — SafePocket делает процесс простым и безопасным.',
-        icon: '/images/landing/carousel/calculator.svg'
-    }
-];
 
-const enSectionTitle = 'Real People. Real Deals. Real Safety.';
-const enSectionSubTitle = 'With SafePocket.';
-const etSectionTitle = 'Päris inimesed. Päris pakkumised. Päris turvalisus.';
-const etSectionSubTitle = 'SafePocketiga';
-const ruSectionTitle = 'Настоящие люди. Настоящие предложения. Настоящая безопасность.';
-const ruSectionSubTitle = 'С SafePocket.';
-
-const enSectionTitleDesc = 'Verified users, secure payments, and built-in safety features so every trade is stress-free.';
-const etSectionTitleDesc = 'Kontrollitud kasutajad, turvalised maksed ja sisseehitatud turvafunktsioonid – et iga tehing kulgeks';
-const ruSectionTitleDesc = 'Проверенные пользователи, безопасные платежи и встроенные функции безопасности — чтобы каждая сделка проходила без стресса.';
-
-const sectionTitleDesc = computed(() => {
-    switch (currentLang.value)
+const props = defineProps(
     {
-        case 'et': return etSectionTitleDesc;
-        case 'ru': return ruSectionTitleDesc;
-        default: return enSectionTitleDesc;
+        settings: {
+            type: Object,
+            required: true,
+        }
     }
-});
-
-const sectionSubTitle = computed(() => {
-    switch (currentLang.value)
-    {
-        case 'et': return etSectionSubTitle;
-        case 'ru': return ruSectionSubTitle;
-        default: return enSectionSubTitle;
-    }
-});
-
-const sectionTitle = computed(() => {
-    switch (currentLang.value)
-    {
-        case 'et': return etSectionTitle;
-        case 'ru': return ruSectionTitle;
-        default: return enSectionTitle;
-    }
-});
-
-const slides = computed(() => {
-    switch (currentLang.value)
-    {
-        case 'et': return EtSlides;
-        case 'ru': return RuSlides;
-        default: return EnSlides;
-    }
-});
+);
 
 const zIndex = 10;
 const element = '#hero';
@@ -263,7 +173,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
 onMounted(() => {
 
     carouselInterval = setInterval(() => {
-        currentSlide.value = (currentSlide.value + 1) % slides.value.length;
+        currentSlide.value = (currentSlide.value + 1) % props.settings.slides.length;
     }, 5000);
 
     const stars = document.querySelectorAll('.animated-stars-wrapper > div');
@@ -319,7 +229,7 @@ onUnmounted(() => {
         <div class="relative z-10 mt-10 container mx-auto px-4 h-full flex flex-col items-center justify-start md:justify-center transition-all duration-500">
             <div class="text-center mb-16 h-full max-[430px]:w-[86%]">
                 <h1 :class="`text-[20px] ${currentLang === 'en' ? 'min-[380px]:text-[clamp(26px,5.3vw,72px)]' : 'min-[380px]:text-[clamp(26px,4vw,72px)]'} mt-[clamp(68px,12vw,120px)] font-bold text-white mb-[clamp(18px,2vw,50px)] leading-tight tracking-tight animate-fade-entrance`">
-                    {{ sectionTitle }}<br /> {{ sectionSubTitle }}
+                    {{ settings.section_title[currentLang] }}<br /> {{ settings.section_subtitle[currentLang] }}
                 </h1>
                 <!-- Transaction Box -->
                 <div class="relative animate-fade-entrance flex items-center justify-center">
@@ -536,7 +446,7 @@ onUnmounted(() => {
                         <!-- Carousel -->
                         <div class="w-full lg:w-[32%] min-[901px]:w-1/2 relative z-10 animate-slide-in-bottom">
                             <!-- Left Arrow -->
-                            <button @click="currentSlide = (currentSlide - 1 + slides.length) % slides.length"
+                            <button @click="currentSlide = (currentSlide - 1 + settings.slides.length) % settings.slides.length"
                                     class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-12 z-10 carousel-button">
                                 <div class="text-white/80 hover:text-white transition-colors">
                                     <Icon name="arrow-left-1" size="2xl" />
@@ -544,7 +454,7 @@ onUnmounted(() => {
                             </button>
 
                             <!-- Right Arrow -->
-                            <button @click="currentSlide = (currentSlide + 1) % slides.length"
+                            <button @click="currentSlide = (currentSlide + 1) % settings.slides.length"
                                     class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-12 z-10 carousel-button">
                                 <div class="text-white/80 hover:text-white transition-colors">
                                     <Icon name="arrow-right-1" size="2xl" />
@@ -555,15 +465,15 @@ onUnmounted(() => {
                                 <div class="overflow-hidden">
                                     <div class="flex transition-transform duration-500"
                                          :style="{ transform: `translateX(-${currentSlide * 100}%)` }">
-                                        <div v-for="slide in slides" :key="slide.title"
+                                        <div v-for="slide in settings.slides" :key="slide.title['en']"
                                              class="w-full flex-shrink-0">
                                             <div class="p-4 md:p-8 text-center">
-                                                <img :src="slide.icon" :alt="slide.title"
+                                                <img :src="slide.icon" :alt="slide.title['en']"
                                                      class="w-16 h-16 md:w-24 md:h-24 mx-auto mb-4 md:mb-6" />
                                                 <h3
                                                     class="max-[400px]:text-[18px] text-[clamp(18px,2vw,30px)] font-extrabold text-[#22D15E] mb-2 md:mb-3">
-                                                    {{ slide.title }}</h3>
-                                                <p class="max-[400px]:text-[14px] text-white/80 text-[clamp(14px,1vw,18px)] font-bold">{{ slide.description }}</p>
+                                                    {{ slide.title[currentLang] }}</h3>
+                                                <p class="max-[400px]:text-[14px] text-white/80 text-[clamp(14px,1vw,18px)] font-bold">{{ slide.description[currentLang] }}</p>
                                             </div>
                                         </div>
                                     </div>

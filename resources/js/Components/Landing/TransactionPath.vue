@@ -9,137 +9,14 @@ const lang = inject('lang');
 const isMobile = inject('isMobile');
 const currentLang = inject('currentLanguage');
 
-const RuTransactionSteps = [
+const props = defineProps(
     {
-        id: 1,
-        title: 'Покупатель и продавец договариваются о сделке',
-        description: 'Обе стороны подтверждают цену, детали товара и условия доставки.',
-        icon: '/images/landing/steps/handshake.svg'
-    },
-    {
-        id: 2,
-        title: 'Покупатель отправляет платёж в SafePocket',
-        description: 'Покупатель оплачивает безопасно через SafePocket. Средства замораживаются до подтверждения доставки.',
-        icon: '/images/landing/steps/payment.svg'
-    },
-    {
-        id: 3,
-        title: 'Продавец отправляет товар',
-        description: 'После подтверждения оплаты продавец отправляет товар.',
-        icon: '/images/landing/steps/delivery.svg'
-    },
-    {
-        id: 4,
-        title: 'Покупатель подтверждает получение',
-        description: 'Покупатель проверяет товар и подтверждает, если всё в порядке.',
-        icon: '/images/landing/steps/approve.svg'
-    },
-    {
-        id: 5,
-        title: 'SafePocket переводит платёж продавцу',
-        description: 'После подтверждения SafePocket сразу переводит деньги продавцу.',
-        icon: '/images/landing/steps/release.svg'
+        settings: {
+            type: Object,
+            required: true,
+        }
     }
-];
-const EtTransactionSteps = [
-    {
-        id: 1,
-        title: 'Ostja ja müüja lepivad tehingus kokku',
-        description: 'Mõlemad pooled kinnitavad hinna, kauba üksikasjad ja tarnetingimused.',
-        icon: '/images/landing/steps/handshake.svg'
-    },
-    {
-        id: 2,
-        title: 'Ostja kannab makse SafePocketi',
-        description: 'Ostja maksab turvaliselt SafePocketi kaudu. Raha hoitakse kinni kuni tarne kinnitamiseni.',
-        icon: '/images/landing/steps/payment.svg'
-    },
-    {
-        id: 3,
-        title: 'Müüja saadab kauba',
-        description: 'Kui makse on kinnitatud, saadab müüja kauba välja.',
-        icon: '/images/landing/steps/delivery.svg'
-    },
-    {
-        id: 4,
-        title: 'Ostja kinnitab kauba kättesaamise',
-        description: 'Ostja kontrollib kauba vastavust kokkulepitule ja kinnitab tehingu.',
-        icon: '/images/landing/steps/approve.svg'
-    },
-    {
-        id: 5,
-        title: 'SafePocket vabastab makse müüjale',
-        description: 'Pärast kinnitamist kannab SafePocket raha koheselt müüjale edasi.',
-        icon: '/images/landing/steps/release.svg'
-    }
-];
-const EnTransactionSteps = [
-    {
-        id: 1,
-        title: 'Buyer and Seller Agree on the Deal',
-        description: 'Both sides confirm the price, item details, and any delivery terms.',
-        icon: '/images/landing/steps/handshake.svg'
-    },
-    {
-        id: 2,
-        title: 'Buyer Sends Payment to SafePocket',
-        description: 'The buyer pays securely through SafePocket. Funds are held until delivery is confirmed.',
-        icon: '/images/landing/steps/payment.svg'
-    },
-    {
-        id: 3,
-        title: 'Seller Ships the Item',
-        description: 'Once payment is confirmed, the seller proceeds with delivery.',
-        icon: '/images/landing/steps/delivery.svg'
-    },
-    {
-        id: 4,
-        title: 'Buyer Confirms Delivery',
-        description: 'The buyer checks the item and approves it if everything is as agreed.',
-        icon: '/images/landing/steps/approve.svg'
-    },
-    {
-        id: 5,
-        title: 'SafePocket Releases Payment to the Seller',
-        description: 'Once approved, SafePocket instantly transfers the payment to the seller.',
-        icon: '/images/landing/steps/release.svg'
-    }
-];
-
-const enSectionTitle = 'A Secure and Transparent Way to Buy and Sell Goods Online';
-const etSectionTitle = 'Turvaline ja läbipaistev viis kaupade ostmiseks ja müümiseks veebis';
-const ruSectionTitle = 'Безопасный и прозрачный способ покупки и продажи товаров онлайн';
-
-const enSectionTitleDesc = 'With SafePocket, your funds are held in trust until both buyer and seller are fully protected — no scams, no risks.';
-const etSectionTitleDesc = 'SafePocketi abil hoitakse raha usaldusfondis seni, kuni nii ostja kui ka müüja on täielikult kaitstud — ei mingit pettust ega riske.';
-const ruSectionTitleDesc = 'С SafePocket ваши средства хранятся на эскроу-счёте до тех пор, пока и покупатель, и продавец не будут полностью защищены — никакого обмана, никаких рисков.';
-
-const sectionTitleDesc = computed(() => {
-    switch (currentLang.value)
-    {
-        case 'et': return etSectionTitleDesc;
-        case 'ru': return ruSectionTitleDesc;
-        default: return enSectionTitleDesc;
-    }
-});
-
-const sectionTitle = computed(() => {
-    switch (currentLang.value)
-    {
-        case 'et': return etSectionTitle;
-        case 'ru': return ruSectionTitle;
-        default: return enSectionTitle;
-    }
-});
-
-let transactionSteps = computed(() => {
-    switch (currentLang.value)
-    {
-        case 'et': return EtTransactionSteps;
-        case 'ru': return RuTransactionSteps;
-        default: return EnTransactionSteps;
-    }
-});
+);
 
 let shakeHandLeft;
 let shakeHandRight;
@@ -263,27 +140,27 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             <div class="relative z-10 content-rotate-animate">
                 <div class="max-w-3xl mx-auto text-center mb-[2vw] pt-[2vw]">
                     <h2 class="text-[clamp(28px,3vw,48px)] font-bold text-[#1E1E1E] leading-[52px] mb-4">
-                        {{ sectionTitle }}
+                        {{ settings.section_title[currentLang] }}
                     </h2>
                     <p class="text-[clamp(14px,1.3vw,18px)] text-[#1E1E1E]/80">
-                        {{ sectionTitleDesc }}
+                        {{ settings.section_description[currentLang] }}
                     </p>
                 </div>
 
                 <div class="grid md:grid-cols-1 lg:grid-cols-5 gap-6 md:gap-2 max-w-[1400px] mx-auto px-4">
-                    <template v-for="(step, index) in transactionSteps" :key="step.id">
+                    <template v-for="(step, index) in settings.boxes" :key="step.id">
                         <!-- Step Card -->
                         <div class="relative">
                             <div class="max-h-[280px] min-h-[235px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] pb-2.5 px-[clamp(12px,1.5vw,24px)] text-center border-2 border-[#00FFB73D]/30">
                                 <div class="w-24 h-24 flex items-center justify-center mx-auto">
                                     <img :src="step.icon" :alt="step.title" class="w-[clamp(46px,7vw,100%)]" />
                                 </div>
-                                <h3 class="text-[clamp(14px,1.3vw,18px)] h-[51px] font-bold text-[#1E1E1E] mb-2 line-clamp-2">{{ step.title }}</h3>
-                                <p class="text-[#1E1E1E]/70 text-sm line-clamp-3">{{ step.description }}</p>
+                                <h3 class="text-[clamp(14px,1.3vw,18px)] h-[51px] font-bold text-[#1E1E1E] mb-2 line-clamp-2">{{ step.title[currentLang] }}</h3>
+                                <p class="text-[#1E1E1E]/70 text-sm line-clamp-3">{{ step.description[currentLang] }}</p>
                             </div>
 
                             <!-- Arrow (except for last item) -->
-                            <div v-if="index < transactionSteps.length - 1" class="hidden md:block absolute top-1/2 -right-5 transform -translate-y-1/2 z-10">
+                            <div v-if="index < settings.boxes.length - 1" class="hidden md:block absolute top-1/2 -right-5 transform -translate-y-1/2 z-10">
                                 <div class="w-8 h-8 -rotate-90 rounded-full bg-[#22D15E] flex items-center justify-center">
                                     <svg width="30" height="29" viewBox="0 0 30 29" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <mask id="mask0_2035_65671" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="30" height="29">
@@ -296,7 +173,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 </div>
                             </div>
                             <!-- Mobile Arrow -->
-                            <div v-if="index < transactionSteps.length - 1" class="md:hidden flex justify-center mt-4">
+                            <div v-if="index < settings.boxes.length - 1" class="md:hidden flex justify-center mt-4">
                                 <div class="w-8 h-8 rounded-full bg-[#22D15E] flex items-center justify-center">
                                     <svg width="30" height="29" viewBox="0 0 30 29" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <mask id="mask0_2035_65671" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="30" height="29">
@@ -329,26 +206,26 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
         <div class="w-full bg-gradient-to-t from-[rgba(255,255,255,0.21)] to-[rgba(150,255,225,0.85)] rounded-tl-[100px] rounded-tr-[100px] flex flex-col px-2.5 pt-[62px]">
             <div class="w-full flex flex-col items-center justify-center text-center gap-2.5">
                 <span class="font-bold text-[26px] text-[#0C2828]">
-                    {{ sectionTitle }}
+                    {{ settings.section_title[currentLang] }}
                 </span>
                 <span class="text-[#0C2828] text[15px] font-medium">
-                    {{ sectionTitleDesc }}
+                    {{ settings.section_description[currentLang] }}
                 </span>
             </div>
             <div class="mt-[35px] flex flex-col w-full gap-[18px]">
-                <template v-for="(step, index) in transactionSteps" :key="step.id">
+                <template v-for="(step, index) in settings.boxes" :key="step.id">
                     <!-- Step Card -->
-                    <div :class="`relative ${index === transactionSteps.length - 1 ? 'z-[1]' : ''}`">
+                    <div :class="`relative ${index === settings.boxes.length - 1 ? 'z-[1]' : ''}`">
                         <div class="h-[380px] px-[30px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[50px] flex flex-col items-center justify-center text-center border-2 border-[#00FFB73D]/30">
                             <div class="w-24 h-24 flex items-center justify-center mx-auto mb-4">
                                 <img :src="step.icon" :alt="step.title" class="w-32 h-32" />
                             </div>
-                            <h3 class="text-lg font-bold text-[#1E1E1E] mb-2 line-clamp-2">{{ step.title }}</h3>
-                            <p class="text-[#1E1E1E]/70 text-sm line-clamp-3">{{ step.description }}</p>
+                            <h3 class="text-lg font-bold text-[#1E1E1E] mb-2 line-clamp-2">{{ step.title[currentLang] }}</h3>
+                            <p class="text-[#1E1E1E]/70 text-sm line-clamp-3">{{ step.description[currentLang] }}</p>
                         </div>
 
                         <!-- Mobile Arrow -->
-                        <div v-if="index < transactionSteps.length - 1" class="flex justify-center mt-4 absolute -bottom-[25px] z-[9] right-0 left-0">
+                        <div v-if="index < settings.boxes.length - 1" class="flex justify-center mt-4 absolute -bottom-[25px] z-[9] right-0 left-0">
                             <div class="w-8 h-8 rounded-full bg-[#22D15E] flex items-center justify-center">
                                 <svg width="30" height="29" viewBox="0 0 30 29" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <mask id="mask0_2035_65671" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="30" height="29">

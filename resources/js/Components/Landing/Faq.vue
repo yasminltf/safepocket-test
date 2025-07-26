@@ -9,128 +9,18 @@ const isMobile = inject('isMobile');
 const currentLang = inject('currentLanguage');
 
 const emit = defineEmits(['faqToggle']);
-const EnFaqItems = ref([
-    {
-        id: 1,
-        question: 'How does SafePocket ensure transaction security?',
-        answer: 'SafePocket acts as a secure intermediary, holding the buyer’s payment in escrow until the transaction is completed. Once the payment is confirmed, the seller is notified and can safely ship the item. The funds will not be released to the seller until the buyer confirms receipt and satisfaction. In case of any dispute, our team reviews both sides’ evidence and makes a fair decision.',
-        isOpen: true
-    },
-    {
-        id: 2,
-        question: 'What happens if a dispute arises between buyer and seller?',
-        answer: 'Each transaction includes the option to open a dispute. If any issue occurs, either party can submit evidence to SafePocket. Our dispute resolution team steps in, reviews the case, and resolves the conflict fairly and professionally.',
-        isOpen: false
-    },
-    {
-        id: 3,
-        question: 'How are payments made and received via SafePocket?',
-        answer: 'Buyers can pay using bank links, European debit/credit cards, or via account-to-account transfer by topping up their SafePocket balance. Once the deal is completed, the seller can withdraw the funds to their personal bank account.',
-        isOpen: false
-    },
-    {
-        id: 4,
-        question: 'Does SafePocket charge a fee?',
-        answer: 'Yes, SafePocket charges a small fee based on the total transaction value. This fee covers the cost of secure payment handling, identity verification, and dispute resolution. All fees are shown transparently at the start of the transaction.',
-        isOpen: false
-    },
-    {
-        id: 5,
-        question: 'How do I know the other party is real and verified?',
-        answer: 'You’re dealing with real individuals. All users on SafePocket must complete identity verification before any transaction. This prevents fraudsters from using fake accounts and ensures that legal action can be taken if necessary. SafePocket is designed to be a secure space for legitimate users and a barrier for scammers.',
-        isOpen: false
-    },
-    {
-        id: 6,
-        question: 'What kind of transactions is SafePocket ideal for?',
-        answer: 'SafePocket is designed for peer-to-peer transactions, especially for physical item sales on platforms like Facebook Marketplace. It adds a critical layer of trust and security where buyers and sellers don’t personally know each other.',
-        isOpen: false
-    }
-]);
-const RuFaqItems = ref([
-    {
-        id: 1,
-        question: 'Как SafePocket обеспечивает безопасность сделки?',
-        answer: 'SafePocket выступает в роли надёжного посредника — платёж покупателя удерживается на эскроу-счёте до завершения сделки. После подтверждения оплаты продавец получает уведомление и может безопасно отправить товар. Средства переводятся продавцу только после того, как покупатель подтвердит получение и удовлетворение. В случае спора наша команда анализирует доказательства обеих сторон и выносит справедливое решение.',
-        isOpen: true
-    },
-    {
-        id: 2,
-        question: 'Что делать, если между покупателем и продавцом возникает спор?',
-        answer: 'В каждой сделке доступна функция подачи спора. Любая сторона может предоставить доказательства. Команда по разрешению споров SafePocket рассматривает дело и решает вопрос профессионально и беспристрастно.',
-        isOpen: false
-    },
-    {
-        id: 3,
-        question: 'Как осуществляется оплата и получение денег через SafePocket?',
-        answer: 'Покупатели могут оплачивать через банковские ссылки, европейские дебетовые/кредитные карты или переводом с пополнением баланса SafePocket. После завершения сделки продавец может вывести средства на свой банковский счёт.',
-        isOpen: false
-    },
-    {
-        id: 4,
-        question: 'Взимает ли SafePocket комиссию?',
-        answer: 'Да, SafePocket взимает небольшую комиссию, основанную на общей сумме сделки. Это покрывает расходы на безопасную обработку платежей, верификацию личности и решение споров. Все комиссии отображаются прозрачно в начале сделки.',
-        isOpen: false
-    },
-    {
-        id: 5,
-        question: 'Как я узнаю, что другой участник настоящая и проверенная личность?',
-        answer: 'Вы работаете с реальными людьми. Все пользователи должны пройти обязательную верификацию личности до начала сделок. Это исключает мошенников и позволяет применять юридические меры при необходимости. SafePocket — это безопасное пространство для настоящих пользователей.',
-        isOpen: false
-    },
-    {
-        id: 6,
-        question: 'Для каких сделок SafePocket подходит лучше всего?',
-        answer: 'SafePocket идеально подходит для сделок между частными лицами, особенно при продаже физических товаров на платформах типа Facebook Marketplace. Это добавляет уровень доверия и защиты, когда стороны лично друг друга не знают.',
-        isOpen: false
-    }
-]);
-const EtFaqItems = ref([
-    {
-        id: 1,
-        question: 'Kuidas tagab SafePocket tehingu turvalisuse?',
-        answer: 'SafePocket toimib usaldusväärse vahendajana – ostja makse hoitakse deponeerituna seni, kuni tehing on lõpule viidud. Kui makse on kinnitatud, saab müüja teavituse ning võib kauba turvaliselt teele panna. Raha vabastatakse alles pärast seda, kui ostja on kauba kätte saanud ja rahulolu kinnitanud. Vaidluse korral hindab meie meeskond mõlema poole esitatud tõendeid ja teeb õiglaselt otsuse.',
-        isOpen: true
-    },
-    {
-        id: 2,
-        question: 'Mis juhtub, kui ostja ja müüja vahel tekib vaidlus?',
-        answer: 'Iga tehingu juures on võimalik alustada vaidlust. Probleemi korral saab kumbki pool esitada oma tõendid SafePocketile. Meie vaidluste lahendamise meeskond analüüsib juhtumit ja lahendab selle õiglaselt ja professionaalselt.',
-        isOpen: false
-    },
-    {
-        id: 3,
-        question: 'Kuidas toimuvad maksed SafePocketi kaudu?',
-        answer: 'Ostjad saavad maksta pangalingi, Euroopa deebet-/krediitkaardi või konto-kontole ülekande kaudu (laadides SafePocketi saldot). Kui tehing on lõpetatud, saab müüja raha kanda oma isiklikule pangakontole.',
-        isOpen: false
-    },
-    {
-        id: 4,
-        question: 'Kas SafePocket võtab tasu?',
-        answer: 'Jah, SafePocket võtab väikese teenustasu, mis sõltub tehingu koguväärtusest. See katab turvalise maksetöötluse, isikutuvastuse ja vaidluste lahendamise kulud. Kõik tasud on tehingu alguses selgelt välja toodud.',
-        isOpen: false
-    },
-    {
-        id: 5,
-        question: 'Kuidas ma tean, et teine osapool on päris ja kontrollitud?',
-        answer: 'SafePocketis suhtled päris inimestega. Kõik kasutajad peavad enne tehingu tegemist läbima isikutuvastuse. See välistab petturid ja võimaldab vajadusel võtta seaduslikke meetmeid. SafePocket loob turvalise keskkonna ausatele kasutajatele.',
-        isOpen: false
-    },
-    {
-        id: 6,
-        question: 'Millisteks tehinguteks on SafePocket sobilik?',
-        answer: 'SafePocket sobib ideaalselt üksikisikute vahelisteks tehinguteks, eriti füüsiliste esemete müügiks (nt Facebook Marketplace\'is). See lisab vajaliku turvakihi olukorras, kus pooled ei tunne teineteist isiklikult.',
-        isOpen: false
-    }
-]);
 
-const faqItems = computed(() => {
-    switch (currentLang.value)
+const props = defineProps(
     {
-        case 'et': return EtFaqItems.value;
-        case 'ru': return RuFaqItems.value;
-        default: return EnFaqItems.value;
+        settings: {
+            type: Object,
+            required: true,
+        }
     }
+);
+
+props.settings.faqs.forEach(faq => {
+    faq.isOpen = false;
 });
 
 let enterTimeline;
@@ -223,6 +113,14 @@ const exitAnimations = () => {
     return exitTimeline;
 };
 
+const isImage = (url) => {
+    return /\.(jpeg|jpg|gif|png|webp|svg)$/i.test(url);
+};
+
+const isVideo = (url) => {
+    return /\.(mp4|webm|ogg|mov|avi|mkv)$/i.test(url);
+};
+
 onMounted(() => {
     bottomHandShake = gsap.to('.bottom-hand-animate',
         {
@@ -254,10 +152,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         class="left-side-animate bg-gradient-to-b from-[#51FFE2]/80 to-[#C5FFEF]/0 backdrop-blur-md rounded-[48px] p-3 h-full">
                         <!-- Image Container -->
                         <div class="rounded-[32px] w-full h-1/2 overflow-hidden mb-8 aspect-[4/3]">
-<!--                            <img src="/images/landing/faq.png" alt="Low Transaction Fees"-->
-<!--                                 class="w-full h-full object-cover" />-->
-                            <video width="640" height="360" controls>
-                                <source src="/images/landing/explainer_video.mp4" type="video/mp4" />
+                            <img v-if="isImage(settings.main_card.file)" :src="settings.main_card.file" alt="Low Transaction Fees"
+                                class="w-full h-full object-cover" />
+                            <video v-else-if="isVideo(settings.main_card.file)" width="640" height="360" controls>
+                                <source :src="settings.main_card.file" type="video/mp4" />
                                 Your browser does not support the video tag.
                             </video>
                         </div>
@@ -265,10 +163,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         <!-- Content -->
                         <div class="flex flex-col gap-4 justify-center items-center text-center">
                             <h2 class="faq-title-animate text-3xl font-bold text-[#1E1E1E] mb-4">
-                                {{ lang.landing.faq.lowFeesTitle }}
+                                {{ settings.main_card.title[currentLang] }}
                             </h2>
                             <p class="faq-desc-animate text-[#1E1E1E]/70 text-xs font-semibold">
-                                {{ lang.landing.faq.lowFeesDescription }}
+                                {{ settings.main_card.description[currentLang] }}
                             </p>
                         </div>
                     </div>
@@ -286,12 +184,12 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
 
                     <!-- FAQ Items -->
                     <div class="space-y-6">
-                        <div v-for="faq in faqItems" :key="faq.id" class="border-b border-[#1E1E1E]/10 pb-6">
+                        <div v-for="faq in settings.faqs" :key="faq.id" class="border-b border-[#1E1E1E]/10 pb-6">
                             <button @click="emit('toggleFaq', faq)"
                                     class="w-full flex items-center justify-between text-left group">
                                 <span
                                     class="text-xl font-semibold text-[#1E1E1E] group-hover:text-[#22D15E] transition-colors">
-                                    {{ faq.question }}
+                                    {{ faq.question[currentLang] }}
                                 </span>
                                 <div
                                     :class="`${faq.isOpen ? 'rotate-180' : ''} transition-transform w-6 h-6 flex items-center justify-center rounded-full group-hover:bg-[#22D15E] transition-colors`">
@@ -301,7 +199,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 </div>
                             </button>
                             <div v-if="faq.isOpen" class="mt-4 text-[#1E1E1E]/70 transition-all">
-                                {{ faq.answer }}
+                                {{ faq.answer[currentLang] }}
                             </div>
                         </div>
                     </div>
@@ -315,19 +213,19 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
              class="relative w-full mt-[60px] z-[1]">
         <div class="relative rounded-[50px] z-[1] flex px-2.5 py-3.5 flex-col items-center justify-center w-full text-center gap-4 bg-gradient-to-t from-[#c5ffef5c] to-[#51FFE2]">
             <span class="flex items-center justify-center w-full rounded-[50px]">
-<!--                <img src="/images/landing/faq.png" alt="Low Transaction Fees"-->
-<!--                     class="w-full h-full object-cover" />-->
-                <video class="rounded-[32px]" width="640" height="360" controls>
-                    <source src="/images/landing/explainer_video.mp4" type="video/mp4" />
+                <img v-if="isImage(settings.main_card.file)" :src="settings.main_card.file" alt="Low Transaction Fees"
+                     class="w-full h-full object-cover" />
+                <video v-else-if="isVideo(settings.main_card.file)" class="rounded-[32px]" width="640" height="360" controls>
+                    <source :src="settings.main_card.file" type="video/mp4" />
                     Your browser does not support the video tag.
                 </video>
             </span>
             <div class="flex flex-col items-center w-full text-center">
                 <h2 class="text-[26px] font-bold text-[#0C2828]">
-                    {{ lang.landing.faq.lowFeesTitle }}
+                    {{ settings.main_card.title[currentLang] }}
                 </h2>
                 <span class="text-[#0C2828] text-[15px] font-medium">
-                    {{ lang.landing.faq.lowFeesDescription }}
+                    {{ settings.main_card.description[currentLang] }}
                 </span>
             </div>
         </div>
@@ -341,12 +239,12 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 {{ lang.landing.faq.subtitle }}
             </span>
             <div class="p-[30px] ">
-                <div v-for="faq in faqItems" :key="faq.id" class="border-b border-[#1E1E1E]/10 py-[15px] pr-[37px]">
+                <div v-for="faq in settings.faqs" :key="faq.id" class="border-b border-[#1E1E1E]/10 py-[15px] pr-[37px]">
                     <div @click="emit('toggleFaq', faq)"
                             class="w-full flex items-start justify-between text-left group">
                         <span
                             class="text-[22px] font-bold text-[#202020] group-hover:text-[#22D15E] transition-colors">
-                            {{ faq.question }}
+                            {{ faq.question[currentLang] }}
                         </span>
                         <div
                             :class="`${faq.isOpen ? 'rotate-180' : ''} transition-transform w-6 h-6 flex items-center justify-center rounded-full group-hover:bg-[#22D15E] transition-colors`">
@@ -356,7 +254,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         </div>
                     </div>
                     <div v-if="faq.isOpen" class="mt-[13px] text-[18px] font-normal text-black transition-all">
-                        {{ faq.answer }}
+                        {{ faq.answer[currentLang] }}
                     </div>
                 </div>
             </div>

@@ -1,0 +1,292 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Models\LandingPageSetting;
+use Filament\Forms\Components\Fieldset;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Grid;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Tabs;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Concerns\InteractsWithForms;
+use Filament\Forms\Contracts\HasForms;
+use Filament\Forms\Form;
+use Filament\Notifications\Notification;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Filament\Pages\Page;
+use Illuminate\Support\Str;
+use Illuminate\Contracts\Support\Htmlable;
+
+class LandingPage extends Page implements HasForms
+{
+    use InteractsWithForms;
+
+    protected static ?string $navigationIcon = 'heroicon-o-document-text';
+    protected static ?string $navigationGroup = 'Settings';
+    protected static string $view = 'filament.pages.manage-landing-page';
+
+    public ?array $data = [];
+    protected static ?LandingPageSetting $settings = null;
+    
+    public function getTitle(): string | Htmlable
+    {
+        return 'Manage Landing Page';
+    }
+
+    protected function getSettings(): LandingPageSetting
+    {
+        return static::$settings ??= LandingPageSetting::firstOrCreate(['id' => 1]);
+    }
+
+    public function mount(): void
+    {
+        $this->form->fill($this->getSettings()->attributesToArray());
+    }
+    
+    public function form(Form $form): Form
+    {
+        return $form
+            ->schema([
+                Tabs::make('Content Sections')
+                    ->tabs([
+                        Tabs\Tab::make('Hero Section')->icon('heroicon-o-photo')->schema($this->getHeroSectionSchema()),
+                        Tabs\Tab::make('Transaction Path')->icon('heroicon-o-arrows-right-left')->schema($this->getTransactionPathSchema()),
+                        Tabs\Tab::make('Payment Methods')->icon('heroicon-o-credit-card')->schema($this->getPaymentMethodsSchema()),
+                        Tabs\Tab::make('Features')->icon('heroicon-o-sparkles')->schema($this->getFeaturesSchema()),
+                        Tabs\Tab::make('FAQ')->icon('heroicon-o-question-mark-circle')->schema($this->getFaqSchema()),
+                        Tabs\Tab::make('Contact Us')->icon('heroicon-o-phone')->schema($this->getContactSchema()),
+                    ])->columnSpanFull(),
+            ])
+            ->statePath('data')
+            ->model($this->getSettings());
+    }
+    
+    public function save(): void
+    {
+        // 1. Get the original, complete data from the database.
+        $originalData = $this->getSettings()->toArray();
+
+        // 2. Get the current state from the form, which may contain nulls for file fields.
+        $newData = $this->form->getState();
+
+        // 3. This recursive function merges the new data onto the original data.
+        $deepMerge = function (array $original, array $new) use (&$deepMerge) 
+        {
+            $merged = $original; // Start with the original data as the base.
+
+            foreach ($new as $key => $newValue) 
+            {
+                // If both the original and new values are arrays, we need to recurse.
+                if (is_array($newValue) && isset($merged[$key]) && is_array($merged[$key]))
+                    $merged[$key] = $deepMerge($merged[$key], $newValue);
+
+                // Crucially, only overwrite the original value if the new value is NOT null.
+                elseif ($newValue !== null)
+                    $merged[$key] = $newValue;
+
+                // If $newValue is null, we do nothing, and the original value in $merged is kept.
+            }
+            return $merged;
+        };
+
+        // 4. Run the merge to get the final, complete data.
+        $finalData = $deepMerge($originalData, $newData);
+
+        // 5. Save the final, merged data to the database.
+        $this->getSettings()->update($finalData);
+
+        Notification::make()->title('Settings Saved')->success()->send();
+    }
+
+    /**
+     * Helper methods for generating form components
+     */
+
+    private function getTranslatableTextInput(string $name, string $label): Grid
+    {
+        $placeholder = 'Enter value';
+        return Grid::make(3)->schema([
+            TextInput::make("{$name}.en")->label("{$label} (EN)")->placeholder($placeholder)->live(onBlur: true),
+            TextInput::make("{$name}.et")->label("{$label} (ET)")->placeholder($placeholder)->live(onBlur: true),
+            TextInput::make("{$name}.ru")->label("{$label} (RU)")->placeholder($placeholder)->live(onBlur: true),
+        ]);
+    }
+
+    private function getTranslatableTextarea(string $name, string $label): Grid
+    {
+        $placeholder = 'Enter value';
+        return Grid::make(3)->schema([
+            Textarea::make("{$name}.en")->label("{$label} (EN)")->placeholder($placeholder)->live(onBlur: true)->autosize(),
+            Textarea::make("{$name}.et")->label("{$label} (ET)")->placeholder($placeholder)->live(onBlur: true)->autosize(),
+            Textarea::make("{$name}.ru")->label("{$label} (RU)")->placeholder($placeholder)->live(onBlur: true)->autosize(),
+        ]);
+    }
+
+    /**
+     * Schema definitions for each section
+     */
+
+    protected function getHeroSectionSchema(): array
+    {
+        return [
+            $this->getTranslatableTextInput('hero_section.section_title', 'Section Title'),
+            $this->getTranslatableTextInput('hero_section.section_subtitle', 'Section Subtitle'),
+            $this->getTranslatableTextarea('hero_section.section_description', 'Section Description'),
+            Repeater::make('hero_section.slides')
+                ->schema([
+                    FileUpload::make('icon')->label('Icon')->image()->disk('public')->live(onBlur: true),
+                    $this->getTranslatableTextInput('title', 'Slide Title'),
+                    $this->getTranslatableTextarea('description', 'Slide Description'),
+                ])->grid(1)->collapsible()->cloneable(),
+        ];
+    }
+
+    protected function getTransactionPathSchema(): array
+    {
+        return [
+            $this->getTranslatableTextInput('transaction_section.section_title', 'Section Title'),
+            $this->getTranslatableTextarea('transaction_section.section_description', 'Section Description'),
+            Fieldset::make('Content Boxes')->schema([
+                Grid::make(5)->schema(
+                    collect(range(0, 4))->map(fn (int $i) => 
+                        Fieldset::make('Box ' . ($i + 1))->schema([
+                            FileUpload::make("transaction_section.boxes.{$i}.icon")->label('Icon')->image()->disk('public')->live(onBlur: true),
+                            $this->getTranslatableTextInput("transaction_section.boxes.{$i}.title", 'Title'),
+                            $this->getTranslatableTextarea("transaction_section.boxes.{$i}.description", 'Description'),
+                        ])
+                    )->all()
+                )
+            ]),
+        ];
+    }
+    
+    protected function getPaymentMethodsSchema(): array
+    {
+        return [
+            Grid::make(2)->schema([
+                Fieldset::make('Main Card')->schema([
+                    FileUpload::make('payment_section.main_card.icon')->label('Icon')->image()->disk('public')->live(onBlur: true),
+                    $this->getTranslatableTextInput('payment_section.main_card.title', 'Title'),
+                    $this->getTranslatableTextarea('payment_section.main_card.description', 'Description'),
+                ]),
+                Fieldset::make('Top Card')->schema([
+                    FileUpload::make('payment_section.top_card.icon')->label('Icon')->image()->disk('public')->live(onBlur: true),
+                    $this->getTranslatableTextInput('payment_section.top_card.title', 'Title'),
+                    $this->getTranslatableTextarea('payment_section.top_card.description', 'Description'),
+                ]),
+                Fieldset::make('Middle Card')->schema([
+                    FileUpload::make('payment_section.middle_card.icon')->label('Icon')->image()->disk('public')->live(onBlur: true),
+                    $this->getTranslatableTextInput('payment_section.middle_card.title', 'Title'),
+                    $this->getTranslatableTextarea('payment_section.middle_card.description', 'Description'),
+                ]),
+                Fieldset::make('Bottom Card')->schema([
+                    FileUpload::make('payment_section.bottom_card.icon')->label('Icon')->image()->disk('public')->live(onBlur: true),
+                    $this->getTranslatableTextInput('payment_section.bottom_card.title', 'Title'),
+                    $this->getTranslatableTextarea('payment_section.bottom_card.description', 'Description'),
+                ]),
+            ])
+        ];
+    }
+
+    protected function getFeaturesSchema(): array
+    {
+        return [
+            Grid::make(3)->schema([
+                Fieldset::make('Main Card')->schema([
+                    FileUpload::make('features_section.main_card.icon')->label('Icon')->image()->disk('public')->live(onBlur: true),
+                    $this->getTranslatableTextInput('features_section.main_card.title', 'Title'),
+                    $this->getTranslatableTextarea('features_section.main_card.description', 'Description'),
+                ]),
+                Fieldset::make('Wallet Card')->schema([
+                    TextInput::make('features_section.wallet_card.fund_value')->label('Fund Value')->live(onBlur: true),
+                    $this->getTranslatableTextInput('features_section.wallet_card.title', 'Title'),
+                    $this->getTranslatableTextarea('features_section.wallet_card.description', 'Description'),
+                ]),
+                Fieldset::make('Chat Card')->schema([
+                    $this->getTranslatableTextInput('features_section.chat_card.title', 'Title'),
+                    $this->getTranslatableTextarea('features_section.chat_card.description', 'Description'),
+                    $this->getTranslatableTextInput('features_section.chat_card.user1_name', 'User 1 Name'),
+                    $this->getTranslatableTextInput('features_section.chat_card.user1_message', 'User 1 Message'),
+                    $this->getTranslatableTextInput('features_section.chat_card.user2_name', 'User 2 Name'),
+                    $this->getTranslatableTextInput('features_section.chat_card.user2_message', 'User 2 Message'),
+                ]),
+            ])
+        ];
+    }
+
+    protected function getFaqSchema(): array
+    {
+        return [
+            Grid::make(2)->schema([
+                Fieldset::make('Main Card')->schema([
+                    FileUpload::make('faq_section.main_card.file')->label('Image/Video File')->disk('public')->live(onBlur: true),
+                    $this->getTranslatableTextInput('faq_section.main_card.title', 'Title'),
+                    $this->getTranslatableTextarea('faq_section.main_card.description', 'Description'),
+                ]),
+                Repeater::make('faq_section.faqs')->schema([
+                    $this->getTranslatableTextInput('question', 'Question'),
+                    $this->getTranslatableTextarea('answer', 'Answer'),
+                ])->collapsible()->cloneable(),
+            ])
+        ];
+    }
+
+    protected function getContactSchema(): array
+    {
+        return [
+            $this->getTranslatableTextInput('contact_section.title', 'Section Title'),
+            $this->getTranslatableTextarea('contact_section.description', 'Section Description'),
+            Grid::make(2)->schema([
+                TextInput::make('contact_section.phone_number')->label('Phone Number')->tel()->live(onBlur: true),
+                TextInput::make('contact_section.email')->label('Email Address')->email()->live(onBlur: true),
+                TextInput::make('contact_section.address')->label('Address')->live(onBlur: true),
+            ]),
+            Repeater::make('contact_section.socials')->schema([
+                FileUpload::make('icon')->label('Platform Icon')->disk('public')->live(onBlur: true),
+                TextInput::make('link')->label('Full URL')->url()->live(onBlur: true),
+            ])->grid(2)->collapsible()->cloneable(),
+        ];
+    }
+
+    /**
+     * This method is automatically called when a field with ->live() is updated.
+     * @param string $name
+     * @param mixed $value
+     * @return void
+     */
+    public function updated(string $name, $value): void
+    {
+        // First, check if the change was a file upload.
+        // Livewire's state for a file upload is an array containing a TemporaryUploadedFile object.
+        if ($value instanceof TemporaryUploadedFile) 
+        {
+            // If it's a file, use the full save() method. This method is already
+            // smart enough to handle file uploads correctly and filter nulls.
+            $this->save();
+            return;
+        }
+        
+        // --- OLD LOGIC FOR TEXT FIELDS ---
+        // If it wasn't a file upload, proceed with the fast, single-field update.
+        $path = Str::after($name, 'data.');
+        $parts = explode('.', $path, 2);
+        $column = $parts[0];
+        
+        if (count($parts) > 1) 
+        {
+            $jsonPath = $parts[1];
+            $dbUpdatePath = $column . '->' . str_replace('.', '->', $jsonPath);
+            $this->getSettings()->update([$dbUpdatePath => $value]);
+        } 
+        
+        else
+        {
+            $this->getSettings()->update([$column => $value]);
+        }
+        
+        // Send a success notification only for text changes, as save() has its own.
+        Notification::make()->title('Changes saved.')->success()->send();
+    }
+}

@@ -1153,7 +1153,7 @@ export default {
             support: "SUPPORT",
             terms: "TERMS & CONDITIONS",
             about: "ABOUT US",
-            poweredBy: "POWERED BY SAFEPOCKET TEAM"
+            poweredBy: "© DigiXpress OÜ. All rights reserved. SafePocket is a product developed and owned by DigiXpress OÜ."
         },
         chatSamples: {
             user1Message: "Hi Arash! Please Confirm The Transaction.",
