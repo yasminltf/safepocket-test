@@ -15,6 +15,7 @@ import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirma
 import WaitForShippingPopup from '@/Components/Chat/Popups/WaitForShippingPopup.vue';
 import CloseTransactionPopup from '@/Components/Chat/Popups/CloseTransactionPopup.vue';
 import FileUploadModal from '@/Components/Modals/FileUploadModal.vue';
+import OpenDisputeModal from '@/Components/Modals/OpenDisputeModal.vue';
 import { useI18n } from 'vue-i18n';
 import ChatOptionsTooltip from "@/Components/Chat/ChatOptionsTooltip.vue";
 import axios from 'axios';
@@ -145,7 +146,8 @@ const modalState = ref({
     deliveryConfirmation: false,
     closeTransaction: false,
     fileUpload: false,
-    imagePreview: false
+    imagePreview: false,
+    openDispute: false
 });
 
 // Image preview state
@@ -186,6 +188,12 @@ const scrollToBottom = () => {
 onMounted(() => {
     scrollToBottom();
     
+    // Check if transaction is in dispute and redirect
+    if (currentTransaction.value.status === 'dispute') {
+        router.visit(route('dispute.show', currentTransaction.value.id));
+        return;
+    }
+    
     // Start polling for new messages
     if (props.chat.transaction_id) {
         startPolling(props.chat.transaction_id);
@@ -201,6 +209,13 @@ onUnmounted(() => {
 watch(() => currentMessages.value.length, () => {
     scrollToBottom();
 }, { flush: 'post' });
+
+// Watch for transaction status changes and redirect to dispute if needed
+watch(() => currentTransaction.value.status, (newStatus) => {
+    if (newStatus === 'dispute') {
+        router.visit(route('dispute.show', currentTransaction.value.id));
+    }
+}, { immediate: false });
 
 const sendMessage = () => {
     if (!newMessage.value.trim()) return;
@@ -343,6 +358,19 @@ const isStepDisabled = (step) => {
 
 // Check if current user is the creator of the transaction
 const isCreator = computed(() => currentTransaction.value.createdBy === currentTransaction.value.currentUserId);
+
+// Check if user can open dispute
+const canOpenDispute = computed(() => {
+    // Can open dispute after both parties confirm (waiting_payment) until before buyer confirms receipt
+    // Valid statuses: waiting_payment, payment_confirmed, waiting_shipping, shipped, delivered (but not successful/completed)
+    const validStatuses = ['waiting_payment', 'payment_confirmed', 'waiting_shipping', 'shipped', 'delivered'];
+    const currentStatus = currentTransaction.value.status;
+    const isPartOfTransaction = currentTransaction.value.buyer_id === currentTransaction.value.currentUserId || 
+                               currentTransaction.value.seller_id === currentTransaction.value.currentUserId;
+    const noExistingDispute = currentStatus !== 'dispute';
+    
+    return validStatuses.includes(currentStatus) && isPartOfTransaction && noExistingDispute;
+});
 
 // Check if current user has already confirmed the transaction
 const isUserConfirmed = computed(() => {
@@ -524,6 +552,33 @@ const closeTransaction = () => {
     // Show confirmation popup
     modalState.value.closeTransaction = true;
     isTooltipToggled.value = false;
+};
+
+const openDispute = () => {
+    // Show dispute modal
+    modalState.value.openDispute = true;
+    isTooltipToggled.value = false;
+};
+
+// Handle opening dispute
+const handleOpenDispute = async (reason) => {
+    try {
+        const response = await axios.post(route('dispute.open', currentTransaction.value.reference_code), {
+            reason: reason
+        });
+
+        if (response.data.success) {
+            showSuccess('Dispute opened successfully');
+            modalState.value.openDispute = false;
+            
+            // Redirect to dispute chat
+            router.visit(response.data.chat_url);
+        } else {
+            showError(response.data.message || 'Failed to open dispute');
+        }
+    } catch (error) {
+        showError(error.response?.data?.message || 'Failed to open dispute');
+    }
 };
 
 const handleCloseTransactionConfirm = async () => {
@@ -733,9 +788,11 @@ const downloadChatFile = (file) => {
 
                     <ChatOptionsTooltip
                         :show="isTooltipToggled"
+                        :canOpenDispute="canOpenDispute"
                         @report="reportProblem(chat.id)"
                         @editTransaction="editTransaction"
-                        @closeTransaction="closeTransaction"/>
+                        @closeTransaction="closeTransaction"
+                        @openDispute="openDispute"/>
                 </div>
 
                 <!-- Product Info -->
@@ -788,7 +845,7 @@ const downloadChatFile = (file) => {
                                     </template>
                                     <template v-else>
                                         <span class="text-sm text-ex-black1 dark:text-dark-ex-black3">
-                                            You
+                                            {{ $page.props.auth.user.name }}
                                         </span>
                                         <img
                                             :src="$page.props.auth.user.avatar"
@@ -1080,6 +1137,12 @@ const downloadChatFile = (file) => {
             :show="modalState.fileUpload"
             @close="modalState.fileUpload = false"
             @send="handleFileSend"
+        />
+
+        <OpenDisputeModal
+            :show="modalState.openDispute"
+            @close="modalState.openDispute = false"
+            @submit="handleOpenDispute"
         />
 
         <!-- Image Preview Modal -->

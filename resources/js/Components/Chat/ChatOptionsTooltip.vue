@@ -15,10 +15,18 @@ const props = defineProps({
     transactionStatus: {
         type: String,
         default: null,
+    },
+    canOpenDispute: {
+        type: Boolean,
+        default: false,
+    },
+    isDispute: {
+        type: Boolean,
+        default: false,
     }
 });
 
-const emit = defineEmits(['report', 'open', 'editTransaction','closeTransaction']);
+const emit = defineEmits(['report', 'open', 'editTransaction','closeTransaction', 'openDispute']);
 let page = '';
 
 let items = [
@@ -33,8 +41,8 @@ let items = [
             '<rect width="22" height="22" fill="white"/>\n' +
             '</g>\n' +
             '</svg>\n',
-        text: t('chat.tooltips.report'),
-        event: 'report',
+        text: props.isDispute ? t('dispute.viewDispute') : t('chat.tooltips.report'),
+        event: props.isDispute ? 'open' : 'report',
     },
 ];
 
@@ -43,23 +51,44 @@ if (props.username !== null)
 {
     page = 'index';
 
-    items.push(
-        {
-            icon: '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">\n' +
-                '<mask id="mask0_722_41997" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="22" height="22">\n' +
-                '<path d="M14.6105 11.3778H14.6187" stroke="#717375" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>\n' +
-                '<path d="M10.9347 11.3778H10.9429" stroke="#717375" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>\n' +
-                '<path d="M7.2589 11.3778H7.26715" stroke="#717375" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>\n' +
-                '<path fill-rule="evenodd" clip-rule="evenodd" d="M17.4805 17.4809C14.68 20.2827 10.5308 20.888 7.13615 19.318C6.635 19.1162 3.3914 20.0145 2.68759 19.3116C1.98379 18.6077 2.88289 15.3636 2.68115 14.8624C1.11047 11.4682 1.71663 7.31755 4.51805 4.51667C8.09421 0.939105 13.9043 0.939105 17.4805 4.51667C21.064 8.09976 21.0566 13.9042 17.4805 17.4809Z" stroke="#717375" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>\n' +
-                '</mask>\n' +
-                '<g mask="url(#mask0_722_41997)">\n' +
-                '<rect width="22" height="22" fill="white"/>\n' +
-                '</g>\n' +
-                '</svg>\n',
-            text: t('chat.tooltips.chatWith') + props.username,
-            event: 'open',
-        }
-    );
+    // For disputes, show "View Dispute" instead of "Chat with"
+    if (props.isDispute) {
+        items.push(
+            {
+                icon: '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">\n' +
+                    '<mask id="mask0_722_41997" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="22" height="22">\n' +
+                    '<path d="M14.6105 11.3778H14.6187" stroke="#717375" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>\n' +
+                    '<path d="M10.9347 11.3778H10.9429" stroke="#717375" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>\n' +
+                    '<path d="M7.2589 11.3778H7.26715" stroke="#717375" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>\n' +
+                    '<path fill-rule="evenodd" clip-rule="evenodd" d="M17.4805 17.4809C14.68 20.2827 10.5308 20.888 7.13615 19.318C6.635 19.1162 3.3914 20.0145 2.68759 19.3116C1.98379 18.6077 2.88289 15.3636 2.68115 14.8624C1.11047 11.4682 1.71663 7.31755 4.51805 4.51667C8.09421 0.939105 13.9043 0.939105 17.4805 4.51667C21.064 8.09976 21.0566 13.9042 17.4805 17.4809Z" stroke="#717375" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>\n' +
+                    '</mask>\n' +
+                    '<g mask="url(#mask0_722_41997)">\n' +
+                    '<rect width="22" height="22" fill="white"/>\n' +
+                    '</g>\n' +
+                    '</svg>\n',
+                text: t('dispute.viewDispute'),
+                event: 'open',
+            }
+        );
+    } else {
+        items.push(
+            {
+                icon: '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">\n' +
+                    '<mask id="mask0_722_41997" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="22" height="22">\n' +
+                    '<path d="M14.6105 11.3778H14.6187" stroke="#717375" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>\n' +
+                    '<path d="M10.9347 11.3778H10.9429" stroke="#717375" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>\n' +
+                    '<path d="M7.2589 11.3778H7.26715" stroke="#717375" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>\n' +
+                    '<path fill-rule="evenodd" clip-rule="evenodd" d="M17.4805 17.4809C14.68 20.2827 10.5308 20.888 7.13615 19.318C6.635 19.1162 3.3914 20.0145 2.68759 19.3116C1.98379 18.6077 2.88289 15.3636 2.68115 14.8624C1.11047 11.4682 1.71663 7.31755 4.51805 4.51667C8.09421 0.939105 13.9043 0.939105 17.4805 4.51667C21.064 8.09976 21.0566 13.9042 17.4805 17.4809Z" stroke="#717375" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>\n' +
+                    '</mask>\n' +
+                    '<g mask="url(#mask0_722_41997)">\n' +
+                    '<rect width="22" height="22" fill="white"/>\n' +
+                    '</g>\n' +
+                    '</svg>\n',
+                text: t('chat.tooltips.chatWith') + props.username,
+                event: 'open',
+            }
+        );
+    }
 }
 
 // if username not present, then it is in conversation page
@@ -75,6 +104,21 @@ else
                 '</svg>\n',
             text: t('chat.tooltips.edit'),
             event: 'editTransaction',
+        }
+    );
+}
+
+// Add dispute option if available (only in conversation page)
+if (page === 'show' && props.canOpenDispute) {
+    items.push(
+        {
+            icon: '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">\n' +
+                '<path d="M11 7.3335V11.9168" stroke="#FF395D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>\n' +
+                '<path d="M10.9961 14.6665H11.0043" stroke="#FF395D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>\n' +
+                '<path d="M10.9987 20.1668C16.0404 20.1668 20.1654 16.0418 20.1654 11.0002C20.1654 5.9585 16.0404 1.8335 10.9987 1.8335C5.95703 1.8335 1.83203 5.9585 1.83203 11.0002C1.83203 16.0418 5.95703 20.1668 10.9987 20.1668Z" stroke="#FF395D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>\n' +
+                '</svg>\n',
+            text: t('dispute.openDispute'),
+            event: 'openDispute',
         }
     );
 }
@@ -107,7 +151,11 @@ items.push(
                  @click.prevent="emit(item.event)"
                  :class="`w-full flex items-center cursor-pointer gap-2.5 py-3.5 ${index === items.length-1 ? '' : 'border-b border-solid border-[#FFFFFF1A]'}`">
                 <span class="flex items-center justify-center" v-html="item.icon"></span>
-                <span :class="`font-medium text-[14px] ${index === items.length-1 ? 'text-ex-error dark:text-dark-ex-error' : 'text-white'}`">{{ item.text }}</span>
+                <span :class="`font-medium text-[14px] ${
+                    index === items.length-1 ? 'text-ex-error dark:text-dark-ex-error' : 
+                    item.event === 'openDispute' ? 'text-ex-error dark:text-dark-ex-error' : 
+                    'text-white'
+                }`">{{ item.text }}</span>
             </div>
         </div>
     </Transition>

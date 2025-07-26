@@ -9,6 +9,7 @@ import DeliveryStep from '@/Components/Transaction/Steps/DeliveryStep.vue';
 import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
 import UserReviewModal from '@/Components/Modals/UserReviewModal.vue';
 import TransactionFilesPopup from '@/Components/Popups/Transaction/TransactionFilesPopup.vue';
+import OpenDisputeModal from '@/Components/Modals/OpenDisputeModal.vue';
 import {router, usePage} from '@inertiajs/vue3';
 import {useI18n} from 'vue-i18n';
 import axios from 'axios';
@@ -116,6 +117,7 @@ const expandedSteps = ref({
 const showDeliveryConfirmation = ref(false);
 const showReviewModal = ref(false);
 const showFilesPopup = ref(false);
+const showOpenDisputeModal = ref(false);
 const reviewSubjects = ref([]);
 const otherPartyForReview = ref(null);
 
@@ -319,6 +321,38 @@ onMounted(() => {
         checkReviewStatus();
     }
 });
+
+// Handle opening dispute
+const handleOpenDispute = async (reason) => {
+    try {
+        const response = await axios.post(route('dispute.open', props.transaction.reference_code), {
+            reason: reason
+        });
+
+        if (response.data.success) {
+            showSuccess('Dispute opened successfully');
+            showOpenDisputeModal.value = false;
+            
+            // Redirect to dispute chat
+            router.visit(response.data.chat_url);
+        } else {
+            showError(response.data.message || 'Failed to open dispute');
+        }
+    } catch (error) {
+        showError(error.response?.data?.message || 'Failed to open dispute');
+    }
+};
+
+// Check if user can open dispute
+const canOpenDispute = computed(() => {
+    // Can open dispute after both parties confirm (waiting_payment) until before buyer confirms receipt
+    // Valid statuses: waiting_payment, payment_confirmed, waiting_shipping, shipped, delivered (but not successful/completed)
+    const validStatuses = ['waiting_payment', 'payment_confirmed', 'waiting_shipping', 'shipped', 'delivered'];
+    const isPartOfTransaction = isCurrentUserPartOfTransaction.value;
+    const noExistingDispute = props.transaction.status !== 'dispute';
+    
+    return validStatuses.includes(props.transaction.status) && isPartOfTransaction && noExistingDispute;
+});
 </script>
 
 <template>
@@ -484,6 +518,32 @@ onMounted(() => {
                         {{ $t('review.alreadySubmittedDesc') }}
                     </p>
                 </div>
+            </div>
+
+            <!-- Open Dispute Button -->
+            <div v-if="canOpenDispute" class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+                <div class="text-ex-black1 dark:text-dark-ex-black4 font-semibold text-lg mb-4">
+                    {{ $t('dispute.title') }}
+                </div>
+                
+                <div class="bg-ex-warning bg-opacity-10 dark:bg-ex-warning dark:bg-opacity-10 border border-ex-warning border-opacity-30 rounded-lg p-3 mb-4">
+                    <div class="flex items-start gap-2">
+                        <div class="text-ex-warning dark:text-ex-warning mt-0.5">
+                            <Icon name="warning-2" size="sm"/>
+                        </div>
+                        <p class="text-ex-warning dark:text-ex-warning text-sm">
+                            {{ $t('dispute.infoMessage') }}
+                        </p>
+                    </div>
+                </div>
+
+                <button
+                    @click="showOpenDisputeModal = true"
+                    class="w-full bg-ex-error text-white py-3 px-4 rounded-lg hover:bg-opacity-90 transition-colors duration-200 flex items-center justify-center gap-2"
+                >
+                    <Icon name="warning-2" size="lg"/>
+                    <span>{{ $t('dispute.openDispute') }}</span>
+                </button>
             </div>
         </div>
 
@@ -841,6 +901,13 @@ onMounted(() => {
             :show="showFilesPopup"
             :transaction="transaction"
             @close="showFilesPopup = false"
+        />
+
+        <!-- Open Dispute Modal -->
+        <OpenDisputeModal
+            :show="showOpenDisputeModal"
+            @close="showOpenDisputeModal = false"
+            @submit="handleOpenDispute"
         />
     </ProfileLayoutWithTabs>
 </template>

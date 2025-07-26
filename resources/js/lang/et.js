@@ -541,6 +541,7 @@ export default {
         noFilteredResultsDescription: 'Proovi oma otsingukriteeriumeid või filtreid muuta',
         clearFiltersAndShowAll: 'Tühjenda filtrid ja näita kõiki',
         activeFilters: 'Aktiivsed filtrid',
+        you: 'Sina',
         notification: {
             newMessage: 'Uus sõnum kasutajalt {sender}',
             messagePreview: '{message} - {product}'
@@ -1222,5 +1223,57 @@ export default {
         p2: '3.2 Raha vabastatakse alles pärast seda, kui ostja kinnitab kauba kättesaamist ja väljendab rahulolu.',
         p3: '3.3 Kui ostja ei vasta kindlaksmääratud aja jooksul või keeldub tehingut kinnitamast ilma põhjendatud põhjuseta, on SafePocket.eu-l õigus läbi vaadata kõik esitatud tõendid ja teha õiglane otsus. Juhul, kui ostja jääb vastuseta, võib süsteem kinnitada tehingu müüja kasuks ja vabastada raha müüja rahakotti.',
         p4: '3.4 Kõik väljavõtu tasud, olgu need tühistamise või tehingu kinnitamise korral, arvutatakse ja rakendatakse automaatselt süsteemi poolt madalaima võimaliku määraga kas ostjale või müüjale.'
+    },
+    dispute: {
+        title: 'Vaie',
+        reason: 'Põhjus',
+        active: 'Aktiivne',
+        clickToView: 'Kliki vaatamiseks',
+        activeDisputes: 'Aktiivsed vaidlused',
+        regularChats: 'Tavalised vestlused',
+        adminMessagePlaceholder: 'Kirjuta oma sõnum administraatorina...',
+        systemMessage: 'Süsteemi sõnum',
+        disputeOpened: 'Vaidlus avatud',
+        disputeCancelled: 'Vaidlus tühistatud',
+        adminJoined: 'Administraator liitus',
+        admin: 'Administraator',
+        opened: 'Avatud',
+        cancelled: 'Tühistatud',
+        join: 'Liitu',
+        leave: 'Lahku',
+        cancelDispute: 'Tühista vaidlus',
+        cancelError: 'Vaidluse tühistamise viga',
+        cancelSuccess: 'Vaidlus tühistatud edukalt',
+        openDispute: 'Avaa vaidlus',
+        infoMessage: 'Kui teil on probleem selle tehinguga, mida ei saa otseselt teise osapoolega lahendada, võite avada vaidluse. Administraator sekkub, et aidata probleemi lahendada. Vaidlusi saab avada niipea, kui mõlemad osapooled tehingu kinnitavad, ja kuni ostja ei kinnita saamist. Vajadusel saate avada mitu vaidlust.',
+        selectReason: 'Vali tavaline põhjus või kirjuta oma:',
+        reasonLabel: 'Vaidluse põhjus',
+        reasonPlaceholder: 'Palun kirjeldage detailselt probleemi selle tehinguga...',
+        warning: {
+            title: 'Oluline teade',
+            message: 'Vaidluse avamine peatab tehingu ja teavitab administraatorit. Avage vaidlus ainult siis, kui ei saa probleemi otseselt teise osapoolega lahendada.'
+        },
+        reasons: {
+            notReceived: 'Ma ei saanud toodet',
+            differentProduct: 'Saadud toode erineb kirjeldatust',
+            damaged: 'Toode sai transportimisel kahjustada',
+            notAsDescribed: 'Toode ei vasta kirjeldusele',
+            sellerUnresponsive: 'Müüja ei vasta sõnumitele',
+            paymentIssue: 'Maksega oli probleem',
+            other: 'Muu (täpsustage)'
+        },
+        disputeMessage: 'Uus vaidluse sõnum',
+        viewDispute: 'Vaata vaidlust',
+        status: {
+            open: 'Avatud',
+            in_progress: 'Töös',
+            resolved: 'Lahendatud',
+            cancelled: 'Tühistatud'
+        },
+        assignedTo: 'Määratud',
+        adminModeActive: 'Administraatori režiim aktiivne',
+        cancel: 'Tühista vaidlus',
+        cancelConfirmTitle: 'Tühista vaidlus?',
+        cancelConfirmMessage: 'Kas olete kindel, et soovite selle vaidluse tühistada? Seda toimingut ei saa tagasi pöörata ja tehing naaseb eelmisse olekusse.',
     },
 };

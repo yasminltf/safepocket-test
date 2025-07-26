@@ -65,6 +65,7 @@ onMounted(async () => {
         composableTotalCount.value = props.totalCount || props.chats.length;
         totalPages.value = 1;
         currentPage.value = 1;
+        
     } else {
         await fetchChats();
     }
@@ -127,6 +128,8 @@ const getStatusClass = (status) => {
         case 'waiting_confirmation':
         case 'pending_join':
             return 'text-ex-warning dark:text-dark-ex-warning'
+        case 'dispute':
+            return 'text-ex-error'
         default:
             return 'text-ex-gray4'
     }
@@ -142,14 +145,28 @@ const reportProblem = (chatId) => {
 };
 
 const openChat = (chatId) => {
-    // Navigate to chat conversation
-    router.visit(route('chat.show', chatId));
+    // Check if this is a dispute chat
+    const chat = chats.value.find(c => c.id === chatId);
+    
+    if (chat && chat.is_dispute) {
+        // Navigate to dispute conversation
+        router.visit(route('dispute.show', chatId));
+    } else {
+        // Navigate to regular chat conversation
+        router.visit(route('chat.show', chatId));
+    }
 };
 
 const editTransaction = (chatId) => {
     // Find the chat to get transaction ID
-    const chat = props.chats.find(c => c.id === chatId);
+    const chat = chats.value.find(c => c.id === chatId);
     if (chat && chat.transaction_id) {
+        // Check if this is a dispute - disputes cannot be edited
+        if (chat.is_dispute) {
+            showError('Disputes cannot be edited. Please resolve the dispute first.');
+            return;
+        }
+        
         // Check if transaction is in an editable state
         const editableStatuses = ['pending_join', 'waiting_confirmation', 'waiting_payment'];
         if (editableStatuses.includes(chat.status)) {
@@ -164,8 +181,14 @@ const editTransaction = (chatId) => {
 
 const closeTransaction = (chatId) => {
     // Find the chat to get transaction ID
-    const chat = props.chats.find(c => c.id === chatId);
+    const chat = chats.value.find(c => c.id === chatId);
     if (chat && chat.transaction_id) {
+        // Check if this is a dispute - disputes cannot be closed normally
+        if (chat.is_dispute) {
+            showError('Disputes cannot be closed normally. Please resolve the dispute first.');
+            return;
+        }
+        
         selectedTransactionId.value = chat.transaction_id;
         showCloseTransactionPopup.value = true;
     }
@@ -341,22 +364,35 @@ onUnmounted(() => {
                         </button>
                     </div>
                 </div>
+                
+                <!-- All Chats -->
                 <div v-for="chat in chats" :key="chat.id">
-                    <div class="mb-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 flex gap-2 border border-ex-gray2 dark:border-dark-ex-gray2 relative">
+                    <div :class="[
+                        'mb-4 rounded-xl p-4 flex gap-2 border relative cursor-pointer transition-all duration-200',
+                        chat.is_dispute 
+                            ? 'bg-red-100 dark:bg-red-900/30 border-red-300 dark:border-red-700 hover:bg-red-200 dark:hover:bg-red-900/40 shadow-lg' 
+                            : 'bg-ex-gray1 dark:bg-dark-ex-white border-ex-gray2 dark:border-dark-ex-gray2 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3'
+                    ]" @click="openChat(chat.id)">
                         <!-- Left Side -->
                         <div class="flex flex-col items-center mt-2">
                             <img :src="chat.avatar" class="w-8 h-8 rounded-full" :alt="chat.name" />
                             <div class="border-l-2 border-dotted border-ex-gray4 dark:border-dark-ex-gray3 h-full"></div>
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5">
-                                <Icon name="package-box-01" size="xl"/>
+                                <Icon v-if="chat.is_dispute" name="warning-2" size="xl" class="text-red-600 dark:text-red-400"/>
+                                <Icon v-else name="package-box-01" size="xl"/>
                             </div>
                         </div>
 
                         <!-- Middle Section -->
-                        <div class="flex-1 cursor-pointer" @click="openChat(chat.id)">
+                        <div class="flex-1">
                             <div class="flex justify-between items-center">
                                 <div>
-                                    <span class="text-ex-black1 dark:text-dark-ex-black3 font-semibold text-sm">{{ chat.name }}</span>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-ex-black1 dark:text-dark-ex-black3 font-semibold text-sm">{{ chat.name }}</span>
+                                        <span v-if="chat.is_dispute" class="px-3 py-1 bg-red-500 text-white text-xs rounded-full font-bold shadow-sm">
+                                            ⚠️ {{ $t('dispute.dispute') }}
+                                        </span>
+                                    </div>
                                     <div class="flex items-center gap-1 font-bold text-xs text-ex-gray4 dark:text-dark-ex-gray5">
                                         <span>{{ $t('chat.' + chat.role.toLowerCase()) }}</span>
                                         <span class="text-ex-gray4 dark:text-dark-ex-gray3">|</span>
@@ -366,6 +402,9 @@ onUnmounted(() => {
                             </div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1 mt-1">
                                 {{ chat.message }}
+                            </div>
+                            <div v-if="chat.is_dispute && chat.dispute_reason" class="text-red-700 dark:text-red-300 text-xs mt-1 italic font-medium">
+                                🔍 {{ $t('dispute.reason') }}: {{ chat.dispute_reason }}
                             </div>
                             <div class="border-b border-ex-gray4 dark:border-dark-ex-gray2 my-2"></div>
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm font-semibold">
@@ -394,6 +433,7 @@ onUnmounted(() => {
                             :show="activeChatTooltip === chat.id"
                             :username="chat.name"
                             :transactionStatus="chat.status"
+                            :isDispute="chat.is_dispute"
                             @report="handleMenuAction('report', chat.id)"
                             @open="handleMenuAction('open', chat.id)"
                             @editTransaction="handleMenuAction('editTransaction', chat.id)"

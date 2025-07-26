@@ -5,6 +5,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\AgreementController;
 use App\Http\Controllers\PrivacyController;
 use Illuminate\Foundation\Application;
@@ -76,6 +77,14 @@ Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSucce
     Route::get('/transaction/{referenceCode}/edit', [TransactionController::class, 'edit'])->name('transaction.edit');
     Route::put('/transaction/{referenceCode}', [TransactionController::class, 'update'])->name('transaction.update');
     Route::get('/api/transaction-files/{filePath}', [TransactionController::class, 'getTransactionFile'])->name('transaction.files.get');
+
+    // Dispute routes
+    Route::post('/transaction/{referenceCode}/dispute/open', [DisputeController::class, 'open'])->name('dispute.open');
+    Route::post('/transaction/{transactionId}/dispute/cancel', [DisputeController::class, 'cancel'])->name('dispute.cancel');
+    Route::get('/dispute/{transactionId}', [DisputeController::class, 'show'])->name('dispute.show');
+    Route::post('/dispute/{transactionId}/message', [DisputeController::class, 'sendMessage'])->name('dispute.send');
+    Route::post('/dispute/{transactionId}/files', [DisputeController::class, 'sendFiles'])->name('dispute.send.files');
+    Route::get('/api/dispute/{transactionId}/messages', [DisputeController::class, 'getMessages'])->name('dispute.messages');
 
     // Profile routes
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');

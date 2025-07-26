@@ -610,9 +610,11 @@ export default {
         noChats: 'No chats available',
         noChatsDescription: 'Start a transaction to begin chatting with other users',
         noFilteredResults: 'No chats found matching your filters',
-        noFilteredResultsDescription: 'Try adjusting your search criteria or filters',
+        noFilteredResultsDescription: 'Try adjusting your filters or search terms.',
         clearFiltersAndShowAll: 'Clear Filters & Show All',
+        regularChats: 'Regular Chats',
         activeFilters: 'Active Filters',
+        you: 'You',
         notification: {
             newMessage: 'New message from {sender}',
             messagePreview: '{message} - {product}'
@@ -1369,6 +1371,58 @@ export default {
         contact: {
             title: 'Contact: '
         }
+    },
+    dispute: {
+        title: 'Dispute',
+        reason: 'Reason',
+        active: 'Active',
+        clickToView: 'Click to View',
+        activeDisputes: 'Active Disputes',
+        regularChats: 'Regular Chats',
+        adminMessagePlaceholder: 'Type your message as admin...',
+        systemMessage: 'System Message',
+        disputeOpened: 'Dispute Opened',
+        disputeCancelled: 'Dispute Cancelled',
+        adminJoined: 'Admin Joined',
+        admin: 'Admin',
+        opened: 'Opened',
+        cancelled: 'Cancelled',
+        join: 'Join',
+        leave: 'Leave',
+        cancelDispute: 'Cancel Dispute',
+        cancelError: 'Error cancelling dispute',
+        cancelSuccess: 'Dispute cancelled successfully',
+        openDispute: 'Open Dispute',
+        infoMessage: 'If you have an issue with this transaction that cannot be resolved directly with the other party, you can open a dispute. An admin will intervene to help resolve the issue. Disputes can be opened as soon as both parties confirm the transaction and until the buyer confirms receipt. You can open multiple disputes if needed.',
+        selectReason: 'Select a common reason or write your own:',
+        reasonLabel: 'Dispute Reason',
+        reasonPlaceholder: 'Please describe the issue with this transaction in detail...',
+        warning: {
+            title: 'Important Notice',
+            message: 'Opening a dispute will pause the transaction and notify an admin. Only open a dispute if you cannot resolve the issue directly with the other party.'
+        },
+        reasons: {
+            notReceived: 'I did not receive the product',
+            differentProduct: 'The product received is different from what was described',
+            damaged: 'The product was damaged during shipping',
+            notAsDescribed: 'The product does not match the description',
+            sellerUnresponsive: 'The seller is not responding to messages',
+            paymentIssue: 'There was an issue with the payment',
+            other: 'Other (please specify)'
+        },
+        disputeMessage: 'New dispute message',
+        viewDispute: 'View Dispute',
+        status: {
+            open: 'Open',
+            in_progress: 'In Progress',
+            resolved: 'Resolved',
+            cancelled: 'Cancelled'
+        },
+        assignedTo: 'Assigned to',
+        adminModeActive: 'Admin Mode Active',
+        cancel: 'Cancel Dispute',
+        cancelConfirmTitle: 'Cancel Dispute?',
+        cancelConfirmMessage: 'Are you sure you want to cancel this dispute? This action cannot be undone and the transaction will return to its previous state.',
     },
     review: {
         title: 'User Review Page',

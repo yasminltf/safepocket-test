@@ -11,21 +11,29 @@ class Message extends Model
 
     protected $fillable = [
         'transaction_id',
+        'dispute_id',
         'sender_id',
         'content',
         'type',
         'is_read',
+        'is_admin_message',
         'metadata'
     ];
 
     protected $casts = [
         'is_read' => 'boolean',
+        'is_admin_message' => 'boolean',
         'metadata' => 'json',
     ];
 
     public function transaction()
     {
         return $this->belongsTo(Transaction::class);
+    }
+
+    public function dispute()
+    {
+        return $this->belongsTo(Dispute::class);
     }
 
     public function sender()
@@ -47,6 +55,22 @@ class Message extends Model
     public function scopeForTransaction($query, $transactionId)
     {
         return $query->where('transaction_id', $transactionId);
+    }
+
+    /**
+     * Scope for dispute messages
+     */
+    public function scopeForDispute($query, $disputeId)
+    {
+        return $query->where('dispute_id', $disputeId);
+    }
+
+    /**
+     * Scope for admin messages
+     */
+    public function scopeAdminMessages($query)
+    {
+        return $query->where('is_admin_message', true);
     }
 
     /**

@@ -11,10 +11,14 @@ const props = defineProps({
     show: {
         type: Boolean,
         default: false,
+    },
+    canOpenDispute: {
+        type: Boolean,
+        default: false,
     }
 });
 
-const emit = defineEmits(['report', 'chat', 'editTransaction', 'closeTransaction']);
+const emit = defineEmits(['report', 'chat', 'editTransaction', 'closeTransaction', 'openDispute']);
 
 let items = [
     {
@@ -53,22 +57,36 @@ let items = [
             '</svg>\n',
         text: t('transaction.tooltips.edit'),
         event: 'editTransaction',
-    },
-    {
-        icon: '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">\n' +
-            '<mask id="mask0_3271_76447" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="22" height="22">\n' +
-            '<path fill-rule="evenodd" clip-rule="evenodd" d="M13.6796 8.3083C13.9481 8.57678 13.9481 9.01208 13.6796 9.28057L9.28692 13.6732C9.01843 13.9417 8.58313 13.9417 8.31465 13.6732C8.04616 13.4047 8.04616 12.9694 8.31465 12.701L12.7073 8.3083C12.9758 8.03981 13.4111 8.03981 13.6796 8.3083Z" fill="#717375"/>\n' +
-            '<path fill-rule="evenodd" clip-rule="evenodd" d="M8.31465 8.3083C8.58313 8.03981 9.01843 8.03981 9.28692 8.3083L13.6869 12.7083C13.9554 12.9768 13.9554 13.4121 13.6869 13.6806C13.4184 13.9491 12.9831 13.9491 12.7146 13.6806L8.31465 9.28057C8.04616 9.01208 8.04616 8.57678 8.31465 8.3083Z" fill="#717375"/>\n' +
-            '<path fill-rule="evenodd" clip-rule="evenodd" d="M3.88838 3.88985C5.41718 2.36105 7.78111 1.8335 10.9987 1.8335C14.2163 1.8335 16.5802 2.36105 18.109 3.88985C19.6378 5.41865 20.1654 7.78257 20.1654 11.0002C20.1654 14.2178 19.6378 16.5817 18.109 18.1105C16.5802 19.6393 14.2163 20.1668 10.9987 20.1668C7.78111 20.1668 5.41718 19.6393 3.88838 18.1105C2.35959 16.5817 1.83203 14.2178 1.83203 11.0002C1.83203 7.78257 2.35959 5.41865 3.88838 3.88985ZM4.86066 4.86212C3.7396 5.98318 3.20703 7.85884 3.20703 11.0002C3.20703 14.1415 3.7396 16.0171 4.86066 17.1382C5.98172 18.2593 7.85737 18.7918 10.9987 18.7918C14.14 18.7918 16.0157 18.2593 17.1367 17.1382C18.2578 16.0171 18.7904 14.1415 18.7904 11.0002C18.7904 7.85884 18.2578 5.98318 17.1367 4.86212C16.0157 3.74106 14.14 3.2085 10.9987 3.2085C7.85737 3.2085 5.98172 3.74106 4.86066 4.86212Z" fill="#717375"/>\n' +
-            '</mask>\n' +
-            '<g mask="url(#mask0_3271_76447)">\n' +
-            '<rect width="22" height="22" fill="#FF395D"/>\n' +
-            '</g>\n' +
-            '</svg>\n',
-        text: t('transaction.tooltips.close'),
-        event: 'closeTransaction',
     }
 ];
+
+// Add dispute option if available
+if (props.canOpenDispute) {
+    items.push({
+        icon: '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">\n' +
+            '<path d="M11 7.3335V11.9168" stroke="#FF395D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>\n' +
+            '<path d="M10.9961 14.6665H11.0043" stroke="#FF395D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>\n' +
+            '<path d="M10.9987 20.1668C16.0404 20.1668 20.1654 16.0418 20.1654 11.0002C20.1654 5.9585 16.0404 1.8335 10.9987 1.8335C5.95703 1.8335 1.83203 5.9585 1.83203 11.0002C1.83203 16.0418 5.95703 20.1668 10.9987 20.1668Z" stroke="#FF395D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>\n' +
+            '</svg>\n',
+        text: t('dispute.openDispute'),
+        event: 'openDispute',
+    });
+}
+
+items.push({
+    icon: '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">\n' +
+        '<mask id="mask0_3271_76447" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="22" height="22">\n' +
+        '<path fill-rule="evenodd" clip-rule="evenodd" d="M13.6796 8.3083C13.9481 8.57678 13.9481 9.01208 13.6796 9.28057L9.28692 13.6732C9.01843 13.9417 8.58313 13.9417 8.31465 13.6732C8.04616 13.4047 8.04616 12.9694 8.31465 12.701L12.7073 8.3083C12.9758 8.03981 13.4111 8.03981 13.6796 8.3083Z" fill="#717375"/>\n' +
+        '<path fill-rule="evenodd" clip-rule="evenodd" d="M8.31465 8.3083C8.58313 8.03981 9.01843 8.03981 9.28692 8.3083L13.6869 12.7083C13.9554 12.9768 13.9554 13.4121 13.6869 13.6806C13.4184 13.9491 12.9831 13.9491 12.7146 13.6806L8.31465 9.28057C8.04616 9.01208 8.04616 8.57678 8.31465 8.3083Z" fill="#717375"/>\n' +
+        '<path fill-rule="evenodd" clip-rule="evenodd" d="M3.88838 3.88985C5.41718 2.36105 7.78111 1.8335 10.9987 1.8335C14.2163 1.8335 16.5802 2.36105 18.109 3.88985C19.6378 5.41865 20.1654 7.78257 20.1654 11.0002C20.1654 14.2178 19.6378 16.5817 18.109 18.1105C16.5802 19.6393 14.2163 20.1668 10.9987 20.1668C7.78111 20.1668 5.41718 19.6393 3.88838 18.1105C2.35959 16.5817 1.83203 14.2178 1.83203 11.0002C1.83203 7.78257 2.35959 5.41865 3.88838 3.88985ZM4.86066 4.86212C3.7396 5.98318 3.20703 7.85884 3.20703 11.0002C3.20703 14.1415 3.7396 16.0171 4.86066 17.1382C5.98172 18.2593 7.85737 18.7918 10.9987 18.7918C14.14 18.7918 16.0157 18.2593 17.1367 17.1382C18.2578 16.0171 18.7904 14.1415 18.7904 11.0002C18.7904 7.85884 18.2578 5.98318 17.1367 4.86212C16.0157 3.74106 14.14 3.2085 10.9987 3.2085C7.85737 3.2085 5.98172 3.74106 4.86066 4.86212Z" fill="#717375"/>\n' +
+        '</mask>\n' +
+        '<g mask="url(#mask0_3271_76447)">\n' +
+        '<rect width="22" height="22" fill="#FF395D"/>\n' +
+        '</g>\n' +
+        '</svg>\n',
+    text: t('transaction.tooltips.close'),
+    event: 'closeTransaction',
+});
 
 </script>
 
@@ -83,7 +101,7 @@ let items = [
                  }"
                  :class="`w-full flex items-center cursor-pointer gap-2.5 py-3.5 px-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors ${index === items.length-1 ? '' : 'border-b border-solid border-[#FFFFFF1A] dark:border-[#0000001A]'}`">
                 <span class="flex items-center justify-center" v-html="item.icon"></span>
-                <span :class="`font-medium text-[14px] ${index === items.length-1 ? 'text-ex-error dark:text-dark-ex-error' : 'text-black dark:text-white'}`">{{ item.text }}</span>
+                <span :class="`font-medium text-[14px] ${index === items.length-1 ? 'text-ex-error dark:text-dark-ex-error' : item.event === 'openDispute' ? 'text-ex-error dark:text-dark-ex-error' : 'text-black dark:text-white'}`">{{ item.text }}</span>
             </div>
         </div>
     </Transition>

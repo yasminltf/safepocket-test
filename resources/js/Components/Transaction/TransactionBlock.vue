@@ -7,6 +7,7 @@ import ShippingStep from './Steps/ShippingStep.vue';
 import DeliveryStep from './Steps/DeliveryStep.vue';
 import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
 import TransactionFilesPopup from '@/Components/Popups/Transaction/TransactionFilesPopup.vue';
+import OpenDisputeModal from '@/Components/Modals/OpenDisputeModal.vue';
 import { ref, onMounted, onUnmounted, watch, computed } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -40,6 +41,7 @@ const showTooltip = ref(false);
 // Modal state
 const showDeliveryConfirmation = ref(false);
 const showFilesPopup = ref(false);
+const showOpenDisputeModal = ref(false);
 const deliveryConfirmationPopup = ref(null);
 
 // Toggle main expansion
@@ -199,6 +201,52 @@ const getMissingPartyDisplay = computed(() => {
     return null;
 });
 
+// Check if transaction has files
+const hasFiles = computed(() => {
+    if (!props.transaction?.product?.description) return false;
+
+    try {
+        const description = props.transaction.product.description;
+        const filesMatch = description.match(/Files: (\[.*\])/);
+        return filesMatch !== null;
+    } catch (error) {
+        return false;
+    }
+});
+
+// Check if user can open dispute
+const canOpenDispute = computed(() => {
+    // Can open dispute after both parties confirm (waiting_payment) until before buyer confirms receipt
+    // Valid statuses: waiting_payment, payment_confirmed, waiting_shipping, shipped, delivered (but not successful/completed)
+    const validStatuses = ['waiting_payment', 'payment_confirmed', 'waiting_shipping', 'shipped', 'delivered'];
+    const isPartOfTransaction = props.transaction.buyer_id === props.transaction.currentUserId || 
+                               props.transaction.seller_id === props.transaction.currentUserId;
+    const noExistingDispute = props.transaction.status !== 'dispute';
+    
+    return validStatuses.includes(props.transaction.status) && isPartOfTransaction && noExistingDispute;
+});
+
+// Handle opening dispute
+const handleOpenDispute = async (reason) => {
+    try {
+        const response = await axios.post(route('dispute.open', props.transaction.reference_code), {
+            reason: reason
+        });
+
+        if (response.data.success) {
+            showSuccess('Dispute opened successfully');
+            showOpenDisputeModal.value = false;
+            
+            // Redirect to dispute chat
+            router.visit(response.data.chat_url);
+        } else {
+            showError(response.data.message || 'Failed to open dispute');
+        }
+    } catch (error) {
+        showError(error.response?.data?.message || 'Failed to open dispute');
+    }
+};
+
 // Click outside handler
 const handleClickOutside = (event) => {
     if (showTooltip.value && !event.target.closest('.tooltip-container')) {
@@ -286,19 +334,6 @@ const getStatusIcon = (status) => {
             return 'info-circle';
     }
 };
-
-// Check if transaction has files
-const hasFiles = computed(() => {
-    if (!props.transaction?.product?.description) return false;
-
-    try {
-        const description = props.transaction.product.description;
-        const filesMatch = description.match(/Files: (\[.*\])/);
-        return filesMatch !== null;
-    } catch (error) {
-        return false;
-    }
-});
 </script>
 
 <template>
@@ -361,10 +396,12 @@ const hasFiles = computed(() => {
                             <TransactionOptionsTooltip
                                 :show="showTooltip"
                                 :username="getOtherPartyName()"
+                                :canOpenDispute="canOpenDispute"
                                 @report="reportProblem"
                                 @chat="startChat"
                                 @editTransaction="editTransaction"
                                 @closeTransaction="closeTransaction"
+                                @openDispute="showOpenDisputeModal = true"
                             />
                         </div>
                     </div>
@@ -505,6 +542,13 @@ const hasFiles = computed(() => {
             :show="showFilesPopup"
             :transaction="transaction"
             @close="showFilesPopup = false"
+        />
+
+        <!-- Open Dispute Modal -->
+        <OpenDisputeModal
+            :show="showOpenDisputeModal"
+            @close="showOpenDisputeModal = false"
+            @submit="handleOpenDispute"
         />
     </div>
 </template>
