@@ -114,6 +114,13 @@ Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSucce
     Route::post('/profile/update-language', [ProfileController::class, 'updateLanguage'])->name('profile.update-language');
     Route::post('/profile/devices/{deviceId}/terminate', [ProfileController::class, 'terminateSession'])->name('profile.devices.terminate');
 
+    // Account deletion routes
+    Route::get('/profile/delete-account', [ProfileController::class, 'deleteAccount'])->name('profile.delete-account');
+    Route::post('/profile/delete-account/check-status', [ProfileController::class, 'checkDeleteAccountStatus'])->name('profile.delete-account.check-status');
+    Route::post('/profile/delete-account/send-code', [ProfileController::class, 'sendDeleteAccountCode'])->name('profile.delete-account.send-code');
+    Route::post('/profile/delete-account/submit', [ProfileController::class, 'submitDeleteAccount'])->name('profile.delete-account.submit');
+    Route::post('/profile/delete-account/cancel', [ProfileController::class, 'cancelDeleteAccount'])->name('profile.delete-account.cancel');
+
     // Toast demo route
     Route::get('/toast-demo', function () {
         return Inertia::render('ToastDemo');

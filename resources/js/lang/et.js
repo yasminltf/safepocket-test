@@ -314,7 +314,10 @@ export default {
         confirmed: 'Kinnitatud',
         all: 'Kõik',
         ok: 'OK',
-        submitting: 'Esitamine...'
+        submitting: 'Esitamine...',
+        processing: 'Töötlemine',
+        completed: 'Lõpetatud',
+        backToSettings: 'Tagasi seadetesse'
     },
     auth: {
         login: 'Logi sisse',
@@ -1223,6 +1226,30 @@ export default {
         p2: '3.2 Raha vabastatakse alles pärast seda, kui ostja kinnitab kauba kättesaamist ja väljendab rahulolu.',
         p3: '3.3 Kui ostja ei vasta kindlaksmääratud aja jooksul või keeldub tehingut kinnitamast ilma põhjendatud põhjuseta, on SafePocket.eu-l õigus läbi vaadata kõik esitatud tõendid ja teha õiglane otsus. Juhul, kui ostja jääb vastuseta, võib süsteem kinnitada tehingu müüja kasuks ja vabastada raha müüja rahakotti.',
         p4: '3.4 Kõik väljavõtu tasud, olgu need tühistamise või tehingu kinnitamise korral, arvutatakse ja rakendatakse automaatselt süsteemi poolt madalaima võimaliku määraga kas ostjale või müüjale.'
+    },
+    deleteAccount: {
+        title: 'Konto kustutamine',
+        warningTitle: 'Konto kustutamise hoiatus',
+        warningDescription: 'See toiming kustutab teie konto ja kõik seotud andmed jäädavalt. Seda protsessi ei saa pärast lõpetamist tagasi pöörata. Teie konto plaanitakse kustutada 14 päeva jooksul, mille jooksul saate taotluse tühistada sisse logides.',
+        requirementsTitle: 'Nõuded enne kustutamist',
+        noOpenTransactions: 'Pole avatud tehinguid',
+        openTransactionsDescription: 'Kõik teie tehingud peavad olema lõpetatud, tühistatud või aegunud enne konto kustutamist.',
+        openTransactions: 'avatud tehingut',
+        zeroWalletBalance: 'Null rahakoti saldo',
+        walletBalanceDescription: 'Peate kõik rahad rahakotist välja võtma enne konto kustutamist.',
+        requestDeletion: 'Taotle konto kustutamist',
+        verificationTitle: 'E-posti kinnitamine nõutav',
+        verificationDescription: 'Oleme saanud kinnituskoodi teie e-posti aadressile. Palun sisestage kood, et kinnitada oma konto kustutamise taotlus.',
+        verificationCode: 'Kinnituskood',
+        enterCode: 'Sisesta 6-kohaline kood',
+        confirmDeletion: 'Kinnita kustutamise taotlus',
+        deletionScheduled: 'Konto kustutamine planeeritud',
+        deletionScheduledDescription: 'Teie konto on planeeritud kustutamiseks. Saate kinnituse e-kirja, kui kustutamine on lõpetatud.',
+        daysRemaining: 'päeva järel',
+        countdownDescription: 'Teie konto kustutatakse jäädavalt pärast seda perioodi, kui te ei tühista taotlust.',
+        cancellationInfo: 'Tühistamise teave',
+        cancellationDescription: 'Saate selle kustutamise taotluse tühistada igal ajal sisse logides. Lihtsalt külastage seda lehte uuesti ja klõpsake "Tühista kustutamise taotlus".',
+        cancelDeletion: 'Tühista kustutamise taotlus'
     },
     dispute: {
         title: 'Vaie',
