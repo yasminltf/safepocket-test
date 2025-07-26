@@ -368,6 +368,18 @@ const getSystemMessageTitle = (message) => {
             console.error('Error parsing message metadata:', e);
         }
     }
+    
+    // Fallback: try to determine title from message content
+    if (message.content) {
+        if (message.content.includes('Dispute opened:')) {
+            return t('dispute.disputeOpened');
+        } else if (message.content.includes('Dispute cancelled by')) {
+            return t('dispute.disputeCancelled');
+        } else if (message.content.includes('Admin') && message.content.includes('joined the dispute')) {
+            return t('dispute.adminJoined');
+        }
+    }
+    
     return t('dispute.systemMessage');
 };
 </script>

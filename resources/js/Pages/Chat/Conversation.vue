@@ -755,6 +755,38 @@ const downloadChatFile = (file) => {
     link.click();
     document.body.removeChild(link);
 };
+
+const getSystemMessageTitle = (message) => {
+    // If message has a title property, use it (for regular system messages)
+    if (message.title) {
+        return message.title;
+    }
+    
+    // For dispute system messages, check metadata
+    if (message.metadata) {
+        try {
+            const metadata = typeof message.metadata === 'string' ? JSON.parse(message.metadata) : message.metadata;
+            if (metadata.title) {
+                return metadata.title;
+            }
+        } catch (e) {
+            console.error('Error parsing message metadata:', e);
+        }
+    }
+    
+    // Fallback: try to determine title from message content
+    if (message.content) {
+        if (message.content.includes('Dispute opened:')) {
+            return 'Dispute Opened';
+        } else if (message.content.includes('Dispute cancelled by')) {
+            return 'Dispute Cancelled';
+        } else if (message.content.includes('Admin') && message.content.includes('joined the dispute')) {
+            return 'Admin Joined';
+        }
+    }
+    
+    return 'System Message';
+};
 </script>
 
 <template>
@@ -821,8 +853,8 @@ const downloadChatFile = (file) => {
                         <!-- System Message -->
                         <SystemMessage
                             v-if="message.type === 'system'"
-                            :title="message.title"
-                            :message="message.message"
+                            :title="getSystemMessageTitle(message)"
+                            :message="message.content || message.message"
                         />
 
                         <!-- Regular Message -->
