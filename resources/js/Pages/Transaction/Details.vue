@@ -371,11 +371,12 @@ const paymentBreakdown = computed(() => {
         return props.transaction.paymentBreakdown;
     }
     
-    // Show for sellers when shipping is paid by buyer
+    // Show for sellers only when shipping is paid by buyer
     if (isSeller.value && props.transaction.paymentBreakdown && props.transaction.paymentBreakdown.shippingPaidBy === 'buyer') {
         return props.transaction.paymentBreakdown;
     }
     
+    // Don't show for sellers when shipping is paid by seller
     return null;
 });
 </script>
