@@ -13,6 +13,14 @@ const props = defineProps({
 
 const emit = defineEmits(['close']);
 
+// Image preview state
+const imagePreviewData = ref({
+    src: '',
+    alt: '',
+    fileName: '',
+    filePath: ''
+});
+
 // Parse files from transaction description
 const files = computed(() => {
     if (!props.transaction?.product?.description) return [];
@@ -63,6 +71,43 @@ const formatFileSize = (bytes) => {
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+};
+
+const isImage = (mimeType) => {
+    return mimeType && mimeType.startsWith('image/');
+};
+
+const previewImage = (file) => {
+    if (isImage(file.mime_type)) {
+        const fileUrl = `/api/transaction-files/${encodeURIComponent(file.path)}`;
+        imagePreviewData.value = {
+            src: fileUrl,
+            alt: file.name,
+            fileName: file.name,
+            filePath: file.path
+        };
+        
+        // Add keyboard event listener
+        document.addEventListener('keydown', handleImagePreviewKeydown);
+    }
+};
+
+const closeImagePreview = () => {
+    imagePreviewData.value = {
+        src: '',
+        alt: '',
+        fileName: '',
+        filePath: ''
+    };
+    
+    // Remove keyboard event listener
+    document.removeEventListener('keydown', handleImagePreviewKeydown);
+};
+
+const handleImagePreviewKeydown = (event) => {
+    if (event.key === 'Escape') {
+        closeImagePreview();
+    }
 };
 
 const downloadFile = async (file) => {
@@ -124,7 +169,10 @@ const downloadFile = async (file) => {
                     <div v-if="file.mime_type && file.mime_type.startsWith('image/')" class="space-y-3">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-3">
-                                <div class="w-12 h-12 rounded-xl overflow-hidden bg-ex-black2 dark:bg-dark-ex-gray2 border border-ex-black1 dark:border-dark-ex-gray2">
+                                <div 
+                                    class="w-12 h-12 rounded-xl overflow-hidden bg-ex-black2 dark:bg-dark-ex-gray2 border border-ex-black1 dark:border-dark-ex-gray2 cursor-pointer hover:opacity-80 transition-opacity"
+                                    @click="previewImage(file)"
+                                >
                                     <img 
                                         :src="`/api/transaction-files/${encodeURIComponent(file.path)}`" 
                                         :alt="file.name"
@@ -142,9 +190,20 @@ const downloadFile = async (file) => {
                                     </div>
                                 </div>
                             </div>
-                            <button @click="downloadFile(file)" class="text-ex-success hover:text-ex-success/80 transition-colors">
-                                <Icon name="Download" size="xl" />
-                            </button>
+                            <div class="flex items-center gap-2">
+                                <!-- Preview Button for Images -->
+                                <button
+                                    @click="previewImage(file)"
+                                    class="text-ex-info hover:text-ex-info/80 transition-colors"
+                                    :title="t('transaction.files.preview')"
+                                >
+                                    <Icon name="eye" size="lg" />
+                                </button>
+                                <!-- Download Button -->
+                                <button @click="downloadFile(file)" class="text-ex-success hover:text-ex-success/80 transition-colors">
+                                    <Icon name="Download" size="xl" />
+                                </button>
+                            </div>
                         </div>
                     </div>
                     
@@ -184,4 +243,60 @@ const downloadFile = async (file) => {
             {{ t('transaction.files.close') }}
         </button>
     </BaseModal>
+
+    <!-- Image Preview Modal -->
+    <Transition
+        enter-active-class="transition-all duration-150 ease-out"
+        enter-from-class="opacity-0"
+        enter-to-class="opacity-100"
+        leave-active-class="transition-all duration-100 ease-in"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+    >
+        <div
+            v-if="imagePreviewData.src"
+            class="fixed inset-0 z-50 bg-black bg-opacity-90 flex items-center justify-center p-4"
+            @click="closeImagePreview"
+        >
+            <Transition
+                enter-active-class="transition-all duration-150 ease-out"
+                enter-from-class="scale-75 opacity-0"
+                enter-to-class="scale-100 opacity-100"
+                leave-active-class="transition-all duration-100 ease-in"
+                leave-from-class="scale-100 opacity-100"
+                leave-to-class="scale-75 opacity-0"
+            >
+                <div class="relative max-w-4xl max-h-full" @click.stop>
+                    <img
+                        :src="imagePreviewData.src"
+                        :alt="imagePreviewData.alt"
+                        class="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
+                    />
+                    
+                    <!-- Close Button -->
+                    <button
+                        @click="closeImagePreview"
+                        class="absolute top-4 right-4 p-2 bg-black bg-opacity-50 text-white rounded-full hover:bg-opacity-75 transition-colors"
+                    >
+                        <Icon name="Close-Square-3" size="lg" />
+                    </button>
+                    
+                    <!-- Download Button -->
+                    <button
+                        @click="downloadFile({ name: imagePreviewData.fileName, path: imagePreviewData.filePath })"
+                        class="absolute top-4 left-4 p-2 bg-black bg-opacity-50 text-white rounded-full hover:bg-opacity-75 transition-colors"
+                    >
+                        <Icon name="Download" size="lg" />
+                    </button>
+                    
+                    <!-- File Name -->
+                    <div class="absolute bottom-4 left-4 right-4 text-center">
+                        <p class="text-white bg-black bg-opacity-60 px-4 py-2 rounded-lg backdrop-blur-sm">
+                            {{ imagePreviewData.fileName }}
+                        </p>
+                    </div>
+                </div>
+            </Transition>
+        </div>
+    </Transition>
 </template> 

@@ -28,7 +28,7 @@ const steps = [
     { id: 'delivery', name: t('transaction.tabs.delivery'), icon: 'truck-time' }
 ];
 
-const currentStep = ref('product');
+const currentStep = ref('delivery');
 const productData = ref({
     categoryName: '',
     categoryId: '',

@@ -905,6 +905,7 @@ export default {
             noFilesAttached: 'К этой транзакции не прикреплено файлов',
             viewFiles: 'Просмотреть файлы',
             download: 'Скачать',
+            preview: 'Предварительный просмотр',
             close: 'Закрыть'
         },
         shippingPopup: {

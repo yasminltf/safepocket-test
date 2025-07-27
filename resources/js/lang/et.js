@@ -921,7 +921,8 @@ export default {
             selectProvider: "Palun valige saatmispakkuja."
         },
         files: {
-            viewFiles: 'Vaata faile'
+            viewFiles: 'Vaata faile',
+            preview: 'Eelvaade'
         }
     },
     payment: {

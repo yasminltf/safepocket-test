@@ -1081,6 +1081,7 @@ export default {
             noFilesAttached: 'No files attached to this transaction',
             viewFiles: 'View Files',
             download: 'Download',
+            preview: 'Preview',
             close: 'Close'
         },
         waitingForParty: 'Waiting for party',
