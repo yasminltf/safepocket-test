@@ -54,12 +54,7 @@ const enterAnimations = () => {
         '.heart-left-hand-animate',
         {left: '-100vh'},
         {
-            left: () => {
-                if (window.outerWidth <= 1279)
-                    return '-29%';
-                else
-                    return '-18%';
-            },
+            left: 0,
             display: 'block',
             duration: 2
         },
@@ -69,12 +64,7 @@ const enterAnimations = () => {
         '.heart-right-hand-animate',
         {right: '-100vh'},
         {
-            right: () => {
-                if (window.outerWidth <= 1279)
-                    return '-29%';
-                else
-                    return '-18%';
-            },
+            right: 0,
             display: 'block',
             duration: 2
         },
@@ -108,12 +98,12 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
              class="min-h-screen z-[5] top-0 left-0 right-0 bottom-0 fixed w-full bg-[#E1FFF5]">
         <!-- Main Content -->
         <div class="container mx-auto px-4 pt-12 md:pt-20 pb-32">
-            <div class="max-w-[1200px] mx-auto flex h-full items-center justify-between gap-8">
+            <div class="max-w-[1200px] mx-auto flex h-full items-center justify-between gap-8 final-section-content-scale">
                 <!-- Left Side - Contact Form -->
                 <div class="md:col-span-6 contactus-fields-wrapper-animate">
-                    <div class="bg-white/80 flex flex-col md:flex-row gap-6 backdrop-blur-md rounded-[48px] p-[clamp(12px,2vw,48px)] mb-[150px]">
+                    <div class="bg-white/80 flex-wrap flex flex-col md:flex-row gap-6 backdrop-blur-md rounded-[48px] p-[clamp(12px,2vw,48px)] mb-[150px]">
                         <!-- Contact Info -->
-                        <div class="flex flex-col gap-4">
+                        <div class="flex flex-col gap-4 contactus-address-fields-desktop">
                             <!-- Phone -->
                             <div class="flex items-center gap-4 bg-[#F8F8F8] rounded-2xl px-6 py-4">
                                 <div class="w-6 h-6 text-black flex items-center justify-center">
@@ -129,8 +119,8 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 </div>
                                 <span class="text-[#1E1E1E] font-medium">{{ settings.email }}</span>
                             </div>
-                            
-                            
+
+
                             <div class="flex items-center gap-4 bg-[#F8F8F8] rounded-2xl px-6 py-4">
                                 <div class="w-6 h-6 text-black flex items-center justify-center">
                                     <Icon name="Message-3" size="xl" />
@@ -168,22 +158,22 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 </div>
 
                 <!-- Right Side - Contact Info -->
-                <div class="md:col-span-6 mt-8 h-full md:mt-0 contactus-box-animate">
-                    <div class="relative overflow-hidden bg-gradient-to-b from-[#51FFE2] to-[#51FFE2]/30 backdrop-blur-md rounded-t-full min-h-[calc(100vh-8rem)] flex flex-col items-center justify-start pt-12 text-center">
+                <div class="md:col-span-6 mt-8 h-full md:mt-0 contactus-box-animate self-start">
+                    <div class="w-[508px] relative overflow-hidden bg-gradient-to-b from-[#51FFE2] to-[#51FFE2]/30 backdrop-blur-md rounded-t-full min-h-[calc(100vh-8rem)] flex flex-col items-center justify-start pt-12 text-center">
                         <h2 class="text-[clamp(36px,3.7vw,48px)] font-bold text-[#1E1E1E] mb-4">{{ settings.title[currentLang] }}</h2>
                         <p class="text-[#1E1E1E]/70 max-w-[80%] mb-8">
                             {{ settings.description[currentLang] }}
                         </p>
-                        <div class="relative w-full overflow-hidden h-[400px]">
+                        <div class="relative w-full overflow-hidden h-[400px] desktop-hands">
                             <img
                                 src="/images/landing/hands-showing-heart-sign-left.png"
                                 alt="Contact"
-                                class="heart-left-hand-animate absolute hidden bottom-0"
+                                class="heart-left-hand-animate absolute hidden bottom-0 w-[260px]"
                             />
                             <img
                                 src="/images/landing/hands-showing-heart-sign-right.png"
                                 alt="Contact"
-                                class="heart-right-hand-animate absolute hidden bottom-0"
+                                class="heart-right-hand-animate absolute hidden bottom-0 w-[250px]"
                             />
                             <div class="w-full h-full bottom-0 opacity-30 absolute bg-[#51FFE2]/30"></div>
                         </div>
@@ -395,5 +385,24 @@ input:focus-within
 #subscription-message label
 {
     background-color: #D0FFF3;
+}
+
+@media (max-width: 1280px)
+{
+    .final-section-content-scale
+    {
+        scale: 0.8;
+        margin-top: -50px;
+    }
+
+    .contactus-address-fields-desktop
+    {
+        width: 100%;
+    }
+
+    .desktop-hands
+    {
+        margin-top: auto;
+    }
 }
 </style>
