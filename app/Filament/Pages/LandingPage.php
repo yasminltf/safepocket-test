@@ -29,7 +29,7 @@ class LandingPage extends Page implements HasForms
 
     public ?array $data = [];
     protected static ?LandingPageSetting $settings = null;
-    
+
     public function getTitle(): string | Htmlable
     {
         return 'Manage Landing Page';
@@ -44,7 +44,7 @@ class LandingPage extends Page implements HasForms
     {
         $this->form->fill($this->getSettings()->attributesToArray());
     }
-    
+
     public function form(Form $form): Form
     {
         return $form
@@ -62,32 +62,55 @@ class LandingPage extends Page implements HasForms
             ->statePath('data')
             ->model($this->getSettings());
     }
-    
+
     public function save(): void
     {
         // 1. Get the original, complete data from the database.
         $originalData = $this->getSettings()->toArray();
 
-        // 2. Get the current state from the form, which may contain nulls for file fields.
+        // 2. Get the current state from the form.
         $newData = $this->form->getState();
 
         // 3. This recursive function merges the new data onto the original data.
-        $deepMerge = function (array $original, array $new) use (&$deepMerge) 
-        {
-            $merged = $original; // Start with the original data as the base.
+        $deepMerge = function ($original, $new) use (&$deepMerge) {
 
-            foreach ($new as $key => $newValue) 
-            {
-                // If both the original and new values are arrays, we need to recurse.
-                if (is_array($newValue) && isset($merged[$key]) && is_array($merged[$key]))
-                    $merged[$key] = $deepMerge($merged[$key], $newValue);
-
-                // Crucially, only overwrite the original value if the new value is NOT null.
-                elseif ($newValue !== null)
-                    $merged[$key] = $newValue;
-
-                // If $newValue is null, we do nothing, and the original value in $merged is kept.
+            // --- THIS IS THE CORRECTED LOGIC ---
+            // Guard against data type corruption from the database.
+            if (!is_array($original)) {
+                // If the original data isn't an array (e.g., a string), it cannot be merged into.
+                // The new data should win completely to "heal" the data structure.
+                return $new;
             }
+
+            // If the new data is not an array, it's a final value (like a string or null)
+            // and should replace the original.
+            if (!is_array($new)) {
+                return $new;
+            }
+            // --- END CORRECTION ---
+
+            $merged = $original;
+            $fileKeys = ['icon', 'file'];
+
+            foreach ($new as $key => $newValue) {
+                // If the key exists in both and is an array, we recurse.
+                if (isset($original[$key]) && is_array($original[$key]) && is_array($newValue)) {
+                    $merged[$key] = $deepMerge($original[$key], $newValue);
+                }
+                // This is the condition for all non-array fields.
+                elseif (!in_array($key, $fileKeys) || $newValue !== null) {
+                    $merged[$key] = $newValue;
+                }
+            }
+
+            // Handle repeater deletions:
+            // If the original was a numerically indexed array (a repeater),
+            // ensure the merged result doesn't contain more items than the new data.
+            // This prunes deleted items that were left over from the original.
+            if (array_keys($original) === range(0, count($original) - 1)) {
+                $merged = array_intersect_key($merged, $new);
+            }
+
             return $merged;
         };
 
@@ -97,7 +120,7 @@ class LandingPage extends Page implements HasForms
         // 5. Save the final, merged data to the database.
         $this->getSettings()->update($finalData);
 
-        Notification::make()->title('Settings Saved')->success()->send();
+        \Filament\Notifications\Notification::make()->title('Settings Saved')->success()->send();
     }
 
     /**
@@ -150,7 +173,7 @@ class LandingPage extends Page implements HasForms
             $this->getTranslatableTextarea('transaction_section.section_description', 'Section Description'),
             Fieldset::make('Content Boxes')->schema([
                 Grid::make(5)->schema(
-                    collect(range(0, 4))->map(fn (int $i) => 
+                    collect(range(0, 4))->map(fn (int $i) =>
                         Fieldset::make('Box ' . ($i + 1))->schema([
                             FileUpload::make("transaction_section.boxes.{$i}.icon")->label('Icon')->image()->disk('public')->live(onBlur: true),
                             $this->getTranslatableTextInput("transaction_section.boxes.{$i}.title", 'Title'),
@@ -161,7 +184,7 @@ class LandingPage extends Page implements HasForms
             ]),
         ];
     }
-    
+
     protected function getPaymentMethodsSchema(): array
     {
         return [
@@ -258,35 +281,6 @@ class LandingPage extends Page implements HasForms
      */
     public function updated(string $name, $value): void
     {
-        // First, check if the change was a file upload.
-        // Livewire's state for a file upload is an array containing a TemporaryUploadedFile object.
-        if ($value instanceof TemporaryUploadedFile) 
-        {
-            // If it's a file, use the full save() method. This method is already
-            // smart enough to handle file uploads correctly and filter nulls.
-            $this->save();
-            return;
-        }
-        
-        // --- OLD LOGIC FOR TEXT FIELDS ---
-        // If it wasn't a file upload, proceed with the fast, single-field update.
-        $path = Str::after($name, 'data.');
-        $parts = explode('.', $path, 2);
-        $column = $parts[0];
-        
-        if (count($parts) > 1) 
-        {
-            $jsonPath = $parts[1];
-            $dbUpdatePath = $column . '->' . str_replace('.', '->', $jsonPath);
-            $this->getSettings()->update([$dbUpdatePath => $value]);
-        } 
-        
-        else
-        {
-            $this->getSettings()->update([$column => $value]);
-        }
-        
-        // Send a success notification only for text changes, as save() has its own.
-        Notification::make()->title('Changes saved.')->success()->send();
+        $this->save();
     }
 }

@@ -63,7 +63,7 @@ Route::get('/', function () {
 
                 $settingsArray = $settings->toArray();
                 $convertPathsToUrls($settingsArray);
-                
+
                 return $settingsArray;
             },
         ]
