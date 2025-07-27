@@ -588,6 +588,8 @@ export default {
             sellerMustSendBy: 'Müüja peab toote saatma',
             markAsSent: 'Märgi Saadetud',
             confirmDeliveryReceived: 'Palun kinnitage, et olete toote ohutult kätte saanud.',
+            buyerDeliveryInstructions: 'Palun veenduge, et kontrollite pakki hoolikalt enne kullerilt vastuvõtmist. Kui pakk tundub vigastatud või näitab mõju märke, ärge võtke seda vastu. Pakki vastuvõtmisel soovitame tungivalt videot salvestada, mis selgelt näitab saateetiketit, paki seisukorda ja kohaletoimetamise aega. Lisaks palun filmige lahtipakkimise protsess. See dokumentatsioon on oluline tõend vaidluse korral. Kui videot ei esitata, ei pruugi SafePocket aidata ja risk jääb ostja kanda.',
+            sellerDeliveryInstructions: 'Palun oodake, kuni ostja kinnitab paki vastuvõtmise. Kui nad kinnitavad kohaletoimetamise, lõpetatakse tehing ja teie makse vabastatakse.',
             lastChanceToPost: 'Viimane võimalus saata:',
             recipientAddress: 'Saaja aadress',
             iSent: 'Ma saatsin',

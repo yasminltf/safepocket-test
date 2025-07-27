@@ -212,13 +212,19 @@
             @endif
 
             <div class="important-note">
-                <h4>⚠️ Important Reminder</h4>
-                <p>When you receive your package, please:</p>
+                <h4>⚠️ Important Safety Instructions</h4>
+                <p><strong>Please make sure to carefully inspect the package before accepting it from the courier. If the package appears damaged or shows signs of impact, do not accept it.</strong></p>
+                
+                <p><strong>When receiving the package, we strongly recommend recording a video that clearly shows:</strong></p>
                 <ul style="margin: 10px 0; padding-left: 20px;">
-                    <li>Record a video while opening the package to verify everything is in order</li>
-                    <li>Check that the item matches the description and is in the expected condition</li>
-                    <li>Confirm receipt in your SafePocket account within the specified timeframe</li>
+                    <li>The shipping label and package condition</li>
+                    <li>The time of delivery</li>
+                    <li>The complete unpacking process</li>
                 </ul>
+                
+                <p><strong>This documentation will serve as essential evidence in case of any dispute. If no video is provided, SafePocket may not be able to assist, and the risk will lie with the buyer.</strong></p>
+                
+                <p>After recording the video and verifying the item matches the description, please confirm receipt in your SafePocket account within the specified timeframe.</p>
             </div>
 
             <div class="action-buttons">

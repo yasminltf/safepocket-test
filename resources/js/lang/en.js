@@ -704,6 +704,8 @@ export default {
             sellerMustSendBy: 'Seller must send the product by',
             markAsSent: 'Mark as Sent',
             confirmDeliveryReceived: 'Please confirm that you have received the product safely.',
+            buyerDeliveryInstructions: 'Please make sure to carefully inspect the package before accepting it from the courier. If the package appears damaged or shows signs of impact, do not accept it. When receiving the package, we strongly recommend recording a video that clearly shows the shipping label, package condition, and time of delivery. Additionally, please film the unpacking process. This documentation will serve as essential evidence in case of any dispute. If no video is provided, SafePocket may not be able to assist, and the risk will lie with the buyer.',
+            sellerDeliveryInstructions: 'Please wait for the buyer to confirm receipt of the package. Once they confirm delivery, the transaction will be completed and your payment will be released.',
             lastChanceToPost: 'Last Chance To Post:',
             recipientAddress: 'Recipient Address',
             iSent: 'I Sent',
