@@ -1968,8 +1968,9 @@ class TransactionController extends Controller
                 'receipt_path' => $transaction->shipping->receipt_path,
                 'shipped_at' => $transaction->shipping->shipped_at?->format('Y-m-d H:i'),
             ] : null,
-            // Add payment breakdown for buyers
-            'paymentBreakdown' => $isBuyer ? \App\Services\CommissionService::calculatePaymentBreakdown($transaction, $user) : null,
+            // Add payment breakdown for buyers and sellers (when shipping is paid by buyer)
+            'paymentBreakdown' => $isBuyer ? \App\Services\CommissionService::calculatePaymentBreakdown($transaction, $user) : 
+                ($transaction->shipping_cost_on === 'buyer' ? \App\Services\CommissionService::calculateSellerPaymentBreakdown($transaction, $user) : null),
         ];
     }
 

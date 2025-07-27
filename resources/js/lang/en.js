@@ -388,12 +388,15 @@ export default {
         invoiceNumber: 'Invoice Number',
         invoiceSentToEmail: 'Invoice Sent to Email',
         paymentSummary: 'Payment Summary',
+        receiptSummary: 'Receipt Summary',
         productPrice: 'Product Price',
         shippingCost: 'Shipping Cost',
         fee: 'Service Fee',
         totalAmount: 'Total Amount',
+        totalReceipt: 'Total Receipt',
         me: 'me',
-        seller: 'seller'
+        seller: 'seller',
+        buyer: 'buyer'
     },
     shipping: {
         notification: {
