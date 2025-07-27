@@ -509,7 +509,7 @@ const getStatusIcon = (status) => {
                             :title="$t('transaction.files.viewFiles')"
                         >
                             <Icon name="Document" size="xs" />
-                            <span>{{ $t('transaction.description') }}</span>
+                            <span>{{ $t('transaction.description') }} & {{ $t('transaction.files.title') }}</span>
                         </button>
                     </div>
 
