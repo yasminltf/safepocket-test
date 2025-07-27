@@ -976,7 +976,7 @@ export default {
         pinRequired: 'Требуется ПИН-код',
         pinRequiredDescription: 'Для оплаты из кошелька сначала необходимо активировать ПИН-код. Это помогает защитить ваши транзакции.',
         activatePinCode: 'Активировать ПИН-код',
-        walletDeductionNote: 'При нажатии кнопки оплаты {amount} будет списано с вашего кошелька.',
+        walletDeductionNote: 'При выборе кнопки оплаты {amount} будет отправлено в сторону этой транзакции.',
         paymentReceipt: 'Квитанция об оплате',
         amountPaid: 'Сумма оплаты',
         paidBy: 'Оплачено',

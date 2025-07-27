@@ -966,7 +966,7 @@ export default {
         pinRequired: 'PIN-kood on nõutud',
         pinRequiredDescription: 'Rahakotiga maksamiseks peate esmalt aktiveerima PIN-koodi. See aitab tagada teie tehingute turvalisuse.',
         activatePinCode: 'Aktiveeri PIN-kood',
-        walletDeductionNote: 'Maksenupu vajutamisel arvatakse teie rahakotist maha {amount}.',
+        walletDeductionNote: 'Maksenupu valimisel saadetakse {amount} selle tehingu suunas.',
         paymentReceipt: 'Makse kviitung',
         amountPaid: 'Makstud summa',
         paidBy: 'Maksis',

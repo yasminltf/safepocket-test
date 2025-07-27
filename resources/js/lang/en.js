@@ -365,7 +365,7 @@ export default {
         pinRequired: 'PIN Code Required',
         pinRequiredDescription: 'To pay with your wallet, you need to activate a PIN code first. This helps secure your transactions.',
         activatePinCode: 'Activate PIN Code',
-        walletDeductionNote: 'By Selecting The Payment Button, {amount} Will Be Deducted From Your Wallet.',
+        walletDeductionNote: 'By selecting the payment button, {amount} will be sent towards this transaction.',
         amountPaid: 'Amount Paid',
         paidBy: 'Paid By',
         paymentDate: 'Payment Date',
