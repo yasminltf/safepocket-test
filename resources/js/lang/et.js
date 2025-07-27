@@ -1156,11 +1156,22 @@ export default {
         waiting_for_supporter_message: 'Oleme teie sõnumi saanud. Meie toe meeskond vastab teile niipea kui võimalik. Palun oodake hetke.',
         create_new_ticket: 'Loo uus pilet',
         security: 'Turvalisus',
+        ticket_created_successfully: 'Tugipilet edukalt loodud!',
+        ticket_creation_failed: 'Tugipileti loomine ebaõnnestus. Palun proovige uuesti.',
         form: {
             title: 'Pealkiri',
             category: 'Kategooria',
             priority: 'Prioriteet',
             message: 'Sõnum',
+        },
+        validation: {
+            title_required: 'Pealkiri on kohustuslik',
+            title_min_length: 'Pealkiri peab olema vähemalt 3 tähemärki pikk',
+            title_max_length: 'Pealkiri ei tohi ületada 255 tähemärki',
+            category_required: 'Kategooria on kohustuslik',
+            priority_required: 'Prioriteet on kohustuslik',
+            content_required: 'Sõnum on kohustuslik',
+            fix_errors: 'Palun parandage valideerimisvead enne esitamist'
         },
         status: {
             pending: 'Ootel',

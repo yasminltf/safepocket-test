@@ -1,8 +1,13 @@
 <template>
   <AppLayout>
       <!-- Header -->
-        <div class="dark:bg-dark-ex-white bg-ex-black flex items-center mt-12 px-6 pb-12 pt-4 border-b dark:border-dark-ex-gray2 border-ex-black">
-            <h1 class="text-ex-black1 dark:text-dark-ex-black4 font-bold text-xl ml-4">{{ $t('support.title') }}</h1>
+        <div class="dark:bg-dark-ex-white bg-ex-black flex items-center justify-between mt-12 px-6 pb-6 pt-4 border-b dark:border-dark-ex-gray2 border-ex-black">
+            <h1 class="text-ex-black1 dark:text-dark-ex-black4 font-bold text-xl">{{ $t('support.title') }}</h1>
+            <Link :href="route('support.create')">
+                <NewTicketButton icon="Plus-3" width="w-full sm:w-[200px]">
+                    {{ $t('support.create_ticket') }}
+                </NewTicketButton>
+            </Link>
       </div>
 
         <div class="dark:bg-dark-ex-gray1 bg-ex-black h-screen">
@@ -22,14 +27,6 @@
                     <SupportTicket :ticket="ticket" class="mb-4" />
                 </Link>
       </div>
-
-      <!-- New Ticket Button -->
-            <div class="p-4 border-t border-dark-600 fixed bottom-0 w-full bg-dark-800">
-                <Link :href="route('support.create')"
-                      class="block w-full text-center bg-primary hover:bg-primary-dark text-white font-medium py-3 px-4 rounded-lg transition duration-200">
-          {{ $t('support.create_ticket') }}
-                </Link>
-      </div>
     </div>
   </AppLayout>
 </template>
@@ -40,6 +37,7 @@ import AppLayout from '@/Layouts/AppLayout.vue'
 import SupportTicket from '@/Components/Support/SupportTicket.vue'
 import TextInput from '@/Components/TextInput.vue'
 import Icon from '@/Components/Icon.vue'
+import NewTicketButton from '@/Components/NewTicketButton.vue'
 
 defineProps({
     tickets: Array,
