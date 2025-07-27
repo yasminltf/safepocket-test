@@ -220,7 +220,7 @@ trait NotificationService
         return $this->createNotification($buyer, [
             'type' => Notification::TYPE_TRANSACTION_SUCCESS,
             'title' => 'Item Shipped',
-            'message' => "{$seller->name} has shipped your item for transaction #{$transaction->reference_code}. Please record a video of the package when you receive it to verify everything is OK, then confirm receipt.",
+            'message' => "{$seller->name} has shipped your item for transaction #{$transaction->reference_code}. Please make sure to carefully inspect the package before accepting it from the courier. If the package appears damaged or shows signs of impact, do not accept it. When receiving the package, we strongly recommend recording a video that clearly shows the shipping label, package condition, and time of delivery. Additionally, please film the unpacking process. This documentation will serve as essential evidence in case of any dispute. If no video is provided, SafePocket may not be able to assist, and the risk will lie with the buyer.",
             'icon' => 'truck-time',
             'action_buttons' => [
                 [

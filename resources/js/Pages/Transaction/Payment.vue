@@ -166,8 +166,8 @@ const formatPrice = (price) => {
                             </span>
                         </div>
 
-                        <!-- Shipping Cost -->
-                        <div class="flex items-center justify-between">
+                        <!-- Shipping Cost (Only show if buyer is paying) -->
+                        <div v-if="isCurrentUserPayingShipping" class="flex items-center justify-between">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.shippingCost') }}:</span>
                             <span class="text-ex-white dark:text-dark-ex-black4 font-bold text-xl">
                                 {{ formatPrice(shippingCost) }}
@@ -220,8 +220,8 @@ const formatPrice = (price) => {
                                 {{ $t('payment.deliveryAddress') }}
                             </div>
                             <div class="text-ex-white dark:text-dark-ex-black4 text-sm">
-                                {{ transaction.delivery_address || 'Estonia-Harju-4996 Jadewood Farms' }}<br>
-                                {{ transaction.delivery_city || 'New Brunswick, Nj 08901' }}
+                                {{ transaction.delivery_address }}<br> 
+                                {{ transaction.delivery_city }}
                             </div>
                         </div>
                     </div>

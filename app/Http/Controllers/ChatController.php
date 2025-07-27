@@ -86,6 +86,8 @@ class ChatController extends Controller
                 'dispute_id' => $transaction->dispute ? $transaction->dispute->id : null,
                 'dispute_status' => $transaction->dispute ? $transaction->dispute->status : null,
                 'dispute_reason' => $transaction->dispute ? $transaction->dispute->reason : null,
+                'createdBy' => $transaction->created_by_user_id,
+                'currentUserId' => $user->id,
             ];
         });
 
@@ -216,6 +218,8 @@ class ChatController extends Controller
                 'dispute_id' => $transaction->dispute ? $transaction->dispute->id : null,
                 'dispute_status' => $transaction->dispute ? $transaction->dispute->status : null,
                 'dispute_reason' => $transaction->dispute ? $transaction->dispute->reason : null,
+                'createdBy' => $transaction->created_by_user_id,
+                'currentUserId' => $user->id,
             ];
         });
 

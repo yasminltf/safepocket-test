@@ -74,7 +74,7 @@ const closeModal = () => {
                 <div class="text-4xl font-bold text-ex-white dark:text-dark-ex-black3 mb-2">
                     -{{ formattedAmount }}
                 </div>
-                <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
+                <p class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm">
                     {{ $t('payment.walletDeductionNote', { amount: formattedAmount }) }}
                 </p>
             </div>

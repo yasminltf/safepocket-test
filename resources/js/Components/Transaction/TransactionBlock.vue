@@ -122,8 +122,30 @@ const editTransaction = (event) => {
 };
 
 const closeTransaction = () => {
-            console.log('Close transaction:', props.transaction.reference_code);
-    // TODO: Implement close transaction functionality
+    console.log('Close transaction:', props.transaction.reference_code);
+    
+    // Show confirmation popup
+    if (confirm(t('transaction.close.confirmation'))) {
+        // Make API call to close transaction
+        axios.post(route('transaction.close', props.transaction.reference_code))
+            .then(response => {
+                if (response.data.success) {
+                    showSuccess(t('transaction.close.success'));
+                    // Refresh transaction data
+                    emit('transaction-updated');
+                } else {
+                    showError(response.data.message || t('transaction.close.error'));
+                }
+            })
+            .catch(error => {
+                console.error('Error closing transaction:', error);
+                const errorMessage = error.response?.data?.message || t('transaction.close.error');
+                showError(errorMessage);
+            });
+    }
+    
+    // Close tooltip
+    showTooltip.value = false;
 };
 
 const handleDeliveryConfirm = async (imageFile) => {
@@ -224,6 +246,44 @@ const canOpenDispute = computed(() => {
     const noExistingDispute = props.transaction.status !== 'dispute';
     
     return validStatuses.includes(props.transaction.status) && isPartOfTransaction && noExistingDispute;
+});
+
+// Check if user can close transaction (only creator can close when status is below ACCEPTED)
+const canCloseTransaction = computed(() => {
+    // Only the creator can close the transaction
+    const isCreator = props.transaction.createdBy === props.transaction.currentUserId;
+    
+    // Can only close when status is below ACCEPTED (pending_join or waiting_confirmation)
+    const closableStatuses = ['pending_join', 'waiting_confirmation'];
+    const isClosableStatus = closableStatuses.includes(props.transaction.status);
+    
+    return isCreator && isClosableStatus;
+});
+
+// Check if current user is the buyer
+const isBuyer = computed(() => {
+    return props.transaction.buyer_id === props.transaction.currentUserId;
+});
+
+// Check if current user is the seller
+const isSeller = computed(() => {
+    return props.transaction.seller_id === props.transaction.currentUserId;
+});
+
+// Get payment breakdown for display
+const paymentBreakdown = computed(() => {
+    // Show for buyers always
+    if (isBuyer.value && props.transaction.paymentBreakdown) {
+        return props.transaction.paymentBreakdown;
+    }
+    
+    // Show for sellers only when shipping is paid by buyer
+    if (isSeller.value && props.transaction.paymentBreakdown && props.transaction.paymentBreakdown.shippingPaidBy === 'buyer') {
+        return props.transaction.paymentBreakdown;
+    }
+    
+    // Don't show for sellers when shipping is paid by seller
+    return null;
 });
 
 // Handle opening dispute
@@ -397,6 +457,7 @@ const getStatusIcon = (status) => {
                                 :show="showTooltip"
                                 :username="getOtherPartyName()"
                                 :canOpenDispute="canOpenDispute"
+                                :canCloseTransaction="canCloseTransaction"
                                 @report="reportProblem"
                                 @chat="startChat"
                                 @editTransaction="editTransaction"
@@ -450,6 +511,38 @@ const getStatusIcon = (status) => {
                             <Icon name="Document" size="xs" />
                             <span>{{ $t('transaction.description') }}</span>
                         </button>
+                    </div>
+
+                    <!-- Payment Summary (For buyers and sellers when shipping is paid by buyer) -->
+                    <div v-if="paymentBreakdown" class="mt-3 p-3 bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-lg">
+                        <div class="text-xs font-semibold text-ex-gray4 dark:text-dark-ex-gray5 mb-2">
+                            {{ isBuyer ? $t('payment.paymentSummary') : $t('payment.receiptSummary') }}
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.productPrice') }}:</span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black1">€{{ paymentBreakdown.productPrice.toFixed(2) }}</span>
+                            </div>
+                            <div v-if="paymentBreakdown.shippingCost > 0" class="flex justify-between text-xs">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray5">
+                                    {{ $t('payment.shippingCost') }}
+                                    <span v-if="isBuyer">
+                                        <span v-if="paymentBreakdown.shippingPaidBy === 'buyer'" class="text-ex-success dark:text-dark-ex-success">({{ $t('payment.me') }})</span>
+                                        <span v-else class="text-ex-error dark:text-dark-ex-error">({{ $t('payment.seller') }})</span>
+                                    </span>
+                                    <span v-else class="text-ex-success dark:text-dark-ex-success">({{ $t('payment.buyer') }})</span>:
+                                </span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black1">€{{ paymentBreakdown.shippingCost.toFixed(2) }}</span>
+                            </div>
+                            <div v-if="isBuyer && paymentBreakdown.commission > 0" class="flex justify-between text-xs">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.fee') }}:</span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black1">€{{ paymentBreakdown.commission.toFixed(2) }}</span>
+                            </div>
+                            <div class="flex justify-between text-xs font-semibold border-t border-ex-gray2 dark:border-dark-ex-gray2 pt-1 mt-1">
+                                <span class="text-ex-black1 dark:text-dark-ex-black1">{{ isBuyer ? $t('payment.totalAmount') : $t('payment.totalReceipt') }}:</span>
+                                <span class="text-ex-success dark:text-dark-ex-success">€{{ paymentBreakdown.total.toFixed(2) }}</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 

@@ -365,7 +365,7 @@ export default {
         pinRequired: 'PIN Code Required',
         pinRequiredDescription: 'To pay with your wallet, you need to activate a PIN code first. This helps secure your transactions.',
         activatePinCode: 'Activate PIN Code',
-        walletDeductionNote: 'By Selecting The Payment Button, {amount} Will Be Deducted From Your Wallet.',
+        walletDeductionNote: 'By selecting the payment button, {amount} will be sent towards this transaction.',
         amountPaid: 'Amount Paid',
         paidBy: 'Paid By',
         paymentDate: 'Payment Date',
@@ -386,7 +386,41 @@ export default {
         walletPaymentReceipt: 'Wallet Payment Receipt',
         invoiceDetails: 'Invoice Details',
         invoiceNumber: 'Invoice Number',
-        invoiceSentToEmail: 'Invoice Sent to Email'
+        invoiceSentToEmail: 'Invoice Sent to Email',
+        paymentSummary: 'Payment Summary',
+        receiptSummary: 'Receipt Summary',
+        productPrice: 'Product Price',
+        shippingCost: 'Shipping Cost',
+        fee: 'Service Fee',
+        totalAmount: 'Total Amount',
+        totalReceipt: 'Total Receipt',
+        me: 'me',
+        seller: 'seller',
+        buyer: 'buyer'
+    },
+    shipping: {
+        notification: {
+            title: 'Item Shipped',
+            subject: 'Your item has been shipped!',
+            greeting: 'Great news! The seller has shipped your item and provided tracking information.',
+            message: 'We\'re excited to let you know that {sellerName} has successfully shipped your item for transaction #{transactionId}.',
+            trackingInfo: 'Tracking Information',
+            trackingCode: 'Tracking Code',
+            trackingWebsite: 'Tracking Website',
+            additionalNotes: 'Additional Notes',
+            shippingReceipt: 'Shipping Receipt',
+            receiptAttached: 'The shipping receipt has been attached to this email. This document confirms that your item has been properly shipped and can be used for tracking purposes.',
+            importantReminder: 'Important Reminder',
+            reminderText: 'When you receive your package, please:',
+            reminderItems: [
+                'Record a video while opening the package to verify everything is in order',
+                'Check that the item matches the description and is in the expected condition',
+                'Confirm receipt in your SafePocket account within the specified timeframe'
+            ],
+            viewTransaction: 'View Transaction',
+            contactSeller: 'Contact Seller',
+            footerMessage: 'You can track your package using the tracking information provided above. If you have any questions or concerns, please don\'t hesitate to contact the seller through the SafePocket chat system.'
+        }
     },
     common: {
         home: 'Home',
@@ -673,6 +707,8 @@ export default {
             sellerMustSendBy: 'Seller must send the product by',
             markAsSent: 'Mark as Sent',
             confirmDeliveryReceived: 'Please confirm that you have received the product safely.',
+            buyerDeliveryInstructions: 'By confirming receipt of the item, you acknowledge that the transaction has been successfully completed. The payment will then be released to the seller\'s SafePocket account.',
+            sellerDeliveryInstructions: 'Please wait for the buyer to confirm receipt of the package. Once they confirm delivery, the transaction will be completed and your payment will be released.',
             lastChanceToPost: 'Last Chance To Post:',
             recipientAddress: 'Recipient Address',
             iSent: 'I Sent',
@@ -1069,6 +1105,11 @@ export default {
             edit: 'Edit Transaction',
             close: 'Close Transaction'
         },
+        close: {
+            confirmation: 'Are you sure you want to close this transaction? This action cannot be undone.',
+            success: 'Transaction closed successfully',
+            error: 'Failed to close transaction'
+        },
         files: {
             title: 'Transaction Files',
             subtitle: 'Files attached to this transaction',
@@ -1076,6 +1117,7 @@ export default {
             noFilesAttached: 'No files attached to this transaction',
             viewFiles: 'View Files',
             download: 'Download',
+            preview: 'Preview',
             close: 'Close'
         },
         waitingForParty: 'Waiting for party',
@@ -1387,6 +1429,8 @@ export default {
         disputeOpened: 'Dispute Opened',
         disputeCancelled: 'Dispute Cancelled',
         adminJoined: 'Admin Joined',
+        openedAt: 'Opened at:',
+        closedAt: 'Closed at:',
         admin: 'Admin',
         opened: 'Opened',
         cancelled: 'Cancelled',

@@ -30,11 +30,21 @@ const currentUserId = computed(() => {
            window.Laravel?.user?.id;
 });
 
+// Check if current user is the buyer
+const isBuyer = computed(() => {
+    return currentUserId.value === props.transaction.buyer_id;
+});
+
+// Check if current user is the seller
+const isSeller = computed(() => {
+    return currentUserId.value === props.transaction.seller_id;
+});
+
 // Check if step needs action buttons - only show to buyer
 const shouldShowActionButtons = () => {
     const status = props.transaction.status;
     const userId = currentUserId.value;
-    return (status === 'shipped' || status === 'waiting_delivery_confirmation') && userId === props.transaction.buyer.id;
+    return (status === 'shipped' || status === 'waiting_delivery_confirmation') && userId === props.transaction.buyer_id;
 };
 
 // Get deadline for delivery step
@@ -106,8 +116,12 @@ const canExpandStep = () => {
 
         <!-- Step Content -->
         <div v-if="isExpanded && canExpandStep()" class="ml-8 space-y-4">
-            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
-                {{ $t('chat.steps.confirmDeliveryReceived') }}
+            <!-- Different text for buyer and seller -->
+            <div v-if="isBuyer" class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
+                {{ $t('chat.steps.buyerDeliveryInstructions') }}
+            </div>
+            <div v-else-if="isSeller" class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
+                {{ $t('chat.steps.sellerDeliveryInstructions') }}
             </div>
             
             <!-- Action buttons for delivery step -->
