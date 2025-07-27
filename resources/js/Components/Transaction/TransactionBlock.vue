@@ -122,8 +122,30 @@ const editTransaction = (event) => {
 };
 
 const closeTransaction = () => {
-            console.log('Close transaction:', props.transaction.reference_code);
-    // TODO: Implement close transaction functionality
+    console.log('Close transaction:', props.transaction.reference_code);
+    
+    // Show confirmation popup
+    if (confirm(t('transaction.close.confirmation'))) {
+        // Make API call to close transaction
+        axios.post(route('transaction.close', props.transaction.reference_code))
+            .then(response => {
+                if (response.data.success) {
+                    showSuccess(t('transaction.close.success'));
+                    // Refresh transaction data
+                    emit('transaction-updated');
+                } else {
+                    showError(response.data.message || t('transaction.close.error'));
+                }
+            })
+            .catch(error => {
+                console.error('Error closing transaction:', error);
+                const errorMessage = error.response?.data?.message || t('transaction.close.error');
+                showError(errorMessage);
+            });
+    }
+    
+    // Close tooltip
+    showTooltip.value = false;
 };
 
 const handleDeliveryConfirm = async (imageFile) => {
@@ -224,6 +246,18 @@ const canOpenDispute = computed(() => {
     const noExistingDispute = props.transaction.status !== 'dispute';
     
     return validStatuses.includes(props.transaction.status) && isPartOfTransaction && noExistingDispute;
+});
+
+// Check if user can close transaction (only creator can close when status is below ACCEPTED)
+const canCloseTransaction = computed(() => {
+    // Only the creator can close the transaction
+    const isCreator = props.transaction.createdBy === props.transaction.currentUserId;
+    
+    // Can only close when status is below ACCEPTED (pending_join or waiting_confirmation)
+    const closableStatuses = ['pending_join', 'waiting_confirmation'];
+    const isClosableStatus = closableStatuses.includes(props.transaction.status);
+    
+    return isCreator && isClosableStatus;
 });
 
 // Handle opening dispute
@@ -397,6 +431,7 @@ const getStatusIcon = (status) => {
                                 :show="showTooltip"
                                 :username="getOtherPartyName()"
                                 :canOpenDispute="canOpenDispute"
+                                :canCloseTransaction="canCloseTransaction"
                                 @report="reportProblem"
                                 @chat="startChat"
                                 @editTransaction="editTransaction"

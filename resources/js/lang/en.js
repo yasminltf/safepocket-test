@@ -1069,6 +1069,11 @@ export default {
             edit: 'Edit Transaction',
             close: 'Close Transaction'
         },
+        close: {
+            confirmation: 'Are you sure you want to close this transaction? This action cannot be undone.',
+            success: 'Transaction closed successfully',
+            error: 'Failed to close transaction'
+        },
         files: {
             title: 'Transaction Files',
             subtitle: 'Files attached to this transaction',

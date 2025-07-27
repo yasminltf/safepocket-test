@@ -372,6 +372,18 @@ const canOpenDispute = computed(() => {
     return validStatuses.includes(currentStatus) && isPartOfTransaction && noExistingDispute;
 });
 
+// Check if user can close transaction (only creator can close when status is below ACCEPTED)
+const canCloseTransaction = computed(() => {
+    // Only the creator can close the transaction
+    const isCreator = currentTransaction.value.createdBy === currentTransaction.value.currentUserId;
+    
+    // Can only close when status is below ACCEPTED (pending_join or waiting_confirmation)
+    const closableStatuses = ['pending_join', 'waiting_confirmation'];
+    const isClosableStatus = closableStatuses.includes(currentTransaction.value.status);
+    
+    return isCreator && isClosableStatus;
+});
+
 // Check if current user has already confirmed the transaction
 const isUserConfirmed = computed(() => {
     const currentUserId = currentTransaction.value.currentUserId;
@@ -821,6 +833,7 @@ const getSystemMessageTitle = (message) => {
                     <ChatOptionsTooltip
                         :show="isTooltipToggled"
                         :canOpenDispute="canOpenDispute"
+                        :canCloseTransaction="canCloseTransaction"
                         @report="reportProblem(chat.id)"
                         @editTransaction="editTransaction"
                         @closeTransaction="closeTransaction"

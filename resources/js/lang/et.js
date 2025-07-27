@@ -899,6 +899,11 @@ export default {
             edit: 'Muuda tehingut',
             close: 'Sulge tehing'
         },
+        close: {
+            confirmation: 'Kas olete kindel, et soovite selle tehingu sulgeda? Seda toimingut ei saa tagasi pöörata.',
+            success: 'Tehing edukalt suletud',
+            error: 'Tehingu sulgemine ebaõnnestus'
+        },
         shippingPopup: {
             title: "Saatmine/Post",
             subtitle: "Palun täpsustage saatmispakkuja.",
