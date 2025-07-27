@@ -9,7 +9,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Storage;
 
 class TransactionNotificationMail extends Mailable
 {
@@ -93,6 +95,38 @@ class TransactionNotificationMail extends Mailable
      */
     public function attachments(): array
     {
-        return [];
+        $attachments = [];
+        
+        // Parse files from product description
+        if ($this->transaction->product->description) {
+            $productDescription = $this->transaction->product->description;
+            
+            if (preg_match('/Files: (\[.*\])/', $productDescription, $matches)) {
+                try {
+                    $files = json_decode($matches[1], true) ?? [];
+                    
+                    foreach ($files as $file) {
+                        $filePath = $file['path'];
+                        $fileName = $file['name'];
+                        
+                        // Check if file exists in storage
+                        if (Storage::disk('private')->exists($filePath)) {
+                            // Create regular attachment for all files
+                            $attachments[] = Attachment::fromStorageDisk('private', $filePath)
+                                ->as($fileName)
+                                ->withMime($file['mime_type'] ?? 'application/octet-stream');
+                        }
+                    }
+                } catch (\Exception $e) {
+                    // Log error but don't fail the email
+                    \Log::error('Error processing file attachments for email', [
+                        'transaction_id' => $this->transaction->id,
+                        'error' => $e->getMessage()
+                    ]);
+                }
+            }
+        }
+        
+        return $attachments;
     }
 }

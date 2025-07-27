@@ -211,6 +211,7 @@
                 @if(!empty($files))
                     <div style="margin: 15px 0; padding: 15px; background-color: #f8f9fa; border-radius: 8px; border-left: 4px solid #007bff;">
                         <h4 style="margin-top: 0; color: #007bff;">{{ $lang['attachedFiles'] ?? 'Attached Files' }}</h4>
+                        <p style="margin: 0 0 10px 0; color: #666; font-size: 14px;">The following files have been attached to this email:</p>
                         <div style="display: flex; flex-wrap: wrap; gap: 10px;">
                             @foreach($files as $file)
                                 @php
@@ -218,19 +219,18 @@
                                     $isImage = in_array(strtolower($fileExtension), ['jpg', 'jpeg', 'png', 'gif', 'webp']);
                                 @endphp
                                 
-                                <div class="file-preview">
-                                    @if($isImage)
-                                        <img src="{{ asset('storage/' . $file['path']) }}" 
-                                             alt="{{ $file['name'] }}">
-                                    @else
-                                        <div class="file-icon">
+                                <div class="file-info" style="border: 1px solid #ddd; border-radius: 6px; padding: 10px; background: white; min-width: 120px; text-align: center; margin: 5px; display: inline-block;">
+                                    <div style="width: 60px; height: 60px; background: #f0f0f0; border-radius: 4px; margin: 0 auto 5px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #666;">
+                                        @if($isImage)
+                                            🖼️
+                                        @else
                                             📄
-                                        </div>
-                                    @endif
-                                    <div class="file-name">
+                                        @endif
+                                    </div>
+                                    <div class="file-name" style="font-size: 12px; color: #666; word-break: break-word; margin-bottom: 2px;">
                                         {{ $file['name'] }}
                                     </div>
-                                    <div class="file-size">
+                                    <div class="file-size" style="font-size: 10px; color: #999;">
                                         {{ number_format($file['size'] / 1024, 1) }} {{ $lang['fileSize'] ?? 'KB' }}
                                     </div>
                                 </div>
