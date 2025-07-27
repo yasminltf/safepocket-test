@@ -800,11 +800,22 @@ export default {
         waiting_for_supporter_message: 'We Have Received Your Message. Our Support Team Will Respond To You As Soon As Possible. Please Wait A Moment.',
         create_new_ticket: 'Create New Ticket',
         security: 'Security',
+        ticket_created_successfully: 'Support ticket created successfully!',
+        ticket_creation_failed: 'Failed to create support ticket. Please try again.',
         form: {
             title: 'Title',
             category: 'Category',
             priority: 'Priority',
             message: 'Message',
+        },
+        validation: {
+            title_required: 'Title is required',
+            title_min_length: 'Title must be at least 3 characters long',
+            title_max_length: 'Title cannot exceed 255 characters',
+            category_required: 'Category is required',
+            priority_required: 'Priority is required',
+            content_required: 'Message is required',
+            fix_errors: 'Please fix the validation errors before submitting'
         },
         status: {
             pending: 'Pending',
