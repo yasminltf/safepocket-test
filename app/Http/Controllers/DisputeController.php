@@ -188,7 +188,8 @@ class DisputeController extends Controller
                     'title' => 'Dispute Opened',
                     'event' => 'dispute_opened',
                     'initiated_by' => $user->id,
-                    'reason' => $request->reason
+                    'reason' => $request->reason,
+                    'opened_at' => now()->toISOString()
                 ]),
             ]);
 
@@ -269,7 +270,8 @@ class DisputeController extends Controller
                     'title' => 'Dispute Cancelled',
                     'event' => 'dispute_cancelled',
                     'cancelled_by' => $user->id,
-                    'previous_status' => $previousStatus
+                    'previous_status' => $previousStatus,
+                    'cancelled_at' => now()->toISOString()
                 ]),
             ]);
 
