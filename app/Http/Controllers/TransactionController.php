@@ -969,6 +969,22 @@ class TransactionController extends Controller
                         ]);
                     }
 
+                    // Send payment notification email to seller
+                    try {
+                        Mail::to($transaction->seller->email)->send(new \App\Mail\SellerPaymentNotificationMail(
+                            $transaction,
+                            $user,
+                            $transaction->seller,
+                            $paymentBreakdown
+                        ));
+                    } catch (\Exception $e) {
+                        \Log::error('Failed to send seller payment notification email', [
+                            'seller_id' => $transaction->seller->id,
+                            'transaction_id' => $transaction->id,
+                            'error' => $e->getMessage()
+                        ]);
+                    }
+
                     // Deduct from buyer's wallet
                     $user->balance = $buyerBalanceAfter;
                     $user->save();
@@ -1952,6 +1968,8 @@ class TransactionController extends Controller
                 'receipt_path' => $transaction->shipping->receipt_path,
                 'shipped_at' => $transaction->shipping->shipped_at?->format('Y-m-d H:i'),
             ] : null,
+            // Add payment breakdown for buyers
+            'paymentBreakdown' => $isBuyer ? \App\Services\CommissionService::calculatePaymentBreakdown($transaction, $user) : null,
         ];
     }
 
@@ -2218,6 +2236,21 @@ class TransactionController extends Controller
             // Send notification to buyer that item has been shipped
             $buyer = $transaction->buyer;
             $this->createShippingNotification($buyer, $transaction);
+
+            // Send email notification to buyer
+            try {
+                Mail::to($buyer->email)->send(new \App\Mail\ShippingNotificationMail(
+                    $transaction,
+                    $buyer,
+                    $user
+                ));
+            } catch (\Exception $e) {
+                Log::error('Failed to send shipping notification email', [
+                    'buyer_id' => $buyer->id,
+                    'transaction_id' => $transaction->id,
+                    'error' => $e->getMessage()
+                ]);
+            }
 
             $successMessage = 'Shipping details submitted successfully.';
             return $request->expectsJson()

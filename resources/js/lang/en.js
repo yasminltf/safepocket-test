@@ -386,7 +386,38 @@ export default {
         walletPaymentReceipt: 'Wallet Payment Receipt',
         invoiceDetails: 'Invoice Details',
         invoiceNumber: 'Invoice Number',
-        invoiceSentToEmail: 'Invoice Sent to Email'
+        invoiceSentToEmail: 'Invoice Sent to Email',
+        paymentSummary: 'Payment Summary',
+        productPrice: 'Product Price',
+        shippingCost: 'Shipping Cost',
+        fee: 'Service Fee',
+        totalAmount: 'Total Amount',
+        me: 'me',
+        seller: 'seller'
+    },
+    shipping: {
+        notification: {
+            title: 'Item Shipped',
+            subject: 'Your item has been shipped!',
+            greeting: 'Great news! The seller has shipped your item and provided tracking information.',
+            message: 'We\'re excited to let you know that {sellerName} has successfully shipped your item for transaction #{transactionId}.',
+            trackingInfo: 'Tracking Information',
+            trackingCode: 'Tracking Code',
+            trackingWebsite: 'Tracking Website',
+            additionalNotes: 'Additional Notes',
+            shippingReceipt: 'Shipping Receipt',
+            receiptAttached: 'The shipping receipt has been attached to this email. This document confirms that your item has been properly shipped and can be used for tracking purposes.',
+            importantReminder: 'Important Reminder',
+            reminderText: 'When you receive your package, please:',
+            reminderItems: [
+                'Record a video while opening the package to verify everything is in order',
+                'Check that the item matches the description and is in the expected condition',
+                'Confirm receipt in your SafePocket account within the specified timeframe'
+            ],
+            viewTransaction: 'View Transaction',
+            contactSeller: 'Contact Seller',
+            footerMessage: 'You can track your package using the tracking information provided above. If you have any questions or concerns, please don\'t hesitate to contact the seller through the SafePocket chat system.'
+        }
     },
     common: {
         home: 'Home',

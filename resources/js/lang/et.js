@@ -1006,6 +1006,13 @@ export default {
         invoiceDetails: 'Arve üksikasjad',
         invoiceNumber: 'Arve number',
         invoiceSentToEmail: 'Arve saadetud e-mailile',
+        paymentSummary: 'Makse kokkuvõte',
+        productPrice: 'Toote hind',
+        shippingCost: 'Saatmiskulu',
+        fee: 'Teenustasu',
+        totalAmount: 'Kogusumma',
+        me: 'mina',
+        seller: 'müüja',
         waitingForParty: 'Ootan osapoolt',
         waitingForBuyer: 'Ootan ostjat',
         waitingForSeller: 'Ootan müüjat',
@@ -1308,5 +1315,29 @@ export default {
         cancel: 'Tühista vaidlus',
         cancelConfirmTitle: 'Tühista vaidlus?',
         cancelConfirmMessage: 'Kas olete kindel, et soovite selle vaidluse tühistada? Seda toimingut ei saa tagasi pöörata ja tehing naaseb eelmisse olekusse.',
+    },
+    shipping: {
+        notification: {
+            title: 'Toode saadetud',
+            subject: 'Teie toode on saadetud!',
+            greeting: 'Suurepärane uudis! Müüja on teie toote saadetud ja esitanud jälgimisteavet.',
+            message: 'Oleme põnevil, et teile teada anda, et {sellerName} on teie toote edukalt saadetud tehingu #{transactionId} jaoks.',
+            trackingInfo: 'Jälgimisteave',
+            trackingCode: 'Jälgimiskood',
+            trackingWebsite: 'Jälgimise veebisait',
+            additionalNotes: 'Lisamärkused',
+            shippingReceipt: 'Saatmiskviitung',
+            receiptAttached: 'Saatmiskviitung on e-mailile manustatud. See dokument kinnitab, et teie toode on korralikult saadetud ja seda saab kasutada jälgimiseks.',
+            importantReminder: 'Oluline meeldetuletus',
+            reminderText: 'Kui saate oma pakki, palun:',
+            reminderItems: [
+                'Salvestage video pakendi avamise ajal, et kontrollida, kas kõik on korras',
+                'Kontrollige, kas toode vastab kirjeldusele ja on oodatud seisukorras',
+                'Kinnitage kättesaamine oma SafePocket kontos määratud aja jooksul'
+            ],
+            viewTransaction: 'Vaata tehingut',
+            contactSeller: 'Võta müüjaga ühendust',
+            footerMessage: 'Saate oma pakki jälgida ülaltoodud jälgimisteabe abil. Kui teil on küsimusi või muresid, ärge kõhelge müüjaga ühendust võtta SafePocket vestlussüsteemi kaudu.'
+        }
     },
 };
