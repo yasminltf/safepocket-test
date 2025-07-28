@@ -14,9 +14,7 @@ use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Filament\Pages\Page;
-use Illuminate\Support\Str;
 use Illuminate\Contracts\Support\Htmlable;
 
 class LandingPage extends Page implements HasForms
@@ -72,11 +70,11 @@ class LandingPage extends Page implements HasForms
         $newData = $this->form->getState();
 
         // 3. This recursive function merges the new data onto the original data.
-        $deepMerge = function ($original, $new) use (&$deepMerge) {
-
-            // --- THIS IS THE CORRECTED LOGIC ---
+        $deepMerge = function ($original, $new) use (&$deepMerge)
+        {
             // Guard against data type corruption from the database.
-            if (!is_array($original)) {
+            if (!is_array($original))
+            {
                 // If the original data isn't an array (e.g., a string), it cannot be merged into.
                 // The new data should win completely to "heal" the data structure.
                 return $new;
@@ -84,21 +82,25 @@ class LandingPage extends Page implements HasForms
 
             // If the new data is not an array, it's a final value (like a string or null)
             // and should replace the original.
-            if (!is_array($new)) {
+            if (!is_array($new))
+            {
                 return $new;
             }
-            // --- END CORRECTION ---
 
             $merged = $original;
             $fileKeys = ['icon', 'file'];
 
-            foreach ($new as $key => $newValue) {
+            foreach ($new as $key => $newValue)
+            {
                 // If the key exists in both and is an array, we recurse.
-                if (isset($original[$key]) && is_array($original[$key]) && is_array($newValue)) {
+                if (isset($original[$key]) && is_array($original[$key]) && is_array($newValue))
+                {
                     $merged[$key] = $deepMerge($original[$key], $newValue);
                 }
+
                 // This is the condition for all non-array fields.
-                elseif (!in_array($key, $fileKeys) || $newValue !== null) {
+                elseif (!in_array($key, $fileKeys) || $newValue !== null)
+                {
                     $merged[$key] = $newValue;
                 }
             }
@@ -107,7 +109,8 @@ class LandingPage extends Page implements HasForms
             // If the original was a numerically indexed array (a repeater),
             // ensure the merged result doesn't contain more items than the new data.
             // This prunes deleted items that were left over from the original.
-            if (array_keys($original) === range(0, count($original) - 1)) {
+            if (array_keys($original) === range(0, count($original) - 1))
+            {
                 $merged = array_intersect_key($merged, $new);
             }
 
@@ -120,7 +123,7 @@ class LandingPage extends Page implements HasForms
         // 5. Save the final, merged data to the database.
         $this->getSettings()->update($finalData);
 
-        \Filament\Notifications\Notification::make()->title('Settings Saved')->success()->send();
+        Notification::make()->title('Settings Saved')->success()->send();
     }
 
     /**
