@@ -102,4 +102,25 @@ class CommissionService
             'sellerReceives' => $sellerAmount
         ];
     }
+
+    /**
+     * Calculate seller payment breakdown for display (when shipping is paid by buyer)
+     */
+    public static function calculateSellerPaymentBreakdown($transaction, $currentUser): array
+    {
+        $productPrice = (float) $transaction->product->price;
+        $shippingCompany = $transaction->shippingCompany ?? $transaction->deliveryDetails?->shippingCompany;
+        $shippingPrice = $shippingCompany ? (float) $shippingCompany->price : 0;
+        
+        // For seller display when shipping is paid by buyer
+        $total = $productPrice + $shippingPrice;
+        
+        return [
+            'productPrice' => $productPrice,
+            'shippingCost' => $shippingPrice,
+            'commission' => 0, // Seller doesn't pay commission
+            'total' => $total,
+            'shippingPaidBy' => $transaction->shipping_cost_on
+        ];
+    }
 } 

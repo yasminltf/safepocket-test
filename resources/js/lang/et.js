@@ -588,6 +588,8 @@ export default {
             sellerMustSendBy: 'Müüja peab toote saatma',
             markAsSent: 'Märgi Saadetud',
             confirmDeliveryReceived: 'Palun kinnitage, et olete toote ohutult kätte saanud.',
+            buyerDeliveryInstructions: 'Kinnitades kauba vastuvõtmise, kinnitate, et tehing on edukalt lõpetatud. Makse vabastatakse seejärel müüja SafePocket kontole.',
+            sellerDeliveryInstructions: 'Palun oodake, kuni ostja kinnitab paki vastuvõtmise. Kui nad kinnitavad kohaletoimetamise, lõpetatakse tehing ja teie makse vabastatakse.',
             lastChanceToPost: 'Viimane võimalus saata:',
             recipientAddress: 'Saaja aadress',
             iSent: 'Ma saatsin',
@@ -674,6 +676,11 @@ export default {
             viewFiles: 'Vaata faile',
             download: 'Lae alla',
             close: 'Sulge'
+        },
+        cancel: {
+            confirmation: 'Kas olete kindel, et soovite selle tehingu tühistada? Seda toimingut ei saa tagasi pöörata.',
+            success: 'Tehing tühistatud edukalt',
+            error: 'Tehingu tühistamine ebaõnnestus'
         }
     },
     transaction: {
@@ -899,6 +906,11 @@ export default {
             edit: 'Muuda tehingut',
             close: 'Sulge tehing'
         },
+        close: {
+            confirmation: 'Kas olete kindel, et soovite selle tehingu sulgeda? Seda toimingut ei saa tagasi pöörata.',
+            success: 'Tehing edukalt suletud',
+            error: 'Tehingu sulgemine ebaõnnestus'
+        },
         shippingPopup: {
             title: "Saatmine/Post",
             subtitle: "Palun täpsustage saatmispakkuja.",
@@ -916,7 +928,8 @@ export default {
             selectProvider: "Palun valige saatmispakkuja."
         },
         files: {
-            viewFiles: 'Vaata faile'
+            viewFiles: 'Vaata faile',
+            preview: 'Eelvaade'
         }
     },
     payment: {
@@ -960,7 +973,7 @@ export default {
         pinRequired: 'PIN-kood on nõutud',
         pinRequiredDescription: 'Rahakotiga maksamiseks peate esmalt aktiveerima PIN-koodi. See aitab tagada teie tehingute turvalisuse.',
         activatePinCode: 'Aktiveeri PIN-kood',
-        walletDeductionNote: 'Maksenupu vajutamisel arvatakse teie rahakotist maha {amount}.',
+        walletDeductionNote: 'Maksenupu valimisel saadetakse {amount} selle tehingu suunas.',
         paymentReceipt: 'Makse kviitung',
         amountPaid: 'Makstud summa',
         paidBy: 'Maksis',
@@ -1000,6 +1013,16 @@ export default {
         invoiceDetails: 'Arve üksikasjad',
         invoiceNumber: 'Arve number',
         invoiceSentToEmail: 'Arve saadetud e-mailile',
+        paymentSummary: 'Makse kokkuvõte',
+        receiptSummary: 'Kviitungi kokkuvõte',
+        productPrice: 'Toote hind',
+        shippingCost: 'Saatmiskulu',
+        fee: 'Teenustasu',
+        totalAmount: 'Kogusumma',
+        totalReceipt: 'Kogu kviitung',
+        me: 'mina',
+        seller: 'müüja',
+        buyer: 'ostja',
         waitingForParty: 'Ootan osapoolt',
         waitingForBuyer: 'Ootan ostjat',
         waitingForSeller: 'Ootan müüjat',
@@ -1138,11 +1161,22 @@ export default {
         waiting_for_supporter_message: 'Oleme teie sõnumi saanud. Meie toe meeskond vastab teile niipea kui võimalik. Palun oodake hetke.',
         create_new_ticket: 'Loo uus pilet',
         security: 'Turvalisus',
+        ticket_created_successfully: 'Tugipilet edukalt loodud!',
+        ticket_creation_failed: 'Tugipileti loomine ebaõnnestus. Palun proovige uuesti.',
         form: {
             title: 'Pealkiri',
             category: 'Kategooria',
             priority: 'Prioriteet',
             message: 'Sõnum',
+        },
+        validation: {
+            title_required: 'Pealkiri on kohustuslik',
+            title_min_length: 'Pealkiri peab olema vähemalt 3 tähemärki pikk',
+            title_max_length: 'Pealkiri ei tohi ületada 255 tähemärki',
+            category_required: 'Kategooria on kohustuslik',
+            priority_required: 'Prioriteet on kohustuslik',
+            content_required: 'Sõnum on kohustuslik',
+            fix_errors: 'Palun parandage valideerimisvead enne esitamist'
         },
         status: {
             pending: 'Ootel',
@@ -1263,6 +1297,8 @@ export default {
         disputeOpened: 'Vaidlus avatud',
         disputeCancelled: 'Vaidlus tühistatud',
         adminJoined: 'Administraator liitus',
+        openedAt: 'Avatud:',
+        closedAt: 'Sulgitud:',
         admin: 'Administraator',
         opened: 'Avatud',
         cancelled: 'Tühistatud',
@@ -1302,5 +1338,29 @@ export default {
         cancel: 'Tühista vaidlus',
         cancelConfirmTitle: 'Tühista vaidlus?',
         cancelConfirmMessage: 'Kas olete kindel, et soovite selle vaidluse tühistada? Seda toimingut ei saa tagasi pöörata ja tehing naaseb eelmisse olekusse.',
+    },
+    shipping: {
+        notification: {
+            title: 'Toode saadetud',
+            subject: 'Teie toode on saadetud!',
+            greeting: 'Suurepärane uudis! Müüja on teie toote saadetud ja esitanud jälgimisteavet.',
+            message: 'Oleme põnevil, et teile teada anda, et {sellerName} on teie toote edukalt saadetud tehingu #{transactionId} jaoks.',
+            trackingInfo: 'Jälgimisteave',
+            trackingCode: 'Jälgimiskood',
+            trackingWebsite: 'Jälgimise veebisait',
+            additionalNotes: 'Lisamärkused',
+            shippingReceipt: 'Saatmiskviitung',
+            receiptAttached: 'Saatmiskviitung on e-mailile manustatud. See dokument kinnitab, et teie toode on korralikult saadetud ja seda saab kasutada jälgimiseks.',
+            importantReminder: 'Oluline meeldetuletus',
+            reminderText: 'Kui saate oma pakki, palun:',
+            reminderItems: [
+                'Salvestage video pakendi avamise ajal, et kontrollida, kas kõik on korras',
+                'Kontrollige, kas toode vastab kirjeldusele ja on oodatud seisukorras',
+                'Kinnitage kättesaamine oma SafePocket kontos määratud aja jooksul'
+            ],
+            viewTransaction: 'Vaata tehingut',
+            contactSeller: 'Võta müüjaga ühendust',
+            footerMessage: 'Saate oma pakki jälgida ülaltoodud jälgimisteabe abil. Kui teil on küsimusi või muresid, ärge kõhelge müüjaga ühendust võtta SafePocket vestlussüsteemi kaudu.'
+        }
     },
 };

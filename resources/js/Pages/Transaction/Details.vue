@@ -353,6 +353,32 @@ const canOpenDispute = computed(() => {
     
     return validStatuses.includes(props.transaction.status) && isPartOfTransaction && noExistingDispute;
 });
+
+// Check if current user is the buyer
+const isBuyer = computed(() => {
+    return props.transaction.buyer_id === props.transaction.currentUserId;
+});
+
+// Check if current user is the seller
+const isSeller = computed(() => {
+    return props.transaction.seller_id === props.transaction.currentUserId;
+});
+
+// Get payment breakdown for display
+const paymentBreakdown = computed(() => {
+    // Show for buyers always
+    if (isBuyer.value && props.transaction.paymentBreakdown) {
+        return props.transaction.paymentBreakdown;
+    }
+    
+    // Show for sellers only when shipping is paid by buyer
+    if (isSeller.value && props.transaction.paymentBreakdown && props.transaction.paymentBreakdown.shippingPaidBy === 'buyer') {
+        return props.transaction.paymentBreakdown;
+    }
+    
+    // Don't show for sellers when shipping is paid by seller
+    return null;
+});
 </script>
 
 <template>
@@ -420,7 +446,7 @@ const canOpenDispute = computed(() => {
                             :title="$t('transaction.files.viewFiles')"
                         >
                             <Icon name="Document" size="xs"/>
-                            <span>{{ $t('transaction.description') }}</span>
+                            <span>{{ $t('transaction.description') }} & {{ $t('transaction.files.title') }}</span>
                         </button>
                     </div>
                 </div>
@@ -434,6 +460,38 @@ const canOpenDispute = computed(() => {
                         <span class="text-ex-white dark:text-dark-ex-black4 font-bold text-xl">
                             {{ $t('currency.euro') }}{{ transaction.product.price || transaction.price }}
                         </span>
+                    </div>
+                </div>
+
+                <!-- Payment Summary (For buyers and sellers when shipping is paid by buyer) -->
+                <div v-if="paymentBreakdown" class="border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-4 mt-4">
+                    <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm font-semibold mb-3">
+                        {{ isBuyer ? $t('payment.paymentSummary') : $t('payment.receiptSummary') }}
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.productPrice') }}:</span>
+                            <span class="text-ex-white dark:text-dark-ex-black4">€{{ paymentBreakdown.productPrice.toFixed(2) }}</span>
+                        </div>
+                        <div v-if="paymentBreakdown.shippingCost > 0" class="flex justify-between text-sm">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray5">
+                                {{ $t('payment.shippingCost') }}
+                                <span v-if="isBuyer">
+                                    <span v-if="paymentBreakdown.shippingPaidBy === 'buyer'" class="text-ex-success dark:text-dark-ex-success">({{ $t('payment.me') }})</span>
+                                    <span v-else class="text-ex-error dark:text-dark-ex-error">({{ $t('payment.seller') }})</span>
+                                </span>
+                                <span v-else class="text-ex-success dark:text-dark-ex-success">({{ $t('payment.buyer') }})</span>:
+                            </span>
+                            <span class="text-ex-white dark:text-dark-ex-black4">€{{ paymentBreakdown.shippingCost.toFixed(2) }}</span>
+                        </div>
+                        <div v-if="isBuyer && paymentBreakdown.commission > 0" class="flex justify-between text-sm">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.fee') }}:</span>
+                            <span class="text-ex-white dark:text-dark-ex-black4">€{{ paymentBreakdown.commission.toFixed(2) }}</span>
+                        </div>
+                        <div class="flex justify-between text-sm font-semibold border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-2 mt-2">
+                            <span class="text-ex-white dark:text-dark-ex-black4">{{ isBuyer ? $t('payment.totalAmount') : $t('payment.totalReceipt') }}:</span>
+                            <span class="text-ex-success dark:text-dark-ex-success">€{{ paymentBreakdown.total.toFixed(2) }}</span>
+                        </div>
                     </div>
                 </div>
             </div>

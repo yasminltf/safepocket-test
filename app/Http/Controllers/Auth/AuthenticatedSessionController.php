@@ -54,6 +54,9 @@ class AuthenticatedSessionController extends Controller
 
         $request->authenticate();
 
+        // Store old session ID before regeneration
+        $oldSessionId = $request->session()->getId();
+        
         $request->session()->regenerate();
 
         // Track user device after successful login

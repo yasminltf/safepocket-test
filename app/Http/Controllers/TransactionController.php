@@ -970,6 +970,22 @@ class TransactionController extends Controller
                         ]);
                     }
 
+                    // Send payment notification email to seller
+                    try {
+                        Mail::to($transaction->seller->email)->send(new \App\Mail\SellerPaymentNotificationMail(
+                            $transaction,
+                            $user,
+                            $transaction->seller,
+                            $paymentBreakdown
+                        ));
+                    } catch (\Exception $e) {
+                        \Log::error('Failed to send seller payment notification email', [
+                            'seller_id' => $transaction->seller->id,
+                            'transaction_id' => $transaction->id,
+                            'error' => $e->getMessage()
+                        ]);
+                    }
+
                     // Deduct from buyer's wallet
                     $user->balance = $buyerBalanceAfter;
                     $user->save();
@@ -1591,7 +1607,7 @@ class TransactionController extends Controller
     }
 
     /**
-     * Close transaction by either party
+     * Close transaction by creator only when status is below ACCEPTED
      */
     public function close($referenceCode, Request $request)
     {
@@ -1599,50 +1615,57 @@ class TransactionController extends Controller
             $user = Auth::user();
             $transaction = \App\Models\Transaction::with(['buyer', 'seller', 'creator'])->where('reference_code', $referenceCode)->firstOrFail();
 
-            // Check if user is part of this transaction
-            if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
+            // Check if user is the creator of this transaction
+            if ($transaction->created_by_user_id !== $user->id) {
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Only the creator of the transaction can close it.'
+                    ], 403);
+                }
                 return back()->withErrors([
-                    'general' => 'You are not authorized to close this transaction.'
+                    'general' => 'Only the creator of the transaction can close it.'
                 ]);
             }
 
-            // Check if transaction can be closed (before seller shipment)
-            $nonClosableStatuses = [
-                \App\TransactionStatus::COMPLETED->value,  // Payment completed
-                \App\TransactionStatus::SHIPPED->value,    // Seller has shipped
-                \App\TransactionStatus::DELIVERED->value,  // Delivered
-                \App\TransactionStatus::CANCELLED->value,
-                \App\TransactionStatus::CANCELLED_BY_BUYER->value,
-                \App\TransactionStatus::CANCELLED_BY_SELLER->value,
-                \App\TransactionStatus::CANCELLED_BY_ADMIN->value,
-                \App\TransactionStatus::CANCELLED_BY_SYSTEM->value,
-                \App\TransactionStatus::REJECTED->value,
-                \App\TransactionStatus::EXPIRED->value,
-                \App\TransactionStatus::DISPUTE->value,
-                \App\TransactionStatus::REFUNDED->value,
+            // Check if transaction can be closed (only when status is below ACCEPTED)
+            $closableStatuses = [
+                \App\TransactionStatus::PENDING->value,           // 0 - Transaction created, waiting for parties to join
+                \App\TransactionStatus::WAITING_CONFIRMATION->value, // 1 - Waiting for buyer and seller confirmation
             ];
 
-            if (in_array($transaction->status, $nonClosableStatuses)) {
+            if (!in_array($transaction->status, $closableStatuses)) {
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Transaction cannot be closed at this stage. Only transactions that are pending or waiting for confirmation can be closed.'
+                    ], 400);
+                }
                 return back()->withErrors([
-                    'general' => 'Transaction cannot be closed at this stage. It has progressed beyond the closable period.'
+                    'general' => 'Transaction cannot be closed at this stage. Only transactions that are pending or waiting for confirmation can be closed.'
                 ]);
             }
 
-            // Determine who is closing the transaction
-            $closedBy = $transaction->buyer_id === $user->id ? 'buyer' : 'seller';
+            // Set status to cancelled by creator
+            $transaction->update(['status' => \App\TransactionStatus::CANCELLED->value]);
 
-            // Set appropriate status based on who is closing
-            $newStatus = $closedBy === 'buyer'
-                ? \App\TransactionStatus::CANCELLED_BY_BUYER->value
-                : \App\TransactionStatus::CANCELLED_BY_SELLER->value;
-
-            // Close the transaction
-            $transaction->update(['status' => $newStatus]);
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Transaction closed successfully.'
+                ]);
+            }
 
             return back()->with('success', 'Transaction closed successfully.');
 
         } catch (\Exception $e) {
             Log::error('Transaction close failed: ' . $e->getMessage());
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'An error occurred while closing the transaction.'
+                ], 500);
+            }
             return back()->withErrors([
                 'general' => 'An error occurred while closing the transaction.'
             ]);
@@ -1860,6 +1883,51 @@ class TransactionController extends Controller
         }
     }
 
+    public function cancel($referenceCode, Request $request)
+    {
+        try {
+            $user = Auth::user();
+            $transaction = \App\Models\Transaction::with(['buyer', 'seller', 'creator'])->where('reference_code', $referenceCode)->firstOrFail();
+
+            // Check if user is the buyer of this transaction
+            if ($transaction->buyer_id !== $user->id) {
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'Only the buyer can cancel the transaction during payment.'], 403);
+                }
+                return back()->withErrors([
+                    'general' => 'Only the buyer can cancel the transaction during payment.'
+                ]);
+            }
+
+            // Check if transaction is in the right status (waiting for payment)
+            if ($transaction->status !== \App\TransactionStatus::ACCEPTED->value) {
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'Transaction is not in a cancellable state. Only transactions waiting for payment can be cancelled.'], 400);
+                }
+                return back()->withErrors([
+                    'general' => 'Transaction is not in a cancellable state. Only transactions waiting for payment can be cancelled.'
+                ]);
+            }
+
+            // Cancel the transaction by buyer
+            $transaction->update(['status' => \App\TransactionStatus::CANCELLED_BY_BUYER->value]);
+
+            if ($request->expectsJson()) {
+                return response()->json(['success' => true, 'message' => 'Transaction cancelled successfully.']);
+            }
+            return back()->with('success', 'Transaction cancelled successfully.');
+
+        } catch (\Exception $e) {
+            Log::error('Transaction cancellation failed: ' . $e->getMessage());
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'An error occurred while cancelling the transaction.'], 500);
+            }
+            return back()->withErrors([
+                'general' => 'An error occurred while cancelling the transaction.'
+            ]);
+        }
+    }
+
     /**
      * Format transaction data for frontend
      */
@@ -1946,6 +2014,9 @@ class TransactionController extends Controller
                 'receipt_path' => $transaction->shipping->receipt_path,
                 'shipped_at' => $transaction->shipping->shipped_at?->format('Y-m-d H:i'),
             ] : null,
+            // Add payment breakdown for buyers and sellers (when shipping is paid by buyer)
+            'paymentBreakdown' => $isBuyer ? \App\Services\CommissionService::calculatePaymentBreakdown($transaction, $user) : 
+                ($transaction->shipping_cost_on === 'buyer' ? \App\Services\CommissionService::calculateSellerPaymentBreakdown($transaction, $user) : null),
         ];
     }
 
@@ -2212,6 +2283,21 @@ class TransactionController extends Controller
             // Send notification to buyer that item has been shipped
             $buyer = $transaction->buyer;
             $this->createShippingNotification($buyer, $transaction);
+
+            // Send email notification to buyer
+            try {
+                Mail::to($buyer->email)->send(new \App\Mail\ShippingNotificationMail(
+                    $transaction,
+                    $buyer,
+                    $user
+                ));
+            } catch (\Exception $e) {
+                Log::error('Failed to send shipping notification email', [
+                    'buyer_id' => $buyer->id,
+                    'transaction_id' => $transaction->id,
+                    'error' => $e->getMessage()
+                ]);
+            }
 
             $successMessage = 'Shipping details submitted successfully.';
             return $request->expectsJson()

@@ -38,6 +38,33 @@
             margin: 20px 0;
             border-left: 4px solid #10b981;
         }
+        .payment-summary {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #10b981;
+        }
+        .payment-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .payment-row:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            font-size: 18px;
+            color: #10b981;
+        }
+        .payment-label {
+            color: #666;
+        }
+        .payment-value {
+            color: #333;
+            text-align: right;
+        }
         .amount {
             font-size: 24px;
             font-weight: bold;
@@ -86,9 +113,49 @@
             <p><strong>Date:</strong> {{ $receipt->generated_at->format('F j, Y \a\t g:i A') }}</p>
         </div>
 
+        @if(isset($receipt->metadata['payment_breakdown']))
+        <div class="payment-summary">
+            <h3>Payment Summary</h3>
+            @php
+                $breakdown = $receipt->metadata['payment_breakdown'];
+            @endphp
+            
+            <div class="payment-row">
+                <span class="payment-label">Product Price:</span>
+                <span class="payment-value">€{{ number_format($breakdown['productPrice'], 2) }}</span>
+            </div>
+            
+            @if($breakdown['shippingCost'] > 0)
+            <div class="payment-row">
+                <span class="payment-label">
+                    Shipping Cost 
+                    @if($breakdown['shippingPaidBy'] === 'buyer')
+                        <small style="color: #10b981;">(Paid by you)</small>
+                    @else
+                        <small style="color: #e74c3c;">(Paid by seller)</small>
+                    @endif
+                </span>
+                <span class="payment-value">€{{ number_format($breakdown['shippingCost'], 2) }}</span>
+            </div>
+            @endif
+            
+            @if($breakdown['commission'] > 0)
+            <div class="payment-row">
+                <span class="payment-label">Service Fee:</span>
+                <span class="payment-value">€{{ number_format($breakdown['commission'], 2) }}</span>
+            </div>
+            @endif
+            
+            <div class="payment-row">
+                <span class="payment-label">Total Amount:</span>
+                <span class="payment-value">€{{ number_format($breakdown['total'], 2) }}</span>
+            </div>
+        </div>
+        @else
         <div class="amount">
             Total Paid: €{{ number_format($receipt->amount, 2) }}
         </div>
+        @endif
 
         <p>Your payment has been processed and the seller has been notified. The transaction will now proceed to the shipping phase.</p>
         

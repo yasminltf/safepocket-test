@@ -1,7 +1,7 @@
 <script setup>
 import Icon from '@/Components/Icon.vue';
 import { computed } from 'vue';
-import { usePage } from '@inertiajs/vue3';
+import { usePage, router } from '@inertiajs/vue3';
 import axios from 'axios';
 
 const props = defineProps({
@@ -30,11 +30,21 @@ const currentUserId = computed(() => {
            window.Laravel?.user?.id;
 });
 
+// Check if current user is the buyer
+const isBuyer = computed(() => {
+    return currentUserId.value === props.transaction.buyer_id;
+});
+
+// Check if current user is the seller
+const isSeller = computed(() => {
+    return currentUserId.value === props.transaction.seller_id;
+});
+
 // Check if step needs action buttons - only show to buyer
 const shouldShowActionButtons = () => {
     const status = props.transaction.status;
     const userId = currentUserId.value;
-    return (status === 'shipped' || status === 'waiting_delivery_confirmation') && userId === props.transaction.buyer.id;
+    return (status === 'shipped' || status === 'waiting_delivery_confirmation') && userId === props.transaction.buyer_id;
 };
 
 // Get deadline for delivery step
@@ -45,6 +55,13 @@ const getStepDeadline = () => {
 // Handle delivery confirmation
 const handleDeliveryConfirmation = () => {
     emit('show-delivery-confirmation');
+};
+
+// Handle report problem
+const handleReportProblem = () => {
+    router.visit(route('support.create'), {
+        data: { transaction_id: props.transaction.id }
+    });
 };
 
 // Get step classes
@@ -106,8 +123,12 @@ const canExpandStep = () => {
 
         <!-- Step Content -->
         <div v-if="isExpanded && canExpandStep()" class="ml-8 space-y-4">
-            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
-                {{ $t('chat.steps.confirmDeliveryReceived') }}
+            <!-- Different text for buyer and seller -->
+            <div v-if="isBuyer" class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
+                {{ $t('chat.steps.buyerDeliveryInstructions') }}
+            </div>
+            <div v-else-if="isSeller" class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
+                {{ $t('chat.steps.sellerDeliveryInstructions') }}
             </div>
             
             <!-- Action buttons for delivery step -->
@@ -115,7 +136,7 @@ const canExpandStep = () => {
                 <button @click="handleDeliveryConfirmation" class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
                     {{ $t('chat.popups.deliveryConfirmation.confirm') }}
                 </button>
-                <button class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
+                <button @click="handleReportProblem" class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl hover:bg-ex-error hover:text-white transition-colors">
                     {{ $t('chat.popups.deliveryConfirmation.reportProblem') }}
                 </button>
             </div>

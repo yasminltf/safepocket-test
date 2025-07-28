@@ -41,7 +41,21 @@ const shippingCost = computed(() => {
     if (!isCurrentUserPayingShipping.value) {
         return 0;
     }
-    return props.transaction.paymentBreakdown?.shippingCost || 0;
+    
+    // Try different possible sources for shipping cost
+    const cost = props.transaction.paymentBreakdown?.shippingCost || 
+                 props.transaction.shipping_cost || 
+                 props.transaction.delivery_details?.shipping_cost ||
+                 0;
+    
+    console.log('Payment.vue - Shipping cost:', {
+        paymentBreakdown: props.transaction.paymentBreakdown?.shippingCost,
+        transactionShippingCost: props.transaction.shipping_cost,
+        deliveryDetails: props.transaction.delivery_details?.shipping_cost,
+        finalCost: cost
+    });
+    
+    return cost;
 });
 
 const fee = computed(() => {
@@ -65,10 +79,25 @@ const shippingCostPayer = computed(() => {
 });
 
 const isCurrentUserPayingShipping = computed(() => {
-    // If current user is buyer and shipping cost is on buyer, or if current user is seller and shipping cost is on seller
-    const userType = props.transaction.type; // 'buy' means current user is buyer, 'sell' means current user is seller
-    return (userType === 'buy' && shippingCostPayer.value === 'buyer') || 
-           (userType === 'sell' && shippingCostPayer.value === 'seller');
+    // For public transactions, we need to check if the current user is the buyer
+    // For private transactions, check based on transaction type
+    const currentUserId = props.transaction.currentUserId;
+    const isBuyer = props.transaction.buyer_id === currentUserId;
+    
+    // If current user is buyer and shipping cost is on buyer, show shipping cost
+    const shouldShow = isBuyer && shippingCostPayer.value === 'buyer';
+    
+    // Debug logging
+    console.log('Payment.vue - Shipping cost logic:', {
+        currentUserId,
+        buyerId: props.transaction.buyer_id,
+        isBuyer,
+        shippingCostPayer: shippingCostPayer.value,
+        shouldShow,
+        transactionType: props.transaction.type
+    });
+    
+    return shouldShow;
 });
 
 const openPaymentModal = () => {
@@ -166,8 +195,8 @@ const formatPrice = (price) => {
                             </span>
                         </div>
 
-                        <!-- Shipping Cost -->
-                        <div class="flex items-center justify-between">
+                        <!-- Shipping Cost (Only show if buyer is paying) -->
+                        <div v-if="isCurrentUserPayingShipping" class="flex items-center justify-between">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.shippingCost') }}:</span>
                             <span class="text-ex-white dark:text-dark-ex-black4 font-bold text-xl">
                                 {{ formatPrice(shippingCost) }}
@@ -220,8 +249,8 @@ const formatPrice = (price) => {
                                 {{ $t('payment.deliveryAddress') }}
                             </div>
                             <div class="text-ex-white dark:text-dark-ex-black4 text-sm">
-                                {{ transaction.delivery_address || 'Estonia-Harju-4996 Jadewood Farms' }}<br>
-                                {{ transaction.delivery_city || 'New Brunswick, Nj 08901' }}
+                                {{ transaction.delivery_address }}<br> 
+                                {{ transaction.delivery_city }}
                             </div>
                         </div>
                     </div>

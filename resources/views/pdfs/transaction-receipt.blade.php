@@ -235,35 +235,67 @@
     <div class="section">
         <div class="section-title">Payment Summary</div>
         <div class="payment-summary">
-            @if($paymentBreakdown)
-                <div class="payment-row">
-                    <span>Product Price:</span>
-                    <span>€{{ number_format($paymentBreakdown['productPrice'] ?? 0, 2) }}</span>
-                </div>
+            @if(isset($receipt->metadata['transaction_type']) && $receipt->metadata['transaction_type'] === 'seller_payout')
+                {{-- Seller Receipt - Show seller payout breakdown --}}
+                @php
+                    $sellerPayout = $receipt->metadata['seller_payout'] ?? null;
+                @endphp
                 
-                @if(($paymentBreakdown['shippingCost'] ?? 0) > 0)
-                <div class="payment-row">
-                    <span>Shipping Cost:</span>
-                    <span>€{{ number_format($paymentBreakdown['shippingCost'] ?? 0, 2) }}</span>
-                </div>
+                @if($sellerPayout)
+                    <div class="payment-row">
+                        <span>Product Price:</span>
+                        <span>€{{ number_format($sellerPayout['productPrice'] ?? 0, 2) }}</span>
+                    </div>
+                    
+                    @if(($sellerPayout['shippingCost'] ?? 0) > 0 && ($sellerPayout['shippingPaidBy'] ?? '') === 'seller')
+                        <div class="payment-row">
+                            <span>Shipping Cost (Paid by you):</span>
+                            <span>€{{ number_format($sellerPayout['shippingCost'] ?? 0, 2) }}</span>
+                        </div>
+                    @endif
+                    
+                    <div class="payment-row total">
+                        <span>Amount Received:</span>
+                        <span>€{{ number_format($sellerPayout['sellerReceives'] ?? $receipt->amount, 2) }}</span>
+                    </div>
+                @else
+                    <div class="payment-row total">
+                        <span>Amount Received:</span>
+                        <span>€{{ number_format($receipt->amount, 2) }}</span>
+                    </div>
                 @endif
-                
-                @if(($paymentBreakdown['commission'] ?? 0) > 0)
-                <div class="payment-row">
-                    <span>Service Fee:</span>
-                    <span>€{{ number_format($paymentBreakdown['commission'] ?? 0, 2) }}</span>
-                </div>
-                @endif
-                
-                <div class="payment-row total">
-                    <span>Total Amount:</span>
-                    <span>€{{ number_format($paymentBreakdown['total'] ?? $receipt->amount, 2) }}</span>
-                </div>
             @else
-                <div class="payment-row total">
-                    <span>Total Amount:</span>
-                    <span>€{{ number_format($receipt->amount, 2) }}</span>
-                </div>
+                {{-- Buyer Receipt - Show buyer payment breakdown --}}
+                @if($paymentBreakdown)
+                    <div class="payment-row">
+                        <span>Product Price:</span>
+                        <span>€{{ number_format($paymentBreakdown['productPrice'] ?? 0, 2) }}</span>
+                    </div>
+                    
+                    @if(($paymentBreakdown['shippingCost'] ?? 0) > 0)
+                    <div class="payment-row">
+                        <span>Shipping Cost:</span>
+                        <span>€{{ number_format($paymentBreakdown['shippingCost'] ?? 0, 2) }}</span>
+                    </div>
+                    @endif
+                    
+                    @if(($paymentBreakdown['commission'] ?? 0) > 0)
+                    <div class="payment-row">
+                        <span>Service Fee:</span>
+                        <span>€{{ number_format($paymentBreakdown['commission'] ?? 0, 2) }}</span>
+                    </div>
+                    @endif
+                    
+                    <div class="payment-row total">
+                        <span>Total Amount:</span>
+                        <span>€{{ number_format($paymentBreakdown['total'] ?? $receipt->amount, 2) }}</span>
+                    </div>
+                @else
+                    <div class="payment-row total">
+                        <span>Total Amount:</span>
+                        <span>€{{ number_format($receipt->amount, 2) }}</span>
+                    </div>
+                @endif
             @endif
         </div>
     </div>
