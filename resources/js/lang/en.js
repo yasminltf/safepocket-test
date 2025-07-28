@@ -790,6 +790,11 @@ export default {
             preview: 'Preview',
             filesSentSuccessfully: '{count} file(s) sent successfully'
         },
+        cancel: {
+            confirmation: 'Are you sure you want to cancel this transaction? This action cannot be undone.',
+            success: 'Transaction cancelled successfully',
+            error: 'Failed to cancel transaction'
+        }
     },
     support: {
         title: 'Support',

@@ -1,7 +1,7 @@
 <script setup>
 import Icon from '@/Components/Icon.vue';
 import { computed } from 'vue';
-import { usePage } from '@inertiajs/vue3';
+import { usePage, router } from '@inertiajs/vue3';
 import axios from 'axios';
 
 const props = defineProps({
@@ -55,6 +55,13 @@ const getStepDeadline = () => {
 // Handle delivery confirmation
 const handleDeliveryConfirmation = () => {
     emit('show-delivery-confirmation');
+};
+
+// Handle report problem
+const handleReportProblem = () => {
+    router.visit(route('support.create'), {
+        data: { transaction_id: props.transaction.id }
+    });
 };
 
 // Get step classes
@@ -129,7 +136,7 @@ const canExpandStep = () => {
                 <button @click="handleDeliveryConfirmation" class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
                     {{ $t('chat.popups.deliveryConfirmation.confirm') }}
                 </button>
-                <button class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
+                <button @click="handleReportProblem" class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl hover:bg-ex-error hover:text-white transition-colors">
                     {{ $t('chat.popups.deliveryConfirmation.reportProblem') }}
                 </button>
             </div>

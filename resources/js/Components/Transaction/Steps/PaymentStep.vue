@@ -4,7 +4,10 @@ import PaymentReceiptModal from '@/Components/Modals/PaymentReceiptModal.vue';
 import { computed, ref } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import axios from 'axios';
+import { useToast } from '@/composables/useToast.js';
 
+const { showSuccess, showError } = useToast();
 const { t } = useI18n();
 
 const props = defineProps({
@@ -22,7 +25,7 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['toggle-expand']);
+const emit = defineEmits(['toggle-expand', 'transaction-updated']);
 
 // Modal state
 const showPaymentReceiptModal = ref(false);
@@ -93,6 +96,26 @@ const openPaymentReceiptModal = () => {
 
 const closePaymentReceiptModal = () => {
     showPaymentReceiptModal.value = false;
+};
+
+// Handle cancel transaction
+const cancelTransaction = async () => {
+    if (confirm(t('chat.cancel.confirmation'))) {
+        try {
+            const response = await axios.post(route('transaction.cancel', props.transaction.reference_code));
+            
+            if (response.data.success) {
+                showSuccess(t('chat.cancel.success'));
+                emit('transaction-updated');
+            } else {
+                showError(response.data.message || t('chat.cancel.error'));
+            }
+        } catch (error) {
+            console.error('Error cancelling transaction:', error);
+            const errorMessage = error.response?.data?.message || t('chat.cancel.error');
+            showError(errorMessage);
+        }
+    }
 };
 
 // Get step classes
@@ -183,7 +206,7 @@ const canExpandStep = () => {
                       class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl text-center">
                                             {{ $t('chat.steps.pay') }} {{ $t('currency.euro') }}{{ transaction.price }}
                 </Link>
-                <button class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
+                <button @click="cancelTransaction" class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl hover:bg-ex-error hover:text-white transition-colors">
                     {{ $t('common.cancel') }}
                 </button>
             </div>

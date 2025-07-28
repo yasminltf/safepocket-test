@@ -103,6 +103,7 @@ Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSucce
     Route::post('/transaction/payment/success', [TransactionController::class, 'paymentSuccess'])->name('transaction.payment.success');
     Route::post('/transaction/{referenceCode}/confirm', [TransactionController::class, 'confirm'])->name('transaction.confirm');
     Route::post('/transaction/{referenceCode}/refuse', [TransactionController::class, 'refuse'])->name('transaction.refuse');
+    Route::post('/transaction/{referenceCode}/cancel', [TransactionController::class, 'cancel'])->name('transaction.cancel');
     Route::post('/transaction/{referenceCode}/close', [TransactionController::class, 'close'])->name('transaction.close');
     Route::post('/transaction/{referenceCode}/report', [TransactionController::class, 'report'])->name('transaction.report');
     Route::get('/transaction/api/recent-users', [TransactionController::class, 'recentUsers'])->name('transaction.api.recent-users');

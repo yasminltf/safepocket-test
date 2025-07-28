@@ -1883,6 +1883,51 @@ class TransactionController extends Controller
         }
     }
 
+    public function cancel($referenceCode, Request $request)
+    {
+        try {
+            $user = Auth::user();
+            $transaction = \App\Models\Transaction::with(['buyer', 'seller', 'creator'])->where('reference_code', $referenceCode)->firstOrFail();
+
+            // Check if user is the buyer of this transaction
+            if ($transaction->buyer_id !== $user->id) {
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'Only the buyer can cancel the transaction during payment.'], 403);
+                }
+                return back()->withErrors([
+                    'general' => 'Only the buyer can cancel the transaction during payment.'
+                ]);
+            }
+
+            // Check if transaction is in the right status (waiting for payment)
+            if ($transaction->status !== \App\TransactionStatus::ACCEPTED->value) {
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'Transaction is not in a cancellable state. Only transactions waiting for payment can be cancelled.'], 400);
+                }
+                return back()->withErrors([
+                    'general' => 'Transaction is not in a cancellable state. Only transactions waiting for payment can be cancelled.'
+                ]);
+            }
+
+            // Cancel the transaction by buyer
+            $transaction->update(['status' => \App\TransactionStatus::CANCELLED_BY_BUYER->value]);
+
+            if ($request->expectsJson()) {
+                return response()->json(['success' => true, 'message' => 'Transaction cancelled successfully.']);
+            }
+            return back()->with('success', 'Transaction cancelled successfully.');
+
+        } catch (\Exception $e) {
+            Log::error('Transaction cancellation failed: ' . $e->getMessage());
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'An error occurred while cancelling the transaction.'], 500);
+            }
+            return back()->withErrors([
+                'general' => 'An error occurred while cancelling the transaction.'
+            ]);
+        }
+    }
+
     /**
      * Format transaction data for frontend
      */

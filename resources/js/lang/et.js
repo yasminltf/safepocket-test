@@ -676,6 +676,11 @@ export default {
             viewFiles: 'Vaata faile',
             download: 'Lae alla',
             close: 'Sulge'
+        },
+        cancel: {
+            confirmation: 'Kas olete kindel, et soovite selle tehingu tühistada? Seda toimingut ei saa tagasi pöörata.',
+            success: 'Tehing tühistatud edukalt',
+            error: 'Tehingu tühistamine ebaõnnestus'
         }
     },
     transaction: {
