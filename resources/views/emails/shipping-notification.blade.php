@@ -21,8 +21,8 @@
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
         }
         .header {
-            background: linear-gradient(135deg, #22D15E 0%, #1aad4a 100%);
-            color: white;
+            /*background: linear-gradient(135deg, #22D15E 0%, #1aad4a 100%);*/
+            color: black;
             padding: 30px 20px;
             text-align: center;
         }
@@ -148,29 +148,29 @@
 
         <div class="content">
             <div class="shipping-icon">📦</div>
-            
+
             <p>Dear {{ $buyer->name }},</p>
-            
+
             <p>We're excited to let you know that <strong>{{ $seller->name }}</strong> has successfully shipped your item for transaction <strong>#{{ $transaction->reference_code }}</strong>.</p>
 
             <div class="transaction-details">
                 <h3>📋 Transaction Details</h3>
-                
+
                 <div class="detail-row">
                     <span class="detail-label">Transaction ID:</span>
                     <span class="detail-value">#{{ $transaction->reference_code }}</span>
                 </div>
-                
+
                 <div class="detail-row">
                     <span class="detail-label">Product:</span>
                     <span class="detail-value">{{ $transaction->product->title }}</span>
                 </div>
-                
+
                 <div class="detail-row">
                     <span class="detail-label">Seller:</span>
                     <span class="detail-value">{{ $seller->name }}</span>
                 </div>
-                
+
                 <div class="detail-row">
                     <span class="detail-label">Shipped Date:</span>
                     <span class="detail-value">{{ $shipping->shipped_at->format('F j, Y \a\t g:i A') }}</span>
@@ -180,12 +180,12 @@
             @if($shipping->tracking_code)
             <div class="tracking-info">
                 <h3>📮 Tracking Information</h3>
-                
+
                 <div class="detail-row">
                     <span class="detail-label">Tracking Code:</span>
                     <span class="detail-value"><strong>{{ $shipping->tracking_code }}</strong></span>
                 </div>
-                
+
                 @if($shipping->website)
                 <div class="detail-row">
                     <span class="detail-label">Tracking Website:</span>
@@ -194,7 +194,7 @@
                     </span>
                 </div>
                 @endif
-                
+
                 @if($shipping->description)
                 <div class="detail-row">
                     <span class="detail-label">Additional Notes:</span>
@@ -214,16 +214,16 @@
             <div class="important-note">
                 <h4>⚠️ Important Safety Instructions</h4>
                 <p><strong>Please make sure to carefully inspect the package before accepting it from the courier. If the package appears damaged or shows signs of impact, do not accept it.</strong></p>
-                
+
                 <p><strong>When receiving the package, we strongly recommend recording a video that clearly shows:</strong></p>
                 <ul style="margin: 10px 0; padding-left: 20px;">
                     <li>The shipping label and package condition</li>
                     <li>The time of delivery</li>
                     <li>The complete unpacking process</li>
                 </ul>
-                
+
                 <p><strong>This documentation will serve as essential evidence in case of any dispute. If no video is provided, SafePocket may not be able to assist, and the risk will lie with the buyer.</strong></p>
-                
+
                 <p>After recording the video and verifying the item matches the description, please confirm receipt in your SafePocket account within the specified timeframe.</p>
             </div>
 
@@ -237,7 +237,7 @@
             </div>
 
             <p>You can track your package using the tracking information provided above. If you have any questions or concerns, please don't hesitate to contact the seller through the SafePocket chat system.</p>
-            
+
             <p>Thank you for using SafePocket!</p>
         </div>
 
@@ -248,4 +248,4 @@
         </div>
     </div>
 </body>
-</html> 
+</html>
