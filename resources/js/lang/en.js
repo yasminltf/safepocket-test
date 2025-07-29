@@ -63,6 +63,7 @@ export default {
         pinCode: 'Pin Code',
         pinCodeDescription: 'You Must Register Your Desired PIN Code. We Ask You For Your PIN Code To Confirm Transactions And Login To The Application.',
         createPin: 'Create Your Pin',
+        enterPin: 'Enter Your PIN',
         confirmPin: 'Confirm Your Pin',
         forgotPin: 'Forgot Pin',
         forgotPincode: 'Forgot Pincode',
@@ -631,7 +632,13 @@ export default {
             withdraw: 'Withdraw',
             noTransactions: 'You don\'t have any transactions yet',
             noPendingTransactions: 'You don\'t have any pending transactions yet',
-            noCompletedTransactions: 'You don\'t have any completed transactions yet'
+            noCompletedTransactions: 'You don\'t have any completed transactions yet',
+            transactionRef: 'Transaction Ref',
+            product: 'Product',
+            category: 'Category',
+            bank: 'Bank',
+            paymentMethod: 'Payment Method',
+            expiresAt: 'Expires At'
         }
     },
     navigation: {
@@ -1180,8 +1187,13 @@ export default {
             description: "Either the buyer or the seller can create the transaction. Either the buyer or the seller can create the transaction.Either the buyer or the seller can create the transaction.",
             visaTitle: "Visa/Mastercard",
             visaDescription: "The seller must ship the order after payment.",
-            invoiceTitle: "Payment By Invoice",
-            invoiceDescription: "The seller must ship the order after payment.",
+                    invoiceTitle: "Payment By Invoice",
+        invoiceDescription: "The seller must ship the order after payment.",
+        paymentSummary: "Payment Summary",
+        productPrice: "Product Price",
+        platformFee: "Platform Fee",
+        shippingCost: "Shipping Cost",
+        totalAmount: "Total Amount",
             bankingTitle: "Online Banking",
             bankingDescription: "The seller must ship the order after payment."
         },

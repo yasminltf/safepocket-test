@@ -96,6 +96,7 @@ class WalletTransaction extends Model
             'withdraw' => 'Withdrawal',
             'transaction_payment' => 'Transaction Payment',
             'transaction_refund' => 'Transaction Refund',
+            'withdrawal_refund' => 'Withdrawal Refund',
             default => ucfirst($this->type),
         };
     }

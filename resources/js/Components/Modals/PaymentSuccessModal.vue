@@ -28,6 +28,10 @@ const props = defineProps({
         type: String,
         default: ''
     },
+    emailSent: {
+        type: Boolean,
+        default: true
+    },
     type: {
         type: String,
         default: 'invoice', // 'invoice' or 'receipt'
@@ -62,6 +66,12 @@ const closeModal = () => {
                 <p class="text-ex-gray4 dark:text-dark-ex-gray4">
                     {{ message }}
                 </p>
+                <div v-if="type === 'invoice' && !emailSent" class="bg-ex-warning/10 border border-ex-warning/20 rounded-lg p-3">
+                    <p class="text-ex-warning text-sm">
+                        <Icon name="alert-triangle" size="sm" class="inline mr-1" />
+                        Email delivery failed. Please check your spam folder or contact support if you don't receive the invoice.
+                    </p>
+                </div>
             </div>
 
             <!-- Invoice/Receipt Details -->

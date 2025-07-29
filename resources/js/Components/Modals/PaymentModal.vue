@@ -101,10 +101,11 @@ const handlePayByBank = async () => {
             } else {
                 // Show success modal with invoice details (fallback)
                 successData.value = {
-                    title: 'Invoice Created Successfully!',
+                    title: data.email_sent ? 'Invoice Created Successfully!' : 'Invoice Created Successfully!',
                     message: data.message,
                     invoiceNumber: data.invoice_number,
-                    email: data.email
+                    email: data.email,
+                    emailSent: data.email_sent
                 };
                 showSuccessModal.value = true;
             }
@@ -409,7 +410,12 @@ const goToDeposit = () => {
         <!-- Payment Success Modal -->
         <PaymentSuccessModal
             :show="showSuccessModal"
-            :success-data="successData"
+            :title="successData.title"
+            :message="successData.message"
+            :email="successData.email"
+            :invoice-number="successData.invoiceNumber"
+            :email-sent="successData.emailSent"
+            type="invoice"
             @close="handleSuccessModalClose"
         />
 

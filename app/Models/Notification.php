@@ -46,6 +46,8 @@ class Notification extends Model
     const TYPE_DISPUTE_MESSAGE = 'dispute_message';
     const TYPE_DISPUTE_OPENED = 'dispute_opened';
     const TYPE_DISPUTE_CANCELLED = 'dispute_cancelled';
+    const TYPE_WITHDRAWAL_APPROVED = 'withdrawal_approved';
+    const TYPE_WITHDRAWAL_REJECTED = 'withdrawal_rejected';
 
     /**
      * Get the user that owns the notification.

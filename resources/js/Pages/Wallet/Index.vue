@@ -164,13 +164,42 @@ const handleTransactionClick = (transaction) => {
                                 <div v-if="tx.type === 'deposit' || tx.type === 'payment_received'" class="text-ex-warning">
                                     <Icon name="Arrow---Down" size="xl" />
                                 </div>
+                                <div v-else-if="tx.type === 'withdraw'" class="text-ex-warning">
+                                    <Icon name="Arrow---Up" size="xl" />
+                                </div>
+                                <div v-else-if="tx.type === 'deal_payment'" class="text-ex-warning">
+                                    <Icon name="Arrow---Up" size="xl" />
+                                </div>
+                                <div v-else-if="tx.type === 'transaction_invoice'" class="text-ex-warning">
+                                    <Icon name="Arrow---Up" size="xl" />
+                                </div>
                                 <div v-else class="text-ex-warning">
                                     <Icon name="Arrow---Up" size="xl" />
                                 </div>
                             </span>
                             <div class="flex-1">
-                                <div class="text-ex-black1 dark:text-ex-gray1">{{ tx.name }} {{ tx.phone }}</div>
+                                <div class="text-ex-black1 dark:text-ex-gray1 font-semibold">{{ tx.name }}</div>
                                 <div class="text-ex-gray5 dark:text-ex-gray5 text-sm">{{ tx.date }}</div>
+                                
+                                <!-- Enhanced transaction details -->
+                                <div v-if="tx.transaction_ref" class="text-ex-gray4 dark:text-ex-gray4 text-xs mt-1">
+                                    {{ $t('wallet.index.transactionRef') }}: #{{ tx.transaction_ref }}
+                                </div>
+                                <div v-if="tx.product_name" class="text-ex-gray4 dark:text-ex-gray4 text-xs">
+                                    {{ $t('wallet.index.product') }}: {{ tx.product_name }}
+                                </div>
+                                <div v-if="tx.category && tx.category !== 'N/A'" class="text-ex-gray4 dark:text-ex-gray4 text-xs">
+                                    {{ $t('wallet.index.category') }}: {{ tx.category }}
+                                </div>
+                                <div v-if="tx.bank_details" class="text-ex-gray4 dark:text-ex-gray4 text-xs">
+                                    {{ $t('wallet.index.bank') }}: {{ tx.bank_details }} ({{ tx.iban_last4 }})
+                                </div>
+                                <div v-if="tx.payment_method" class="text-ex-gray4 dark:text-ex-gray4 text-xs">
+                                    {{ $t('wallet.index.paymentMethod') }}: {{ tx.payment_method }}
+                                </div>
+                                <div v-if="tx.expires_at" class="text-ex-warning text-xs">
+                                    {{ $t('wallet.index.expiresAt') }}: {{ tx.expires_at }}
+                                </div>
                             </div>
                             <div class="flex flex-col items-end">
                                 <span class="text-ex-gray5 dark:text-ex-gray5">
@@ -193,19 +222,42 @@ const handleTransactionClick = (transaction) => {
                             @click="handleTransactionClick(tx)"
                             class="bg-ex-gray1 dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 p-4 rounded-2xl flex items-center cursor-pointer hover:bg-ex-gray2 dark:hover:bg-ex-black2 transition-colors duration-200">
                             <span class="mr-4">
-                                <div v-if="tx.type === 'deposit' || tx.type === 'payment_received'" class="text-ex-success">
+                                <div v-if="tx.type === 'deposit' || tx.type === 'payment_received' || tx.type === 'withdrawal_refund'" class="text-ex-success">
                                     <Icon name="Arrow---Down" size="xl" />
+                                </div>
+                                <div v-else-if="tx.type === 'withdraw'" class="text-ex-error">
+                                    <Icon name="Arrow---Up" size="xl" />
+                                </div>
+                                <div v-else-if="tx.type === 'transaction_payment'" class="text-ex-error">
+                                    <Icon name="Arrow---Up" size="xl" />
                                 </div>
                                 <div v-else class="text-ex-error">
                                     <Icon name="Arrow---Up" size="xl" />
                                 </div>
                             </span>
                             <div class="flex-1">
-                                <div class="text-ex-black1 dark:text-ex-gray1">{{ tx.name }} {{ tx.phone }}</div>
+                                <div class="text-ex-black1 dark:text-ex-gray1 font-semibold">{{ tx.name }}</div>
                                 <div class="text-ex-gray5 dark:text-ex-gray5 text-sm">{{ tx.date }}</div>
+                                
+                                <!-- Enhanced transaction details -->
+                                <div v-if="tx.transaction_ref" class="text-ex-gray4 dark:text-ex-gray4 text-xs mt-1">
+                                    {{ $t('wallet.index.transactionRef') }}: #{{ tx.transaction_ref }}
+                                </div>
+                                <div v-if="tx.product_name" class="text-ex-gray4 dark:text-ex-gray4 text-xs">
+                                    {{ $t('wallet.index.product') }}: {{ tx.product_name }}
+                                </div>
+                                <div v-if="tx.category && tx.category !== 'N/A'" class="text-ex-gray4 dark:text-ex-gray4 text-xs">
+                                    {{ $t('wallet.index.category') }}: {{ tx.category }}
+                                </div>
+                                <div v-if="tx.bank_details" class="text-ex-gray4 dark:text-ex-gray4 text-xs">
+                                    {{ $t('wallet.index.bank') }}: {{ tx.bank_details }} ({{ tx.iban_last4 }})
+                                </div>
+                                <div v-if="tx.payment_method" class="text-ex-gray4 dark:text-ex-gray4 text-xs">
+                                    {{ $t('wallet.index.paymentMethod') }}: {{ tx.payment_method }}
+                                </div>
                             </div>
                             <div class="text-ex-gray1">
-                                {{ (tx.type === 'deposit' || tx.type === 'payment_received') ? '+' : '-' }} {{ $t('currency.euro') }}{{ Math.abs(parseFloat(tx.amount.replace(',', ''))) }}
+                                {{ (tx.type === 'deposit' || tx.type === 'payment_received' || tx.type === 'withdrawal_refund') ? '+' : '-' }} {{ $t('currency.euro') }}{{ Math.abs(parseFloat(tx.amount.replace(',', ''))) }}
                             </div>
                         </div>
                     </div>

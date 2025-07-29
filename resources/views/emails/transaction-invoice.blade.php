@@ -68,6 +68,39 @@
             margin: 15px 0;
             border-left: 4px solid #ffc107;
         }
+        .payment-summary {
+            background-color: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #2196f3;
+        }
+        .payment-summary h3 {
+            margin-top: 0;
+            color: #2196f3;
+            border-bottom: 1px solid #bbdefb;
+            padding-bottom: 10px;
+        }
+        .payment-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            padding: 5px 0;
+        }
+        .payment-row.total {
+            border-top: 2px solid #2196f3;
+            margin-top: 15px;
+            padding-top: 15px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        .payment-label {
+            color: #555;
+        }
+        .payment-value {
+            font-weight: bold;
+            color: #333;
+        }
         .footer {
             text-align: center;
             font-size: 0.9em;
@@ -113,12 +146,47 @@
                 <p><strong>Transaction ID:</strong> #{{ $transaction->reference_code }}</p>
                 <p><strong>Product:</strong> {{ $transaction->product->title }}</p>
                 <p><strong>Seller:</strong> {{ $transaction->seller->name() }}</p>
-                <p><strong>Product Price:</strong> €{{ number_format($transaction->product->price, 2) }}</p>
+            </div>
+
+            <div class="payment-summary">
+                <h3>Payment Summary</h3>
                 @if(isset($invoice->metadata['payment_breakdown']))
-                    <p><strong>Commission:</strong> €{{ number_format($invoice->metadata['payment_breakdown']['commission'] ?? 0, 2) }}</p>
-                    @if(isset($invoice->metadata['payment_breakdown']['shipping_cost']) && $invoice->metadata['payment_breakdown']['shipping_cost'] > 0)
-                        <p><strong>Shipping:</strong> €{{ number_format($invoice->metadata['payment_breakdown']['shipping_cost'], 2) }}</p>
+                    @php
+                        $breakdown = $invoice->metadata['payment_breakdown'];
+                        $productPrice = $breakdown['productPrice'] ?? $transaction->product->price;
+                        $commission = $breakdown['commission'] ?? 0;
+                        $shippingCost = $breakdown['shippingCost'] ?? 0;
+                        $total = $breakdown['total'] ?? $invoice->amount;
+                    @endphp
+                    
+                    <div class="payment-row">
+                        <span class="payment-label">Product Price:</span>
+                        <span class="payment-value">€{{ number_format($productPrice, 2) }}</span>
+                    </div>
+                    
+                    @if($commission > 0)
+                        <div class="payment-row">
+                            <span class="payment-label">Platform Fee:</span>
+                            <span class="payment-value">€{{ number_format($commission, 2) }}</span>
+                        </div>
                     @endif
+                    
+                    @if($shippingCost > 0)
+                        <div class="payment-row">
+                            <span class="payment-label">Shipping Cost:</span>
+                            <span class="payment-value">€{{ number_format($shippingCost, 2) }}</span>
+                        </div>
+                    @endif
+                    
+                    <div class="payment-row total">
+                        <span class="payment-label">Total Amount:</span>
+                        <span class="payment-value">€{{ number_format($total, 2) }}</span>
+                    </div>
+                @else
+                    <div class="payment-row total">
+                        <span class="payment-label">Total Amount:</span>
+                        <span class="payment-value">€{{ number_format($invoice->amount, 2) }}</span>
+                    </div>
                 @endif
             </div>
             

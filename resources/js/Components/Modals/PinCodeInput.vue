@@ -89,7 +89,7 @@ watch(() => props.show, (newValue) => {
         <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-6">
             <div class="flex flex-col items-center justify-center space-y-6">
                 <img src="/images/lock.svg" alt="Lock" class="w-32 h-32" />
-                <h2 class="text-xl text-ex-black3 dark:text-white font-semibold">{{ $t('settings.createPin')
+                <h2 class="text-xl text-ex-black3 dark:text-white font-semibold">{{ $t('settings.enterPin')
                     }}</h2>
             </div>
 
