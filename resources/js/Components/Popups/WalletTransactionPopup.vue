@@ -19,7 +19,8 @@ const emit = defineEmits(['update:show']);
 const formattedAmount = computed(() => {
     if (!props.transaction) return '';
     const amount = parseFloat(props.transaction.amount.replace(',', '')) || 0;
-    return `€${amount.toFixed(2)}`;
+    const sign = (props.transaction.type === 'deposit' || props.transaction.type === 'payment_received' || props.transaction.type === 'withdrawal_refund') ? '+' : '-';
+    return `${sign}€${Math.abs(amount).toFixed(2)}`;
 });
 
 const transactionDate = computed(() => {
@@ -58,6 +59,8 @@ const getTransactionTypeIcon = (type) => {
             return 'box-tick';
         case 'payment_received':
             return 'Arrow---Down';
+        case 'withdrawal_refund':
+            return 'Arrow---Down';
         case 'transaction_invoice':
             return 'invoice-2';
         case 'deal_payment':
@@ -71,6 +74,7 @@ const getTransactionTypeColor = (type) => {
     switch (type) {
         case 'deposit':
         case 'payment_received':
+        case 'withdrawal_refund':
             return 'text-ex-success';
         case 'transaction_payment':
         case 'withdraw':

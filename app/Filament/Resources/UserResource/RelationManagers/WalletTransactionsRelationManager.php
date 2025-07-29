@@ -25,6 +25,7 @@ class WalletTransactionsRelationManager extends RelationManager
                         'withdraw' => 'Withdrawal',
                         'transaction_payment' => 'Transaction Payment',
                         'transaction_refund' => 'Transaction Refund',
+                        'withdrawal_refund' => 'Withdrawal Refund',
                     ])
                     ->required(),
                 
@@ -66,6 +67,7 @@ class WalletTransactionsRelationManager extends RelationManager
                         'withdraw' => 'warning',
                         'transaction_payment' => 'info',
                         'transaction_refund' => 'gray',
+                        'withdrawal_refund' => 'success',
                         default => 'gray',
                     }),
 
@@ -98,6 +100,7 @@ class WalletTransactionsRelationManager extends RelationManager
                         'withdraw' => 'Withdrawal',
                         'transaction_payment' => 'Transaction Payment',
                         'transaction_refund' => 'Transaction Refund',
+                        'withdrawal_refund' => 'Withdrawal Refund',
                     ]),
                 
                 Tables\Filters\SelectFilter::make('status')

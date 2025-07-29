@@ -173,6 +173,8 @@ class WalletController extends Controller
                     'Payment Received';
             case 'transaction_refund':
                 return 'Transaction Refund';
+            case 'withdrawal_refund':
+                return 'Withdrawal Refund';
             default:
                 return 'Wallet Transaction';
         }

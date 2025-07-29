@@ -164,6 +164,9 @@ const handleTransactionClick = (transaction) => {
                                 <div v-if="tx.type === 'deposit' || tx.type === 'payment_received'" class="text-ex-warning">
                                     <Icon name="Arrow---Down" size="xl" />
                                 </div>
+                                <div v-else-if="tx.type === 'withdraw'" class="text-ex-warning">
+                                    <Icon name="Arrow---Up" size="xl" />
+                                </div>
                                 <div v-else-if="tx.type === 'deal_payment'" class="text-ex-warning">
                                     <Icon name="Arrow---Up" size="xl" />
                                 </div>
@@ -219,8 +222,11 @@ const handleTransactionClick = (transaction) => {
                             @click="handleTransactionClick(tx)"
                             class="bg-ex-gray1 dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 p-4 rounded-2xl flex items-center cursor-pointer hover:bg-ex-gray2 dark:hover:bg-ex-black2 transition-colors duration-200">
                             <span class="mr-4">
-                                <div v-if="tx.type === 'deposit' || tx.type === 'payment_received'" class="text-ex-success">
+                                <div v-if="tx.type === 'deposit' || tx.type === 'payment_received' || tx.type === 'withdrawal_refund'" class="text-ex-success">
                                     <Icon name="Arrow---Down" size="xl" />
+                                </div>
+                                <div v-else-if="tx.type === 'withdraw'" class="text-ex-error">
+                                    <Icon name="Arrow---Up" size="xl" />
                                 </div>
                                 <div v-else-if="tx.type === 'transaction_payment'" class="text-ex-error">
                                     <Icon name="Arrow---Up" size="xl" />
@@ -251,7 +257,7 @@ const handleTransactionClick = (transaction) => {
                                 </div>
                             </div>
                             <div class="text-ex-gray1">
-                                {{ (tx.type === 'deposit' || tx.type === 'payment_received') ? '+' : '-' }} {{ $t('currency.euro') }}{{ Math.abs(parseFloat(tx.amount.replace(',', ''))) }}
+                                {{ (tx.type === 'deposit' || tx.type === 'payment_received' || tx.type === 'withdrawal_refund') ? '+' : '-' }} {{ $t('currency.euro') }}{{ Math.abs(parseFloat(tx.amount.replace(',', ''))) }}
                             </div>
                         </div>
                     </div>
