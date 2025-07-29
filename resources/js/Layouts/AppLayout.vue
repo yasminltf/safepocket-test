@@ -1,5 +1,5 @@
 <script setup>
-import { ref, provide, onMounted, onUnmounted } from 'vue';
+import { ref, provide, onMounted, onUnmounted, watch } from 'vue';
 import Icon from '@/Components/Icon.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { useDarkMode } from '@/composables/useDarkMode';
@@ -43,9 +43,26 @@ const {
     closePopup 
 } = useNotificationPolling();
 
-// Start polling when component mounts
+// Start polling when component mounts (only if user is authenticated)
 onMounted(() => {
-    startPolling();
+    if ($page.props.auth?.user) {
+        // Add a small delay to ensure authentication is complete
+        setTimeout(() => {
+            startPolling();
+        }, 1000);
+    }
+});
+
+// Watch for authentication changes
+watch(() => $page.props.auth?.user, (user) => {
+    if (user) {
+        // Add a small delay to ensure authentication is complete
+        setTimeout(() => {
+            startPolling();
+        }, 1000);
+    } else {
+        stopPolling();
+    }
 });
 
 // Stop polling when component unmounts
