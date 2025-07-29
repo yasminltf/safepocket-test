@@ -631,7 +631,13 @@ export default {
             withdraw: 'Withdraw',
             noTransactions: 'You don\'t have any transactions yet',
             noPendingTransactions: 'You don\'t have any pending transactions yet',
-            noCompletedTransactions: 'You don\'t have any completed transactions yet'
+            noCompletedTransactions: 'You don\'t have any completed transactions yet',
+            transactionRef: 'Transaction Ref',
+            product: 'Product',
+            category: 'Category',
+            bank: 'Bank',
+            paymentMethod: 'Payment Method',
+            expiresAt: 'Expires At'
         }
     },
     navigation: {

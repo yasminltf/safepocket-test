@@ -477,7 +477,13 @@ export default {
             withdraw: 'Väljamakse',
             noTransactions: 'Teil pole veel tehinguid',
             noPendingTransactions: 'Teil pole veel ootel tehinguid',
-            noCompletedTransactions: 'Teil pole veel lõpetatud tehinguid'
+            noCompletedTransactions: 'Teil pole veel lõpetatud tehinguid',
+            transactionRef: 'Tehingu Viide',
+            product: 'Toode',
+            category: 'Kategooria',
+            bank: 'Pank',
+            paymentMethod: 'Makseviis',
+            expiresAt: 'Aegub'
         },
         transactionDetails: 'Tehingu Üksikasjad',
         transactionDate: 'Kuupäev',

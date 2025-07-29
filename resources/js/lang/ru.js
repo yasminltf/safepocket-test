@@ -474,7 +474,13 @@ export default {
             withdraw: 'Вывод',
             noTransactions: 'У вас пока нет транзакций',
             noPendingTransactions: 'У вас пока нет ожидающих транзакций',
-            noCompletedTransactions: 'У вас пока нет завершенных транзакций'
+            noCompletedTransactions: 'У вас пока нет завершенных транзакций',
+            transactionRef: 'Код Транзакции',
+            product: 'Продукт',
+            category: 'Категория',
+            bank: 'Банк',
+            paymentMethod: 'Способ Оплаты',
+            expiresAt: 'Истекает'
         },
         transactionDetails: 'Детали Транзакции',
         transactionDate: 'Дата',
