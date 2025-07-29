@@ -26,13 +26,13 @@ class HomeController extends Controller
             $transactionStats = [
                 'total' => $allTransactions->count(),
                 'successful' => $allTransactions->whereIn('status', [
-                    \App\TransactionStatus::DELIVERED->value,
-                    \App\TransactionStatus::COMPLETED->value
+                    \App\TransactionStatus::DELIVERED->value
                 ])->count(),
                 'pending' => $allTransactions->whereIn('status', [
                     \App\TransactionStatus::PENDING->value,
                     \App\TransactionStatus::WAITING_CONFIRMATION->value,
                     \App\TransactionStatus::ACCEPTED->value,
+                    \App\TransactionStatus::COMPLETED->value,
                     \App\TransactionStatus::SHIPPED->value
                 ])->count(),
                 'canceled' => $allTransactions->whereIn('status', [

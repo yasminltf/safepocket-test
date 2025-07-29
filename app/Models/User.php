@@ -264,8 +264,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         
         $totalTransactions = $allTransactions->count();
         $successfulTransactions = $allTransactions->whereIn('status', [
-            \App\TransactionStatus::DELIVERED->value,
-            \App\TransactionStatus::COMPLETED->value
+            \App\TransactionStatus::DELIVERED->value
         ])->count();
         
         $successRate = $totalTransactions > 0 ? ($successfulTransactions / $totalTransactions) * 100 : 0;
