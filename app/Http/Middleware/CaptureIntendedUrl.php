@@ -18,8 +18,11 @@ class CaptureIntendedUrl
     {
         // If user is not authenticated and trying to access a protected route
         if (!Auth::check() && $this->isProtectedRoute($request)) {
-            // Store the intended URL in the session
-            session()->put('url.intended', $request->fullUrl());
+            // Only store intended URL if it's not an API endpoint or auth route
+            $fullUrl = $request->fullUrl();
+            if (!$this->isExcludedUrl($fullUrl)) {
+                session()->put('url.intended', $fullUrl);
+            }
         }
 
         return $next($request);
@@ -40,11 +43,56 @@ class CaptureIntendedUrl
             '/support',
         ];
 
+        // List of routes to exclude from intended URL capture (API endpoints, etc.)
+        $excludedRoutes = [
+            '/api/',
+            '/auth/',
+            '/login',
+            '/register',
+            '/signup',
+            '/forgot-password',
+            '/reset-password',
+            '/email/verify',
+            '/logout',
+        ];
+
         $currentPath = $request->path();
 
-        // Check if the current path starts with any protected route
+        // First check if this is an excluded route
+        foreach ($excludedRoutes as $route) {
+            if (str_starts_with($currentPath, trim($route, '/'))) {
+                return false;
+            }
+        }
+
+        // Then check if the current path starts with any protected route
         foreach ($protectedRoutes as $route) {
             if (str_starts_with($currentPath, trim($route, '/'))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Check if the URL should be excluded from intended URL storage
+     */
+    private function isExcludedUrl(string $url): bool
+    {
+        $excludedPatterns = [
+            '/api/',
+            '/auth/',
+            '/login',
+            '/register',
+            '/signup',
+            '/forgot-password',
+            '/reset-password',
+            '/email/verify',
+        ];
+
+        foreach ($excludedPatterns as $pattern) {
+            if (str_contains($url, $pattern)) {
                 return true;
             }
         }

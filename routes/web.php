@@ -35,6 +35,11 @@ Route::get('/agreement', [PageController::class, 'agreement'])->name('agreement'
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 Route::get('/account-deletion-instructions', [PageController::class, 'accountDeletionInstructions'])->name('account-deletion-instructions');
 
+// CSRF token refresh route
+Route::get('/csrf-token', function () {
+    return response()->json(['token' => csrf_token()]);
+})->name('csrf.token');
+
 Route::middleware(['auth'])->group(function () {
     // Main routes
     Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');

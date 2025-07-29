@@ -290,6 +290,28 @@ class NotificationController extends Controller
      */
     public function getUnreadCount(): JsonResponse
     {
+        // Check if this is an OAuth callback request
+        $request = request();
+        $currentPath = $request->path();
+        $queryParams = $request->all();
+        
+        // If we're on an OAuth callback or have OAuth parameters, return empty response
+        if (str_contains($currentPath, 'callback') || 
+            isset($queryParams['code']) || 
+            isset($queryParams['state']) || 
+            isset($queryParams['error'])) {
+            
+            \Log::info('Notification API called during OAuth flow, returning empty response', [
+                'path' => $currentPath,
+                'params' => $queryParams
+            ]);
+            
+            return response()->json([
+                'success' => true,
+                'unread_count' => 0,
+            ]);
+        }
+        
         return response()->json([
             'success' => true,
             'unread_count' => Auth::user()->unreadNotificationsCount(),

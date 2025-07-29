@@ -43,6 +43,7 @@ const handleItemClick = (routeName) => {
 };
 
 const handleSignOut = (remember) => {
+    // Simple logout using Inertia router
     router.post(route('logout'));
 };
 

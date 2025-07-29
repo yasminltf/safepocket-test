@@ -138,6 +138,13 @@ class SocialiteController extends Controller
             // Track user device after successful login
             $deviceService->trackUserDevice($user, request());
 
+            // Clear any problematic intended URLs (like API endpoints)
+            $intendedUrl = session('url.intended');
+            if ($intendedUrl && (str_contains($intendedUrl, '/api/') || str_contains($intendedUrl, '/auth/'))) {
+                Log::info('Clearing problematic intended URL', ['url' => $intendedUrl]);
+                session()->forget('url.intended');
+            }
+
             // Redirect to intended URL or dashboard
             return redirect()->intended(route('dashboard'));
 
@@ -248,6 +255,13 @@ class SocialiteController extends Controller
             }
 
             $deviceService->trackUserDevice($user, request());
+
+            // Clear any problematic intended URLs (like API endpoints)
+            $intendedUrl = session('url.intended');
+            if ($intendedUrl && (str_contains($intendedUrl, '/api/') || str_contains($intendedUrl, '/auth/'))) {
+                Log::info('Clearing problematic intended URL', ['url' => $intendedUrl]);
+                session()->forget('url.intended');
+            }
 
             return redirect()->intended(route('dashboard'));
 
