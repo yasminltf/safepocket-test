@@ -4,6 +4,7 @@ import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import { router } from '@inertiajs/vue3';
 import PinCodeInput from '@/Components/Modals/PinCodeInput.vue';
+import PinRequiredModal from '@/Components/Modals/PinRequiredModal.vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
@@ -12,12 +13,21 @@ const props = defineProps({
     withdrawData: {
         type: Object,
         required: true
+    },
+    pinEnabled: {
+        type: Boolean,
+        default: false
     }
 });
 
 const showPinModal = ref(false);
+const showPinRequiredModal = ref(false);
 
 const handleWithdraw = () => {
+    if (!props.pinEnabled) {
+        showPinRequiredModal.value = true;
+        return;
+    }
     showPinModal.value = true;
 };
 
@@ -105,6 +115,12 @@ const handlePinSubmit = () => {
             :title="$t('wallet.withdraw.enterPin')"
             @update:show="showPinModal = false"
             @submit="handlePinSubmit"
+        />
+
+        <!-- PIN Required Modal -->
+        <PinRequiredModal
+            :show="showPinRequiredModal"
+            @update:show="showPinRequiredModal = false"
         />
     </ProfileLayout>
 </template> 

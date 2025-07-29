@@ -63,6 +63,7 @@ export default {
         pinCode: 'Pin Code',
         pinCodeDescription: 'You Must Register Your Desired PIN Code. We Ask You For Your PIN Code To Confirm Transactions And Login To The Application.',
         createPin: 'Create Your Pin',
+        enterPin: 'Enter Your PIN',
         confirmPin: 'Confirm Your Pin',
         forgotPin: 'Forgot Pin',
         forgotPincode: 'Forgot Pincode',

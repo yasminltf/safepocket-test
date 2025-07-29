@@ -295,7 +295,8 @@ class WalletController extends Controller
         }
 
         return Inertia::render('Wallet/PreWithdraw', [
-            'withdrawData' => $withdrawData
+            'withdrawData' => $withdrawData,
+            'pinEnabled' => $user->pin_enabled
         ]);
     }
 
@@ -314,6 +315,14 @@ class WalletController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Withdrawal is not available for your current verification level. Please upgrade your account to withdraw funds.'
+            ], 403);
+        }
+        
+        // Check if user has PIN enabled
+        if (!$user->pin_enabled) {
+            return response()->json([
+                'success' => false,
+                'message' => 'PIN code is required for withdrawals. Please set up your PIN code first.'
             ], 403);
         }
         

@@ -64,6 +64,7 @@ export default {
         pinCode: 'PIN-kood',
         pinCodeDescription: 'Peate Registreerima Oma Soovitud PIN-koodi. Küsime Teilt PIN-koodi Tehingute Kinnitamiseks Ja Rakendusse Sisselogimiseks.',
         createPin: 'Loo Oma PIN',
+        enterPin: 'Sisesta Oma PIN',
         confirmPin: 'Kinnita Oma PIN',
         forgotPin: 'Unustasin PIN-koodi',
         forgotPincode: 'Unustasin PIN-koodi',
