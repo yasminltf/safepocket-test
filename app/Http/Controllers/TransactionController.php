@@ -914,6 +914,9 @@ class TransactionController extends Controller
                         ], 400);
                     }
 
+                    // Cancel any pending invoices for this transaction
+                    $this->cancelPendingInvoices($transaction->id, $user->id);
+
                     // Commission is paid by buyer, not deducted from seller
                     $commission = $paymentBreakdown['commission'];
 
@@ -1059,6 +1062,9 @@ class TransactionController extends Controller
                 ], 400);
             }
 
+            // Cancel any existing pending invoices for this transaction
+            $this->cancelPendingInvoices($transaction->id, $user->id);
+
             // Calculate payment breakdown
             $paymentBreakdown = CommissionService::calculatePaymentBreakdown($transaction, $user);
             $totalAmount = $paymentBreakdown['total'];
@@ -1084,7 +1090,17 @@ class TransactionController extends Controller
             ]);
 
             // Send email to buyer with PDF attachment
-            Mail::to($user->email)->send(new TransactionInvoiceMail($invoice));
+            $emailSent = false;
+            try {
+                Mail::to($user->email)->send(new TransactionInvoiceMail($invoice));
+                $emailSent = true;
+            } catch (\Exception $e) {
+                \Log::error('Failed to send transaction invoice email', [
+                    'user_id' => $user->id,
+                    'invoice_number' => $invoice->invoice_number,
+                    'error' => $e->getMessage()
+                ]);
+            }
 
             // Send notification to buyer about invoice issued
             $this->createInvoiceIssuedNotification($user, $transaction, $invoice->invoice_number);
@@ -1092,9 +1108,10 @@ class TransactionController extends Controller
             // Return JSON response with redirect URL for frontend to handle
             return response()->json([
                 'success' => true,
-                'message' => 'Invoice created and sent successfully',
+                'message' => $emailSent ? 'Invoice created and sent successfully' : 'Invoice created successfully but email delivery failed',
                 'invoice_number' => $invoice->invoice_number,
                 'email' => $user->email,
+                'email_sent' => $emailSent,
                 'redirect_url' => route('transaction.payment.success', [
                     'transactionId' => $transaction->id,
                     'amount' => $totalAmount,
@@ -1199,6 +1216,44 @@ class TransactionController extends Controller
             'buyerName' => $request->buyerName,
             'timeToConfirm' => $timeInMinutes
         ]);
+    }
+
+    /**
+     * Cancel all pending invoices for a transaction
+     */
+    private function cancelPendingInvoices($transactionId, $userId)
+    {
+        try {
+            $pendingInvoices = TransactionInvoice::where('transaction_id', $transactionId)
+                ->where('user_id', $userId)
+                ->where('status', 'pending')
+                ->get();
+
+            foreach ($pendingInvoices as $invoice) {
+                $invoice->markAsCancelled();
+                $invoice->update([
+                    'metadata' => array_merge($invoice->metadata ?? [], [
+                        'cancelled_at' => now()->toISOString(),
+                        'cancelled_reason' => 'New payment method selected'
+                    ])
+                ]);
+
+                \Log::info('Cancelled pending invoice', [
+                    'invoice_number' => $invoice->invoice_number,
+                    'transaction_id' => $transactionId,
+                    'user_id' => $userId
+                ]);
+            }
+
+            return $pendingInvoices->count();
+        } catch (\Exception $e) {
+            \Log::error('Failed to cancel pending invoices', [
+                'transaction_id' => $transactionId,
+                'user_id' => $userId,
+                'error' => $e->getMessage()
+            ]);
+            return 0;
+        }
     }
 
     /**

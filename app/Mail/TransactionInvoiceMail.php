@@ -66,11 +66,18 @@ class TransactionInvoiceMail extends Mailable
                 $attachments[] = Attachment::fromStorage($pdfPath)
                     ->as('transaction-invoice-' . $this->invoice->invoice_number . '.pdf')
                     ->withMime('application/pdf');
+            } else {
+                \Log::warning('PDF file not found after generation', [
+                    'invoice_id' => $this->invoice->id,
+                    'invoice_number' => $this->invoice->invoice_number,
+                    'pdf_path' => $pdfPath
+                ]);
             }
         } catch (\Exception $e) {
             \Log::error('Failed to generate PDF for transaction invoice: ' . $e->getMessage(), [
                 'invoice_id' => $this->invoice->id,
                 'invoice_number' => $this->invoice->invoice_number,
+                'trace' => $e->getTraceAsString()
             ]);
         }
         
