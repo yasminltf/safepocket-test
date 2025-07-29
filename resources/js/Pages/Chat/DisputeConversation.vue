@@ -85,11 +85,31 @@ const formatMessageTime = (timestamp, fallbackTime) => {
             return '--:--';
         }
         
-        return date.toLocaleTimeString([], { 
-            hour: '2-digit', 
-            minute: '2-digit',
-            hour12: false 
-        });
+        const now = new Date();
+        const isToday = date.toDateString() === now.toDateString();
+        const isYesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000).toDateString() === date.toDateString();
+        
+        if (isToday) {
+            return date.toLocaleTimeString([], { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: false 
+            });
+        } else if (isYesterday) {
+            return `Yesterday ${date.toLocaleTimeString([], { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: false 
+            })}`;
+        } else {
+            return date.toLocaleDateString([], { 
+                month: 'short', 
+                day: 'numeric',
+                hour: '2-digit', 
+                minute: '2-digit', 
+                hour12: false 
+            });
+        }
     } catch (error) {
         console.error('Error formatting message time:', error, 'timestamp:', timestamp, 'fallback:', fallbackTime);
         return fallbackTime || '--:--';
