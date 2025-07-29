@@ -4,6 +4,7 @@ import { Link, useForm, router, usePage } from '@inertiajs/vue3';
 import Icon from '@/Components/Icon.vue';
 import TextInput from '@/Components/TextInput.vue';
 import PWAInstallPrompt from '@/Components/PWAInstallPrompt.vue';
+import { useCsrfToken } from '@/composables/useCsrfToken';
 
 // Add language imports
 import enLang from '@/lang/en.js';
@@ -65,6 +66,7 @@ const getCurrentLanguageFlag = () => {
 
 // Get the CSRF token from page props
 const page = usePage();
+const { getValidCsrfToken } = useCsrfToken();
 
 onMounted(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -122,16 +124,54 @@ const checkCantSubmit = () => {
      !signupForm.password_confirmation;
 };
 
-const loginSubmit = () => {
-    loginForm.post(route('login'), {
-        onSuccess: () => {
-            // The server will handle the redirect using redirect()->intended()
-            // This will redirect to the intended URL if available, otherwise to dashboard
-        },
-        onError: () => {
+const loginSubmit = async () => {
+    try {
+        // Get valid CSRF token
+        const csrfToken = await getValidCsrfToken();
+        if (!csrfToken) {
+            console.error('CSRF token not found');
+            return;
+        }
+
+        // Prepare form data
+        const formData = new FormData();
+        formData.append('email', loginForm.email);
+        formData.append('password', loginForm.password);
+        formData.append('remember', loginForm.remember ? '1' : '0');
+        formData.append('_token', csrfToken);
+
+        // Make AJAX request
+        const response = await fetch(route('login'), {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Accept': 'application/json',
+            },
+            body: formData
+        });
+
+        if (response.ok) {
+            // Success - redirect to the response location or dashboard
+            const data = await response.json();
+            if (data.redirect) {
+                window.location.href = data.redirect;
+            } else {
+                window.location.href = route('dashboard');
+            }
+        } else if (response.status === 422) {
+            // Validation errors
+            const errors = await response.json();
+            loginForm.setError(errors.errors);
+            loginForm.reset('password');
+        } else {
+            // Other errors
+            console.error('Login failed:', response.status);
             loginForm.reset('password');
         }
-    });
+    } catch (error) {
+        console.error('Login error:', error);
+        loginForm.reset('password');
+    }
 };
 
 const signupSubmit = () => {

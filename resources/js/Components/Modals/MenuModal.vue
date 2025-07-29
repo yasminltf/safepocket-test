@@ -4,6 +4,7 @@ import { router } from '@inertiajs/vue3';
 import BaseModal from '@/Components/Modals/BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import SignOutConfirmModal from '@/Components/Modals/SignOutConfirmModal.vue';
+import { useCsrfToken } from '@/composables/useCsrfToken';
 
 defineProps({
     show: {
@@ -15,6 +16,7 @@ defineProps({
 const emit = defineEmits(['update:show']);
 
 const showSignOutConfirm = ref(false);
+const { getValidCsrfToken } = useCsrfToken();
 
 const menuItems = [
     {
@@ -42,9 +44,47 @@ const handleItemClick = (routeName) => {
     router.visit(route(routeName));
 };
 
-const handleSignOut = (remember) => {
-    // Simple logout using Inertia router
-    router.post(route('logout'));
+const handleSignOut = async (remember) => {
+    try {
+        // Get valid CSRF token
+        const csrfToken = await getValidCsrfToken();
+        if (!csrfToken) {
+            console.error('CSRF token not found');
+            return;
+        }
+
+        // Prepare form data
+        const formData = new FormData();
+        formData.append('_token', csrfToken);
+
+        // Make AJAX request
+        const response = await fetch(route('logout'), {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Accept': 'application/json',
+            },
+            body: formData
+        });
+
+        if (response.ok) {
+            // Success - redirect to login
+            const data = await response.json();
+            if (data.redirect) {
+                window.location.href = data.redirect;
+            } else {
+                window.location.href = route('login');
+            }
+        } else {
+            console.error('Logout failed:', response.status);
+            // Fallback to direct redirect
+            window.location.href = route('login');
+        }
+    } catch (error) {
+        console.error('Logout error:', error);
+        // Fallback to direct redirect
+        window.location.href = route('login');
+    }
 };
 
 
