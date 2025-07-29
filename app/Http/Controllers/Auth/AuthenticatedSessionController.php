@@ -56,16 +56,23 @@ class AuthenticatedSessionController extends Controller
 
         // Store old session ID before regeneration
         $oldSessionId = $request->session()->getId();
-        
+
         $request->session()->regenerate();
 
         // Track user device after successful login
         $deviceService->trackUserDevice(Auth::user(), $request);
 
-        if (session()->has('saved_form_data')) 
+        if (session()->has('saved_form_data'))
         {
             return redirect()->route('transaction.create')
                             ->with('form_data', session()->pull('saved_form_data'));
+        }
+
+        // Clear any problematic intended URLs (like API endpoints)
+        $intendedUrl = session('url.intended');
+        if ($intendedUrl && (str_contains($intendedUrl, '/api/') || str_contains($intendedUrl, '/auth/'))) {
+            \Log::info('Clearing problematic intended URL', ['url' => $intendedUrl]);
+            session()->forget('url.intended');
         }
 
         return redirect()->intended(RouteServiceProvider::HOME);
@@ -76,12 +83,23 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request)
     {
-        Auth::guard('web')->logout();
+        \Log::info('Logout requested', [
+            'user_id' => Auth::id(),
+            'session_id' => $request->session()->getId()
+        ]);
 
+        // Logout the user if they are authenticated
+        if (Auth::check()) {
+            Auth::guard('web')->logout();
+        }
+
+        // Always invalidate and regenerate session
         $request->session()->invalidate();
-
         $request->session()->regenerateToken();
 
-        return Inertia::location(route('login'));
+        \Log::info('Logout completed, redirecting to login');
+
+        // Use a regular redirect instead of Inertia::location for logout
+        return redirect()->route('login');
     }
 }

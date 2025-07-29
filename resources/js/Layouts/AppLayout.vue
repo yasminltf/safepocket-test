@@ -44,21 +44,21 @@ const {
 } = useNotificationPolling();
 
 // Start polling when component mounts (only if user is authenticated)
-onMounted(() => {
+onMounted(async () => {
     if ($page.props.auth?.user) {
-        // Add a small delay to ensure authentication is complete
-        setTimeout(() => {
-            startPolling();
+        // Add a delay to ensure authentication is complete
+        setTimeout(async () => {
+            await startPolling();
         }, 1000);
     }
 });
 
 // Watch for authentication changes
-watch(() => $page.props.auth?.user, (user) => {
+watch(() => $page.props.auth?.user, async (user) => {
     if (user) {
-        // Add a small delay to ensure authentication is complete
-        setTimeout(() => {
-            startPolling();
+        // Add a delay to ensure authentication is complete
+        setTimeout(async () => {
+            await startPolling();
         }, 1000);
     } else {
         stopPolling();
@@ -83,6 +83,7 @@ const DesktopMenuItems = menuItems.filter(item => item.showOnDesktop);
 const MobileMenuItems = menuItems.filter(item => item.showOnMobile);
 
 const handleLogout = () => {
+    // Simple logout using Inertia router
     router.post(route('logout'));
 };
 
