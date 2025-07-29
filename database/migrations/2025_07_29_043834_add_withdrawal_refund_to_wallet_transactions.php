@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('wallet_transactions', function (Blueprint $table) {
             // Drop the existing enum and recreate it with the new value
-            $table->enum('type', ['deposit', 'withdraw', 'transaction_payment', 'transaction_refund', 'withdrawal_refund'])->change();
+            $table->enum('type', ['deposit', 'withdraw', 'transaction_payment', 'transaction_refund', 'payment_received', 'withdrawal_refund'])->change();
         });
     }
 
@@ -23,8 +23,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('wallet_transactions', function (Blueprint $table) {
-            // Revert back to the original enum values
-            $table->enum('type', ['deposit', 'withdraw', 'transaction_payment', 'transaction_refund'])->change();
+            // Revert back to the previous enum values (including payment_received)
+            $table->enum('type', ['deposit', 'withdraw', 'transaction_payment', 'transaction_refund', 'payment_received'])->change();
         });
     }
 };
