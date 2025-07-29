@@ -80,6 +80,14 @@ class Transaction extends Model
     }
 
     /**
+     * Get the transaction history records
+     */
+    public function history()
+    {
+        return $this->hasMany(TransactionHistory::class)->orderBy('created_at', 'desc');
+    }
+
+    /**
      * Get the other party in the transaction for a given user
      */
     public function getOtherParty($userId)

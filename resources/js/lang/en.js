@@ -4,6 +4,9 @@ export default {
         euro: '€',
         pound: '£'
     },
+    common: {
+        tryAgain: 'Try Again'
+    },
     menu: {
         title: 'Menu',
         settings: 'Settings',
@@ -1126,7 +1129,34 @@ export default {
             report: 'Report Problem',
             chatWith: 'Chat with',
             edit: 'Edit Transaction',
-            close: 'Close Transaction'
+            close: 'Close Transaction',
+            history: 'Transaction History'
+        },
+        history: {
+            title: 'Transaction History',
+            description: 'View all actions and events that have occurred in this transaction.',
+            noHistory: 'No transaction history available.',
+            loadError: 'Failed to load transaction history.',
+            by: 'Action by',
+            system: 'System',
+            statusChange: 'Status Change',
+            actions: {
+                created: 'Transaction Created',
+                buyerConfirmed: 'Buyer Confirmed',
+                sellerConfirmed: 'Seller Confirmed',
+                paymentCompleted: 'Payment Completed',
+                shippingStarted: 'Shipping Started',
+                shippingCompleted: 'Shipping Completed',
+                deliveryConfirmed: 'Delivery Confirmed',
+                disputeOpened: 'Dispute Opened',
+                disputeResolved: 'Dispute Resolved',
+                cancelled: 'Transaction Cancelled',
+                expired: 'Transaction Expired',
+                refunded: 'Transaction Refunded',
+                statusChanged: 'Status Changed',
+                edited: 'Transaction Edited',
+                closed: 'Transaction Closed'
+            }
         },
         close: {
             confirmation: 'Are you sure you want to close this transaction? This action cannot be undone.',

@@ -23,6 +23,7 @@ use App\Mail\TransactionReceiptMail;
 use App\Mail\TransactionNotificationMail;
 use Illuminate\Support\Facades\Mail;
 use App\Services\CommissionService;
+use App\Services\TransactionHistoryService;
 use App\TransactionStatus;
 use App\Traits\NotificationService;
 
@@ -339,6 +340,9 @@ class TransactionController extends Controller
                 $transaction->seller_confirmed_at = now();
             }
             $transaction->save();
+
+            // Record transaction creation in history
+            TransactionHistoryService::recordCreated($transaction, $user, $request);
 
             // Create delivery details if we have address data
             if ($addressData) {
@@ -904,7 +908,7 @@ class TransactionController extends Controller
 
             // Process wallet payment
             if ($validated['method'] === 'wallet') {
-                return DB::transaction(function () use ($user, $expectedAmount, $transaction, $paymentBreakdown) {
+                return DB::transaction(function () use ($user, $expectedAmount, $transaction, $paymentBreakdown, $request) {
                     $walletBalance = $user->balance ?? 0;
 
                     if ($walletBalance < $expectedAmount) {
@@ -999,6 +1003,9 @@ class TransactionController extends Controller
                         'status' => \App\TransactionStatus::COMPLETED->value,
                         'payment_completed_at' => now(),
                     ]);
+
+                    // Record payment completion in history
+                    TransactionHistoryService::recordPaymentCompleted($transaction, $user, $request);
 
                     // Send notifications to both parties
                     $seller = $transaction->seller;
@@ -1610,6 +1617,13 @@ class TransactionController extends Controller
             $transaction->save();
             Log::info('Transaction saved successfully');
 
+            // Record confirmation in history
+            if ($transaction->buyer_id === $user->id) {
+                TransactionHistoryService::recordBuyerConfirmed($transaction, $user, $request);
+            } else {
+                TransactionHistoryService::recordSellerConfirmed($transaction, $user, $request);
+            }
+
             // Send notification to the other party when transaction is confirmed
 
             if ($transaction->buyer_confirmed_at && $transaction->seller_confirmed_at) {
@@ -1702,6 +1716,9 @@ class TransactionController extends Controller
 
             // Set status to cancelled by creator
             $transaction->update(['status' => \App\TransactionStatus::CANCELLED->value]);
+
+            // Record transaction closure in history
+            TransactionHistoryService::recordClosed($transaction, $user, $request);
 
             if ($request->expectsJson()) {
                 return response()->json([
@@ -2334,6 +2351,9 @@ class TransactionController extends Controller
                 'status' => \App\TransactionStatus::SHIPPED->value,
             ]);
 
+            // Record shipping in history
+            TransactionHistoryService::recordShippingStarted($transaction, $user, $request);
+
             // Send notification to buyer that item has been shipped
             $buyer = $transaction->buyer;
             $this->createShippingNotification($buyer, $transaction);
@@ -2419,6 +2439,9 @@ class TransactionController extends Controller
             $transaction->update([
                 'status' => \App\TransactionStatus::DELIVERED->value,
             ]);
+
+            // Record delivery confirmation in history
+            TransactionHistoryService::recordDeliveryConfirmed($transaction, $user, $request);
 
             // Update shipping record with delivered_at timestamp and delivery image
             if ($transaction->shipping) {
@@ -2642,6 +2665,49 @@ class TransactionController extends Controller
         return response()->json([
             'transaction' => $this->formatTransactionForFrontend($transaction, $user)
         ]);
+    }
+
+    public function getHistory($referenceCode)
+    {
+        try {
+            $transaction = \App\Models\Transaction::where('reference_code', $referenceCode)->first();
+
+            if (!$transaction) {
+                return response()->json(['error' => 'Transaction not found'], 404);
+            }
+
+            $user = Auth::user();
+            
+            // Check if user is part of this transaction
+            if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
+                return response()->json(['error' => 'Unauthorized'], 403);
+            }
+
+            $history = $transaction->history()
+                ->with('user')
+                ->orderBy('created_at', 'desc')
+                ->get()
+                ->map(function ($item) {
+                    return [
+                        'id' => $item->id,
+                        'action' => $item->action,
+                        'description' => $item->description,
+                        'user_name' => $item->user_name,
+                        // 'ip_address' => $item->ip_address,
+                        // 'status_change_description' => $item->status_change_description,
+                        'created_at' => $item->created_at->toISOString(),
+                        'metadata' => $item->metadata,
+                    ];
+                });
+
+            return response()->json([
+                'success' => true,
+                'history' => $history
+            ]);
+        } catch (Exception $e) {
+            Log::error('Error in getHistory: ' . $e->getMessage());
+            return response()->json(['error' => 'Internal server error'], 500);
+        }
     }
 
     /**

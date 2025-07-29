@@ -4,6 +4,9 @@ export default {
         euro: '€',
         pound: '£'
     },
+    common: {
+        tryAgain: 'Попробовать снова'
+    },
     menu: {
         title: 'Меню',
         settings: 'Настройки',
@@ -665,7 +668,8 @@ export default {
             report: 'Сообщить о проблеме',
             chatWith: 'Чат с ',
             edit: 'Редактировать транзакцию',
-            close: 'Закрыть транзакцию'
+            close: 'Закрыть транзакцию',
+            history: 'История транзакции'
         },
         fileUpload: {
             title: 'Загрузка файлов',
@@ -677,6 +681,32 @@ export default {
             remove: 'Удалить',
             preview: 'Предпросмотр',
             filesSentSuccessfully: '{count} файл(ов) успешно отправлено'
+        },
+        history: {
+            title: 'История транзакции',
+            description: 'Просмотр всех действий и событий, которые произошли с этой транзакцией.',
+            noHistory: 'История транзакции недоступна.',
+            loadError: 'Не удалось загрузить историю транзакции.',
+            by: 'Действие выполнено',
+            system: 'Система',
+            statusChange: 'Изменение статуса',
+            actions: {
+                created: 'Транзакция создана',
+                buyerConfirmed: 'Покупатель подтвердил',
+                sellerConfirmed: 'Продавец подтвердил',
+                paymentCompleted: 'Оплата завершена',
+                shippingStarted: 'Отправка начата',
+                shippingCompleted: 'Отправка завершена',
+                deliveryConfirmed: 'Доставка подтверждена',
+                disputeOpened: 'Спор открыт',
+                disputeResolved: 'Спор разрешен',
+                cancelled: 'Транзакция отменена',
+                expired: 'Транзакция истекла',
+                refunded: 'Транзакция возвращена',
+                statusChanged: 'Статус изменен',
+                edited: 'Транзакция отредактирована',
+                closed: 'Транзакция закрыта'
+            }
         },
         cancel: {
             confirmation: 'Вы уверены, что хотите отменить эту транзакцию? Это действие нельзя отменить.',

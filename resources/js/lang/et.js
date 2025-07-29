@@ -4,6 +4,9 @@ export default {
         euro: '€',
         pound: '£'
     },
+    common: {
+        tryAgain: 'Proovi uuesti'
+    },
     menu: {
         title: 'Menüü',
         settings: 'Seaded',
@@ -662,7 +665,8 @@ export default {
             report: 'Teata probleemist',
             chatWith: 'Vestlus ',
             edit: 'Muuda tehingut',
-            close: 'Sulge tehing'
+            close: 'Sulge tehing',
+            history: 'Tehingu ajalugu'
         },
         fileUpload: {
             title: 'Failide üleslaadimine',
@@ -683,6 +687,32 @@ export default {
             viewFiles: 'Vaata faile',
             download: 'Lae alla',
             close: 'Sulge'
+        },
+        history: {
+            title: 'Tehingu ajalugu',
+            description: 'Vaata kõiki toiminguid ja sündmusi, mis on selle tehinguga toimunud.',
+            noHistory: 'Tehingu ajalugu pole saadaval.',
+            loadError: 'Tehingu ajaloo laadimine ebaõnnestus.',
+            by: 'Toiming tehtud',
+            system: 'Süsteem',
+            statusChange: 'Oleku muutus',
+            actions: {
+                created: 'Tehing loodud',
+                buyerConfirmed: 'Ostja kinnitas',
+                sellerConfirmed: 'Müüja kinnitas',
+                paymentCompleted: 'Makse lõpetatud',
+                shippingStarted: 'Saatmine alustatud',
+                shippingCompleted: 'Saatmine lõpetatud',
+                deliveryConfirmed: 'Kohaletoimetamine kinnitatud',
+                disputeOpened: 'Vaidlus avatud',
+                disputeResolved: 'Vaidlus lahendatud',
+                cancelled: 'Tehing tühistatud',
+                expired: 'Tehing aegunud',
+                refunded: 'Tehing tagasimakstud',
+                statusChanged: 'Olek muudetud',
+                edited: 'Tehing muudetud',
+                closed: 'Tehing suletud'
+            }
         },
         cancel: {
             confirmation: 'Kas olete kindel, et soovite selle tehingu tühistada? Seda toimingut ei saa tagasi pöörata.',

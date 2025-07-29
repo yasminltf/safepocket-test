@@ -7,6 +7,7 @@ import DeliveryStep from './Steps/DeliveryStep.vue';
 import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
 import TransactionFilesPopup from '@/Components/Popups/Transaction/TransactionFilesPopup.vue';
 import OpenDisputeModal from '@/Components/Modals/OpenDisputeModal.vue';
+import TransactionHistoryModal from '@/Components/Modals/TransactionHistoryModal.vue';
 import { ref, onMounted, onUnmounted, watch, computed } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -40,6 +41,7 @@ const expandedSteps = ref({
 const showDeliveryConfirmation = ref(false);
 const showFilesPopup = ref(false);
 const showOpenDisputeModal = ref(false);
+const showTransactionHistory = ref(false);
 const deliveryConfirmationPopup = ref(null);
 
 // Toggle main expansion
@@ -448,6 +450,13 @@ const getStatusIcon = (status) => {
                                 </svg>
                             </button>
 
+                            <!-- Transaction History Button -->
+                            <button @click.stop.prevent="showTransactionHistory = true" class="p-1 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors" :title="$t('transaction.tooltips.history')">
+                                <div class="text-ex-black1 dark:text-dark-ex-black3 mt-1">
+                                    <Icon name="clock" size="2xl" />
+                                </div>
+                            </button>
+
                             <!-- Close Transaction Button (if available) -->
                             <button v-if="canCloseTransaction" @click.stop.prevent="closeTransaction" class="p-1 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors" :title="$t('transaction.tooltips.close')">
                                 <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -639,6 +648,13 @@ const getStatusIcon = (status) => {
             :show="showOpenDisputeModal"
             @close="showOpenDisputeModal = false"
             @submit="handleOpenDispute"
+        />
+
+        <!-- Transaction History Modal -->
+        <TransactionHistoryModal
+            :show="showTransactionHistory"
+            :transaction-id="transaction.reference_code || transaction.id"
+            @close="showTransactionHistory = false"
         />
     </div>
 </template>
