@@ -10,6 +10,7 @@ import { ref, onMounted, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { useTransactions } from '@/composables/useTransactions';
 import { debounce } from 'lodash';
+import PageHeader from '@/Components/PageHeader.vue';
 
 const props = defineProps({
     canCreateTransaction: Boolean,
@@ -178,9 +179,16 @@ const getStatusIcon = (status) => {
             @search="handleFilterSearch"
         />
 
+        <PageHeader 
+                :title="$t('transaction.title')" 
+                :is-menu-collapsed="isCollapsed" 
+                :unread-count="$page.props.unreadNotificationsCount || 0" 
+                @toggle-menu="toggleMenu" 
+            />
+
         <!-- Header -->
-        <div class="flex items-center justify-between mt-12 px-6 pb-6 pt-4 bg-ex-black dark:bg-dark-ex-white border-b dark:border-dark-ex-gray2 border-ex-black">
-            <h1 class="text-ex-black1 dark:text-dark-ex-black4 font-bold text-xl">{{ $t('transaction.title') }}</h1>
+        <div class="flex items-center justify-between mt-16 px-6 pb-6 pt-4 bg-ex-black dark:bg-dark-ex-white border-b dark:border-dark-ex-gray2 border-ex-black">
+            <h1 class="text-ex-black1 dark:text-dark-ex-black4 font-bold text-xl"></h1>
             <Link v-if="canCreateTransaction" :href="route('transaction.create')">
                 <NewTransactionButton icon="Plus-3" width="w-full sm:w-[300px]">
                     {{ $t('transaction.newTransaction') }}

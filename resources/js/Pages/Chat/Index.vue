@@ -7,13 +7,70 @@ import FilterModal from '@/Components/Modals/FilterModal.vue';
 import { Link, router } from '@inertiajs/vue3';
 import ChatOptionsTooltip from "@/Components/Chat/ChatOptionsTooltip.vue";
 import CloseTransactionPopup from "@/Components/Chat/Popups/CloseTransactionPopup.vue";
+import PageHeader from '@/Components/PageHeader.vue';
 import { useToast } from '@/composables/useToast.js';
 import { useChats } from '@/composables/useChats.js';
 import { debounce } from 'lodash';
 
 const { showError, showSuccess } = useToast();
 
-
+// Function to format message time with date context
+const formatMessageTime = (timestamp, fallbackTime) => {
+    if (!timestamp && !fallbackTime) return '--:--';
+    
+    try {
+        let date;
+        
+        if (timestamp && typeof timestamp === 'string') {
+            date = new Date(timestamp);
+        } else if (timestamp instanceof Date) {
+            date = timestamp;
+        } else if (fallbackTime && typeof fallbackTime === 'string') {
+            if (/^\d{1,2}:\d{2}$/.test(fallbackTime)) {
+                const [hours, minutes] = fallbackTime.split(':');
+                date = new Date();
+                date.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+            } else {
+                date = new Date(fallbackTime);
+            }
+        } else {
+            return '--:--';
+        }
+        
+        if (isNaN(date.getTime())) {
+            return '--:--';
+        }
+        
+        const now = new Date();
+        const isToday = date.toDateString() === now.toDateString();
+        const isYesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000).toDateString() === date.toDateString();
+        
+        if (isToday) {
+            return date.toLocaleTimeString([], { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: false 
+            });
+        } else if (isYesterday) {
+            return `Yesterday ${date.toLocaleTimeString([], { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: false 
+            })}`;
+        } else {
+            return date.toLocaleDateString([], { 
+                month: 'short', 
+                day: 'numeric',
+                hour: '2-digit', 
+                minute: '2-digit', 
+                hour12: false 
+            });
+        }
+    } catch (error) {
+        console.error('Error formatting message time:', error, 'timestamp:', timestamp, 'fallback:', fallbackTime);
+        return fallbackTime || '--:--';
+    }
+};
 
 const isCollapsed = ref(false);
 const toggleMenu = () => {
@@ -97,6 +154,18 @@ const handleClearFilters = async () => {
 const handleFilterSearch = async (query) => {
     await searchChats(query);
     showFilterModal.value = false;
+};
+
+// Check if user can close transaction (only creator can close when status is below ACCEPTED)
+const canCloseTransaction = (chat) => {
+    // Only the creator can close the transaction
+    const isCreator = chat.createdBy === chat.currentUserId;
+    
+    // Can only close when status is below ACCEPTED (pending_join or waiting_confirmation)
+    const closableStatuses = ['pending_join', 'waiting_confirmation'];
+    const isClosableStatus = closableStatuses.includes(chat.status);
+    
+    return isCreator && isClosableStatus;
 };
 
 // Modal handlers
@@ -270,11 +339,12 @@ onUnmounted(() => {
             @search="handleFilterSearch"
         />
 
-        <!-- Header -->
-        <div
-            class="dark:bg-dark-ex-white bg-ex-black flex items-center mt-12 px-6 pb-12 pt-4 border-b dark:border-dark-ex-gray2 border-ex-black">
-            <h1 class="text-ex-black1 dark:text-dark-ex-black4 font-bold text-xl ml-4">{{ $t('chat.title') }}</h1>
-        </div>
+        <PageHeader 
+                :title="$t('chat.title')" 
+                :is-menu-collapsed="isCollapsed" 
+                :unread-count="$page.props.unreadNotificationsCount || 0" 
+                @toggle-menu="toggleMenu" 
+            />
 
         <div class="dark:bg-dark-ex-gray1 bg-ex-black h-screen">
             <div class="top-[88px] left-0 right-0 px-6 py-6 bg-ex-black dark:bg-dark-ex-white">
@@ -423,7 +493,7 @@ onUnmounted(() => {
                             </div>
                             <div class="flex items-center gap-1 text-xs text-ex-gray4 dark:text-dark-ex-gray5">
                                 <Icon name="tick-double" size="xl" />
-                                <span class="font-semibold">{{ chat.created_at ? new Date(chat.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }) : chat.time }}</span>
+                                <span class="font-semibold">{{ formatMessageTime(chat.created_at, chat.time) }}</span>
                             </div>
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5 font-semibold mt-2">{{ $t('currency.euro') }}{{ chat.price }}</span>
                         </div>
@@ -434,6 +504,7 @@ onUnmounted(() => {
                             :username="chat.name"
                             :transactionStatus="chat.status"
                             :isDispute="chat.is_dispute"
+                            :canCloseTransaction="canCloseTransaction(chat)"
                             @report="handleMenuAction('report', chat.id)"
                             @open="handleMenuAction('open', chat.id)"
                             @editTransaction="handleMenuAction('editTransaction', chat.id)"
