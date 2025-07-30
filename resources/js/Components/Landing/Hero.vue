@@ -11,68 +11,16 @@ const currentLang = inject('currentLanguage');
 
 const roleSelector = ref(null);
 let carouselInterval;
-
 const currentSlide = ref(0);
-const EnSlides = [
-    {
-        title: 'Successful Experience.',
-        description: 'With Safepocket, Every Transaction Is A Successful Experience.',
-        icon: '/images/landing/carousel/cash.svg'
-    },
-    {
-        title: 'Secure Transactions',
-        description: 'Your transactions are protected with our escrow service.',
-        icon: '/images/landing/carousel/safe.svg'
-    },
-    {
-        title: 'Easy Process',
-        description: 'Simple and straightforward transaction process.',
-        icon: '/images/landing/carousel/calculator.svg'
-    }
-];
-const EtSlides = [
-    {
-        title: 'Edukas kogemus',
-        description: 'Safepocketiga on iga tehing edukas kogemus.',
-        icon: '/images/landing/carousel/cash.svg'
-    },
-    {
-        title: 'Turvalised tehingud',
-        description: 'Teie tehingud on kaitstud meie eskrooteenusega.',
-        icon: '/images/landing/carousel/safe.svg'
-    },
-    {
-        title: 'Lihtne protsess',
-        description: 'Lihtne ja arusaadav tehinguprotsess.',
-        icon: '/images/landing/carousel/calculator.svg'
-    }
-];
-const RuSlides = [
-    {
-        title: 'Успешный опыт',
-        description: 'С Safepocket каждая транзакция - это успешный опыт.',
-        icon: '/images/landing/carousel/cash.svg'
-    },
-    {
-        title: 'Безопасные транзакции',
-        description: 'Ваши транзакции защищены нашим эскроу-сервисом.',
-        icon: '/images/landing/carousel/safe.svg'
-    },
-    {
-        title: 'Простой процесс',
-        description: 'Простой и понятный процесс проведения транзакций.',
-        icon: '/images/landing/carousel/calculator.svg'
-    }
-];
 
-const slides = computed(() => {
-    switch (currentLang.value)
+const props = defineProps(
     {
-        case 'et': return EtSlides;
-        case 'ru': return RuSlides;
-        default: return EnSlides;
+        settings: {
+            type: Object,
+            required: true,
+        }
     }
-});
+);
 
 const zIndex = 10;
 const element = '#hero';
@@ -225,7 +173,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
 onMounted(() => {
 
     carouselInterval = setInterval(() => {
-        currentSlide.value = (currentSlide.value + 1) % slides.value.length;
+        currentSlide.value = (currentSlide.value + 1) % props.settings.slides.length;
     }, 5000);
 
     const stars = document.querySelectorAll('.animated-stars-wrapper > div');
@@ -252,6 +200,8 @@ onMounted(() => {
 
 const selectedRole = ref('seller');
 const roleSelectorClicked = ref(false);
+const goodsName = ref('');
+const goodsPrice = ref('');
 
 const changeRole = (role) => {
     selectedRole.value =  role;
@@ -281,7 +231,7 @@ onUnmounted(() => {
         <div class="relative z-10 mt-10 container mx-auto px-4 h-full flex flex-col items-center justify-start md:justify-center transition-all duration-500">
             <div class="text-center mb-16 h-full max-[430px]:w-[86%]">
                 <h1 :class="`text-[20px] ${currentLang === 'en' ? 'min-[380px]:text-[clamp(26px,5.3vw,72px)]' : 'min-[380px]:text-[clamp(26px,4vw,72px)]'} mt-[clamp(68px,12vw,120px)] font-bold text-white mb-[clamp(18px,2vw,50px)] leading-tight tracking-tight animate-fade-entrance`">
-                    {{ lang.landing.hero.title1 }}<br />{{ lang.landing.hero.title2 }}
+                    {{ settings.section_title[currentLang] }}<br /> {{ settings.section_subtitle[currentLang] }}
                 </h1>
                 <!-- Transaction Box -->
                 <div class="relative animate-fade-entrance flex items-center justify-center">
@@ -314,13 +264,13 @@ onUnmounted(() => {
                                     </defs>
                                 </svg>
                             </div>
-                            <input type="text" :placeholder="lang.landing.hero.goodsPlaceholder"
+                            <input type="text" :placeholder="lang.landing.hero.goodsPlaceholder" v-model="goodsName"
                                    class="w-[clamp(153px,14vw,235px)] grow md:flex-1 bg-transparent text-white border-t-0 border-r-0 border-l-0 pl-2.5 pb-2.5 border-b border-solid border-white/10 placeholder-white/60 max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)] font-bold" />
                         </div>
 
                         <div class="relative w-full md:w-auto md:flex-shrink-0 flex items-center gap-3.5">
                             <span class="text-white font-bold max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)]">{{ lang.landing.hero.pricePlaceholder }}</span>
-                            <input type="number" placeholder="800"
+                            <input type="number" placeholder="800" v-model="goodsPrice"
                                    class="w-[clamp(153px,12vw,183px)] flex-grow border-b border-t-0 border-r-0 border-l-0 border-solid border-white/10 bg-transparent text-white pl-2.5 pb-2.5 placeholder-white/60 font-bold max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)]" />
                         </div>
 
@@ -482,7 +432,7 @@ onUnmounted(() => {
                                 </svg>
                             </div>
 
-                            <Link :href="route('login')"
+                            <Link :href="route('landing.transaction.store', { name: goodsName, price: goodsPrice, role: selectedRole })"
                                   class="max-[400px]:text-[14px] w-full bg-gradient-to-r from-[#42FF8A] to-[#00E7B1] hover:opacity-90 transition-opacity rounded-[20px] px-[clamp(12px,1.5vw,20px)] py-[clamp(10px,2vh,16px)] text-white font-semibold flex items-center justify-center gap-2">
                                 <Icon name="add-circle" class="text-xl" />
                                 <span class="text-[clamp(14px,1.4vw,22px)]">{{ lang.landing.hero.createTransaction }}</span>
@@ -498,7 +448,7 @@ onUnmounted(() => {
                         <!-- Carousel -->
                         <div class="w-full lg:w-[32%] min-[901px]:w-1/2 relative z-10 animate-slide-in-bottom">
                             <!-- Left Arrow -->
-                            <button @click="currentSlide = (currentSlide - 1 + slides.length) % slides.length"
+                            <button @click="currentSlide = (currentSlide - 1 + settings.slides.length) % settings.slides.length"
                                     class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-12 z-10 carousel-button">
                                 <div class="text-white/80 hover:text-white transition-colors">
                                     <Icon name="arrow-left-1" size="2xl" />
@@ -506,7 +456,7 @@ onUnmounted(() => {
                             </button>
 
                             <!-- Right Arrow -->
-                            <button @click="currentSlide = (currentSlide + 1) % slides.length"
+                            <button @click="currentSlide = (currentSlide + 1) % settings.slides.length"
                                     class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-12 z-10 carousel-button">
                                 <div class="text-white/80 hover:text-white transition-colors">
                                     <Icon name="arrow-right-1" size="2xl" />
@@ -517,15 +467,15 @@ onUnmounted(() => {
                                 <div class="overflow-hidden">
                                     <div class="flex transition-transform duration-500"
                                          :style="{ transform: `translateX(-${currentSlide * 100}%)` }">
-                                        <div v-for="slide in slides" :key="slide.title"
+                                        <div v-for="slide in settings.slides" :key="slide.title['en']"
                                              class="w-full flex-shrink-0">
                                             <div class="p-4 md:p-8 text-center">
-                                                <img :src="slide.icon" :alt="slide.title"
+                                                <img :src="slide.icon" :alt="slide.title['en']"
                                                      class="w-16 h-16 md:w-24 md:h-24 mx-auto mb-4 md:mb-6" />
                                                 <h3
                                                     class="max-[400px]:text-[18px] text-[clamp(18px,2vw,30px)] font-extrabold text-[#22D15E] mb-2 md:mb-3">
-                                                    {{ slide.title }}</h3>
-                                                <p class="max-[400px]:text-[14px] text-white/80 text-[clamp(14px,1vw,18px)] font-bold">{{ slide.description }}</p>
+                                                    {{ slide.title[currentLang] }}</h3>
+                                                <p class="max-[400px]:text-[14px] text-white/80 text-[clamp(14px,1vw,18px)] font-bold">{{ slide.description[currentLang] }}</p>
                                             </div>
                                         </div>
                                     </div>

@@ -67,11 +67,17 @@ class AuthenticatedSessionController extends Controller
 
         // Store old session ID before regeneration
         $oldSessionId = $request->session()->getId();
-        
+
         $request->session()->regenerate();
 
         // Track user device after successful login
         $deviceService->trackUserDevice(Auth::user(), $request);
+
+        if (session()->has('saved_form_data'))
+        {
+            return redirect()->route('transaction.create')
+                            ->with('form_data', session()->pull('saved_form_data'));
+        }
 
         // Clear any problematic intended URLs (like API endpoints)
         $intendedUrl = session('url.intended');

@@ -86,7 +86,8 @@ class TransactionController extends Controller
             'canCreateTransaction' => $user->canCreateTransaction(),
             'categories' => $categories,
             'countries' => $countries,
-            'user' => $userData
+            'user' => $userData,
+            'form_data' => session('form_data', []),
         ]);
     }
 
@@ -2930,5 +2931,24 @@ class TransactionController extends Controller
             Log::error('Receipt download failed: ' . $e->getMessage());
             abort(500, 'Failed to download receipt');
         }
+    }
+
+    public function createFromLanding(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'price' => 'required|numeric|min:0',
+            'role' => 'required|string|in:buyer,seller',
+        ]);
+
+        if (!auth()->check()) 
+        {
+            // Store input in session
+            session()->put('saved_form_data', $request->only(['name', 'price', 'role']));
+            return redirect()->route('login');
+        }
+
+        // User is authenticated
+        return redirect()->route('transaction.create')->with('form_data', $request->only(['name', 'price', 'role']));
     }
 }

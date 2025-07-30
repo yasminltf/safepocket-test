@@ -1163,7 +1163,7 @@ export default {
             support: "ПОДДЕРЖКА",
             terms: "УСЛОВИЯ И ПОЛОЖЕНИЯ",
             about: "О НАС",
-            poweredBy: "РАЗРАБОТАНО КОМАНДОЙ SAFEPOCKET"
+            poweredBy: "© DigiXpress OÜ. Все права защищены. SafePocket — это продукт, разработанный и принадлежащий компании DigiXpress OÜ."
         },
         chatSamples: {
             user1Message: "Привет, Араш! Пожалуйста, подтвердите транзакцию.",

@@ -8,147 +8,14 @@ const lang = inject('lang');
 const isMobile = inject('isMobile');
 const currentLang = inject('currentLanguage');
 
-const EnFeatures = [
+const props = defineProps(
     {
-        id: 1,
-        title: 'Secure Escrow Service',
-        description: 'Your money is held securely until both parties are satisfied with the transaction.',
-        icon: 'shield-tick',
-        color: '#8C52FF'
-    },
-    {
-        id: 2,
-        title: 'Fast & Easy Process',
-        description: 'Complete your transactions quickly with our streamlined process.',
-        icon: 'timer-1',
-        color: '#00D632'
-    },
-    {
-        id: 3,
-        title: 'Multiple Payment Options',
-        description: 'Choose from various payment methods that suit your needs.',
-        icon: 'card-pos',
-        color: '#8C52FF'
-    },
-    {
-        id: 4,
-        title: 'Buyer Protection',
-        description: 'Shop with confidence knowing your purchase is protected.',
-        icon: 'shield-security',
-        color: '#00D632'
-    },
-    {
-        id: 5,
-        title: 'Seller Protection',
-        description: 'Sell safely with guaranteed payment upon delivery.',
-        icon: 'verify',
-        color: '#8C52FF'
-    },
-    {
-        id: 6,
-        title: '24/7 Support',
-        description: 'Get help anytime with our dedicated support team.',
-        icon: 'headphone',
-        color: '#00D632'
+        settings: {
+            type: Object,
+            required: true,
+        }
     }
-];
-const EtFeatures = [
-    {
-        id: 1,
-        title: 'Turvaline eskrooteenus',
-        description: 'Teie raha hoitakse turvaliselt kuni mõlemad pooled on tehinguga rahul.',
-        icon: 'shield-tick',
-        color: '#8C52FF'
-    },
-    {
-        id: 2,
-        title: 'Kiire ja lihtne protsess',
-        description: 'Lõpetage oma tehingud kiiresti meie lihtsustatud protsessiga.',
-        icon: 'timer-1',
-        color: '#00D632'
-    },
-    {
-        id: 3,
-        title: 'Mitu makseviisi',
-        description: 'Valige erinevate makseviiside hulgast, mis vastavad teie vajadustele.',
-        icon: 'card-pos',
-        color: '#8C52FF'
-    },
-    {
-        id: 4,
-        title: 'Ostja kaitse',
-        description: 'Ostke kindlalt, teades, et teie ost on kaitstud.',
-        icon: 'shield-security',
-        color: '#00D632'
-    },
-    {
-        id: 5,
-        title: 'Müüja kaitse',
-        description: 'Müüge turvaliselt, kui makse on kohaletoimetamisel garanteeritud.',
-        icon: 'verify',
-        color: '#8C52FF'
-    },
-    {
-        id: 6,
-        title: '24/7 tugi',
-        description: 'Saage abi igal ajal meie spetsiaalse tugimeeskonna käest.',
-        icon: 'headphone',
-        color: '#00D632'
-    }
-];
-const RuFeatures = [
-    {
-        id: 1,
-        title: 'Безопасный эскроу-сервис',
-        description: 'Ваши деньги надежно хранятся до тех пор, пока обе стороны не будут удовлетворены сделкой.',
-        icon: 'shield-tick',
-        color: '#8C52FF'
-    },
-    {
-        id: 2,
-        title: 'Быстрый и простой процесс',
-        description: 'Быстро завершайте транзакции с помощью нашего оптимизированного процесса.',
-        icon: 'timer-1',
-        color: '#00D632'
-    },
-    {
-        id: 3,
-        title: 'Несколько способов оплаты',
-        description: 'Выберите из различных способов оплаты, которые соответствуют вашим потребностям.',
-        icon: 'card-pos',
-        color: '#8C52FF'
-    },
-    {
-        id: 4,
-        title: 'Защита покупателя',
-        description: 'Покупайте с уверенностью, зная, что ваша покупка защищена.',
-        icon: 'shield-security',
-        color: '#00D632'
-    },
-    {
-        id: 5,
-        title: 'Защита продавца',
-        description: 'Продавайте безопасно с гарантированной оплатой после доставки.',
-        icon: 'verify',
-        color: '#8C52FF'
-    },
-    {
-        id: 6,
-        title: 'Поддержка 24/7',
-        description: 'Получайте помощь в любое время от нашей специальной службы поддержки.',
-        icon: 'headphone',
-        color: '#00D632'
-    }
-];
-
-const Features = computed(() => {
-    switch (currentLang)
-    {
-        case 'et': return EtFeatures;
-        case 'ru': return RuFeatures;
-        default: return EnFeatures;
-    }
-});
+);
 
 let enterTimeline;
 let exitTimeline;
@@ -347,26 +214,26 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             <div class="chat-1 flex items-center gap-4 mb-2">
                                 <img src="https://i.pravatar.cc/150?img=1" alt="User"
                                      class="w-8 h-8 rounded-full" />
-                                <span class="text-[#1E1E1E] font-semibold">Jiji</span>
+                                <span class="text-[#1E1E1E] font-semibold">{{ settings.chat_card.user1_name[currentLang] }}</span>
                             </div>
                             <div
                                 :class="`chat-1 bg-[#22D15E] ${currentLang === 'ru' ? 'text-[clamp(12px,1vw,16px)]' : 'text-[clamp(12px,1.1vw,16px)]'} transform -rotate-2 flex items-center justify-between text-white p-[clamp(10px,1vw,16px)] rounded-2xl mb-4 max-w-[80%]`">
-                                <span>{{ lang.landing.chatSamples.user1Message }}</span>
+                                <span>{{ settings.chat_card.user1_message[currentLang] }}</span>
                                 <span class="text-sm ml-auto">16:50</span>
                             </div>
                             <div class="chat-2 flex items-center gap-4 mb-2 justify-end">
-                                <span class="text-[#1E1E1E] font-semibold">Lana</span>
+                                <span class="text-[#1E1E1E] font-semibold">{{ settings.chat_card.user2_name[currentLang] }}</span>
                                 <img src="https://i.pravatar.cc/150?img=2" alt="User"
                                      class="w-8 h-8 rounded-full" />
                             </div>
                             <div
                                 class="chat-2 bg-white transform rotate-2 text-[clamp(12px,1.1vw,16px)] flex items-center justify-between text-[#1E1E1E] p-[clamp(10px,1vw,16px)] rounded-2xl mb-4 max-w-[80%] ml-auto border border-[#1E1E1E]/10">
-                                <span>{{ lang.landing.chatSamples.user2Message }}</span>
+                                <span>{{ settings.chat_card.user2_message[currentLang] }}</span>
                                 <span class="text-sm ml-auto">16:50</span>
                             </div>
-                            <h3 class="text-[clamp(32px,3vw,60px)] font-bold text-[#1E1E1E] mt-[clamp(10px,1vw,32px)] mb-4">{{ lang.landing.features.chat }}</h3>
-                            <p :class="`text-[#1E1E1E]/70 ${currentLang === 'ru' ? 'text-[clamp(12px,1vw,16px)]' : 'text-[clamp(12px,1.1vw,16px)]'}`">
-                                {{ lang.landing.features.chatDescription }}
+                            <h3 class="text-[clamp(32px,3vw,60px)] font-bold text-[#1E1E1E] mt-[clamp(10px,1vw,32px)] mb-4">{{ settings.chat_card.title[currentLang] }}</h3>
+                           <p :class="`text-[#1E1E1E]/70 ${currentLang === 'ru' ? 'text-[clamp(12px,1vw,16px)]' : 'text-[clamp(12px,1.1vw,16px)]'}`">
+                                {{ settings.chat_card.description[currentLang] }}
                             </p>
                         </div>
                     </div>
@@ -377,7 +244,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             class="bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-[clamp(12px,1.3vw,24px)] text-center border-2 border-[#00FFB73D]/30 relative">
                             <div
                                 class="wallet-animation bg-white transform rotate-2 rounded-2xl p-[clamp(12px,1.5vw,20px)] flex flex-col items-center justify-center mb-2">
-                                <div class="text-[clamp(24px,2.2vw,48px)] font-bold text-[#1E1E1E] mb-4">€450.00</div>
+                                <div class="text-[clamp(24px,2.2vw,48px)] font-bold text-[#1E1E1E] mb-4">{{ settings.wallet_card.fund_value }}</div>
                                 <div class="flex items-center gap-2 text-black mb-2">
                                     <Icon name="Wallet" />
                                     {{ lang.landing.features.availableFunds }}
@@ -393,9 +260,9 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                     {{ lang.landing.features.walletDeposit }} ↓
                                 </div>
                             </div>
-                            <h3 class="text-[clamp(32px,3vw,60px)] font-bold text-[#1E1E1E] mb-4">{{ lang.landing.features.wallet }}</h3>
+                            <h3 class="text-[clamp(32px,3vw,60px)] font-bold text-[#1E1E1E] mb-4">{{ settings.wallet_card.title[currentLang] }}</h3>
                             <p :class="`text-[#1E1E1E]/70 ${currentLang === 'ru' ? 'text-[clamp(12px,1vw,16px)]' : 'text-[clamp(12px,1.1vw,16px)]'}`">
-                                {{ lang.landing.features.walletDescription }}
+                                {{ settings.wallet_card.description[currentLang] }}
                             </p>
                         </div>
                     </div>
@@ -407,12 +274,12 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         class="bg-gradient-to-b from-[#51FFE2] to-[#C5FFEF]/10 backdrop-blur-md rounded-full aspect-square p-12 relative flex flex-col items-center justify-center">
                         <!-- Features Icon -->
                         <div class="w-1/2 h-auto mb-2">
-                            <img src="/images/landing/features/hand-safe.svg" alt="Features Icon"
+                            <img :src="settings.main_card.icon" alt="Features Icon"
                                  class="w-full h-full object-contain" />
                         </div>
-                        <span class="text-[60px] font-bold text-[#1E1E1E] mb-4">{{ lang.landing.features.featuresTitle }}</span>
+                        <span class="text-[60px] font-bold text-[#1E1E1E] mb-4">{{ settings.main_card.title[currentLang] }}</span>
                         <p class="text-[#1E1E1E]/70 text-center text-[14px] font-medium">
-                            {{ lang.landing.features.featuresDescription }}
+                            {{ settings.main_card.description[currentLang] }}
                         </p>
                     </div>
                 </div>
@@ -431,15 +298,15 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
         <div class="relative">
             <div class="w-full mb-[100px] bg-gradient-to-t from-[#c5ffef5c] to-[#51FFE2] items-center justify-center text-center rounded-full border border-solid gap-5 border-[#00FFB73D] z-[1] relative flex flex-col px-2.5 pt-[62px]">
             <span class="flex items-center justify-center">
-                <img src="/images/landing/features/hand-safe.svg" alt="Features Icon"
+                <img :src="settings.main_card.icon" alt="Features Icon"
                      class="w-[177px] object-contain" />
             </span>
                 <div class="flex flex-col text-center gap-2.5">
                 <span class="text-[26px] font-bold text-[#0C2828]">
-                    {{ lang.landing.features.featuresTitle }}
+                    {{ settings.main_card.title[currentLang] }}
                 </span>
                     <span class="text-[15px] font-medium text-[#0C2828]">
-                    {{ lang.landing.features.featuresDescription }}
+                    {{ settings.main_card.description[currentLang] }}
                 </span>
                 </div>
             </div>
@@ -453,33 +320,33 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 <div class="chat-1 flex items-center gap-4 mb-2">
                     <img src="https://i.pravatar.cc/150?img=1" alt="User"
                          class="w-8 h-8 rounded-full" />
-                    <span class="text-[#1E1E1E] font-semibold">Jiji</span>
+                    <span class="text-[#1E1E1E] font-semibold">{{ settings.chat_card.user1_name[currentLang] }}</span>
                 </div>
                 <div
                     class="chat-1 bg-[#22D15E] transform -rotate-2 flex items-center justify-between text-white p-4 rounded-2xl mb-4 max-w-[80%]">
-                    <span>{{ lang.landing.chatSamples.user1Message }}</span>
+                    <span>{{ settings.chat_card.user1_message[currentLang] }}</span>
                     <span class="text-sm ml-auto">16:50</span>
                 </div>
                 <div class="chat-2 flex items-center gap-4 mb-2 justify-end">
-                    <span class="text-[#1E1E1E] font-semibold">Lana</span>
+                    <span class="text-[#1E1E1E] font-semibold">{{ settings.chat_card.user2_name[currentLang] }}</span>
                     <img src="https://i.pravatar.cc/150?img=2" alt="User"
                          class="w-8 h-8 rounded-full" />
                 </div>
                 <div
                     class="chat-2 bg-white transform rotate-2 flex items-center justify-between text-[#1E1E1E] p-4 rounded-2xl mb-4 max-w-[80%] ml-auto border border-[#1E1E1E]/10">
-                    <span>{{ lang.landing.chatSamples.user2Message }}</span>
+                    <span>{{ settings.chat_card.user2_message[currentLang] }}</span>
                     <span class="text-sm ml-auto">16:50</span>
                 </div>
-                <h3 class="text-5xl font-bold text-[#1E1E1E] mt-8 mb-4">{{ lang.landing.features.chat }}</h3>
-                <p class="text-[#1E1E1E]/70">
-                    {{ lang.landing.features.chatDescription }}
-                </p>
+                <h3 class="text-5xl font-bold text-[#1E1E1E] mt-8 mb-4">{{ settings.chat_card.title[currentLang] }}</h3>
+               <p class="text-[#1E1E1E]/70">
+                   {{ settings.chat_card.description[currentLang] }}
+               </p>
             </div>
             <div
                 class="bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[45px] py-10 px-7 text-center border-2 border-[#00FFB73D]/30 relative">
                 <div
                     class="wallet-animation bg-white transform rotate-2 rounded-2xl p-4 flex flex-col items-center justify-center mb-2">
-                    <div class="text-5xl font-bold text-[#1E1E1E] mb-4">€450.00</div>
+                    <div class="text-5xl font-bold text-[#1E1E1E] mb-4">{{ settings.wallet_card.fund_value }}</div>
                     <div class="flex items-center gap-2 text-black mb-2">
                         <Icon name="Wallet" />
                         {{ lang.landing.features.availableFunds }}
@@ -495,9 +362,9 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         {{ lang.landing.features.walletDeposit }} ↓
                     </div>
                 </div>
-                <h3 class="text-5xl font-bold text-[#1E1E1E] mb-4">{{ lang.landing.features.wallet }}</h3>
+                <h3 class="text-5xl font-bold text-[#1E1E1E] mb-4">{{ settings.wallet_card.title[currentLang] }}</h3>
                 <p class="text-[#1E1E1E]/70">
-                    {{ lang.landing.features.walletDescription }}
+                    {{ settings.wallet_card.description[currentLang] }}
                 </p>
             </div>
         </div>

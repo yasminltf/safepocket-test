@@ -9,128 +9,18 @@ const isMobile = inject('isMobile');
 const currentLang = inject('currentLanguage');
 
 const emit = defineEmits(['faqToggle']);
-const EnFaqItems = ref([
-    {
-        id: 1,
-        question: 'Are there any limits on the ability to withdraw from the wallet?',
-        answer: 'No. You can withdraw any amount you have in your wallet at any time.',
-        isOpen: true
-    },
-    {
-        id: 2,
-        question: 'Should payment for transactions be made only through wallets?',
-        answer: 'No, we offer multiple payment methods including credit cards, bank transfers, and digital wallets for maximum flexibility.',
-        isOpen: false
-    },
-    {
-        id: 3,
-        question: 'What is the transaction limit for user accounts?',
-        answer: 'Transaction limits vary based on account verification level and user history. Contact support for specific details.',
-        isOpen: false
-    },
-    {
-        id: 4,
-        question: 'In what cases is it possible to cancel the transaction?',
-        answer: 'Transactions can be cancelled before the seller confirms shipment or service delivery.',
-        isOpen: false
-    },
-    {
-        id: 5,
-        question: 'Should payment for transactions be made only through wallets?',
-        answer: 'No, multiple payment options are available including direct bank transfers and credit cards.',
-        isOpen: false
-    },
-    {
-        id: 6,
-        question: 'What user levels are defined?',
-        answer: 'We have Basic, Verified, and Premium user levels, each with different benefits and transaction limits.',
-        isOpen: false
-    }
-]);
-const RuFaqItems = ref([
-    {
-        id: 1,
-        question: 'Есть ли ограничения на вывод средств из кошелька?',
-        answer: 'Нет. Вы можете вывести любую сумму из вашего кошелька в любое время.',
-        isOpen: true
-    },
-    {
-        id: 2,
-        question: 'Должна ли оплата транзакций производиться только через кошельки?',
-        answer: 'Нет, мы предлагаем несколько способов оплаты, включая кредитные карты, банковские переводы и цифровые кошельки для максимальной гибкости.',
-        isOpen: false
-    },
-    {
-        id: 3,
-        question: 'Каков лимит транзакций для пользовательских аккаунтов?',
-        answer: 'Лимиты транзакций зависят от уровня верификации аккаунта и истории пользователя. Для уточнения деталей обратитесь в поддержку.',
-        isOpen: false
-    },
-    {
-        id: 4,
-        question: 'В каких случаях можно отменить транзакцию?',
-        answer: 'Транзакции можно отменить до того, как продавец подтвердит отправку товара или оказание услуги.',
-        isOpen: false
-    },
-    {
-        id: 5,
-        question: 'Должна ли оплата транзакций производиться только через кошельки?',
-        answer: 'Нет, доступно несколько способов оплаты, включая прямые банковские переводы и кредитные карты.',
-        isOpen: false
-    },
-    {
-        id: 6,
-        question: 'Какие уровни пользователей определены?',
-        answer: 'У нас есть уровни пользователей: Базовый, Верифицированный и Премиум, каждый с разными преимуществами и лимитами транзакций.',
-        isOpen: false
-    }
-]);
-const EtFaqItems = ref([
-    {
-        id: 1,
-        question: 'Kas rahakotist raha väljavõtmisele on piiranguid?',
-        answer: 'Ei. Saate välja võtta mis tahes summa oma rahakotist igal ajal.',
-        isOpen: true
-    },
-    {
-        id: 2,
-        question: 'Kas tehingute eest tuleb maksta ainult rahakottide kaudu?',
-        answer: 'Ei, pakume mitut makseviisi, sealhulgas krediitkaarte, pangaülekandeid ja digitaalseid rahakotte maksimaalse paindlikkuse saavutamiseks.',
-        isOpen: false
-    },
-    {
-        id: 3,
-        question: 'Millised on kasutajakontode tehingupiirangud?',
-        answer: 'Tehingupiirangud sõltuvad konto verifitseerimistasemest ja kasutaja ajaloost. Konkreetsete detailide saamiseks võtke ühendust klienditoega.',
-        isOpen: false
-    },
-    {
-        id: 4,
-        question: 'Millistel juhtudel on tehingu tühistamine võimalik?',
-        answer: 'Tehinguid saab tühistada enne, kui müüja kinnitab kauba saatmise või teenuse osutamise.',
-        isOpen: false
-    },
-    {
-        id: 5,
-        question: 'Kas tehingute eest tuleb maksta ainult rahakottide kaudu?',
-        answer: 'Ei, saadaval on mitu makseviisi, sealhulgas otsepangaülekanded ja krediitkaardid.',
-        isOpen: false
-    },
-    {
-        id: 6,
-        question: 'Millised kasutajatasemed on määratletud?',
-        answer: 'Meil on kasutajatasemed: Algne, Kinnitatud ja Premium, igaühel erinevad eelised ja tehingupiirangud.',
-        isOpen: false
-    }
-]);
 
-const faqItems = computed(() => {
-    switch (currentLang.value)
+const props = defineProps(
     {
-        case 'et': return EtFaqItems.value;
-        case 'ru': return RuFaqItems.value;
-        default: return EnFaqItems.value;
+        settings: {
+            type: Object,
+            required: true,
+        }
     }
+);
+
+props.settings.faqs.forEach(faq => {
+    faq.isOpen = false;
 });
 
 let enterTimeline;
@@ -223,6 +113,14 @@ const exitAnimations = () => {
     return exitTimeline;
 };
 
+const isImage = (url) => {
+    return /\.(jpeg|jpg|gif|png|webp|svg)$/i.test(url);
+};
+
+const isVideo = (url) => {
+    return /\.(mp4|webm|ogg|mov|avi|mkv)$/i.test(url);
+};
+
 onMounted(() => {
     bottomHandShake = gsap.to('.bottom-hand-animate',
         {
@@ -254,17 +152,21 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         class="left-side-animate bg-gradient-to-b from-[#51FFE2]/80 to-[#C5FFEF]/0 backdrop-blur-md rounded-[48px] p-3 h-full">
                         <!-- Image Container -->
                         <div class="rounded-[32px] w-full h-1/2 overflow-hidden mb-8 aspect-[4/3]">
-                            <img src="/images/landing/faq.png" alt="Low Transaction Fees"
-                                 class="w-full h-full object-cover" />
+                            <img v-if="isImage(settings.main_card.file)" :src="settings.main_card.file" alt="Low Transaction Fees"
+                                class="w-full h-full object-cover" />
+                            <video v-else-if="isVideo(settings.main_card.file)" width="640" height="360" controls>
+                                <source :src="settings.main_card.file" type="video/mp4" />
+                                Your browser does not support the video tag.
+                            </video>
                         </div>
 
                         <!-- Content -->
                         <div class="flex flex-col gap-4 justify-center items-center text-center">
                             <h2 class="faq-title-animate text-3xl font-bold text-[#1E1E1E] mb-4">
-                                {{ lang.landing.faq.lowFeesTitle }}
+                                {{ settings.main_card.title[currentLang] }}
                             </h2>
                             <p class="faq-desc-animate text-[#1E1E1E]/70 text-xs font-semibold">
-                                {{ lang.landing.faq.lowFeesDescription }}
+                                {{ settings.main_card.description[currentLang] }}
                             </p>
                         </div>
                     </div>
@@ -282,12 +184,12 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
 
                     <!-- FAQ Items -->
                     <div class="space-y-6">
-                        <div v-for="faq in faqItems" :key="faq.id" class="border-b border-[#1E1E1E]/10 pb-6">
+                        <div v-for="faq in settings.faqs" :key="faq.id" class="border-b border-[#1E1E1E]/10 pb-6">
                             <button @click="emit('toggleFaq', faq)"
                                     class="w-full flex items-center justify-between text-left group">
                                 <span
                                     class="text-xl font-semibold text-[#1E1E1E] group-hover:text-[#22D15E] transition-colors">
-                                    {{ faq.question }}
+                                    {{ faq.question[currentLang] }}
                                 </span>
                                 <div
                                     :class="`${faq.isOpen ? 'rotate-180' : ''} transition-transform w-6 h-6 flex items-center justify-center rounded-full group-hover:bg-[#22D15E] transition-colors`">
@@ -297,7 +199,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 </div>
                             </button>
                             <div v-if="faq.isOpen" class="mt-4 text-[#1E1E1E]/70 transition-all">
-                                {{ faq.answer }}
+                                {{ faq.answer[currentLang] }}
                             </div>
                         </div>
                     </div>
@@ -311,15 +213,19 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
              class="relative w-full mt-[60px] z-[1]">
         <div class="relative rounded-[50px] z-[1] flex px-2.5 py-3.5 flex-col items-center justify-center w-full text-center gap-4 bg-gradient-to-t from-[#c5ffef5c] to-[#51FFE2]">
             <span class="flex items-center justify-center w-full rounded-[50px]">
-                <img src="/images/landing/faq.png" alt="Low Transaction Fees"
+                <img v-if="isImage(settings.main_card.file)" :src="settings.main_card.file" alt="Low Transaction Fees"
                      class="w-full h-full object-cover" />
+                <video v-else-if="isVideo(settings.main_card.file)" class="rounded-[32px]" width="640" height="360" controls>
+                    <source :src="settings.main_card.file" type="video/mp4" />
+                    Your browser does not support the video tag.
+                </video>
             </span>
             <div class="flex flex-col items-center w-full text-center">
                 <h2 class="text-[26px] font-bold text-[#0C2828]">
-                    {{ lang.landing.faq.lowFeesTitle }}
+                    {{ settings.main_card.title[currentLang] }}
                 </h2>
                 <span class="text-[#0C2828] text-[15px] font-medium">
-                    {{ lang.landing.faq.lowFeesDescription }}
+                    {{ settings.main_card.description[currentLang] }}
                 </span>
             </div>
         </div>
@@ -333,12 +239,12 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 {{ lang.landing.faq.subtitle }}
             </span>
             <div class="p-[30px] ">
-                <div v-for="faq in faqItems" :key="faq.id" class="border-b border-[#1E1E1E]/10 py-[15px] pr-[37px]">
+                <div v-for="faq in settings.faqs" :key="faq.id" class="border-b border-[#1E1E1E]/10 py-[15px] pr-[37px]">
                     <div @click="emit('toggleFaq', faq)"
                             class="w-full flex items-start justify-between text-left group">
                         <span
                             class="text-[22px] font-bold text-[#202020] group-hover:text-[#22D15E] transition-colors">
-                            {{ faq.question }}
+                            {{ faq.question[currentLang] }}
                         </span>
                         <div
                             :class="`${faq.isOpen ? 'rotate-180' : ''} transition-transform w-6 h-6 flex items-center justify-center rounded-full group-hover:bg-[#22D15E] transition-colors`">
@@ -348,7 +254,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         </div>
                     </div>
                     <div v-if="faq.isOpen" class="mt-[13px] text-[18px] font-normal text-black transition-all">
-                        {{ faq.answer }}
+                        {{ faq.answer[currentLang] }}
                     </div>
                 </div>
             </div>

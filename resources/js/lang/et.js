@@ -1153,7 +1153,7 @@ export default {
             support: "TOE",
             terms: "TINGIMUSED JA REEGLID",
             about: "MEIST",
-            poweredBy: "ARENDANUD SAFEPOCKETI MEESKOND"
+            poweredBy: "© DigiXpress OÜ. Kõik õigused kaitstud. SafePocket on DigiXpress OÜ poolt arendatud ja omanduses olev toode."
         },
         chatSamples: {
             user1Message: "Tere Arash! Palun kinnitage tehing.",

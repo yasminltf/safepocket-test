@@ -29,7 +29,7 @@ class SocialiteController extends Controller
             if (request()->has('intended')) {
                 session()->put('url.intended', request('intended'));
             }
-            
+
             return Socialite::driver('google')->redirect();
         } catch (\Exception $e) {
             Log::error('Error redirecting to Google: ' . $e->getMessage());
@@ -67,7 +67,7 @@ class SocialiteController extends Controller
                         'email_verified_at' => now(), // Google accounts are already verified
                         'name' => $googleUser->getName(),
                     ]);
-                    
+
                     // This is a first-time Google login for existing email user
                     $isFirstLogin = true;
                 } else {
@@ -94,7 +94,7 @@ class SocialiteController extends Controller
                         'social_provider' => 'google',
                         'level' => 'starter',
                     ]);
-                    
+
                     // This is a brand new user created via Google
                     $isFirstLogin = true;
                 }
@@ -163,11 +163,6 @@ class SocialiteController extends Controller
     {
         Log::info('Redirecting to Facebook OAuth');
         try {
-            // Store intended URL if provided
-            if (request()->has('intended')) {
-                session()->put('url.intended', request('intended'));
-            }
-            
             return Socialite::driver('facebook')->redirect();
         } catch (\Exception $e) {
             Log::error('Error redirecting to Facebook: ' . $e->getMessage());
@@ -226,7 +221,7 @@ class SocialiteController extends Controller
                         'password' => Hash::make(Str::random(24)),
                         'level' => 'starter',
                     ]));
-                    
+
                     // This is a brand new user created via Facebook
                     $isFirstLoginFacebook = true;
                 }

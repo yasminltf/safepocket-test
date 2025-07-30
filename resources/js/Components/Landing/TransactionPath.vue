@@ -9,111 +9,14 @@ const lang = inject('lang');
 const isMobile = inject('isMobile');
 const currentLang = inject('currentLanguage');
 
-const RuTransactionSteps = [
+const props = defineProps(
     {
-        id: 1,
-        title: 'Покупатель и продавец согласовывают условия',
-        description: 'Покупатель и продавец должны сначала подтвердить созданную транзакцию.',
-        icon: '/images/landing/steps/handshake.svg'
-    },
-    {
-        id: 2,
-        title: 'Покупатель осуществляет платеж',
-        description: 'Покупатель должен оплатить согласованную в транзакции сумму.',
-        icon: '/images/landing/steps/payment.svg'
-    },
-    {
-        id: 3,
-        title: 'Продавец доставляет товар или услугу покупателю',
-        description: 'Транзакцию может создать как покупатель, так и продавец.',
-        icon: '/images/landing/steps/delivery.svg'
-    },
-    {
-        id: 4,
-        title: 'Покупатель подтверждает получение товара или услуги',
-        description: 'Продавец должен отправить заказ после оплаты.',
-        icon: '/images/landing/steps/approve.svg'
-    },
-    {
-        id: 5,
-        title: 'SafePocket переводит средства продавцу',
-        description: 'Продавец должен отправить заказ после оплаты.',
-        icon: '/images/landing/steps/release.svg'
+        settings: {
+            type: Object,
+            required: true,
+        }
     }
-];
-const EtTransactionSteps = [
-    {
-        id: 1,
-        title: 'Ostja ja müüja lepivad tingimustes kokku',
-        description: 'Ostja ja müüja peavad esmalt kinnitama loodud tehingu.',
-        icon: '/images/landing/steps/handshake.svg'
-    },
-    {
-        id: 2,
-        title: 'Ostja teostab makse',
-        description: 'Ostja peab maksma tehingus kokku lepitud summa.',
-        icon: '/images/landing/steps/payment.svg'
-    },
-    {
-        id: 3,
-        title: 'Müüja tarnib kauba või teenuse ostjale',
-        description: 'Tehingu võib luua nii ostja kui müüja.',
-        icon: '/images/landing/steps/delivery.svg'
-    },
-    {
-        id: 4,
-        title: 'Ostja kinnitab kauba või teenuse vastuvõtmise',
-        description: 'Müüja peab tellimuse saatma peale makset.',
-        icon: '/images/landing/steps/approve.svg'
-    },
-    {
-        id: 5,
-        title: 'SafePocket vabastab makse müüjale',
-        description: 'Müüja peab tellimuse saatma peale makset.',
-        icon: '/images/landing/steps/release.svg'
-    }
-];
-const EnTransactionSteps = [
-    {
-        id: 1,
-        title: 'Buyer And Seller Agree To Terms',
-        description: 'The buyer and seller must first confirm the transaction created.',
-        icon: '/images/landing/steps/handshake.svg'
-    },
-    {
-        id: 2,
-        title: 'Buyer Submits Payment',
-        description: 'The buyer must pay the amount agreed upon in the transaction.',
-        icon: '/images/landing/steps/payment.svg'
-    },
-    {
-        id: 3,
-        title: 'Seller Delivers Goods Or Service To Buyer',
-        description: 'Either the buyer or the seller can create the transaction.',
-        icon: '/images/landing/steps/delivery.svg'
-    },
-    {
-        id: 4,
-        title: 'Buyer Approves Goods Or Services',
-        description: 'The seller must ship the order after payment.',
-        icon: '/images/landing/steps/approve.svg'
-    },
-    {
-        id: 5,
-        title: 'SafePocket Releases Payment To Seller',
-        description: 'The seller must ship the order after payment.',
-        icon: '/images/landing/steps/release.svg'
-    }
-];
-
-let transactionSteps = computed(() => {
-    switch (currentLang.value)
-    {
-        case 'et': return EtTransactionSteps;
-        case 'ru': return RuTransactionSteps;
-        default: return EnTransactionSteps;
-    }
-});
+);
 
 let shakeHandLeft;
 let shakeHandRight;
@@ -236,28 +139,28 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             <!-- Content -->
             <div class="relative z-10 content-rotate-animate">
                 <div class="max-w-3xl mx-auto text-center mb-[2vw] pt-[2vw]">
-                    <h2 class="text-[clamp(28px,3vw,48px)] font-bold text-[#1E1E1E] leading-[42px] mb-4">
-                        {{ lang.landing.transactionPath.title }}
+                    <h2 class="text-[clamp(28px,3vw,48px)] font-bold text-[#1E1E1E] leading-[52px] mb-4">
+                        {{ settings.section_title[currentLang] }}
                     </h2>
                     <p class="text-[clamp(14px,1.3vw,18px)] text-[#1E1E1E]/80">
-                        {{ lang.landing.transactionPath.description }}
+                        {{ settings.section_description[currentLang] }}
                     </p>
                 </div>
 
                 <div class="grid md:grid-cols-1 lg:grid-cols-5 gap-6 md:gap-2 max-w-[1400px] mx-auto px-4">
-                    <template v-for="(step, index) in transactionSteps" :key="step.id">
+                    <template v-for="(step, index) in settings.boxes" :key="step.id">
                         <!-- Step Card -->
                         <div class="relative">
                             <div class="max-h-[280px] min-h-[235px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] pb-2.5 px-[clamp(12px,1.5vw,24px)] text-center border-2 border-[#00FFB73D]/30">
                                 <div class="w-24 h-24 flex items-center justify-center mx-auto">
                                     <img :src="step.icon" :alt="step.title" class="w-[clamp(46px,7vw,100%)]" />
                                 </div>
-                                <h3 class="text-[clamp(14px,1.3vw,18px)] h-[51px] font-bold text-[#1E1E1E] mb-2 line-clamp-2">{{ step.title }}</h3>
-                                <p class="text-[#1E1E1E]/70 text-sm line-clamp-3">{{ step.description }}</p>
+                                <h3 class="text-[clamp(14px,1.3vw,18px)] h-[51px] font-bold text-[#1E1E1E] mb-2 line-clamp-2">{{ step.title[currentLang] }}</h3>
+                                <p class="text-[#1E1E1E]/70 text-sm line-clamp-3">{{ step.description[currentLang] }}</p>
                             </div>
 
                             <!-- Arrow (except for last item) -->
-                            <div v-if="index < transactionSteps.length - 1" class="hidden md:block absolute top-1/2 -right-5 transform -translate-y-1/2 z-10">
+                            <div v-if="index < settings.boxes.length - 1" class="hidden md:block absolute top-1/2 -right-5 transform -translate-y-1/2 z-10">
                                 <div class="w-8 h-8 -rotate-90 rounded-full bg-[#22D15E] flex items-center justify-center">
                                     <svg width="30" height="29" viewBox="0 0 30 29" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <mask id="mask0_2035_65671" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="30" height="29">
@@ -270,7 +173,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 </div>
                             </div>
                             <!-- Mobile Arrow -->
-                            <div v-if="index < transactionSteps.length - 1" class="md:hidden flex justify-center mt-4">
+                            <div v-if="index < settings.boxes.length - 1" class="md:hidden flex justify-center mt-4">
                                 <div class="w-8 h-8 rounded-full bg-[#22D15E] flex items-center justify-center">
                                     <svg width="30" height="29" viewBox="0 0 30 29" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <mask id="mask0_2035_65671" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="30" height="29">
@@ -303,26 +206,26 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
         <div class="w-full bg-gradient-to-t from-[rgba(255,255,255,0.21)] to-[rgba(150,255,225,0.85)] rounded-tl-[100px] rounded-tr-[100px] flex flex-col px-2.5 pt-[62px]">
             <div class="w-full flex flex-col items-center justify-center text-center gap-2.5">
                 <span class="font-bold text-[26px] text-[#0C2828]">
-                    {{ lang.landing.transactionPath.title }}
+                    {{ settings.section_title[currentLang] }}
                 </span>
                 <span class="text-[#0C2828] text[15px] font-medium">
-                    {{ lang.landing.transactionPath.description }}
+                    {{ settings.section_description[currentLang] }}
                 </span>
             </div>
             <div class="mt-[35px] flex flex-col w-full gap-[18px]">
-                <template v-for="(step, index) in transactionSteps" :key="step.id">
+                <template v-for="(step, index) in settings.boxes" :key="step.id">
                     <!-- Step Card -->
-                    <div :class="`relative ${index === transactionSteps.length - 1 ? 'z-[1]' : ''}`">
+                    <div :class="`relative ${index === settings.boxes.length - 1 ? 'z-[1]' : ''}`">
                         <div class="h-[380px] px-[30px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[50px] flex flex-col items-center justify-center text-center border-2 border-[#00FFB73D]/30">
                             <div class="w-24 h-24 flex items-center justify-center mx-auto mb-4">
                                 <img :src="step.icon" :alt="step.title" class="w-32 h-32" />
                             </div>
-                            <h3 class="text-lg font-bold text-[#1E1E1E] mb-2 line-clamp-2">{{ step.title }}</h3>
-                            <p class="text-[#1E1E1E]/70 text-sm line-clamp-3">{{ step.description }}</p>
+                            <h3 class="text-lg font-bold text-[#1E1E1E] mb-2 line-clamp-2">{{ step.title[currentLang] }}</h3>
+                            <p class="text-[#1E1E1E]/70 text-sm line-clamp-3">{{ step.description[currentLang] }}</p>
                         </div>
 
                         <!-- Mobile Arrow -->
-                        <div v-if="index < transactionSteps.length - 1" class="flex justify-center mt-4 absolute -bottom-[25px] z-[9] right-0 left-0">
+                        <div v-if="index < settings.boxes.length - 1" class="flex justify-center mt-4 absolute -bottom-[25px] z-[9] right-0 left-0">
                             <div class="w-8 h-8 rounded-full bg-[#22D15E] flex items-center justify-center">
                                 <svg width="30" height="29" viewBox="0 0 30 29" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <mask id="mask0_2035_65671" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="30" height="29">

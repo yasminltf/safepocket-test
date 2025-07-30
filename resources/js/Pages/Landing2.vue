@@ -15,6 +15,15 @@ import Final from "@/Components/Landing/Final.vue";
 
 provide('gsap', gsap);
 
+const props = defineProps(
+    {
+        settings: {
+            type: Object,
+            required: true,
+        }
+    }
+);
+
 const componentMap = {
     Hero,
     TransactionPath,
@@ -63,37 +72,37 @@ const toggleFaq = (faqItem) => {
 const sections = ref([
     {
         component: 'Hero',
-        props: {},
+        props: { settings: props.settings.hero_section },
         events: {},
         object: null
     },
     {
         component: 'TransactionPath',
-        props: {},
+        props: { settings: props.settings.transaction_section },
         events: {},
         object: null
     },
     {
         component: 'PaymentMethods',
-        props: {},
+        props: { settings: props.settings.payment_section },
         events: {},
         object: null
     },
     {
         component: 'Features',
-        props: {},
+        props: { settings: props.settings.features_section },
         events: {},
         object: null
     },
     {
         component: 'Faq',
-        props: {},
+        props: { settings: props.settings.faq_section },
         events: {toggleFaq},
         object: null
     },
     {
         component: 'Final',
-        props: {},
+        props: { settings: props.settings.contact_section },
         events: {},
         object: null
     }

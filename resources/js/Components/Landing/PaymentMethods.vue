@@ -7,75 +7,14 @@ const lang = inject('lang');
 const isMobile = inject('isMobile');
 const currentLang = inject('currentLanguage');
 
-const EnPaymentMethods = [
+const props = defineProps(
     {
-        id: 1,
-        title: 'Visa/Mastercard',
-        description: 'Pay securely with your credit or debit card through our encrypted payment gateway.',
-        icon: '/images/landing/payment/card.svg'
-    },
-    {
-        id: 2,
-        title: 'Payment By Invoice',
-        description: 'Receive a detailed invoice and pay through bank transfer or other methods.',
-        icon: '/images/landing/payment/invoice.svg'
-    },
-    {
-        id: 3,
-        title: 'Online Banking',
-        description: 'Connect directly with your bank for seamless and secure transactions.',
-        icon: '/images/landing/payment/bank.svg'
+        settings: {
+            type: Object,
+            required: true,
+        }
     }
-];
-const EtPaymentMethods = [
-    {
-        id: 1,
-        title: 'Visa/Mastercard',
-        description: 'Maksta turvaliselt oma krediit- või deebetkaardiga meie krüpteeritud maksevärava kaudu.',
-        icon: '/images/landing/payment/card.svg'
-    },
-    {
-        id: 2,
-        title: 'Arve järgi makse',
-        description: 'Saage üksikasjalik arve ja makske pangaülekande või muude meetodite abil.',
-        icon: '/images/landing/payment/invoice.svg'
-    },
-    {
-        id: 3,
-        title: 'Internetipangandus',
-        description: 'Ühenduge otse oma pangaga sujuvate ja turvaliste tehingute jaoks.',
-        icon: '/images/landing/payment/bank.svg'
-    }
-];
-const RuPaymentMethods = [
-    {
-        id: 1,
-        title: 'Visa/Mastercard',
-        description: 'Безопасная оплата вашей кредитной или дебетовой картой через наш зашифрованный платежный шлюз.',
-        icon: '/images/landing/payment/card.svg'
-    },
-    {
-        id: 2,
-        title: 'Оплата по счету',
-        description: 'Получите детализированный счет и оплатите через банковский перевод или другими способами.',
-        icon: '/images/landing/payment/invoice.svg'
-    },
-    {
-        id: 3,
-        title: 'Интернет-банкинг',
-        description: 'Подключитесь напрямую к вашему банку для бесперебойных и безопасных транзакций.',
-        icon: '/images/landing/payment/bank.svg'
-    }
-];
-
-const paymentMethods = computed(() => {
-    switch (currentLang)
-    {
-        case 'et': return EtPaymentMethods;
-        case 'ru': return RuPaymentMethods;
-        default: return EnPaymentMethods;
-    }
-});
+);
 
 let enterTimeline;
 let exitTimeline;
@@ -172,14 +111,14 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     <!-- Content -->
                     <div class="relative z-10 py-[clamp(12px,2.5vw,48px)] px-[clamp(14px,2.5vw,48px)] flex flex-col items-center justify-center">
                         <div class="secure-icon w-[clamp(120px,14vw,100%)] h-auto">
-                            <img src="/images/landing/payment-methods/password.svg" alt="Connecting Line"
+                            <img :src="settings.main_card.icon" alt="Connecting Line"
                                  class="w-full h-full object-contain" />
                         </div>
                         <h2 class="secure-icon-heading text-[clamp(20px,2vw,36px)] font-bold text-[#1E1E1E] mb-4 text-center">
-                            {{ lang.landing.paymentMethods.title }}
+                            {{ settings.main_card.title[currentLang] }}
                         </h2>
                         <p class="secure-icon-desc text-[clamp(14px,1.2vw,18px)] text-[#1E1E1E]/80 text-center">
-                            {{ lang.landing.paymentMethods.description }}
+                            {{ settings.main_card.description[currentLang] }}
                         </p>
                     </div>
                 </div>
@@ -189,34 +128,40 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-7 relative z-10">
                         <!-- Top Row - Two Cards -->
                         <div
-                            class="payment-method-box1 ml-auto h-[250px] w-[clamp(200px,17vw,250px)] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] py-[clamp(12px,2vw,32px)] px-[clamp(14px,2vw,32px)] text-center border-2 border-[#00FFB73D]/30">
+                            class="payment-method-box1 ml-auto h-auto w-[clamp(200px,17vw,250px)] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] py-[clamp(12px,2vw,32px)] px-[clamp(14px,2vw,32px)] text-center border-2 border-[#00FFB73D]/30">
                             <div class="w-[clamp(100px,8vw,128px)] mb-2.5 mx-auto">
-                                <img src="/images/landing/payment-methods/visa.svg" alt="Visa/Mastercard"
+                                <img :src="settings.top_card.icon" alt="Visa/Mastercard"
                                      class="w-full h-full object-contain" />
                             </div>
-                            <h3 class="text-[clamp(16px,1.4vw,20px)] font-bold text-[#1E1E1E] mb-3">{{ lang.landing.paymentMethods.visaTitle }}</h3>
-                            <p class="text-[clamp(14px,1.15vw,16px)] text-[#1E1E1E]/70">{{ lang.landing.paymentMethods.visaDescription }}</p>
+                            <h3 class="text-[clamp(16px,1.4vw,20px)] font-bold text-[#1E1E1E] mb-3">{{ settings.top_card.title[currentLang] }}</h3>
+                            <p class="text-[clamp(14px,1.15vw,16px)] text-[#1E1E1E]/70">
+                                {{ settings.top_card.description[currentLang] }}
+                            </p>
                         </div>
 
                         <div
                             class="payment-method-box2 ml-auto h-[21vw] max-h-[340px] mt-auto w-[clamp(200px,17vw,250px)] min-h-[250px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] py-[clamp(12px,2vw,32px)] px-[clamp(14px,2vw,32px)] text-center border-2 border-[#00FFB73D]/30">
                             <div class="w-[clamp(100px,8vw,128px)] mb-2.5 mx-auto">
-                                <img src="/images/landing/payment-methods/invoice.svg" alt="Payment By Invoice"
-                                     class="w-full h-full object-contain" />
+                                <img :src="settings.middle_card.icon" alt="Payment By Invoice"
+                                     class="w-full max-h-[80px] object-contain" />
                             </div>
-                            <h3 class="text-[clamp(16px,1.4vw,20px)] font-bold text-[#1E1E1E] mb-3">{{ lang.landing.paymentMethods.invoiceTitle }}</h3>
-                            <p class="text-[clamp(14px,1.15vw,16px)] text-[#1E1E1E]/70">{{ lang.landing.paymentMethods.invoiceDescription }}</p>
+                            <h3 class="text-[clamp(16px,1.4vw,20px)] font-bold text-[#1E1E1E] mb-3">{{ settings.middle_card.title[currentLang] }}</h3>
+                            <p class="text-[clamp(14px,1.15vw,16px)] text-[#1E1E1E]/70">
+                                {{ settings.middle_card.description[currentLang] }} <br />
+                            </p>
                         </div>
 
                         <!-- Bottom Row - Centered Card -->
                         <div class="payment-method-box3 w-[clamp(200px,17vw,250px)] col-span-2 mx-auto min-h-[200px] h-[16vw] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] py-[clamp(12px,2vw,32px)] px-[clamp(14px,2vw,32px)] text-center border-2 border-[#00FFB73D]/30"
                              style="width: calc(50% - 1rem);">
                             <div class="w-[clamp(100px,8vw,128px)] mb-2.5 mx-auto">
-                                <img src="/images/landing/payment-methods/payment.svg" alt="Online Banking"
+                                <img :src="settings.bottom_card.icon" alt="Online Banking"
                                      class="w-full h-full object-contain" />
                             </div>
-                            <h3 class="text-[clamp(16px,1.4vw,20px)] font-bold text-[#1E1E1E] mb-3">{{ lang.landing.paymentMethods.bankingTitle }}</h3>
-                            <p class="text-[clamp(14px,1.15vw,16px)] text-[#1E1E1E]/70">{{ lang.landing.paymentMethods.bankingDescription }}</p>
+                            <h3 class="text-[clamp(16px,1.4vw,20px)] font-bold text-[#1E1E1E] mb-3">{{ settings.bottom_card.title[currentLang] }}</h3>
+                            <p class="text-[clamp(14px,1.15vw,16px)] text-[#1E1E1E]/70">
+                                {{ settings.bottom_card.description[currentLang] }}
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -233,39 +178,45 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             </div>
             <div class="flex flex-col gap-2.5 text-center mb-[43px]">
                 <h2 class="text-[26px] font-bold text-[#0C2828]">
-                    {{ lang.landing.paymentMethods.title }}
+                    {{ settings.main_card.title[currentLang] }}
                 </h2>
                 <span class="text-[15px] font-medium text-[#0C2828]">
-                    {{ lang.landing.paymentMethods.description }}
+                    {{ settings.main_card.description[currentLang] }}
                 </span>
             </div>
             <div class="flex flex-col gap-[35px]">
                 <div
                     class="h-[324px] flex items-center justify-center flex-col bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[55px] px-11 text-center border-2 border-[#00FFB73D]/30">
                     <div class="w-32 h-32 mx-auto mb-6">
-                        <img src="/images/landing/payment-methods/visa.svg" alt="Visa/Mastercard"
+                        <img :src="settings.top_card.icon" alt="Visa/Mastercard"
                              class="w-full h-full object-contain" />
                     </div>
-                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ lang.landing.paymentMethods.visaTitle }}</h3>
-                    <p class="text-[#1E1E1E]/70">{{ lang.landing.paymentMethods.visaDescription }}</p>
+                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ settings.top_card.title[currentLang] }}</h3>
+                    <p class="text-[#1E1E1E]/70">
+                        {{ settings.top_card.description[currentLang] }}
+                    </p>
                 </div>
                 <div
                     class="h-[324px] flex items-center justify-center flex-col bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[55px] px-11 text-center border-2 border-[#00FFB73D]/30">
                     <div class="w-32 h-32 mx-auto mb-6">
-                        <img src="/images/landing/payment-methods/invoice.svg" alt="Payment By Invoice"
+                        <img :src="settings.middle_card.icon" alt="Payment By Invoice"
                              class="w-full h-full object-contain" />
                     </div>
-                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ lang.landing.paymentMethods.invoiceTitle }}</h3>
-                    <p class="text-[#1E1E1E]/70">{{ lang.landing.paymentMethods.invoiceDescription }}</p>
+                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ settings.middle_card.title[currentLang] }}</h3>
+                    <p class="text-[#1E1E1E]/70">
+                        {{ settings.middle_card.description[currentLang] }}
+                    </p>
                 </div>
                 <div
                     class="h-[324px] flex items-center justify-center flex-col bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[55px] px-11 text-center border-2 border-[#00FFB73D]/30">
                     <div class="w-32 h-32 mx-auto mb-6">
-                        <img src="/images/landing/payment-methods/payment.svg" alt="Online Banking"
+                        <img :src="settings.bottom_card.icon" alt="Online Banking"
                              class="w-full h-full object-contain" />
                     </div>
-                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ lang.landing.paymentMethods.bankingTitle }}</h3>
-                    <p class="text-[#1E1E1E]/70">{{ lang.landing.paymentMethods.bankingDescription }}</p>
+                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ settings.bottom_card.title[currentLang] }}</h3>
+                    <p class="text-[#1E1E1E]/70">
+                        {{ settings.bottom_card.description[currentLang] }}
+                    </p>
                 </div>
             </div>
         </div>

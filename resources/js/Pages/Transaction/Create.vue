@@ -19,7 +19,8 @@ import ToastService from '@/Services/ToastService';
 const { t } = useI18n();
 const props = defineProps({
     user: Object,
-    countries: Array
+    countries: Array,
+    form_data: Object
 });
 
 const steps = [
@@ -32,14 +33,14 @@ const currentStep = ref('product');
 const productData = ref({
     categoryName: '',
     categoryId: '',
-    title: '',
+    title: props.form_data?.name ?? '',
     productLink: '',
-    price: '',
+    price: props.form_data?.price ?? '',
     condition: 'used'
 });
 
 const partiesData = ref({
-    role: 'seller',
+    role: props.form_data?.role ?? 'seller',
     buyer: null,
     seller: null,
     isPublic: false
