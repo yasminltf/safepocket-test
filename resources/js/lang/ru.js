@@ -34,7 +34,9 @@ export default {
         pinChanged: 'PIN-код успешно изменен',
         transactionConfirmed: 'Транзакция успешно подтверждена',
         transactionCancelled: 'Транзакция успешно отменена',
-        transactionClosed: 'Транзакция успешно закрыта'
+        transactionClosed: 'Транзакция успешно закрыта',
+        withdrawalRequestSubmitted: 'Заявка на вывод средств успешно отправлена! Проверьте свою электронную почту для подтверждения.',
+        withdrawalRequestEmailSent: 'Письмо с подтверждением отправлено на ваш зарегистрированный адрес электронной почты.'
     },
     settings: {
         darkMode: 'Темный режим',

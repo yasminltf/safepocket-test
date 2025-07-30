@@ -13,6 +13,7 @@ use App\TransactionStatus;
 use Illuminate\Support\Facades\DB;
 use App\Models\WalletInvoice;
 use App\Mail\WalletInvoiceMail;
+use App\Mail\WithdrawalRequestMail;
 use Illuminate\Support\Facades\Mail;
 use App\Services\BrevoMailService;
 
@@ -389,6 +390,17 @@ class WalletController extends Controller
             // Update user balance immediately (deduct the amount)
             $user->balance = $balanceAfter;
             $user->save();
+
+            // Send withdrawal request email notification
+            try {
+                Mail::to($user->email)->send(new WithdrawalRequestMail($walletTransaction));
+            } catch (\Exception $e) {
+                \Log::error('Failed to send withdrawal request email', [
+                    'user_id' => $user->id,
+                    'withdrawal_id' => $walletTransaction->id,
+                    'error' => $e->getMessage()
+                ]);
+            }
 
             return response()->json([
                 'success' => true,

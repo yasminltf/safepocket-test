@@ -34,7 +34,9 @@ export default {
         pinChanged: 'PIN-kood muudetud edukalt',
         transactionConfirmed: 'Tehing kinnitatud edukalt',
         transactionCancelled: 'Tehing tühistatud edukalt',
-        transactionClosed: 'Tehing suletud edukalt'
+        transactionClosed: 'Tehing suletud edukalt',
+        withdrawalRequestSubmitted: 'Väljavõtmise taotlus esitatud edukalt! Kontrollige oma e-posti kinnituse jaoks.',
+        withdrawalRequestEmailSent: 'Kinnituse e-kiri saadetud teie registreeritud e-posti aadressile.'
     },
     settings: {
         darkMode: 'Tume režiim',

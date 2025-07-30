@@ -41,8 +41,22 @@ const props = defineProps({
                     <!-- Success Message -->
                     <h2 class="text-ex-success dark:text-ex-success text-2xl font-bold text-center mb-4">{{
                         $t('wallet.withdraw.successTitle') }}</h2>
-                    <p class="text-ex-black1 dark:text-dark-ex-black1 text-center">{{
+                    <p class="text-ex-black1 dark:text-dark-ex-black1 text-center mb-4">{{
                         $t('wallet.withdraw.successDescription') }}</p>
+                    
+                    <!-- Email Notification Message -->
+                    <div class="bg-ex-info/10 dark:bg-dark-ex-info/10 border border-ex-info/20 dark:border-dark-ex-info/20 rounded-xl p-4 mb-6">
+                        <div class="flex items-center space-x-3">
+                            <div class="text-ex-info dark:text-dark-ex-info">
+                                <Icon name="sms" size="xl" />
+                            </div>
+                            <div>
+                                <p class="text-ex-info dark:text-dark-ex-info font-medium text-sm">
+                                    {{ $t('toast.withdrawalRequestEmailSent') }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
 
                     <!-- Transaction Details -->
                     <div class="mt-8 space-y-4 w-full">

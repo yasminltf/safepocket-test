@@ -34,7 +34,9 @@ export default {
         pinChanged: 'PIN code changed successfully',
         transactionConfirmed: 'Transaction confirmed successfully',
         transactionCancelled: 'Transaction cancelled successfully',
-        transactionClosed: 'Transaction closed successfully'
+        transactionClosed: 'Transaction closed successfully',
+        withdrawalRequestSubmitted: 'Withdrawal request submitted successfully! Check your email for confirmation.',
+        withdrawalRequestEmailSent: 'Confirmation email sent to your registered email address.'
     },
     settings: {
         darkMode: 'Dark Mode',
