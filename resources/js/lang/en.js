@@ -38,6 +38,16 @@ export default {
         withdrawalRequestSubmitted: 'Withdrawal request submitted successfully! Check your email for confirmation.',
         withdrawalRequestEmailSent: 'Confirmation email sent to your registered email address.'
     },
+    withdrawal: {
+        requirements: {
+            title: 'Withdrawal Requirements',
+            description: 'To withdraw funds, you need to complete the following requirements:',
+            currentLevel: 'Current Level',
+            requiredLevel: 'Required Level',
+            missingRequirements: 'Missing Requirements',
+            upgradeAccount: 'Upgrade Account'
+        }
+    },
     settings: {
         darkMode: 'Dark Mode',
         language: 'Language',

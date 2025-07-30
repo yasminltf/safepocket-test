@@ -4,9 +4,11 @@ import Icon from '@/Components/Icon.vue';
 import FilterModal from '@/Components/Modals/FilterModal.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import WalletTransactionPopup from '@/Components/Popups/WalletTransactionPopup.vue';
+import WithdrawalRequirementsModal from '@/Components/Modals/WithdrawalRequirementsModal.vue';
 import { Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { useToast } from '@/composables/useToast.js';
+import axios from 'axios';
 
 const props = defineProps({
     balance: Number,
@@ -17,12 +19,15 @@ const props = defineProps({
     }
 });
 
-const { showToast } = useToast();
+const { showError } = useToast();
 
 const balance = props.balance;
 const showFilters = ref(false);
 const showTransactionPopup = ref(false);
+const showWithdrawalRequirementsModal = ref(false);
 const selectedTransaction = ref(null);
+const withdrawalRequirements = ref(null);
+const isLoadingRequirements = ref(false);
 
 const handleFilter = (filters) => {
     console.log('Filters:', filters);
@@ -73,9 +78,20 @@ const toggleFilters = () => {
     showFilters.value = !showFilters.value;
 };
 
-const handleWithdrawClick = () => {
+const handleWithdrawClick = async () => {
     if (!props.canWithdraw) {
-        showToast('error', 'Withdrawal requires advanced verification level. Please complete your biometric verification and upgrade your account to access withdrawals.');
+        // Get detailed withdrawal requirements
+        try {
+            isLoadingRequirements.value = true;
+            const response = await axios.get('/api/withdrawal-requirements');
+            withdrawalRequirements.value = response.data.requirements;
+            showWithdrawalRequirementsModal.value = true;
+        } catch (error) {
+            console.error('Error fetching withdrawal requirements:', error);
+            showError('Withdrawal requires advanced verification level. Please upgrade your account to withdraw funds.');
+        } finally {
+            isLoadingRequirements.value = false;
+        }
         return;
     }
     // If can withdraw, navigate to withdraw page
@@ -119,11 +135,15 @@ const handleTransactionClick = (transaction) => {
 
                     <div class="grid grid-cols-2 gap-4">
                         <div @click="handleWithdrawClick" 
-                            :class="canWithdraw ? 'bg-white dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 text-ex-error cursor-pointer hover:bg-ex-gray1 dark:hover:bg-ex-black2' : 'bg-ex-gray2 dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 text-ex-gray5 cursor-pointer hover:bg-ex-gray3 dark:hover:bg-ex-black1'"
-                            class="py-2 px-4 rounded-xl flex items-center justify-center transition-colors duration-200">
-                            <Icon name="Arrow---Up" size="xl" :class="canWithdraw ? 'mr-auto text-ex-error dark:text-white' : 'mr-auto text-ex-gray5'" />
+                            :class="[
+                                canWithdraw ? 'bg-white dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 text-ex-error cursor-pointer hover:bg-ex-gray1 dark:hover:bg-ex-black2' : 'bg-ex-gray2 dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 text-ex-gray5 cursor-pointer hover:bg-ex-gray3 dark:hover:bg-ex-black1',
+                                'py-2 px-4 rounded-xl flex items-center justify-center transition-colors duration-200',
+                                { 'opacity-50 cursor-not-allowed': isLoadingRequirements }
+                            ]">
+                            <Icon v-if="isLoadingRequirements" name="Loading-3" size="xl" class="mr-auto text-ex-gray5 animate-spin" />
+                            <Icon v-else name="Arrow---Up" size="xl" :class="canWithdraw ? 'mr-auto text-ex-error dark:text-white' : 'mr-auto text-ex-gray5'" />
                             <span class="ml-2">{{ $t('wallet.index.withdraw') }}</span>
-                            <Icon v-if="!canWithdraw" name="lock-7" size="sm" class="ml-2 text-ex-gray5" />
+                            <Icon v-if="!canWithdraw && !isLoadingRequirements" name="lock-7" size="sm" class="ml-2 text-ex-gray5" />
                         </div>
                         <Link :href="route('wallet.deposit')"
                             class="bg-ex-success dark:bg-ex-success text-white py-2 px-4 rounded-xl flex items-center justify-center">
@@ -288,6 +308,12 @@ const handleTransactionClick = (transaction) => {
             :show="showTransactionPopup" 
             :transaction="selectedTransaction"
             @update:show="showTransactionPopup = $event" 
+        />
+
+        <!-- Withdrawal Requirements Modal -->
+        <WithdrawalRequirementsModal 
+            v-model:show="showWithdrawalRequirementsModal" 
+            :requirements="withdrawalRequirements" 
         />
     </AppLayout>
 </template>

@@ -40,6 +40,14 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::post('/notifications/mark-read', [NotificationController::class, 'markAsRead']);
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead']);
     Route::post('/notifications/action', [NotificationController::class, 'handleAction']);
+
+    // Wallet routes
+    Route::get('/withdrawal-requirements', function () {
+        $user = Auth::user();
+        return response()->json([
+            'requirements' => $user->getWithdrawalRequirements()
+        ]);
+    })->name('api.withdrawal-requirements');
 });
 
 

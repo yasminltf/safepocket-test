@@ -251,8 +251,34 @@ class WalletController extends Controller
         
         // Check if user can withdraw based on verification level
         if (!$user->canWithdrawFunds()) {
+            $requirements = $user->getWithdrawalRequirements();
+            
+            $errorMessage = 'Withdrawal requires advanced verification level. ';
+            
+            if (!empty($requirements['missing_requirements'])) {
+                $missingItems = [];
+                foreach ($requirements['missing_requirements'] as $requirement) {
+                    switch ($requirement) {
+                        case 'biometric':
+                            $missingItems[] = 'biometric verification';
+                            break;
+                        case 'address':
+                            $missingItems[] = 'address verification';
+                            break;
+                    }
+                }
+                
+                if (count($missingItems) === 1) {
+                    $errorMessage .= 'Please complete your ' . $missingItems[0] . ' to access withdrawals.';
+                } else {
+                    $errorMessage .= 'Please complete your ' . implode(' and ', $missingItems) . ' to access withdrawals.';
+                }
+            } else {
+                $errorMessage .= 'Please upgrade your account to withdraw funds.';
+            }
+            
             return redirect()->route('wallet.index')->withErrors([
-                'withdraw' => 'Withdrawal is not available for your current verification level. Please upgrade your account to withdraw funds.'
+                'withdraw' => $errorMessage
             ]);
         }
         
@@ -273,8 +299,34 @@ class WalletController extends Controller
         
         // Check if user can withdraw based on verification level
         if (!$user->canWithdrawFunds()) {
+            $requirements = $user->getWithdrawalRequirements();
+            
+            $errorMessage = 'Withdrawal requires advanced verification level. ';
+            
+            if (!empty($requirements['missing_requirements'])) {
+                $missingItems = [];
+                foreach ($requirements['missing_requirements'] as $requirement) {
+                    switch ($requirement) {
+                        case 'biometric':
+                            $missingItems[] = 'biometric verification';
+                            break;
+                        case 'address':
+                            $missingItems[] = 'address verification';
+                            break;
+                    }
+                }
+                
+                if (count($missingItems) === 1) {
+                    $errorMessage .= 'Please complete your ' . $missingItems[0] . ' to access withdrawals.';
+                } else {
+                    $errorMessage .= 'Please complete your ' . implode(' and ', $missingItems) . ' to access withdrawals.';
+                }
+            } else {
+                $errorMessage .= 'Please upgrade your account to withdraw funds.';
+            }
+            
             return redirect()->route('wallet.index')->withErrors([
-                'withdraw' => 'Withdrawal is not available for your current verification level. Please upgrade your account to withdraw funds.'
+                'withdraw' => $errorMessage
             ]);
         }
         
@@ -315,9 +367,35 @@ class WalletController extends Controller
         
         // Check if user can withdraw based on verification level
         if (!$user->canWithdrawFunds()) {
+            $requirements = $user->getWithdrawalRequirements();
+            
+            $errorMessage = 'Withdrawal requires advanced verification level. ';
+            
+            if (!empty($requirements['missing_requirements'])) {
+                $missingItems = [];
+                foreach ($requirements['missing_requirements'] as $requirement) {
+                    switch ($requirement) {
+                        case 'biometric':
+                            $missingItems[] = 'biometric verification';
+                            break;
+                        case 'address':
+                            $missingItems[] = 'address verification';
+                            break;
+                    }
+                }
+                
+                if (count($missingItems) === 1) {
+                    $errorMessage .= 'Please complete your ' . $missingItems[0] . ' to access withdrawals.';
+                } else {
+                    $errorMessage .= 'Please complete your ' . implode(' and ', $missingItems) . ' to access withdrawals.';
+                }
+            } else {
+                $errorMessage .= 'Please upgrade your account to withdraw funds.';
+            }
+            
             return response()->json([
                 'success' => false,
-                'message' => 'Withdrawal is not available for your current verification level. Please upgrade your account to withdraw funds.'
+                'message' => $errorMessage
             ], 403);
         }
         

@@ -38,6 +38,16 @@ export default {
         withdrawalRequestSubmitted: 'Väljavõtmise taotlus esitatud edukalt! Kontrollige oma e-posti kinnituse jaoks.',
         withdrawalRequestEmailSent: 'Kinnituse e-kiri saadetud teie registreeritud e-posti aadressile.'
     },
+    withdrawal: {
+        requirements: {
+            title: 'Väljavõtmise Nõuded',
+            description: 'Raha väljavõtmiseks peate täitma järgmised nõuded:',
+            currentLevel: 'Praegune Tase',
+            requiredLevel: 'Vajalik Tase',
+            missingRequirements: 'Puuduvad Nõuded',
+            upgradeAccount: 'Uuenda Kontot'
+        }
+    },
     settings: {
         darkMode: 'Tume režiim',
         language: 'Keel',

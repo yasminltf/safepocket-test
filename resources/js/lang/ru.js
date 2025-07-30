@@ -38,6 +38,16 @@ export default {
         withdrawalRequestSubmitted: 'Заявка на вывод средств успешно отправлена! Проверьте свою электронную почту для подтверждения.',
         withdrawalRequestEmailSent: 'Письмо с подтверждением отправлено на ваш зарегистрированный адрес электронной почты.'
     },
+    withdrawal: {
+        requirements: {
+            title: 'Требования для вывода средств',
+            description: 'Для вывода средств необходимо выполнить следующие требования:',
+            currentLevel: 'Текущий уровень',
+            requiredLevel: 'Требуемый уровень',
+            missingRequirements: 'Отсутствующие требования',
+            upgradeAccount: 'Обновить аккаунт'
+        }
+    },
     settings: {
         darkMode: 'Темный режим',
         language: 'Язык',
