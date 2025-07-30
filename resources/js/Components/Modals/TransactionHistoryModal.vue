@@ -35,7 +35,7 @@
                         class="flex items-start gap-3 p-3 bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-lg"
                     >
                         <!-- Action Icon -->
-                        <div class="flex-shrink-0 mt-1">
+                        <div class="flex-shrink-0 my-auto">
                             <div class="w-8 h-8 rounded-full flex items-center justify-center" :class="getActionIconClass(item.action)">
                                 <Icon :name="getActionIcon(item.action)" size="2xl" />
                             </div>
@@ -147,9 +147,9 @@ const getActionIcon = (action) => {
         'created': 'plus-circle',
         'buyer_confirmed': 'tick-circle',
         'seller_confirmed': 'tick-circle',
-        'payment_completed': 'wallet',
-        'shipping_started': 'truck',
-        'shipping_completed': 'truck',
+        'payment_completed': 'wallet-2',
+        'shipping_started': 'truck-time',
+        'shipping_completed': 'truck-tick',
         'delivery_confirmed': 'box-tick',
         'dispute_opened': 'warning-2',
         'dispute_resolved': 'shield-tick',
@@ -159,6 +159,8 @@ const getActionIcon = (action) => {
         'status_changed': 'refresh',
         'edited': 'edit',
         'closed': 'close-circle',
+        'reported': 'flag',
+        'refused': 'x-circle',
         'default': 'info-circle'
     };
     return iconMap[action] || iconMap.default;
@@ -178,7 +180,9 @@ const getActionIconClass = (action) => {
         'expired': 'text-white',
         'closed': 'text-white',
         'refunded': 'text-white',
-        'default': 'text-ex-gray4 dark:text-dark-ex-gray4'
+        'reported': 'text-white',
+        'refused': 'text-white',
+        'default': 'text-white'
     };
     return classMap[action] || classMap.default;
 };
@@ -201,6 +205,8 @@ const getActionName = (action) => {
         'status_changed': t('transaction.history.actions.statusChanged'),
         'edited': t('transaction.history.actions.edited'),
         'closed': t('transaction.history.actions.closed'),
+        'reported': t('transaction.history.actions.reported'),
+        'refused': t('transaction.history.actions.refused'),
         'default': action.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())
     };
     return nameMap[action] || nameMap.default;

@@ -168,6 +168,8 @@ class TransactionHistoryResource extends Resource
                         'status_changed' => 'Status Changed',
                         'edited' => 'Transaction Edited',
                         'closed' => 'Transaction Closed',
+                        'reported' => 'Transaction Reported',
+                        'refused' => 'Transaction Refused',
                     ])
                     ->multiple()
                     ->searchable(),
@@ -243,6 +245,8 @@ class TransactionHistoryResource extends Resource
                                 'Transaction Cancelled' => 'danger',
                                 'Transaction Expired' => 'danger',
                                 'Transaction Refunded' => 'info',
+                                'Transaction Reported' => 'warning',
+                                'Transaction Refused' => 'danger',
                                 default => 'gray',
                             }),
 

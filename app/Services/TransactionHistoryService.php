@@ -265,4 +265,34 @@ class TransactionHistoryService
             $request
         );
     }
+
+    /**
+     * Record transaction reported
+     */
+    public static function recordReported(Transaction $transaction, string $reason, ?User $user = null, ?Request $request = null): TransactionHistory
+    {
+        return self::record(
+            $transaction,
+            'reported',
+            'Transaction was reported to support team',
+            ['reason' => $reason],
+            $user,
+            $request
+        );
+    }
+
+    /**
+     * Record transaction refused
+     */
+    public static function recordRefused(Transaction $transaction, ?User $user = null, ?Request $request = null): TransactionHistory
+    {
+        return self::record(
+            $transaction,
+            'refused',
+            'Transaction was refused by user',
+            [],
+            $user,
+            $request
+        );
+    }
 } 

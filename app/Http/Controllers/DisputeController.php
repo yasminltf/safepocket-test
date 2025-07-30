@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use App\Models\Notification;
+use App\Services\TransactionHistoryService;
 
 class DisputeController extends Controller
 {
@@ -176,6 +177,9 @@ class DisputeController extends Controller
             // Update transaction status to dispute
             $transaction->update(['status' => TransactionStatus::DISPUTE->value]);
 
+            // Record dispute opened in transaction history
+            TransactionHistoryService::recordDisputeOpened($transaction, $request->reason, $user, $request);
+
             // Create initial system message
             Message::create([
                 'transaction_id' => $transaction->id,
@@ -257,6 +261,9 @@ class DisputeController extends Controller
             // Restore transaction to its previous state
             $previousStatus = $dispute->previous_status ?? TransactionStatus::DELIVERED->value;
             $transaction->update(['status' => $previousStatus]);
+
+            // Record dispute cancelled in transaction history
+            TransactionHistoryService::recordDisputeResolved($transaction, 'Dispute cancelled by user', $user, null);
 
             // Create system message
             Message::create([

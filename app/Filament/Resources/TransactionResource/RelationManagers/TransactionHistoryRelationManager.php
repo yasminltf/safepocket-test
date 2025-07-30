@@ -42,8 +42,10 @@ class TransactionHistoryRelationManager extends RelationManager
                         'Dispute Resolved' => 'success',
                         'Transaction Cancelled' => 'danger',
                         'Transaction Expired' => 'danger',
-                        'Transaction Refunded' => 'info',
-                        default => 'gray',
+                                                        'Transaction Refunded' => 'info',
+                                'Transaction Reported' => 'warning',
+                                'Transaction Refused' => 'danger',
+                                default => 'gray',
                     })
                     ->searchable()
                     ->sortable(),
@@ -95,6 +97,8 @@ class TransactionHistoryRelationManager extends RelationManager
                         'status_changed' => 'Status Changed',
                         'edited' => 'Transaction Edited',
                         'closed' => 'Transaction Closed',
+                        'reported' => 'Transaction Reported',
+                        'refused' => 'Transaction Refused',
                     ])
                     ->multiple()
                     ->searchable(),

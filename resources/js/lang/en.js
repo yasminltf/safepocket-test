@@ -1155,7 +1155,9 @@ export default {
                 refunded: 'Transaction Refunded',
                 statusChanged: 'Status Changed',
                 edited: 'Transaction Edited',
-                closed: 'Transaction Closed'
+                closed: 'Transaction Closed',
+                reported: 'Transaction Reported',
+                refused: 'Transaction Refused'
             }
         },
         close: {

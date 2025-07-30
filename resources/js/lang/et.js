@@ -711,7 +711,9 @@ export default {
                 refunded: 'Tehing tagasimakstud',
                 statusChanged: 'Olek muudetud',
                 edited: 'Tehing muudetud',
-                closed: 'Tehing suletud'
+                closed: 'Tehing suletud',
+                reported: 'Tehing tehtud',
+                refused: 'Tehing keeldutud'
             }
         },
         cancel: {

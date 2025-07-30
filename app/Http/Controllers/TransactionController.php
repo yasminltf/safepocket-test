@@ -1809,6 +1809,16 @@ class TransactionController extends Controller
                 'status' => \App\TransactionStatus::REPORTED->value
             ]);
 
+            // Record transaction report in history
+            TransactionHistoryService::record(
+                $transaction,
+                'reported',
+                'Transaction reported to support team',
+                ['reason' => $validated['reason'], 'description' => $validated['description'] ?? ''],
+                $user,
+                $request
+            );
+
             // Create support ticket for the report
             $supportTicket = \App\Models\SupportTicket::create([
                 'user_id' => $user->id,
@@ -1938,6 +1948,16 @@ class TransactionController extends Controller
             // Refuse the transaction
             $transaction->update(['status' => \App\TransactionStatus::REJECTED->value]);
 
+            // Record transaction refusal in history
+            TransactionHistoryService::record(
+                $transaction,
+                'refused',
+                'Transaction refused by user',
+                [],
+                $user,
+                $request
+            );
+
             if ($request->expectsJson()) {
                 return response()->json(['success' => true, 'message' => 'Transaction refused successfully.']);
             }
@@ -1982,6 +2002,9 @@ class TransactionController extends Controller
 
             // Cancel the transaction by buyer
             $transaction->update(['status' => \App\TransactionStatus::CANCELLED_BY_BUYER->value]);
+
+            // Record transaction cancellation in history
+            TransactionHistoryService::recordCancelled($transaction, 'Cancelled by buyer', $user, $request);
 
             if ($request->expectsJson()) {
                 return response()->json(['success' => true, 'message' => 'Transaction cancelled successfully.']);
