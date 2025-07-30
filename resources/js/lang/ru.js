@@ -4,9 +4,6 @@ export default {
         euro: '€',
         pound: '£'
     },
-    common: {
-        tryAgain: 'Попробовать снова'
-    },
     menu: {
         title: 'Меню',
         settings: 'Настройки',
@@ -330,7 +327,8 @@ export default {
         submitting: 'Отправка...',
         processing: 'Обработка',
         completed: 'Завершено',
-        backToSettings: 'Назад к настройкам'
+        backToSettings: 'Назад к настройкам',
+        tryAgain: 'Попробовать снова'
     },
     auth: {
         login: 'Вход',

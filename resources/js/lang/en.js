@@ -4,9 +4,6 @@ export default {
         euro: '€',
         pound: '£'
     },
-    common: {
-        tryAgain: 'Try Again'
-    },
     menu: {
         title: 'Menu',
         settings: 'Settings',
@@ -496,7 +493,8 @@ export default {
         fromDate: 'From Date',
         toDate: 'To Date',
         apply: 'Apply',
-        next: 'Next'
+        next: 'Next',
+        tryAgain:  'Try Again',
     },
     auth: {
         login: 'Login',

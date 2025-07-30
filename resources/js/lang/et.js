@@ -4,9 +4,6 @@ export default {
         euro: '€',
         pound: '£'
     },
-    common: {
-        tryAgain: 'Proovi uuesti'
-    },
     menu: {
         title: 'Menüü',
         settings: 'Seaded',
@@ -333,7 +330,8 @@ export default {
         submitting: 'Esitamine...',
         processing: 'Töötlemine',
         completed: 'Lõpetatud',
-        backToSettings: 'Tagasi seadetesse'
+        backToSettings: 'Tagasi seadetesse',
+        tryAgain: 'Proovi uuesti'
     },
     auth: {
         login: 'Logi sisse',
