@@ -403,10 +403,7 @@ const getStatusIcon = (status) => {
                                     <span class="text-ex-black1 dark:text-dark-ex-black3">
                                         {{ isPublicWithMissingParty ? getMissingPartyDisplay.name : (transaction.buyer?.name || 'N/A') }}
                                     </span>
-                                    <div v-if="!isPublicWithMissingParty && transaction.buyer" class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
-                                        {{ transaction.buyer.phone }}
-                                    </div>
-                                    <div v-else-if="isPublicWithMissingParty" class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                                    <div v-if="isPublicWithMissingParty" class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                                         {{ $t('transaction.publicTransaction') }}
                                     </div>
                                 </span>

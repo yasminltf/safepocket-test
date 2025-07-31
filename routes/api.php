@@ -26,6 +26,9 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/chats', [ChatController::class, 'apiIndex'])->name('api.chats.index');
     Route::get('/chat/{transactionId}/messages', [ChatController::class, 'getMessages'])->name('api.chat.messages');
 
+    // Support routes
+    Route::get('/support/{ticket}/messages', [App\Http\Controllers\SupportController::class, 'getMessages'])->name('api.support.messages');
+
     // FCM Token management
     Route::post('/user/fcm-token', [FcmTokenController::class, 'store'])->name('api.fcm-token.store');
     Route::delete('/user/fcm-token', [FcmTokenController::class, 'destroy'])->name('api.fcm-token.destroy');

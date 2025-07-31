@@ -316,7 +316,7 @@ const canExpandStep = () => {
                                         <Icon name="verify" size="sm" />
                                     </div>
                                 </div>
-                                <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.buyer.phone }}</div>
+
                             </div>
                         </div>
                         <!-- Anonymous buyer for public transactions -->
@@ -376,7 +376,7 @@ const canExpandStep = () => {
                                         <Icon name="verify" size="sm" />
                                     </div>
                                 </div>
-                                <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.seller.phone }}</div>
+
                             </div>
                         </div>
                         <!-- Anonymous seller for public transactions -->
