@@ -114,6 +114,16 @@ class SupportController extends Controller
             'user_id' => Auth::id()
         ]);
 
+        // Return JSON response for AJAX requests
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Support ticket created successfully',
+                'ticket_id' => $ticket->id
+            ]);
+        }
+
+        // Return redirect for regular form submissions
         return redirect()->route('support.show', $ticket);
     }
 
@@ -140,5 +150,49 @@ class SupportController extends Controller
         ]);
 
         return back();
+    }
+
+    /**
+     * Get messages for a support ticket (API endpoint for polling)
+     */
+    public function getMessages(SupportTicket $ticket)
+    {
+        $this->authorize('view', $ticket);
+
+        // Mark messages as read for the current user
+        $ticket->messages()
+            ->where('user_id', '!=', Auth::id())
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+
+        // Load messages with user data
+        $ticket->load(['messages.user']);
+
+        // Format messages for frontend
+        $messages = $ticket->messages->map(function ($message) {
+            return [
+                'id' => $message->id,
+                'content' => $message->content,
+                'user_id' => $message->user_id,
+                'user' => [
+                    'id' => $message->user->id,
+                    'name' => $message->user->name,
+                    'avatar' => $message->user->avatar,
+                ],
+                'created_at' => $message->created_at->toISOString(),
+                'is_mine' => $message->user_id === Auth::id(),
+            ];
+        });
+
+        return response()->json([
+            'messages' => $messages,
+            'ticket' => [
+                'id' => $ticket->id,
+                'title' => $ticket->title,
+                'status' => $ticket->status,
+                'category' => $ticket->category,
+                'priority' => $ticket->priority,
+            ]
+        ]);
     }
 } 

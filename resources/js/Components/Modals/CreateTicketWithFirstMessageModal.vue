@@ -35,11 +35,11 @@
             <div class="pt-4">
                  <button 
                     type="submit" 
-                    :disabled="form.processing"
+                    :disabled="isSubmitting"
                     class="w-full bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl hover:bg-ex-success/90 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
-                    <div v-if="form.processing" class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                    {{ form.processing ? $t('common.submitting') : $t('support.submit_ticket') }}
+                    <div v-if="isSubmitting" class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                    {{ isSubmitting ? $t('common.submitting') : $t('support.submit_ticket') }}
                 </button>
             </div>
         </form>
@@ -51,8 +51,9 @@ import { useForm, usePage, router } from '@inertiajs/vue3';
 import BaseModal from './BaseModal.vue';
 import InputError from '@/Components/InputError.vue';
 import ToastService from '@/Services/ToastService.js';
-import { watch, onMounted } from 'vue';
+import { watch, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import axios from 'axios';
 
 const { t } = useI18n();
 const page = usePage();
@@ -73,6 +74,9 @@ const form = useForm({
     support_priority_id: '',
     content: props.message || '',
 });
+
+// AJAX submission state
+const isSubmitting = ref(false);
 
 // Initialize form with props when they become available
 onMounted(() => {
@@ -155,6 +159,12 @@ const submit = async () => {
             return;
         }
         
+        if (isSubmitting.value) {
+            return; // Prevent double submission
+        }
+        
+        isSubmitting.value = true;
+        
         console.log('Submitting ticket with data:', {
             title: form.title,
             category_id: form.support_category_id,
@@ -162,31 +172,55 @@ const submit = async () => {
             content: form.content
         });
         
-        await form.post(route('support.store'), {
-            preserveScroll: true,
-            onSuccess: () => {
-                console.log('Ticket created successfully');
-                ToastService.success(t('support.ticket_created_successfully'));
-                emit('close');
-                // The backend will handle the redirect to the ticket page
-            },
-            onError: (errors) => {
-                console.error('Support ticket creation errors:', errors);
-                if (errors && typeof errors === 'object') {
-                    // Handle validation errors from backend
-                    ToastService.error(t('support.ticket_creation_failed'));
-                } else {
-                    // Handle network or other errors
-                    ToastService.error(t('support.ticket_creation_failed'));
-                }
-            },
-            onFinish: () => {
-                console.log('Form submission finished');
+        // Prepare form data
+        const formData = new FormData();
+        formData.append('title', form.title);
+        formData.append('content', form.content);
+        formData.append('support_category_id', form.support_category_id);
+        formData.append('support_priority_id', form.support_priority_id);
+        formData.append('_token', document.querySelector('meta[name="csrf-token"]').getAttribute('content'));
+        
+        // Make AJAX request
+        const response = await axios.post(route('support.store'), formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+                'Accept': 'application/json',
             }
         });
+        
+        console.log('Ticket created successfully:', response.data);
+        ToastService.success(t('support.ticket_created_successfully'));
+        
+        // Close modal
+        emit('close');
+        
+        // Redirect to the ticket conversation page
+        if (response.data.ticket_id) {
+            window.location.href = route('support.show', response.data.ticket_id);
+        } else {
+            // Fallback redirect
+            window.location.href = route('support.index');
+        }
+        
     } catch (error) {
-        console.error('Unexpected error during ticket creation:', error);
-        ToastService.error(t('support.ticket_creation_failed'));
+        console.error('Error creating support ticket:', error);
+        
+        if (error.response?.data?.errors) {
+            // Handle validation errors
+            const errors = error.response.data.errors;
+            Object.keys(errors).forEach(field => {
+                form.setError(field, errors[field][0]);
+            });
+            ToastService.error(t('support.validation.fix_errors'));
+        } else if (error.response?.data?.message) {
+            // Handle server error message
+            ToastService.error(error.response.data.message);
+        } else {
+            // Handle network or other errors
+            ToastService.error(t('support.ticket_creation_failed'));
+        }
+    } finally {
+        isSubmitting.value = false;
     }
 };
 </script>
