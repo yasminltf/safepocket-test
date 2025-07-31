@@ -30,34 +30,35 @@ class RebuildFrontendAssets extends Command
 
         // Check if we're running in Docker environment
         if (file_exists('/.dockerenv') || getenv('DOCKER_ENV')) {
-            $this->info('Detected Docker environment, clearing frontend cache...');
+            $this->info('Detected Docker environment, running deploy script...');
             
-            // In Docker, we clear the frontend cache by removing the public volume
-            // This will force the frontend assets to be rebuilt on next request
-            $publicPath = public_path();
-            $cssPath = $publicPath . '/css';
-            $jsPath = $publicPath . '/js';
+            // Run the deploy script which handles frontend cache clearing
+            $deployScriptPath = base_path('deploy.sh');
             
-            // Remove compiled assets directories
-            if (is_dir($cssPath)) {
-                $this->info('Clearing CSS cache...');
-                $this->removeDirectory($cssPath);
+            if (!file_exists($deployScriptPath)) {
+                $errorMessage = 'Deploy script not found at: ' . $deployScriptPath;
+                Log::error($errorMessage);
+                $this->error($errorMessage);
+                return 1;
             }
             
-            if (is_dir($jsPath)) {
-                $this->info('Clearing JS cache...');
-                $this->removeDirectory($jsPath);
+            $this->info('Executing deploy script...');
+            
+            // Execute the deploy script
+            $output = [];
+            $returnCode = 0;
+            
+            exec("bash {$deployScriptPath} 2>&1", $output, $returnCode);
+            
+            if ($returnCode !== 0) {
+                $errorMessage = 'Deploy script failed: ' . implode("\n", $output);
+                Log::error($errorMessage);
+                $this->error($errorMessage);
+                return 1;
             }
             
-            // Clear any cached manifest files
-            $manifestPath = $publicPath . '/build';
-            if (is_dir($manifestPath)) {
-                $this->info('Clearing build manifest...');
-                $this->removeDirectory($manifestPath);
-            }
-            
-            $this->info('Frontend cache cleared successfully!');
-            $this->info('Note: Frontend assets will be rebuilt on next request.');
+            $this->info('Deploy script executed successfully!');
+            $this->info('Frontend cache cleared and services restarted.');
             
         } else {
             // Local development environment
@@ -89,27 +90,5 @@ class RebuildFrontendAssets extends Command
         return 0;
     }
 
-    /**
-     * Recursively remove a directory and its contents.
-     */
-    private function removeDirectory(string $path): void
-    {
-        if (!is_dir($path)) {
-            return;
-        }
 
-        $files = array_diff(scandir($path), ['.', '..']);
-        
-        foreach ($files as $file) {
-            $filePath = $path . '/' . $file;
-            
-            if (is_dir($filePath)) {
-                $this->removeDirectory($filePath);
-            } else {
-                unlink($filePath);
-            }
-        }
-        
-        rmdir($path);
-    }
 }
