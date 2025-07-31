@@ -192,7 +192,7 @@ const canExpandStep = () => {
                                 <Icon name="verify" size="sm" />
                             </div>
                         </div>
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.buyer.phone }}</div>
+
                     </div>
                 </div>
                 <div class="font-semibold" :class="getPaymentStatusClass()">
