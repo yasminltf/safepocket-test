@@ -20,6 +20,10 @@ const props = defineProps(
         settings: {
             type: Object,
             required: true,
+        },
+        footerPages: {
+          type: Object,
+          required: true
         }
     }
 );
@@ -74,37 +78,43 @@ const sections = ref([
         component: 'Hero',
         props: { settings: props.settings.hero_section },
         events: {},
-        object: null
+        object: null,
+        zIndex: 10
     },
     {
         component: 'TransactionPath',
         props: { settings: props.settings.transaction_section },
         events: {},
-        object: null
+        object: null,
+        zIndex: 9
     },
     {
         component: 'PaymentMethods',
         props: { settings: props.settings.payment_section },
         events: {},
-        object: null
+        object: null,
+        zIndex: 8
     },
     {
         component: 'Features',
         props: { settings: props.settings.features_section },
         events: {},
-        object: null
+        object: null,
+        zIndex: 7
     },
     {
         component: 'Faq',
         props: { settings: props.settings.faq_section },
         events: {toggleFaq},
-        object: null
+        object: null,
+        zIndex: 6
     },
     {
         component: 'Final',
-        props: { settings: props.settings.contact_section },
+        props: { settings: props.settings.contact_section, footerPages: props.footerPages },
         events: {},
-        object: null
+        object: null,
+        zIndex: 5
     }
 ]);
 

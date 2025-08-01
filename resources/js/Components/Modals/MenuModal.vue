@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { router } from '@inertiajs/vue3';
 import BaseModal from '@/Components/Modals/BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
@@ -25,23 +25,55 @@ const menuItems = [
         icon: 'setting-2',
         route: 'profile.settings'
     },
-    {
-        id: 'agreement',
-        name: 'menu.userAgreement',
-        icon: 'judge',
-        route: 'agreement'
-    },
-    {
-        id: 'privacy',
-        name: 'menu.privacyPolicy',
-        icon: 'security-2',
-        route: 'privacy'
-    }
 ];
 
-const handleItemClick = (routeName) => {
+onMounted(async () => {
+
+    const csrfToken = await getValidCsrfToken();
+    if (!csrfToken) {
+      console.error('CSRF token not found');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('_token', csrfToken);
+
+    const response = await fetch(route('pages.index'), {
+        method: 'GET',
+        headers: {
+          'X-CSRF-TOKEN': csrfToken,
+          'Accept': 'application/json',
+        },
+    });
+
+    if (response.ok)
+    {
+        const data = await response.json();
+
+        if (data.length > 0)
+        {
+            data.forEach((page) => {
+                const item = {
+                    id: page.slug,
+                    name: 'menu.'+page.slug.replace('-', '_'),
+                    icon: 'notepad',
+                    route: 'page',
+                    slug: page.slug
+                };
+                menuItems.push(item);
+            });
+        }
+    }
+});
+
+const handleItemClick = (routeName, slug) => {
     emit('update:show', false);
-    router.visit(route(routeName));
+
+    if (slug)
+      router.visit(route(routeName, {slug: slug}));
+
+    else
+      router.visit(route(routeName));
 };
 
 const handleSignOut = async (remember) => {
@@ -96,8 +128,8 @@ const version = new Date().getFullYear();
         <div class="bg-white dark:bg-dark-ex-white rounded-t-3xl p-6 space-y-6">
             <!-- Menu Items -->
             <div class="space-y-3">
-                <button v-for="item in menuItems" :key="item.id" 
-                    @click="handleItemClick(item.route)"
+                <button v-for="item in menuItems" :key="item.id"
+                    @click="handleItemClick(item.route, item?.slug)"
                     class="w-full flex justify-between font-semibold border-b border-ex-gray2 dark:border-dark-ex-gray2 items-center gap-4 px-4 py-3 hover:bg-ex-gray1 dark:hover:bg-dark-ex-gray1 text-ex-black1 dark:text-dark-ex-black3">
                     <div class="text-ex-gray5 dark:text-dark-ex-gray5 flex items-center gap-4">
                         <Icon :name="item.icon" size="2xl" />

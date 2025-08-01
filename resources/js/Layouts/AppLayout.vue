@@ -35,13 +35,15 @@ const { isDark } = useDarkMode();
 // Initialize push notifications
 const { isSupported, isPermissionGranted, initialize } = usePushNotifications();
 
+const staticPages = ref([]);
+
 // Initialize notification polling
-const { 
-    showPopup, 
-    currentNotification, 
-    startPolling, 
-    stopPolling, 
-    closePopup 
+const {
+    showPopup,
+    currentNotification,
+    startPolling,
+    stopPolling,
+    closePopup
 } = useNotificationPolling();
 const { getValidCsrfToken } = useCsrfToken();
 
@@ -52,6 +54,41 @@ onMounted(async () => {
         setTimeout(async () => {
             await startPolling();
         }, 1000);
+    }
+
+    const csrfToken = await getValidCsrfToken();
+    if (!csrfToken) {
+      console.error('CSRF token not found');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('_token', csrfToken);
+
+    const response = await fetch(route('pages.index'), {
+      method: 'GET',
+      headers: {
+        'X-CSRF-TOKEN': csrfToken,
+        'Accept': 'application/json',
+      },
+    });
+
+    if (response.ok)
+    {
+      const data = await response.json();
+
+      if (data.length > 0)
+      {
+        data.forEach((page) => {
+          const item = {
+            name: 'common.'+page.slug.replace('-', '_'),
+            icon: 'paper',
+            slug: page.slug
+          };
+
+          staticPages.value.push(item);
+        });
+      }
     }
 });
 
@@ -145,7 +182,7 @@ const handleLogout = async () => {
                 <nav class="flex-1">
                     <ul class="space-y-4">
                         <li v-for="item in DesktopMenuItems" :key="item.name">
-                            <Link :href="item.route" 
+                            <Link :href="item.route"
                                 class="flex items-center justify-between px-4 py-3 rounded-xl hover:bg-ex-gray1 dark:hover:bg-ex-black2 text-ex-gray5 dark:text-ex-gray0 hover:text-ex-black1 dark:hover:text-ex-white group">
                                 <div class="flex items-center">
                                     <Icon :name="$page.url.startsWith(item.url) ? item.activeIcon : item.icon" size="2xl" />
@@ -165,20 +202,17 @@ const handleLogout = async () => {
                         <Icon name="Profile-3" size="2xl" />
                         <span v-if="!isCollapsed" class="ml-3">{{ t('common.profile') }}</span>
                     </Link>
-                    <Link :href="route('agreement')" class="flex items-center px-4 py-3 rounded-xl hover:bg-ex-gray1 dark:hover:bg-ex-black2 text-ex-gray5 dark:text-ex-gray0 hover:text-ex-black1 dark:hover:text-ex-white group">
-                        <Icon name="judge" size="2xl" />
-                        <span v-if="!isCollapsed" class="ml-3">{{ t('common.userAgreement') }}</span>
-                    </Link>
-                    <Link :href="route('privacy')" class="flex items-center px-4 py-3 rounded-xl hover:bg-ex-gray1 dark:hover:bg-ex-black2 text-ex-gray5 dark:text-ex-gray0 hover:text-ex-black1 dark:hover:text-ex-white group">
-                        <Icon name="security" size="2xl" />
-                        <span v-if="!isCollapsed" class="ml-3">{{ t('common.privacyPolicy') }}</span>
+                    <Link v-for="page in staticPages" :key="page.slug"
+                        :href="route('page', {slug: page.slug})" class="flex items-center px-4 py-3 rounded-xl hover:bg-ex-gray1 dark:hover:bg-ex-black2 text-ex-gray5 dark:text-ex-gray0 hover:text-ex-black1 dark:hover:text-ex-white group">
+                        <Icon name="notepad" size="2xl" />
+                        <span v-if="!isCollapsed" class="ml-3">{{ t(page.name) }}</span>
                     </Link>
                     <Link @click="handleLogout" class="flex text-ex-error dark:text-ex-error items-center px-4 py-3 rounded-xl hover:bg-ex-gray1 dark:hover:bg-ex-black2 dark:text-ex-error hover:text-ex-black1 dark:hover:text-ex-error group">
                         <Icon name="Logout-3" size="2xl" />
                         <span v-if="!isCollapsed" class="ml-3">{{ t('signOut.signOut') }}</span>
                     </Link>
 
-                    <button @click="toggleCollapse" 
+                    <button @click="toggleCollapse"
                         class="flex items-center px-4 py-3 rounded-xl hover:bg-ex-gray1 dark:hover:bg-ex-black2 text-ex-gray5 dark:text-ex-gray0 hover:text-ex-black1 dark:hover:text-ex-white">
                         <Icon :name="isCollapsed ? 'arrow-right-2' : 'arrow-left-2'" size="2xl" />
                         <span v-if="!isCollapsed" class="ml-3">{{ t('common.collapse') }}</span>
@@ -212,12 +246,12 @@ const handleLogout = async () => {
         <UpdatePrompt />
         <ToastContainer />
         <PushNotificationPrompt />
-        
+
         <!-- Notification Popup -->
-        <NotificationPopup 
-            :show="showPopup" 
-            :notification="currentNotification" 
-            @close="closePopup" 
+        <NotificationPopup
+            :show="showPopup"
+            :notification="currentNotification"
+            @close="closePopup"
         />
     </div>
 </template>

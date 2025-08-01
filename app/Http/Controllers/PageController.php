@@ -19,4 +19,22 @@ class PageController extends Controller
             ]
         );
     }
+
+    public function getStaticPages()
+    {
+        $pages = Page::all();
+        $response = [];
+
+        if ($pages)
+        {
+            foreach ($pages as $page)
+            {
+                $response[] = [
+                    'slug' => $page->slug,
+                ];
+            }
+        }
+
+        return response()->json($response);
+    }
 }

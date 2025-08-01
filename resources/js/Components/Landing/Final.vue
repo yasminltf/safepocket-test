@@ -185,7 +185,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
         <!-- Footer -->
         <footer class="absolute bottom-0 left-0 right-0 backdrop-blur-xl pb-2.5 z-10">
             <div class="container mx-auto px-4">
-                <div class="max-w-[1200px] mx-auto flex flex-col md:flex-row items-center justify-between gap-8 md:gap-0">
+                <div class="mx-auto flex flex-col md:flex-row items-center justify-center gap-8 md:gap-0">
                     <!-- Left Side - Logo and Text -->
                     <div class="flex items-center gap-4 border-b md:border-b-0 md:border-r border-[#1E1E1E]/10 pb-4 md:pb-0 md:pr-8">
                         <img src="/images/logo.svg" alt="SafePocket" class="h-12" />
@@ -202,26 +202,30 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     <!-- Middle - Newsletter -->
                     <div class="flex flex-col items-center gap-6 border-b md:border-b-0 md:border-r border-[#1E1E1E]/10 pb-4 md:pb-0 md:px-8">
                         <div class="relative">
-                            <Label>
+                            <div>
                                 <span class="text-[#1E1E1E] font-semibold">{{ lang.landing.footer.newsletter }}</span>
                                 <span class="text-[#1E1E1E]/60 text-sm ml-2">{{ lang.landing.footer.newsletterSubtext }}</span>
-                            </Label>
-                            <input
-                                type="email"
-                                :placeholder="lang.landing.footer.newsletterPlaceholder"
-                                class="w-[300px] mt-2 border border-[#1E1E1E]/10 rounded-2xl pl-6 pr-32 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60"
-                            />
-                            <button class="absolute right-2 top-1/2 -translate-y-1/2 bg-[#FF9900] text-white rounded-xl px-6 py-2 font-semibold hover:bg-[#e68a00] transition-colors">
-                                {{ lang.landing.footer.subscribe }}
-                            </button>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <input
+                                    type="email"
+                                    :placeholder="lang.landing.footer.newsletterPlaceholder"
+                                    class="w-[300px] mt-2 border border-[#1E1E1E]/10 rounded-2xl pl-6 pr-32 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60"
+                                />
+                                <button class="bg-[#FF9900] text-white ml-[30px] rounded-xl px-6 py-2 font-semibold hover:bg-[#e68a00] transition-colors">
+                                  {{ lang.landing.footer.subscribe }}
+                                </button>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Right Side - Links -->
-                    <div class="flex items-center gap-6 px-8">
-                        <a href="#" class="text-[#1E1E1E]/60 hover:text-[#1E1E1E] transition-colors text-sm font-medium">{{ lang.landing.footer.support }}</a>
-                        <a href="#" class="text-[#1E1E1E]/60 hover:text-[#1E1E1E] transition-colors text-sm font-medium">{{ lang.landing.footer.terms }}</a>
-                        <a href="#" class="text-[#1E1E1E]/60 hover:text-[#1E1E1E] transition-colors text-sm font-medium">{{ lang.landing.footer.about }}</a>
+                    <div class="flex items-center gap-6 px-8 flex-wrap">
+                        <a  v-for="page in footerPages" :key="page.slug"
+                            :href="route('page', {slug: page.slug})"
+                            class="text-[#1E1E1E]/60 hover:text-[#1E1E1E] transition-colors text-sm font-medium">
+                          {{ lang.landing.footer[page.name] ?? page.label }}
+                        </a>
                     </div>
                 </div>
 
@@ -350,10 +354,12 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         <button type="submit" class="flex w-[113px] h-[55px] items-center justify-center bg-[linear-gradient(0deg,#F4AB0B,#F4AB0B),linear-gradient(0deg,#F4970B,#F4970B)] rounded-[10px] text-white font-bold text-[14px]">{{ lang.landing.footer.subscribe }}</button>
                     </form>
                 </div>
-                <div class="flex items-center justify-start gap-5">
-                    <a href="#" class="text-[12px] font-normal text-black">{{ lang.landing.footer.support }}</a>
-                    <a href="#" class="text-[12px] font-normal text-black">{{ lang.landing.footer.terms }}</a>
-                    <a href="#" class="text-[12px] font-normal text-black">{{ lang.landing.footer.about }}</a>
+                <div class="flex items-center justify-start gap-5 flex-wrap">
+                    <a  v-for="page in footerPages" :key="page.slug"
+                        :href="route('page', {slug: page.slug})"
+                        class="text-[12px] font-normal text-black">
+                      {{ lang.landing.footer[page.name] ?? page.label }}
+                    </a>
                 </div>
             </div>
             <div class="flex items-end justify-center w-full font-medium text-[12px] text-black">

@@ -16,6 +16,7 @@ use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Str;
 
 class LandingPage extends Page implements HasForms
 {
@@ -165,7 +166,8 @@ class LandingPage extends Page implements HasForms
                     FileUpload::make('icon')->label('Icon')->image()->disk('public')->live(onBlur: true),
                     $this->getTranslatableTextInput('title', 'Slide Title'),
                     $this->getTranslatableTextarea('description', 'Slide Description'),
-                ])->grid(1)->collapsible()->cloneable(),
+                ])->grid(1)->collapsible()->cloneable()
+                ->itemLabel(fn (array $state): ?string => $state['title']['en'] ?? null),
         ];
     }
 
@@ -254,7 +256,8 @@ class LandingPage extends Page implements HasForms
                 Repeater::make('faq_section.faqs')->schema([
                     $this->getTranslatableTextInput('question', 'Question'),
                     $this->getTranslatableTextarea('answer', 'Answer'),
-                ])->collapsible()->cloneable(),
+                ])->collapsible()->cloneable()
+                    ->itemLabel(fn (array $state): ?string => Str::words($state['question']['en'], 7) ?? null),
             ])
         ];
     }
@@ -272,7 +275,8 @@ class LandingPage extends Page implements HasForms
             Repeater::make('contact_section.socials')->schema([
                 FileUpload::make('icon')->label('Platform Icon')->disk('public')->live(onBlur: true),
                 TextInput::make('link')->label('Full URL')->url()->live(onBlur: true),
-            ])->grid(2)->collapsible()->cloneable(),
+            ])->grid(2)->collapsible()->cloneable()
+                ->itemLabel(fn (array $state): ?string => $state['link'] ?? null),
         ];
     }
 

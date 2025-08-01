@@ -9,6 +9,7 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\AgreementController;
 use App\Http\Controllers\PrivacyController;
+use App\Models\Page;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -67,12 +68,14 @@ Route::get('/', function () {
 
                 return $settingsArray;
             },
+            'footerPages' => Page::select('slug')->get()->toArray()
         ]
     );
 });
 
 // Public legal routes
 Route::get('/page/{slug}', [PageController::class, 'handle'])->name('page');
+Route::get('/pages/index', [PageController::class, 'getStaticPages'])->name('pages.index');
 
 //Route::get('/agreement', [PageController::class, 'handle'])->name('agreement');
 //Route::get('/privacy-policy', [PageController::class, 'handle'])->name('privacy-policy');
