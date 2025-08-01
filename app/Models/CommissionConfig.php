@@ -15,6 +15,7 @@ class CommissionConfig extends Model
         'minimum_fee',
         'is_active',
         'sort_order',
+        'effective_from',
     ];
 
     protected $casts = [
@@ -23,6 +24,7 @@ class CommissionConfig extends Model
         'platform_fee_rate' => 'decimal:4',
         'minimum_fee' => 'decimal:2',
         'is_active' => 'boolean',
+        'effective_from' => 'datetime',
     ];
 
     /**
@@ -30,11 +32,23 @@ class CommissionConfig extends Model
      */
     public static function getPlatformFeeRate(float $amount): float
     {
+        return static::getPlatformFeeRateForDate($amount, now());
+    }
+
+    /**
+     * Get the platform fee rate for a given transaction amount and date
+     */
+    public static function getPlatformFeeRateForDate(float $amount, $transactionDate): float
+    {
         $config = static::where('is_active', true)
             ->where('min_amount', '<=', $amount)
             ->where(function ($query) use ($amount) {
                 $query->where('max_amount', '>=', $amount)
                       ->orWhereNull('max_amount');
+            })
+            ->where(function ($query) use ($transactionDate) {
+                $query->where('effective_from', '<=', $transactionDate)
+                      ->orWhereNull('effective_from');
             })
             ->orderBy('sort_order')
             ->first();
@@ -47,11 +61,23 @@ class CommissionConfig extends Model
      */
     public static function calculatePlatformFee(float $amount): float
     {
+        return static::calculatePlatformFeeForDate($amount, now());
+    }
+
+    /**
+     * Calculate platform fee for a given transaction amount and date
+     */
+    public static function calculatePlatformFeeForDate(float $amount, $transactionDate): float
+    {
         $config = static::where('is_active', true)
             ->where('min_amount', '<=', $amount)
             ->where(function ($query) use ($amount) {
                 $query->where('max_amount', '>=', $amount)
                       ->orWhereNull('max_amount');
+            })
+            ->where(function ($query) use ($transactionDate) {
+                $query->where('effective_from', '<=', $transactionDate)
+                      ->orWhereNull('effective_from');
             })
             ->orderBy('sort_order')
             ->first();
@@ -76,15 +102,41 @@ class CommissionConfig extends Model
     }
 
     /**
+     * Get all active configs for a specific date ordered by sort order
+     */
+    public static function getActiveConfigsForDate($transactionDate)
+    {
+        return static::where('is_active', true)
+            ->where(function ($query) use ($transactionDate) {
+                $query->where('effective_from', '<=', $transactionDate)
+                      ->orWhereNull('effective_from');
+            })
+            ->orderBy('sort_order')
+            ->get();
+    }
+
+    /**
      * Get config for a specific amount range
      */
     public static function getConfigForAmount(float $amount)
+    {
+        return static::getConfigForAmountAndDate($amount, now());
+    }
+
+    /**
+     * Get config for a specific amount range and date
+     */
+    public static function getConfigForAmountAndDate(float $amount, $transactionDate)
     {
         return static::where('is_active', true)
             ->where('min_amount', '<=', $amount)
             ->where(function ($query) use ($amount) {
                 $query->where('max_amount', '>=', $amount)
                       ->orWhereNull('max_amount');
+            })
+            ->where(function ($query) use ($transactionDate) {
+                $query->where('effective_from', '<=', $transactionDate)
+                      ->orWhereNull('effective_from');
             })
             ->orderBy('sort_order')
             ->first();

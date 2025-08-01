@@ -89,6 +89,17 @@ class CommissionConfigResource extends Resource
                             ->helperText('Minimum platform fee amount in EUR'),
                     ])
                     ->columns(2),
+
+                Section::make('Effective Date')
+                    ->schema([
+                        Forms\Components\DateTimePicker::make('effective_from')
+                            ->label('Effective From')
+                            ->helperText('When this configuration becomes active. Leave empty to apply immediately to all transactions.')
+                            ->timezone('UTC')
+                            ->displayFormat('Y-m-d H:i')
+                            ->native(false),
+                    ])
+                    ->columns(1),
             ]);
     }
 
@@ -116,6 +127,11 @@ class CommissionConfigResource extends Resource
                 TextColumn::make('minimum_fee')
                     ->money('EUR')
                     ->sortable(),
+                
+                TextColumn::make('effective_from')
+                    ->dateTime()
+                    ->sortable()
+                    ->formatStateUsing(fn ($state) => $state ? $state->format('Y-m-d H:i') : 'Immediate'),
                 
                 ToggleColumn::make('is_active')
                     ->label('Active'),

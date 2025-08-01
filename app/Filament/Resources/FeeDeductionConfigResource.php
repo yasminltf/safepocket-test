@@ -42,6 +42,17 @@ class FeeDeductionConfigResource extends Resource
                             ->helperText('Select who will pay the platform fee for transactions'),
                     ])
                     ->columns(1),
+
+                Section::make('Effective Date')
+                    ->schema([
+                        Forms\Components\DateTimePicker::make('effective_from')
+                            ->label('Effective From')
+                            ->helperText('When this configuration becomes active. Leave empty to apply immediately to all transactions.')
+                            ->timezone('UTC')
+                            ->displayFormat('Y-m-d H:i')
+                            ->native(false),
+                    ])
+                    ->columns(1),
             ]);
     }
 
@@ -64,6 +75,11 @@ class FeeDeductionConfigResource extends Resource
                         'both' => 'info',
                         default => 'gray',
                     }),
+                
+                TextColumn::make('effective_from')
+                    ->dateTime()
+                    ->sortable()
+                    ->formatStateUsing(fn ($state) => $state ? $state->format('Y-m-d H:i') : 'Immediate'),
                 
                 TextColumn::make('updated_at')
                     ->dateTime()

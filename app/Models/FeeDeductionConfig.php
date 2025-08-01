@@ -8,6 +8,11 @@ class FeeDeductionConfig extends Model
 {
     protected $fillable = [
         'fee_paid_by',
+        'effective_from',
+    ];
+
+    protected $casts = [
+        'effective_from' => 'datetime',
     ];
 
     /**
@@ -15,7 +20,22 @@ class FeeDeductionConfig extends Model
      */
     public static function getCurrentConfig()
     {
-        return static::first() ?? static::create(['fee_paid_by' => 'buyer']);
+        return static::getConfigForDate(now());
+    }
+
+    /**
+     * Get the fee deduction configuration for a specific date
+     */
+    public static function getConfigForDate($transactionDate)
+    {
+        $config = static::where(function ($query) use ($transactionDate) {
+            $query->where('effective_from', '<=', $transactionDate)
+                  ->orWhereNull('effective_from');
+        })
+        ->orderBy('effective_from', 'desc')
+        ->first();
+
+        return $config ?? static::create(['fee_paid_by' => 'buyer']);
     }
 
     /**
@@ -23,7 +43,15 @@ class FeeDeductionConfig extends Model
      */
     public static function getFeePaidBy(): string
     {
-        $config = static::getCurrentConfig();
+        return static::getFeePaidByForDate(now());
+    }
+
+    /**
+     * Get who pays the fee for a specific date
+     */
+    public static function getFeePaidByForDate($transactionDate): string
+    {
+        $config = static::getConfigForDate($transactionDate);
         return $config->fee_paid_by;
     }
 

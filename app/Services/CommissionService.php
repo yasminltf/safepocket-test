@@ -12,11 +12,19 @@ class CommissionService
      */
     public static function calculateCommission(float $amount, $user = null): float
     {
-        // Get platform fee from CommissionConfig based on transaction amount
-        $platformFee = CommissionConfig::calculatePlatformFee($amount);
+        return self::calculateCommissionForDate($amount, now(), $user);
+    }
+
+    /**
+     * Calculate commission based on transaction amount and date using the new tiered system
+     */
+    public static function calculateCommissionForDate(float $amount, $transactionDate, $user = null): float
+    {
+        // Get platform fee from CommissionConfig based on transaction amount and date
+        $platformFee = CommissionConfig::calculatePlatformFeeForDate($amount, $transactionDate);
         
         // Get fee deduction config to determine who pays
-        $feeDeductionConfig = FeeDeductionConfig::getCurrentConfig();
+        $feeDeductionConfig = FeeDeductionConfig::getConfigForDate($transactionDate);
         
         // For now, return the full platform fee (will be split based on who pays in other methods)
         return $platformFee;
@@ -27,7 +35,15 @@ class CommissionService
      */
     public static function calculateBuyerCommission(float $amount): float
     {
-        $platformFee = CommissionConfig::calculatePlatformFee($amount);
+        return self::calculateBuyerCommissionForDate($amount, now());
+    }
+
+    /**
+     * Calculate buyer commission (what buyer pays) for a specific date
+     */
+    public static function calculateBuyerCommissionForDate(float $amount, $transactionDate): float
+    {
+        $platformFee = CommissionConfig::calculatePlatformFeeForDate($amount, $transactionDate);
         $buyerPercentage = FeeDeductionConfig::getBuyerFeePercentage();
         
         return $platformFee * $buyerPercentage;
@@ -38,7 +54,15 @@ class CommissionService
      */
     public static function calculateSellerCommission(float $amount): float
     {
-        $platformFee = CommissionConfig::calculatePlatformFee($amount);
+        return self::calculateSellerCommissionForDate($amount, now());
+    }
+
+    /**
+     * Calculate seller commission (what seller pays) for a specific date
+     */
+    public static function calculateSellerCommissionForDate(float $amount, $transactionDate): float
+    {
+        $platformFee = CommissionConfig::calculatePlatformFeeForDate($amount, $transactionDate);
         $sellerPercentage = FeeDeductionConfig::getSellerFeePercentage();
         
         return $platformFee * $sellerPercentage;
@@ -52,10 +76,11 @@ class CommissionService
         $productPrice = (float) $transaction->product->price;
         $shippingCompany = $transaction->shippingCompany ?? $transaction->deliveryDetails?->shippingCompany;
         $shippingPrice = $shippingCompany ? (float) $shippingCompany->price : 0;
+        $transactionDate = $transaction->created_at;
         
-        // Calculate commissions based on new system
-        $buyerCommission = self::calculateBuyerCommission($productPrice);
-        $sellerCommission = self::calculateSellerCommission($productPrice);
+        // Calculate commissions based on new system using transaction date
+        $buyerCommission = self::calculateBuyerCommissionForDate($productPrice, $transactionDate);
+        $sellerCommission = self::calculateSellerCommissionForDate($productPrice, $transactionDate);
         
         $shippingCost = 0;
         
@@ -87,7 +112,7 @@ class CommissionService
             'sellerCommission' => $sellerCommission,
             'total' => $total,
             'shippingPaidBy' => $transaction->shipping_cost_on,
-            'feePaidBy' => FeeDeductionConfig::getFeePaidBy()
+            'feePaidBy' => FeeDeductionConfig::getFeePaidByForDate($transactionDate)
         ];
     }
 
@@ -99,9 +124,10 @@ class CommissionService
         $productPrice = (float) $transaction->product->price;
         $shippingCompany = $transaction->shippingCompany ?? $transaction->deliveryDetails?->shippingCompany;
         $shippingPrice = $shippingCompany ? (float) $shippingCompany->price : 0;
+        $transactionDate = $transaction->created_at;
         
-        // Calculate seller commission
-        $sellerCommission = self::calculateSellerCommission($productPrice);
+        // Calculate seller commission using transaction date
+        $sellerCommission = self::calculateSellerCommissionForDate($productPrice, $transactionDate);
         
         // Seller always gets the product price minus their commission
         $sellerAmount = $productPrice - $sellerCommission;
@@ -131,9 +157,10 @@ class CommissionService
         $productPrice = (float) $transaction->product->price;
         $shippingCompany = $transaction->shippingCompany ?? $transaction->deliveryDetails?->shippingCompany;
         $shippingPrice = $shippingCompany ? (float) $shippingCompany->price : 0;
+        $transactionDate = $transaction->created_at;
         
-        // Calculate seller commission
-        $sellerCommission = self::calculateSellerCommission($productPrice);
+        // Calculate seller commission using transaction date
+        $sellerCommission = self::calculateSellerCommissionForDate($productPrice, $transactionDate);
         
         // For seller display when shipping is paid by buyer
         $total = $productPrice + $shippingPrice - $sellerCommission;
@@ -144,7 +171,7 @@ class CommissionService
             'sellerCommission' => $sellerCommission,
             'total' => $total,
             'shippingPaidBy' => $transaction->shipping_cost_on,
-            'feePaidBy' => FeeDeductionConfig::getFeePaidBy()
+            'feePaidBy' => FeeDeductionConfig::getFeePaidByForDate($transactionDate)
         ];
     }
 
