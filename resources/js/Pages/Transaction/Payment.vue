@@ -59,7 +59,7 @@ const shippingCost = computed(() => {
 });
 
 const fee = computed(() => {
-    return props.transaction.paymentBreakdown?.commission || 0;
+    return props.transaction.paymentBreakdown?.buyerCommission || 0;
 });
 
 const totalAmount = computed(() => {
@@ -203,8 +203,8 @@ const formatPrice = (price) => {
                             </span>
                         </div>
 
-                        <!-- Fee -->
-                        <div class="flex items-center justify-between">
+                        <!-- Fee (Only show if greater than 0) -->
+                        <div v-if="fee > 0" class="flex items-center justify-between">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.fee') }}:</span>
                             <span class="text-ex-white dark:text-dark-ex-black4 font-bold text-xl">
                                 {{ formatPrice(fee) }}

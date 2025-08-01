@@ -3,6 +3,10 @@
 namespace App\Providers;
 
 use App\Models\SupportTicket;
+use App\Models\CommissionConfig;
+use App\Models\FeeDeductionConfig;
+use App\Observers\CommissionConfigObserver;
+use App\Observers\FeeDeductionConfigObserver;
 use App\Policies\SupportTicketPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Vite;
@@ -31,5 +35,9 @@ class AppServiceProvider extends ServiceProvider
         }
         
         Gate::policy(SupportTicket::class, SupportTicketPolicy::class);
+
+        // Register observers
+        CommissionConfig::observe(CommissionConfigObserver::class);
+        FeeDeductionConfig::observe(FeeDeductionConfigObserver::class);
     }
 }

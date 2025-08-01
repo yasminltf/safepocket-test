@@ -10,6 +10,7 @@ use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\AgreementController;
 use App\Http\Controllers\PrivacyController;
 use App\Models\Page;
+use App\Http\Controllers\TermsController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -85,12 +86,16 @@ Route::get('/pages/index', [PageController::class, 'getStaticPages'])->name('pag
 //Route::get('/dispute-policy', [PageController::class, 'handle'])->name('dispute-policy');
 //Route::get('/shipping-responsibility', [PageController::class, 'handle'])->name('shipping-responsibility');
 
+// Terms and conditions routes
+Route::get('/terms/accept', [TermsController::class, 'show'])->name('terms.accept');
+Route::post('/terms/accept', [TermsController::class, 'accept'])->name('terms.accept');
+
 // CSRF token refresh route
 Route::get('/csrf-token', function () {
     return response()->json(['token' => csrf_token()]);
 })->name('csrf.token');
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'terms.accepted'])->group(function () {
     // Main routes
     Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');
 

@@ -516,7 +516,7 @@ class TransactionController extends Controller
         $formattedTransaction['fees'] = [
             'productPrice' => number_format($paymentBreakdown['productPrice'], 2),
             'shippingCost' => number_format($paymentBreakdown['shippingCost'], 2),
-            'platformFee' => number_format($paymentBreakdown['commission'], 2),
+            'platformFee' => number_format($paymentBreakdown['buyerCommission'], 2),
             'total' => number_format($paymentBreakdown['total'], 2)
         ];
 
@@ -923,7 +923,7 @@ class TransactionController extends Controller
                     $this->cancelPendingInvoices($transaction->id, $user->id);
 
                     // Commission is paid by buyer, not deducted from seller
-                    $commission = $paymentBreakdown['commission'];
+                    $commission = $paymentBreakdown['buyerCommission'];
 
                     // Process buyer's payment
                     $buyerBalanceBefore = $user->balance;
@@ -2109,9 +2109,9 @@ class TransactionController extends Controller
                 'receipt_path' => $transaction->shipping->receipt_path,
                 'shipped_at' => $transaction->shipping->shipped_at?->format('Y-m-d H:i'),
             ] : null,
-            // Add payment breakdown for buyers and sellers (when shipping is paid by buyer)
+            // Add payment breakdown for buyers and sellers
             'paymentBreakdown' => $isBuyer ? \App\Services\CommissionService::calculatePaymentBreakdown($transaction, $user) : 
-                ($transaction->shipping_cost_on === 'buyer' ? \App\Services\CommissionService::calculateSellerPaymentBreakdown($transaction, $user) : null),
+                \App\Services\CommissionService::calculateSellerPaymentBreakdown($transaction, $user),
         ];
     }
 
@@ -2494,6 +2494,9 @@ class TransactionController extends Controller
             // Credit seller's wallet and send notification
             $sellerPayout = CommissionService::calculateSellerPayout($transaction);
             $sellerAmount = $sellerPayout['sellerReceives'];
+            
+            // Calculate seller commission for display
+            $sellerCommission = CommissionService::calculateSellerCommission($transaction->product->price);
 
             // Credit seller's wallet
             $sellerBalanceBefore = $seller->balance ?? 0;
@@ -2513,7 +2516,8 @@ class TransactionController extends Controller
                 'metadata' => [
                     'seller_payout' => $sellerPayout,
                     'buyer_name' => $buyer->name(),
-                    'shipping_paid_by' => $transaction->shipping_cost_on
+                    'shipping_paid_by' => $transaction->shipping_cost_on,
+                    'seller_commission_deducted' => $sellerCommission
                 ],
                 'processed_at' => now()
             ]);
@@ -2536,6 +2540,7 @@ class TransactionController extends Controller
                     'product_price' => $sellerPayout['productPrice'],
                     'shipping_cost' => $sellerPayout['shippingCost'],
                     'shipping_paid_by' => $sellerPayout['shippingPaidBy'],
+                    'seller_commission_deducted' => $sellerCommission,
                     'transaction_type' => 'seller_payout'
                 ]
             ]);
@@ -2551,8 +2556,8 @@ class TransactionController extends Controller
                 ]);
             }
 
-            // Send wallet credit notification to seller
-            $this->createWalletCreditNotification($seller, $transaction);
+            // Send wallet credit notification to seller with commission info
+            $this->createWalletCreditNotification($seller, $transaction, $sellerAmount, $sellerCommission);
 
             $successMessage = 'Delivery confirmed successfully.';
             return $request->expectsJson()
