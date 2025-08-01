@@ -1,11 +1,12 @@
 <script setup>
-import { ref, provide, onMounted, onUnmounted } from 'vue';
+import { ref, provide, onMounted, onUnmounted, watch } from 'vue';
 import Icon from '@/Components/Icon.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { useDarkMode } from '@/composables/useDarkMode';
 import { useI18n } from 'vue-i18n';
 import { usePushNotifications } from '@/composables/usePushNotifications';
 import { useNotificationPolling } from '@/composables/useNotificationPolling';
+import { useCsrfToken } from '@/composables/useCsrfToken';
 import UpdatePrompt from '@/Components/UpdatePrompt.vue';
 import ToastContainer from '@/Components/ToastContainer.vue';
 import PushNotificationPrompt from '@/Components/PushNotificationPrompt.vue';
@@ -42,10 +43,28 @@ const {
     stopPolling, 
     closePopup 
 } = useNotificationPolling();
+const { getValidCsrfToken } = useCsrfToken();
 
-// Start polling when component mounts
-onMounted(() => {
-    startPolling();
+// Start polling when component mounts (only if user is authenticated)
+onMounted(async () => {
+    if ($page.props.auth?.user) {
+        // Add a delay to ensure authentication is complete
+        setTimeout(async () => {
+            await startPolling();
+        }, 1000);
+    }
+});
+
+// Watch for authentication changes
+watch(() => $page.props.auth?.user, async (user) => {
+    if (user) {
+        // Add a delay to ensure authentication is complete
+        setTimeout(async () => {
+            await startPolling();
+        }, 1000);
+    } else {
+        stopPolling();
+    }
 });
 
 // Stop polling when component unmounts
@@ -65,8 +84,47 @@ const menuItems = [
 const DesktopMenuItems = menuItems.filter(item => item.showOnDesktop);
 const MobileMenuItems = menuItems.filter(item => item.showOnMobile);
 
-const handleLogout = () => {
-    router.post(route('logout'));
+const handleLogout = async () => {
+    try {
+        // Get valid CSRF token
+        const csrfToken = await getValidCsrfToken();
+        if (!csrfToken) {
+            console.error('CSRF token not found');
+            return;
+        }
+
+        // Prepare form data
+        const formData = new FormData();
+        formData.append('_token', csrfToken);
+
+        // Make AJAX request
+        const response = await fetch(route('logout'), {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Accept': 'application/json',
+            },
+            body: formData
+        });
+
+        if (response.ok) {
+            // Success - redirect to login
+            const data = await response.json();
+            if (data.redirect) {
+                window.location.href = data.redirect;
+            } else {
+                window.location.href = route('login');
+            }
+        } else {
+            console.error('Logout failed:', response.status);
+            // Fallback to direct redirect
+            window.location.href = route('login');
+        }
+    } catch (error) {
+        console.error('Logout error:', error);
+        // Fallback to direct redirect
+        window.location.href = route('login');
+    }
 };
 
 </script>

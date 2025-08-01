@@ -82,6 +82,11 @@ Route::get('/page/{slug}', [PageController::class, 'handle'])->name('page');
 //Route::get('/dispute-policy', [PageController::class, 'handle'])->name('dispute-policy');
 //Route::get('/shipping-responsibility', [PageController::class, 'handle'])->name('shipping-responsibility');
 
+// CSRF token refresh route
+Route::get('/csrf-token', function () {
+    return response()->json(['token' => csrf_token()]);
+})->name('csrf.token');
+
 Route::middleware(['auth'])->group(function () {
     // Main routes
     Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');

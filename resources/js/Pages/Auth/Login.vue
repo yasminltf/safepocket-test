@@ -4,6 +4,7 @@ import { Link, useForm, router, usePage } from '@inertiajs/vue3';
 import Icon from '@/Components/Icon.vue';
 import TextInput from '@/Components/TextInput.vue';
 import PWAInstallPrompt from '@/Components/PWAInstallPrompt.vue';
+import { useCsrfToken } from '@/composables/useCsrfToken';
 
 // Add language imports
 import enLang from '@/lang/en.js';
@@ -65,6 +66,7 @@ const getCurrentLanguageFlag = () => {
 
 // Get the CSRF token from page props
 const page = usePage();
+const { getValidCsrfToken } = useCsrfToken();
 
 onMounted(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -110,11 +112,18 @@ const loginForm = useForm({
     remember: false,
 });
 
+// Password visibility state
+const showPassword = ref(false);
+
 const signupForm = useForm({
     email: '',
     password: '',
     password_confirmation: '',
 });
+
+// Signup password visibility states
+const showSignupPassword = ref(false);
+const showSignupPasswordConfirmation = ref(false);
 
 const checkCantSubmit = () => {
     return !signupForm.email ||
@@ -122,16 +131,54 @@ const checkCantSubmit = () => {
      !signupForm.password_confirmation;
 };
 
-const loginSubmit = () => {
-    loginForm.post(route('login'), {
-        onSuccess: () => {
-            // The server will handle the redirect using redirect()->intended()
-            // This will redirect to the intended URL if available, otherwise to dashboard
-        },
-        onError: () => {
+const loginSubmit = async () => {
+    try {
+        // Get valid CSRF token
+        const csrfToken = await getValidCsrfToken();
+        if (!csrfToken) {
+            console.error('CSRF token not found');
+            return;
+        }
+
+        // Prepare form data
+        const formData = new FormData();
+        formData.append('email', loginForm.email);
+        formData.append('password', loginForm.password);
+        formData.append('remember', loginForm.remember ? '1' : '0');
+        formData.append('_token', csrfToken);
+
+        // Make AJAX request
+        const response = await fetch(route('login'), {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Accept': 'application/json',
+            },
+            body: formData
+        });
+
+        if (response.ok) {
+            // Success - redirect to the response location or dashboard
+            const data = await response.json();
+            if (data.redirect) {
+                window.location.href = data.redirect;
+            } else {
+                window.location.href = route('dashboard');
+            }
+        } else if (response.status === 422) {
+            // Validation errors
+            const errors = await response.json();
+            loginForm.setError(errors.errors);
+            loginForm.reset('password');
+        } else {
+            // Other errors
+            console.error('Login failed:', response.status);
             loginForm.reset('password');
         }
-    });
+    } catch (error) {
+        console.error('Login error:', error);
+        loginForm.reset('password');
+    }
 };
 
 const signupSubmit = () => {
@@ -151,9 +198,8 @@ const backToSignup = () => {
     showVerificationMessage.value = false;
 };
 
-const togglePasswordVisibility = (inputId) => {
-    const input = document.getElementById(inputId);
-    input.type = input.type === 'password' ? 'text' : 'password';
+const togglePasswordVisibility = () => {
+    showPassword.value = !showPassword.value;
 };
 
 // Function to handle Google SSO
@@ -243,7 +289,7 @@ const handleFacebookAuth = () => {
                                 />
                             </div>
                             <div v-if="loginForm.errors.email" class="text-ex-error text-sm mt-1">
-                                {{ loginForm.errors.email }}
+                                {{ Array.isArray(loginForm.errors.email) ? loginForm.errors.email[0] : loginForm.errors.email }}
                             </div>
                         </div>
 
@@ -258,14 +304,22 @@ const handleFacebookAuth = () => {
                                 </div>
                                 <input 
                                     v-model="loginForm.password" 
-                                    type="password" 
+                                    :type="showPassword ? 'text' : 'password'" 
                                     :placeholder="lang.auth.enterPassword" 
-                                    class="w-full bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-4 py-4 placeholder-ex-gray5 border border-ex-black1 focus:outline-none focus:border-ex-info"
+                                    class="w-full bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-12 py-4 placeholder-ex-gray5 border border-ex-black1 focus:outline-none focus:border-ex-info"
                                     required
                                 />
+                                <!-- Password visibility toggle button -->
+                                <button 
+                                    type="button"
+                                    @click="togglePasswordVisibility"
+                                    class="absolute right-4 top-1/2 -translate-y-1/2 text-ex-gray5 hover:text-ex-black1 dark:hover:text-ex-white transition-colors"
+                                >
+                                    <Icon :name="showPassword ? 'eye-slash' : 'eye'" size="xl" />
+                                </button>
                             </div>
                             <div v-if="loginForm.errors.password" class="text-ex-error text-sm mt-1">
-                                {{ loginForm.errors.password }}
+                                {{ Array.isArray(loginForm.errors.password) ? loginForm.errors.password[0] : loginForm.errors.password }}
                             </div>
                         </div>
                     </div>
@@ -353,24 +407,65 @@ const handleFacebookAuth = () => {
                             required
                             :error="signupForm.errors.email"
                         />
-                        <TextInput
-                            v-model="signupForm.password"
-                            label="Password"
-                            type="password"
-                            placeholder="Enter your password"
-                            icon="lock-7"
-                            required
-                            :error="signupForm.errors.password"
-                        />
-                        <TextInput
-                            v-model="signupForm.password_confirmation"
-                            label="Confirm Password"
-                            type="password"
-                            placeholder="Confirm your password"
-                            icon="lock-7"
-                            required
-                            :error="signupForm.errors.password_confirmation"
-                        />
+                        <!-- Password Field -->
+                        <div class="space-y-2">
+                            <label class="block text-ex-black1 dark:text-ex-white text-lg">{{ lang.settings.password }}</label>
+                            <div class="relative">
+                                <div class="absolute left-4 top-1/2 -translate-y-1/2">
+                                    <div class="text-ex-gray5">
+                                        <Icon name="lock-7" size="2xl" />
+                                    </div>
+                                </div>
+                                <input 
+                                    v-model="signupForm.password" 
+                                    :type="showSignupPassword ? 'text' : 'password'" 
+                                    placeholder="Enter your password" 
+                                    class="w-full bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-12 py-4 placeholder-ex-gray5 border border-ex-black1 focus:outline-none focus:border-ex-info"
+                                    required
+                                />
+                                <!-- Password visibility toggle button -->
+                                <button 
+                                    type="button"
+                                    @click="showSignupPassword = !showSignupPassword"
+                                    class="absolute right-4 top-1/2 -translate-y-1/2 text-ex-gray5 hover:text-ex-black1 dark:hover:text-ex-white transition-colors"
+                                >
+                                    <Icon :name="showSignupPassword ? 'eye-slash' : 'eye'" size="xl" />
+                                </button>
+                            </div>
+                            <div v-if="signupForm.errors.password" class="text-ex-error text-sm mt-1">
+                                {{ Array.isArray(signupForm.errors.password) ? signupForm.errors.password[0] : signupForm.errors.password }}
+                            </div>
+                        </div>
+
+                        <!-- Confirm Password Field -->
+                        <div class="space-y-2">
+                            <label class="block text-ex-black1 dark:text-ex-white text-lg">{{ lang.settings.confirmNewPassword }}</label>
+                            <div class="relative">
+                                <div class="absolute left-4 top-1/2 -translate-y-1/2">
+                                    <div class="text-ex-gray5">
+                                        <Icon name="lock-7" size="2xl" />
+                                    </div>
+                                </div>
+                                <input 
+                                    v-model="signupForm.password_confirmation" 
+                                    :type="showSignupPasswordConfirmation ? 'text' : 'password'" 
+                                    placeholder="Confirm your password" 
+                                    class="w-full bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-12 py-4 placeholder-ex-gray5 border border-ex-black1 focus:outline-none focus:border-ex-info"
+                                    required
+                                />
+                                <!-- Password visibility toggle button -->
+                                <button 
+                                    type="button"
+                                    @click="showSignupPasswordConfirmation = !showSignupPasswordConfirmation"
+                                    class="absolute right-4 top-1/2 -translate-y-1/2 text-ex-gray5 hover:text-ex-black1 dark:hover:text-ex-white transition-colors"
+                                >
+                                    <Icon :name="showSignupPasswordConfirmation ? 'eye-slash' : 'eye'" size="xl" />
+                                </button>
+                            </div>
+                            <div v-if="signupForm.errors.password_confirmation" class="text-ex-error text-sm mt-1">
+                                {{ Array.isArray(signupForm.errors.password_confirmation) ? signupForm.errors.password_confirmation[0] : signupForm.errors.password_confirmation }}
+                            </div>
+                        </div>
                         <button
                             type="submit"
                             class="w-full bg-ex-success text-ex-white rounded-xl py-3 font-semibold disabled:opacity-50"

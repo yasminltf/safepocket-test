@@ -634,10 +634,6 @@ const paymentBreakdown = computed(() => {
                                 <span class="text-ex-success dark:text-dark-ex-success text-sm">
                                     ID: {{ formatUserId(transaction.buyer.id) }}
                                 </span>
-                                <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">|</span>
-                                <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
-                                    {{ transaction.buyer.phone }}
-                                </span>
                             </div>
                         </div>
                     </div>
@@ -691,10 +687,6 @@ const paymentBreakdown = computed(() => {
                             <div class="flex items-center gap-2">
                                 <span class="text-ex-success dark:text-dark-ex-success text-sm">
                                     ID: {{ formatUserId(transaction.seller.id) }}
-                                </span>
-                                <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">|</span>
-                                <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
-                                    {{ transaction.seller.phone }}
                                 </span>
                             </div>
                         </div>

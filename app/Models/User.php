@@ -185,10 +185,43 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             return false;
         }
         
-        // Check if user has at least one bank account (no status field exists)
-        $hasBankAccount = $this->bankAccounts()->exists();
-        
-        return $config->can_withdraw_funds && $hasBankAccount;
+        return $config->can_withdraw_funds;
+    }
+
+    /**
+     * Get detailed withdrawal requirements and missing items
+     */
+    public function getWithdrawalRequirements()
+    {
+        $requirements = [
+            'can_withdraw' => false,
+            'current_level' => $this->user_level ?? 'starter',
+            'required_level' => 'advanced',
+            'missing_requirements' => [],
+            'verification_status' => [
+                'email' => $this->email_verified_at !== null,
+                'phone' => $this->phoneVerification && $this->phoneVerification->verified,
+                'biometric' => $this->verification && $this->verification->verification_status === 'approved',
+                'address' => $this->verificationAddress && $this->verificationAddress->isApproved(),
+            ]
+        ];
+
+        // Check if user can withdraw at current level
+        if ($this->canWithdrawFunds()) {
+            $requirements['can_withdraw'] = true;
+            return $requirements;
+        }
+
+        // User cannot withdraw, check what's missing for advanced level
+        if (!$requirements['verification_status']['biometric']) {
+            $requirements['missing_requirements'][] = 'biometric';
+        }
+
+        if (!$requirements['verification_status']['address']) {
+            $requirements['missing_requirements'][] = 'address';
+        }
+
+        return $requirements;
     }
 
     public function getMaxTransactionAmount()
@@ -264,8 +297,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         
         $totalTransactions = $allTransactions->count();
         $successfulTransactions = $allTransactions->whereIn('status', [
-            \App\TransactionStatus::DELIVERED->value,
-            \App\TransactionStatus::COMPLETED->value
+            \App\TransactionStatus::DELIVERED->value
         ])->count();
         
         $successRate = $totalTransactions > 0 ? ($successfulTransactions / $totalTransactions) * 100 : 0;

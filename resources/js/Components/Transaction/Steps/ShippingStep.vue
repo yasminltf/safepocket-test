@@ -205,7 +205,7 @@ const canExpandStep = () => {
                                 <Icon name="verify" size="sm" />
                             </div>
                         </div>
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ transaction.seller.phone }}</div>
+
                     </div>
                 </div>
                 <div class="font-semibold" :class="getShippingStatusClass()">
@@ -396,12 +396,7 @@ const canExpandStep = () => {
                                 </span>
                             </div>
                             
-                            <div class="flex justify-between items-center">
-                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('profile.addressDetails.phone') }}:</span>
-                                <span class="text-ex-black1 dark:text-dark-ex-black1">
-                                    {{ transaction.delivery_details.recipient_phone }}
-                                </span>
-                            </div>
+
                         </div>
                         
                         <!-- Divider -->
@@ -455,12 +450,7 @@ const canExpandStep = () => {
                                 </span>
                             </div>
                             
-                            <div class="flex justify-between items-center" v-if="transaction.delivery_details.shipping_company.phone">
-                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('chat.steps.shippingPhone') }}:</span>
-                                <span class="text-ex-black1 dark:text-dark-ex-black1">
-                                    {{ transaction.delivery_details.shipping_company.phone }}
-                                </span>
-                            </div>
+
                             
                             <div class="flex justify-between items-center" v-if="transaction.delivery_details.shipping_company.website">
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('chat.steps.shippingWebsite') }}:</span>

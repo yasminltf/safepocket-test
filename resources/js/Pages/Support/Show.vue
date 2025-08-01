@@ -15,7 +15,7 @@
                         </div>
                         <div>
                             <h2 class="font-bold text-ex-black1 dark:text-dark-ex-black3">{{ headerTitle }}</h2>
-                            <p v-if="isExistingTicket" class="text-xs text-ex-gray4 dark:text-dark-ex-gray5">{{ ticket.category.name }}</p>
+                            <p v-if="isExistingTicket" class="text-xs text-ex-gray4 dark:text-dark-ex-gray5">{{ currentTicket.category.name }}</p>
                         </div>
                     </div>
                 </div>
@@ -31,9 +31,9 @@
                         <div class="text-ex-gray4 dark:text-dark-ex-gray5">
                             <Icon name="edit-square" size="xl" />
                         </div>
-                        <span class="font-semibold text-ex-black1 dark:text-dark-ex-black3">{{ ticket.title }}</span>
+                        <span class="font-semibold text-ex-black1 dark:text-dark-ex-black3">{{ currentTicket.title }}</span>
                     </div>
-                    <span class="font-semibold text-ex-gray4 dark:text-dark-ex-gray5">{{ ticket.priority.name }}</span>
+                    <span class="font-semibold text-ex-gray4 dark:text-dark-ex-gray5">{{ currentTicket.priority.name }}</span>
                 </div>
             </div>
 
@@ -46,7 +46,14 @@
                     </div>
                 </div>
                 <div v-else class="space-y-6">
-                    <div v-for="message in ticket.messages" :key="message.id" :class="['flex flex-col', message.is_mine ? 'items-end' : 'items-start']">
+                    <!-- Loading indicator -->
+                    <div v-if="pollingLoading && currentMessages.length === 0" class="flex justify-center">
+                        <div class="text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="loading" size="xl" class="animate-spin" />
+                        </div>
+                    </div>
+                    
+                    <div v-for="message in currentMessages" :key="message.id" :class="['flex flex-col', message.is_mine ? 'items-end' : 'items-start']">
                          <div class="flex items-center gap-2 mb-2" :class="{'flex-row-reverse': message.is_mine}">
                              <img :src="message.user.avatar || '/images/profile/default.png'" class="w-8 h-8 rounded-full" :alt="message.user.name"/>
                              <span class="text-sm text-ex-black1 dark:text-dark-ex-black3">{{ message.user.name }}</span>
@@ -58,8 +65,8 @@
                             </div>
                         </div>
                     </div>
-                     <!-- System Message -->
-                    <div class="flex justify-center">
+                     <!-- System Message - Only show if no admin has replied -->
+                    <div v-if="!hasAdminReplied" class="flex justify-center">
                         <div class="bg-ex-black1 border border-dashed border-dark-600 rounded-lg p-4 text-center text-sm max-w-sm">
                             <div class="font-bold text-ex-warning mb-2">{{ $t('support.waiting_for_supporter_title') }}</div>
                             <p class="text-gray-400">{{ $t('support.waiting_for_supporter_message') }}</p>
@@ -99,13 +106,14 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted } from 'vue';
+import { computed, ref, onMounted, onUnmounted, watch } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import CreateTicketWithFirstMessageModal from '@/Components/Modals/CreateTicketWithFirstMessageModal.vue';
 import Icon from '@/Components/Icon.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { useI18n } from 'vue-i18n';
+import { useSupportTicketPolling } from '@/composables/useSupportTicketPolling';
 
 const { t } = useI18n();
 
@@ -127,17 +135,77 @@ const replyForm = useForm({
 
 const messageInput = ref('');
 
-// Pre-populate message if coming from chat
+// Polling setup
+const {
+    messages: polledMessages,
+    ticket: polledTicket,
+    loading: pollingLoading,
+    error: pollingError,
+    isPolling,
+    startPolling,
+    stopPolling,
+    fetchMessages,
+    updateLastMessageId,
+    reset
+} = useSupportTicketPolling();
+
+// Use polled data if available, otherwise use props
+const currentTicket = computed(() => polledTicket.value || props.ticket);
+const currentMessages = computed(() => {
+    if (isExistingTicket.value && polledMessages.value.length > 0) {
+        return polledMessages.value;
+    }
+    return props.ticket?.messages || [];
+});
+
+// Check if admin has replied (any message not from the current user)
+const hasAdminReplied = computed(() => {
+    if (!currentMessages.value || currentMessages.value.length === 0) {
+        return false;
+    }
+    
+    // Check if there's any message that's not from the current user
+    return currentMessages.value.some(message => !message.is_mine);
+});
+
+// Start polling when component mounts and ticket exists
 onMounted(() => {
-    // Removed auto-filling of message - users should write their own message
+    if (isExistingTicket.value && props.ticket?.id) {
+        console.log('Starting support ticket polling for ticket:', props.ticket.id);
+        startPolling(props.ticket.id);
+    }
+});
+
+// Stop polling when component unmounts
+onUnmounted(() => {
+    if (isPolling.value) {
+        console.log('Stopping support ticket polling');
+        stopPolling();
+    }
+});
+
+// Watch for ticket changes
+watch(() => props.ticket?.id, (newTicketId) => {
+    if (newTicketId) {
+        console.log('Ticket changed, starting polling for:', newTicketId);
+        stopPolling();
+        startPolling(newTicketId);
+    } else {
+        console.log('No ticket, stopping polling');
+        stopPolling();
+    }
 });
 
 const submitReply = () => {
     replyForm.content = messageInput.value;
-    replyForm.post(route('support.reply', { ticket: props.ticket.id }), {
+    replyForm.post(route('support.reply', { ticket: currentTicket.value.id }), {
         onSuccess: () => {
             replyForm.reset('content');
             messageInput.value = '';
+            // Refresh messages after sending
+            if (isExistingTicket.value) {
+                fetchMessages(currentTicket.value.id);
+            }
         },
         preserveScroll: true,
     });
@@ -155,6 +223,22 @@ const handleSend = () => {
 
 const formattedTime = (datetime) => {
     const date = new Date(datetime);
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+    const now = new Date();
+    const isToday = date.toDateString() === now.toDateString();
+    const isYesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000).toDateString() === date.toDateString();
+    
+    if (isToday) {
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+    } else if (isYesterday) {
+        return `Yesterday ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}`;
+    } else {
+        return date.toLocaleDateString([], { 
+            month: 'short', 
+            day: 'numeric',
+            hour: '2-digit', 
+            minute: '2-digit', 
+            hour12: false 
+        });
+    }
 };
 </script>

@@ -67,7 +67,7 @@ class SocialiteController extends Controller
                         'email_verified_at' => now(), // Google accounts are already verified
                         'name' => $googleUser->getName(),
                     ]);
-                    
+
                     // This is a first-time Google login for existing email user
                     $isFirstLogin = true;
                 } else {
@@ -94,7 +94,7 @@ class SocialiteController extends Controller
                         'social_provider' => 'google',
                         'level' => 'starter',
                     ]);
-                    
+
                     // This is a brand new user created via Google
                     $isFirstLogin = true;
                 }
@@ -137,6 +137,13 @@ class SocialiteController extends Controller
 
             // Track user device after successful login
             $deviceService->trackUserDevice($user, request());
+
+            // Clear any problematic intended URLs (like API endpoints)
+            $intendedUrl = session('url.intended');
+            if ($intendedUrl && (str_contains($intendedUrl, '/api/') || str_contains($intendedUrl, '/auth/'))) {
+                Log::info('Clearing problematic intended URL', ['url' => $intendedUrl]);
+                session()->forget('url.intended');
+            }
 
             // Redirect to intended URL or dashboard
             return redirect()->intended(route('dashboard'));
@@ -214,7 +221,7 @@ class SocialiteController extends Controller
                         'password' => Hash::make(Str::random(24)),
                         'level' => 'starter',
                     ]));
-                    
+
                     // This is a brand new user created via Facebook
                     $isFirstLoginFacebook = true;
                 }
@@ -244,7 +251,14 @@ class SocialiteController extends Controller
 
             $deviceService->trackUserDevice($user, request());
 
-            return redirect()->route('dashboard');
+            // Clear any problematic intended URLs (like API endpoints)
+            $intendedUrl = session('url.intended');
+            if ($intendedUrl && (str_contains($intendedUrl, '/api/') || str_contains($intendedUrl, '/auth/'))) {
+                Log::info('Clearing problematic intended URL', ['url' => $intendedUrl]);
+                session()->forget('url.intended');
+            }
+
+            return redirect()->intended(route('dashboard'));
 
         } catch (\Exception $e) {
             Log::error('Error in Facebook callback: ' . $e->getMessage());

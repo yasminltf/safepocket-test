@@ -13,6 +13,7 @@ use App\TransactionStatus;
 use Illuminate\Support\Facades\DB;
 use App\Models\WalletInvoice;
 use App\Mail\WalletInvoiceMail;
+use App\Mail\WithdrawalRequestMail;
 use Illuminate\Support\Facades\Mail;
 use App\Services\BrevoMailService;
 
@@ -27,10 +28,19 @@ class WalletController extends Controller
     {
         $user = Auth::user();
         
+        // Get transaction invoices (pending invoices) first
+        $pendingInvoices = \App\Models\TransactionInvoice::where('user_id', $user->id)
+            ->where('status', 'pending')
+            ->with(['transaction.product', 'transaction.seller'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
         // Get pending transactions (deals waiting for payment from this user)
+        // But exclude those that already have pending invoices
         $pendingDeals = Transaction::with(['buyer', 'seller.phoneVerification', 'product'])
             ->where('buyer_id', $user->id)
             ->where('status', TransactionStatus::ACCEPTED->value) // waiting for payment
+            ->whereNotIn('id', $pendingInvoices->pluck('transaction_id')) // Exclude transactions that have pending invoices
             ->get()
             ->map(function($transaction) {
                 return [
@@ -41,7 +51,14 @@ class WalletController extends Controller
                     'amount' => number_format($transaction->product->price, 2),
                     'type' => 'deal_payment',
                     'status' => 'pending',
-                    'product_name' => $transaction->product->title
+                    'product_name' => $transaction->product->title,
+                    'transaction_ref' => $transaction->reference_code,
+                    'description' => 'Payment for transaction #' . $transaction->reference_code . ' - ' . $transaction->product->title,
+                    'has_receipt' => false,
+                    'has_invoice' => false,
+                    'category' => $transaction->product->category?->name ?? 'N/A',
+                    'seller_name' => $transaction->seller->name,
+                    'product_price' => number_format($transaction->product->price, 2)
                 ];
             });
 
@@ -61,7 +78,14 @@ class WalletController extends Controller
                     'status' => 'pending',
                     'description' => $walletTx->description,
                     'has_receipt' => false,
-                    'has_invoice' => false
+                    'has_invoice' => false,
+                    'transaction_ref' => $walletTx->relatedTransaction?->reference_code ?? null,
+                    'product_name' => $walletTx->relatedTransaction?->product?->title ?? null,
+                    'category' => $walletTx->relatedTransaction?->product?->category?->name ?? null,
+                    'seller_name' => $walletTx->relatedTransaction?->seller?->name ?? null,
+                    'buyer_name' => $walletTx->relatedTransaction?->buyer?->name ?? null,
+                    'bank_details' => isset($walletTx->metadata['bank_name']) ? $walletTx->metadata['bank_name'] : null,
+                    'iban_last4' => isset($walletTx->metadata['iban']) ? substr($walletTx->metadata['iban'], -4) : null
                 ];
             });
 
@@ -85,35 +109,43 @@ class WalletController extends Controller
                     'description' => $walletTx->description,
                     'has_receipt' => $receipt ? true : false,
                     'receipt_number' => $receipt ? $receipt->receipt_number : null,
-                    'has_invoice' => false
+                    'has_invoice' => false,
+                    'transaction_ref' => $walletTx->relatedTransaction?->reference_code ?? null,
+                    'product_name' => $walletTx->relatedTransaction?->product?->title ?? null,
+                    'category' => $walletTx->relatedTransaction?->product?->category?->name ?? null,
+                    'seller_name' => $walletTx->relatedTransaction?->seller?->name ?? null,
+                    'buyer_name' => $walletTx->relatedTransaction?->buyer?->name ?? null,
+                    'bank_details' => isset($walletTx->metadata['bank_name']) ? $walletTx->metadata['bank_name'] : null,
+                    'iban_last4' => isset($walletTx->metadata['iban']) ? substr($walletTx->metadata['iban'], -4) : null,
+                    'payment_method' => isset($walletTx->metadata['payment_method']) ? $walletTx->metadata['payment_method'] : null
                 ];
             });
 
-        // Get transaction invoices (pending invoices)
-        $pendingInvoices = \App\Models\TransactionInvoice::where('user_id', $user->id)
-            ->where('status', 'pending')
-            ->with(['transaction.product', 'transaction.seller'])
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->map(function($invoice) {
-                return [
-                    'id' => 'invoice_' . $invoice->id,
-                    'name' => $invoice->transaction->seller->name,
-                    'phone' => $invoice->transaction->seller->phoneVerification?->phone_number ?? 'N/A',
-                    'date' => $invoice->created_at->format('Y M d H:i'),
-                    'amount' => number_format($invoice->amount, 2),
-                    'type' => 'transaction_invoice',
-                    'status' => 'pending',
-                    'description' => 'Invoice for transaction #' . $invoice->transaction->reference_code . ' - ' . $invoice->transaction->product->title,
-                    'has_receipt' => false,
-                    'has_invoice' => true,
-                    'invoice_number' => $invoice->invoice_number,
-                    'product_name' => $invoice->transaction->product->title
-                ];
-            });
+        // Map pending invoices to the same format
+        $pendingInvoicesMapped = $pendingInvoices->map(function($invoice) {
+            return [
+                'id' => 'invoice_' . $invoice->id,
+                'name' => $invoice->transaction->seller->name,
+                'phone' => $invoice->transaction->seller->phoneVerification?->phone_number ?? 'N/A',
+                'date' => $invoice->created_at->format('Y M d H:i'),
+                'amount' => number_format($invoice->amount, 2),
+                'type' => 'transaction_invoice',
+                'status' => 'pending',
+                'description' => 'Invoice for transaction #' . $invoice->transaction->reference_code . ' - ' . $invoice->transaction->product->title,
+                'has_receipt' => false,
+                'has_invoice' => true,
+                'invoice_number' => $invoice->invoice_number,
+                'product_name' => $invoice->transaction->product->title,
+                'transaction_ref' => $invoice->transaction->reference_code,
+                'category' => $invoice->transaction->product->category?->name ?? 'N/A',
+                'seller_name' => $invoice->transaction->seller->name,
+                'product_price' => number_format($invoice->transaction->product->price, 2),
+                'expires_at' => $invoice->expires_at?->format('Y M d H:i') ?? null
+            ];
+        });
 
         // Combine and format all transactions
-        $allTransactions = $pendingDeals->concat($pendingWalletTransactions)->concat($completedWalletTransactions)->concat($pendingInvoices)->sortByDesc('date')->values();
+        $allTransactions = $pendingDeals->concat($pendingWalletTransactions)->concat($completedWalletTransactions)->concat($pendingInvoicesMapped)->sortByDesc('date')->values();
 
         return Inertia::render('Wallet/Index', [
             'balance' => $user->balance,
@@ -142,6 +174,8 @@ class WalletController extends Controller
                     'Payment Received';
             case 'transaction_refund':
                 return 'Transaction Refund';
+            case 'withdrawal_refund':
+                return 'Withdrawal Refund';
             default:
                 return 'Wallet Transaction';
         }
@@ -217,8 +251,34 @@ class WalletController extends Controller
         
         // Check if user can withdraw based on verification level
         if (!$user->canWithdrawFunds()) {
+            $requirements = $user->getWithdrawalRequirements();
+            
+            $errorMessage = 'Withdrawal requires advanced verification level. ';
+            
+            if (!empty($requirements['missing_requirements'])) {
+                $missingItems = [];
+                foreach ($requirements['missing_requirements'] as $requirement) {
+                    switch ($requirement) {
+                        case 'biometric':
+                            $missingItems[] = 'biometric verification';
+                            break;
+                        case 'address':
+                            $missingItems[] = 'address verification';
+                            break;
+                    }
+                }
+                
+                if (count($missingItems) === 1) {
+                    $errorMessage .= 'Please complete your ' . $missingItems[0] . ' to access withdrawals.';
+                } else {
+                    $errorMessage .= 'Please complete your ' . implode(' and ', $missingItems) . ' to access withdrawals.';
+                }
+            } else {
+                $errorMessage .= 'Please upgrade your account to withdraw funds.';
+            }
+            
             return redirect()->route('wallet.index')->withErrors([
-                'withdraw' => 'Withdrawal is not available for your current verification level. Please upgrade your account to withdraw funds.'
+                'withdraw' => $errorMessage
             ]);
         }
         
@@ -239,8 +299,34 @@ class WalletController extends Controller
         
         // Check if user can withdraw based on verification level
         if (!$user->canWithdrawFunds()) {
+            $requirements = $user->getWithdrawalRequirements();
+            
+            $errorMessage = 'Withdrawal requires advanced verification level. ';
+            
+            if (!empty($requirements['missing_requirements'])) {
+                $missingItems = [];
+                foreach ($requirements['missing_requirements'] as $requirement) {
+                    switch ($requirement) {
+                        case 'biometric':
+                            $missingItems[] = 'biometric verification';
+                            break;
+                        case 'address':
+                            $missingItems[] = 'address verification';
+                            break;
+                    }
+                }
+                
+                if (count($missingItems) === 1) {
+                    $errorMessage .= 'Please complete your ' . $missingItems[0] . ' to access withdrawals.';
+                } else {
+                    $errorMessage .= 'Please complete your ' . implode(' and ', $missingItems) . ' to access withdrawals.';
+                }
+            } else {
+                $errorMessage .= 'Please upgrade your account to withdraw funds.';
+            }
+            
             return redirect()->route('wallet.index')->withErrors([
-                'withdraw' => 'Withdrawal is not available for your current verification level. Please upgrade your account to withdraw funds.'
+                'withdraw' => $errorMessage
             ]);
         }
         
@@ -264,7 +350,8 @@ class WalletController extends Controller
         }
 
         return Inertia::render('Wallet/PreWithdraw', [
-            'withdrawData' => $withdrawData
+            'withdrawData' => $withdrawData,
+            'pinEnabled' => $user->pin_enabled
         ]);
     }
 
@@ -280,9 +367,43 @@ class WalletController extends Controller
         
         // Check if user can withdraw based on verification level
         if (!$user->canWithdrawFunds()) {
+            $requirements = $user->getWithdrawalRequirements();
+            
+            $errorMessage = 'Withdrawal requires advanced verification level. ';
+            
+            if (!empty($requirements['missing_requirements'])) {
+                $missingItems = [];
+                foreach ($requirements['missing_requirements'] as $requirement) {
+                    switch ($requirement) {
+                        case 'biometric':
+                            $missingItems[] = 'biometric verification';
+                            break;
+                        case 'address':
+                            $missingItems[] = 'address verification';
+                            break;
+                    }
+                }
+                
+                if (count($missingItems) === 1) {
+                    $errorMessage .= 'Please complete your ' . $missingItems[0] . ' to access withdrawals.';
+                } else {
+                    $errorMessage .= 'Please complete your ' . implode(' and ', $missingItems) . ' to access withdrawals.';
+                }
+            } else {
+                $errorMessage .= 'Please upgrade your account to withdraw funds.';
+            }
+            
             return response()->json([
                 'success' => false,
-                'message' => 'Withdrawal is not available for your current verification level. Please upgrade your account to withdraw funds.'
+                'message' => $errorMessage
+            ], 403);
+        }
+        
+        // Check if user has PIN enabled
+        if (!$user->pin_enabled) {
+            return response()->json([
+                'success' => false,
+                'message' => 'PIN code is required for withdrawals. Please set up your PIN code first.'
             ], 403);
         }
         
@@ -347,6 +468,17 @@ class WalletController extends Controller
             // Update user balance immediately (deduct the amount)
             $user->balance = $balanceAfter;
             $user->save();
+
+            // Send withdrawal request email notification
+            try {
+                Mail::to($user->email)->send(new WithdrawalRequestMail($walletTransaction));
+            } catch (\Exception $e) {
+                \Log::error('Failed to send withdrawal request email', [
+                    'user_id' => $user->id,
+                    'withdrawal_id' => $walletTransaction->id,
+                    'error' => $e->getMessage()
+                ]);
+            }
 
             return response()->json([
                 'success' => true,

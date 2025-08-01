@@ -17,6 +17,7 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/transactions/recent-users', [TransactionController::class, 'recentUsers'])->name('transactions.recent-users');
     Route::get('/transactions/address/{role}/{partiesId}', [TransactionController::class, 'getAddresses'])->name('transactions.address');
     Route::get('/transactions/{referenceCode}', [TransactionController::class, 'apiShow'])->name('api.transactions.show');
+    Route::get('/transactions/{referenceCode}/history', [TransactionController::class, 'getHistory'])->name('api.transactions.history');
     Route::post('/transactions/{referenceCode}/ship', [TransactionController::class, 'ship'])->name('transactions.ship');
     Route::post('/transactions/{referenceCode}/confirm-delivery', [TransactionController::class, 'confirmDelivery'])->name('transaction.confirm-delivery');
     Route::get('/transaction-files/{path}', [TransactionController::class, 'downloadFile'])->name('api.transaction-files.download')->where('path', '.*');
@@ -24,6 +25,9 @@ Route::middleware(['web', 'auth'])->group(function () {
     // Chat routes
     Route::get('/chats', [ChatController::class, 'apiIndex'])->name('api.chats.index');
     Route::get('/chat/{transactionId}/messages', [ChatController::class, 'getMessages'])->name('api.chat.messages');
+
+    // Support routes
+    Route::get('/support/{ticket}/messages', [App\Http\Controllers\SupportController::class, 'getMessages'])->name('api.support.messages');
 
     // FCM Token management
     Route::post('/user/fcm-token', [FcmTokenController::class, 'store'])->name('api.fcm-token.store');
@@ -39,6 +43,14 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::post('/notifications/mark-read', [NotificationController::class, 'markAsRead']);
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead']);
     Route::post('/notifications/action', [NotificationController::class, 'handleAction']);
+
+    // Wallet routes
+    Route::get('/withdrawal-requirements', function () {
+        $user = Auth::user();
+        return response()->json([
+            'requirements' => $user->getWithdrawalRequirements()
+        ]);
+    })->name('api.withdrawal-requirements');
 });
 
 

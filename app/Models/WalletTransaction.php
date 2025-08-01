@@ -78,11 +78,27 @@ class WalletTransaction extends Model
     }
 
     /**
+     * Check if this is a payment received transaction.
+     */
+    public function isPaymentReceived(): bool
+    {
+        return $this->type === 'payment_received';
+    }
+
+    /**
+     * Check if this is a withdrawal refund transaction.
+     */
+    public function isWithdrawalRefund(): bool
+    {
+        return $this->type === 'withdrawal_refund';
+    }
+
+    /**
      * Get the formatted amount with sign.
      */
     public function getFormattedAmountAttribute(): string
     {
-        $sign = in_array($this->type, ['deposit', 'transaction_refund']) ? '+' : '-';
+        $sign = in_array($this->type, ['deposit', 'transaction_refund', 'payment_received', 'withdrawal_refund']) ? '+' : '-';
         return $sign . '€' . number_format(abs($this->amount), 2);
     }
 
@@ -96,6 +112,8 @@ class WalletTransaction extends Model
             'withdraw' => 'Withdrawal',
             'transaction_payment' => 'Transaction Payment',
             'transaction_refund' => 'Transaction Refund',
+            'payment_received' => 'Payment Received',
+            'withdrawal_refund' => 'Withdrawal Refund',
             default => ucfirst($this->type),
         };
     }
@@ -130,5 +148,21 @@ class WalletTransaction extends Model
     public function scopeWithdrawals($query)
     {
         return $query->where('type', 'withdraw');
+    }
+
+    /**
+     * Scope for payments received.
+     */
+    public function scopePaymentsReceived($query)
+    {
+        return $query->where('type', 'payment_received');
+    }
+
+    /**
+     * Scope for withdrawal refunds.
+     */
+    public function scopeWithdrawalRefunds($query)
+    {
+        return $query->where('type', 'withdrawal_refund');
     }
 }

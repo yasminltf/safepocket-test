@@ -15,6 +15,9 @@ class InvoicePdfService
      */
     public static function generateTransactionInvoicePdf(TransactionInvoice $invoice): string
     {
+        // Ensure relationships are loaded
+        $invoice->load(['user', 'transaction.product', 'transaction.seller', 'transaction.buyer', 'transaction.shippingCompany']);
+        
         $user = $invoice->user;
         $transaction = $invoice->transaction;
         $companyInfo = company_info();
@@ -35,17 +38,27 @@ class InvoicePdfService
             'paymentBreakdown' => $invoice->metadata['payment_breakdown'] ?? null,
         ];
 
-        $pdf = Pdf::loadView('pdfs.transaction-invoice', $data);
-        $pdf->setPaper('A4', 'portrait');
-        
-        // Generate filename
-        $filename = 'transaction-invoice-' . $invoice->invoice_number . '.pdf';
-        
-        // Save to storage
-        $path = 'invoices/transaction/' . $filename;
-        Storage::put($path, $pdf->output());
-        
-        return $path;
+        try {
+            $pdf = Pdf::loadView('pdfs.transaction-invoice', $data);
+            $pdf->setPaper('A4', 'portrait');
+            
+            // Generate filename
+            $filename = 'transaction-invoice-' . $invoice->invoice_number . '.pdf';
+            
+            // Save to storage
+            $path = 'invoices/transaction/' . $filename;
+            Storage::put($path, $pdf->output());
+            
+            return $path;
+        } catch (\Exception $e) {
+            \Log::error('Failed to generate transaction invoice PDF', [
+                'invoice_id' => $invoice->id,
+                'invoice_number' => $invoice->invoice_number,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            throw $e;
+        }
     }
 
     /**

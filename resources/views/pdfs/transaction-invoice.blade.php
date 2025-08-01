@@ -312,7 +312,15 @@
                                 Condition: {{ $transaction->product->condition }}
                             @endif
                             @if($transaction->product->description)
-                                <br>{{ Str::limit($transaction->product->description, 100) }}
+                                @php
+                                    $description = $transaction->product->description;
+                                    // Remove the Files: [...] part from the description
+                                    $description = preg_replace('/\s*Files:\s*\[.*\]\s*$/', '', $description);
+                                    $description = trim($description);
+                                @endphp
+                                @if($description)
+                                    <br>{{ Str::limit($description, 100) }}
+                                @endif
                             @endif
                         </small>
                     </td>

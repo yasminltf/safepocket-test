@@ -152,21 +152,21 @@ class ProfileController extends Controller
         $transactionStats = [
             'total' => $user->buyerTransactions()->count() + $user->sellerTransactions()->count(),
             'completed' => $user->buyerTransactions()->whereIn('status', [
-                \App\TransactionStatus::DELIVERED->value,
-                \App\TransactionStatus::COMPLETED->value
+                \App\TransactionStatus::DELIVERED->value
             ])->count() + $user->sellerTransactions()->whereIn('status', [
-                \App\TransactionStatus::DELIVERED->value,
-                \App\TransactionStatus::COMPLETED->value
+                \App\TransactionStatus::DELIVERED->value
             ])->count(),
             'pending' => $user->buyerTransactions()->whereIn('status', [
                 \App\TransactionStatus::PENDING->value,
                 \App\TransactionStatus::WAITING_CONFIRMATION->value,
                 \App\TransactionStatus::ACCEPTED->value,
+                \App\TransactionStatus::COMPLETED->value,
                 \App\TransactionStatus::SHIPPED->value
             ])->count() + $user->sellerTransactions()->whereIn('status', [
                 \App\TransactionStatus::PENDING->value,
                 \App\TransactionStatus::WAITING_CONFIRMATION->value,
                 \App\TransactionStatus::ACCEPTED->value,
+                \App\TransactionStatus::COMPLETED->value,
                 \App\TransactionStatus::SHIPPED->value
             ])->count(),
             'canceled' => $user->buyerTransactions()->whereIn('status', [

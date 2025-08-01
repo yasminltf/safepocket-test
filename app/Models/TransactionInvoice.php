@@ -72,6 +72,14 @@ class TransactionInvoice extends Model
     }
 
     /**
+     * Check if the invoice is cancelled.
+     */
+    public function isCancelled(): bool
+    {
+        return $this->status === 'cancelled';
+    }
+
+    /**
      * Mark the invoice as paid.
      */
     public function markAsPaid(): void
@@ -89,6 +97,16 @@ class TransactionInvoice extends Model
     {
         $this->update([
             'status' => 'expired',
+        ]);
+    }
+
+    /**
+     * Mark the invoice as cancelled.
+     */
+    public function markAsCancelled(): void
+    {
+        $this->update([
+            'status' => 'cancelled',
         ]);
     }
 

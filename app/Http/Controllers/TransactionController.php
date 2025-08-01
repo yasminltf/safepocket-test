@@ -23,6 +23,7 @@ use App\Mail\TransactionReceiptMail;
 use App\Mail\TransactionNotificationMail;
 use Illuminate\Support\Facades\Mail;
 use App\Services\CommissionService;
+use App\Services\TransactionHistoryService;
 use App\TransactionStatus;
 use App\Traits\NotificationService;
 
@@ -340,6 +341,9 @@ class TransactionController extends Controller
                 $transaction->seller_confirmed_at = now();
             }
             $transaction->save();
+
+            // Record transaction creation in history
+            TransactionHistoryService::recordCreated($transaction, $user, $request);
 
             // Create delivery details if we have address data
             if ($addressData) {
@@ -905,7 +909,7 @@ class TransactionController extends Controller
 
             // Process wallet payment
             if ($validated['method'] === 'wallet') {
-                return DB::transaction(function () use ($user, $expectedAmount, $transaction, $paymentBreakdown) {
+                return DB::transaction(function () use ($user, $expectedAmount, $transaction, $paymentBreakdown, $request) {
                     $walletBalance = $user->balance ?? 0;
 
                     if ($walletBalance < $expectedAmount) {
@@ -914,6 +918,9 @@ class TransactionController extends Controller
                             'message' => 'Insufficient wallet balance.'
                         ], 400);
                     }
+
+                    // Cancel any pending invoices for this transaction
+                    $this->cancelPendingInvoices($transaction->id, $user->id);
 
                     // Commission is paid by buyer, not deducted from seller
                     $commission = $paymentBreakdown['commission'];
@@ -998,6 +1005,9 @@ class TransactionController extends Controller
                         'payment_completed_at' => now(),
                     ]);
 
+                    // Record payment completion in history
+                    TransactionHistoryService::recordPaymentCompleted($transaction, $user, $request);
+
                     // Send notifications to both parties
                     $seller = $transaction->seller;
                     $this->createWalletPaymentNotification($user, $transaction, $paymentBreakdown);
@@ -1060,6 +1070,9 @@ class TransactionController extends Controller
                 ], 400);
             }
 
+            // Cancel any existing pending invoices for this transaction
+            $this->cancelPendingInvoices($transaction->id, $user->id);
+
             // Calculate payment breakdown
             $paymentBreakdown = CommissionService::calculatePaymentBreakdown($transaction, $user);
             $totalAmount = $paymentBreakdown['total'];
@@ -1085,7 +1098,17 @@ class TransactionController extends Controller
             ]);
 
             // Send email to buyer with PDF attachment
-            Mail::to($user->email)->send(new TransactionInvoiceMail($invoice));
+            $emailSent = false;
+            try {
+                Mail::to($user->email)->send(new TransactionInvoiceMail($invoice));
+                $emailSent = true;
+            } catch (\Exception $e) {
+                \Log::error('Failed to send transaction invoice email', [
+                    'user_id' => $user->id,
+                    'invoice_number' => $invoice->invoice_number,
+                    'error' => $e->getMessage()
+                ]);
+            }
 
             // Send notification to buyer about invoice issued
             $this->createInvoiceIssuedNotification($user, $transaction, $invoice->invoice_number);
@@ -1093,9 +1116,10 @@ class TransactionController extends Controller
             // Return JSON response with redirect URL for frontend to handle
             return response()->json([
                 'success' => true,
-                'message' => 'Invoice created and sent successfully',
+                'message' => $emailSent ? 'Invoice created and sent successfully' : 'Invoice created successfully but email delivery failed',
                 'invoice_number' => $invoice->invoice_number,
                 'email' => $user->email,
+                'email_sent' => $emailSent,
                 'redirect_url' => route('transaction.payment.success', [
                     'transactionId' => $transaction->id,
                     'amount' => $totalAmount,
@@ -1200,6 +1224,44 @@ class TransactionController extends Controller
             'buyerName' => $request->buyerName,
             'timeToConfirm' => $timeInMinutes
         ]);
+    }
+
+    /**
+     * Cancel all pending invoices for a transaction
+     */
+    private function cancelPendingInvoices($transactionId, $userId)
+    {
+        try {
+            $pendingInvoices = TransactionInvoice::where('transaction_id', $transactionId)
+                ->where('user_id', $userId)
+                ->where('status', 'pending')
+                ->get();
+
+            foreach ($pendingInvoices as $invoice) {
+                $invoice->markAsCancelled();
+                $invoice->update([
+                    'metadata' => array_merge($invoice->metadata ?? [], [
+                        'cancelled_at' => now()->toISOString(),
+                        'cancelled_reason' => 'New payment method selected'
+                    ])
+                ]);
+
+                \Log::info('Cancelled pending invoice', [
+                    'invoice_number' => $invoice->invoice_number,
+                    'transaction_id' => $transactionId,
+                    'user_id' => $userId
+                ]);
+            }
+
+            return $pendingInvoices->count();
+        } catch (\Exception $e) {
+            \Log::error('Failed to cancel pending invoices', [
+                'transaction_id' => $transactionId,
+                'user_id' => $userId,
+                'error' => $e->getMessage()
+            ]);
+            return 0;
+        }
     }
 
     /**
@@ -1556,6 +1618,13 @@ class TransactionController extends Controller
             $transaction->save();
             Log::info('Transaction saved successfully');
 
+            // Record confirmation in history
+            if ($transaction->buyer_id === $user->id) {
+                TransactionHistoryService::recordBuyerConfirmed($transaction, $user, $request);
+            } else {
+                TransactionHistoryService::recordSellerConfirmed($transaction, $user, $request);
+            }
+
             // Send notification to the other party when transaction is confirmed
 
             if ($transaction->buyer_confirmed_at && $transaction->seller_confirmed_at) {
@@ -1649,6 +1718,9 @@ class TransactionController extends Controller
             // Set status to cancelled by creator
             $transaction->update(['status' => \App\TransactionStatus::CANCELLED->value]);
 
+            // Record transaction closure in history
+            TransactionHistoryService::recordClosed($transaction, $user, $request);
+
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => true,
@@ -1737,6 +1809,16 @@ class TransactionController extends Controller
             $transaction->update([
                 'status' => \App\TransactionStatus::REPORTED->value
             ]);
+
+            // Record transaction report in history
+            TransactionHistoryService::record(
+                $transaction,
+                'reported',
+                'Transaction reported to support team',
+                ['reason' => $validated['reason'], 'description' => $validated['description'] ?? ''],
+                $user,
+                $request
+            );
 
             // Create support ticket for the report
             $supportTicket = \App\Models\SupportTicket::create([
@@ -1867,6 +1949,16 @@ class TransactionController extends Controller
             // Refuse the transaction
             $transaction->update(['status' => \App\TransactionStatus::REJECTED->value]);
 
+            // Record transaction refusal in history
+            TransactionHistoryService::record(
+                $transaction,
+                'refused',
+                'Transaction refused by user',
+                [],
+                $user,
+                $request
+            );
+
             if ($request->expectsJson()) {
                 return response()->json(['success' => true, 'message' => 'Transaction refused successfully.']);
             }
@@ -1911,6 +2003,9 @@ class TransactionController extends Controller
 
             // Cancel the transaction by buyer
             $transaction->update(['status' => \App\TransactionStatus::CANCELLED_BY_BUYER->value]);
+
+            // Record transaction cancellation in history
+            TransactionHistoryService::recordCancelled($transaction, 'Cancelled by buyer', $user, $request);
 
             if ($request->expectsJson()) {
                 return response()->json(['success' => true, 'message' => 'Transaction cancelled successfully.']);
@@ -2280,6 +2375,9 @@ class TransactionController extends Controller
                 'status' => \App\TransactionStatus::SHIPPED->value,
             ]);
 
+            // Record shipping in history
+            TransactionHistoryService::recordShippingStarted($transaction, $user, $request);
+
             // Send notification to buyer that item has been shipped
             $buyer = $transaction->buyer;
             $this->createShippingNotification($buyer, $transaction);
@@ -2365,6 +2463,9 @@ class TransactionController extends Controller
             $transaction->update([
                 'status' => \App\TransactionStatus::DELIVERED->value,
             ]);
+
+            // Record delivery confirmation in history
+            TransactionHistoryService::recordDeliveryConfirmed($transaction, $user, $request);
 
             // Update shipping record with delivered_at timestamp and delivery image
             if ($transaction->shipping) {
@@ -2588,6 +2689,49 @@ class TransactionController extends Controller
         return response()->json([
             'transaction' => $this->formatTransactionForFrontend($transaction, $user)
         ]);
+    }
+
+    public function getHistory($referenceCode)
+    {
+        try {
+            $transaction = \App\Models\Transaction::where('reference_code', $referenceCode)->first();
+
+            if (!$transaction) {
+                return response()->json(['error' => 'Transaction not found'], 404);
+            }
+
+            $user = Auth::user();
+            
+            // Check if user is part of this transaction
+            if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
+                return response()->json(['error' => 'Unauthorized'], 403);
+            }
+
+            $history = $transaction->history()
+                ->with('user')
+                ->orderBy('created_at', 'desc')
+                ->get()
+                ->map(function ($item) {
+                    return [
+                        'id' => $item->id,
+                        'action' => $item->action,
+                        'description' => $item->description,
+                        'user_name' => $item->user_name,
+                        // 'ip_address' => $item->ip_address,
+                        // 'status_change_description' => $item->status_change_description,
+                        'created_at' => $item->created_at->toISOString(),
+                        'metadata' => $item->metadata,
+                    ];
+                });
+
+            return response()->json([
+                'success' => true,
+                'history' => $history
+            ]);
+        } catch (Exception $e) {
+            Log::error('Error in getHistory: ' . $e->getMessage());
+            return response()->json(['error' => 'Internal server error'], 500);
+        }
     }
 
     /**

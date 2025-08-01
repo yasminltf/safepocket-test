@@ -516,6 +516,7 @@ class TransactionResource extends Resource
     {
         return [
             \App\Filament\Resources\TransactionResource\RelationManagers\UserFeedbackRelationManager::class,
+            \App\Filament\Resources\TransactionResource\RelationManagers\TransactionHistoryRelationManager::class,
         ];
     }
 

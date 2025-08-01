@@ -7,6 +7,7 @@ import DeliveryStep from './Steps/DeliveryStep.vue';
 import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
 import TransactionFilesPopup from '@/Components/Popups/Transaction/TransactionFilesPopup.vue';
 import OpenDisputeModal from '@/Components/Modals/OpenDisputeModal.vue';
+import TransactionHistoryModal from '@/Components/Modals/TransactionHistoryModal.vue';
 import { ref, onMounted, onUnmounted, watch, computed } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -40,6 +41,7 @@ const expandedSteps = ref({
 const showDeliveryConfirmation = ref(false);
 const showFilesPopup = ref(false);
 const showOpenDisputeModal = ref(false);
+const showTransactionHistory = ref(false);
 const deliveryConfirmationPopup = ref(null);
 
 // Toggle main expansion
@@ -401,10 +403,7 @@ const getStatusIcon = (status) => {
                                     <span class="text-ex-black1 dark:text-dark-ex-black3">
                                         {{ isPublicWithMissingParty ? getMissingPartyDisplay.name : (transaction.buyer?.name || 'N/A') }}
                                     </span>
-                                    <div v-if="!isPublicWithMissingParty && transaction.buyer" class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
-                                        {{ transaction.buyer.phone }}
-                                    </div>
-                                    <div v-else-if="isPublicWithMissingParty" class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                                    <div v-if="isPublicWithMissingParty" class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                                         {{ $t('transaction.publicTransaction') }}
                                     </div>
                                 </span>
@@ -446,6 +445,13 @@ const getStatusIcon = (status) => {
                                     <path d="M10.9961 14.6665H11.0043" stroke="#FF395D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                                     <path d="M10.9987 20.1668C16.0404 20.1668 20.1654 16.0418 20.1654 11.0002C20.1654 5.9585 16.0404 1.8335 10.9987 1.8335C5.95703 1.8335 1.83203 5.9585 1.83203 11.0002C1.83203 16.0418 5.95703 20.1668 10.9987 20.1668Z" stroke="#FF395D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                                 </svg>
+                            </button>
+
+                            <!-- Transaction History Button -->
+                            <button @click.stop.prevent="showTransactionHistory = true" class="p-1 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors" :title="$t('transaction.tooltips.history')">
+                                <div class="text-ex-black1 dark:text-dark-ex-black3 mt-1">
+                                    <Icon name="clock" size="2xl" />
+                                </div>
                             </button>
 
                             <!-- Close Transaction Button (if available) -->
@@ -639,6 +645,13 @@ const getStatusIcon = (status) => {
             :show="showOpenDisputeModal"
             @close="showOpenDisputeModal = false"
             @submit="handleOpenDispute"
+        />
+
+        <!-- Transaction History Modal -->
+        <TransactionHistoryModal
+            :show="showTransactionHistory"
+            :transaction-id="transaction.reference_code || transaction.id"
+            @close="showTransactionHistory = false"
         />
     </div>
 </template>

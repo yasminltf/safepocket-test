@@ -19,7 +19,8 @@ const emit = defineEmits(['update:show']);
 const formattedAmount = computed(() => {
     if (!props.transaction) return '';
     const amount = parseFloat(props.transaction.amount.replace(',', '')) || 0;
-    return `€${amount.toFixed(2)}`;
+    const sign = (props.transaction.type === 'deposit' || props.transaction.type === 'payment_received' || props.transaction.type === 'withdrawal_refund') ? '+' : '-';
+    return `${sign}€${Math.abs(amount).toFixed(2)}`;
 });
 
 const transactionDate = computed(() => {
@@ -58,6 +59,8 @@ const getTransactionTypeIcon = (type) => {
             return 'box-tick';
         case 'payment_received':
             return 'Arrow---Down';
+        case 'withdrawal_refund':
+            return 'Arrow---Down';
         case 'transaction_invoice':
             return 'invoice-2';
         case 'deal_payment':
@@ -71,6 +74,7 @@ const getTransactionTypeColor = (type) => {
     switch (type) {
         case 'deposit':
         case 'payment_received':
+        case 'withdrawal_refund':
             return 'text-ex-success';
         case 'transaction_payment':
         case 'withdraw':
@@ -155,11 +159,67 @@ const getStatusColor = (status) => {
                     </span>
                 </div>
 
+                <!-- Transaction Reference (if available) -->
+                <div v-if="transaction.transaction_ref" class="flex items-center justify-between p-3 bg-ex-gray1 dark:bg-ex-black3 rounded-xl">
+                    <span class="text-ex-gray4 dark:text-ex-gray4">{{ $t('wallet.index.transactionRef') }}:</span>
+                    <span class="text-ex-black1 dark:text-ex-white font-semibold">
+                        #{{ transaction.transaction_ref }}
+                    </span>
+                </div>
+
                 <!-- Product Name (if available) -->
                 <div v-if="transaction.product_name" class="flex items-center justify-between p-3 bg-ex-gray1 dark:bg-ex-black3 rounded-xl">
                     <span class="text-ex-gray4 dark:text-ex-gray4">{{ $t('dashboard.wallet.transactionProduct') }}:</span>
                     <span class="text-ex-black1 dark:text-ex-white font-semibold">
                         {{ transaction.product_name }}
+                    </span>
+                </div>
+
+                <!-- Category (if available) -->
+                <div v-if="transaction.category && transaction.category !== 'N/A'" class="flex items-center justify-between p-3 bg-ex-gray1 dark:bg-ex-black3 rounded-xl">
+                    <span class="text-ex-gray4 dark:text-ex-gray4">{{ $t('wallet.index.category') }}:</span>
+                    <span class="text-ex-black1 dark:text-ex-white font-semibold">
+                        {{ transaction.category }}
+                    </span>
+                </div>
+
+                <!-- Seller Name (if available) -->
+                <div v-if="transaction.seller_name" class="flex items-center justify-between p-3 bg-ex-gray1 dark:bg-ex-black3 rounded-xl">
+                    <span class="text-ex-gray4 dark:text-ex-gray4">{{ $t('chat.seller') }}:</span>
+                    <span class="text-ex-black1 dark:text-ex-white font-semibold">
+                        {{ transaction.seller_name }}
+                    </span>
+                </div>
+
+                <!-- Buyer Name (if available) -->
+                <div v-if="transaction.buyer_name" class="flex items-center justify-between p-3 bg-ex-gray1 dark:bg-ex-black3 rounded-xl">
+                    <span class="text-ex-gray4 dark:text-ex-gray4">{{ $t('chat.buyer') }}:</span>
+                    <span class="text-ex-black1 dark:text-ex-white font-semibold">
+                        {{ transaction.buyer_name }}
+                    </span>
+                </div>
+
+                <!-- Bank Details (if available) -->
+                <div v-if="transaction.bank_details" class="flex items-center justify-between p-3 bg-ex-gray1 dark:bg-ex-black3 rounded-xl">
+                    <span class="text-ex-gray4 dark:text-ex-gray4">{{ $t('wallet.index.bank') }}:</span>
+                    <span class="text-ex-black1 dark:text-ex-white font-semibold">
+                        {{ transaction.bank_details }} ({{ transaction.iban_last4 }})
+                    </span>
+                </div>
+
+                <!-- Payment Method (if available) -->
+                <div v-if="transaction.payment_method" class="flex items-center justify-between p-3 bg-ex-gray1 dark:bg-ex-black3 rounded-xl">
+                    <span class="text-ex-gray4 dark:text-ex-gray4">{{ $t('wallet.index.paymentMethod') }}:</span>
+                    <span class="text-ex-black1 dark:text-ex-white font-semibold">
+                        {{ transaction.payment_method }}
+                    </span>
+                </div>
+
+                <!-- Expires At (if available) -->
+                <div v-if="transaction.expires_at" class="flex items-center justify-between p-3 bg-ex-gray1 dark:bg-ex-black3 rounded-xl">
+                    <span class="text-ex-gray4 dark:text-ex-gray4">{{ $t('wallet.index.expiresAt') }}:</span>
+                    <span class="text-ex-black1 dark:text-ex-white font-semibold">
+                        {{ transaction.expires_at }}
                     </span>
                 </div>
 

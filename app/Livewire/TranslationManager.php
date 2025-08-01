@@ -21,6 +21,7 @@ class TranslationManager extends Component
     public array $editingState = [];
 
     public bool $localeDropdownOpen = false;
+    public bool $hasUnsavedChanges = false;
 
     // The repository will be injected
     protected TranslationRepository $repository;
@@ -108,12 +109,39 @@ class TranslationManager extends Component
         );
 
         $this->cancelEdit(); // Exit editing mode
+        $this->hasUnsavedChanges = true;
 
         // Send a success notification to the Filament panel
         Notification::make()
             ->title('Translation saved successfully')
+            ->body('Click "Rebuild Frontend" to apply changes to the website.')
             ->success()
             ->send();
+    }
+
+    /**
+     * Rebuild frontend assets to reflect translation changes.
+     */
+    public function rebuildFrontend(): void
+    {
+        try {
+            \Artisan::call('frontend:rebuild');
+
+            $this->hasUnsavedChanges = false;
+
+            Notification::make()
+                ->title('Frontend Rebuilt Successfully')
+                ->body('Translation changes are now live on the website.')
+                ->success()
+                ->send();
+
+        } catch (\Exception $e) {
+            Notification::make()
+                ->title('Rebuild Failed')
+                ->body('Error: ' . $e->getMessage())
+                ->danger()
+                ->send();
+        }
     }
 
     /**
