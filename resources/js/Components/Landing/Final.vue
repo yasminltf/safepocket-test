@@ -14,9 +14,18 @@ const props = defineProps(
         settings: {
             type: Object,
             required: true,
+        },
+        footerPages: {
+            type: Object,
+            required: true
         }
     }
 );
+
+props.footerPages.forEach((page) => {
+    page.name = page.slug.replace('-', '_');
+    page.label = page.slug.replace('-', ' ');
+});
 
 const email = ref('');
 const message = ref('');
