@@ -11,6 +11,7 @@ class Page extends Model
         'subtitle',
         'slug',
         'content',
+        'position'
     ];
 
     protected function casts(): array

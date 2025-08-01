@@ -68,7 +68,7 @@ Route::get('/', function () {
 
                 return $settingsArray;
             },
-            'footerPages' => Page::select('slug')->get()->toArray()
+            'footerPages' => Page::select('slug')->orderBy('position')->get()->toArray()
         ]
     );
 });

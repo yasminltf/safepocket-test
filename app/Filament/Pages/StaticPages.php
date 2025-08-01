@@ -31,12 +31,15 @@ class StaticPages extends Page
 
     private static function getPages(): array
     {
-        self::$pages = PageModel::all()->map(fn ($page) => [
-            'slug' => $page->slug,
-            'title' => $page->title,
-            'subtitle' => $page->subtitle,
-            'content' => $page->content,
-        ])->toArray();
+        self::$pages = PageModel::all()
+            ->sortBy('position')
+            ->map(fn ($page) => [
+                'slug' => $page->slug,
+                'title' => $page->title,
+                'subtitle' => $page->subtitle,
+                'content' => $page->content,
+            ])
+            ->toArray();
 
         return self::$pages;
     }
@@ -111,6 +114,7 @@ class StaticPages extends Page
         // Delete pages from DB that are not in form state
         PageModel::whereNotIn('slug', $submittedSlugs)->delete();
 
+        $i = 1;
         foreach ($submittedPages as $pageData)
         {
             if (empty($pageData['slug']))
@@ -122,6 +126,7 @@ class StaticPages extends Page
                     'title' => $pageData['title'],
                     'subtitle' => $pageData['subtitle'],
                     'content' => $pageData['content'],
+                    'position' => $i++
                 ]
             );
         }

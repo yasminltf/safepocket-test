@@ -22,7 +22,7 @@ class PageController extends Controller
 
     public function getStaticPages()
     {
-        $pages = Page::all();
+        $pages = Page::all()->sortBy('position');
         $response = [];
 
         if ($pages)
