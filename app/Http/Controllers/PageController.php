@@ -2,22 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Page;
 use Inertia\Inertia;
 
 class PageController extends Controller
 {
-    public function agreement()
+    public function handle(string $slug)
     {
-        return Inertia::render('Agreement/Index');
-    }
+        $page = Page::where('slug', $slug)->firstOrFail();
 
-    public function privacy()
-    {
-        return Inertia::render('Privacy/Index');
+        return Inertia::render('StaticPages',
+            [
+                'title' => $page->title,
+                'subtitle' => $page->subtitle,
+                'content' => $page->content,
+            ]
+        );
     }
-
-    public function accountDeletionInstructions()
-    {
-        return Inertia::render('AccountDeletionInstructions/Index');
-    }
-} 
+}

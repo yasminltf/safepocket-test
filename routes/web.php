@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WalletController;
@@ -71,9 +72,15 @@ Route::get('/', function () {
 });
 
 // Public legal routes
-Route::get('/agreement', [PageController::class, 'agreement'])->name('agreement');
-Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
-Route::get('/account-deletion-instructions', [PageController::class, 'accountDeletionInstructions'])->name('account-deletion-instructions');
+Route::get('/page/{slug}', [PageController::class, 'handle'])->name('page');
+
+//Route::get('/agreement', [PageController::class, 'handle'])->name('agreement');
+//Route::get('/privacy-policy', [PageController::class, 'handle'])->name('privacy-policy');
+//Route::get('/account-deletion-instructions', [PageController::class, 'handle'])->name('account-deletion-instructions');
+//Route::get('/terms-and-conditions', [PageController::class, 'handle'])->name('terms-and-conditions');
+//Route::get('/terms-of-use', [PageController::class, 'handle'])->name('terms-of-use');
+//Route::get('/dispute-policy', [PageController::class, 'handle'])->name('dispute-policy');
+//Route::get('/shipping-responsibility', [PageController::class, 'handle'])->name('shipping-responsibility');
 
 Route::middleware(['auth'])->group(function () {
     // Main routes
@@ -86,9 +93,9 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/wallet/deposit', [WalletController::class, 'processDeposit'])->name('wallet.deposit.process');
     Route::post('/wallet/deposit/invoice', [WalletController::class, 'createInvoice'])->name('wallet.deposit.invoice');
     Route::get('/wallet/withdraw', [WalletController::class, 'withdraw'])->name('wallet.withdraw');
-Route::get('/wallet/withdraw/preview', [WalletController::class, 'preWithdraw'])->name('wallet.withdraw.preview');
-Route::post('/wallet/withdraw/process', [WalletController::class, 'processWithdrawal'])->name('wallet.withdraw.process');
-Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSuccess'])->name('wallet.withdraw.success');
+    Route::get('/wallet/withdraw/preview', [WalletController::class, 'preWithdraw'])->name('wallet.withdraw.preview');
+    Route::post('/wallet/withdraw/process', [WalletController::class, 'processWithdrawal'])->name('wallet.withdraw.process');
+    Route::post('/wallet/withdraw/success', [WalletController::class, 'withdrawSuccess'])->name('wallet.withdraw.success');
     Route::get('/transaction', [TransactionController::class, 'index'])->name('transaction.index');
     Route::get('/transaction/create', [TransactionController::class, 'create'])->name('transaction.create');
     Route::post('/transaction', [TransactionController::class, 'store'])->name('transaction.store');
@@ -287,5 +294,8 @@ Route::get('/admin/files/preview', [PrivateFileController::class, 'show'])
 
 Route::get('/landing/transaction/create', [TransactionController::class, 'createFromLanding'])
     ->name('landing.transaction.store');
+
+Route::post('/contactus-message/send', [ContactController::class, 'send'])
+    ->name('contactus.message.send')->middleware('throttle:3,1');
 
 require __DIR__.'/auth.php';
