@@ -327,7 +327,7 @@
                     <td class="item-price">{{ \App\Services\InvoicePdfService::formatCurrency($transaction->product->price) }}</td>
                     <td class="item-fees">
                         @if($paymentBreakdown)
-                            {{ \App\Services\InvoicePdfService::formatCurrency($paymentBreakdown['commission'] ?? 0) }}
+                            {{ \App\Services\InvoicePdfService::formatCurrency($paymentBreakdown['buyerCommission'] ?? 0) }}
                         @else
                             €0.00
                         @endif

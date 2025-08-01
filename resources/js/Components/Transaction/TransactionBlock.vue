@@ -537,9 +537,13 @@ const getStatusIcon = (status) => {
                                 </span>
                                 <span class="text-ex-black1 dark:text-dark-ex-black1">€{{ paymentBreakdown.shippingCost.toFixed(2) }}</span>
                             </div>
-                            <div v-if="isBuyer && paymentBreakdown.commission > 0" class="flex justify-between text-xs">
+                            <div v-if="isBuyer && paymentBreakdown.buyerCommission > 0" class="flex justify-between text-xs">
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.fee') }}:</span>
-                                <span class="text-ex-black1 dark:text-dark-ex-black1">€{{ paymentBreakdown.commission.toFixed(2) }}</span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black1">€{{ paymentBreakdown.buyerCommission.toFixed(2) }}</span>
+                            </div>
+                            <div v-if="isSeller && paymentBreakdown.sellerCommission > 0" class="flex justify-between text-xs">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.fee') }}:</span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black1">€{{ paymentBreakdown.sellerCommission.toFixed(2) }}</span>
                             </div>
                             <div class="flex justify-between text-xs font-semibold border-t border-ex-gray2 dark:border-dark-ex-gray2 pt-1 mt-1">
                                 <span class="text-ex-black1 dark:text-dark-ex-black1">{{ isBuyer ? $t('payment.totalAmount') : $t('payment.totalReceipt') }}:</span>

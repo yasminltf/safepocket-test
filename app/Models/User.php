@@ -286,9 +286,9 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
     public function getCommissionRate()
     {
-        $userLevel = $this->user_level ?? 'starter';
-        $config = \App\Models\VerificationConfig::getByLevel($userLevel);
-        return $config ? $config->commission_rate : 0.025; // Default 2.5%
+        // Use the new CommissionConfig system based on transaction amount
+        // This method is kept for backward compatibility but should be updated to use transaction amount
+        return 0.01; // Default 1% - should be calculated based on actual transaction amount
     }
 
     public function updateTransactionStats()

@@ -154,7 +154,7 @@
                     @php
                         $breakdown = $invoice->metadata['payment_breakdown'];
                         $productPrice = $breakdown['productPrice'] ?? $transaction->product->price;
-                        $commission = $breakdown['commission'] ?? 0;
+                        $commission = $breakdown['buyerCommission'] ?? 0;
                         $shippingCost = $breakdown['shippingCost'] ?? 0;
                         $total = $breakdown['total'] ?? $invoice->amount;
                     @endphp

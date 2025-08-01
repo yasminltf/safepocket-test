@@ -19,7 +19,6 @@ class VerificationConfig extends Model
         'requires_bank_account',
         'requires_address_verification',
         'requires_id_verification',
-        'commission_rate',
         'is_active',
         'sort_order',
     ];
@@ -33,7 +32,6 @@ class VerificationConfig extends Model
         'requires_bank_account' => 'boolean',
         'requires_address_verification' => 'boolean',
         'requires_id_verification' => 'boolean',
-        'commission_rate' => 'decimal:4',
         'is_active' => 'boolean',
     ];
 

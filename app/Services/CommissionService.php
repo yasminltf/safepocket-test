@@ -2,34 +2,46 @@
 
 namespace App\Services;
 
+use App\Models\CommissionConfig;
+use App\Models\FeeDeductionConfig;
+
 class CommissionService
 {
     /**
-     * Calculate commission based on transaction amount and user level/verification
+     * Calculate commission based on transaction amount using the new tiered system
      */
     public static function calculateCommission(float $amount, $user = null): float
     {
-        // Base commission rates by user level
-        $commissionRates = [
-            1 => 0.03, // Starter: 3%
-            2 => 0.025, // Intermediate: 2.5%
-            3 => 0.02, // Advanced: 2%
-            4 => 0.015, // Trusted Merchant: 1.5%
-        ];
+        // Get platform fee from CommissionConfig based on transaction amount
+        $platformFee = CommissionConfig::calculatePlatformFee($amount);
         
-        // Get user level, default to 1 (Starter) if not provided
-        $userLevel = $user ? ($user->user_level ?? 1) : 1;
-        $commissionRate = $commissionRates[$userLevel] ?? 0.03;
+        // Get fee deduction config to determine who pays
+        $feeDeductionConfig = FeeDeductionConfig::getCurrentConfig();
         
-        // Calculate commission
-        $commission = $amount * $commissionRate;
+        // For now, return the full platform fee (will be split based on who pays in other methods)
+        return $platformFee;
+    }
+
+    /**
+     * Calculate buyer commission (what buyer pays)
+     */
+    public static function calculateBuyerCommission(float $amount): float
+    {
+        $platformFee = CommissionConfig::calculatePlatformFee($amount);
+        $buyerPercentage = FeeDeductionConfig::getBuyerFeePercentage();
         
-        // Minimum commission of 2 EUR for transactions under 100 EUR for starter level
-        if ($userLevel === 1 && $amount <= 100) {
-            $commission = max(2.0, $commission);
-        }
+        return $platformFee * $buyerPercentage;
+    }
+
+    /**
+     * Calculate seller commission (what seller pays)
+     */
+    public static function calculateSellerCommission(float $amount): float
+    {
+        $platformFee = CommissionConfig::calculatePlatformFee($amount);
+        $sellerPercentage = FeeDeductionConfig::getSellerFeePercentage();
         
-        return $commission;
+        return $platformFee * $sellerPercentage;
     }
 
     /**
@@ -41,13 +53,15 @@ class CommissionService
         $shippingCompany = $transaction->shippingCompany ?? $transaction->deliveryDetails?->shippingCompany;
         $shippingPrice = $shippingCompany ? (float) $shippingCompany->price : 0;
         
-        // Buyer always pays commission based on their level
-        $commission = 0;
+        // Calculate commissions based on new system
+        $buyerCommission = self::calculateBuyerCommission($productPrice);
+        $sellerCommission = self::calculateSellerCommission($productPrice);
+        
         $shippingCost = 0;
         
         if ($transaction->buyer_id === $currentUser->id) {
             // Buyer payment calculation
-            $commission = self::calculateCommission($productPrice, $currentUser);
+            $commission = $buyerCommission;
             
             // If buyer pays shipping, add shipping cost
             if ($transaction->shipping_cost_on === 'buyer') {
@@ -56,7 +70,7 @@ class CommissionService
             
             $total = $productPrice + $shippingCost + $commission;
         } else {
-            // Seller view (for display purposes only - seller doesn't pay anything)
+            // Seller view (for display purposes only - seller doesn't pay anything upfront)
             $total = $productPrice;
             
             // If seller pays shipping, deduct from what they receive
@@ -69,9 +83,11 @@ class CommissionService
         return [
             'productPrice' => $productPrice,
             'shippingCost' => $shippingCost,
-            'commission' => $commission,
+            'buyerCommission' => $buyerCommission,
+            'sellerCommission' => $sellerCommission,
             'total' => $total,
-            'shippingPaidBy' => $transaction->shipping_cost_on
+            'shippingPaidBy' => $transaction->shipping_cost_on,
+            'feePaidBy' => FeeDeductionConfig::getFeePaidBy()
         ];
     }
 
@@ -84,21 +100,25 @@ class CommissionService
         $shippingCompany = $transaction->shippingCompany ?? $transaction->deliveryDetails?->shippingCompany;
         $shippingPrice = $shippingCompany ? (float) $shippingCompany->price : 0;
         
-        // Seller always gets the product price
-        $sellerAmount = $productPrice;
+        // Calculate seller commission
+        $sellerCommission = self::calculateSellerCommission($productPrice);
+        
+        // Seller always gets the product price minus their commission
+        $sellerAmount = $productPrice - $sellerCommission;
         
         // If buyer paid for shipping, seller gets the shipping cost on top of product price
         if ($transaction->shipping_cost_on === 'buyer') {
             $sellerAmount += $shippingPrice;
         }
         
-        // If seller pays shipping, seller only gets product price (shipping cost comes from seller's pocket)
-        // No deduction needed since seller pays shipping separately
+        // If seller pays shipping, seller only gets product price minus commission (shipping cost comes from seller's pocket)
+        // No additional deduction needed since seller pays shipping separately
         
         return [
             'productPrice' => $productPrice,
             'shippingCost' => $shippingPrice,
             'shippingPaidBy' => $transaction->shipping_cost_on,
+            'sellerCommission' => $sellerCommission,
             'sellerReceives' => $sellerAmount
         ];
     }
@@ -112,15 +132,35 @@ class CommissionService
         $shippingCompany = $transaction->shippingCompany ?? $transaction->deliveryDetails?->shippingCompany;
         $shippingPrice = $shippingCompany ? (float) $shippingCompany->price : 0;
         
+        // Calculate seller commission
+        $sellerCommission = self::calculateSellerCommission($productPrice);
+        
         // For seller display when shipping is paid by buyer
-        $total = $productPrice + $shippingPrice;
+        $total = $productPrice + $shippingPrice - $sellerCommission;
         
         return [
             'productPrice' => $productPrice,
             'shippingCost' => $shippingPrice,
-            'commission' => 0, // Seller doesn't pay commission
+            'sellerCommission' => $sellerCommission,
             'total' => $total,
-            'shippingPaidBy' => $transaction->shipping_cost_on
+            'shippingPaidBy' => $transaction->shipping_cost_on,
+            'feePaidBy' => FeeDeductionConfig::getFeePaidBy()
         ];
+    }
+
+    /**
+     * Get platform fee rate for a given amount
+     */
+    public static function getPlatformFeeRate(float $amount): float
+    {
+        return CommissionConfig::getPlatformFeeRate($amount);
+    }
+
+    /**
+     * Get platform fee for a given amount
+     */
+    public static function getPlatformFee(float $amount): float
+    {
+        return CommissionConfig::calculatePlatformFee($amount);
     }
 } 

@@ -48,6 +48,7 @@ class WalletController extends Controller
                     'name' => $transaction->seller->name,
                     'phone' => $transaction->seller->phoneVerification?->phone_number ?? 'N/A',
                     'date' => $transaction->created_at->format('Y M d H:i'),
+                    'created_at' => $transaction->created_at,
                     'amount' => number_format($transaction->product->price, 2),
                     'type' => 'deal_payment',
                     'status' => 'pending',
@@ -73,6 +74,7 @@ class WalletController extends Controller
                     'name' => $this->getWalletTransactionName($walletTx),
                     'phone' => '',
                     'date' => $walletTx->created_at->format('Y M d H:i'),
+                    'created_at' => $walletTx->created_at,
                     'amount' => number_format($walletTx->amount, 2), // Keep the sign for proper display
                     'type' => $walletTx->type,
                     'status' => 'pending',
@@ -103,6 +105,7 @@ class WalletController extends Controller
                     'name' => $this->getWalletTransactionName($walletTx),
                     'phone' => '',
                     'date' => $walletTx->created_at->format('Y M d H:i'),
+                    'created_at' => $walletTx->created_at,
                     'amount' => number_format($walletTx->amount, 2), // Keep the sign for proper display
                     'type' => $walletTx->type,
                     'status' => 'completed',
@@ -128,6 +131,7 @@ class WalletController extends Controller
                 'name' => $invoice->transaction->seller->name,
                 'phone' => $invoice->transaction->seller->phoneVerification?->phone_number ?? 'N/A',
                 'date' => $invoice->created_at->format('Y M d H:i'),
+                'created_at' => $invoice->created_at,
                 'amount' => number_format($invoice->amount, 2),
                 'type' => 'transaction_invoice',
                 'status' => 'pending',
@@ -145,7 +149,7 @@ class WalletController extends Controller
         });
 
         // Combine and format all transactions
-        $allTransactions = $pendingDeals->concat($pendingWalletTransactions)->concat($completedWalletTransactions)->concat($pendingInvoicesMapped)->sortByDesc('date')->values();
+        $allTransactions = $pendingDeals->concat($pendingWalletTransactions)->concat($completedWalletTransactions)->concat($pendingInvoicesMapped)->sortByDesc('created_at')->values();
 
         return Inertia::render('Wallet/Index', [
             'balance' => $user->balance,

@@ -180,7 +180,7 @@ trait NotificationService
         }
         
         $totalPaid = number_format($paymentBreakdown['total'], 2);
-        $sellerAmount = number_format($paymentBreakdown['productPrice'] - $paymentBreakdown['commission'], 2);
+        $sellerAmount = number_format($paymentBreakdown['productPrice'] - $paymentBreakdown['sellerCommission'], 2);
         
         return $this->createNotification($seller, [
             'type' => Notification::TYPE_PAYMENT_SUCCESS,
@@ -344,19 +344,28 @@ trait NotificationService
     /**
      * Create a wallet credit notification for seller (when transaction is completed)
      */
-    public function createWalletCreditNotification(User $seller, Transaction $transaction): Notification
+    public function createWalletCreditNotification(User $seller, Transaction $transaction, $creditedAmount = null, $sellerCommission = null): Notification
     {
         $sellerPayout = CommissionService::calculateSellerPayout($transaction);
-        $creditedAmount = $sellerPayout['sellerReceives'];
+        $creditedAmount = $creditedAmount ?? $sellerPayout['sellerReceives'];
         $productPrice = $sellerPayout['productPrice'];
         $shippingCost = $sellerPayout['shippingCost'];
         $shippingPaidBy = $sellerPayout['shippingPaidBy'];
+        $sellerCommission = $sellerCommission ?? CommissionService::calculateSellerCommission($productPrice);
         
-        // Create message based on shipping responsibility
+        // Create message based on shipping responsibility and commission
         if ($shippingPaidBy === 'buyer' && $shippingCost > 0) {
-            $message = "€{$creditedAmount} has been credited to your wallet for completed transaction #{$transaction->reference_code} (€{$productPrice} product + €{$shippingCost} shipping).";
+            if ($sellerCommission > 0) {
+                $message = "€{$creditedAmount} has been credited to your wallet for completed transaction #{$transaction->reference_code} (€{$productPrice} product + €{$shippingCost} shipping - €{$sellerCommission} platform fee).";
+            } else {
+                $message = "€{$creditedAmount} has been credited to your wallet for completed transaction #{$transaction->reference_code} (€{$productPrice} product + €{$shippingCost} shipping).";
+            }
         } else {
-            $message = "€{$creditedAmount} has been credited to your wallet for completed transaction #{$transaction->reference_code}.";
+            if ($sellerCommission > 0) {
+                $message = "€{$creditedAmount} has been credited to your wallet for completed transaction #{$transaction->reference_code} (€{$productPrice} product - €{$sellerCommission} platform fee).";
+            } else {
+                $message = "€{$creditedAmount} has been credited to your wallet for completed transaction #{$transaction->reference_code}.";
+            }
         }
         
         return $this->createNotification($seller, [
@@ -379,6 +388,7 @@ trait NotificationService
                 'product_price' => $productPrice,
                 'shipping_cost' => $shippingCost,
                 'shipping_paid_by' => $shippingPaidBy,
+                'seller_commission_deducted' => $sellerCommission,
                 'total_credited' => $creditedAmount
             ]
         ]);
