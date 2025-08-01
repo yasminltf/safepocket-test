@@ -41,6 +41,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'pin_enabled',
         'balance',
         'email_verified_at',
+        'terms_accepted_at',
+        'terms_version',
         'is_trusted_merchant',
         'success_rate',
         'total_transactions',
@@ -74,6 +76,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'two_factor_enabled' => 'boolean',
             'pin_enabled' => 'boolean',
             'balance' => 'float',
+            'terms_accepted_at' => 'datetime',
             'is_trusted_merchant' => 'boolean',
             'success_rate' => 'decimal:2',
             'monthly_limit' => 'decimal:2',
@@ -289,6 +292,23 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         // Use the new CommissionConfig system based on transaction amount
         // This method is kept for backward compatibility but should be updated to use transaction amount
         return 0.01; // Default 1% - should be calculated based on actual transaction amount
+    }
+
+    /**
+     * Check if user has accepted the current terms and conditions
+     */
+    public function hasAcceptedTerms(): bool
+    {
+        $currentTermsVersion = '2025-07-31';
+        return $this->terms_accepted_at && $this->terms_version === $currentTermsVersion;
+    }
+
+    /**
+     * Get the current terms version
+     */
+    public static function getCurrentTermsVersion(): string
+    {
+        return '2025-07-31';
     }
 
     public function updateTransactionStats()

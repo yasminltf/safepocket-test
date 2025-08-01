@@ -8,6 +8,7 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\AgreementController;
 use App\Http\Controllers\PrivacyController;
+use App\Http\Controllers\TermsController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -75,12 +76,16 @@ Route::get('/agreement', [PageController::class, 'agreement'])->name('agreement'
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 Route::get('/account-deletion-instructions', [PageController::class, 'accountDeletionInstructions'])->name('account-deletion-instructions');
 
+// Terms and conditions routes
+Route::get('/terms/accept', [TermsController::class, 'show'])->name('terms.accept');
+Route::post('/terms/accept', [TermsController::class, 'accept'])->name('terms.accept');
+
 // CSRF token refresh route
 Route::get('/csrf-token', function () {
     return response()->json(['token' => csrf_token()]);
 })->name('csrf.token');
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'terms.accepted'])->group(function () {
     // Main routes
     Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');
 

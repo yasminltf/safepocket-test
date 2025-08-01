@@ -22,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Register custom middleware aliases
         $middleware->alias([
             'verification.level' => \App\Http\Middleware\CheckVerificationLevel::class,
+            'terms.accepted' => \App\Http\Middleware\CheckTermsAccepted::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
