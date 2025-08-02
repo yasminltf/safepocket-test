@@ -75,15 +75,8 @@ class VerificationConfigResource extends Resource
                             ->minValue(1)
                             ->required()
                             ->helperText('Maximum number of open transactions allowed'),
-                        
-                        TextInput::make('commission_rate')
-                            ->numeric()
-                            ->step(0.001)
-                            ->suffix('%')
-                            ->default(2.5)
-                            ->helperText('Commission rate for this level (as percentage)'),
                     ])
-                    ->columns(3),
+                    ->columns(2),
 
                 Section::make('Permissions')
                     ->schema([
@@ -149,10 +142,6 @@ class VerificationConfigResource extends Resource
                 
                 TextColumn::make('max_open_transactions')
                     ->numeric()
-                    ->sortable(),
-                
-                TextColumn::make('commission_rate')
-                    ->formatStateUsing(fn ($state) => number_format($state * 100, 1) . '%')
                     ->sortable(),
                 
                 ToggleColumn::make('is_active')

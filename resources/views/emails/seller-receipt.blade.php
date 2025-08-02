@@ -128,6 +128,16 @@
                         </span>
                     </div>
                 @endif
+                
+                @if(isset($receipt->metadata['seller_commission_deducted']) && $receipt->metadata['seller_commission_deducted'] > 0)
+                    <div class="detail-row">
+                        <span class="detail-label">Platform Fee:</span>
+                        <span class="detail-value" style="color: #e74c3c;">
+                            -€{{ number_format($receipt->metadata['seller_commission_deducted'], 2) }}
+                            <small style="color: #e74c3c;">(Deducted from your payment)</small>
+                        </span>
+                    </div>
+                @endif
             @endif
             
             <div class="detail-row">

@@ -139,10 +139,10 @@
             </div>
             @endif
             
-            @if($breakdown['commission'] > 0)
+            @if($breakdown['buyerCommission'] > 0)
             <div class="payment-row">
                 <span class="payment-label">Service Fee:</span>
-                <span class="payment-value">€{{ number_format($breakdown['commission'], 2) }}</span>
+                <span class="payment-value">€{{ number_format($breakdown['buyerCommission'], 2) }}</span>
             </div>
             @endif
             

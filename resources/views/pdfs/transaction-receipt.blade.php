@@ -254,6 +254,13 @@
                         </div>
                     @endif
                     
+                    @if(isset($receipt->metadata['seller_commission_deducted']) && $receipt->metadata['seller_commission_deducted'] > 0)
+                        <div class="payment-row">
+                            <span>Platform Fee (Deducted):</span>
+                            <span>-€{{ number_format($receipt->metadata['seller_commission_deducted'], 2) }}</span>
+                        </div>
+                    @endif
+                    
                     <div class="payment-row total">
                         <span>Amount Received:</span>
                         <span>€{{ number_format($sellerPayout['sellerReceives'] ?? $receipt->amount, 2) }}</span>
@@ -279,10 +286,10 @@
                     </div>
                     @endif
                     
-                    @if(($paymentBreakdown['commission'] ?? 0) > 0)
+                    @if(($paymentBreakdown['buyerCommission'] ?? 0) > 0)
                     <div class="payment-row">
                         <span>Service Fee:</span>
-                        <span>€{{ number_format($paymentBreakdown['commission'] ?? 0, 2) }}</span>
+                        <span>€{{ number_format($paymentBreakdown['buyerCommission'] ?? 0, 2) }}</span>
                     </div>
                     @endif
                     
