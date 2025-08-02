@@ -7,6 +7,7 @@ use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -36,8 +37,11 @@ class StaticPages extends Page
             ->map(fn ($page) => [
                 'slug' => $page->slug,
                 'title' => $page->title,
+                'label' => $page->label,
                 'subtitle' => $page->subtitle,
                 'content' => $page->content,
+                'show_in_footer' => $page->show_in_footer,
+                'show_in_app' => $page->show_in_app,
             ])
             ->toArray();
 
@@ -57,6 +61,26 @@ class StaticPages extends Page
                     [
                         TextInput::make('slug')->label('Enter Page slug')
                             ->placeholder('privacy-policy')->live(onBlur: true)->required(),
+                        Grid::make(2)->schema(
+                            [
+                                Toggle::make('show_in_app')->label('Show In App?')
+                                    ->onColor('success')->offColor('danger')
+                                    ->onIcon('heroicon-o-check-circle')->offIcon('heroicon-o-x-circle')->live(onBlur: true),
+                                Toggle::make('show_in_footer')->label('Show In Footer?')
+                                    ->onColor('success')->offColor('danger')
+                                    ->onIcon('heroicon-o-check-circle')->offIcon('heroicon-o-x-circle')->live(onBlur: true),
+                            ]
+                        ),
+                        Grid::make(3)->schema(
+                            [
+                                TextInput::make('label.en')->label('Enter Page Label (EN)')
+                                    ->placeholder('Privacy Policy')->live(onBlur: true),
+                                TextInput::make('label.et')->label('Enter Page Label (ET)')
+                                    ->placeholder('Privacy Policy')->live(onBlur: true),
+                                TextInput::make('label.ru')->label('Enter Page Label (RU)')
+                                    ->placeholder('Privacy Policy')->live(onBlur: true),
+                            ]
+                        ),
                         Grid::make(3)->schema(
                             [
                                 TextInput::make('title.en')->label('Enter Page Title (EN)')
@@ -124,9 +148,12 @@ class StaticPages extends Page
                 ['slug' => $pageData['slug']],
                 [
                     'title' => $pageData['title'],
+                    'label' => $pageData['label'],
                     'subtitle' => $pageData['subtitle'],
                     'content' => $pageData['content'],
-                    'position' => $i++
+                    'position' => $i++,
+                    'show_in_app' => $pageData['show_in_app'],
+                    'show_in_footer' => $pageData['show_in_footer']
                 ]
             );
         }

@@ -27,6 +27,10 @@ const menuItems = [
     },
 ];
 
+const staticPages = [];
+
+const currentLanguage = ref(localStorage.getItem('language') || 'en');
+
 onMounted(async () => {
 
     const csrfToken = await getValidCsrfToken();
@@ -38,7 +42,7 @@ onMounted(async () => {
     const formData = new FormData();
     formData.append('_token', csrfToken);
 
-    const response = await fetch(route('pages.index'), {
+    const response = await fetch(route('pages.index', {show: 'app'}), {
         method: 'GET',
         headers: {
           'X-CSRF-TOKEN': csrfToken,
@@ -55,12 +59,13 @@ onMounted(async () => {
             data.forEach((page) => {
                 const item = {
                     id: page.slug,
-                    name: 'menu.'+page.slug.replace('-', '_'),
+                    label: page.label,
                     icon: 'notepad',
                     route: 'page',
-                    slug: page.slug
+                    slug: page.slug,
                 };
-                menuItems.push(item);
+
+              staticPages.push(item);
             });
         }
     }
@@ -134,6 +139,16 @@ const version = new Date().getFullYear();
                     <div class="text-ex-gray5 dark:text-dark-ex-gray5 flex items-center gap-4">
                         <Icon :name="item.icon" size="2xl" />
                         <span class="ml-2">{{ $t(item.name) }}</span>
+                    </div>
+                    <Icon name="arrow-right-1" size="2xl" />
+                </button>
+
+                <button v-for="item in staticPages" :key="item.id"
+                    @click="handleItemClick(item.route, item?.slug)"
+                    class="w-full flex justify-between font-semibold border-b border-ex-gray2 dark:border-dark-ex-gray2 items-center gap-4 px-4 py-3 hover:bg-ex-gray1 dark:hover:bg-dark-ex-gray1 text-ex-black1 dark:text-dark-ex-black3">
+                    <div class="text-ex-gray5 dark:text-dark-ex-gray5 flex items-center gap-4">
+                        <Icon :name="item.icon" size="2xl" />
+                        <span class="ml-2">{{ item.label[currentLanguage] }}</span>
                     </div>
                     <Icon name="arrow-right-1" size="2xl" />
                 </button>

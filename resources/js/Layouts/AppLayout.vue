@@ -47,6 +47,8 @@ const {
 } = useNotificationPolling();
 const { getValidCsrfToken } = useCsrfToken();
 
+const currentLanguage = ref(localStorage.getItem('language') || 'en');
+
 // Start polling when component mounts (only if user is authenticated)
 onMounted(async () => {
     if ($page.props.auth?.user) {
@@ -65,7 +67,7 @@ onMounted(async () => {
     const formData = new FormData();
     formData.append('_token', csrfToken);
 
-    const response = await fetch(route('pages.index'), {
+    const response = await fetch(route('pages.index', {show: 'app'}), {
       method: 'GET',
       headers: {
         'X-CSRF-TOKEN': csrfToken,
@@ -81,7 +83,7 @@ onMounted(async () => {
       {
         data.forEach((page) => {
           const item = {
-            name: 'common.'+page.slug.replace('-', '_'),
+            label: page.label,
             icon: 'paper',
             slug: page.slug
           };
@@ -205,7 +207,7 @@ const handleLogout = async () => {
                     <Link v-for="page in staticPages" :key="page.slug"
                         :href="route('page', {slug: page.slug})" class="flex items-center px-4 py-3 rounded-xl hover:bg-ex-gray1 dark:hover:bg-ex-black2 text-ex-gray5 dark:text-ex-gray0 hover:text-ex-black1 dark:hover:text-ex-white group">
                         <Icon name="notepad" size="2xl" />
-                        <span v-if="!isCollapsed" class="ml-3">{{ t(page.name) }}</span>
+                        <span v-if="!isCollapsed" class="ml-3">{{ page.label[currentLanguage] }}</span>
                     </Link>
                     <Link @click="handleLogout" class="flex text-ex-error dark:text-ex-error items-center px-4 py-3 rounded-xl hover:bg-ex-gray1 dark:hover:bg-ex-black2 dark:text-ex-error hover:text-ex-black1 dark:hover:text-ex-error group">
                         <Icon name="Logout-3" size="2xl" />

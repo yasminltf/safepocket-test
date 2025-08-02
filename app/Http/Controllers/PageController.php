@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Page;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class PageController extends Controller
@@ -20,9 +21,35 @@ class PageController extends Controller
         );
     }
 
-    public function getStaticPages()
+    public function getStaticPages(Request $request)
     {
-        $pages = Page::all()->sortBy('position');
+        if ($request->has('show'))
+        {
+            $pageShowCondition = explode('-', $request->query('show'));
+
+            $pages = Page::query()
+                ->when(
+                    in_array('app', $pageShowCondition) || in_array('footer', $pageShowCondition),
+                    function ($query) use ($pageShowCondition) {
+                        $query->where(function ($subQuery) use ($pageShowCondition) {
+                            if (in_array('app', $pageShowCondition)) {
+                                $subQuery->orWhere('show_in_app', true);
+                            }
+                            if (in_array('footer', $pageShowCondition)) {
+                                $subQuery->orWhere('show_in_footer', true);
+                            }
+                        });
+                    }
+                )
+                ->orderBy('position')
+                ->get();
+        }
+
+        else
+        {
+            $pages = Page::all()->sortBy('position');
+        }
+
         $response = [];
 
         if ($pages)
@@ -31,6 +58,7 @@ class PageController extends Controller
             {
                 $response[] = [
                     'slug' => $page->slug,
+                    'label' => $page->label
                 ];
             }
         }

@@ -3,6 +3,7 @@
 import {inject, onMounted, ref} from "vue";
 import TextInput from "@/Components/TextInput.vue";
 import Icon from "@/Components/Icon.vue";
+import { useForm } from '@inertiajs/vue3'
 
 const gsap = inject('gsap');
 const lang = inject('lang');
@@ -22,17 +23,46 @@ const props = defineProps(
     }
 );
 
-props.footerPages.forEach((page) => {
-    page.name = page.slug.replace('-', '_');
-    page.label = page.slug.replace('-', ' ');
-});
-
 const email = ref('');
 const message = ref('');
 const subscriptionEmail = ref('');
+const sendButtonText = ref('Send');
+const successMessage = ref('');
 
-const submitContactUs = () => {
-    console.log(message+' '+email);
+const shouldDisable = ref(false);
+
+const form = useForm(
+    {
+        email: email.value,
+        message: message.value,
+    }
+);
+
+const submitContactUs = async () => {
+    sendButtonText.value = 'Sending...';
+
+    try {
+        await form.post('/contactus-message/send', {
+            onSuccess: () => {
+                sendButtonText.value = 'Message sent successfully!';
+                shouldDisable.value = false;
+                form.reset();
+            },
+            onError: () => {
+                sendButtonText.value = 'Error 500!';
+                shouldDisable.value = true;
+            },
+        });
+    } catch (error)
+    {
+        sendButtonText.value = 'Error 500!';
+        shouldDisable.value = true;
+    }
+
+    setTimeout(() => {
+        sendButtonText.value = 'Send';
+        shouldDisable.value = false;
+    }, 3000);
 };
 
 let enterTimeline;
@@ -159,8 +189,8 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 rows="6"
                                 class="w-full bg-[#F8F8F8] rounded-2xl px-6 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60 resize-none"
                             ></textarea>
-                            <button type="submit" class="w-full bg-[#22D15E] text-white rounded-2xl py-4 font-semibold hover:bg-[#1bb850] transition-colors">
-                                {{ lang.landing.contact.sendButton }}
+                            <button :disabled="shouldDisable" type="submit" class="w-full bg-[#22D15E] text-white rounded-2xl py-4 font-semibold hover:bg-[#1bb850] transition-colors">
+                                {{ sendButtonText }}
                             </button>
                         </form>
                     </div>
@@ -209,31 +239,31 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     </div>
 
                     <!-- Middle - Newsletter -->
-                    <div class="flex flex-col items-center gap-6 border-b md:border-b-0 md:border-r border-[#1E1E1E]/10 pb-4 md:pb-0 md:px-8">
-                        <div class="relative">
-                            <div>
-                                <span class="text-[#1E1E1E] font-semibold">{{ lang.landing.footer.newsletter }}</span>
-                                <span class="text-[#1E1E1E]/60 text-sm ml-2">{{ lang.landing.footer.newsletterSubtext }}</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <input
-                                    type="email"
-                                    :placeholder="lang.landing.footer.newsletterPlaceholder"
-                                    class="w-[300px] mt-2 border border-[#1E1E1E]/10 rounded-2xl pl-6 pr-32 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60"
-                                />
-                                <button class="bg-[#FF9900] text-white ml-[30px] rounded-xl px-6 py-2 font-semibold hover:bg-[#e68a00] transition-colors">
-                                  {{ lang.landing.footer.subscribe }}
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+<!--                    <div class="flex flex-col items-center gap-6 border-b md:border-b-0 md:border-r border-[#1E1E1E]/10 pb-4 md:pb-0 md:px-8">-->
+<!--                        <div class="relative">-->
+<!--                            <div>-->
+<!--                                <span class="text-[#1E1E1E] font-semibold">{{ lang.landing.footer.newsletter }}</span>-->
+<!--                                <span class="text-[#1E1E1E]/60 text-sm ml-2">{{ lang.landing.footer.newsletterSubtext }}</span>-->
+<!--                            </div>-->
+<!--                            <div class="flex items-center justify-between">-->
+<!--                                <input-->
+<!--                                    type="email"-->
+<!--                                    :placeholder="lang.landing.footer.newsletterPlaceholder"-->
+<!--                                    class="w-[300px] mt-2 border border-[#1E1E1E]/10 rounded-2xl pl-6 pr-32 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60"-->
+<!--                                />-->
+<!--                                <button class="bg-[#FF9900] text-white ml-[30px] rounded-xl px-6 py-2 font-semibold hover:bg-[#e68a00] transition-colors">-->
+<!--                                  {{ lang.landing.footer.subscribe }}-->
+<!--                                </button>-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
 
                     <!-- Right Side - Links -->
                     <div class="flex items-center gap-6 px-8 flex-wrap">
                         <a  v-for="page in footerPages" :key="page.slug"
                             :href="route('page', {slug: page.slug})"
                             class="text-[#1E1E1E]/60 hover:text-[#1E1E1E] transition-colors text-sm font-medium">
-                          {{ lang.landing.footer[page.name] ?? page.label }}
+                          {{ page.label[currentLang] }}
                         </a>
                     </div>
                 </div>
@@ -335,8 +365,8 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         class="w-full border-none rounded-3xl text-[#949494] grow font-medium text-[14px] placeholder-[#1E1E1E]/60 resize-none"
                     ></textarea>
                 </span>
-                <button class="w-full text-center h-[55px] flex justify-center items-center rounded-[10px] bg-[#22D15E] text-white text-[14px] font-bold" type="submit">
-                    {{ lang.landing.contact.sendButton }}
+                <button :disabled="shouldDisable" class="w-full text-center h-[55px] flex justify-center items-center rounded-[10px] bg-[#22D15E] text-white text-[14px] font-bold" type="submit">
+                    {{ sendButtonText }}
                 </button>
             </form>
         </div>
@@ -353,21 +383,21 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         Have a Safe Transaction
                     </span>
                 </div>
-                <div class="flex flex-col gap-5 w-full">
-                    <span class="flex items-center justify-start gap-2.5">
-                        <span class="text-[16px] font-bold text-black">Newsletter</span>
-                        <span class="text-[12px] font-medium text-black">No Spam. No Junk. No Joke.</span>
-                    </span>
-                    <form @submit.prevent class="flex items-center justify-between w-full gap-5">
-                        <TextInput id="subscription-message" type="text" v-model="subscriptionEmail" :label="lang.landing.contact.formMessagePlaceholder" />
-                        <button type="submit" class="flex w-[113px] h-[55px] items-center justify-center bg-[linear-gradient(0deg,#F4AB0B,#F4AB0B),linear-gradient(0deg,#F4970B,#F4970B)] rounded-[10px] text-white font-bold text-[14px]">{{ lang.landing.footer.subscribe }}</button>
-                    </form>
-                </div>
+<!--                <div class="flex flex-col gap-5 w-full">-->
+<!--                    <span class="flex items-center justify-start gap-2.5">-->
+<!--                        <span class="text-[16px] font-bold text-black">Newsletter</span>-->
+<!--                        <span class="text-[12px] font-medium text-black">No Spam. No Junk. No Joke.</span>-->
+<!--                    </span>-->
+<!--                    <form @submit.prevent class="flex items-center justify-between w-full gap-5">-->
+<!--                        <TextInput id="subscription-message" type="text" v-model="subscriptionEmail" :label="lang.landing.contact.formMessagePlaceholder" />-->
+<!--                        <button type="submit" class="flex w-[113px] h-[55px] items-center justify-center bg-[linear-gradient(0deg,#F4AB0B,#F4AB0B),linear-gradient(0deg,#F4970B,#F4970B)] rounded-[10px] text-white font-bold text-[14px]">{{ lang.landing.footer.subscribe }}</button>-->
+<!--                    </form>-->
+<!--                </div>-->
                 <div class="flex items-center justify-start gap-5 flex-wrap">
                     <a  v-for="page in footerPages" :key="page.slug"
                         :href="route('page', {slug: page.slug})"
                         class="text-[12px] font-normal text-black">
-                      {{ lang.landing.footer[page.name] ?? page.label }}
+                      {{ page.label[currentLang] }}
                     </a>
                 </div>
             </div>
