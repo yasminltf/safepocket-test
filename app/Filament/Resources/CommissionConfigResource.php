@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\CommissionConfigResource\Pages;
 use App\Models\CommissionConfig;
+use App\Services\ConfigNotificationService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -17,6 +18,8 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Section;
+use Filament\Tables\Actions\Action;
+use Filament\Notifications\Notification;
 
 class CommissionConfigResource extends Resource
 {
@@ -158,12 +161,43 @@ class CommissionConfigResource extends Resource
             ->actions([
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\ViewAction::make(),
+                Action::make('send_notification')
+                    ->label('Send Notification')
+                    ->icon('heroicon-o-bell')
+                    ->color('warning')
+                    ->requiresConfirmation()
+                    ->modalHeading('Send Commission Change Notification')
+                    ->modalDescription('This will send email and in-app notifications to all verified users about this commission configuration change.')
+                    ->modalSubmitActionLabel('Send Notifications')
+                    ->action(function (CommissionConfig $record) {
+                        $notificationService = new ConfigNotificationService();
+                        $result = $notificationService->notifyUsersAboutCommissionChange($record);
+                        
+                        if ($result['success']) {
+                            $errorMessage = '';
+                            if (!empty($result['errors'])) {
+                                $errorMessage = ' Some errors occurred: ' . implode(', ', array_slice($result['errors'], 0, 3));
+                                if (count($result['errors']) > 3) {
+                                    $errorMessage .= ' and ' . (count($result['errors']) - 3) . ' more...';
+                                }
+                            }
+                            
+                            Notification::make()
+                                ->title('Notifications Sent Successfully')
+                                ->body("Sent to {$result['users_notified']} users ({$result['emails_sent']} emails).{$errorMessage}")
+                                ->success()
+                                ->send();
+                        } else {
+                            Notification::make()
+                                ->title('Failed to Send Notifications')
+                                ->body('Error: ' . implode(', ', $result['errors']))
+                                ->danger()
+                                ->send();
+                        }
+                    })
+                    ->visible(fn (CommissionConfig $record) => $record->is_active),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
-            ])
+            ->bulkActions([])
             ->defaultSort('sort_order')
             ->defaultSort('min_amount');
     }
@@ -175,11 +209,15 @@ class CommissionConfigResource extends Resource
         ];
     }
 
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
     public static function getPages(): array
     {
         return [
             'index' => Pages\ListCommissionConfigs::route('/'),
-            'create' => Pages\CreateCommissionConfig::route('/create'),
             'edit' => Pages\EditCommissionConfig::route('/{record}/edit'),
         ];
     }
