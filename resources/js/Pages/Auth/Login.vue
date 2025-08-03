@@ -119,6 +119,7 @@ const signupForm = useForm({
     email: '',
     password: '',
     password_confirmation: '',
+    accept_terms: false,
 });
 
 // Signup password visibility states
@@ -128,7 +129,8 @@ const showSignupPasswordConfirmation = ref(false);
 const checkCantSubmit = () => {
     return !signupForm.email ||
      !signupForm.password ||
-     !signupForm.password_confirmation;
+     !signupForm.password_confirmation ||
+     !signupForm.accept_terms;
 };
 
 const loginSubmit = async () => {
@@ -466,10 +468,40 @@ const handleFacebookAuth = () => {
                                 {{ Array.isArray(signupForm.errors.password_confirmation) ? signupForm.errors.password_confirmation[0] : signupForm.errors.password_confirmation }}
                             </div>
                         </div>
+
+                        <!-- Terms and Conditions Checkbox -->
+                        <div class="space-y-2">
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <div class="relative w-5 h-5 flex-shrink-0">
+                                    <input 
+                                        type="checkbox" 
+                                        v-model="signupForm.accept_terms"
+                                        class="peer absolute opacity-0 w-5 h-5" 
+                                        required
+                                    />
+                                    <div class="w-5 h-5 border-2 border-ex-gray5 rounded-md peer-checked:bg-ex-success peer-checked:border-ex-success transition-all">
+                                    </div>
+                                    <Icon name="tick"
+                                        class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white opacity-0 peer-checked:opacity-100 transition-opacity"
+                                        size="sm" />
+                                </div>
+                                <div class="text-sm text-ex-black1 dark:text-ex-white">
+                                    I agree to the 
+                                    <a href="https://safepocket.eu/page/terms-and-condition" target="_blank" class="text-ex-info hover:underline">
+                                        Terms and Conditions
+                                    </a>
+                                    <span class="text-ex-error">*</span>
+                                </div>
+                            </label>
+                            <div v-if="signupForm.errors.accept_terms" class="text-ex-error text-sm mt-1">
+                                {{ Array.isArray(signupForm.errors.accept_terms) ? signupForm.errors.accept_terms[0] : signupForm.errors.accept_terms }}
+                            </div>
+                        </div>
+
                         <button
                             type="submit"
                             class="w-full bg-ex-success text-ex-white rounded-xl py-3 font-semibold disabled:opacity-50"
-                            :disabled="signupForm.processing"
+                            :disabled="signupForm.processing || checkCantSubmit()"
                         >
                             {{ lang.auth.signup }}
                         </button>

@@ -11,24 +11,12 @@ const props = defineProps({
 });
 
 const termsContainer = ref(null);
-const hasScrolledToBottom = ref(false);
 const acceptButton = ref(null);
 const isProcessing = ref(false);
 
 const canAccept = computed(() => {
-    return hasScrolledToBottom.value && !isProcessing.value;
+    return !isProcessing.value;
 });
-
-const handleScroll = () => {
-    if (!termsContainer.value) return;
-    
-    const { scrollTop, scrollHeight, clientHeight } = termsContainer.value;
-    const isAtBottom = scrollTop + clientHeight >= scrollHeight - 10; // 10px tolerance
-    
-    if (isAtBottom && !hasScrolledToBottom.value) {
-        hasScrolledToBottom.value = true;
-    }
-};
 
 const acceptTerms = async () => {
     if (!canAccept.value) return;
@@ -55,9 +43,7 @@ const acceptTerms = async () => {
 };
 
 onMounted(() => {
-    if (termsContainer.value) {
-        termsContainer.value.addEventListener('scroll', handleScroll);
-    }
+    // No scroll handling needed
 });
 </script>
 
@@ -77,12 +63,7 @@ onMounted(() => {
                         <p class="text-ex-gray4 dark:text-ex-gray5">
                             Please read and accept our updated terms and conditions to continue using SafePocket
                         </p>
-                        <div class="mt-4 p-3 bg-ex-warning/10 border border-ex-warning/20 rounded-xl">
-                            <p class="text-ex-warning text-sm">
-                                <Icon name="Warning" size="sm" class="inline mr-2" />
-                                You must scroll to the bottom of the terms to accept them
-                            </p>
-                        </div>
+
                     </div>
                 </div>
 
@@ -239,17 +220,7 @@ onMounted(() => {
                             </section>
                         </div>
 
-                        <!-- Bottom indicator -->
-                        <div class="text-center py-8 border-t border-ex-gray2 dark:border-ex-black1">
-                            <div v-if="hasScrolledToBottom" class="text-ex-success">
-                                <Icon name="Check" size="xl" class="inline mr-2" />
-                                You have reached the bottom of the terms
-                            </div>
-                            <div v-else class="text-ex-gray4 dark:text-ex-gray5">
-                                <Icon name="Arrow---Down" size="xl" class="inline mr-2" />
-                                Please scroll to the bottom to continue
-                            </div>
-                        </div>
+
                     </div>
                 </div>
 
@@ -268,9 +239,8 @@ onMounted(() => {
                             ]"
                         >
                             <Icon v-if="isProcessing" name="Loading-3" size="xl" class="animate-spin mr-2" />
-                            <Icon v-else-if="canAccept" name="Check" size="xl" class="mr-2" />
-                            <Icon v-else name="Lock-7" size="xl" class="mr-2" />
-                            {{ isProcessing ? 'Processing...' : (canAccept ? 'I Accept the Terms and Conditions' : 'Scroll to Bottom to Accept') }}
+                            <Icon v-else name="Check" size="xl" class="mr-2" />
+                            {{ isProcessing ? 'Processing...' : 'I Accept the Terms and Conditions' }}
                         </button>
                         
                         <p class="text-ex-gray4 dark:text-ex-gray5 text-sm mt-4">
