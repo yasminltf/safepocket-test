@@ -7,7 +7,7 @@
         <meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
         <meta name="theme-color" content="#1E1E1E" media="(prefers-color-scheme: dark)">
         <meta name="description" content="Secure and easy-to-use digital wallet">
-        
+
         <!-- SEO Meta Tags -->
         <meta name="robots" content="noindex, nofollow">
         <meta name="author" content="{{ config('app.name', 'SafePocket') }}">
@@ -22,14 +22,15 @@
         <meta name="twitter:description" content="Secure and easy-to-use digital wallet">
         <meta name="twitter:image" content="{{ url('/images/icons/icon-512x512.png') }}">
 
-        <title inertia>{{ config('app.name', 'Laravel') }}</title>
+        <title inertia>{{ config('app.name', 'SafePocket') }}</title>
 
         <!-- PWA -->
         <link rel="manifest" href="/manifest.json">
         <link rel="apple-touch-icon" href="/images/icons/icon-192x192.png">
+        <link rel="icon" type="image/png" href="/images/icons/icon-192x192.png" />
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
-        <meta name="apple-mobile-web-app-title" content="{{ config('app.name', 'Laravel') }}">
+        <meta name="apple-mobile-web-app-title" content="{{ config('app.name', 'SafePocket') }}">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -48,7 +49,7 @@
         <meta name="apple-mobile-web-app-title" content="SafePocket">
         <script>
             // Initialize dark mode from localStorage before Vue loads
-            if (localStorage.getItem('theme') === 'dark' || 
+            if (localStorage.getItem('theme') === 'dark' ||
                 (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                 document.documentElement.classList.add('dark');
                 document.documentElement.style.colorScheme = 'dark';
