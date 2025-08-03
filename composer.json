@@ -17,6 +17,7 @@
         "laravel/socialite": "^5.18",
         "laravel/tinker": "^2.9",
         "predis/predis": "^2.0",
+        "stevebauman/location": "^7.5",
         "tightenco/ziggy": "^2.4"
     },
     "require-dev": {
