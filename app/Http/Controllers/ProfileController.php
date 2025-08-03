@@ -466,6 +466,7 @@ class ProfileController extends Controller
         return Inertia::render('Profile/Address', [
             'addresses' => $formattedAddresses,
             'countries' => $countries,
+            'userFullName' => $user->full_name,
         ]);
     }
 

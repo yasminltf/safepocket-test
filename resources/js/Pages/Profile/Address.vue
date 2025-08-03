@@ -9,7 +9,8 @@ import axios from 'axios';
 
 const props = defineProps({
     addresses: Array,
-    countries: Array
+    countries: Array,
+    userFullName: String
 });
 
 const showAddressModal = ref(false);
@@ -115,6 +116,7 @@ const goToAddressDetail = (addressId) => {
                 @submit="handleAddressSubmit" 
                 :countries="countries"
                 :is-loading="isLoading"
+                :user-full-name="userFullName"
             />
         </div>
     </AppLayout>
