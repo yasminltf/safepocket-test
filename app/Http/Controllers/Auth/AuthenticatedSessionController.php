@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -64,6 +65,60 @@ class AuthenticatedSessionController extends Controller
         }
 
         $request->authenticate();
+
+        $user = Auth::user();
+
+        // Check if user has 2FA enabled
+        if ($user->two_factor_enabled) {
+            // Generate verification code
+            $code = (string) mt_rand(100000, 999999);
+            
+            // Store code in session with expiration (10 minutes)
+            session([
+                'login_2fa_code' => $code,
+                'login_2fa_expires' => now()->addMinutes(10),
+                'login_2fa_user_id' => $user->id,
+                'login_2fa_email' => $user->email
+            ]);
+            
+            // Debug logging
+            \Log::info('Login 2FA Code generated', [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'code' => $code,
+                'code_type' => gettype($code),
+                'expires_at' => now()->addMinutes(10)
+            ]);
+            
+            // Send verification code via email
+            try {
+                Mail::raw("Your login verification code is: {$code}\n\nThis code will expire in 10 minutes.", function($message) use ($user) {
+                    $message->to($user->email)
+                           ->subject('Login Verification Code - SafePocket');
+                });
+                
+                \Log::info('Login 2FA verification email sent', [
+                    'user_id' => $user->id,
+                    'email' => $user->email
+                ]);
+            } catch (\Exception $e) {
+                \Log::error('Failed to send login 2FA verification email: ' . $e->getMessage());
+                // Continue with login even if email fails
+            }
+
+            // Logout the user temporarily
+            Auth::logout();
+            
+            // Redirect to 2FA verification page
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'redirect' => route('login.2fa')
+                ]);
+            }
+            
+            return redirect()->route('login.2fa');
+        }
 
         // Store old session ID before regeneration
         $oldSessionId = $request->session()->getId();
@@ -129,5 +184,130 @@ class AuthenticatedSessionController extends Controller
 
         // Use a regular redirect instead of Inertia::location for logout
         return redirect()->route('login');
+    }
+
+    /**
+     * Display the 2FA verification view.
+     */
+    public function show2FA(): Response
+    {
+        // Check if we have 2FA session data
+        if (!session('login_2fa_code') || !session('login_2fa_email')) {
+            return redirect()->route('login');
+        }
+
+        return Inertia::render('Auth/TwoFactorVerification', [
+            'email' => session('login_2fa_email'),
+        ]);
+    }
+
+    /**
+     * Handle 2FA verification during login.
+     */
+    public function verify2FA(Request $request): RedirectResponse|JsonResponse
+    {
+        $request->validate([
+            'code' => ['required', 'string', 'size:6'],
+        ]);
+
+        // Debug logging
+        \Log::info('Login 2FA Verification attempt', [
+            'provided_code' => $request->code,
+            'session_code' => session('login_2fa_code'),
+            'session_expires' => session('login_2fa_expires'),
+            'session_user_id' => session('login_2fa_user_id'),
+            'session_email' => session('login_2fa_email'),
+            'current_time' => now(),
+            'code_expired' => session('login_2fa_expires') ? now()->isAfter(session('login_2fa_expires')) : true
+        ]);
+
+        // Check if code exists and hasn't expired
+        if (!session('login_2fa_code') || 
+            !session('login_2fa_expires') || 
+            now()->isAfter(session('login_2fa_expires'))) {
+            
+            \Log::warning('Login 2FA code expired or missing', [
+                'has_code' => !empty(session('login_2fa_code')),
+                'has_expires' => !empty(session('login_2fa_expires')),
+                'is_expired' => session('login_2fa_expires') ? now()->isAfter(session('login_2fa_expires')) : true
+            ]);
+            
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Verification code has expired. Please login again.'
+                ], 422);
+            }
+            
+            return back()->withErrors([
+                'code' => 'Verification code has expired. Please login again.',
+            ]);
+        }
+
+        // Verify the code - convert both to strings for comparison
+        $providedCode = (string) $request->code;
+        $sessionCode = (string) session('login_2fa_code');
+        
+        if ($providedCode !== $sessionCode) {
+            \Log::warning('Login 2FA Code mismatch', [
+                'provided_code' => $providedCode,
+                'session_code' => $sessionCode,
+                'provided_type' => gettype($request->code),
+                'session_type' => gettype(session('login_2fa_code'))
+            ]);
+            
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Invalid verification code. Please try again.'
+                ], 422);
+            }
+            
+            return back()->withErrors([
+                'code' => 'Invalid verification code. Please try again.',
+            ]);
+        }
+
+        // Get user and login
+        $user = User::find(session('login_2fa_user_id'));
+        if (!$user) {
+            \Log::error('Login 2FA user not found', [
+                'session_user_id' => session('login_2fa_user_id')
+            ]);
+            
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'User not found. Please login again.'
+                ], 422);
+            }
+            
+            return redirect()->route('login')->withErrors([
+                'email' => 'User not found. Please login again.',
+            ]);
+        }
+
+        // Login the user
+        Auth::login($user);
+
+        // Clear the 2FA session data
+        session()->forget(['login_2fa_code', 'login_2fa_expires', 'login_2fa_user_id', 'login_2fa_email']);
+
+        // Track user device
+        $deviceService = app(DeviceService::class);
+        $deviceService->trackUserDevice($user, $request);
+
+        \Log::info('Login 2FA successful', [
+            'user_id' => $user->id,
+            'email' => $user->email
+        ]);
+
+        // If it's an AJAX request, return JSON with redirect URL
+        if ($request->expectsJson()) {
+            $redirectUrl = session('url.intended') ?: RouteServiceProvider::HOME;
+            return response()->json([
+                'success' => true,
+                'redirect' => $redirectUrl
+            ]);
+        }
+
+        return redirect()->intended(RouteServiceProvider::HOME);
     }
 }

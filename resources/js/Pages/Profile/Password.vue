@@ -34,7 +34,37 @@ const updatePassword = async () => {
     processing.value = true;
     errors.value = {};
     
-    const formData = props.hasPassword ? form.value : {
+    // Validate required fields
+    if (props.hasPassword && !form.value.old_password) {
+        errors.value.old_password = ['Old password is required'];
+        processing.value = false;
+        return;
+    }
+    
+    if (!form.value.new_password) {
+        errors.value.new_password = ['New password is required'];
+        processing.value = false;
+        return;
+    }
+    
+    if (!form.value.new_password_confirmation) {
+        errors.value.new_password_confirmation = ['Password confirmation is required'];
+        processing.value = false;
+        return;
+    }
+    
+    if (form.value.new_password !== form.value.new_password_confirmation) {
+        errors.value.new_password_confirmation = ['Passwords do not match'];
+        processing.value = false;
+        return;
+    }
+    
+    // Always include old_password if user has a password (not social login)
+    const formData = props.hasPassword ? {
+        old_password: form.value.old_password,
+        new_password: form.value.new_password,
+        new_password_confirmation: form.value.new_password_confirmation,
+    } : {
         new_password: form.value.new_password,
         new_password_confirmation: form.value.new_password_confirmation,
     };
@@ -96,30 +126,44 @@ const getProviderName = () => {
                 <form @submit.prevent="updatePassword" class="space-y-6">
                     <!-- Old Password (only if user has password) -->
                     <div v-if="hasPassword" class="">
-                        <TextInput icon="Lock-3" :label="$t('settings.oldPassword')" v-model="form.old_password" type="password" :error="errors.old_password"
-                            class="w-full" :placeholder="$t('settings.enterOldPassword')" />
-                        <div v-if="errors.old_password" class="text-ex-error text-sm mt-1">
-                            {{ errors.old_password }}
-                        </div>
+                        <TextInput 
+                            icon="Lock-3" 
+                            :label="$t('settings.oldPassword')" 
+                            v-model="form.old_password" 
+                            type="password" 
+                            :error="Array.isArray(errors.old_password) ? errors.old_password[0] : errors.old_password"
+                            class="w-full" 
+                            :placeholder="$t('settings.enterOldPassword')" 
+                            required
+                        />
                     </div>
 
                     <!-- New Password -->
                     <div class="">
-                        <TextInput icon="Lock-3" :label="$t('settings.newPassword')" v-model="form.new_password" type="password" :error="errors.new_password"
-                            class="w-full" :placeholder="$t('settings.enterNewPassword')" />
-                        <div v-if="errors.new_password" class="text-ex-error text-sm mt-1">
-                            {{ errors.new_password }}
-                        </div>
+                        <TextInput 
+                            icon="Lock-3" 
+                            :label="$t('settings.newPassword')" 
+                            v-model="form.new_password" 
+                            type="password" 
+                            :error="Array.isArray(errors.new_password) ? errors.new_password[0] : errors.new_password"
+                            class="w-full" 
+                            :placeholder="$t('settings.enterNewPassword')" 
+                            required
+                        />
                     </div>
 
                     <!-- Confirm New Password -->
                     <div class="">
-                        <TextInput icon="Lock-3" :label="$t('settings.confirmNewPassword')" v-model="form.new_password_confirmation" type="password"
-                            :error="errors.new_password_confirmation" class="w-full"
-                            :placeholder="$t('settings.reEnterNewPassword')" />
-                        <div v-if="errors.new_password_confirmation" class="text-ex-error text-sm mt-1">
-                            {{ errors.new_password_confirmation }}
-                        </div>
+                        <TextInput 
+                            icon="Lock-3" 
+                            :label="$t('settings.confirmNewPassword')" 
+                            v-model="form.new_password_confirmation" 
+                            type="password"
+                            :error="Array.isArray(errors.new_password_confirmation) ? errors.new_password_confirmation[0] : errors.new_password_confirmation"
+                            class="w-full"
+                            :placeholder="$t('settings.reEnterNewPassword')" 
+                            required
+                        />
                     </div>
 
                     <!-- Save Button -->

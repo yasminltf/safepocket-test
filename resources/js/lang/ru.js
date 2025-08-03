@@ -70,6 +70,15 @@ export default {
         passwordCreatedSuccess: 'Пароль успешно создан',
         passwordUpdatedSuccess: 'Пароль успешно обновлен',
         twoFactor: 'Двухфакторная аутентификация',
+        enableTwoFactor: 'Включить двухфакторную аутентификацию',
+        twoFactorSetupDescription: 'Добавьте дополнительный уровень безопасности к своей учетной записи, включив двухфакторную аутентификацию.',
+        verificationCodeWillBeSent: 'Код подтверждения будет отправлен на ваш адрес электронной почты',
+        codeSent: 'Код отправлен!',
+        enterCodeSentTo: 'Введите 6-значный код, отправленный на',
+        verificationCode: 'Код подтверждения',
+        didntReceiveCode: 'Не получили код?',
+        twoFactorEnabled: 'Двухфакторная аутентификация включена',
+        twoFactorEnabledDescription: 'Ваша учетная запись теперь защищена двухфакторной аутентификацией. При каждом входе вам нужно будет вводить код, отправленный на вашу электронную почту.',
         enterCode: 'Введите код',
         enterVerificationCode: 'Введите код подтверждения',
         pinCode: 'PIN-код',
@@ -487,6 +496,10 @@ export default {
         apply: 'Применить',
         next: 'Далее',
         tryAgain:  'Попробовать снова',
+        sendCode: 'Отправить код',
+        sending: 'Отправка...',
+        verify: 'Подтвердить',
+        verifying: 'Подтверждение...'
     },
     auth: {
         login: 'Войти',
@@ -516,7 +529,7 @@ export default {
         emailVerificationSuccess: 'Ваша электронная почта была успешно подтверждена!',
         emailVerificationError: 'Неверная ссылка для подтверждения.',
         emailAlreadyVerified: 'Ваша электронная почта уже подтверждена.',
-        goToLogin: 'Перейти ко входу',
+        goToLogin: 'Перейти к входу',
         backToHome: 'Вернуться на главную'
     },
     verification: {
@@ -1576,4 +1589,7 @@ export default {
             action: 'Оставить отзыв'
         }
     },
+    twoFactorVerification: "Двухфакторная аутентификация",
+    codeExpiresIn: "Код истекает через",
+    resendCodeIn: "Отправить код повторно через"
 };
