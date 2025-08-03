@@ -318,7 +318,14 @@ export default {
         imageSlotFilled: "Image selected - click to replace",
         imagePreviewTitle: "Image Preview",
         fullSizePreview: "Full size preview",
-        addressDocument: "Address Document"
+        addressDocument: "Address Document",
+        selectAddressOption: "Choose Address Option",
+        selectAddressOptionDescription: "You can use an existing address or add a new one for verification",
+        useExistingAddress: "Use Existing Address",
+        addNewAddress: "Add New Address",
+        selectExistingAddress: "Select Existing Address",
+        selectedAddress: "Selected Address",
+        deliveryAddress: "Delivery Address"
     },
     payment: {
         paymentWasSuccessful: "Payment Was Successful.",

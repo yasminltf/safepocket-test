@@ -319,6 +319,13 @@ export default {
         imagePreviewTitle: 'Предпросмотр изображения',
         fullSizePreview: 'Предпросмотр в полном размере',
         addressDocument: 'Документ, подтверждающий адрес',
+        selectAddressOption: 'Выберите вариант адреса',
+        selectAddressOptionDescription: 'Вы можете использовать существующий адрес или добавить новый для верификации',
+        useExistingAddress: 'Использовать существующий адрес',
+        addNewAddress: 'Добавить новый адрес',
+        selectExistingAddress: 'Выберите существующий адрес',
+        selectedAddress: 'Выбранный адрес',
+        deliveryAddress: 'Адрес доставки'
     },
     payment: {
         paymentWasSuccessful: 'Оплата прошла успешно.',

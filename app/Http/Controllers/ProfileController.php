@@ -346,6 +346,23 @@ class ProfileController extends Controller
             ];
         });
 
+        // Get user's addresses
+        $addresses = $user->addresses()->with('country')->get()->map(function ($address) {
+            return [
+                'id' => $address->id,
+                'title' => $address->title,
+                'recipient' => $address->recipient,
+                'phone' => $address->phone,
+                'street_line' => $address->street_line,
+                'city' => $address->city,
+                'state' => $address->state,
+                'zip' => $address->zip,
+                'country_id' => $address->country_id,
+                'country' => $address->country ? $address->country->name : '',
+                'status' => $address->status,
+            ];
+        });
+
         return Inertia::render('Profile/Level', [
             'userLevel' => $user->calculateUserLevel(),
             'verificationStatus' => [
@@ -356,6 +373,7 @@ class ProfileController extends Controller
                 'id_verification' => $verification->verification_status === 'approved',
             ],
             'countries' => $countries,
+            'addresses' => $addresses,
         ]);
     }
 

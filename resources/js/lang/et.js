@@ -318,7 +318,14 @@ export default {
         imageSlotFilled: "Pilt on valitud - klõpsake asendamiseks",
         imagePreviewTitle: "Pildi eelvaade",
         fullSizePreview: "Täissuuruses eelvaade",
-        addressDocument: "Aadressidokument"
+        addressDocument: "Aadressidokument",
+        selectAddressOption: "Vali aadressi võimalus",
+        selectAddressOptionDescription: "Saate kasutada olemasolevat aadressi või lisada uue kinnitamiseks",
+        useExistingAddress: "Kasuta olemasolevat aadressi",
+        addNewAddress: "Lisa uus aadress",
+        selectExistingAddress: "Vali olemasolev aadress",
+        selectedAddress: "Valitud aadress",
+        deliveryAddress: "Tarneaadress"
     },
     payment: {
         paymentWasSuccessful: "Makse õnnestus.",
