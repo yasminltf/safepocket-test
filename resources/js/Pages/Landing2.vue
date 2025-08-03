@@ -122,8 +122,15 @@ const currentIndex = ref(0);
 const isAnimating = ref(false);
 
 const jumpToSection = (targetIndex) => {
-    return;
+    console.log(`going from ${currentIndex.value} index to ${targetIndex}`);
     if (isAnimating.value || targetIndex === currentIndex.value) return;
+
+    if (Math.abs(targetIndex - currentIndex.value) === 1)
+    {
+        console.log('difference is one slide');
+        showSection(targetIndex);
+        return;
+    }
 
     isAnimating.value = true;
 
@@ -133,35 +140,75 @@ const jumpToSection = (targetIndex) => {
     if (!fromSection || !toSection)
     {
         isAnimating.value = false;
-        return;
-    }
-
-    const exitTimeline = fromSection.object?.exitAnimations();
-    const enterTimeline = toSection.object?.enterAnimations();
-
-    if (!exitTimeline || !enterTimeline)
-    {
-        isAnimating.value = false;
         console.warn('Could not retrieve animation timelines for jump.');
         return;
     }
 
-    if (targetIndex > currentIndex)
-        gsap.set(toSection.object?.element, { zIndex: fromSection.object?.zIndex - 1 });
-    else
-        gsap.set(fromSection.object?.element, { zIndex: toSection.object?.zIndex });
+    const fromSectionObject = sections.value[currentIndex.value]?.object;
+    const toSectionObject = sections.value[targetIndex]?.object;
 
-    const masterTimeline = gsap.timeline(
+    // from lower sections to higher ones
+    if (targetIndex < currentIndex.value)
+    {
+        console.log('going from lower to upper slides');
+        gsap.set(toSectionObject.element, { zIndex: toSection?.zIndex });
+
+        const enterAnim = fromSectionObject.enterAnimations();
+        const exitAnim = toSectionObject.exitAnimations();
+
+        const masterTimeline = gsap.timeline(
         {
-            onComplete: () => {
+            defaults: {immediateRender: false},
+            onReverseComplete: () => {
                 currentIndex.value = targetIndex;
                 isAnimating.value = false;
             }
-        }
-    );
+        });
 
-    masterTimeline.add(exitTimeline);
-    masterTimeline.add(enterTimeline, "<0.5");
+        masterTimeline
+            .add(enterAnim)
+            .add(exitAnim, '<');
+
+        for (let i = currentIndex.value - 1; i > targetIndex ; i--)
+        {
+            console.log(`adding exit timeline of index ${i}`);
+            masterTimeline.add(sections.value[i]?.object.exitAnimations(), '<0.25');
+        }
+        console.log('playing in reverse manner');
+        masterTimeline.reverse(0);
+    }
+
+    else
+    {
+        console.log('going from upper to lower slides');
+        gsap.set(toSectionObject.element, { zIndex: fromSection?.zIndex - 1 });
+
+        const enterAnim = toSectionObject.enterAnimations();
+        const exitAnim = fromSectionObject.exitAnimations();
+
+        const masterTimeline = gsap.timeline(
+            {
+                defaults: {immediateRender: false},
+                onComplete: () => {
+                    currentIndex.value = targetIndex;
+                    isAnimating.value = false;
+
+                    gsap.set(toSectionObject.element, { zIndex: toSectionObject?.zIndex });
+                }
+            });
+
+        masterTimeline.add(enterAnim);
+
+            for (let i = currentIndex.value + 1; i < targetIndex ; i++)
+        {
+            console.log(`adding exit timeline of index ${i}`);
+            masterTimeline.add(sections.value[i]?.object.exitAnimations(), '<');
+        }
+
+        masterTimeline.add(exitAnim, '<');
+        console.log('playing in normal manner');
+        masterTimeline.play();
+    }
 };
 
 const setComponentsRef = (el, index) => {
