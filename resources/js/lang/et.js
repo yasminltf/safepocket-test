@@ -1532,7 +1532,7 @@ export default {
     deleteAccount: {
         title: "Kustuta konto",
         warningTitle: "Konto kustutamise hoiatus",
-        warningDescription: "See toiming kustutab jäädavalt teie konto ja kõik sellega seotud andmed. Seda protsessi ei saa pärast lõpuleviimist tagasi võtta. Teie konto kustutamine on planeeritud 14 päeva pärast, mille jooksul saate taotluse tühistada sisse logides.",
+        warningDescription: "See toiming kustutab jäädavalt teie konto ja kõik sellega seotud andmed. Seda protsessi ei saa pärast lõpuleviimist tagasi võtta. Teie konto kustutamine on planeeritud, mille jooksul saate taotluse tühistada sisse logides.",
         requirementsTitle: "Nõuded enne kustutamist",
         noOpenTransactions: "Avatud tehinguid pole",
         openTransactionsDescription: "Kõik teie tehingud peavad olema lõpetatud, tühistatud või aegunud, enne kui saate oma konto kustutada.",

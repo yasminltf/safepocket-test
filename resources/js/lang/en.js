@@ -1536,7 +1536,7 @@ export default {
     deleteAccount: {
         title: "Delete Account",
         warningTitle: "Account Deletion Warning",
-        warningDescription: "This action will permanently delete your account and all associated data. This process cannot be undone once completed. Your account will be scheduled for deletion in 14 days, during which time you can cancel the request by logging in.",
+        warningDescription: "This action will permanently delete your account and all associated data. This process cannot be undone once completed. Your account will be scheduled for deletion, during which time you can cancel the request by logging in.",
         requirementsTitle: "Requirements Before Deletion",
         noOpenTransactions: "No Open Transactions",
         openTransactionsDescription: "All your transactions must be completed, cancelled, or expired before you can delete your account.",
