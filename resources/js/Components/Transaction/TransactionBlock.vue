@@ -367,7 +367,7 @@ const getStatusIcon = (status) => {
 </script>
 
 <template>
-    <div class="bg-ex-black dark:bg-dark-ex-white rounded-xl overflow-hidden">
+    <div class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl overflow-hidden">
         <!-- Main Transaction Info -->
         <Link :href="route('transaction.show', transaction.reference_code || transaction.id)" class="block">
             <div class="p-2 lg:p-4">
@@ -480,7 +480,7 @@ const getStatusIcon = (status) => {
                     <div class="flex items-center gap-2">
                         <button
                             @click.stop.prevent="showFilesPopup = true"
-                            class="flex items-center gap-1 px-2 py-1 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors text-xs"
+                            class="flex items-center gap-1 px-2 py-1 rounded-lg bg-ex-gray4 dark:bg-dark-ex-gray3 text-ex-gray1 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors text-xs"
                             :title="$t('transaction.files.viewFiles')"
                         >
                             <Icon name="Document" size="xs" />

@@ -413,13 +413,13 @@ const paymentBreakdown = computed(() => {
                 </div>
 
                 <!-- Product Name -->
-                <div class="text-ex-white dark:text-dark-ex-black4 font-bold text-xl mb-3">
+                <div class="text-ex-gray5 dark:text-dark-ex-black4 font-bold text-xl mb-3">
                     {{ transaction.product.name }}
                 </div>
 
                 <!-- Type and Created Date -->
                 <div class="flex items-center gap-2 mb-3">
-                    <span class="text-ex-white dark:text-dark-ex-black4 text-sm">
+                    <span class="text-ex-gray5 dark:text-dark-ex-black4 text-sm">
                         {{ $t('transaction.type') }}: {{ $t(`transaction.${transaction.product.condition}`) }}
                     </span>
                     <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">|</span>
@@ -457,7 +457,7 @@ const paymentBreakdown = computed(() => {
                         <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
                             {{ $t('transaction.price') }}:
                         </span>
-                        <span class="text-ex-white dark:text-dark-ex-black4 font-bold text-xl">
+                        <span class="text-ex-gray5 dark:text-dark-ex-black4 font-bold text-xl">
                             {{ $t('currency.euro') }}{{ transaction.product.price || transaction.price }}
                         </span>
                     </div>
@@ -631,7 +631,7 @@ const paymentBreakdown = computed(() => {
                                  class="w-full h-full rounded-full object-cover"/>
                         </div>
                         <div>
-                            <div class="text-ex-white dark:text-dark-ex-black4 font-medium text-base">
+                            <div class="text-ex-gray5 dark:text-dark-ex-black4 font-medium text-base">
                                 {{ transaction.buyer.name }}
                             </div>
                             <div class="flex items-center gap-2">
@@ -685,7 +685,7 @@ const paymentBreakdown = computed(() => {
                                  class="w-full h-full rounded-full object-cover"/>
                         </div>
                         <div>
-                            <div class="text-ex-white dark:text-dark-ex-black4 font-medium text-base">
+                            <div class="text-ex-gray5 dark:text-dark-ex-black4 font-medium text-base">
                                 {{ transaction.seller.name }}
                             </div>
                             <div class="flex items-center gap-2">
@@ -745,7 +745,7 @@ const paymentBreakdown = computed(() => {
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
                                 {{ $t('transaction.recipientFullName') }}
                             </div>
-                            <div class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                            <div class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
                                 {{ transaction.delivery_details?.recipient_name || transaction.buyer?.name || 'N/A' }}
                             </div>
                         </div>
@@ -761,7 +761,7 @@ const paymentBreakdown = computed(() => {
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
                                 {{ $t('transaction.recipientMobileNumber') }}
                             </div>
-                            <div class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                            <div class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
                                 {{ transaction.delivery_details?.recipient_phone || transaction.buyer?.phone || 'N/A' }}
                             </div>
                         </div>
@@ -777,7 +777,7 @@ const paymentBreakdown = computed(() => {
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
                                 {{ $t('transaction.country') }}
                             </div>
-                            <div class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                            <div class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
                                 {{ transaction.delivery_details?.country || 'N/A' }}
                             </div>
                         </div>
@@ -793,7 +793,7 @@ const paymentBreakdown = computed(() => {
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
                                 {{ $t('transaction.state') }}
                             </div>
-                            <div class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                            <div class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
                                 {{ transaction.delivery_details?.state || 'N/A' }}
                             </div>
                         </div>
@@ -809,7 +809,7 @@ const paymentBreakdown = computed(() => {
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
                                 {{ $t('transaction.city') }}
                             </div>
-                            <div class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                            <div class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
                                 {{ transaction.delivery_details?.city || 'N/A' }}
                             </div>
                         </div>
@@ -825,7 +825,7 @@ const paymentBreakdown = computed(() => {
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
                                 {{ $t('transaction.zipPostalCode') }}
                             </div>
-                            <div class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                            <div class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
                                 {{ transaction.delivery_details?.zip_code || 'N/A' }}
                             </div>
                         </div>
@@ -841,7 +841,7 @@ const paymentBreakdown = computed(() => {
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
                                 {{ $t('transaction.streetLine') }}
                             </div>
-                            <div class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                            <div class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
                                 {{ transaction.delivery_details?.street_line || transaction.delivery.address || 'N/A' }}
                             </div>
                         </div>
@@ -860,7 +860,7 @@ const paymentBreakdown = computed(() => {
                             {{ $t('transaction.timeLeftToConfirmInvitation') }}
                         </span>
                     </div>
-                    <span class="text-ex-white dark:text-dark-ex-black4 font-medium text-lg">
+                    <span class="text-ex-gray5 dark:text-dark-ex-black4 font-medium text-lg">
                         {{ transaction.confirmation_deadline || 'N/A' }}
                     </span>
                 </div>
@@ -885,7 +885,7 @@ const paymentBreakdown = computed(() => {
                         <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                             {{ $t('transaction.shippingDelivery') }}
                         </span>
-                        <span class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                        <span class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
                             {{
                                 transaction.delivery_details?.shipping_company?.name || transaction.shipping_company?.name || 'N/A'
                             }}
@@ -898,7 +898,7 @@ const paymentBreakdown = computed(() => {
                         <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                             {{ $t('transaction.deliveryTimeToPost') }}
                         </span>
-                        <span class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                        <span class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
                             {{
                                 transaction.delivery_details?.shipping_time_hours ? transaction.delivery_details.shipping_time_hours + 'h' : 'N/A'
                             }}
@@ -911,7 +911,7 @@ const paymentBreakdown = computed(() => {
                         <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                             {{ $t('transaction.shippingCostQuestion') }}
                         </span>
-                        <span class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                        <span class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
                             {{
                                 transaction.delivery_details?.shipping_cost_on === 'buyer' ? $t('transaction.buyer') + ' (' + $t('transaction.me') + ')' : $t('transaction.seller')
                             }}
