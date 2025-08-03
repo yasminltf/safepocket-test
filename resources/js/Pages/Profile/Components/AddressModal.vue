@@ -19,6 +19,10 @@ const props = defineProps({
     isLoading: {
         type: Boolean,
         default: false
+    },
+    userFullName: {
+        type: String,
+        default: ''
     }
 });
 
@@ -27,7 +31,7 @@ const emit = defineEmits(['update:show', 'submit']);
 
 const form = ref({
     title: props.initialData.title || '',
-    recipient: props.initialData.recipient || '',
+    recipient: props.initialData.recipient || props.userFullName || '',
     phone: props.initialData.phone || '',
     country: props.initialData.country || '',
     state: props.initialData.state || '',

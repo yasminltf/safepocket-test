@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, watch, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseModal from './BaseModal.vue';
 import TextInput from '@/Components/TextInput.vue';
@@ -19,6 +19,10 @@ const props = defineProps({
     initialData: {
         type: Object,
         default: () => ({})
+    },
+    addresses: {
+        type: Array,
+        default: () => []
     }
 });
 
@@ -27,6 +31,9 @@ const emit = defineEmits(['update:show', 'submit']);
 const isLoading = ref(false);
 const selectedImages = ref([]);
 const imagePreviewUrls = ref([]);
+const showAddressSelection = ref(false);
+const selectedAddress = ref(null);
+const userAddresses = ref([]);
 
 const form = ref({
     street_line: props.initialData?.street_line || '',
@@ -35,6 +42,22 @@ const form = ref({
     zip: props.initialData?.zip || '',
     country_id: props.initialData?.country_id || '',
 });
+
+// Load user addresses on mount
+onMounted(async () => {
+    await loadUserAddresses();
+});
+
+// Load user addresses
+const loadUserAddresses = async () => {
+    try {
+        const response = await axios.get('/api/addresses');
+        userAddresses.value = response.data.addresses || [];
+    } catch (error) {
+        console.error('Error loading addresses:', error);
+        userAddresses.value = props.addresses || [];
+    }
+};
 
 // Watch for prop changes
 watch(() => props.initialData, (newData) => {
@@ -48,6 +71,45 @@ watch(() => props.initialData, (newData) => {
         };
     }
 }, { immediate: true });
+
+// Watch for addresses prop changes
+watch(() => props.addresses, (newAddresses) => {
+    if (newAddresses && newAddresses.length > 0) {
+        userAddresses.value = newAddresses;
+    }
+}, { immediate: true });
+
+// Select an existing address and prefill the form
+const selectExistingAddress = (address) => {
+    selectedAddress.value = address;
+    form.value = {
+        street_line: address.street_line || '',
+        city: address.city || '',
+        state: address.state || '',
+        zip: address.zip || '',
+        country_id: address.country_id || '',
+    };
+    showAddressSelection.value = false;
+};
+
+// Add new address option
+const addNewAddress = () => {
+    selectedAddress.value = null;
+    form.value = {
+        street_line: '',
+        city: '',
+        state: '',
+        zip: '',
+        country_id: '',
+    };
+    showAddressSelection.value = false;
+};
+
+// Get country name by ID
+const getCountryName = (countryId) => {
+    const country = props.countries.find(c => c.value === countryId);
+    return country ? country.label : '';
+};
 
 const handleImageSelection = (event) => {
     const files = Array.from(event.target.files);
@@ -205,6 +267,8 @@ const resetForm = () => {
     selectedImages.value = [];
     imagePreviewUrls.value.forEach(url => URL.revokeObjectURL(url));
     imagePreviewUrls.value = [];
+    selectedAddress.value = null;
+    showAddressSelection.value = false;
     
     const fileInput = document.getElementById('address-images');
     if (fileInput) {
@@ -228,7 +292,98 @@ const handleClose = () => {
         max-width="md"
     >
         <div class="p-6 space-y-6">
-            <form @submit.prevent="handleSubmit" class="space-y-4">
+            <!-- Address Selection Section -->
+            <div v-if="userAddresses.length > 0 && !showAddressSelection" class="space-y-4">
+                <div class="text-center">
+                    <h3 class="text-lg font-semibold text-ex-gray5 dark:text-dark-ex-gray5 mb-2">
+                        {{ $t('level.selectAddressOption') }}
+                    </h3>
+                    <p class="text-sm text-ex-gray4 dark:text-dark-ex-gray4">
+                        {{ $t('level.selectAddressOptionDescription') }}
+                    </p>
+                </div>
+                
+                <!-- Use Existing Address Button -->
+                <button 
+                    @click="showAddressSelection = true"
+                    class="w-full p-4 dark:bg-dark-ex-gray1 bg-ex-white border border-dark-ex-gray3 rounded-xl flex items-center justify-center gap-3 hover:border-ex-success dark:hover:border-ex-success transition-colors duration-200"
+                >
+                    <div class="dark:text-dark-ex-gray5 text-ex-gray5">
+                        <Icon name="Location-3" size="xl" />
+                    </div>
+                    <span class="dark:text-dark-ex-black3 text-ex-black3 font-semibold">{{ $t('level.useExistingAddress') }}</span>
+                    <Icon name="arrow-right-1" size="xl" class="text-dark-ex-gray5" />
+                </button>
+                
+                <!-- Add New Address Button -->
+                <button 
+                    @click="addNewAddress"
+                    class="w-full p-4 dark:bg-dark-ex-gray1 bg-ex-white border border-dark-ex-gray3 rounded-xl flex items-center justify-center gap-3 hover:border-ex-success dark:hover:border-ex-success transition-colors duration-200"
+                >
+                    <div class="dark:text-dark-ex-gray5 text-ex-gray5">
+                        <Icon name="add-square" size="xl" />
+                    </div>
+                    <span class="dark:text-dark-ex-black3 text-ex-black3 font-semibold">{{ $t('level.addNewAddress') }}</span>
+                    <Icon name="arrow-right-1" size="xl" class="text-dark-ex-gray5" />
+                </button>
+            </div>
+
+            <!-- Address Selection Modal -->
+            <div v-if="showAddressSelection" class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-semibold text-ex-gray5 dark:text-dark-ex-gray5">
+                        {{ $t('level.selectExistingAddress') }}
+                    </h3>
+                    <button 
+                        @click="showAddressSelection = false"
+                        class="text-ex-gray4 dark:text-dark-ex-gray4 hover:text-ex-gray5 dark:hover:text-dark-ex-gray5"
+                    >
+                        <Icon name="close-square" size="xl" />
+                    </button>
+                </div>
+                
+                <!-- Existing Addresses List -->
+                <div class="space-y-3 max-h-60 overflow-y-auto">
+                    <div 
+                        v-for="address in userAddresses" 
+                        :key="address.id"
+                        @click="selectExistingAddress(address)"
+                        class="p-4 dark:bg-dark-ex-gray1 bg-ex-white border border-dark-ex-gray3 rounded-xl cursor-pointer hover:border-ex-success dark:hover:border-ex-success transition-colors duration-200"
+                    >
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="dark:text-dark-ex-gray5 text-ex-gray5">
+                                    <Icon name="Location-3" size="xl" />
+                                </div>
+                                <div class="space-y-1">
+                                    <div class="dark:text-dark-ex-black3 text-ex-black3 font-semibold">{{ address.title || $t('level.deliveryAddress') }}</div>
+                                    <div class="dark:text-dark-ex-gray4 text-ex-gray4 text-sm">{{ address.recipient }} | {{ address.phone }}</div>
+                                    <div class="dark:text-dark-ex-gray4 text-ex-gray4 text-sm">
+                                        {{ address.street_line }}, {{ address.city }}, {{ address.state }}, {{ address.zip }}, {{ getCountryName(address.country_id) }}
+                                    </div>
+                                </div>
+                            </div>
+                            <Icon name="arrow-right-1" size="xl" class="text-dark-ex-gray5" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Address Form -->
+            <form v-if="!showAddressSelection" @submit.prevent="handleSubmit" class="space-y-4">
+                <!-- Selected Address Info -->
+                <div v-if="selectedAddress" class="p-4 dark:bg-dark-ex-white bg-ex-black1 border border-ex-success rounded-xl">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="text-ex-success">
+                            <Icon name="Tick-Square" size="xl" />
+                        </div>
+                        <span class="text-ex-success font-semibold">{{ $t('level.selectedAddress') }}</span>
+                    </div>
+                    <div class="text-white text-sm">
+                        {{ selectedAddress.title || $t('level.deliveryAddress') }} - {{ selectedAddress.recipient }}
+                    </div>
+                </div>
+
                 <!-- Address Fields -->
                 <TextInput
                     v-model="form.street_line"

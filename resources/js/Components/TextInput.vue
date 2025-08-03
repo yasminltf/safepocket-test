@@ -72,7 +72,7 @@
 
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <slot name="leftIcon">
-                    <div class="text-ex-gray0 dark:text-dark-ex-gray5">
+                    <div class="text-ex-gray3 dark:text-dark-ex-gray5">
                         <Icon :name="icon" size="2xl" />
                     </div>
                 </slot>

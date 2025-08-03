@@ -28,6 +28,10 @@ const props = defineProps({
     countries: {
         type: Array,
         default: () => []
+    },
+    addresses: {
+        type: Array,
+        default: () => []
     }
 });
 
@@ -368,6 +372,7 @@ const toggleLevel = (levelId) => {
             v-model:show="showAddressVerificationModal" 
             :countries="countries"
             :initial-data="verificationAddress || {}" 
+            :addresses="addresses"
             @submit="handleAddressVerificationSubmit" 
         />
     </AppLayout>

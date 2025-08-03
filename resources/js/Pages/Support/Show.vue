@@ -59,17 +59,17 @@
                              <span class="text-sm text-ex-black1 dark:text-dark-ex-black3">{{ message.user.name }}</span>
                          </div>
                         <div :class="['max-w-[70%] rounded-2xl p-4 flex flex-col', message.is_mine ? 'bg-primary rounded-br-none' : 'bg-ex-black1 dark:bg-dark-ex-white rounded-bl-none']">
-                            <div :class="message.is_mine ? 'text-ex-white' : 'text-ex-white dark:text-dark-ex-black3'">{{ message.content }}</div>
-                            <div class="text-xs text-right mt-1" :class="[message.is_mine ? 'text-gray-200' : 'text-gray-400']">
+                            <div :class="message.is_mine ? 'text-ex-black1 dark:text-dark-ex-black3' : 'text-ex-black1 dark:text-dark-ex-black3'">{{ message.content }}</div>
+                            <div class="text-xs text-right mt-1" :class="[message.is_mine ? 'text-ex-black1 dark:text-dark-ex-black3' : 'text-ex-black1 dark:text-dark-ex-black3']">
                                 {{ formattedTime(message.created_at) }}
                             </div>
                         </div>
                     </div>
                      <!-- System Message - Only show if no admin has replied -->
                     <div v-if="!hasAdminReplied" class="flex justify-center">
-                        <div class="bg-ex-black1 border border-dashed border-dark-600 rounded-lg p-4 text-center text-sm max-w-sm">
+                        <div class="bg-ex-gray2 dark:bg-dark-ex-gray2 border border-dashed border-dark-600 rounded-lg p-4 text-center text-sm max-w-sm">
                             <div class="font-bold text-ex-warning mb-2">{{ $t('support.waiting_for_supporter_title') }}</div>
-                            <p class="text-gray-400">{{ $t('support.waiting_for_supporter_message') }}</p>
+                            <p class="text-ex-gray5 dark:text-dark-ex-gray5">{{ $t('support.waiting_for_supporter_message') }}</p>
                         </div>
                     </div>
                 </div>

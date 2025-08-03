@@ -38,6 +38,12 @@ Route::middleware('guest')->group(function () {
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
 
+    // 2FA verification routes
+    Route::get('login/2fa', [AuthenticatedSessionController::class, 'show2FA'])
+        ->name('login.2fa');
+    Route::post('login/2fa', [AuthenticatedSessionController::class, 'verify2FA'])
+        ->name('login.2fa.verify');
+
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
 

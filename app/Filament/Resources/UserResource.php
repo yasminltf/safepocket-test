@@ -65,7 +65,8 @@ class UserResource extends Resource
                             ->dehydrateStateUsing(fn ($state) => bcrypt($state))
                             ->dehydrated(fn ($state) => filled($state))
                             ->required(fn (string $context): bool => $context === 'create')
-                            ->maxLength(255),
+                            ->maxLength(255)
+                            ->visible(fn (string $context): bool => $context === 'create'),
                     ])
                     ->columns(2),
 
@@ -90,20 +91,25 @@ class UserResource extends Resource
                                 'et' => 'Estonian',
                                 'ru' => 'Russian',
                             ])
-                            ->default('en'),
+                            ->default('en')
+                            ->required(),
                     ])
                     ->columns(3),
 
                 Forms\Components\Section::make('Security & Settings')
                     ->schema([
                         Forms\Components\Toggle::make('two_factor_enabled')
-                            ->label('Two Factor Authentication'),
+                            ->label('Two Factor Authentication')
+                            ->default(false),
                         Forms\Components\Toggle::make('pin_enabled')
-                            ->label('PIN Enabled'),
+                            ->label('PIN Enabled')
+                            ->default(false),
                         Forms\Components\TextInput::make('balance')
                             ->numeric()
                             ->prefix('€')
-                            ->step(0.01),
+                            ->step(0.01)
+                            ->default(0)
+                            ->required(),
                         Forms\Components\Select::make('user_level')
                             ->options([
                                 'starter' => 'Starter',
@@ -119,40 +125,37 @@ class UserResource extends Resource
                     ->schema([
                         Toggle::make('is_trusted_merchant')
                             ->label('Trusted Merchant')
+                            ->default(false)
                             ->helperText('Special status for users with 98%+ success rate'),
                         
                         TextInput::make('success_rate')
                             ->numeric()
                             ->step(0.01)
                             ->suffix('%')
+                            ->default(0)
                             ->helperText('Transaction success rate percentage'),
                         
                         TextInput::make('total_transactions')
                             ->numeric()
+                            ->default(0)
                             ->helperText('Total number of transactions'),
                         
                         TextInput::make('successful_transactions')
                             ->numeric()
+                            ->default(0)
                             ->helperText('Number of successful transactions'),
                         
                         TextInput::make('monthly_limit')
                             ->numeric()
                             ->prefix('€')
                             ->step(0.01)
+                            ->default(0)
                             ->helperText('Monthly transaction limit for trusted merchants'),
                     ])
                     ->columns(2)
                     ->collapsible(),
 
-                Forms\Components\Section::make('Roles & Permissions')
-                    ->schema([
-                        Forms\Components\Select::make('roles')
-                            ->multiple()
-                            ->relationship('roles', 'name')
-                            ->preload()
-                            ->searchable()
-                            ->columnSpanFull(),
-                    ]),
+
             ]);
     }
 
@@ -306,8 +309,11 @@ class UserResource extends Resource
                         ->color('info')
                         ->action(function ($record) {
                             $record->email_verified_at = now();
+                            $record->save();
 
-                            $record->verification->updateUserLevel();
+                            if ($record->verification) {
+                                $record->verification->updateUserLevel();
+                            }
                             
                             \Filament\Notifications\Notification::make()
                                 ->title('Email Verified')

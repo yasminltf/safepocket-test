@@ -43,13 +43,6 @@ class AddressesRelationManager extends RelationManager
                 Forms\Components\Select::make('country_id')
                     ->relationship('country', 'name')
                     ->required(),
-                Forms\Components\Select::make('status')
-                    ->options([
-                        'pending' => 'Pending',
-                        'verified' => 'Verified',
-                        'rejected' => 'Rejected',
-                    ])
-                    ->default('pending'),
             ]);
     }
 
@@ -68,25 +61,12 @@ class AddressesRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('city'),
                 Tables\Columns\TextColumn::make('country.name')
                     ->label('Country'),
-                Tables\Columns\TextColumn::make('status')
-                    ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'pending' => 'warning',
-                        'verified' => 'success',
-                        'rejected' => 'danger',
-                        default => 'gray',
-                    }),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable(),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('status')
-                    ->options([
-                        'pending' => 'Pending',
-                        'verified' => 'Verified',
-                        'rejected' => 'Rejected',
-                    ]),
+                
             ])
             ->headerActions([
                 Tables\Actions\CreateAction::make(),

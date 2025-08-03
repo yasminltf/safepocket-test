@@ -70,6 +70,15 @@ export default {
         passwordCreatedSuccess: "Password created successfully",
         passwordUpdatedSuccess: "Password updated successfully",
         twoFactor: "2 Step Verification",
+        enableTwoFactor: "Enable 2-Step Verification",
+        twoFactorSetupDescription: "Add an extra layer of security to your account by enabling 2-step verification.",
+        verificationCodeWillBeSent: "A verification code will be sent to your email address",
+        codeSent: "Code Sent!",
+        enterCodeSentTo: "Enter the 6-digit code sent to",
+        verificationCode: "Verification Code",
+        didntReceiveCode: "Didn't receive the code?",
+        twoFactorEnabled: "2-Step Verification Enabled",
+        twoFactorEnabledDescription: "Your account is now protected with 2-step verification. You'll need to enter a code sent to your email every time you log in.",
         enterCode: "Enter Code",
         enterVerificationCode: "Enter verification code",
         pinCode: "Pin Code",
@@ -309,7 +318,14 @@ export default {
         imageSlotFilled: "Image selected - click to replace",
         imagePreviewTitle: "Image Preview",
         fullSizePreview: "Full size preview",
-        addressDocument: "Address Document"
+        addressDocument: "Address Document",
+        selectAddressOption: "Choose Address Option",
+        selectAddressOptionDescription: "You can use an existing address or add a new one for verification",
+        useExistingAddress: "Use Existing Address",
+        addNewAddress: "Add New Address",
+        selectExistingAddress: "Select Existing Address",
+        selectedAddress: "Selected Address",
+        deliveryAddress: "Delivery Address"
     },
     payment: {
         paymentWasSuccessful: "Payment Was Successful.",
@@ -478,7 +494,11 @@ export default {
         toDate: "To Date",
         apply: "Apply",
         next: "Next",
-        tryAgain: "Try Again"
+        tryAgain: "Try Again",
+        sendCode: "Send Code",
+        sending: "Sending...",
+        verify: "Verify",
+        verifying: "Verifying..."
     },
     auth: {
         login: "Login",
@@ -509,7 +529,11 @@ export default {
         emailVerificationError: "Invalid verification link.",
         emailAlreadyVerified: "Your email is already verified.",
         goToLogin: "Go to Login",
-        backToHome: "Back to Home"
+        backToHome: "Back to Home",
+        twoFactorVerification: "2-Step Verification",
+        enterCodeSentTo: "Enter the 6-digit code sent to",
+        codeExpiresIn: "Code expires in",
+        resendCodeIn: "Resend code in"
     },
     verification: {
         title: "Verification",

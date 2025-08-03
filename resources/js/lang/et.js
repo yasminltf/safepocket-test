@@ -70,6 +70,15 @@ export default {
         passwordCreatedSuccess: "Parool loodi edukalt",
         passwordUpdatedSuccess: "Parool uuendati edukalt",
         twoFactor: "Kaheastmeline kinnitamine",
+        enableTwoFactor: "Luba kaheastmeline kinnitamine",
+        twoFactorSetupDescription: "Lisa oma kontole täiendav turvalisus, lubades kaheastmeline kinnitamine.",
+        verificationCodeWillBeSent: "Kinnitamiskood saadetakse teie e-posti aadressile",
+        codeSent: "Kood saadetud!",
+        enterCodeSentTo: "Sisesta 6-kohaline kood, mis saadeti aadressile",
+        verificationCode: "Kinnitamiskood",
+        didntReceiveCode: "Ei saanud koodi?",
+        twoFactorEnabled: "Kaheastmeline kinnitamine lubatud",
+        twoFactorEnabledDescription: "Teie konto on nüüd kaheastmelise kinnitamisega kaitstud. Iga kord, kui sisse logite, peate sisestama e-postile saadetud koodi.",
         enterCode: "Sisesta kood",
         enterVerificationCode: "Sisesta kinnituskood",
         pinCode: "PIN-kood",
@@ -309,7 +318,14 @@ export default {
         imageSlotFilled: "Pilt on valitud - klõpsake asendamiseks",
         imagePreviewTitle: "Pildi eelvaade",
         fullSizePreview: "Täissuuruses eelvaade",
-        addressDocument: "Aadressidokument"
+        addressDocument: "Aadressidokument",
+        selectAddressOption: "Vali aadressi võimalus",
+        selectAddressOptionDescription: "Saate kasutada olemasolevat aadressi või lisada uue kinnitamiseks",
+        useExistingAddress: "Kasuta olemasolevat aadressi",
+        addNewAddress: "Lisa uus aadress",
+        selectExistingAddress: "Vali olemasolev aadress",
+        selectedAddress: "Valitud aadress",
+        deliveryAddress: "Tarneaadress"
     },
     payment: {
         paymentWasSuccessful: "Makse õnnestus.",
@@ -478,7 +494,11 @@ export default {
         toDate: "Kuni kuupäevani",
         apply: "Rakenda",
         next: "Järgmine",
-        tryAgain: "Proovi uuesti"
+        tryAgain: "Proovi uuesti",
+        sendCode: "Saada kood",
+        sending: "Saadetakse...",
+        verify: "Kinnita",
+        verifying: "Kinnitatakse..."
     },
     auth: {
         login: "Logi sisse",
@@ -508,7 +528,7 @@ export default {
         emailVerificationSuccess: "Teie e-post on edukalt kinnitatud!",
         emailVerificationError: "Kehtetu kinnituslink.",
         emailAlreadyVerified: "Teie e-post on juba kinnitatud.",
-        goToLogin: "Mine sisselogimisele",
+        goToLogin: "Mine sisse logimise juurde",
         backToHome: "Tagasi avalehele"
     },
     verification: {
@@ -1551,5 +1571,9 @@ export default {
             message: "Teie tehing on lõpule viidud. Palun jätke arvustus, et aidata teisi kasutajaid.",
             action: "Jäta arvustus"
         }
-    }
+    },
+    twoFactorVerification: "Kaheastmeline kinnitamine",
+    enterCodeSentTo: "Sisesta 6-kohaline kood, mis saadeti aadressile",
+    codeExpiresIn: "Kood aegub",
+    resendCodeIn: "Saada kood uuesti"
 };

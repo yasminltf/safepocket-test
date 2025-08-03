@@ -27,27 +27,25 @@ const pinCodeEnabled = ref(props.pinEnabled);
 const showPinCodeInfo = ref(false);
 const showTwoFactorModal = ref(false);
 
-const toggleTwoFactor = () => {
+const handleTwoFactorClick = () => {
     if (!twoFactorEnabled.value) {
         showTwoFactorModal.value = true;
     } else {
-        router.post(route('profile.security.disable-2fa'), {}, {
-            preserveScroll: true,
-            onSuccess: () => {
-                twoFactorEnabled.value = false;
-            }
-        });
+        // Show confirmation dialog for disabling 2FA
+        if (confirm('Are you sure you want to disable 2-step verification? This will make your account less secure.')) {
+            router.post(route('profile.security.disable-2fa'), {}, {
+                preserveScroll: true,
+                onSuccess: () => {
+                    twoFactorEnabled.value = false;
+                }
+            });
+        }
     }
 };
 
 const handleTwoFactorConfirm = () => {
-    router.post(route('profile.security.enable-2fa'), {}, {
-        preserveScroll: true,
-        onSuccess: () => {
-            showTwoFactorModal.value = false;
-            twoFactorEnabled.value = true;
-        }
-    });
+    twoFactorEnabled.value = true;
+    showTwoFactorModal.value = false;
 };
 
 const handlePinCodeClick = () => {
@@ -80,7 +78,7 @@ const handlePinCodeClick = () => {
 
                     <!-- 2FA -->
                     <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
-                        @click="toggleTwoFactor">
+                        @click="handleTwoFactorClick">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <div class="text-ex-gray4">

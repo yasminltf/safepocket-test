@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\FeeDeductionConfigResource\Pages;
 use App\Models\FeeDeductionConfig;
+use App\Services\ConfigNotificationService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -13,6 +14,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Section;
+use Filament\Tables\Actions\Action;
+use Filament\Notifications\Notification;
+use Illuminate\Database\Eloquent\Model;
 
 class FeeDeductionConfigResource extends Resource
 {
@@ -75,12 +79,12 @@ class FeeDeductionConfigResource extends Resource
                         'both' => 'info',
                         default => 'gray',
                     }),
-                
+
                 TextColumn::make('effective_from')
                     ->dateTime()
                     ->sortable()
                     ->formatStateUsing(fn ($state) => $state ? $state->format('Y-m-d H:i') : 'Immediate'),
-                
+
                 TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable()
@@ -88,6 +92,40 @@ class FeeDeductionConfigResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Action::make('send_notification')
+                    ->label('Send Notification')
+                    ->icon('heroicon-o-bell')
+                    ->color('warning')
+                    ->requiresConfirmation()
+                    ->modalHeading('Send Fee Structure Change Notification')
+                    ->modalDescription('This will send email and in-app notifications to all verified users about this fee structure change.')
+                    ->modalSubmitActionLabel('Send Notifications')
+                    ->action(function (FeeDeductionConfig $record) {
+                        $notificationService = new ConfigNotificationService();
+                        $result = $notificationService->notifyUsersAboutFeeDeductionChange($record);
+
+                        if ($result['success']) {
+                            $errorMessage = '';
+                            if (!empty($result['errors'])) {
+                                $errorMessage = ' Some errors occurred: ' . implode(', ', array_slice($result['errors'], 0, 3));
+                                if (count($result['errors']) > 3) {
+                                    $errorMessage .= ' and ' . (count($result['errors']) - 3) . ' more...';
+                                }
+                            }
+
+                            Notification::make()
+                                ->title('Notifications Sent Successfully')
+                                ->body("Sent to {$result['users_notified']} users ({$result['emails_sent']} emails).{$errorMessage}")
+                                ->success()
+                                ->send();
+                        } else {
+                            Notification::make()
+                                ->title('Failed to Send Notifications')
+                                ->body('Error: ' . implode(', ', $result['errors']))
+                                ->danger()
+                                ->send();
+                        }
+                    }),
             ])
             ->bulkActions([]);
     }
@@ -97,6 +135,16 @@ class FeeDeductionConfigResource extends Resource
         return [
             //
         ];
+    }
+
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return false;
     }
 
     public static function getPages(): array
