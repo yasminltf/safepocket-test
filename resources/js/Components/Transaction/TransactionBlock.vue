@@ -370,25 +370,25 @@ const getStatusIcon = (status) => {
     <div class="bg-ex-black dark:bg-dark-ex-white rounded-xl overflow-hidden">
         <!-- Main Transaction Info -->
         <Link :href="route('transaction.show', transaction.reference_code || transaction.id)" class="block">
-            <div class="p-4">
+            <div class="p-2 lg:p-4">
                 <!-- Header -->
                 <div class="flex items-center justify-between mb-4 border-b border-ex-gray2 dark:border-dark-ex-gray2 pb-4">
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2 lg:gap-3">
                         <!-- Avatar section for public transactions with missing party -->
                         <div v-if="isPublicWithMissingParty" class="flex items-center gap-2 rounded-full overflow-hidden p-[2px] border border-ex-gray2 dark:border-dark-ex-gray3">
-                            <img v-if="transaction.buyer" :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="w-8 h-8 rounded-full">
-                            <img v-if="transaction.seller" :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-8 h-8 rounded-full">
+                            <img v-if="transaction.buyer" :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="lg:w-8 lg:h-8 w-6 h-6 rounded-full">
+                            <img v-if="transaction.seller" :src="transaction.seller.avatar" :alt="transaction.seller.name" class="lg:w-8 lg:h-8 w-6 h-6 rounded-full">
                             <!-- Show placeholder for missing party -->
-                            <div class="w-8 h-8 rounded-full bg-ex-gray3 dark:bg-dark-ex-gray3 flex items-center justify-center" :class="{ 'ml-[-20px]': transaction.buyer || transaction.seller }">
+                            <div class="lg:w-8 lg:h-8 w-4 h-4 rounded-full bg-ex-gray3 dark:bg-dark-ex-gray3 flex items-center justify-center" :class="{ 'ml-[-20px]': transaction.buyer || transaction.seller }">
                                 <Icon name="Profile" size="sm" class="text-ex-gray4 dark:text-dark-ex-gray4" />
                             </div>
                         </div>
                         <!-- Normal avatar section for complete transactions -->
                         <div v-else class="flex items-center gap-2 rounded-full overflow-hidden p-[2px] border border-ex-gray2 dark:border-dark-ex-gray3">
-                            <img v-if="transaction.buyer" :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="w-8 h-8 rounded-full">
-                            <img v-if="transaction.seller" :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-8 h-8 rounded-full ml-[-20px]">
+                            <img v-if="transaction.buyer" :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="lg:w-8 lg:h-8 w-6 h-6 rounded-full">
+                            <img v-if="transaction.seller" :src="transaction.seller.avatar" :alt="transaction.seller.name" class="lg:w-8 lg:h-8 w-6 h-6 rounded-full ml-[-20px]">
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 text-sm lg:text-md">
                             <div class="flex">
                                 <span class="text-ex-black1 dark:text-dark-ex-black3">
                                     <span class="text-ex-info dark:text-dark-ex-info font-semibold mr-1">
@@ -410,11 +410,11 @@ const getStatusIcon = (status) => {
                             </div>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2 lg:flex-row flex-col">
                         <span class="text-md font-semibold" :class="transaction.status === 'successful' ? 'text-ex-black3 dark:text-dark-ex-black3' : ' text-ex-black1 dark:text-dark-ex-gray4'">
                             {{ $t('currency.euro') }}{{ transaction.price }}
                         </span>
-                        <div class="flex items-center gap-1">
+                        <div class="flex items-center gap-1 lg:flex-row flex-col">
                             <!-- Chat Button -->
                             <button @click.stop.prevent="startChat" class="p-1 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors" :title="`${$t('transaction.tooltips.chatWith')} ${getOtherPartyName()}`">
                                 <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
