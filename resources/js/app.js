@@ -2,53 +2,69 @@ import './bootstrap';
 import '../css/app.css';
 import '../../public/fonts/style.css';
 
+import { createApp, h, watch } from 'vue';
 import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
-import { createApp, h, watch } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 import { Ziggy } from './ziggy';
-import i18n from './i18n';
-// import './registerServiceWorker';
+
+// Import dynamic translation system instead of static i18n
+import i18n from './i18n-dynamic.js';
 import ToastContainer from '@/Components/ToastContainer.vue';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = window.document.getElementsByTagName('title')[0]?.innerText || 'Laravel';
 
-createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
-    resolve: (name) =>
-        resolvePageComponent(
-            `./Pages/${name}.vue`,
-            import.meta.glob('./Pages/**/*.vue'),
-        ),
-    setup({ el, App, props, plugin }) {
-        const app = createApp({ render: () => h(App, props) });
-        
-        // Set initial locale from page props
-        if (props.initialPage.props.locale) {
-            i18n.global.locale.value = props.initialPage.props.locale;
-        }
-        
-        // Watch for locale changes in page props
-        watch(
-            () => props.initialPage.props.locale,
-            (newLocale) => {
-                if (newLocale) {
-                    i18n.global.locale.value = newLocale;
-                }
+// Wait for translations to load before starting the app
+const initializeApp = async () => {
+    // Wait for i18n to be ready (translations loaded)
+    await new Promise((resolve) => {
+        const checkReady = () => {
+            const currentLocale = i18n.global.locale.value;
+            const messages = i18n.global.getLocaleMessage(currentLocale);
+            if (Object.keys(messages).length > 0) {
+                resolve();
+            } else {
+                setTimeout(checkReady, 50);
             }
-        );
-        
-        // Register global components
-        app.component('ToastContainer', ToastContainer);
-        
-        return app
-            .use(plugin)
-            .use(ZiggyVue)
-            .use(i18n)
-            .use(Ziggy)
-            .mount(el);
-    },
-    progress: {
-        color: '#4B5563',
-    },
-});
+        };
+        checkReady();
+    });
+
+    createInertiaApp({
+        title: (title) => `${title} - ${appName}`,
+        resolve: (name) => resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
+        setup({ el, App, props, plugin }) {
+            const app = createApp({ render: () => h(App, props) });
+            
+            // Set initial locale from page props
+            if (props.initialPage.props.locale) {
+                i18n.global.locale.value = props.initialPage.props.locale;
+            }
+            
+            // Watch for locale changes in page props
+            watch(
+                () => props.initialPage.props.locale,
+                (newLocale) => {
+                    if (newLocale) {
+                        i18n.global.locale.value = newLocale;
+                    }
+                }
+            );
+            
+            // Register global components
+            app.component('ToastContainer', ToastContainer);
+            
+            return app
+                .use(plugin)
+                .use(i18n) // Use dynamic i18n
+                .use(ZiggyVue, Ziggy)
+                .mount(el);
+        },
+        progress: {
+            color: '#4B5563',
+        },
+    });
+};
+
+// Start the app initialization
+initializeApp();

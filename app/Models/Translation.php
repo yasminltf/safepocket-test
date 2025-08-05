@@ -1,0 +1,121 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
+
+class Translation extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'language',
+        'key',
+        'value',
+        'metadata',
+        'is_active'
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+        'metadata' => 'array',
+    ];
+
+    /**
+     * Get all translations for a specific locale
+     */
+    public static function getForLocale(string $locale): array
+    {
+        $cacheKey = "translations_{$locale}";
+        
+        return Cache::remember($cacheKey, 86400 * 7, function () use ($locale) { // 7 days cache
+            return static::where('language', $locale)
+                ->where('is_active', true)
+                ->pluck('value', 'key')
+                ->toArray();
+        });
+    }
+
+    /**
+     * Get a specific translation
+     */
+    public static function get(string $locale, string $key, ?string $default = null): ?string
+    {
+        $cacheKey = "translation_{$locale}_{$key}";
+        
+        return Cache::remember($cacheKey, 86400 * 7, function () use ($locale, $key, $default) { // 7 days cache
+            $translation = static::where('language', $locale)
+                ->where('key', $key)
+                ->where('is_active', true)
+                ->first();
+                
+            return $translation ? $translation->value : $default;
+        });
+    }
+
+    /**
+     * Set a translation
+     */
+    public static function set(string $locale, string $key, string $value): void
+    {
+        $translation = static::updateOrCreate(
+            ['language' => $locale, 'key' => $key],
+            [
+                'value' => $value,
+                'is_active' => true
+            ]
+        );
+
+        // Clear cache
+        Cache::forget("translations_{$locale}");
+        Cache::forget("translation_{$locale}_{$key}");
+    }
+
+    /**
+     * Clear cache for a locale
+     */
+    public static function clearCache(string $locale): void
+    {
+        Cache::forget("translations_{$locale}");
+        
+        // Clear individual translation caches for this locale
+        $keys = static::where('language', $locale)->pluck('key');
+        foreach ($keys as $key) {
+            Cache::forget("translation_{$locale}_{$key}");
+        }
+    }
+
+    /**
+     * Clear all translation caches
+     */
+    public static function clearAllCache(): void
+    {
+        $locales = static::distinct()->pluck('language');
+        foreach ($locales as $locale) {
+            static::clearCache($locale);
+        }
+    }
+
+    /**
+     * Import translations from array
+     */
+    public static function importFromArray(string $locale, array $translations): void
+    {
+        foreach ($translations as $key => $value) {
+            if (is_array($value)) {
+                // Recursively handle nested arrays
+                foreach ($value as $nestedKey => $nestedValue) {
+                    $fullKey = $key . '.' . $nestedKey;
+                    static::set($locale, $fullKey, $nestedValue);
+                }
+            } else {
+                static::set($locale, $key, $value);
+            }
+        }
+        
+        // Clear cache after import
+        static::clearCache($locale);
+    }
+}

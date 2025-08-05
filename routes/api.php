@@ -8,11 +8,24 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\FcmTokenController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Api\ReviewController;
+use App\Http\Controllers\Api\TranslationController;
 use App\Models\TimeOption;
 
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 
+// Translation routes (public access)
+Route::prefix('translations')->group(function () {
+    Route::get('/{locale}', [TranslationController::class, 'getTranslations'])->name('api.translations.get');
+    Route::get('/{locale}/{key}', [TranslationController::class, 'getTranslation'])->name('api.translations.get.key');
+});
+
 Route::middleware(['web', 'auth'])->group(function () {
+    // Translation management routes (authenticated)
+    Route::prefix('translations')->group(function () {
+        Route::put('/{locale}/{key}', [TranslationController::class, 'updateTranslation'])->name('api.translations.update');
+        Route::delete('/{locale}/cache', [TranslationController::class, 'clearCache'])->name('api.translations.clear-cache');
+    });
+
     Route::get('/transactions', [TransactionController::class, 'apiIndex'])->name('api.transactions.index');
     Route::get('/transactions/recent-users', [TransactionController::class, 'recentUsers'])->name('transactions.recent-users');
     Route::get('/transactions/address/{role}/{partiesId}', [TransactionController::class, 'getAddresses'])->name('transactions.address');
