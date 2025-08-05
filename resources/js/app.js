@@ -12,7 +12,7 @@ import { Ziggy } from './ziggy';
 import i18n from './i18n-dynamic.js';
 import ToastContainer from '@/Components/ToastContainer.vue';
 
-const appName = window.document.getElementsByTagName('title')[0]?.innerText || 'Laravel';
+const appName = window.document.getElementsByTagName('title')[0]?.innerText || 'SafePocket';
 
 // Wait for translations to load before starting the app
 const initializeApp = async () => {
@@ -31,16 +31,16 @@ const initializeApp = async () => {
     });
 
     createInertiaApp({
-        title: (title) => `${title} - ${appName}`,
+        title: (title) => `${appName}`,
         resolve: (name) => resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
         setup({ el, App, props, plugin }) {
             const app = createApp({ render: () => h(App, props) });
-            
+
             // Set initial locale from page props
             if (props.initialPage.props.locale) {
                 i18n.global.locale.value = props.initialPage.props.locale;
             }
-            
+
             // Watch for locale changes in page props
             watch(
                 () => props.initialPage.props.locale,
@@ -50,10 +50,10 @@ const initializeApp = async () => {
                     }
                 }
             );
-            
+
             // Register global components
             app.component('ToastContainer', ToastContainer);
-            
+
             return app
                 .use(plugin)
                 .use(i18n) // Use dynamic i18n
