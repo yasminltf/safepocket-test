@@ -288,7 +288,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
         <!-- Right Hand -->
         <div class="relative">
             <img src="/images/landing/right-hand.svg" alt="Right Hand" style="bottom: calc(-23vw - -11vw)"
-                 class="absolute right-hand-animate-right transform translate-x-[100%] w-[31vw] -right-[85px] -z-[1]"
+                 class="features-right-hand absolute right-hand-animate-right transform translate-x-[100%] w-[31vw] -right-[85px] -z-[1]"
             />
         </div>
     </section>
@@ -372,5 +372,17 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
 </template>
 
 <style scoped>
+@media (min-height: 600px) and (max-height: 700px)
+{
+    .container
+    {
+        scale: 0.8;
+        margin-top: -48px;
+    }
 
+    .features-right-hand
+    {
+        bottom: calc(-7vw);
+    }
+}
 </style>

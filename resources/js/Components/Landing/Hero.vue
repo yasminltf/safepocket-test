@@ -229,7 +229,7 @@ onUnmounted(() => {
 
         <!-- Main Content -->
         <div class="relative z-10 mt-10 container mx-auto px-4 h-full flex flex-col items-center justify-start md:justify-center transition-all duration-500">
-            <div class="text-center mb-16 h-full max-[430px]:w-[86%]">
+            <div class="content-to-scale-down text-center mb-16 h-full max-[430px]:w-[86%]">
                 <h1 :class="`text-[20px] ${currentLang === 'en' ? 'min-[380px]:text-[clamp(26px,5.3vw,72px)]' : 'min-[380px]:text-[clamp(26px,4vw,72px)]'} mt-[clamp(68px,12vw,120px)] font-bold text-white mb-[clamp(18px,2vw,50px)] leading-tight tracking-tight animate-fade-entrance`">
                     {{ settings.section_title[currentLang] }}<br /> {{ settings.section_subtitle[currentLang] }}
                 </h1>
@@ -546,5 +546,18 @@ select {
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
+}
+
+@media (min-height: 600px) and (max-height: 700px)
+{
+    .content-to-scale-down
+    {
+        scale: 0.8;
+    }
+
+    .content-to-scale-down > h1
+    {
+        margin-top: clamp(68px, 12vw, 75px);
+    }
 }
 </style>

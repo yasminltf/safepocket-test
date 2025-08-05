@@ -121,6 +121,22 @@ const isVideo = (url) => {
     return /\.(mp4|webm|ogg|mov|avi|mkv)$/i.test(url);
 };
 
+const faqScrollContainer = ref(null)
+
+const scrollFaqUp = () => {
+    faqScrollContainer.value.scrollBy({
+        top: -100, // adjust as needed
+        behavior: 'smooth'
+    })
+}
+
+const scrollFaqDown = () => {
+    faqScrollContainer.value.scrollBy({
+        top: 100, // adjust as needed
+        behavior: 'smooth'
+    })
+}
+
 onMounted(() => {
     bottomHandShake = gsap.to('.bottom-hand-animate',
         {
@@ -174,7 +190,23 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
 
                 <!-- Right Side - FAQ Content -->
                 <div
-                    class="faq-questions hide-scrollbar md:col-span-7 h-[clamp(70vh,6vw,100vh)] overflow-y-auto bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[48px] p-8 md:p-12 border-2 border-[#00FFB73D]/30">
+                    class="faq-questions relative hide-scrollbar md:col-span-7 h-[clamp(70vh,6vw,100vh)] overflow-y-auto bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[48px] p-8 md:p-12 border-2 border-[#00FFB73D]/30">
+                    <div class="absolute right-0 flex flex-col items-center justify-center">
+                        <button
+                            @click="scrollFaqUp"
+                            class="bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md text-black px-4 py-2 rounded-t w-full"
+                        >
+                            ↑ Scroll Up
+                        </button>
+
+                        <!-- Scroll Down Button -->
+                        <button
+                            @click="scrollFaqDown"
+                            class="bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md text-black px-4 py-2 rounded-b w-full"
+                        >
+                            ↓ Scroll Down
+                        </button>
+                    </div>
                     <h2 class="text-2xl md:text-3xl font-bold text-[#1E1E1E] mb-4">
                         {{ lang.landing.faq.title }}
                     </h2>
@@ -183,7 +215,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     </p>
 
                     <!-- FAQ Items -->
-                    <div class="space-y-6">
+                    <div class="space-y-6 h-[85%] overflow-y-auto hide-scrollbar" ref="faqScrollContainer">
                         <div v-for="faq in settings.faqs" :key="faq.id" class="border-b border-[#1E1E1E]/10 pb-6">
                             <button @click="emit('toggleFaq', faq)"
                                     class="w-full flex items-center justify-between text-left group">

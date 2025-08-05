@@ -78,7 +78,7 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         $verification = $user->verification;
-        
+
         // Get address status - check if user has any addresses and their status
         $userAddresses = $user->addresses;
         $addressStatus = 'not_set';
@@ -89,7 +89,7 @@ class ProfileController extends Controller
                 $addressStatus = 'waiting';
             }
         }
-        
+
         // Get bank account status - check if user has any bank accounts
         $bankStatus = $user->bankAccounts()->count() > 0 ? 'set' : 'not_set';
 
@@ -433,19 +433,19 @@ class ProfileController extends Controller
                 }
             }
         }
-        // If both verification_method and verification_status are null, 
+        // If both verification_method and verification_status are null,
         // it means no verification has been submitted yet - all methods should be available
 
         // Only pass verification method and status if they actually exist in the database
         // This prevents showing "pending" status when verification was reset
         $verificationMethod = null;
         $status = null;
-        
+
         if ($verification->verification_method && $verification->verification_status) {
             $verificationMethod = $request->verificationMethod ?? $verification->verification_method;
             $status = $request->status ?? $verification->verification_status;
         }
-        
+
         return Inertia::render('Profile/Verification', [
             'verificationMethod' => $verificationMethod,
             'status' => $status,
@@ -831,7 +831,7 @@ class ProfileController extends Controller
 
         // Generate and send verification code
         $code = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-        
+
         // Store the code in session for verification
         $request->session()->put('delete_account_code', $code);
         $request->session()->put('delete_account_code_expires', now()->addMinutes(10));
@@ -845,7 +845,7 @@ class ProfileController extends Controller
                 'email' => $user->email,
                 'error' => $e->getMessage()
             ]);
-            
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to send verification email. Please try again.'

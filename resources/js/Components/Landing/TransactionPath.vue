@@ -137,7 +137,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             <div class="absolute inset-0 bg-gradient-to-b from-[#96FFE1D9]/85 to-white/21 rounded-[48px]"></div>
 
             <!-- Content -->
-            <div class="relative z-10 content-rotate-animate">
+            <div class="relative z-10 content-rotate-animate content-to-scale-down">
                 <div class="max-w-3xl mx-auto text-center mb-[2vw] pt-[2vw]">
                     <h2 class="text-[clamp(28px,3vw,48px)] font-bold text-[#1E1E1E] leading-[52px] mb-4">
                         {{ settings.section_title[currentLang] }}
@@ -263,5 +263,16 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
 </template>
 
 <style scoped>
+@media (min-height: 600px) and (max-height: 700px)
+{
+    .content-to-scale-down
+    {
+        scale: 0.8;
+    }
 
+    .content-to-scale-down > div:first-child
+    {
+        padding-top: 0;
+    }
+}
 </style>
