@@ -52,7 +52,7 @@ class TranslationResource extends Resource
             ->schema([
                 Forms\Components\Section::make('Translation Details')
                     ->schema([
-                        Select::make('language')
+                        Select::make('locale')
                             ->label('Language')
                             ->options([
                                 'en' => 'English',
@@ -87,7 +87,7 @@ class TranslationResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('language')
+                Tables\Columns\TextColumn::make('locale')
                     ->label('Language')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
@@ -131,7 +131,7 @@ class TranslationResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                SelectFilter::make('language')
+                SelectFilter::make('locale')
                     ->label('Language')
                     ->options([
                         'en' => 'English',
@@ -149,9 +149,9 @@ class TranslationResource extends Resource
                     Tables\Actions\EditAction::make()
                         ->after(function (Translation $record) {
                             // Clear cache after edit
-                            Translation::clearCache($record->language);
-                            Cache::forget("api_translations_{$record->language}");
-                            
+                            Translation::clearCache($record->locale);
+                            Cache::forget("api_translations_{$record->locale}");
+
                             Notification::make()
                                 ->title('Translation updated')
                                 ->body('Cache cleared automatically')
@@ -162,8 +162,8 @@ class TranslationResource extends Resource
                     Tables\Actions\DeleteAction::make()
                         ->after(function (Translation $record) {
                             // Clear cache after delete
-                            Translation::clearCache($record->language);
-                            Cache::forget("api_translations_{$record->language}");
+                            Translation::clearCache($record->locale);
+                            Cache::forget("api_translations_{$record->locale}");
                         }),
 
                     Action::make('clear_cache')
@@ -171,12 +171,12 @@ class TranslationResource extends Resource
                         ->icon('heroicon-o-arrow-path')
                         ->color('warning')
                         ->action(function (Translation $record) {
-                            Translation::clearCache($record->language);
-                            Cache::forget("api_translations_{$record->language}");
-                            
+                            Translation::clearCache($record->locale);
+                            Cache::forget("api_translations_{$record->locale}");
+
                             Notification::make()
                                 ->title('Cache cleared')
-                                ->body("Translation cache cleared for {$record->language}")
+                                ->body("Translation cache cleared for {$record->locale} language")
                                 ->success()
                                 ->send();
                         })
@@ -191,7 +191,7 @@ class TranslationResource extends Resource
                             Cache::forget('api_translations_en');
                             Cache::forget('api_translations_et');
                             Cache::forget('api_translations_ru');
-                            
+
                             Notification::make()
                                 ->title('All caches cleared')
                                 ->body('Translation cache cleared for all languages')
@@ -218,7 +218,7 @@ class TranslationResource extends Resource
                             foreach ($records as $record) {
                                 $record->update(['is_active' => !$record->is_active]);
                             }
-                            
+
                             // Clear all caches
                             Translation::clearAllCache();
                             Cache::forget('api_translations_en');
@@ -236,7 +236,7 @@ class TranslationResource extends Resource
                             Cache::forget('api_translations_en');
                             Cache::forget('api_translations_et');
                             Cache::forget('api_translations_ru');
-                            
+
                             Notification::make()
                                 ->title('All caches cleared')
                                 ->body('Translation cache cleared for all languages')

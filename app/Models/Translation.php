@@ -11,7 +11,7 @@ class Translation extends Model
     use HasFactory;
 
     protected $fillable = [
-        'language',
+        'locale',
         'key',
         'value',
         'metadata',
@@ -29,9 +29,9 @@ class Translation extends Model
     public static function getForLocale(string $locale): array
     {
         $cacheKey = "translations_{$locale}";
-        
+
         return Cache::remember($cacheKey, 86400 * 7, function () use ($locale) { // 7 days cache
-            return static::where('language', $locale)
+            return static::where('locale', $locale)
                 ->where('is_active', true)
                 ->pluck('value', 'key')
                 ->toArray();
@@ -44,13 +44,13 @@ class Translation extends Model
     public static function get(string $locale, string $key, ?string $default = null): ?string
     {
         $cacheKey = "translation_{$locale}_{$key}";
-        
+
         return Cache::remember($cacheKey, 86400 * 7, function () use ($locale, $key, $default) { // 7 days cache
-            $translation = static::where('language', $locale)
+            $translation = static::where('locale', $locale)
                 ->where('key', $key)
                 ->where('is_active', true)
                 ->first();
-                
+
             return $translation ? $translation->value : $default;
         });
     }
@@ -61,7 +61,7 @@ class Translation extends Model
     public static function set(string $locale, string $key, string $value): void
     {
         $translation = static::updateOrCreate(
-            ['language' => $locale, 'key' => $key],
+            ['locale' => $locale, 'key' => $key],
             [
                 'value' => $value,
                 'is_active' => true
@@ -79,9 +79,9 @@ class Translation extends Model
     public static function clearCache(string $locale): void
     {
         Cache::forget("translations_{$locale}");
-        
+
         // Clear individual translation caches for this locale
-        $keys = static::where('language', $locale)->pluck('key');
+        $keys = static::where('locale', $locale)->pluck('key');
         foreach ($keys as $key) {
             Cache::forget("translation_{$locale}_{$key}");
         }
@@ -92,7 +92,7 @@ class Translation extends Model
      */
     public static function clearAllCache(): void
     {
-        $locales = static::distinct()->pluck('language');
+        $locales = static::distinct()->pluck('locale');
         foreach ($locales as $locale) {
             static::clearCache($locale);
         }
@@ -114,7 +114,7 @@ class Translation extends Model
                 static::set($locale, $key, $value);
             }
         }
-        
+
         // Clear cache after import
         static::clearCache($locale);
     }

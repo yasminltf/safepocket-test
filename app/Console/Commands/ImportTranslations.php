@@ -28,7 +28,7 @@ class ImportTranslations extends Command
     public function handle()
     {
         $langPath = resource_path('js/lang');
-        
+
         if (!File::isDirectory($langPath)) {
             $this->error('Language directory not found: ' . $langPath);
             return 1;
@@ -43,7 +43,7 @@ class ImportTranslations extends Command
             }
 
             $locale = $file->getFilenameWithoutExtension();
-            
+
             // Skip if specific locale is requested and doesn't match
             if ($this->option('locale') && $locale !== $this->option('locale')) {
                 continue;
@@ -53,19 +53,19 @@ class ImportTranslations extends Command
 
             // Clear existing translations if requested
             if ($this->option('clear')) {
-                Translation::where('language', $locale)->delete();
+                Translation::where('locale', $locale)->delete();
                 $this->info("Cleared existing translations for {$locale}");
             }
 
             try {
                 $content = $file->getContents();
                 $translations = $this->parseJsFile($content);
-                
+
                 $count = $this->importTranslations($locale, $translations);
                 $importedCount += $count;
-                
+
                 $this->info("Imported {$count} translations for {$locale}");
-                
+
             } catch (\Exception $e) {
                 $this->error("Error importing {$locale}: " . $e->getMessage());
             }
@@ -83,22 +83,22 @@ class ImportTranslations extends Command
         // Remove export default and semicolon
         $content = preg_replace('/^\s*export\s+default\s+/', '', $content);
         $content = rtrim(trim($content), ';');
-        
+
         // Remove comments
         $content = preg_replace('/\/\*[\s\S]*?\*\/|\/\/.*/', '', $content);
-        
+
         // Fix trailing commas
         $content = preg_replace('/,\s*([}\]])/', '$1', $content);
-        
+
         // Convert to valid JSON
         $jsonString = $this->convertJsObjectToJson($content);
-        
+
         $translations = json_decode($jsonString, true);
-        
+
         if (json_last_error() !== JSON_ERROR_NONE) {
             throw new \Exception('Failed to parse JS file: ' . json_last_error_msg());
         }
-        
+
         return $translations;
     }
 
@@ -179,7 +179,7 @@ class ImportTranslations extends Command
                 }
             }
         }
-        
+
         return $jsonOutput;
     }
 
@@ -189,15 +189,15 @@ class ImportTranslations extends Command
     private function importTranslations(string $locale, array $translations, string $prefix = ''): int
     {
         $count = 0;
-        
+
         foreach ($translations as $key => $value) {
             $fullKey = $prefix ? $prefix . '.' . $key : $key;
-            
+
             if (is_array($value)) {
                 $count += $this->importTranslations($locale, $value, $fullKey);
             } else {
                 Translation::updateOrCreate(
-                    ['language' => $locale, 'key' => $fullKey],
+                    ['locale' => $locale, 'key' => $fullKey],
                     [
                         'value' => $value,
                         'is_active' => true
@@ -206,7 +206,7 @@ class ImportTranslations extends Command
                 $count++;
             }
         }
-        
+
         return $count;
     }
 
