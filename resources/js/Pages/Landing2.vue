@@ -122,12 +122,11 @@ const currentIndex = ref(0);
 const isAnimating = ref(false);
 
 const jumpToSection = (targetIndex) => {
-    console.log(`going from ${currentIndex.value} index to ${targetIndex}`);
+
     if (isAnimating.value || targetIndex === currentIndex.value) return;
 
     if (Math.abs(targetIndex - currentIndex.value) === 1)
     {
-        console.log('difference is one slide');
         showSection(targetIndex);
         return;
     }
@@ -140,7 +139,6 @@ const jumpToSection = (targetIndex) => {
     if (!fromSection || !toSection)
     {
         isAnimating.value = false;
-        console.warn('Could not retrieve animation timelines for jump.');
         return;
     }
 
@@ -150,7 +148,6 @@ const jumpToSection = (targetIndex) => {
     // from lower sections to higher ones
     if (targetIndex < currentIndex.value)
     {
-        console.log('going from lower to upper slides');
         gsap.set(toSectionObject.element, { zIndex: toSection?.zIndex });
 
         const enterAnim = fromSectionObject.enterAnimations();
@@ -162,7 +159,13 @@ const jumpToSection = (targetIndex) => {
             onReverseComplete: () => {
                 currentIndex.value = targetIndex;
                 isAnimating.value = false;
-            }
+
+                if (targetIndex === 1)
+                {
+                    shakeHandLeft.play();
+                    shakeHandRight.play();
+                }
+            },
         });
 
         masterTimeline
@@ -170,17 +173,13 @@ const jumpToSection = (targetIndex) => {
             .add(exitAnim, '<');
 
         for (let i = currentIndex.value - 1; i > targetIndex ; i--)
-        {
-            console.log(`adding exit timeline of index ${i}`);
             masterTimeline.add(sections.value[i]?.object.exitAnimations(), '<0.25');
-        }
-        console.log('playing in reverse manner');
+
         masterTimeline.reverse(0);
     }
 
     else
     {
-        console.log('going from upper to lower slides');
         gsap.set(toSectionObject.element, { zIndex: fromSection?.zIndex - 1 });
 
         const enterAnim = toSectionObject.enterAnimations();
@@ -190,23 +189,37 @@ const jumpToSection = (targetIndex) => {
             {
                 defaults: {immediateRender: false},
                 onComplete: () => {
+
+                    if (currentIndex.value === 0)
+                    {
+                        shakeHandLeft.pause();
+                        shakeHandRight.pause();
+
+                        gsap.to('.left-hand', {x: '-100%'});
+                        gsap.to('.right-hand', {x: '100%'});
+                    }
+
                     currentIndex.value = targetIndex;
                     isAnimating.value = false;
 
                     gsap.set(toSectionObject.element, { zIndex: toSectionObject?.zIndex });
-                }
+                },
+                onStart: () => {
+
+                    if (currentIndex.value === 1)
+                    {
+                        shakeHandLeft.pause();
+                        shakeHandRight.pause();
+                    }
+                },
             });
 
         masterTimeline.add(enterAnim);
 
-            for (let i = currentIndex.value + 1; i < targetIndex ; i++)
-        {
-            console.log(`adding exit timeline of index ${i}`);
+        for (let i = currentIndex.value + 1; i < targetIndex ; i++)
             masterTimeline.add(sections.value[i]?.object.exitAnimations(), '<');
-        }
 
         masterTimeline.add(exitAnim, '<');
-        console.log('playing in normal manner');
         masterTimeline.play();
     }
 };
@@ -220,6 +233,8 @@ const screenWidth = ref(window.outerWidth);
 let isMobile = screenWidth.value < 1024;
 provide('isMobile', isMobile);
 
+let shakeHandLeft;
+let shakeHandRight;
 
 let lastScrollY = window.scrollY;
 const totalSections = sections.value.length;
@@ -256,9 +271,23 @@ const showSection = (index) => {
             const masterTimeline = gsap.timeline(
                 {
                     onComplete: () => {
+
+                        if (index === 1 && currentIndex.value === 0)
+                        {
+                            shakeHandLeft.play();
+                            shakeHandRight.play();
+                        }
+
                         currentIndex.value = index;
                         isAnimating.value = false;
-                    }
+                    },
+                    onStart: () => {
+                        if (currentIndex.value === 1)
+                        {
+                            shakeHandLeft.pause();
+                            shakeHandRight.pause();
+                        }
+                    },
                 });
 
             masterTimeline
@@ -274,6 +303,13 @@ const showSection = (index) => {
             const masterTimeline = gsap.timeline(
                 {
                     onReverseComplete: () => {
+
+                        if (index === 1)
+                        {
+                            shakeHandLeft.play();
+                            shakeHandRight.play();
+                        }
+
                         currentIndex.value = index;
                         isAnimating.value = false;
                     }
@@ -284,6 +320,12 @@ const showSection = (index) => {
                 .add(exitAnim, '<');
 
             masterTimeline.reverse(0);
+
+            if (index === 0 && currentIndex.value === 1)
+            {
+                shakeHandRight.pause();
+                shakeHandLeft.pause();
+            }
         }
     }
 }
@@ -387,6 +429,38 @@ onMounted(async () => {
 
     else
         window.addEventListener('wheel', handleWheel);
+
+    shakeHandLeft = gsap.to(
+        '.left-hand',
+        {
+            x: -120,
+            y: '-48vh',
+            rotate: -35,
+            repeat: -1,
+            delay: 3,
+            ease: 'none',
+            immediateRender: false,
+            duration: 5,
+            paused: true,
+            yoyo: true
+        }
+    );
+
+    shakeHandRight = gsap.to(
+        '.right-hand',
+        {
+            x: 50,
+            y: '1vh',
+            rotate: 15,
+            repeat: -1,
+            paused: true,
+            delay: 8,
+            ease: 'none',
+            immediateRender: false,
+            duration: 5,
+            yoyo: true
+        }
+    );
 });
 
 onUnmounted(() => {
