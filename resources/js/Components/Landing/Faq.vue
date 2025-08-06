@@ -208,10 +208,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         </button>
                     </div>
                     <h2 class="text-2xl md:text-3xl font-bold text-[#1E1E1E] mb-4">
-                        {{ lang.landing.faq.title }}
+                        {{ settings.faq.title[currentLang] }}
                     </h2>
                     <p class="text-base md:text-lg text-[#1E1E1E]/70 mb-8 md:mb-12">
-                        {{ lang.landing.faq.subtitle }}
+                        {{ settings.faq.subtitle[currentLang] }}
                     </p>
 
                     <!-- FAQ Items -->
@@ -265,10 +265,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
              class="absolute -bottom-[168px] top-[216px] md:top-[250px] -left-[104px]">
         <div class="bg-gradient-to-t from-white/20 text-center rounded-[50px] relative mt-[140px] to-[rgba(38,255,219)]/10 flex flex-col items-center justify-center px-[15px] pt-[51px] pb-[34px] rounded-[50px">
             <h2 class="text-[26px] font-bold text-[#0C2828]">
-                {{ lang.landing.faq.title }}
+                {{ settings.faq.title[currentLang] }}
             </h2>
             <span class="text-[18px] text-black font-normal">
-                {{ lang.landing.faq.subtitle }}
+                {{ settings.faq.subtitle[currentLang] }}
             </span>
             <div class="p-[30px] ">
                 <div v-for="faq in settings.faqs" :key="faq.id" class="border-b border-[#1E1E1E]/10 py-[15px] pr-[37px]">
