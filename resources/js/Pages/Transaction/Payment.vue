@@ -168,7 +168,7 @@ const formatPrice = (price) => {
                 <div class="space-y-4">
                     <!-- Product Info -->
                     <div>
-                        <h2 class="text-ex-white dark:text-dark-ex-black4 font-bold text-xl mb-2">
+                        <h2 class="text-ex-gray5 dark:text-dark-ex-black4 font-bold text-xl mb-2">
                             {{ transaction.product?.name || 'MacBook Air 13-Inch With M2 Chip' }}
                         </h2>
                         <p class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
@@ -190,7 +190,7 @@ const formatPrice = (price) => {
                         <!-- Product Price -->
                         <div class="flex items-center justify-between">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.price') }}:</span>
-                            <span class="text-ex-white dark:text-dark-ex-black4 font-bold text-xl">
+                            <span class="text-ex-gray5 dark:text-dark-ex-black4 font-bold text-xl">
                                 {{ formatPrice(productPrice) }}
                             </span>
                         </div>
@@ -198,7 +198,7 @@ const formatPrice = (price) => {
                         <!-- Shipping Cost (Only show if buyer is paying) -->
                         <div v-if="isCurrentUserPayingShipping" class="flex items-center justify-between">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.shippingCost') }}:</span>
-                            <span class="text-ex-white dark:text-dark-ex-black4 font-bold text-xl">
+                            <span class="text-ex-gray5 dark:text-dark-ex-black4 font-bold text-xl">
                                 {{ formatPrice(shippingCost) }}
                             </span>
                         </div>
@@ -206,7 +206,7 @@ const formatPrice = (price) => {
                         <!-- Fee (Only show if greater than 0) -->
                         <div v-if="fee > 0" class="flex items-center justify-between">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.fee') }}:</span>
-                            <span class="text-ex-white dark:text-dark-ex-black4 font-bold text-xl">
+                            <span class="text-ex-gray5 dark:text-dark-ex-black4 font-bold text-xl">
                                 {{ formatPrice(fee) }}
                             </span>
                         </div>
@@ -215,7 +215,7 @@ const formatPrice = (price) => {
                         <div class="border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-4">
                             <div class="flex items-center justify-between">
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.total') }}:</span>
-                                <span class="text-ex-white dark:text-dark-ex-black4 font-bold text-2xl">
+                                <span class="text-ex-gray5 dark:text-dark-ex-black4 font-bold text-2xl">
                                     {{ formatPrice(totalAmount) }}
                                 </span>
                             </div>
@@ -248,7 +248,7 @@ const formatPrice = (price) => {
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
                                 {{ $t('payment.deliveryAddress') }}
                             </div>
-                            <div class="text-ex-white dark:text-dark-ex-black4 text-sm">
+                            <div class="text-ex-gray5 dark:text-dark-ex-black4 text-sm">
                                 {{ transaction.delivery_address }}<br> 
                                 {{ transaction.delivery_city }}
                             </div>
@@ -264,7 +264,7 @@ const formatPrice = (price) => {
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                                 {{ $t('payment.timeLeftToConfirm') }}
                             </div>
-                            <span class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                            <span class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
                                 {{ timeLeftToConfirm }}
                             </span>
                         </div>
@@ -286,7 +286,7 @@ const formatPrice = (price) => {
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                                 {{ $t('payment.shippingDelivery') }}
                             </span>
-                            <span class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                            <span class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
                                 {{ transaction.shippingCompanyName || transaction.shipping_company?.name || 'Omniva' }}
                             </span>
                         </div>
@@ -296,7 +296,7 @@ const formatPrice = (price) => {
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                                 {{ $t('payment.deliveryTimeToPost') }}
                             </span>
-                            <span class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                            <span class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
                                 {{ deliveryTimeToPost }}
                             </span>
                         </div>
@@ -306,7 +306,7 @@ const formatPrice = (price) => {
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                                 {{ $t('payment.shippingCostQuestion') }}
                             </span>
-                            <span class="text-ex-white dark:text-dark-ex-black4 font-medium">
+                            <span class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
                                 {{ shippingCostPayer === 'buyer' ? $t('payment.buyer') : $t('payment.seller') }}
                                 {{ isCurrentUserPayingShipping ? ` (${$t('payment.me')})` : '' }}
                             </span>

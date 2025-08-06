@@ -6,20 +6,20 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
         <meta name="theme-color" content="#1E1E1E" media="(prefers-color-scheme: dark)">
-        <meta name="description" content="Secure and easy-to-use digital wallet">
+        <meta name="description" content="SafePocket is a secure and easy-to-use digital wallet">
 
         <!-- SEO Meta Tags -->
         <meta name="robots" content="noindex, nofollow">
         <meta name="author" content="{{ config('app.name', 'SafePocket') }}">
         <meta name="keywords" content="digital wallet, secure wallet, cryptocurrency, finance, mobile wallet">
         <meta property="og:title" content="{{ config('app.name', 'SafePocket') }}">
-        <meta property="og:description" content="Secure and easy-to-use digital wallet">
+        <meta property="og:description" content="SafePocket is a secure and easy-to-use digital wallet">
         <meta property="og:type" content="website">
         <meta property="og:url" content="{{ url('/') }}">
         <meta property="og:image" content="{{ url('/images/icons/icon-512x512.png') }}">
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="{{ config('app.name', 'SafePocket') }}">
-        <meta name="twitter:description" content="Secure and easy-to-use digital wallet">
+        <meta name="twitter:description" content="SafePocket is a secure and easy-to-use digital wallet">
         <meta name="twitter:image" content="{{ url('/images/icons/icon-512x512.png') }}">
 
         <title inertia>{{ config('app.name', 'SafePocket') }}</title>
@@ -31,6 +31,9 @@
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
         <meta name="apple-mobile-web-app-title" content="{{ config('app.name', 'SafePocket') }}">
+
+        {{-- Favicon --}}
+        <link rel="icon" href="/images/icons/icon-192x192.png">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

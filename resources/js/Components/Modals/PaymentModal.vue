@@ -193,7 +193,7 @@ const goToDeposit = () => {
                     :class="[
                         'flex-1 py-3 px-4 rounded-lg font-semibold transition-all duration-200',
                         activeTab === 'wallet' 
-                            ? 'bg-ex-black dark:bg-dark-ex-white text-ex-white dark:text-dark-ex-black shadow-lg' 
+                            ? 'bg-ex-black dark:bg-dark-ex-white text-ex-gray5 dark:text-dark-ex-black shadow-lg' 
                             : 'text-ex-gray4 dark:text-dark-ex-gray4 hover:text-ex-black1 dark:hover:text-dark-ex-black1'
                     ]"
                 >
@@ -204,7 +204,7 @@ const goToDeposit = () => {
                     :class="[
                         'flex-1 py-3 px-4 rounded-lg font-semibold transition-all duration-200',
                         activeTab === 'bank' 
-                            ? 'bg-ex-black dark:bg-dark-ex-white text-ex-white dark:text-dark-ex-black shadow-lg' 
+                            ? 'bg-ex-black dark:bg-dark-ex-white text-ex-gray5 dark:text-dark-ex-black shadow-lg' 
                             : 'text-ex-gray4 dark:text-dark-ex-gray4 hover:text-ex-black1 dark:hover:text-dark-ex-black1'
                     ]"
                 >

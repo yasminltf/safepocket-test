@@ -340,9 +340,6 @@ onMounted(() => {
                                 <div class="text-2xl font-bold text-ex-warning mb-2">
                                     {{ daysRemaining }} {{ $t('deleteAccount.daysRemaining') }}
                                 </div>
-                                <p class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">
-                                    {{ $t('deleteAccount.countdownDescription') }}
-                                </p>
                             </div>
                         </div>
 

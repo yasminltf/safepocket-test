@@ -427,7 +427,7 @@ const canExpandStep = () => {
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('chat.steps.shippingCompany') }}:</span>
                                 <div class="flex items-center gap-2">
                                     <img v-if="transaction.delivery_details.shipping_company.image" 
-                                         :src="transaction.delivery_details.shipping_company.image" 
+                                         :src="`/storage/${transaction.delivery_details.shipping_company.image}`" 
                                          :alt="transaction.delivery_details.shipping_company.name"
                                          class="w-6 h-6 object-contain">
                                     <span class="text-ex-black1 dark:text-dark-ex-black1 font-medium">

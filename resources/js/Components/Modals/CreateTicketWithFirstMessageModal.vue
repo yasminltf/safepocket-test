@@ -2,34 +2,34 @@
     <BaseModal :show="show" @close="$emit('close')" :title="$t('support.create_ticket')">
         <form @submit.prevent="submit" class="p-4 space-y-4">
             <div>
-                <label for="title" class="block text-sm font-medium text-gray-300 mb-1">{{ $t('support.form.title') }} *</label>
+                <label for="title" class="block text-sm font-medium text-ex-gray5 dark:text-dark-ex-gray5 mb-1">{{ $t('support.form.title') }} *</label>
                 <input 
                     type="text" 
                     v-model="form.title" 
                     id="title" 
                     required
-                    class="w-full bg-ex-gray1 dark:bg-dark-ex-white border border-ex-gray2 dark:border-dark-ex-gray2 rounded-lg py-3 px-4 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-ex-info focus:border-transparent"
+                    class="w-full bg-ex-gray1 dark:bg-dark-ex-white border border-ex-gray2 dark:border-dark-ex-gray2 rounded-lg py-3 px-4 text-ex-black1 dark:text-dark-ex-black3 placeholder-ex-gray4 dark:placeholder-dark-ex-gray4 focus:outline-none focus:ring-2 focus:ring-ex-info focus:border-transparent"
                     :class="{ 'border-ex-error': form.errors.title }"
                 />
                 <InputError :message="form.errors.title" class="mt-1" />
             </div>
             <div>
-                <label for="category" class="block text-sm font-medium text-gray-300 mb-1">{{ $t('support.form.category') }}</label>
-                <select v-model="form.support_category_id" id="category" class="w-full bg-ex-gray1 dark:bg-dark-ex-white border border-ex-gray2 dark:border-dark-ex-gray2 rounded-lg py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-ex-info focus:border-transparent">
+                <label for="category" class="block text-sm font-medium text-ex-gray5 dark:text-dark-ex-gray5 mb-1">{{ $t('support.form.category') }}</label>
+                <select v-model="form.support_category_id" id="category" class="w-full bg-ex-gray1 dark:bg-dark-ex-white border border-ex-gray2 dark:border-dark-ex-gray2 rounded-lg py-3 px-4 text-ex-black1 dark:text-dark-ex-black3 focus:outline-none focus:ring-2 focus:ring-ex-info focus:border-transparent">
                     <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.name }}</option>
                 </select>
                 <InputError :message="form.errors.support_category_id" class="mt-1" />
             </div>
             <div>
-                <label for="priority" class="block text-sm font-medium text-gray-300 mb-1">{{ $t('support.form.priority') }}</label>
-                <select v-model="form.support_priority_id" id="priority" class="w-full bg-ex-gray1 dark:bg-dark-ex-white border border-ex-gray2 dark:border-dark-ex-gray2 rounded-lg py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-ex-info focus:border-transparent">
+                <label for="priority" class="block text-sm font-medium text-ex-gray5 dark:text-dark-ex-gray5 mb-1">{{ $t('support.form.priority') }}</label>
+                <select v-model="form.support_priority_id" id="priority" class="w-full bg-ex-gray1 dark:bg-dark-ex-white border border-ex-gray2 dark:border-dark-ex-gray2 rounded-lg py-3 px-4 text-ex-black1 dark:text-dark-ex-black3 focus:outline-none focus:ring-2 focus:ring-ex-info focus:border-transparent">
                     <option v-for="priority in priorities" :key="priority.id" :value="priority.id">{{ priority.name }}</option>
                 </select>
                 <InputError :message="form.errors.support_priority_id" class="mt-1" />
             </div>
              <div>
-                <label for="content" class="block text-sm font-medium text-gray-300 mb-1">{{ $t('support.form.message') }}</label>
-                <textarea v-model="form.content" id="content" rows="4" class="w-full bg-ex-gray1 dark:bg-dark-ex-white border border-ex-gray2 dark:border-dark-ex-gray2 rounded-lg py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-ex-info focus:border-transparent" disabled></textarea>
+                <label for="content" class="block text-sm font-medium text-ex-gray5 dark:text-dark-ex-gray5 mb-1">{{ $t('support.form.message') }}</label>
+                <textarea v-model="form.content" id="content" rows="4" class="w-full bg-ex-gray1 dark:bg-dark-ex-white border border-ex-gray2 dark:border-dark-ex-gray2 rounded-lg py-3 px-4 text-ex-black1 dark:text-dark-ex-black3 focus:outline-none focus:ring-2 focus:ring-ex-info focus:border-transparent" disabled></textarea>
                 <InputError :message="form.errors.content" class="mt-1" />
             </div>
             <div class="pt-4">

@@ -308,7 +308,7 @@ const canExpandStep = () => {
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <div v-if="transaction.buyer" class="flex items-center gap-3">
-                            <img :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="w-10 h-10 rounded-full">
+                            <img :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="w-8 h-8 lg:w-10 lg:h-10 rounded-full">
                             <div>
                                 <div class="flex items-center gap-2">
                                     <span class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.buyer.name }}</span>
@@ -321,7 +321,7 @@ const canExpandStep = () => {
                         </div>
                         <!-- Anonymous buyer for public transactions -->
                         <div v-else class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full bg-ex-gray3 dark:bg-dark-ex-gray3 flex items-center justify-center">
+                            <div class="w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-ex-gray3 dark:bg-dark-ex-gray3 flex items-center justify-center">
                                 <Icon name="Profile" size="lg" class="text-ex-gray4 dark:text-dark-ex-gray4" />
                             </div>
                             <div>
@@ -368,7 +368,7 @@ const canExpandStep = () => {
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <div v-if="transaction.seller" class="flex items-center gap-3">
-                            <img :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-10 h-10 rounded-full">
+                            <img :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-8 h-8 lg:w-10 lg:h-10 rounded-full">
                             <div>
                                 <div class="flex items-center gap-2">
                                     <span class="text-ex-black1 dark:text-dark-ex-black3 font-medium">{{ transaction.seller.name }}</span>
@@ -381,7 +381,7 @@ const canExpandStep = () => {
                         </div>
                         <!-- Anonymous seller for public transactions -->
                         <div v-else class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full bg-ex-gray3 dark:bg-dark-ex-gray3 flex items-center justify-center">
+                            <div class="w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-ex-gray3 dark:bg-dark-ex-gray3 flex items-center justify-center">
                                 <Icon name="Profile" size="lg" class="text-ex-gray4 dark:text-dark-ex-gray4" />
                             </div>
                             <div>

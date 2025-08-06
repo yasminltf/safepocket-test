@@ -17,9 +17,9 @@ class SecurityController extends Controller
     {
         $user = Auth::user();
         
-        // Check if user has a password (not a social login user)
-        // Social users have random passwords that they don't know
-        $hasPassword = $user->password && !$user->social_provider;
+        // Check if user has a password (either native password or social user who set a password)
+        // A user has a password if they have a password hash, regardless of social provider
+        $hasPassword = !empty($user->password);
         
         return Inertia::render('Profile/Password', [
             'hasPassword' => $hasPassword,
@@ -46,8 +46,8 @@ class SecurityController extends Controller
     public function updatePassword(Request $request)
     {
         $user = Auth::user();
-        // Social users have random passwords that they don't know
-        $hasPassword = $user->password && !$user->social_provider;
+        // Check if user has a password (either native password or social user who set a password)
+        $hasPassword = !empty($user->password);
         
         // Different validation rules based on whether user has password or not
         if ($hasPassword) {
@@ -88,43 +88,106 @@ class SecurityController extends Controller
         $user = Auth::user();
         
         // Generate verification code
-        $code = mt_rand(100000, 999999);
+        $code = (string) mt_rand(100000, 999999);
         
-        // Store code in session
-        session(['2fa_code' => $code]);
+        // Store code in session with expiration (10 minutes)
+        session([
+            '2fa_code' => $code,
+            '2fa_code_expires' => now()->addMinutes(10),
+            '2fa_user_id' => $user->id
+        ]);
         
-        // TODO: Implement email sending
-        // Temporarily disabled until email setup is complete
-        /*
-        Mail::raw("Your verification code is: {$code}", function($message) use ($user) {
-            $message->to($user->email)
-                   ->subject('2FA Verification Code');
-        });
-        */
+        // Debug logging
+        \Log::info('2FA Code generated', [
+            'user_id' => $user->id,
+            'code' => $code,
+            'code_type' => gettype($code),
+            'expires_at' => now()->addMinutes(10)
+        ]);
+        
+        // Send verification code via email
+        try {
+            Mail::raw("Your 2-step verification code is: {$code}\n\nThis code will expire in 10 minutes.", function($message) use ($user) {
+                $message->to($user->email)
+                       ->subject('2-Step Verification Code - SafePocket');
+            });
+            
+            \Log::info('2FA verification email sent', [
+                'user_id' => $user->id,
+                'email' => $user->email
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Failed to send 2FA verification email: ' . $e->getMessage());
+            return response()->json([
+                'message' => 'Failed to send verification code. Please try again.'
+            ], 500);
+        }
 
-        $user->two_factor_enabled = true;
-        $user->save();
-
-        return redirect()->route('profile.security')->with('message', '2FA enabled successfully');
+        return response()->json([
+            'success' => true,
+            'message' => 'Verification code sent successfully'
+        ]);
     }
 
     public function verify2FA(Request $request)
     {
         $request->validate([
-            'code' => ['required', 'string'],
+            'code' => ['required', 'string', 'size:6'],
         ]);
 
-        if ($request->code !== session('2fa_code')) {
-            return response()->json(['message' => 'Invalid verification code'], 422);
+        $user = Auth::user();
+        
+        // Debug logging
+        \Log::info('2FA Verification attempt', [
+            'user_id' => $user->id,
+            'provided_code' => $request->code,
+            'session_code' => session('2fa_code'),
+            'session_expires' => session('2fa_code_expires'),
+            'session_user_id' => session('2fa_user_id'),
+            'current_time' => now(),
+            'code_expired' => session('2fa_code_expires') ? now()->isAfter(session('2fa_code_expires')) : true
+        ]);
+        
+        // Check if code exists and hasn't expired
+        if (!session('2fa_code') || 
+            !session('2fa_code_expires') || 
+            now()->isAfter(session('2fa_code_expires')) ||
+            session('2fa_user_id') !== $user->id) {
+            return response()->json([
+                'message' => 'Verification code has expired or is invalid. Please request a new code.'
+            ], 422);
         }
 
-        $user = Auth::user();
+        // Verify the code - convert both to strings for comparison
+        $providedCode = (string) $request->code;
+        $sessionCode = (string) session('2fa_code');
+        
+        if ($providedCode !== $sessionCode) {
+            \Log::warning('2FA Code mismatch', [
+                'provided_code' => $providedCode,
+                'session_code' => $sessionCode,
+                'provided_type' => gettype($request->code),
+                'session_type' => gettype(session('2fa_code'))
+            ]);
+            
+            return response()->json([
+                'message' => 'Invalid verification code. Please try again.'
+            ], 422);
+        }
+
+        // Enable 2FA for the user
         $user->two_factor_enabled = true;
         $user->save();
 
-        session()->forget('2fa_code');
+        // Clear the session data
+        session()->forget(['2fa_code', '2fa_code_expires', '2fa_user_id']);
 
-        return response()->json(['message' => '2FA enabled successfully']);
+        \Log::info('2FA enabled successfully for user', ['user_id' => $user->id]);
+
+        return response()->json([
+            'success' => true,
+            'message' => '2-step verification enabled successfully'
+        ]);
     }
 
     public function disable2FA(Request $request)
