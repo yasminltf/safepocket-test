@@ -11,10 +11,10 @@ import i18n from './i18n';
 // import './registerServiceWorker';
 import ToastContainer from '@/Components/ToastContainer.vue';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = import.meta.env.VITE_APP_NAME || 'SafePocket';
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
+    title: (title) => `${appName}`,
     resolve: (name) =>
         resolvePageComponent(
             `./Pages/${name}.vue`,
@@ -22,12 +22,12 @@ createInertiaApp({
         ),
     setup({ el, App, props, plugin }) {
         const app = createApp({ render: () => h(App, props) });
-        
+
         // Set initial locale from page props
         if (props.initialPage.props.locale) {
             i18n.global.locale.value = props.initialPage.props.locale;
         }
-        
+
         // Watch for locale changes in page props
         watch(
             () => props.initialPage.props.locale,
@@ -37,10 +37,10 @@ createInertiaApp({
                 }
             }
         );
-        
+
         // Register global components
         app.component('ToastContainer', ToastContainer);
-        
+
         return app
             .use(plugin)
             .use(ZiggyVue)
