@@ -247,6 +247,8 @@ class LandingPage extends Page implements HasForms
     protected function getFaqSchema(): array
     {
         return [
+            $this->getTranslatableTextInput('faq_section.faq.title', 'Title'),
+            $this->getTranslatableTextInput('faq_section.faq.subtitle', 'SubTitle'),
             Grid::make(2)->schema([
                 Fieldset::make('Main Card')->schema([
                     FileUpload::make('faq_section.main_card.file')->label('Image/Video File')->disk('public')->live(onBlur: true),

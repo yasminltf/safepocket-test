@@ -18,8 +18,6 @@ const props = defineProps(
     }
 );
 
-let shakeHandLeft;
-let shakeHandRight;
 let enterTimeline;
 let exitTimeline;
 
@@ -37,18 +35,7 @@ const enterAnimations = () => {
     enterTimeline.fromTo(
             '.content-rotate-animate',
             {rotateX: 90},
-            {
-                rotateX: 0,
-                duration: 2,
-                onComplete: () => {
-                    shakeHandLeft.play();
-                    shakeHandRight.play();
-                },
-                onReverseComplete: () => {
-                    shakeHandLeft.pause();
-                    shakeHandRight.pause();
-                },
-            },
+            {rotateX: 0, duration: 2},
             '<'
         );
 
@@ -60,24 +47,20 @@ const exitAnimations = () => {
     if (exitTimeline)
         return exitTimeline;
 
-    exitTimeline = gsap.timeline({defaults: {immediateRender: false, ease: 'none'}});
+    exitTimeline = gsap.timeline(
+        {
+            defaults: {immediateRender: false, ease: 'none'},
+            onReverseComplete: () => {
+                gsap.to('.left-hand', {x: -100});
+                gsap.to('.right-hand', {x: 30});
+            },
+        }
+    );
 
     exitTimeline.to('.content-rotate-animate', {y: '100%', opacity: 0, duration: 2});
     exitTimeline.to(
         '.content-holder-rotate-animate',
-        {
-            opacity: 0,
-            width: '30%',
-            duration: 2,
-            onStart: () => {
-                shakeHandLeft.pause();
-                shakeHandRight.pause();
-            },
-            onReverseComplete: () => {
-                shakeHandLeft.play();
-                shakeHandRight.play();
-            }
-        },
+        {opacity: 0, width: '30%', duration: 2},
         '<'
     );
     exitTimeline.to('.left-hand', {x: '-100%', duration: 1}, '<');
@@ -87,40 +70,6 @@ const exitAnimations = () => {
 
     return exitTimeline;
 };
-
-onMounted(() => {
-    shakeHandLeft = gsap.to(
-        '.left-hand',
-        {
-            x: -120,
-            y: '-48vh',
-            rotate: -35,
-            repeat: -1,
-            delay: 3,
-            ease: 'none',
-            immediateRender: false,
-            duration: 5,
-            paused: true,
-            yoyo: true
-        }
-    );
-
-    shakeHandRight = gsap.to(
-        '.right-hand',
-        {
-            x: 50,
-            y: '1vh',
-            rotate: 15,
-            repeat: -1,
-            paused: true,
-            delay: 8,
-            ease: 'none',
-            immediateRender: false,
-            duration: 5,
-            yoyo: true
-        }
-    );
-});
 
 defineExpose({enterAnimations, exitAnimations, zIndex, element});
 

@@ -88,7 +88,8 @@ const exitAnimations = () => {
         '.left-hand',
         {
             scale: 1,
-            x: 0
+            x: 0,
+            rotate: 0
         },
         {
             scale: 2,
@@ -102,7 +103,8 @@ const exitAnimations = () => {
         '.right-hand',
         {
             scale: 1,
-            x: 0
+            x: 0,
+            rotate: 0
         },
         {
             scale: 2,

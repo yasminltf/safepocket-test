@@ -271,13 +271,13 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 <!-- Features Box -->
                 <div class="features-box-wrapper w-[40%] shrink relative md:col-span-4">
                     <div
-                        class="bg-gradient-to-b from-[#51FFE2] to-[#C5FFEF]/10 backdrop-blur-md rounded-full aspect-square p-12 relative flex flex-col items-center justify-center">
+                        class="bg-gradient-to-b from-[#51FFE2] to-[#C5FFEF]/10 backdrop-blur-md rounded-full aspect-square p-12 relative flex flex-col items-center justify-start">
                         <!-- Features Icon -->
                         <div class="w-1/2 h-auto mb-2">
                             <img :src="settings.main_card.icon" alt="Features Icon"
                                  class="w-full h-full object-contain" />
                         </div>
-                        <span class="text-[60px] font-bold text-[#1E1E1E] mb-4">{{ settings.main_card.title[currentLang] }}</span>
+                        <span class="text-[60px] font-bold text-[#1E1E1E]">{{ settings.main_card.title[currentLang] }}</span>
                         <p class="text-[#1E1E1E]/70 text-center text-[14px] font-medium">
                             {{ settings.main_card.description[currentLang] }}
                         </p>

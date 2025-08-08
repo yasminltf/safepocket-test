@@ -23,8 +23,6 @@ const props = defineProps(
     }
 );
 
-const email = ref('');
-const message = ref('');
 const subscriptionEmail = ref('');
 const sendButtonText = ref('Send');
 const successMessage = ref('');
@@ -33,8 +31,8 @@ const shouldDisable = ref(false);
 
 const form = useForm(
     {
-        email: email.value,
-        message: message.value,
+        email: '',
+        message: '',
     }
 );
 
@@ -179,13 +177,13 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         <form @submit.prevent="submitContactUs" class="space-y-4 flex-1">
                             <input
                                 type="email"
-                                v-model="email"
+                                v-model="form.email"
                                 :placeholder="lang.landing.contact.formEmailPlaceholder"
                                 class="w-full bg-[#F8F8F8] rounded-2xl px-6 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60"
                             />
                             <textarea
                                 :placeholder="lang.landing.contact.formMessagePlaceholder"
-                                v-model="message"
+                                v-model="form.message"
                                 rows="6"
                                 class="w-full bg-[#F8F8F8] rounded-2xl px-6 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60 resize-none"
                             ></textarea>
@@ -354,13 +352,13 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             <form @submit.prevent="submitContactUs" class="flex w-full flex-col gap-[25px]">
                 <span class="w-full border border-solid border-[#E6E7EA] rounded-3xl px-6 py-4">
                     <input :placeholder="lang.landing.footer.newsletterPlaceholder"
-                           v-model="email"
+                           v-model="form.email"
                            class="w-full focus-visible:border-none focus:border-none text-[#949494] border-none grow font-medium text-[14px]" />
                 </span>
                 <span class="w-full border border-solid border-[#E6E7EA] rounded-3xl px-6 py-4">
                     <textarea
                         :placeholder="lang.landing.contact.formMessagePlaceholder"
-                        v-model="message"
+                        v-model="form.message"
                         rows="6"
                         class="w-full border-none rounded-3xl text-[#949494] grow font-medium text-[14px] placeholder-[#1E1E1E]/60 resize-none"
                     ></textarea>

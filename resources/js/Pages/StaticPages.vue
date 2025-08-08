@@ -64,4 +64,9 @@ ol
 {
     list-style-type: decimal !important;
 }
+
+.attachment__caption
+{
+    display: none;
+}
 </style>

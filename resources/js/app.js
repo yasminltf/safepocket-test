@@ -2,9 +2,9 @@ import './bootstrap';
 import '../css/app.css';
 import '../../public/fonts/style.css';
 
-import { createApp, h, watch } from 'vue';
 import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
+import { createApp, h, watch } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 import { Ziggy } from './ziggy';
 
@@ -12,7 +12,7 @@ import { Ziggy } from './ziggy';
 import i18n from './i18n-dynamic.js';
 import ToastContainer from '@/Components/ToastContainer.vue';
 
-const appName = window.document.getElementsByTagName('title')[0]?.innerText || 'SafePocket';
+const appName = import.meta.env.VITE_APP_NAME || 'SafePocket';
 
 // Wait for translations to load before starting the app
 const initializeApp = async () => {
