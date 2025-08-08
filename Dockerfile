@@ -20,10 +20,11 @@ RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd intl zip
 RUN pecl install redis && docker-php-ext-enable redis
 
 # Configure PHP for file uploads by copying a single config file
-COPY --chown=www-data:www-data php.ini /usr/local/etc/php/conf.d/uploads.ini
+COPY php.ini /usr/local/etc/php/conf.d/uploads.ini
+
 
 #--------------------
-# Builder Stage
+# Builder Stage (Corrected Order)
 #--------------------
 FROM base as builder
 WORKDIR /var/www
@@ -44,35 +45,41 @@ RUN curl -sL https://deb.nodesource.com/setup_20.x | bash - \
 
 # Copy composer and package files first to leverage caching
 COPY composer.json composer.lock ./
-# Install backend dependencies
-RUN composer install --no-interaction --no-plugins --no-scripts --no-autoloader --no-dev
 
-# Copy package files and install frontend dependencies
+# Install backend dependencies (without scripts, for now)
+RUN composer install --no-scripts --no-autoloader --no-dev --no-interaction
+
+# Copy frontend dependency files
 COPY package.json package-lock.json ./
+# Install frontend dependencies
 RUN npm install
 
-# Copy the rest of the application source code
-# This will be faster if you have a .dockerignore file
+# --- CORRECTION ---
+# Copy the rest of the application source code HERE.
+# This ensures artisan and other build tools have the full context.
 COPY . .
 
-# Generate autoloader
+# Now that all files are in place, run the build commands.
+# `composer dump-autoload` will now succeed as it can find bootstrap/cache.
 RUN composer dump-autoload --optimize --no-dev
-
-# Build frontend assets
 RUN npm run build
 
 # Clean up build artifacts that are not needed in production
 RUN rm -rf node_modules
 
+
 #--------------------
-# Final Production Stage
+# Final Production Stage (This is where the major speed-up happens)
 #--------------------
 FROM base as production
 WORKDIR /var/www
 
-## --- MODIFICATION 1: Selectively copy files and set ownership simultaneously ---
-# Instead of copying all of /var/www, copy only what's needed for production.
-# The --chown flag sets ownership during the copy, which is much faster than a separate RUN chown -R.
+# IMPORTANT: Set permissions on the parent directory before copying files into it.
+# Then, copy files with the correct ownership from the start.
+RUN chown www-data:www-data /var/www
+
+# Copy only the necessary production files from the builder stage.
+# The --chown flag is much faster than running `chown -R` later.
 COPY --from=builder --chown=www-data:www-data /var/www/app /var/www/app
 COPY --from=builder --chown=www-data:www-data /var/www/bootstrap /var/www/bootstrap
 COPY --from=builder --chown=www-data:www-data /var/www/config /var/www/config
@@ -85,16 +92,11 @@ COPY --from=builder --chown=www-data:www-data /var/www/vendor /var/www/vendor
 COPY --from=builder --chown=www-data:www-data /var/www/artisan /var/www/artisan
 COPY --from=builder --chown=www-data:www-data /var/www/composer.json /var/www/composer.json
 
-## --- MODIFICATION 2: Remove the slow chown command ---
-# The chown command is no longer needed because of the --chown flag in the COPY instructions above.
-# RUN chown -R www-data:www-data /var/www
+# No longer need the slow `chown -R` command here.
 
-## --- MODIFICATION 3: Set permissions on fewer, specific directories ---
-# This is faster and more secure than changing the entire /var/www directory.
+# Set specific, necessary permissions. This is faster and more secure.
+# This command runs on far fewer files than the original chown.
 RUN chmod -R 775 /var/www/storage /var/www/bootstrap/cache
-
-# Create storage link
-RUN php artisan storage:link
 
 # Publish livewire assets
 RUN php artisan vendor:publish --force --tag=livewire:assets
