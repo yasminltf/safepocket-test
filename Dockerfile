@@ -97,6 +97,21 @@ COPY --from=builder --chown=www-data:www-data /var/www/composer.json /var/www/co
 # This overwrites the broad '777' permissions from the builder stage.
 RUN chmod -R 775 /var/www/storage /var/www/bootstrap/cache
 
+# Set environment for cache operations
+ENV APP_ENV=production
+ENV CACHE_STORE=redis
+ENV SESSION_DRIVER=database
+
+# Clear all caches first
+RUN php artisan cache:clear && \
+    php artisan config:clear && \
+    php artisan view:clear && \
+    php artisan route:clear
+
+# Re-cache everything for production
+RUN php artisan config:cache && \
+    php artisan route:cache
+
 # Publish livewire assets
 RUN php artisan vendor:publish --force --tag=livewire:assets
 
