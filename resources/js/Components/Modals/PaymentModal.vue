@@ -148,7 +148,7 @@ const handlePaymentSuccess = (paymentData) => {
         });
         
         // Use Inertia router for proper navigation
-        router.visit(route('transaction.payment.success') + '?' + params.toString());
+        router.visit(route('transaction.payment.success.show') + '?' + params.toString());
     } else {
         emit('payment-success', paymentData);
         closeModal();

@@ -32,7 +32,7 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/transactions/{referenceCode}', [TransactionController::class, 'apiShow'])->name('api.transactions.show');
     Route::get('/transactions/{referenceCode}/history', [TransactionController::class, 'getHistory'])->name('api.transactions.history');
     Route::post('/transactions/{referenceCode}/ship', [TransactionController::class, 'ship'])->name('transactions.ship');
-    Route::post('/transactions/{referenceCode}/confirm-delivery', [TransactionController::class, 'confirmDelivery'])->name('transaction.confirm-delivery');
+
     Route::get('/transaction-files/{path}', [TransactionController::class, 'downloadFile'])->name('api.transaction-files.download')->where('path', '.*');
 
     // Chat routes

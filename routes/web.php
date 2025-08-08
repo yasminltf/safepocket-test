@@ -87,7 +87,7 @@ Route::get('/pages/index', [PageController::class, 'getStaticPages'])->name('pag
 //Route::get('/shipping-responsibility', [PageController::class, 'handle'])->name('shipping-responsibility');
 
 // Terms and conditions routes
-Route::get('/terms/accept', [TermsController::class, 'show'])->name('terms.accept');
+Route::get('/terms/accept', [TermsController::class, 'show'])->name('terms.show');
 Route::post('/terms/accept', [TermsController::class, 'accept'])->name('terms.accept');
 
 // CSRF token refresh route
@@ -119,7 +119,7 @@ Route::middleware(['auth', 'terms.accepted'])->group(function () {
     Route::post('/transaction/{referenceCode}/pay/invoice', [TransactionController::class, 'createPaymentInvoice'])->name('transaction.pay.invoice');
     Route::get('/transaction/receipt/{receiptNumber}/download', [TransactionController::class, 'downloadReceipt'])->name('transaction.receipt.download');
     Route::get('/transaction/invoice/{invoiceNumber}/download', [TransactionController::class, 'downloadInvoice'])->name('transaction.invoice.download');
-    Route::get('/transaction/payment/success', [TransactionController::class, 'paymentSuccess'])->name('transaction.payment.success');
+    Route::get('/transaction/payment/success', [TransactionController::class, 'paymentSuccess'])->name('transaction.payment.success.show');
     Route::post('/transaction/payment/success', [TransactionController::class, 'paymentSuccess'])->name('transaction.payment.success');
     Route::post('/transaction/{referenceCode}/confirm', [TransactionController::class, 'confirm'])->name('transaction.confirm');
     Route::post('/transaction/{referenceCode}/refuse', [TransactionController::class, 'refuse'])->name('transaction.refuse');

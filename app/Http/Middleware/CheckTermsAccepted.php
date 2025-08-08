@@ -27,12 +27,12 @@ class CheckTermsAccepted
         // Check if user has accepted the current version of terms
         if (!$user->terms_accepted_at || $user->terms_version !== $currentTermsVersion) {
             // Allow access to terms page and logout
-            if ($request->routeIs('terms.accept') || $request->routeIs('logout')) {
+            if ($request->routeIs('terms.show') || $request->routeIs('terms.accept') || $request->routeIs('logout')) {
                 return $next($request);
             }
 
             // Redirect to terms acceptance page
-            return redirect()->route('terms.accept');
+            return redirect()->route('terms.show');
         }
 
         return $next($request);

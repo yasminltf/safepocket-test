@@ -116,8 +116,8 @@ const handlePaymentSuccess = (paymentData) => {
     closePaymentModal();
     
     // Redirect to payment success page
-    $inertia.visit(route('transaction.payment.success'), {
-        method: 'post',
+    $inertia.visit(route('transaction.payment.success.show'), {
+        method: 'get',
         data: {
             transactionId: props.transaction.id,
             amount: paymentData.amount,
