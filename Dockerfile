@@ -24,7 +24,7 @@ COPY php.ini /usr/local/etc/php/conf.d/uploads.ini
 
 
 #--------------------
-# Builder Stage (Corrected with Caching Commands)
+# Builder Stage (Corrected with Permissions Fix)
 #--------------------
 FROM base as builder
 WORKDIR /var/www
@@ -47,7 +47,10 @@ RUN curl -sL https://deb.nodesource.com/setup_20.x | bash - \
 COPY composer.json composer.lock ./
 COPY package.json package-lock.json ./
 
+# --- THE FIX IS HERE ---
 # Explicitly create cache directories and set broad permissions for the build process.
+# This ensures that the 'root' user running Composer/Artisan can write here.
+# This mirrors the logic from your original, working Dockerfile.
 RUN mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache storage/logs bootstrap/cache && \
     chmod -R 777 storage bootstrap/cache
 
@@ -58,20 +61,9 @@ RUN npm install
 # Copy the rest of the application source code
 COPY . .
 
-# Generate the optimized autoloader
+# Now that all files and directories are here, run the build commands.
+# `composer dump-autoload` will now succeed.
 RUN composer dump-autoload --optimize --no-dev
-
-# ----------------- THE FIX IS HERE -----------------
-# Generate optimized production caches.
-# This is CRITICAL for performance and for Ziggy to find all named routes.
-# The `route:cache` command must run BEFORE `npm run build`.
-RUN php artisan config:cache && \
-    php artisan route:cache && \
-    php artisan view:cache && \
-    php artisan event:cache
-
-# Now, build the frontend assets. Vite/NPM will now have access
-# to the cached routes via the @routes directive.
 RUN npm run build
 
 # Clean up build artifacts that are not needed in production
@@ -79,7 +71,7 @@ RUN rm -rf node_modules
 
 
 #--------------------
-# Final Production Stage (no changes needed here)
+# Final Production Stage (The key optimization - remains unchanged)
 #--------------------
 FROM base as production
 WORKDIR /var/www
@@ -88,6 +80,7 @@ WORKDIR /var/www
 RUN chown www-data:www-data /var/www
 
 # Copy only the necessary production files from the builder stage.
+# Using --chown is what solves your original 2-minute `chown -R` problem.
 COPY --from=builder --chown=www-data:www-data /var/www/app /var/www/app
 COPY --from=builder --chown=www-data:www-data /var/www/bootstrap /var/www/bootstrap
 COPY --from=builder --chown=www-data:www-data /var/www/config /var/www/config
@@ -101,10 +94,10 @@ COPY --from=builder --chown=www-data:www-data /var/www/artisan /var/www/artisan
 COPY --from=builder --chown=www-data:www-data /var/www/composer.json /var/www/composer.json
 
 # Set the final, more secure permissions for the runtime environment.
-RUN chmod -R 775 /var/w ww/storage /var/www/bootstrap/cache
+# This overwrites the broad '777' permissions from the builder stage.
+RUN chmod -R 775 /var/www/storage /var/www/bootstrap/cache
 
-# Publish livewire assets (if you are using Livewire)
-# If not, you can safely remove this line.
+# Publish livewire assets
 RUN php artisan vendor:publish --force --tag=livewire:assets
 
 EXPOSE 9000
