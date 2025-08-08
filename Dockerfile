@@ -4,7 +4,7 @@
 FROM php:8.2-fpm as base
 WORKDIR /var/www
 
-# Install system dependencies
+# Install system dependencies in a single layer
 RUN apt-get update && apt-get install -y \
     libpng-dev \
     libonig-dev \
@@ -19,12 +19,8 @@ RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd intl zip
 # Install the Redis extension via PECL and enable it
 RUN pecl install redis && docker-php-ext-enable redis
 
-# Configure PHP for file uploads
-RUN echo "upload_max_filesize = 50M" >> /usr/local/etc/php/conf.d/uploads.ini && \
-    echo "post_max_size = 50M" >> /usr/local/etc/php/conf.d/uploads.ini && \
-    echo "max_execution_time = 300" >> /usr/local/etc/php/conf.d/uploads.ini && \
-    echo "max_input_time = 300" >> /usr/local/etc/php/conf.d/uploads.ini && \
-    echo "memory_limit = 256M" >> /usr/local/etc/php/conf.d/uploads.ini
+# Configure PHP for file uploads by copying a single config file
+COPY --chown=www-data:www-data php.ini /usr/local/etc/php/conf.d/uploads.ini
 
 #--------------------
 # Builder Stage
@@ -48,26 +44,25 @@ RUN curl -sL https://deb.nodesource.com/setup_20.x | bash - \
 
 # Copy composer and package files first to leverage caching
 COPY composer.json composer.lock ./
-COPY package.json package-lock.json ./
-
 # Install backend dependencies
-RUN composer install --no-scripts --no-autoloader --no-dev --no-interaction --no-progress
+RUN composer install --no-interaction --no-plugins --no-scripts --no-autoloader --no-dev
 
-# Install frontend dependencies
+# Copy package files and install frontend dependencies
+COPY package.json package-lock.json ./
 RUN npm install
 
 # Copy the rest of the application source code
+# This will be faster if you have a .dockerignore file
 COPY . .
 
-# --- NEW LINE START HERE ---
-# MODIFICATION: Create Laravel's cache and storage directories before running artisan
-RUN mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache storage/logs bootstrap/cache && \
-    chmod -R 777 storage bootstrap/cache
-# --- NEW LINE END HERE ---
-
-# Now that all files and directories are here, run the build commands
+# Generate autoloader
 RUN composer dump-autoload --optimize --no-dev
+
+# Build frontend assets
 RUN npm run build
+
+# Clean up build artifacts that are not needed in production
+RUN rm -rf node_modules
 
 #--------------------
 # Final Production Stage
@@ -75,19 +70,33 @@ RUN npm run build
 FROM base as production
 WORKDIR /var/www
 
-# Copy vendor directory and built application from the builder stage
-COPY --from=builder /var/www/vendor /var/www/vendor
-COPY --from=builder /var/www /var/www
+## --- MODIFICATION 1: Selectively copy files and set ownership simultaneously ---
+# Instead of copying all of /var/www, copy only what's needed for production.
+# The --chown flag sets ownership during the copy, which is much faster than a separate RUN chown -R.
+COPY --from=builder --chown=www-data:www-data /var/www/app /var/www/app
+COPY --from=builder --chown=www-data:www-data /var/www/bootstrap /var/www/bootstrap
+COPY --from=builder --chown=www-data:www-data /var/www/config /var/www/config
+COPY --from=builder --chown=www-data:www-data /var/www/database /var/www/database
+COPY --from=builder --chown=www-data:www-data /var/www/public /var/www/public
+COPY --from=builder --chown=www-data:www-data /var/www/resources /var/www/resources
+COPY --from=builder --chown=www-data:www-data /var/www/routes /var/www/routes
+COPY --from=builder --chown=www-data:www-data /var/www/storage /var/www/storage
+COPY --from=builder --chown=www-data:www-data /var/www/vendor /var/www/vendor
+COPY --from=builder --chown=www-data:www-data /var/www/artisan /var/www/artisan
+COPY --from=builder --chown=www-data:www-data /var/www/composer.json /var/www/composer.json
 
-# Create storage directory structure and set permissions
-RUN mkdir -p storage/app/public storage/app/private storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
-RUN chown -R www-data:www-data /var/www
-RUN chmod -R 755 /var/www/storage /var/www/bootstrap/cache
+## --- MODIFICATION 2: Remove the slow chown command ---
+# The chown command is no longer needed because of the --chown flag in the COPY instructions above.
+# RUN chown -R www-data:www-data /var/www
+
+## --- MODIFICATION 3: Set permissions on fewer, specific directories ---
+# This is faster and more secure than changing the entire /var/www directory.
+RUN chmod -R 775 /var/www/storage /var/www/bootstrap/cache
 
 # Create storage link
 RUN php artisan storage:link
 
-# publish livewire assets
+# Publish livewire assets
 RUN php artisan vendor:publish --force --tag=livewire:assets
 
 EXPOSE 9000
