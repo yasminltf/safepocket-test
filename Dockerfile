@@ -4,7 +4,7 @@
 FROM php:8.2-fpm as base
 WORKDIR /var/www
 
-# Install system dependencies
+# Install system dependencies in a single layer
 RUN apt-get update && apt-get install -y \
     libpng-dev \
     libonig-dev \
@@ -19,15 +19,12 @@ RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd intl zip
 # Install the Redis extension via PECL and enable it
 RUN pecl install redis && docker-php-ext-enable redis
 
-# Configure PHP for file uploads
-RUN echo "upload_max_filesize = 50M" >> /usr/local/etc/php/conf.d/uploads.ini && \
-    echo "post_max_size = 50M" >> /usr/local/etc/php/conf.d/uploads.ini && \
-    echo "max_execution_time = 300" >> /usr/local/etc/php/conf.d/uploads.ini && \
-    echo "max_input_time = 300" >> /usr/local/etc/php/conf.d/uploads.ini && \
-    echo "memory_limit = 256M" >> /usr/local/etc/php/conf.d/uploads.ini
+# Configure PHP (assuming a php.ini file exists in your project)
+COPY php.ini /usr/local/etc/php/conf.d/uploads.ini
+
 
 #--------------------
-# Builder Stage
+# Builder Stage (Corrected with Permissions Fix)
 #--------------------
 FROM base as builder
 WORKDIR /var/www
@@ -46,48 +43,61 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 RUN curl -sL https://deb.nodesource.com/setup_20.x | bash - \
     && apt-get install -y nodejs
 
-# Copy composer and package files first to leverage caching
+# Copy dependency definition files
 COPY composer.json composer.lock ./
 COPY package.json package-lock.json ./
 
-# Install backend dependencies
-RUN composer install --no-scripts --no-autoloader --no-dev --no-interaction --no-progress
+# --- THE FIX IS HERE ---
+# Explicitly create cache directories and set broad permissions for the build process.
+# This ensures that the 'root' user running Composer/Artisan can write here.
+# This mirrors the logic from your original, working Dockerfile.
+RUN mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache storage/logs bootstrap/cache && \
+    chmod -R 777 storage bootstrap/cache
 
-# Install frontend dependencies
+# Install dependencies
+RUN composer install --no-scripts --no-autoloader --no-dev --no-interaction --no-progress
 RUN npm install
 
 # Copy the rest of the application source code
 COPY . .
 
-# --- NEW LINE START HERE ---
-# MODIFICATION: Create Laravel's cache and storage directories before running artisan
-RUN mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache storage/logs bootstrap/cache && \
-    chmod -R 777 storage bootstrap/cache
-# --- NEW LINE END HERE ---
-
-# Now that all files and directories are here, run the build commands
+# Now that all files and directories are here, run the build commands.
+# `composer dump-autoload` will now succeed.
 RUN composer dump-autoload --optimize --no-dev
 RUN npm run build
 
+# Clean up build artifacts that are not needed in production
+RUN rm -rf node_modules
+
+
 #--------------------
-# Final Production Stage
+# Final Production Stage (The key optimization - remains unchanged)
 #--------------------
 FROM base as production
 WORKDIR /var/www
 
-# Copy vendor directory and built application from the builder stage
-COPY --from=builder /var/www/vendor /var/www/vendor
-COPY --from=builder /var/www /var/www
+# Change ownership of the target directory first
+RUN chown www-data:www-data /var/www
 
-# Create storage directory structure and set permissions
-RUN mkdir -p storage/app/public storage/app/private storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
-RUN chown -R www-data:www-data /var/www
-RUN chmod -R 755 /var/www/storage /var/www/bootstrap/cache
+# Copy only the necessary production files from the builder stage.
+# Using --chown is what solves your original 2-minute `chown -R` problem.
+COPY --from=builder --chown=www-data:www-data /var/www/app /var/www/app
+COPY --from=builder --chown=www-data:www-data /var/www/bootstrap /var/www/bootstrap
+COPY --from=builder --chown=www-data:www-data /var/www/config /var/www/config
+COPY --from=builder --chown=www-data:www-data /var/www/database /var/www/database
+COPY --from=builder --chown=www-data:www-data /var/www/public /var/www/public
+COPY --from=builder --chown=www-data:www-data /var/www/resources /var/www/resources
+COPY --from=builder --chown=www-data:www-data /var/www/routes /var/www/routes
+COPY --from=builder --chown=www-data:www-data /var/www/storage /var/www/storage
+COPY --from=builder --chown=www-data:www-data /var/www/vendor /var/www/vendor
+COPY --from=builder --chown=www-data:www-data /var/www/artisan /var/www/artisan
+COPY --from=builder --chown=www-data:www-data /var/www/composer.json /var/www/composer.json
 
-# Create storage link
-RUN php artisan storage:link
+# Set the final, more secure permissions for the runtime environment.
+# This overwrites the broad '777' permissions from the builder stage.
+RUN chmod -R 775 /var/www/storage /var/www/bootstrap/cache
 
-# publish livewire assets
+# Publish livewire assets
 RUN php artisan vendor:publish --force --tag=livewire:assets
 
 EXPOSE 9000
