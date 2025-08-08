@@ -30,7 +30,7 @@ const initializeApp = async () => {
         checkReady();
     });
 
-    createInertiaApp({
+    await createInertiaApp({
         title: (title) => `${appName}`,
         resolve: (name) => resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
         setup({ el, App, props, plugin }) {
@@ -67,4 +67,4 @@ const initializeApp = async () => {
 };
 
 // Start the app initialization
-initializeApp();
+await initializeApp();
