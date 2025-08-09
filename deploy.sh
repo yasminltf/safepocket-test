@@ -18,6 +18,9 @@ echo "--- Running post-deployment tasks... ---"
 # Wait a moment for the container to be ready
 sleep 10
 
+# Cache config with proper environment variables
+docker compose -f docker-compose.prod.yml exec -T app php artisan config:cache
+
 # Run storage:link command
 docker compose -f docker-compose.prod.yml exec -T app php artisan storage:link
 

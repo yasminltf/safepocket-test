@@ -76,9 +76,8 @@ RUN php artisan cache:clear && \
     php artisan view:clear && \
     php artisan route:clear
 
-# Re-cache for build process
-RUN php artisan config:cache && \
-    php artisan route:cache
+# Only cache routes for build process (not config which contains sensitive data)
+RUN php artisan route:cache
 
 # Build frontend assets
 RUN npm run build
@@ -117,9 +116,8 @@ RUN chmod -R 775 /var/www/storage /var/www/bootstrap/cache
 # Set environment for production operations
 ENV APP_ENV=production
 
-# Re-cache everything for production
-RUN php artisan config:cache && \
-    php artisan route:cache
+# Note: Config caching should be done at runtime when all environment variables are available
+# RUN php artisan config:cache
 
 # Publish livewire assets
 RUN php artisan vendor:publish --force --tag=livewire:assets
