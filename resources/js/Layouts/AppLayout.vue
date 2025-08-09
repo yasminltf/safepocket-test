@@ -58,45 +58,43 @@ onMounted(async () => {
         }, 1000);
     }
 
-    // Wait 50 seconds for Ziggy routes to be properly generated before fetching static pages
-    setTimeout(async () => {
-        try {
-            const csrfToken = await getValidCsrfToken();
-            if (!csrfToken) {
-                console.error('CSRF token not found');
-                return;
-            }
-
-            const formData = new FormData();
-            formData.append('_token', csrfToken);
-
-            const response = await fetch(route('pages.index', {show: 'app'}), {
-                method: 'GET',
-                headers: {
-                    'X-CSRF-TOKEN': csrfToken,
-                    'Accept': 'application/json',
-                },
-            });
-
-            if (response.ok) {
-                const data = await response.json();
-
-                if (data.length > 0) {
-                    data.forEach((page) => {
-                        const item = {
-                            label: page.label,
-                            icon: 'paper',
-                            slug: page.slug
-                        };
-
-                        staticPages.value.push(item);
-                    });
-                }
-            }
-        } catch (error) {
-            console.error('Error fetching static pages:', error);
+    // Fetch static pages immediately
+    try {
+        const csrfToken = await getValidCsrfToken();
+        if (!csrfToken) {
+            console.error('CSRF token not found');
+            return;
         }
-    }, 50000); // 50 seconds delay
+
+        const formData = new FormData();
+        formData.append('_token', csrfToken);
+
+        const response = await fetch(route('pages.index', {show: 'app'}), {
+            method: 'GET',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Accept': 'application/json',
+            },
+        });
+
+        if (response.ok) {
+            const data = await response.json();
+
+            if (data.length > 0) {
+                data.forEach((page) => {
+                    const item = {
+                        label: page.label,
+                        icon: 'paper',
+                        slug: page.slug
+                    };
+
+                    staticPages.value.push(item);
+                });
+            }
+        }
+    } catch (error) {
+        console.error('Error fetching static pages:', error);
+    }
 });
 
 // Watch for authentication changes
@@ -265,7 +263,7 @@ const handleLogout = async () => {
                         <span v-if="!isCollapsed" class="ml-3">{{ t('common.profile') }}</span>
                     </Link>
                     <Link v-for="page in staticPages" :key="page.slug"
-                          :href="route('page', {slug: page.slug})"
+                          :href="`/page/${page.slug}`"
                           class="flex items-center px-4 py-3 rounded-xl hover:bg-ex-gray1 dark:hover:bg-ex-black2 text-ex-gray5 dark:text-ex-gray0 hover:text-ex-black1 dark:hover:text-ex-white group">
                         <Icon name="notepad" size="2xl"/>
                         <span v-if="!isCollapsed" class="ml-3">{{ page.label[currentLanguage] }}</span>
