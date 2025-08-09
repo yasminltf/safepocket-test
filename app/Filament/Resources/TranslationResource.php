@@ -9,6 +9,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Filament\Tables\Columns\TextInputColumn;
 use Filament\Infolists;
 use Filament\Infolists\Infolist;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,6 +24,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Tables\Actions\Action;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Artisan;
 
 class TranslationResource extends Resource
 {
@@ -34,7 +36,7 @@ class TranslationResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
-    protected static ?string $navigationLabel = 'Translations';
+    protected static ?string $navigationLabel = 'Translation Manager';
 
     public static function getNavigationBadge(): ?string
     {
@@ -113,11 +115,23 @@ class TranslationResource extends Resource
                     ->fontFamily('mono')
                     ->limit(50),
 
-                Tables\Columns\TextColumn::make('value')
+                Tables\Columns\TextInputColumn::make('value')
                     ->label('Value')
                     ->searchable()
-                    ->limit(80)
-                    ->wrap(),
+                    ->rules(['required', 'max:65535'])
+                    ->afterStateUpdated(function (Translation $record, $state) {
+                        $record->update(['value' => $state]);
+                        
+                        // Clear cache after inline edit
+                        Translation::clearCache($record->locale);
+                        Cache::forget("api_translations_{$record->locale}");
+                        
+                        Notification::make()
+                            ->title('Translation updated')
+                            ->body('Value updated and cache cleared')
+                            ->success()
+                            ->send();
+                    }),
 
                 Tables\Columns\IconColumn::make('is_active')
                     ->label('Active')
@@ -143,6 +157,52 @@ class TranslationResource extends Resource
                     ->label('Active Only')
                     ->query(fn (Builder $query): Builder => $query->where('is_active', true))
                     ->toggle(),
+            ])
+            ->headerActions([
+                Action::make('clear_all_translation_cache')
+                    ->label('Clear Translation Cache')
+                    ->icon('heroicon-o-arrow-path')
+                    ->color('warning')
+                    ->action(function () {
+                        Translation::clearAllCache();
+                        Cache::forget('api_translations_en');
+                        Cache::forget('api_translations_et');
+                        Cache::forget('api_translations_ru');
+
+                        Notification::make()
+                            ->title('Translation cache cleared')
+                            ->body('All translation caches have been cleared')
+                            ->success()
+                            ->send();
+                    })
+                    ->requiresConfirmation(),
+
+                Action::make('clear_all_caches')
+                    ->label('Clear All System Caches')
+                    ->icon('heroicon-o-trash')
+                    ->color('danger')
+                    ->action(function () {
+                        // Clear all Laravel caches
+                        Artisan::call('cache:clear');
+                        Artisan::call('config:clear');
+                        Artisan::call('view:clear');
+                        Artisan::call('route:clear');
+                        
+                        // Clear translation caches
+                        Translation::clearAllCache();
+                        Cache::forget('api_translations_en');
+                        Cache::forget('api_translations_et');
+                        Cache::forget('api_translations_ru');
+
+                        Notification::make()
+                            ->title('All caches cleared')
+                            ->body('System cache, config, views, routes, and translations cleared')
+                            ->success()
+                            ->send();
+                    })
+                    ->requiresConfirmation()
+                    ->modalHeading('Clear All System Caches')
+                    ->modalDescription('This will clear all system caches including config, views, routes, and translations. Are you sure?'),
             ])
             ->actions([
                 ActionGroup::make([
