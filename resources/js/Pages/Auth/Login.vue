@@ -222,7 +222,7 @@ const handleFacebookAuth = () => {
 </script>
 
 <template>
-    <div class="min-h-screen bg-ex-black4 text-ex-gray0">
+    <div class="min-h-screen bg-ex-gray0 dark:bg-ex-black4 text-ex-black1 dark:text-ex-gray0">
         <!-- Back Button and Logo Section with Animation -->
         <div class="pb-8 relative">
             <!-- Animated Background -->
@@ -233,7 +233,7 @@ const handleFacebookAuth = () => {
             </div>
             <!-- Back Button -->
             <div class="p-4 relative z-10">
-                <Link href="/" class="text-3xl text-ex-gray0">
+                <Link href="/" class="text-3xl text-ex-black1 dark:text-ex-gray0">
                     <div class="w-10 h-10 flex items-center justify-center">
                         <Icon name="Arrow---Left-3" size="2xl" />
                     </div>
@@ -286,7 +286,7 @@ const handleFacebookAuth = () => {
                                     v-model="loginForm.email" 
                                     type="email" 
                                     :placeholder="lang.auth.enterEmail" 
-                                    class="w-full bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-4 py-4 placeholder-ex-gray5 border border-ex-black1 focus:outline-none focus:border-ex-info"
+                                    class="w-full bg-ex-gray0 dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-4 py-4 placeholder-ex-gray5 border border-ex-gray3 dark:border-ex-black1 focus:outline-none focus:border-ex-info"
                                     required
                                 />
                             </div>
@@ -308,7 +308,7 @@ const handleFacebookAuth = () => {
                                     v-model="loginForm.password" 
                                     :type="showPassword ? 'text' : 'password'" 
                                     :placeholder="lang.auth.enterPassword" 
-                                    class="w-full bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-12 py-4 placeholder-ex-gray5 border border-ex-black1 focus:outline-none focus:border-ex-info"
+                                    class="w-full bg-ex-gray0 dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-12 py-4 placeholder-ex-gray5 border border-ex-gray3 dark:border-ex-black1 focus:outline-none focus:border-ex-info"
                                     required
                                 />
                                 <!-- Password visibility toggle button -->
@@ -345,7 +345,7 @@ const handleFacebookAuth = () => {
                         </Link>
                     </div>
 
-                    <button type="submit" class="w-full bg-ex-gray2 dark:bg-dark-ex-gray2 text-ex-white rounded-2xl py-4 font-semibold mt-8"
+                    <button type="submit" class="w-full bg-ex-success dark:bg-dark-ex-gray2 text-ex-white rounded-2xl py-4 font-semibold mt-8"
                         :disabled="loginForm.processing">
                         {{ lang.auth.login }}
                     </button>
@@ -354,21 +354,21 @@ const handleFacebookAuth = () => {
                 <!-- Social Login Section for Login -->
                 <div class="mt-8">
                     <div class="flex items-center gap-4 mb-6">
-                        <hr class="flex-1 border-ex-black2" />
+                        <hr class="flex-1 border-ex-gray3 dark:border-ex-black2" />
                         <span class="text-ex-gray5">{{ lang.common.or }}</span>
-                        <hr class="flex-1 border-ex-black2" />
+                        <hr class="flex-1 border-ex-gray3 dark:border-ex-black2" />
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
                         <button type="button" @click="handleFacebookAuth"
-                            class="flex items-center justify-center gap-2 bg-ex-black2 text-ex-white rounded-2xl py-4 px-4 border border-ex-black1">
+                            class="flex items-center justify-center gap-2 bg-ex-gray0 dark:bg-ex-black2 text-ex-black1 dark:text-ex-white rounded-2xl py-4 px-4 border border-ex-gray3 dark:border-ex-black1">
                             <div>
                                 <img src="/images/social-media/facebook.svg" alt="Facebook" class="w-6 h-6" />
                             </div>
                             <span>{{ lang.auth.loginWithFacebook }}</span>
                         </button>
                         <button type="button" @click="handleGoogleAuth"
-                            class="flex items-center justify-center gap-2 bg-ex-black2 text-ex-white rounded-2xl py-4 px-4 border border-ex-black1">
+                            class="flex items-center justify-center gap-2 bg-ex-gray0 dark:bg-ex-black2 text-ex-black1 dark:text-ex-white rounded-2xl py-4 px-4 border border-ex-gray3 dark:border-ex-black1">
                             <div>
                                 <img src="/images/social-media/google.svg" alt="Google" class="w-6 h-6" />
                             </div>
@@ -422,7 +422,7 @@ const handleFacebookAuth = () => {
                                     v-model="signupForm.password" 
                                     :type="showSignupPassword ? 'text' : 'password'" 
                                     placeholder="Enter your password" 
-                                    class="w-full bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-12 py-4 placeholder-ex-gray5 border border-ex-black1 focus:outline-none focus:border-ex-info"
+                                    class="w-full bg-ex-gray0 dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-12 py-4 placeholder-ex-gray5 border border-ex-gray3 dark:border-ex-black1 focus:outline-none focus:border-ex-info"
                                     required
                                 />
                                 <!-- Password visibility toggle button -->
@@ -452,7 +452,7 @@ const handleFacebookAuth = () => {
                                     v-model="signupForm.password_confirmation" 
                                     :type="showSignupPasswordConfirmation ? 'text' : 'password'" 
                                     placeholder="Confirm your password" 
-                                    class="w-full bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-12 py-4 placeholder-ex-gray5 border border-ex-black1 focus:outline-none focus:border-ex-info"
+                                    class="w-full bg-ex-gray0 dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-12 py-4 placeholder-ex-gray5 border border-ex-gray3 dark:border-ex-black1 focus:outline-none focus:border-ex-info"
                                     required
                                 />
                                 <!-- Password visibility toggle button -->
@@ -510,21 +510,21 @@ const handleFacebookAuth = () => {
                     <!-- Social Login Section for Signup -->
                     <div class="mt-8">
                         <div class="flex items-center gap-4 mb-6">
-                            <hr class="flex-1 border-ex-black2" />
+                            <hr class="flex-1 border-ex-gray3 dark:border-ex-black2" />
                             <span class="text-ex-gray5">{{ lang.common.or }}</span>
-                            <hr class="flex-1 border-ex-black2" />
+                            <hr class="flex-1 border-ex-gray3 dark:border-ex-black2" />
                         </div>
 
                         <div class="grid grid-cols-2 gap-4">
                             <button type="button" @click="handleFacebookAuth"
-                                class="flex items-center justify-center gap-2 bg-ex-black2 text-ex-white rounded-2xl py-4 px-4 border border-ex-black1">
+                                class="flex items-center justify-center gap-2 bg-ex-gray0 dark:bg-ex-black2 text-ex-black1 dark:text-ex-white rounded-2xl py-4 px-4 border border-ex-gray3 dark:border-ex-black1">
                                 <div>
                                     <img src="/images/social-media/facebook.svg" alt="Facebook" class="w-6 h-6" />
                                 </div>
                                 <span>{{ lang.auth.signupWithFacebook }}</span>
                             </button>
                             <button type="button" @click="handleGoogleAuth"
-                                class="flex items-center justify-center gap-2 bg-ex-black2 text-ex-white rounded-2xl py-4 px-4 border border-ex-black1">
+                                class="flex items-center justify-center gap-2 bg-ex-gray0 dark:bg-ex-black2 text-ex-black1 dark:text-ex-white rounded-2xl py-4 px-4 border border-ex-gray3 dark:border-ex-black1">
                                 <div>
                                     <img src="/images/social-media/google.svg" alt="Google" class="w-6 h-6" />
                                 </div>
