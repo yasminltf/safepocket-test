@@ -41,12 +41,20 @@ class CommissionService
     /**
      * Calculate buyer commission (what buyer pays) for a specific date
      */
-    public static function calculateBuyerCommissionForDate(float $amount, $transactionDate): float
+    public static function calculateBuyerCommissionForDate(float $amount, $transactionDate, $user = null): float
     {
         $platformFee = CommissionConfig::calculatePlatformFeeForDate($amount, $transactionDate);
         $buyerPercentage = FeeDeductionConfig::getBuyerFeePercentage();
         
-        return $platformFee * $buyerPercentage;
+        $commission = $platformFee * $buyerPercentage;
+        
+        // Apply user discount if provided
+        if ($user && isset($user->discount_percent) && $user->discount_percent > 0) {
+            $discount = $commission * ($user->discount_percent / 100);
+            $commission = $commission - $discount;
+        }
+        
+        return $commission;
     }
 
     /**
@@ -60,12 +68,20 @@ class CommissionService
     /**
      * Calculate seller commission (what seller pays) for a specific date
      */
-    public static function calculateSellerCommissionForDate(float $amount, $transactionDate): float
+    public static function calculateSellerCommissionForDate(float $amount, $transactionDate, $user = null): float
     {
         $platformFee = CommissionConfig::calculatePlatformFeeForDate($amount, $transactionDate);
         $sellerPercentage = FeeDeductionConfig::getSellerFeePercentage();
         
-        return $platformFee * $sellerPercentage;
+        $commission = $platformFee * $sellerPercentage;
+        
+        // Apply user discount if provided
+        if ($user && isset($user->discount_percent) && $user->discount_percent > 0) {
+            $discount = $commission * ($user->discount_percent / 100);
+            $commission = $commission - $discount;
+        }
+        
+        return $commission;
     }
 
     /**
@@ -78,9 +94,17 @@ class CommissionService
         $shippingPrice = $shippingCompany ? (float) $shippingCompany->price : 0;
         $transactionDate = $transaction->created_at;
         
-        // Calculate commissions based on new system using transaction date
-        $buyerCommission = self::calculateBuyerCommissionForDate($productPrice, $transactionDate);
-        $sellerCommission = self::calculateSellerCommissionForDate($productPrice, $transactionDate);
+        // Get buyer and seller for discount calculation
+        $buyer = $transaction->buyer_id ? \App\Models\User::find($transaction->buyer_id) : null;
+        $seller = $transaction->seller_id ? \App\Models\User::find($transaction->seller_id) : null;
+        
+        // Calculate commissions based on new system using transaction date with user discounts
+        $buyerCommission = self::calculateBuyerCommissionForDate($productPrice, $transactionDate, $buyer);
+        $sellerCommission = self::calculateSellerCommissionForDate($productPrice, $transactionDate, $seller);
+        
+        // Calculate original commissions (without discount) for display
+        $originalBuyerCommission = self::calculateBuyerCommissionForDate($productPrice, $transactionDate);
+        $originalSellerCommission = self::calculateSellerCommissionForDate($productPrice, $transactionDate);
         
         $shippingCost = 0;
         
@@ -105,11 +129,21 @@ class CommissionService
             }
         }
         
+        // Calculate discount information
+        $buyerDiscount = $buyer && $buyer->discount_percent > 0 ? $originalBuyerCommission - $buyerCommission : 0;
+        $sellerDiscount = $seller && $seller->discount_percent > 0 ? $originalSellerCommission - $sellerCommission : 0;
+        
         return [
             'productPrice' => $productPrice,
             'shippingCost' => $shippingCost,
             'buyerCommission' => $buyerCommission,
             'sellerCommission' => $sellerCommission,
+            'originalBuyerCommission' => $originalBuyerCommission,
+            'originalSellerCommission' => $originalSellerCommission,
+            'buyerDiscount' => $buyerDiscount,
+            'sellerDiscount' => $sellerDiscount,
+            'buyerDiscountPercent' => $buyer->discount_percent ?? 0,
+            'sellerDiscountPercent' => $seller->discount_percent ?? 0,
             'total' => $total,
             'shippingPaidBy' => $transaction->shipping_cost_on,
             'feePaidBy' => FeeDeductionConfig::getFeePaidByForDate($transactionDate)
@@ -126,8 +160,11 @@ class CommissionService
         $shippingPrice = $shippingCompany ? (float) $shippingCompany->price : 0;
         $transactionDate = $transaction->created_at;
         
-        // Calculate seller commission using transaction date
-        $sellerCommission = self::calculateSellerCommissionForDate($productPrice, $transactionDate);
+        // Get seller for discount calculation
+        $seller = $transaction->seller_id ? \App\Models\User::find($transaction->seller_id) : null;
+        
+        // Calculate seller commission using transaction date with user discount
+        $sellerCommission = self::calculateSellerCommissionForDate($productPrice, $transactionDate, $seller);
         
         // Seller always gets the product price minus their commission
         $sellerAmount = $productPrice - $sellerCommission;
@@ -159,8 +196,11 @@ class CommissionService
         $shippingPrice = $shippingCompany ? (float) $shippingCompany->price : 0;
         $transactionDate = $transaction->created_at;
         
-        // Calculate seller commission using transaction date
-        $sellerCommission = self::calculateSellerCommissionForDate($productPrice, $transactionDate);
+        // Get seller for discount calculation
+        $seller = $transaction->seller_id ? \App\Models\User::find($transaction->seller_id) : null;
+        
+        // Calculate seller commission using transaction date with user discount
+        $sellerCommission = self::calculateSellerCommissionForDate($productPrice, $transactionDate, $seller);
         
         // For seller display when shipping is paid by buyer
         $total = $productPrice + $shippingPrice - $sellerCommission;

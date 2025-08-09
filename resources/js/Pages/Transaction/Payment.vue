@@ -62,6 +62,18 @@ const fee = computed(() => {
     return props.transaction.paymentBreakdown?.buyerCommission || 0;
 });
 
+const originalFee = computed(() => {
+    return props.transaction.paymentBreakdown?.originalBuyerCommission || 0;
+});
+
+const discount = computed(() => {
+    return props.transaction.paymentBreakdown?.buyerDiscount || 0;
+});
+
+const discountPercent = computed(() => {
+    return props.transaction.paymentBreakdown?.buyerDiscountPercent || 0;
+});
+
 const totalAmount = computed(() => {
     return props.transaction.paymentBreakdown?.total || (productPrice.value + shippingCost.value + fee.value);
 });
@@ -204,10 +216,11 @@ const formatPrice = (price) => {
                         </div>
 
                         <!-- Fee (Only show if greater than 0) -->
-                        <div v-if="fee > 0" class="flex items-center justify-between">
+                        <div v-if="originalFee > 0 || fee > 0" class="flex items-center justify-between">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.fee') }}:</span>
                             <span class="text-ex-gray5 dark:text-dark-ex-black4 font-bold text-xl">
-                                {{ formatPrice(fee) }}
+                                <span v-if="discount > 0" class="line-through text-ex-gray4 dark:text-dark-ex-gray5 text-lg">{{ formatPrice(originalFee) }}</span>
+                                <span :class="discount > 0 ? 'ml-2' : ''">{{ formatPrice(fee) }}</span>
                             </span>
                         </div>
 

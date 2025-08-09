@@ -257,7 +257,14 @@
                     @if(isset($receipt->metadata['seller_commission_deducted']) && $receipt->metadata['seller_commission_deducted'] > 0)
                         <div class="payment-row">
                             <span>Platform Fee (Deducted):</span>
-                            <span>-€{{ number_format($receipt->metadata['seller_commission_deducted'], 2) }}</span>
+                            <span>
+                                @if(isset($paymentBreakdown['sellerDiscount']) && $paymentBreakdown['sellerDiscount'] > 0)
+                                    <span style="text-decoration: line-through; color: #9ca3af;">-€{{ number_format($paymentBreakdown['originalSellerCommission'], 2) }}</span>
+                                    <span style="margin-left: 8px;">-€{{ number_format($receipt->metadata['seller_commission_deducted'], 2) }}</span>
+                                @else
+                                    -€{{ number_format($receipt->metadata['seller_commission_deducted'], 2) }}
+                                @endif
+                            </span>
                         </div>
                     @endif
                     
@@ -286,10 +293,17 @@
                     </div>
                     @endif
                     
-                    @if(($paymentBreakdown['buyerCommission'] ?? 0) > 0)
+                    @if(isset($paymentBreakdown['originalBuyerCommission']) && $paymentBreakdown['originalBuyerCommission'] > 0 || ($paymentBreakdown['buyerCommission'] ?? 0) > 0)
                     <div class="payment-row">
                         <span>Service Fee:</span>
-                        <span>€{{ number_format($paymentBreakdown['buyerCommission'] ?? 0, 2) }}</span>
+                        <span>
+                            @if(isset($paymentBreakdown['buyerDiscount']) && $paymentBreakdown['buyerDiscount'] > 0)
+                                <span style="text-decoration: line-through; color: #9ca3af;">€{{ number_format($paymentBreakdown['originalBuyerCommission'], 2) }}</span>
+                                <span style="margin-left: 8px;">€{{ number_format($paymentBreakdown['buyerCommission'] ?? 0, 2) }}</span>
+                            @else
+                                €{{ number_format($paymentBreakdown['buyerCommission'] ?? 0, 2) }}
+                            @endif
+                        </span>
                     </div>
                     @endif
                     

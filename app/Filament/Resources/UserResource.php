@@ -118,6 +118,15 @@ class UserResource extends Resource
                                 'trusted_merchant' => 'Trusted Merchant',
                             ])
                             ->default('starter'),
+                        Forms\Components\TextInput::make('discount_percent')
+                            ->label('Fee Discount (%)')
+                            ->numeric()
+                            ->suffix('%')
+                            ->step(0.01)
+                            ->minValue(0)
+                            ->maxValue(100)
+                            ->default(0)
+                            ->helperText('Percentage discount on platform fees for this user'),
                     ])
                     ->columns(2),
 
@@ -232,6 +241,13 @@ class UserResource extends Resource
                     ->sortable()
                     ->color('success')
                     ->weight(FontWeight::Bold),
+
+                Tables\Columns\TextColumn::make('discount_percent')
+                    ->label('Fee Discount')
+                    ->formatStateUsing(fn ($state) => $state ? number_format($state, 1) . '%' : '0%')
+                    ->badge()
+                    ->color(fn ($state) => $state > 0 ? 'success' : 'gray')
+                    ->toggleable(),
 
                 Tables\Columns\TextColumn::make('transactions_count')
                     ->label('Transactions')
@@ -445,6 +461,11 @@ class UserResource extends Resource
                                         Infolists\Components\TextEntry::make('balance')
                                             ->money('EUR')
                                             ->color('success'),
+                                        Infolists\Components\TextEntry::make('discount_percent')
+                                            ->label('Fee Discount')
+                                            ->formatStateUsing(fn ($state) => $state ? number_format($state, 1) . '%' : '0%')
+                                            ->badge()
+                                            ->color(fn ($state) => $state > 0 ? 'success' : 'gray'),
                                         Infolists\Components\TextEntry::make('locale'),
                                         Infolists\Components\TextEntry::make('date_of_birth')
                                             ->date(),

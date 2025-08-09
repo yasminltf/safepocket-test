@@ -164,10 +164,17 @@
                         <span class="payment-value">€{{ number_format($productPrice, 2) }}</span>
                     </div>
                     
-                    @if($commission > 0)
+                    @if($commission > 0 || (isset($breakdown['originalBuyerCommission']) && $breakdown['originalBuyerCommission'] > 0))
                         <div class="payment-row">
                             <span class="payment-label">Platform Fee:</span>
-                            <span class="payment-value">€{{ number_format($commission, 2) }}</span>
+                            <span class="payment-value">
+                                @if(isset($breakdown['buyerDiscount']) && $breakdown['buyerDiscount'] > 0)
+                                    <span style="text-decoration: line-through; color: #9ca3af;">€{{ number_format($breakdown['originalBuyerCommission'], 2) }}</span>
+                                    <span style="margin-left: 8px;">€{{ number_format($commission, 2) }}</span>
+                                @else
+                                    €{{ number_format($commission, 2) }}
+                                @endif
+                            </span>
                         </div>
                     @endif
                     

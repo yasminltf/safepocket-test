@@ -414,6 +414,7 @@ export default {
         productPrice: 'Цена товара',
         shippingCost: 'Стоимость доставки',
         fee: 'Комиссия за обслуживание',
+        discount: 'Скидка на комиссию',
         totalReceipt: 'Итоговая квитанция',
         me: 'я',
         seller: 'продавец',

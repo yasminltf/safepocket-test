@@ -50,6 +50,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'monthly_limit',
         'trusted_merchant_approved_at',
         'trusted_merchant_approved_by',
+        'discount_percent',
         'deletion_requested_at',
     ];
 
@@ -81,6 +82,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'success_rate' => 'decimal:2',
             'monthly_limit' => 'decimal:2',
             'trusted_merchant_approved_at' => 'datetime',
+            'discount_percent' => 'decimal:2',
             'deletion_requested_at' => 'datetime',
         ];
     }

@@ -484,13 +484,19 @@ const paymentBreakdown = computed(() => {
                             </span>
                             <span class="text-ex-white dark:text-dark-ex-black4">€{{ paymentBreakdown.shippingCost.toFixed(2) }}</span>
                         </div>
-                        <div v-if="isBuyer && paymentBreakdown.buyerCommission > 0" class="flex justify-between text-sm">
+                        <div v-if="isBuyer && (paymentBreakdown.originalBuyerCommission > 0 || paymentBreakdown.buyerCommission > 0)" class="flex justify-between text-sm">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.fee') }}:</span>
-                            <span class="text-ex-white dark:text-dark-ex-black4">€{{ paymentBreakdown.buyerCommission.toFixed(2) }}</span>
+                            <span class="text-ex-white dark:text-dark-ex-black4">
+                                <span v-if="paymentBreakdown.buyerDiscount > 0" class="line-through text-ex-gray4 dark:text-dark-ex-gray5">€{{ paymentBreakdown.originalBuyerCommission.toFixed(2) }}</span>
+                                <span :class="paymentBreakdown.buyerDiscount > 0 ? 'ml-2' : ''">€{{ paymentBreakdown.buyerCommission.toFixed(2) }}</span>
+                            </span>
                         </div>
-                        <div v-if="isSeller && paymentBreakdown.sellerCommission > 0" class="flex justify-between text-sm">
+                        <div v-if="isSeller && (paymentBreakdown.originalSellerCommission > 0 || paymentBreakdown.sellerCommission > 0)" class="flex justify-between text-sm">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.fee') }}:</span>
-                            <span class="text-ex-white dark:text-dark-ex-black4">€{{ paymentBreakdown.sellerCommission.toFixed(2) }}</span>
+                            <span class="text-ex-white dark:text-dark-ex-black4">
+                                <span v-if="paymentBreakdown.sellerDiscount > 0" class="line-through text-ex-gray4 dark:text-dark-ex-gray5">€{{ paymentBreakdown.originalSellerCommission.toFixed(2) }}</span>
+                                <span :class="paymentBreakdown.sellerDiscount > 0 ? 'ml-2' : ''">€{{ paymentBreakdown.sellerCommission.toFixed(2) }}</span>
+                            </span>
                         </div>
                         <div class="flex justify-between text-sm font-semibold border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-2 mt-2">
                             <span class="text-ex-white dark:text-dark-ex-black4">{{ isBuyer ? $t('payment.totalAmount') : $t('payment.totalReceipt') }}:</span>

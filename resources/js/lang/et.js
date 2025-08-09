@@ -414,6 +414,7 @@ export default {
         productPrice: "Toote hind",
         shippingCost: "Saatmiskulu",
         fee: "Teenustasu",
+        discount: "Tasude allahindlus",
         totalReceipt: "Kviitungi kogusumma",
         me: "mina",
         seller: "müüja",

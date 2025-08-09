@@ -414,6 +414,7 @@ export default {
         productPrice: "Product Price",
         shippingCost: "Shipping Cost",
         fee: "Service Fee",
+        discount: "Fee Discount",
         totalReceipt: "Total Receipt",
         me: "me",
         seller: "seller",

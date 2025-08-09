@@ -139,10 +139,17 @@
             </div>
             @endif
             
-            @if($breakdown['buyerCommission'] > 0)
+            @if(isset($breakdown['originalBuyerCommission']) && $breakdown['originalBuyerCommission'] > 0 || $breakdown['buyerCommission'] > 0)
             <div class="payment-row">
                 <span class="payment-label">Service Fee:</span>
-                <span class="payment-value">€{{ number_format($breakdown['buyerCommission'], 2) }}</span>
+                <span class="payment-value">
+                    @if(isset($breakdown['buyerDiscount']) && $breakdown['buyerDiscount'] > 0)
+                        <span style="text-decoration: line-through; color: #9ca3af;">€{{ number_format($breakdown['originalBuyerCommission'], 2) }}</span>
+                        <span style="margin-left: 8px;">€{{ number_format($breakdown['buyerCommission'], 2) }}</span>
+                    @else
+                        €{{ number_format($breakdown['buyerCommission'], 2) }}
+                    @endif
+                </span>
             </div>
             @endif
             
