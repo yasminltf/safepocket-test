@@ -10,7 +10,11 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\SupportMessage;
+use App\Models\Notification;
+use App\Mail\SupportTicketReplyMail;
 use Filament\Support\Enums\FontWeight;
+use Illuminate\Support\Facades\Mail;
+use Filament\Notifications\Notification as FilamentNotification;
 
 class MessagesRelationManager extends RelationManager
 {
@@ -91,11 +95,34 @@ class MessagesRelationManager extends RelationManager
                     ->color('success')
                     ->button()
                     ->size('sm')
+                    ->modalHeading('Reply to Support Ticket')
+                    ->modalDescription('Your reply will be sent to the user via email and in-app notification.')
+                    ->modalSubmitActionLabel('Send Reply')
                     ->mutateFormDataUsing(function (array $data): array {
                         // Set the current user as the sender for admin replies
                         $data['user_id'] = filament()->auth()->user()->id;
                         $data['is_read'] = false; // Mark as unread for the ticket owner
                         return $data;
+                    })
+                    ->after(function ($record) {
+                        // This runs after the record is created
+                        \Log::info('CreateAction after callback triggered', ['record_id' => $record->id]);
+                        
+                        $ticket = $this->getOwnerRecord();
+                        
+                        // Update ticket status when admin replies
+                        if ($ticket && $ticket->status === 'pending') {
+                            $ticket->update(['status' => 'completed']);
+                        }
+                        
+                        // Send notification and email to the ticket owner
+                        $this->sendNotificationAndEmail($ticket, $record);
+                        
+                        FilamentNotification::make()
+                            ->success()
+                            ->title('Reply sent!')
+                            ->body('The user has been notified via email and in-app notification.')
+                            ->send();
                     }),
             ])
             ->actions([
@@ -129,16 +156,56 @@ class MessagesRelationManager extends RelationManager
         }
     }
 
-    public function createRecord(array $data): Model
+
+
+    /**
+     * Send notification and email to the ticket owner
+     */
+    protected function sendNotificationAndEmail($ticket, $message): void
     {
-        $record = parent::createRecord($data);
-        
-        // Update ticket status when admin replies
-        $ticket = $this->getOwnerRecord();
-        if ($ticket && $ticket->status === 'pending') {
-            $ticket->update(['status' => 'completed']);
+        \Log::info('sendNotificationAndEmail called', [
+            'ticket_id' => $ticket->id,
+            'message_id' => $message->id,
+            'user_id' => $ticket->user_id,
+        ]);
+
+        try {
+            // Send in-app notification
+            $notification = Notification::create([
+                'user_id' => $ticket->user_id,
+                'title' => 'Support Ticket Reply',
+                'message' => "You have received a new reply to your support ticket: {$ticket->title}",
+                'type' => 'support',
+                'icon' => 'info-circle',
+                'metadata' => [
+                    'ticket_id' => $ticket->id,
+                    'message_id' => $message->id,
+                    'admin_name' => filament()->auth()->user()->name,
+                ],
+                'read_at' => null,
+            ]);
+
+            \Log::info('Notification created', ['notification_id' => $notification->id]);
+
+            // Send email notification
+            if ($ticket->user && $ticket->user->email) {
+                // Load the user relationship for the message to avoid errors in email template
+                $message->load('user');
+                Mail::to($ticket->user->email)->send(new SupportTicketReplyMail($ticket, $message));
+                \Log::info('Email sent successfully');
+            } else {
+                \Log::warning('No user or email found for ticket');
+            }
+
+        } catch (\Exception $e) {
+            // Log error but don't fail the operation
+            \Log::error('Failed to send support ticket reply notification: ' . $e->getMessage());
+            
+            FilamentNotification::make()
+                ->title('Reply Sent')
+                ->body('Reply sent successfully, but there was an issue with notifications. Please check logs.')
+                ->warning()
+                ->send();
         }
-        
-        return $record;
     }
 } 
