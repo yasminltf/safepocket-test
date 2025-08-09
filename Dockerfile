@@ -65,6 +65,11 @@ COPY . .
 # `composer dump-autoload` will now succeed.
 RUN composer dump-autoload --optimize --no-dev
 
+# Set environment for cache operations during build
+ENV CACHE_STORE=file
+ENV SESSION_DRIVER=file
+ENV DB_CONNECTION=
+
 # Clear all caches before building assets
 RUN php artisan cache:clear && \
     php artisan config:clear && \
