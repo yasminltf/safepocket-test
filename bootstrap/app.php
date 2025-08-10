@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'verification.level' => \App\Http\Middleware\CheckVerificationLevel::class,
             'terms.accepted' => \App\Http\Middleware\CheckTermsAccepted::class,
+            'admin' => \App\Http\Middleware\AdminMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

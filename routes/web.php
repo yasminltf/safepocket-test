@@ -264,6 +264,11 @@ Route::get('/verification-files/{filename}', [\App\Http\Controllers\AdminVerific
     ->name('admin.verification-files')
     ->middleware('auth');
 
+// Admin route for downloading all user verification files as zip
+Route::get('/admin/verification-files/download-all', [\App\Http\Controllers\Admin\UserVerificationController::class, 'downloadAllFiles'])
+    ->name('admin.verification-files.download-all')
+    ->middleware(['auth', 'admin']);
+
 // Simple file serving route for admin panel
 Route::get('/admin-files/{filename}', function ($filename) {
     // Decode the filename in case it's URL encoded
