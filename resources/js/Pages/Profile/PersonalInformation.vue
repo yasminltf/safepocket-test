@@ -89,7 +89,7 @@ const sendPhoneVerificationCode = (data) => {
     axios.post(route('verification.phone.send-code'), {
         phoneNumber: data.phoneNumber,
         countryCode: data.countryCode
-    }).then(() => { 
+    }).then(() => {
         isLoading.value = false;
         showPhoneModal.value = false;
         showOtpModal.value = true;
@@ -326,7 +326,7 @@ const getFormattedGender = () => {
 
 <template>
     <AppLayout :hide-bottom-nav="true">
-        <ProfileLayout :title="t('profile.personalInformation')">
+        <ProfileLayout :title="t('profile.personalinformation')">
             <!-- Email -->
             <div class="bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center">
                 <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
@@ -378,7 +378,7 @@ const getFormattedGender = () => {
             </button>
 
             <!-- Date of Birth -->
-            <div v-if="userData.dateOfBirth.day && userData.dateOfBirth.month && userData.dateOfBirth.year" 
+            <div v-if="userData.dateOfBirth.day && userData.dateOfBirth.month && userData.dateOfBirth.year"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
                     <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
@@ -393,7 +393,7 @@ const getFormattedGender = () => {
                     <Icon name="Check-3" size="2xl" />
                 </div>
             </div>
-            
+
             <button v-else @click="showDateOfBirthModal = true"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">

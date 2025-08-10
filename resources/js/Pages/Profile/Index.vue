@@ -53,21 +53,21 @@ const verificationStatus = computed(() => {
         props.user.verificationMethods.national_id_pending ||
         props.user.verificationMethods.driving_license_pending
     );
-    
+
     // Check if any verification method is verified
     const hasVerifiedVerification = props.user.verificationMethods && (
         props.user.verificationMethods.passport_verified ||
         props.user.verificationMethods.national_id_verified ||
         props.user.verificationMethods.driving_license_verified
     );
-    
+
     // Check if any verification method is rejected
     const hasRejectedVerification = props.user.verificationMethods && (
         props.user.verificationMethods.passport_rejected ||
         props.user.verificationMethods.national_id_rejected ||
         props.user.verificationMethods.driving_license_rejected
     );
-    
+
     if (hasVerifiedVerification) {
         return {
             text: t('verification.status.verified'),
@@ -142,21 +142,21 @@ const handleVerificationClick = () => {
         props.user.verificationMethods.national_id_verified ||
         props.user.verificationMethods.driving_license_verified
     );
-    
+
     // Check if any verification method is pending
     const hasPendingVerification = props.user.verificationMethods && (
         props.user.verificationMethods.passport_pending ||
         props.user.verificationMethods.national_id_pending ||
         props.user.verificationMethods.driving_license_pending
     );
-    
+
     // Check if any verification method is rejected
     const hasRejectedVerification = props.user.verificationMethods && (
         props.user.verificationMethods.passport_rejected ||
         props.user.verificationMethods.national_id_rejected ||
         props.user.verificationMethods.driving_license_rejected
     );
-    
+
     if (hasVerifiedVerification) {
         // Show success modal
         showVerificationSuccess.value = true;
@@ -199,9 +199,9 @@ const handleVerificationClick = () => {
                 <!-- Profile Info -->
                 <div class="flex flex-col items-center mt-4">
                     <div class="relative">
-                        <img 
-                            :src="user.avatar || 'https://ui-avatars.com/api/?name=' + user.name + '&background=22D15E'" 
-                            alt="Profile" 
+                        <img
+                            :src="user.avatar || 'https://ui-avatars.com/api/?name=' + user.name + '&background=22D15E'"
+                            alt="Profile"
                             class="w-20 h-20 rounded-full object-cover p-1 border-2 border-ex-gray2 dark:border-dark-ex-gray2"
                         />
                     </div>
@@ -245,7 +245,7 @@ const handleVerificationClick = () => {
                     <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                         <Icon name="Document-3" size="2xl" />
                     </div>
-                    <span class="text-ex-black1 dark:text-white text-lg">{{ t('profile.personalInformation') }}</span>
+                    <span class="text-ex-black1 dark:text-white text-lg">{{ t('profile.personalinformation') }}</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <span v-if="personalInfoStatus" class="text-ex-success dark:text-ex-success">{{ t('profile.personalInformationSet') }}</span>
@@ -331,16 +331,16 @@ const handleVerificationClick = () => {
 
         <!-- Menu Modal -->
         <MenuModal v-model:show="showMenuModal" />
-        
+
         <!-- Waiting Confirmation Modal -->
         <WaitingConfirmation
             v-model:show="showWaitingConfirmation"
         />
-        
+
         <!-- Verification Success Modal -->
         <VerificationSuccess
             v-model:show="showVerificationSuccess"
             :user-level="user.user_level"
         />
     </AppLayout>
-</template> 
+</template>
