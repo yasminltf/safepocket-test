@@ -69,12 +69,16 @@ RUN composer dump-autoload --optimize --no-dev
 ENV CACHE_STORE=file
 ENV SESSION_DRIVER=file
 ENV DB_CONNECTION=
+ENV APP_URL=https://safepocket.eu
 
 # Clear all caches before building assets
 RUN php artisan cache:clear && \
     php artisan config:clear && \
     php artisan view:clear && \
     php artisan route:clear
+
+# Generate Ziggy routes before building assets
+RUN php artisan ziggy:generate
 
 # Only cache routes for build process (not config which contains sensitive data)
 RUN php artisan route:cache
