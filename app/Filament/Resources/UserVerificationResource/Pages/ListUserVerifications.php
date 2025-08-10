@@ -13,7 +13,6 @@ class ListUserVerifications extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
             Actions\Action::make('download_all_files')
                 ->label('Download All Files (ZIP)')
                 ->icon('heroicon-o-arrow-down-tray')

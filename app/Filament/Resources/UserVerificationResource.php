@@ -771,6 +771,11 @@ class UserVerificationResource extends Resource
         ];
     }
 
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
     public static function getNavigationBadge(): ?string
     {
         return static::getModel()::where('biometric_verified', false)->count();
