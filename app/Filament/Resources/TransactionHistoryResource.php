@@ -29,6 +29,11 @@ class TransactionHistoryResource extends Resource
 
     protected static ?string $navigationLabel = 'Transaction History';
 
+    public static function shouldRegisterNavigation(): bool
+    {
+        return false;
+    }
+
     public static function getNavigationBadge(): ?string
     {
         return static::getModel()::count();

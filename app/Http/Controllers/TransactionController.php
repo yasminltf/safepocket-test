@@ -481,7 +481,10 @@ class TransactionController extends Controller
             'creator.phoneVerification',
             'shippingCompany',
             'shipping',
-            'deliveryDetails.shippingCompany'
+            'deliveryDetails.shippingCompany',
+            'feedbacks.reviewSubject',
+            'feedbacks.reviewer',
+            'feedbacks.reviewedUser'
         ])->where('reference_code', $referenceCode)->firstOrFail();
 
         // Check if user is part of this transaction or if it's a public transaction they can potentially join
@@ -560,7 +563,10 @@ class TransactionController extends Controller
             'buyer.phoneVerification',
             'seller.phoneVerification',
             'shippingCompany',
-            'deliveryDetails.shippingCompany'
+            'deliveryDetails.shippingCompany',
+            'feedbacks.reviewSubject',
+            'feedbacks.reviewer',
+            'feedbacks.reviewedUser'
         ])->where('reference_code', $referenceCode)->firstOrFail();
 
         // Check if user is part of this transaction
@@ -2109,6 +2115,26 @@ class TransactionController extends Controller
                 'receipt_path' => $transaction->shipping->receipt_path,
                 'shipped_at' => $transaction->shipping->shipped_at?->format('Y-m-d H:i'),
             ] : null,
+            // Add feedbacks with subjects
+            'feedbacks' => $transaction->feedbacks->map(function ($feedback) {
+                return [
+                    'id' => $feedback->id,
+                    'rating' => $feedback->rating,
+                    'comment' => $feedback->comment,
+                    'subject' => $feedback->reviewSubject ? $feedback->reviewSubject->name : 'N/A',
+                    'reviewer' => [
+                        'id' => $feedback->reviewer->id,
+                        'name' => $feedback->reviewer->name,
+                        'avatar' => $feedback->reviewer->avatar ?? 'https://i.pravatar.cc/150?img=' . ($feedback->reviewer->id % 10),
+                    ],
+                    'reviewed_user' => [
+                        'id' => $feedback->reviewedUser->id,
+                        'name' => $feedback->reviewedUser->name,
+                        'avatar' => $feedback->reviewedUser->avatar ?? 'https://i.pravatar.cc/150?img=' . ($feedback->reviewedUser->id % 10),
+                    ],
+                    'created_at' => $feedback->created_at->format('Y-m-d H:i'),
+                ];
+            }),
             // Add payment breakdown for buyers and sellers
             'paymentBreakdown' => $isBuyer ? \App\Services\CommissionService::calculatePaymentBreakdown($transaction, $user) : 
                 \App\Services\CommissionService::calculateSellerPaymentBreakdown($transaction, $user),
