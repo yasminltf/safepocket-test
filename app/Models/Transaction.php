@@ -7,7 +7,7 @@ use App\TransactionStatus;
 
 class Transaction extends Model
 {
-    protected $fillable = ['buyer_id', 'seller_id', 'created_by_user_id', 'product_id', 'type', 'status', 'delivery_address', 'shipping_company_id', 'shipping_cost_on', 'shipping_time', 'offer_deadline', 'tracking_number', 'buyer_confirmed_at', 'seller_confirmed_at', 'confirmation_deadline', 'payment_deadline', 'payment_completed_at', 'reference_code'];
+    protected $fillable = ['buyer_id', 'seller_id', 'created_by_user_id', 'product_id', 'type', 'status', 'delivery_address', 'shipping_company_id', 'shipping_cost_on', 'shipping_time', 'offer_deadline', 'tracking_number', 'buyer_confirmed_at', 'seller_confirmed_at', 'confirmation_deadline', 'payment_deadline', 'payment_completed_at', 'reference_code', 'buyer_discount_percent', 'seller_discount_percent'];
 
     protected $casts = [
         'buyer_confirmed_at' => 'datetime',
@@ -15,6 +15,8 @@ class Transaction extends Model
         'confirmation_deadline' => 'datetime',
         'payment_deadline' => 'datetime',
         'payment_completed_at' => 'datetime',
+        'buyer_discount_percent' => 'decimal:2',
+        'seller_discount_percent' => 'decimal:2',
     ];
 
     public function product()

@@ -87,6 +87,24 @@ class TransactionResource extends Resource
                                 14 => 'Cancelled by System',
                             ])
                             ->required(),
+
+                        Forms\Components\TextInput::make('buyer_discount_percent')
+                            ->label('Buyer Discount %')
+                            ->numeric()
+                            ->minValue(0)
+                            ->maxValue(100)
+                            ->step(0.01)
+                            ->suffix('%')
+                            ->default(0),
+
+                        Forms\Components\TextInput::make('seller_discount_percent')
+                            ->label('Seller Discount %')
+                            ->numeric()
+                            ->minValue(0)
+                            ->maxValue(100)
+                            ->step(0.01)
+                            ->suffix('%')
+                            ->default(0),
                     ])
                     ->columns(2),
 
@@ -216,6 +234,26 @@ class TransactionResource extends Resource
                         10 => 'warning', // Refunded
                         default => 'gray',
                     }),
+
+                Tables\Columns\TextColumn::make('buyer_discount_percent')
+                    ->label('Buyer Discount %')
+                    ->numeric(
+                        decimalPlaces: 2,
+                        decimalSeparator: '.',
+                        thousandsSeparator: ',',
+                    )
+                    ->suffix('%')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('seller_discount_percent')
+                    ->label('Seller Discount %')
+                    ->numeric(
+                        decimalPlaces: 2,
+                        decimalSeparator: '.',
+                        thousandsSeparator: ',',
+                    )
+                    ->suffix('%')
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\TextColumn::make('shippingCompany.name')
                     ->label('Shipping')
@@ -394,6 +432,17 @@ class TransactionResource extends Resource
                                 Infolists\Components\TextEntry::make('creator.name')
                                     ->label('Created By')
                                     ->getStateUsing(fn($record) => $record->creator?->name()),
+                            ]),
+                        Infolists\Components\Grid::make(2)
+                            ->schema([
+                                Infolists\Components\TextEntry::make('buyer_discount_percent')
+                                    ->label('Buyer Discount %')
+                                    ->suffix('%')
+                                    ->color('info'),
+                                Infolists\Components\TextEntry::make('seller_discount_percent')
+                                    ->label('Seller Discount %')
+                                    ->suffix('%')
+                                    ->color('info'),
                             ]),
                     ]),
 

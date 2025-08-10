@@ -317,6 +317,9 @@ class TransactionController extends Controller
                 $paymentDeadline = now()->addHours($paymentDeadlineHours);
             }
 
+            // Get discount percentages for users
+            $discountPercentages = CommissionService::getDiscountPercentagesForUsers($buyerId, $sellerId);
+            
             // Create transaction
             $transaction = \App\Models\Transaction::create([
                 'buyer_id' => $buyerId,
@@ -332,6 +335,8 @@ class TransactionController extends Controller
                 'offer_deadline' => $timeToConfirmHours,
                 'confirmation_deadline' => $confirmationDeadline,
                 'payment_deadline' => $paymentDeadline,
+                'buyer_discount_percent' => $discountPercentages['buyer_discount_percent'],
+                'seller_discount_percent' => $discountPercentages['seller_discount_percent'],
             ]);
 
             // Auto-confirm for the creator

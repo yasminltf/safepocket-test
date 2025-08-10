@@ -98,9 +98,13 @@ class CommissionService
         $buyer = $transaction->buyer_id ? \App\Models\User::find($transaction->buyer_id) : null;
         $seller = $transaction->seller_id ? \App\Models\User::find($transaction->seller_id) : null;
         
-        // Calculate commissions based on new system using transaction date with user discounts
-        $buyerCommission = self::calculateBuyerCommissionForDate($productPrice, $transactionDate, $buyer);
-        $sellerCommission = self::calculateSellerCommissionForDate($productPrice, $transactionDate, $seller);
+        // Use stored discount percentages from transaction
+        $buyerDiscountPercent = $transaction->buyer_discount_percent ?? 0;
+        $sellerDiscountPercent = $transaction->seller_discount_percent ?? 0;
+        
+        // Calculate commissions based on stored discount percentages
+        $buyerCommission = self::calculateBuyerCommissionForDate($productPrice, $transactionDate, $buyerDiscountPercent > 0 ? (object)['discount_percent' => $buyerDiscountPercent] : null);
+        $sellerCommission = self::calculateSellerCommissionForDate($productPrice, $transactionDate, $sellerDiscountPercent > 0 ? (object)['discount_percent' => $sellerDiscountPercent] : null);
         
         // Calculate original commissions (without discount) for display
         $originalBuyerCommission = self::calculateBuyerCommissionForDate($productPrice, $transactionDate);
@@ -130,8 +134,8 @@ class CommissionService
         }
         
         // Calculate discount information
-        $buyerDiscount = $buyer && $buyer->discount_percent > 0 ? $originalBuyerCommission - $buyerCommission : 0;
-        $sellerDiscount = $seller && $seller->discount_percent > 0 ? $originalSellerCommission - $sellerCommission : 0;
+        $buyerDiscount = $buyerDiscountPercent > 0 ? $originalBuyerCommission - $buyerCommission : 0;
+        $sellerDiscount = $sellerDiscountPercent > 0 ? $originalSellerCommission - $sellerCommission : 0;
         
         return [
             'productPrice' => $productPrice,
@@ -142,11 +146,68 @@ class CommissionService
             'originalSellerCommission' => $originalSellerCommission,
             'buyerDiscount' => $buyerDiscount,
             'sellerDiscount' => $sellerDiscount,
-            'buyerDiscountPercent' => $buyer->discount_percent ?? 0,
-            'sellerDiscountPercent' => $seller->discount_percent ?? 0,
+            'buyerDiscountPercent' => $buyerDiscountPercent,
+            'sellerDiscountPercent' => $sellerDiscountPercent,
             'total' => $total,
             'shippingPaidBy' => $transaction->shipping_cost_on,
             'feePaidBy' => FeeDeductionConfig::getFeePaidByForDate($transactionDate)
+        ];
+    }
+
+    /**
+     * Store discount percentages in transaction for future reference
+     * This method should be called during transaction creation
+     */
+    public static function storeDiscountPercentages($transaction, $buyer = null, $seller = null): void
+    {
+        $updates = [];
+        
+        // Store buyer discount percentage if not already stored
+        if ($buyer && isset($buyer->discount_percent) && $buyer->discount_percent > 0) {
+            if (!isset($transaction->buyer_discount_percent) || $transaction->buyer_discount_percent == 0) {
+                $updates['buyer_discount_percent'] = $buyer->discount_percent;
+            }
+        }
+        
+        // Store seller discount percentage if not already stored
+        if ($seller && isset($seller->discount_percent) && $seller->discount_percent > 0) {
+            if (!isset($transaction->seller_discount_percent) || $transaction->seller_discount_percent == 0) {
+                $updates['seller_discount_percent'] = $seller->discount_percent;
+            }
+        }
+        
+        // Update transaction if there are changes
+        if (!empty($updates)) {
+            $transaction->update($updates);
+        }
+    }
+
+    /**
+     * Get discount percentages for users during transaction creation
+     * This method should be called before creating the transaction
+     */
+    public static function getDiscountPercentagesForUsers($buyerId = null, $sellerId = null): array
+    {
+        $buyerDiscountPercent = 0;
+        $sellerDiscountPercent = 0;
+        
+        if ($buyerId) {
+            $buyer = \App\Models\User::find($buyerId);
+            if ($buyer && isset($buyer->discount_percent)) {
+                $buyerDiscountPercent = $buyer->discount_percent;
+            }
+        }
+        
+        if ($sellerId) {
+            $seller = \App\Models\User::find($sellerId);
+            if ($seller && isset($seller->discount_percent)) {
+                $sellerDiscountPercent = $seller->discount_percent;
+            }
+        }
+        
+        return [
+            'buyer_discount_percent' => $buyerDiscountPercent,
+            'seller_discount_percent' => $sellerDiscountPercent
         ];
     }
 
@@ -160,11 +221,11 @@ class CommissionService
         $shippingPrice = $shippingCompany ? (float) $shippingCompany->price : 0;
         $transactionDate = $transaction->created_at;
         
-        // Get seller for discount calculation
-        $seller = $transaction->seller_id ? \App\Models\User::find($transaction->seller_id) : null;
+        // Use stored seller discount percentage
+        $sellerDiscountPercent = $transaction->seller_discount_percent ?? 0;
         
-        // Calculate seller commission using transaction date with user discount
-        $sellerCommission = self::calculateSellerCommissionForDate($productPrice, $transactionDate, $seller);
+        // Calculate seller commission using stored discount percentage
+        $sellerCommission = self::calculateSellerCommissionForDate($productPrice, $transactionDate, $sellerDiscountPercent > 0 ? (object)['discount_percent' => $sellerDiscountPercent] : null);
         
         // Seller always gets the product price minus their commission
         $sellerAmount = $productPrice - $sellerCommission;
@@ -196,11 +257,11 @@ class CommissionService
         $shippingPrice = $shippingCompany ? (float) $shippingCompany->price : 0;
         $transactionDate = $transaction->created_at;
         
-        // Get seller for discount calculation
-        $seller = $transaction->seller_id ? \App\Models\User::find($transaction->seller_id) : null;
+        // Use stored seller discount percentage
+        $sellerDiscountPercent = $transaction->seller_discount_percent ?? 0;
         
-        // Calculate seller commission using transaction date with user discount
-        $sellerCommission = self::calculateSellerCommissionForDate($productPrice, $transactionDate, $seller);
+        // Calculate seller commission using stored discount percentage
+        $sellerCommission = self::calculateSellerCommissionForDate($productPrice, $transactionDate, $sellerDiscountPercent > 0 ? (object)['discount_percent' => $sellerDiscountPercent] : null);
         
         // For seller display when shipping is paid by buyer
         $total = $productPrice + $shippingPrice - $sellerCommission;
