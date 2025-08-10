@@ -24,7 +24,7 @@ class SupportTicketResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-chat-bubble-left-right';
 
-    protected static ?string $navigationGroup = 'Support Management';
+    protected static ?string $navigationGroup = 'Support';
 
     protected static ?int $navigationSort = 2;
 
@@ -48,25 +48,25 @@ class SupportTicketResource extends Resource
                             ->required()
                             ->maxLength(255)
                             ->columnSpanFull(),
-                        
+
                         Forms\Components\Select::make('user_id')
                             ->relationship('user', 'name')
                             ->searchable()
                             ->preload()
                             ->required(),
-                        
+
                         Forms\Components\Select::make('support_category_id')
                             ->relationship('category', 'name')
                             ->searchable()
                             ->preload()
                             ->required(),
-                        
+
                         Forms\Components\Select::make('support_priority_id')
                             ->relationship('priority', 'name')
                             ->searchable()
                             ->preload()
                             ->required(),
-                        
+
                         Forms\Components\Select::make('status')
                             ->options([
                                 'pending' => 'Pending',
@@ -89,28 +89,28 @@ class SupportTicketResource extends Resource
                     ->searchable()
                     ->sortable()
                     ->weight(FontWeight::Bold),
-                
+
                 Tables\Columns\TextColumn::make('title')
                     ->searchable()
                     ->limit(50)
                     ->weight(FontWeight::Medium),
-                
+
                 Tables\Columns\TextColumn::make('user.name')
                     ->label('User')
                     ->searchable()
                     ->sortable(),
-                
+
                 Tables\Columns\TextColumn::make('user.email')
                     ->label('Email')
                     ->searchable()
                     ->copyable()
                     ->toggleable(),
-                
+
                 Tables\Columns\TextColumn::make('category.name')
                     ->label('Category')
                     ->badge()
                     ->color('info'),
-                
+
                 Tables\Columns\TextColumn::make('priority.name')
                     ->label('Priority')
                     ->badge()
@@ -120,7 +120,7 @@ class SupportTicketResource extends Resource
                         'Low' => 'success',
                         default => 'gray',
                     }),
-                
+
                 Tables\Columns\TextColumn::make('status')
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => ucfirst($state))
@@ -130,24 +130,24 @@ class SupportTicketResource extends Resource
                         'closed' => 'gray',
                         default => 'gray',
                     }),
-                
+
                 Tables\Columns\TextColumn::make('messages_count')
                     ->label('Messages')
                     ->counts('messages')
                     ->badge()
                     ->color('info'),
-                
+
                 Tables\Columns\TextColumn::make('latest_message')
                     ->label('Latest Message')
                     ->getStateUsing(fn($record) => $record->messages()->latest()->first()?->content)
                     ->limit(30)
                     ->toggleable(isToggledHiddenByDefault: true),
-                
+
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime('M j, Y H:i')
                     ->sortable()
                     ->toggleable(),
-                
+
                 Tables\Columns\TextColumn::make('updated_at')
                     ->dateTime('M j, Y H:i')
                     ->sortable()
@@ -160,10 +160,10 @@ class SupportTicketResource extends Resource
                         'completed' => 'Completed',
                         'closed' => 'Closed',
                     ]),
-                
+
                 SelectFilter::make('priority')
                     ->relationship('priority', 'name'),
-                
+
                 SelectFilter::make('category')
                     ->relationship('category', 'name'),
             ])
@@ -211,10 +211,10 @@ class SupportTicketResource extends Resource
                     ->schema([
                         Infolists\Components\TextEntry::make('id')
                             ->label('Ticket ID'),
-                        
+
                         Infolists\Components\TextEntry::make('title')
                             ->weight(FontWeight::Bold),
-                        
+
                         Infolists\Components\TextEntry::make('status')
                             ->badge()
                             ->color(fn (string $state): string => match ($state) {
@@ -223,20 +223,20 @@ class SupportTicketResource extends Resource
                                 'closed' => 'gray',
                                 default => 'gray',
                             }),
-                        
+
                         Infolists\Components\TextEntry::make('created_at')
                             ->dateTime(),
                     ])
                     ->columns(2),
-                
+
                 Infolists\Components\Section::make('User Information')
                     ->schema([
                         Infolists\Components\TextEntry::make('user.name')
                             ->label('User Name'),
-                        
+
                         Infolists\Components\TextEntry::make('user.email')
                             ->label('Email'),
-                        
+
                         Infolists\Components\TextEntry::make('user.phone_verified')
                             ->label('Phone Verified')
                             ->getStateUsing(fn($record) => $record->user->phoneVerification?->verified ? 'Yes' : 'No')
@@ -244,14 +244,14 @@ class SupportTicketResource extends Resource
                             ->color(fn (string $state): string => $state === 'Yes' ? 'success' : 'danger'),
                     ])
                     ->columns(3),
-                
+
                 Infolists\Components\Section::make('Ticket Details')
                     ->schema([
                         Infolists\Components\TextEntry::make('category.name')
                             ->label('Category')
                             ->badge()
                             ->color('info'),
-                        
+
                         Infolists\Components\TextEntry::make('priority.name')
                             ->label('Priority')
                             ->badge()
@@ -261,7 +261,7 @@ class SupportTicketResource extends Resource
                                 'Low' => 'success',
                                 default => 'gray',
                             }),
-                        
+
                         Infolists\Components\TextEntry::make('messages_count')
                             ->label('Total Messages')
                             ->getStateUsing(fn($record) => $record->messages()->count())
@@ -287,4 +287,4 @@ class SupportTicketResource extends Resource
             'edit' => Pages\EditSupportTicket::route('/{record}/edit'),
         ];
     }
-} 
+}

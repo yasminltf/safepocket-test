@@ -24,7 +24,7 @@ class VerificationConfigResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-cog-6-tooth';
 
-    protected static ?string $navigationGroup = 'System Configuration';
+    protected static ?string $navigationGroup = 'Settings';
 
     protected static ?int $navigationSort = 1;
 
@@ -39,22 +39,22 @@ class VerificationConfigResource extends Resource
                             ->unique(ignoreRecord: true)
                             ->maxLength(50)
                             ->helperText('Unique identifier for this verification level'),
-                        
+
                         TextInput::make('name')
                             ->required()
                             ->maxLength(100)
                             ->helperText('Display name for this verification level'),
-                        
+
                         Textarea::make('description')
                             ->maxLength(500)
                             ->rows(3)
                             ->helperText('Description of what this level provides'),
-                        
+
                         TextInput::make('sort_order')
                             ->numeric()
                             ->default(0)
                             ->helperText('Order in which levels are displayed'),
-                        
+
                         Toggle::make('is_active')
                             ->default(true)
                             ->helperText('Whether this verification level is active'),
@@ -69,7 +69,7 @@ class VerificationConfigResource extends Resource
                             ->step(0.01)
                             ->required()
                             ->helperText('Maximum transaction amount allowed for this level'),
-                        
+
                         TextInput::make('max_open_transactions')
                             ->numeric()
                             ->minValue(1)
@@ -83,11 +83,11 @@ class VerificationConfigResource extends Resource
                         Toggle::make('can_create_transactions')
                             ->default(true)
                             ->helperText('Can create new transactions'),
-                        
+
                         Toggle::make('can_join_transactions')
                             ->default(true)
                             ->helperText('Can join existing transactions'),
-                        
+
                         Toggle::make('can_withdraw_funds')
                             ->default(false)
                             ->helperText('Can withdraw funds from wallet'),
@@ -99,15 +99,15 @@ class VerificationConfigResource extends Resource
                         Toggle::make('requires_biometric')
                             ->default(false)
                             ->helperText('Requires biometric verification'),
-                        
+
                         Toggle::make('requires_bank_account')
                             ->default(false)
                             ->helperText('Requires verified bank account'),
-                        
+
                         Toggle::make('requires_address_verification')
                             ->default(false)
                             ->helperText('Requires address verification'),
-                        
+
                         Toggle::make('requires_id_verification')
                             ->default(false)
                             ->helperText('Requires ID document verification'),
@@ -131,32 +131,32 @@ class VerificationConfigResource extends Resource
                         'trusted_merchant' => 'purple',
                         default => 'gray',
                     }),
-                
+
                 TextColumn::make('name')
                     ->searchable()
                     ->sortable(),
-                
+
                 TextColumn::make('max_transaction_amount')
                     ->money('EUR')
                     ->sortable(),
-                
+
                 TextColumn::make('max_open_transactions')
                     ->numeric()
                     ->sortable(),
-                
+
                 ToggleColumn::make('is_active')
                     ->label('Active'),
-                
+
                 TextColumn::make('sort_order')
                     ->numeric()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                
+
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                
+
                 TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable()

@@ -16,7 +16,7 @@ class ReviewSubjectResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-star';
 
-    protected static ?string $navigationGroup = 'Reviews';
+    protected static ?string $navigationGroup = 'Settings';
 
     protected static ?int $navigationSort = 1;
 
@@ -28,18 +28,18 @@ class ReviewSubjectResource extends Resource
                     ->required()
                     ->maxLength(255)
                     ->label('Subject Name'),
-                
+
                 Forms\Components\Textarea::make('description')
                     ->maxLength(1000)
                     ->label('Description')
                     ->helperText('Description of what this review subject covers'),
-                
+
                 Forms\Components\TextInput::make('sort_order')
                     ->numeric()
                     ->default(0)
                     ->label('Sort Order')
                     ->helperText('Order in which subjects appear in the review form'),
-                
+
                 Forms\Components\Toggle::make('is_active')
                     ->default(true)
                     ->label('Active')
@@ -55,25 +55,25 @@ class ReviewSubjectResource extends Resource
                     ->searchable()
                     ->sortable()
                     ->label('Subject Name'),
-                
+
                 Tables\Columns\TextColumn::make('description')
                     ->limit(50)
                     ->label('Description'),
-                
+
                 Tables\Columns\TextColumn::make('sort_order')
                     ->numeric()
                     ->sortable()
                     ->label('Sort Order'),
-                
+
                 Tables\Columns\IconColumn::make('is_active')
                     ->boolean()
                     ->label('Active'),
-                
+
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                
+
                 Tables\Columns\TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable()

@@ -27,7 +27,7 @@ class TransactionInvoiceResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-document-text';
 
-    protected static ?string $navigationGroup = 'Invoice Management';
+    protected static ?string $navigationGroup = 'Financial';
 
     protected static ?int $navigationSort = 1;
 
@@ -196,7 +196,7 @@ class TransactionInvoiceResource extends Resource
                                     $paymentBreakdown = $record->metadata['payment_breakdown'] ?? null;
                                     if ($paymentBreakdown) {
                                         $sellerAmount = $paymentBreakdown['seller_amount'] ?? $transaction->product->price;
-                                        
+
                                         WalletTransaction::create([
                                             'user_id' => $transaction->seller_id,
                                             'type' => 'transaction_payment',
@@ -307,7 +307,7 @@ class TransactionInvoiceResource extends Resource
                                 if ($record->status === 'pending') {
                                     try {
                                         $record->markAsPaid();
-                                        
+
                                         // Process the transaction
                                         $transaction = $record->transaction;
                                         if ($transaction) {
@@ -318,7 +318,7 @@ class TransactionInvoiceResource extends Resource
                                             $paymentBreakdown = $record->metadata['payment_breakdown'] ?? null;
                                             if ($paymentBreakdown) {
                                                 $sellerAmount = $paymentBreakdown['seller_amount'] ?? $transaction->product->price;
-                                                
+
                                                 WalletTransaction::create([
                                                     'user_id' => $transaction->seller_id,
                                                     'type' => 'transaction_payment',
@@ -339,7 +339,7 @@ class TransactionInvoiceResource extends Resource
                                                 $transaction->seller->increment('balance', $sellerAmount);
                                             }
                                         }
-                                        
+
                                         $count++;
                                     } catch (\Exception $e) {
                                         // Log error but continue with others
@@ -473,4 +473,4 @@ class TransactionInvoiceResource extends Resource
             'view' => Pages\ViewTransactionInvoice::route('/{record}'),
         ];
     }
-} 
+}

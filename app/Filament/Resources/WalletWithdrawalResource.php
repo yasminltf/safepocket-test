@@ -29,7 +29,7 @@ class WalletWithdrawalResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-arrow-up-tray';
 
-    protected static ?string $navigationGroup = 'Wallet Management';
+    protected static ?string $navigationGroup = 'Financial';
 
     protected static ?int $navigationSort = 1;
 
@@ -64,30 +64,30 @@ class WalletWithdrawalResource extends Resource
                             ->label('User')
                             ->disabled()
                             ->dehydrated(false),
-                        
+
                         Forms\Components\TextInput::make('amount')
                             ->label('Amount')
                             ->prefix('€')
                             ->disabled()
                             ->dehydrated(false),
-                        
+
                         Forms\Components\TextInput::make('status')
                             ->label('Status')
                             ->disabled()
                             ->dehydrated(false),
-                        
+
                         Forms\Components\TextInput::make('description')
                             ->label('Description')
                             ->disabled()
                             ->dehydrated(false),
-                        
+
                         Forms\Components\KeyValue::make('metadata')
                             ->label('Bank Details')
                             ->disabled()
                             ->dehydrated(false)
                             ->keyLabel('Field')
                             ->valueLabel('Value'),
-                        
+
                         Forms\Components\DateTimePicker::make('created_at')
                             ->label('Requested At')
                             ->disabled()
@@ -106,27 +106,27 @@ class WalletWithdrawalResource extends Resource
                     ->searchable()
                     ->sortable()
                     ->weight(FontWeight::Bold),
-                
+
                 Tables\Columns\TextColumn::make('user.email')
                     ->label('Email')
                     ->searchable()
                     ->copyable(),
-                
+
                 Tables\Columns\TextColumn::make('amount')
                     ->label('Amount')
                     ->money('EUR')
                     ->sortable()
                     ->weight(FontWeight::Bold),
-                
+
                 Tables\Columns\TextColumn::make('metadata.bank_name')
                     ->label('Bank')
                     ->getStateUsing(fn ($record) => $record->metadata['bank_name'] ?? 'N/A'),
-                
+
                 Tables\Columns\TextColumn::make('metadata.iban')
                     ->label('IBAN')
                     ->getStateUsing(fn ($record) => $record->metadata['iban'] ?? 'N/A')
                     ->copyable(),
-                
+
                 Tables\Columns\TextColumn::make('status')
                     ->label('Status')
                     ->badge()
@@ -142,12 +142,12 @@ class WalletWithdrawalResource extends Resource
                         'failed' => 'Rejected',
                         default => $state,
                     }),
-                
+
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Requested At')
                     ->dateTime('M j, Y H:i')
                     ->sortable(),
-                
+
                 Tables\Columns\TextColumn::make('processed_at')
                     ->label('Processed At')
                     ->dateTime('M j, Y H:i')
@@ -198,7 +198,7 @@ class WalletWithdrawalResource extends Resource
                                     $notificationService = new class {
                                         use NotificationService;
                                     };
-                                    
+
                                     $notificationService->createCustomNotification(
                                         $record->user,
                                         [
@@ -235,7 +235,7 @@ class WalletWithdrawalResource extends Resource
                                     ->send();
                             }
                         }),
-                    
+
                     Action::make('reject')
                         ->label('Reject Withdrawal')
                         ->icon('heroicon-o-x-circle')
@@ -301,7 +301,7 @@ class WalletWithdrawalResource extends Resource
                                     $notificationService = new class {
                                         use NotificationService;
                                     };
-                                    
+
                                     $notificationService->createCustomNotification(
                                         $user,
                                         [
@@ -426,4 +426,4 @@ class WalletWithdrawalResource extends Resource
             'view' => Pages\ViewWalletWithdrawal::route('/{record}'),
         ];
     }
-} 
+}

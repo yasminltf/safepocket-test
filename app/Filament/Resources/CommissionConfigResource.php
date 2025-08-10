@@ -27,7 +27,7 @@ class CommissionConfigResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-currency-euro';
 
-    protected static ?string $navigationGroup = 'System Configuration';
+    protected static ?string $navigationGroup = 'Settings';
 
     protected static ?int $navigationSort = 2;
 
@@ -41,17 +41,17 @@ class CommissionConfigResource extends Resource
                             ->required()
                             ->maxLength(100)
                             ->helperText('Display name for this commission tier'),
-                        
+
                         Textarea::make('description')
                             ->maxLength(500)
                             ->rows(3)
                             ->helperText('Description of this commission tier'),
-                        
+
                         TextInput::make('sort_order')
                             ->numeric()
                             ->default(0)
                             ->helperText('Order in which tiers are displayed'),
-                        
+
                         Toggle::make('is_active')
                             ->default(true)
                             ->helperText('Whether this commission tier is active'),
@@ -66,7 +66,7 @@ class CommissionConfigResource extends Resource
                             ->step(0.01)
                             ->required()
                             ->helperText('Minimum transaction amount for this tier'),
-                        
+
                         TextInput::make('max_amount')
                             ->numeric()
                             ->prefix('€')
@@ -83,7 +83,7 @@ class CommissionConfigResource extends Resource
                             ->suffix('%')
                             ->required()
                             ->helperText('Platform fee rate as percentage (e.g., 0.01 for 1%)'),
-                        
+
                         TextInput::make('minimum_fee')
                             ->numeric()
                             ->prefix('€')
@@ -113,42 +113,42 @@ class CommissionConfigResource extends Resource
                 TextColumn::make('name')
                     ->searchable()
                     ->sortable(),
-                
+
                 TextColumn::make('min_amount')
                     ->money('EUR')
                     ->sortable(),
-                
+
                 TextColumn::make('max_amount')
                     ->money('EUR')
                     ->sortable()
                     ->formatStateUsing(fn ($state) => $state ? '€' . number_format($state, 2) : 'Unlimited'),
-                
+
                 TextColumn::make('platform_fee_rate')
                     ->formatStateUsing(fn ($state) => number_format($state * 100, 2) . '%')
                     ->sortable(),
-                
+
                 TextColumn::make('minimum_fee')
                     ->money('EUR')
                     ->sortable(),
-                
+
                 TextColumn::make('effective_from')
                     ->dateTime()
                     ->sortable()
                     ->formatStateUsing(fn ($state) => $state ? $state->format('Y-m-d H:i') : 'Immediate'),
-                
+
                 ToggleColumn::make('is_active')
                     ->label('Active'),
-                
+
                 TextColumn::make('sort_order')
                     ->numeric()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                
+
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                
+
                 TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable()
@@ -172,7 +172,7 @@ class CommissionConfigResource extends Resource
                     ->action(function (CommissionConfig $record) {
                         $notificationService = new ConfigNotificationService();
                         $result = $notificationService->notifyUsersAboutCommissionChange($record);
-                        
+
                         if ($result['success']) {
                             $errorMessage = '';
                             if (!empty($result['errors'])) {
@@ -181,7 +181,7 @@ class CommissionConfigResource extends Resource
                                     $errorMessage .= ' and ' . (count($result['errors']) - 3) . ' more...';
                                 }
                             }
-                            
+
                             Notification::make()
                                 ->title('Notifications Sent Successfully')
                                 ->body("Sent to {$result['users_notified']} users ({$result['emails_sent']} emails).{$errorMessage}")

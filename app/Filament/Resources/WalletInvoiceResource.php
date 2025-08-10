@@ -26,7 +26,7 @@ class WalletInvoiceResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-credit-card';
 
-    protected static ?string $navigationGroup = 'Invoice Management';
+    protected static ?string $navigationGroup = 'Financial';
 
     protected static ?int $navigationSort = 2;
 
@@ -294,7 +294,7 @@ class WalletInvoiceResource extends Resource
                                 if ($record->status === 'pending') {
                                     try {
                                         $record->markAsPaid();
-                                        
+
                                         // Create wallet transaction
                                         WalletTransaction::create([
                                             'user_id' => $record->user_id,
@@ -313,7 +313,7 @@ class WalletInvoiceResource extends Resource
 
                                         // Update user balance
                                         $record->user->increment('balance', $record->amount);
-                                        
+
                                         $count++;
                                     } catch (\Exception $e) {
                                         // Log error but continue with others
@@ -449,4 +449,4 @@ class WalletInvoiceResource extends Resource
             'view' => Pages\ViewWalletInvoice::route('/{record}'),
         ];
     }
-} 
+}
