@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\TranslationResource\Pages;
 
 use App\Filament\Resources\TranslationResource;
-use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
 
 class ListTranslations extends ListRecords
@@ -13,7 +12,7 @@ class ListTranslations extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            // CreateAction removed - new translations disabled
         ];
     }
 }

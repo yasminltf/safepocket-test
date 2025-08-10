@@ -24,7 +24,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Tables\Actions\Action;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Artisan;
+// use Illuminate\Support\Facades\Artisan; // No longer needed - system cache clearing removed
 
 class TranslationResource extends Resource
 {
@@ -177,32 +177,7 @@ class TranslationResource extends Resource
                     })
                     ->requiresConfirmation(),
 
-                Action::make('clear_all_caches')
-                    ->label('Clear All System Caches')
-                    ->icon('heroicon-o-trash')
-                    ->color('danger')
-                    ->action(function () {
-                        // Clear all Laravel caches
-                        Artisan::call('cache:clear');
-                        Artisan::call('config:clear');
-                        Artisan::call('view:clear');
-                        Artisan::call('route:clear');
-                        
-                        // Clear translation caches
-                        Translation::clearAllCache();
-                        Cache::forget('api_translations_en');
-                        Cache::forget('api_translations_et');
-                        Cache::forget('api_translations_ru');
-
-                        Notification::make()
-                            ->title('All caches cleared')
-                            ->body('System cache, config, views, routes, and translations cleared')
-                            ->success()
-                            ->send();
-                    })
-                    ->requiresConfirmation()
-                    ->modalHeading('Clear All System Caches')
-                    ->modalDescription('This will clear all system caches including config, views, routes, and translations. Are you sure?'),
+                // clear_all_caches action removed - system cache clearing disabled
             ])
             ->actions([
                 ActionGroup::make([
@@ -362,7 +337,7 @@ class TranslationResource extends Resource
     {
         return [
             'index' => Pages\ListTranslations::route('/'),
-            'create' => Pages\CreateTranslation::route('/create'),
+            // 'create' => Pages\CreateTranslation::route('/create'), // Create page disabled
             'edit' => Pages\EditTranslation::route('/{record}/edit'),
         ];
     }
