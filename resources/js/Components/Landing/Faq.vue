@@ -262,7 +262,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 </span>
             </div>
         </div>
-        <div class="bg-gradient-to-t from-white/20 text-center rounded-[50px] relative mt-[140px] to-[rgba(38,255,219)]/10 flex flex-col items-center justify-center px-[15px] pt-[51px] pb-[34px] rounded-[50px">
+        <div class="bg-gradient-to-t from-white/20 text-center rounded-[50px] relative mt-[300px] to-[rgba(38,255,219)]/10 flex flex-col items-center justify-center px-[15px] pt-[51px] pb-[34px] rounded-[50px">
             <img src="/images/landing/bottom-hand.png"
                  alt="bottom-hand"
                  class="absolute bottom-[100%] -left-[98px]">
