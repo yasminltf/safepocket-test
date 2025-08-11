@@ -275,24 +275,24 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
         </footer>
     </section>
 
-    <section v-if="isMobile">
+    <section v-if="isMobile" id="final">
         <div class="bg-gradient-to-t pt-[51px] border border-solid border-[#00FFB73D] from-[#C5FFEF] rounded-tl-full rounded-tr-full rounded-bl-[500px] rounded-br-[500px] to-[#51FFE2] relative flex flex-col items-center text-center">
             <h2 class="text-[26px] font-bold text-[#0C2828]">
                 {{ settings.title[currentLang] }}
             </h2>
-            <span class="font-medium text-[15px] text-[#0C2828]">
+            <span class="font-medium text-[15px] px-[30px] text-[#0C2828]">
                 {{ settings.description[currentLang] }}
             </span>
             <div class="relative w-full md:w-[94%] overflow-hidden h-[400px]">
                 <img
                     src="/images/landing/hands-showing-heart-sign-left.png"
                     alt="Contact"
-                    class="absolute -left-[119px] md:left-0 -bottom-[63px] scale-[0.8] md:scale-100"
+                    class="absolute left-0 bottom-0 w-[51%]"
                 />
                 <img
                     src="/images/landing/hands-showing-heart-sign-right.png"
                     alt="Contact"
-                    class="absolute -right-[109px] md:right-0 -bottom-[63px] scale-[0.8] md:scale-100"
+                    class="absolute right-0 bottom-0 w-[49.5%]"
                 />
             </div>
         </div>

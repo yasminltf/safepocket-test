@@ -151,6 +151,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
     </section>
 
     <section v-if="isMobile"
+             id="transaction-path"
             class="relative w-full mt-[174px] z-[1]">
         <div class="w-full bg-gradient-to-t from-[rgba(255,255,255,0.21)] to-[rgba(150,255,225,0.85)] rounded-tl-[100px] rounded-tr-[100px] flex flex-col px-2.5 pt-[62px]">
             <div class="w-full flex flex-col items-center justify-center text-center gap-2.5">
