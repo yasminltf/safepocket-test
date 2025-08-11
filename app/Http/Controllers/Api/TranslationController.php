@@ -16,10 +16,14 @@ class TranslationController extends Controller
     public function getTranslations(string $locale): JsonResponse
     {
         $cacheKey = "api_translations_{$locale}";
-        
-        $translations = Cache::remember($cacheKey, 86400 * 7, function () use ($locale) { // 7 days cache
-            return Translation::getForLocale($locale);
-        });
+
+        if (app()->isLocal()) {
+            $translations = Translation::getForLocale($locale);
+        } else {
+            $translations = Cache::remember($cacheKey, 86400 * 7, function () use ($locale) { // 7 days cache
+                return Translation::getForLocale($locale);
+            });
+        }
 
         return response()->json([
             'success' => true,
@@ -34,7 +38,7 @@ class TranslationController extends Controller
     public function getTranslation(string $locale, string $key): JsonResponse
     {
         $value = Translation::get($locale, $key);
-        
+
         return response()->json([
             'success' => true,
             'locale' => $locale,
