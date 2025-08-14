@@ -294,14 +294,15 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
     </section>
 
     <section v-if="isMobile"
+             id="features"
              class="relative w-full mt-[60px] z-[1]">
         <div class="relative">
-            <div class="w-full mb-[100px] bg-gradient-to-t from-[#c5ffef5c] to-[#51FFE2] items-center justify-center text-center rounded-full border border-solid gap-5 border-[#00FFB73D] z-[1] relative flex flex-col px-2.5 pt-[62px]">
+            <div class="w-full mb-[100px] bg-gradient-to-t from-[#c5ffef5c] to-[#51FFE2] items-center justify-center text-center rounded-full border border-solid border-[#00FFB73D] z-[1] relative flex flex-col px-2.5 pt-[28px]">
             <span class="flex items-center justify-center">
                 <img :src="settings.main_card.icon" alt="Features Icon"
                      class="w-[177px] object-contain" />
             </span>
-                <div class="flex flex-col text-center gap-2.5">
+            <div class="flex flex-col text-center gap-2.5 px-[30px] pb-[62px]">
                 <span class="text-[26px] font-bold text-[#0C2828]">
                     {{ settings.main_card.title[currentLang] }}
                 </span>

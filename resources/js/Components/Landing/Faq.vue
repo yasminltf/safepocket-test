@@ -236,14 +236,15 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         </div>
                     </div>
                 </div>
-                <img src="/images/landing/bottom-hand.png" class="bottom-hand-animate absolute -z-[1] -bottom-[10px] left-0">
+                <img alt="bottom-hand" src="/images/landing/bottom-hand.png" class="bottom-hand-animate absolute -z-[1] -bottom-[10px] left-0">
             </div>
         </div>
     </section>
 
     <section v-if="isMobile"
+             id="faq"
              class="relative w-full mt-[60px] z-[1]">
-        <div class="relative rounded-[50px] z-[1] flex px-2.5 py-3.5 flex-col items-center justify-center w-full text-center gap-4 bg-gradient-to-t from-[#c5ffef5c] to-[#51FFE2]">
+        <div class="relative rounded-[50px] z-[1] flex px-2.5 py-3.5 flex-col items-center backdrop-blur-md justify-center w-full text-center gap-4 bg-gradient-to-t from-[#c5ffef5c] to-[#51FFE2]">
             <span class="flex items-center justify-center w-full rounded-[50px]">
                 <img v-if="isImage(settings.main_card.file)" :src="settings.main_card.file" alt="Low Transaction Fees"
                      class="w-full h-full object-cover" />
@@ -261,9 +262,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 </span>
             </div>
         </div>
-        <img src="/images/landing/bottom-hand.png"
-             class="absolute -bottom-[168px] top-[216px] md:top-[250px] -left-[104px]">
-        <div class="bg-gradient-to-t from-white/20 text-center rounded-[50px] relative mt-[140px] to-[rgba(38,255,219)]/10 flex flex-col items-center justify-center px-[15px] pt-[51px] pb-[34px] rounded-[50px">
+        <div class="bg-gradient-to-t from-white/20 text-center rounded-[50px] relative mt-[300px] to-[rgba(38,255,219)]/10 flex flex-col items-center justify-center px-[15px] pt-[51px] pb-[34px] rounded-[50px">
+            <img src="/images/landing/bottom-hand.png"
+                 alt="bottom-hand"
+                 class="absolute bottom-[100%] -left-[98px]">
             <h2 class="text-[26px] font-bold text-[#0C2828]">
                 {{ settings.faq.title[currentLang] }}
             </h2>
@@ -271,21 +273,21 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 {{ settings.faq.subtitle[currentLang] }}
             </span>
             <div class="p-[30px] ">
-                <div v-for="faq in settings.faqs" :key="faq.id" class="border-b border-[#1E1E1E]/10 py-[15px] pr-[37px]">
+                <div v-for="faq in settings.faqs" :key="faq.id" class="border-b border-[#1E1E1E]/10 py-[15px]">
                     <div @click="emit('toggleFaq', faq)"
                             class="w-full flex items-start justify-between text-left group">
                         <span
-                            class="text-[22px] font-bold text-[#202020] group-hover:text-[#22D15E] transition-colors">
+                            class="text-[18px] font-bold text-[#202020] group-hover:text-[#22D15E] transition-colors">
                             {{ faq.question[currentLang] }}
                         </span>
                         <div
-                            :class="`${faq.isOpen ? 'rotate-180' : ''} transition-transform w-6 h-6 flex items-center justify-center rounded-full group-hover:bg-[#22D15E] transition-colors`">
+                            :class="`${faq.isOpen ? 'rotate-180' : ''} transition-transform w-5 h-5 flex items-center justify-center rounded-full group-hover:bg-[#22D15E] transition-colors`">
                             <svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M5.5 15.8369C5.5 15.8369 9.644 8.83691 12.5 8.83691C15.355 8.83691 19.5 15.8369 19.5 15.8369" stroke="#202020" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                             </svg>
                         </div>
                     </div>
-                    <div v-if="faq.isOpen" class="mt-[13px] text-[18px] font-normal text-black transition-all">
+                    <div v-if="faq.isOpen" class="mt-[13px] text-[15px] text-left font-normal text-black transition-all">
                         {{ faq.answer[currentLang] }}
                     </div>
                 </div>

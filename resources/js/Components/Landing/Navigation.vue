@@ -14,7 +14,7 @@ const languages = {
     'ru': '🇷🇺 Russian'
 };
 
-const emit = defineEmits(['changeLang', 'jumpToSection']);
+const emit = defineEmits(['changeLang', 'jumpToSection', 'mobileMenuClick']);
 
 </script>
 
@@ -154,14 +154,14 @@ const emit = defineEmits(['changeLang', 'jumpToSection']);
                             <img src="/images/logo.svg" alt="{{ lang.landing.navigation.logo }}" class="h-8" />
                             <span class="text-white font-bold text-xl">{{ lang.landing.navigation.logo }}</span>
                         </div>
-                        <button @click="isMobileMenuOpen = false" class="text-white/80 hover:text-white transition-colors">
+                        <button @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'hero')" class="text-white/80 hover:text-white transition-colors">
                             <Icon name="close-circle" size="2xl" />
                         </button>
                     </div>
 
                     <!-- Menu Items -->
                     <div class="flex flex-col gap-8 mt-12">
-                        <a href="#hero" @click="isMobileMenuOpen = false" class="text-white hover:text-ex-success transition-colors">
+                        <a href="#hero" @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'hero')" class="text-white hover:text-ex-success transition-colors">
                             <div class="flex items-center gap-2">
                                 <div class="w-6 h-6 flex text-white items-center justify-center">
                                     <Icon name="Home-2" size="xl" />
@@ -169,7 +169,7 @@ const emit = defineEmits(['changeLang', 'jumpToSection']);
                                 <span class="text-xl">{{ lang.landing.navigation.home }}</span>
                             </div>
                         </a>
-                        <a href="#transaction-path" @click="isMobileMenuOpen = false" class="text-white hover:text-ex-success transition-colors">
+                        <a href="#transaction-path" @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'transaction-path')" class="text-white hover:text-ex-success transition-colors">
                             <div class="flex items-center gap-2">
                                 <div class="w-6 h-6 flex text-white items-center justify-center">
                                     <Icon name="routing-2" size="xl" />
@@ -177,7 +177,7 @@ const emit = defineEmits(['changeLang', 'jumpToSection']);
                                 <span class="text-xl">{{ lang.landing.navigation.transactionRoadmap }}</span>
                             </div>
                         </a>
-                        <a href="#features" @click="isMobileMenuOpen = false" class="text-white hover:text-ex-success transition-colors">
+                        <a href="#features" @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'features')" class="text-white hover:text-ex-success transition-colors">
                             <div class="flex items-center gap-2">
                                 <div class="w-6 h-6 flex text-white items-center justify-center">
                                     <Icon name="star-6" size="xl" />
@@ -185,22 +185,22 @@ const emit = defineEmits(['changeLang', 'jumpToSection']);
                                 <span class="text-xl">{{ lang.landing.navigation.features }}</span>
                             </div>
                         </a>
-                        <Link :href="route('login')" @click="isMobileMenuOpen = false" class="text-white hover:text-ex-success transition-colors">
+                        <a href="#faq" @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'faq')" class="text-white hover:text-ex-success transition-colors">
                             <div class="flex items-center gap-2">
                                 <div class="w-6 h-6 flex items-center justify-center">
                                     <Icon name="message-question" size="xl" />
                                 </div>
                                 <span class="text-xl">{{ lang.landing.navigation.faq }}</span>
                             </div>
-                        </Link>
-                        <Link :href="route('login')" @click="isMobileMenuOpen = false" class="text-white hover:text-ex-success transition-colors">
+                        </a>
+                        <a href="#final" @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'final')" class="text-white hover:text-ex-success transition-colors">
                             <div class="flex items-center gap-2">
                                 <div class="w-6 h-6 flex items-center justify-center">
                                     <Icon name="Call-3" size="xl" />
                                 </div>
                                 <span class="text-xl">{{ lang.landing.navigation.contactUs }}</span>
                             </div>
-                        </Link>
+                        </a>
                         <Link :href="route('login', { tab: 'register' })" @click="isMobileMenuOpen = false" class="text-white hover:text-ex-success transition-colors">
                             <div class="flex items-center gap-2">
                                 <div class="w-6 h-6 flex items-center justify-center">
@@ -211,7 +211,7 @@ const emit = defineEmits(['changeLang', 'jumpToSection']);
                         </Link>
                     </div>
                     <div class="flex flex-col gap-2.5 mt-8">
-                        <span class="flex items-center font-mono justify-between text-[18px] py-1.5 px-1 relative rounded-[5px]"
+                        <span class="flex items-center text-white font-mono justify-between text-[18px] py-1.5 px-1 relative rounded-[5px]"
                               :class="{'active-lang': currentLang === langCode}"
                               v-for="(langName, langCode) in languages"
                               :key="langCode"

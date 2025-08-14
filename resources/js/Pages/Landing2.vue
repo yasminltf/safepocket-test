@@ -330,6 +330,47 @@ const showSection = (index) => {
     }
 }
 
+let isHeroSectionVisible = true;
+
+const mobileMenuItemsClick = (section) => {
+    if (section === 'hero')
+    {
+        if (!isHeroSectionVisible)
+        {
+            sections.value[0].object?.exitAnimations().eventCallback('onReverseComplete', () => {
+                isHeroSectionVisible = true;
+                window.scrollTo(0, 0);
+                document.body.classList.remove('overflow-hidden');
+            }).reverse();
+        }
+    }
+
+    else
+    {
+        if (isHeroSectionVisible)
+        {
+            sections.value[0].object?.exitAnimations().eventCallback('onComplete', () => {
+                isHeroSectionVisible = false;
+
+                const element = document.getElementById(section);
+
+                if (element)
+                    element.scrollIntoView({ behavior: 'smooth' });
+
+                document.body.classList.remove('overflow-hidden');
+            }).play();
+        }
+
+        else
+        {
+            const element = document.getElementById(section);
+
+            if (element)
+                element.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+};
+
 let scrollTimeout;
 const handleWheel = (event) => {
 
@@ -347,8 +388,6 @@ const handleWheel = (event) => {
             showSection(currentIndex.value - 1);
     }, 100);
 };
-
-let isHeroSectionVisible = true;
 
 // Stores the initial Y position of a touch
 let touchStartY = 0;
@@ -479,6 +518,7 @@ onUnmounted(() => {
         <Navigation
             @changeLang="selectLanguage"
             @jumpToSection="jumpToSection"
+            @mobileMenuClick="mobileMenuItemsClick"
         />
 
         <!-- Left Hand -->
