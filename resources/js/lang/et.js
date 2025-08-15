@@ -256,7 +256,33 @@ export default {
         item_shipped: "Toode on teele pandud",
         delivery_confirmed: "Tarne on kinnitatud",
         review_request: "Jäta arvustus",
-        wallet_credited: "Rahakott on krediteeritud"
+        wallet_credited: "Rahakott on krediteeritud",
+        actions: {
+            confirm: "Kinnita",
+            cancel: "Tühista",
+            accept: "Nõustu",
+            decline: "Keela",
+            make_payment: "Maksa",
+            ship_item: "Saada toode",
+            confirm_receipt: "Kinnita saabumine",
+            leave_review: "Jäta arvustus",
+            view_transaction: "Vaata tehingut",
+            pay: "Maksa",
+            refuse: "Keela"
+        },
+        status: {
+            pending: "Ootel",
+            waiting_confirmation: "Ootel kinnitamist",
+            accepted: "Kinnitatud",
+            rejected: "Keelatud",
+            cancelled: "Tühistatud",
+            completed: "Lõpetatud",
+            shipped: "Saadetud",
+            delivered: "Kohal",
+            expired: "Aegunud",
+            dispute: "Disput",
+            refunded: "Tagastatud"
+        }
     },
     level: {
         starter: "Algaja",

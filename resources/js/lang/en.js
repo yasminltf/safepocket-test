@@ -256,7 +256,43 @@ export default {
         item_shipped: "Item Shipped",
         delivery_confirmed: "Delivery Confirmed",
         review_request: "Leave a Review",
-        wallet_credited: "Wallet Credited"
+        wallet_credited: "Wallet Credited",
+        // Dynamic action button texts
+        actions: {
+            confirm: "Confirm",
+            cancel: "Cancel",
+            accept: "Accept",
+            decline: "Decline",
+            make_payment: "Make Payment",
+            ship_item: "Ship Item",
+            confirm_receipt: "Confirm Receipt",
+            leave_review: "Leave Review",
+            view_transaction: "View Transaction",
+            pay: "Pay",
+            refuse: "Refuse"
+        },
+        // Transaction status texts
+        status: {
+            pending: "Pending",
+            waiting_confirmation: "Waiting Confirmation",
+            accepted: "Accepted",
+            rejected: "Rejected",
+            cancelled: "Cancelled",
+            completed: "Completed",
+            shipped: "Shipped",
+            delivered: "Delivered",
+            expired: "Expired",
+            dispute: "Dispute",
+            refunded: "Refunded"
+        },
+        // Confirmation popup texts
+        confirmation: {
+            title: "Confirm Transaction",
+            message: "Please confirm this transaction for {product}. You have until {deadline} to respond.",
+            confirm: "Confirm",
+            cancel: "Cancel",
+            time_remaining: "Time remaining: {time}"
+        }
     },
     level: {
         starter: "Starter",

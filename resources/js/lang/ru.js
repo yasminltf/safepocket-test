@@ -256,7 +256,33 @@ export default {
         item_shipped: 'Товар отправлен',
         delivery_confirmed: 'Доставка подтверждена',
         review_request: 'Оставить отзыв',
-        wallet_credited: 'Кошелек пополнен'
+        wallet_credited: 'Кошелек пополнен',
+        actions: {
+            confirm: 'Подтвердить',
+            cancel: 'Отменить',
+            accept: 'Принять',
+            decline: 'Отклонить',
+            make_payment: 'Оплатить',
+            ship_item: 'Отправить',
+            confirm_receipt: 'Подтвердить получение',
+            leave_review: 'Оставить отзыв',
+            view_transaction: 'Посмотреть транзакцию',
+            pay: 'Оплатить',
+            refuse: 'Отклонить'
+        },
+        status: {
+            pending: 'Ожидание',
+            waiting_confirmation: 'Ожидание подтверждения',
+            accepted: 'Принято',
+            rejected: 'Отклонено',
+            cancelled: 'Отменено',
+            completed: 'Завершено',
+            shipped: 'Отправлено',
+            delivered: 'Доставлено',
+            expired: 'Истекло',
+            dispute: 'Диспут',
+            refunded: 'Возвращено'
+        }
     },
     level: {
         starter: 'Начальный',

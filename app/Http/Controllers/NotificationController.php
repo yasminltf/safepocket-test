@@ -6,6 +6,7 @@ use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -227,14 +228,14 @@ class NotificationController extends Controller
      */
     private function handleNavigate(Notification $notification, Request $request): JsonResponse
     {
-        \Log::info('=== HANDLE NAVIGATE DEBUG ===');
-        \Log::info('Notification action buttons:', $notification->action_buttons ?? []);
+        Log::info('=== HANDLE NAVIGATE DEBUG ===');
+        Log::info('Notification action buttons:', $notification->action_buttons ?? []);
         
         $route = $notification->action_buttons[0]['route'] ?? null;
         $params = $notification->action_buttons[0]['params'] ?? [];
         
-        \Log::info('Route:', ['route' => $route]);
-        \Log::info('Params:', ['params' => $params]);
+        Log::info('Route:', ['route' => $route]);
+        Log::info('Params:', ['params' => $params]);
         
         // Fallback for old notifications that might still have transaction_id
         if (!$route && isset($notification->action_buttons[0]['transaction_id'])) {
@@ -245,7 +246,7 @@ class NotificationController extends Controller
                 $route = 'transaction.show';
                 $params = ['referenceCode' => $transaction->reference_code];
                 
-                \Log::info('Using fallback route generation:', [
+                Log::info('Using fallback route generation:', [
                     'transaction_id' => $transactionId,
                     'reference_code' => $transaction->reference_code,
                     'route' => $route,
@@ -255,7 +256,7 @@ class NotificationController extends Controller
         }
         
         if (!$route) {
-            \Log::error('Route not found in notification action buttons');
+            Log::error('Route not found in notification action buttons');
             return response()->json([
                 'success' => false,
                 'message' => 'Route not found',
@@ -264,7 +265,7 @@ class NotificationController extends Controller
 
         try {
             $redirectUrl = route($route, $params);
-            \Log::info('Generated redirect URL:', ['url' => $redirectUrl]);
+            Log::info('Generated redirect URL:', ['url' => $redirectUrl]);
             
             return response()->json([
                 'success' => true,
@@ -272,7 +273,7 @@ class NotificationController extends Controller
                 'redirect' => $redirectUrl,
             ]);
         } catch (\Exception $e) {
-            \Log::error('Error generating route:', [
+            Log::error('Error generating route:', [
                 'route' => $route,
                 'params' => $params,
                 'error' => $e->getMessage()
@@ -283,6 +284,243 @@ class NotificationController extends Controller
                 'message' => 'Invalid route or parameters',
             ], 400);
         }
+    }
+
+    /**
+     * Get transaction details for notification action buttons
+     */
+    public function getTransactionDetails(Request $request): JsonResponse
+    {
+        $request->validate([
+            'transaction_id' => 'required|exists:transactions,id'
+        ]);
+
+        $transaction = \App\Models\Transaction::with(['product', 'buyer', 'seller', 'creator'])
+            ->findOrFail($request->transaction_id);
+
+        // Check if user has access to this transaction
+        if ($transaction->buyer_id !== Auth::id() && $transaction->seller_id !== Auth::id()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Access denied',
+            ], 403);
+        }
+
+        // Determine user's role in the transaction
+        $userRole = $transaction->buyer_id === Auth::id() ? 'buyer' : 'seller';
+        $isCreator = $transaction->created_by_user_id === Auth::id();
+
+        // Get dynamic action buttons based on transaction status and user role
+        $actionButtons = $this->getDynamicActionButtons($transaction, $userRole, $isCreator);
+
+        return response()->json([
+            'success' => true,
+            'transaction' => [
+                'id' => $transaction->id,
+                'reference_code' => $transaction->reference_code,
+                'status' => $transaction->status,
+                'status_text' => $this->getStatusText($transaction->status),
+                'product' => [
+                    'id' => $transaction->product->id,
+                    'name' => $transaction->product->name,
+                    'title' => $transaction->product->title,
+                    'price' => $transaction->product->price,
+                ],
+                'buyer' => [
+                    'id' => $transaction->buyer->id,
+                    'name' => $transaction->buyer->name,
+                    'avatar' => $transaction->buyer->avatar,
+                ],
+                'seller' => [
+                    'id' => $transaction->seller->id,
+                    'name' => $transaction->seller->name,
+                    'avatar' => $transaction->seller->avatar,
+                ],
+                'creator' => [
+                    'id' => $transaction->creator->id,
+                    'name' => $transaction->creator->name,
+                    'avatar' => $transaction->creator->avatar,
+                ],
+                'buyer_confirmed_at' => $transaction->buyer_confirmed_at,
+                'seller_confirmed_at' => $transaction->seller_confirmed_at,
+                'payment_completed_at' => $transaction->payment_completed_at,
+                'confirmation_deadline' => $transaction->confirmation_deadline,
+                'payment_deadline' => $transaction->payment_deadline,
+            ],
+            'user_role' => $userRole,
+            'is_creator' => $isCreator,
+            'action_buttons' => $actionButtons,
+        ]);
+    }
+
+    /**
+     * Get dynamic action buttons based on transaction status and user role
+     */
+    private function getDynamicActionButtons($transaction, $userRole, $isCreator): array
+    {
+        $buttons = [];
+
+        switch ($transaction->status) {
+            case \App\TransactionStatus::WAITING_CONFIRMATION->value:
+                if ($userRole === 'buyer' && !$transaction->buyer_confirmed_at) {
+                    $buttons[] = [
+                        'text' => 'Confirm',
+                        'action' => 'transaction_confirm',
+                        'style' => 'primary',
+                        'icon' => 'tick-circle'
+                    ];
+                    $buttons[] = [
+                        'text' => 'Cancel',
+                        'action' => 'transaction_cancel',
+                        'style' => 'danger',
+                        'icon' => 'close-circle'
+                    ];
+                } elseif ($userRole === 'seller' && !$transaction->seller_confirmed_at) {
+                    $buttons[] = [
+                        'text' => 'Confirm',
+                        'action' => 'transaction_confirm',
+                        'style' => 'primary',
+                        'icon' => 'tick-circle'
+                    ];
+                    $buttons[] = [
+                        'text' => 'Cancel',
+                        'action' => 'transaction_cancel',
+                        'style' => 'danger',
+                        'icon' => 'close-circle'
+                    ];
+                } else {
+                    // Both parties confirmed, show waiting message
+                    $buttons[] = [
+                        'text' => 'View Transaction',
+                        'action' => 'navigate',
+                        'route' => 'transaction.show',
+                        'params' => ['referenceCode' => $transaction->reference_code],
+                        'style' => 'primary',
+                        'icon' => 'eye'
+                    ];
+                }
+                break;
+
+            case \App\TransactionStatus::ACCEPTED->value:
+                if ($userRole === 'buyer' && !$transaction->payment_completed_at) {
+                    $buttons[] = [
+                        'text' => 'Make Payment',
+                        'action' => 'payment',
+                        'style' => 'primary',
+                        'icon' => 'wallet'
+                    ];
+                    $buttons[] = [
+                        'text' => 'Cancel',
+                        'action' => 'transaction_cancel',
+                        'style' => 'danger',
+                        'icon' => 'close-circle'
+                    ];
+                } else {
+                    $buttons[] = [
+                        'text' => 'View Transaction',
+                        'action' => 'navigate',
+                        'route' => 'transaction.show',
+                        'params' => ['referenceCode' => $transaction->reference_code],
+                        'style' => 'primary',
+                        'icon' => 'eye'
+                    ];
+                }
+                break;
+
+            case \App\TransactionStatus::COMPLETED->value:
+                if ($userRole === 'seller') {
+                    $buttons[] = [
+                        'text' => 'Ship Item',
+                        'action' => 'navigate',
+                        'route' => 'transaction.show',
+                        'params' => ['referenceCode' => $transaction->reference_code],
+                        'style' => 'primary',
+                        'icon' => 'truck-time'
+                    ];
+                } else {
+                    $buttons[] = [
+                        'text' => 'View Transaction',
+                        'action' => 'navigate',
+                        'route' => 'transaction.show',
+                        'params' => ['referenceCode' => $transaction->reference_code],
+                        'style' => 'primary',
+                        'icon' => 'eye'
+                    ];
+                }
+                break;
+
+            case \App\TransactionStatus::SHIPPED->value:
+                if ($userRole === 'buyer') {
+                    $buttons[] = [
+                        'text' => 'Confirm Receipt',
+                        'action' => 'navigate',
+                        'route' => 'transaction.show',
+                        'params' => ['referenceCode' => $transaction->reference_code],
+                        'style' => 'primary',
+                        'icon' => 'tick-circle'
+                    ];
+                } else {
+                    $buttons[] = [
+                        'text' => 'View Transaction',
+                        'action' => 'navigate',
+                        'route' => 'transaction.show',
+                        'params' => ['referenceCode' => $transaction->reference_code],
+                        'style' => 'primary',
+                        'icon' => 'eye'
+                    ];
+                }
+                break;
+
+            case \App\TransactionStatus::DELIVERED->value:
+                $buttons[] = [
+                    'text' => 'Leave Review',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary',
+                    'icon' => 'star-3'
+                ];
+                break;
+
+            default:
+                // For other statuses, just show view transaction button
+                $buttons[] = [
+                    'text' => 'View Transaction',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary',
+                    'icon' => 'eye'
+                ];
+                break;
+        }
+
+        return $buttons;
+    }
+
+    /**
+     * Get human-readable status text
+     */
+    private function getStatusText($status): string
+    {
+        return match($status) {
+            \App\TransactionStatus::PENDING->value => 'Pending',
+            \App\TransactionStatus::WAITING_CONFIRMATION->value => 'Waiting Confirmation',
+            \App\TransactionStatus::ACCEPTED->value => 'Accepted',
+            \App\TransactionStatus::REJECTED->value => 'Rejected',
+            \App\TransactionStatus::CANCELLED->value => 'Cancelled',
+            \App\TransactionStatus::COMPLETED->value => 'Completed',
+            \App\TransactionStatus::SHIPPED->value => 'Shipped',
+            \App\TransactionStatus::DELIVERED->value => 'Delivered',
+            \App\TransactionStatus::EXPIRED->value => 'Expired',
+            \App\TransactionStatus::DISPUTE->value => 'Dispute',
+            \App\TransactionStatus::REFUNDED->value => 'Refunded',
+            \App\TransactionStatus::CANCELLED_BY_SELLER->value => 'Cancelled by Seller',
+            \App\TransactionStatus::CANCELLED_BY_BUYER->value => 'Cancelled by Buyer',
+            \App\TransactionStatus::CANCELLED_BY_ADMIN->value => 'Cancelled by Admin',
+            \App\TransactionStatus::CANCELLED_BY_SYSTEM->value => 'Cancelled by System',
+            default => 'Unknown',
+        };
     }
 
     /**
@@ -301,7 +539,7 @@ class NotificationController extends Controller
             isset($queryParams['state']) || 
             isset($queryParams['error'])) {
             
-            \Log::info('Notification API called during OAuth flow, returning empty response', [
+            Log::info('Notification API called during OAuth flow, returning empty response', [
                 'path' => $currentPath,
                 'params' => $queryParams
             ]);

@@ -73,11 +73,13 @@ class UserResource extends Resource
                 Forms\Components\Section::make('Personal Information')
                     ->schema([
                         Forms\Components\TextInput::make('first_name')
-                            ->maxLength(255),
+                            ->maxLength(255)
+                            ->required(),
                         Forms\Components\TextInput::make('middle_name')
                             ->maxLength(255),
                         Forms\Components\TextInput::make('last_name')
-                            ->maxLength(255),
+                            ->maxLength(255)
+                            ->required(),
                         Forms\Components\DatePicker::make('date_of_birth'),
                         Forms\Components\Select::make('gender')
                             ->options([
@@ -136,24 +138,24 @@ class UserResource extends Resource
                             ->label('Trusted Merchant')
                             ->default(false)
                             ->helperText('Special status for users with 98%+ success rate'),
-                        
+
                         TextInput::make('success_rate')
                             ->numeric()
                             ->step(0.01)
                             ->suffix('%')
                             ->default(0)
                             ->helperText('Transaction success rate percentage'),
-                        
+
                         TextInput::make('total_transactions')
                             ->numeric()
                             ->default(0)
                             ->helperText('Total number of transactions'),
-                        
+
                         TextInput::make('successful_transactions')
                             ->numeric()
                             ->default(0)
                             ->helperText('Number of successful transactions'),
-                        
+
                         TextInput::make('monthly_limit')
                             ->numeric()
                             ->prefix('€')
@@ -176,17 +178,17 @@ class UserResource extends Resource
                     ->circular()
                     ->size(40)
                     ->defaultImageUrl(fn($record) => $record->avatar),
-                
+
                 Tables\Columns\TextColumn::make('name')
                     ->searchable()
                     ->sortable()
                     ->weight(FontWeight::Bold),
-                
+
                 Tables\Columns\TextColumn::make('email')
                     ->searchable()
                     ->sortable()
                     ->copyable(),
-                
+
                 Tables\Columns\TextColumn::make('full_name')
                     ->label('Full Name')
                     ->getStateUsing(fn($record) => $record->getFullNameAttribute())
@@ -269,11 +271,11 @@ class UserResource extends Resource
                 SelectFilter::make('user_level')
                     ->options([
                         'starter' => 'Starter',
-                        'intermediate' => 'Intermediate', 
+                        'intermediate' => 'Intermediate',
                         'advanced' => 'Advanced',
                         'trusted_merchant' => 'Trusted Merchant',
                     ]),
-                
+
                 TernaryFilter::make('email_verified_at')
                     ->label('Email Verified')
                     ->nullable(),
@@ -330,7 +332,7 @@ class UserResource extends Resource
                             if ($record->verification) {
                                 $record->verification->updateUserLevel();
                             }
-                            
+
                             \Filament\Notifications\Notification::make()
                                 ->title('Email Verified')
                                 ->success()
@@ -347,14 +349,14 @@ class UserResource extends Resource
                             ]);
 
                             $record->verification->updateUserLevel();
-                            
+
                             \Filament\Notifications\Notification::make()
                                 ->title('Mobile Verified')
                                 ->success()
                                 ->send();
 
                         }),
-                    
+
                     Action::make('approve_trusted_merchant')
                         ->label('Approve Trusted Merchant')
                         ->icon('heroicon-o-star')
@@ -367,19 +369,19 @@ class UserResource extends Resource
                         ->action(function ($record) {
                             $service = new TrustedMerchantService();
                             $eligibility = $service->checkEligibility($record);
-                            
+
                             if (!$eligibility['eligible']) {
                                 throw new \Exception('User is not eligible: ' . implode(', ', $eligibility['reasons']));
                             }
-                            
+
                             $service->approveTrustedMerchant($record, \Illuminate\Support\Facades\Auth::user());
-                            
+
                             \Filament\Notifications\Notification::make()
                                 ->title('Trusted Merchant Approved')
                                 ->success()
                                 ->send();
                         }),
-                    
+
                     Action::make('revoke_trusted_merchant')
                         ->label('Revoke Trusted Merchant')
                         ->icon('heroicon-o-x-mark')
@@ -392,13 +394,13 @@ class UserResource extends Resource
                         ->action(function ($record) {
                             $service = new TrustedMerchantService();
                             $service->revokeTrustedMerchant($record);
-                            
+
                             \Filament\Notifications\Notification::make()
                                 ->title('Trusted Merchant Status Revoked')
                                 ->success()
                                 ->send();
                         }),
-                    
+
                     Action::make('check_eligibility')
                         ->label('Check Trusted Merchant Eligibility')
                         ->icon('heroicon-o-magnifying-glass')
@@ -407,13 +409,13 @@ class UserResource extends Resource
                         ->action(function ($record) {
                             $service = new TrustedMerchantService();
                             $eligibility = $service->checkEligibility($record);
-                            
-                            $message = $eligibility['eligible'] 
+
+                            $message = $eligibility['eligible']
                                 ? 'User is eligible for trusted merchant status!'
                                 : 'User is not eligible: ' . implode(', ', $eligibility['reasons']);
-                            
+
                             $type = $eligibility['eligible'] ? 'success' : 'warning';
-                            
+
                             \Filament\Notifications\Notification::make()
                                 ->title('Eligibility Check')
                                 ->body($message)
@@ -453,7 +455,7 @@ class UserResource extends Resource
                                             ->badge()
                                             ->color(fn (string $state): string => match ($state) {
                                                 'starter' => 'gray',
-                                                'intermediate' => 'warning', 
+                                                'intermediate' => 'warning',
                                                 'advanced' => 'success',
                                                 'trusted_merchant' => 'purple',
                                                 default => 'gray',
@@ -487,7 +489,7 @@ class UserResource extends Resource
                                     ->boolean()
                                     ->icon(fn ($state) => $state ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
                                     ->color(fn ($state) => $state ? 'success' : 'danger'),
-                                
+
                                 Infolists\Components\IconEntry::make('phone_verified')
                                     ->label('Phone Verified')
                                     ->getStateUsing(fn($record) => $record->phoneVerification?->verified ?? false)
@@ -525,7 +527,7 @@ class UserResource extends Resource
                                 Infolists\Components\TextEntry::make('locale')
                                     ->formatStateUsing(fn ($state) => match($state) {
                                         'en' => 'English',
-                                        'et' => 'Estonian', 
+                                        'et' => 'Estonian',
                                         'ru' => 'Russian',
                                         default => $state
                                     }),
@@ -556,7 +558,7 @@ class UserResource extends Resource
                                     ->getStateUsing(fn($record) => $record->buyerTransactions()->count())
                                     ->badge()
                                     ->color('info'),
-                                
+
                                 Infolists\Components\TextEntry::make('seller_transactions_count')
                                     ->label('As Seller')
                                     ->getStateUsing(fn($record) => $record->sellerTransactions()->count())

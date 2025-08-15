@@ -6,6 +6,8 @@ use App\Models\Notification;
 use App\Models\User;
 use App\Models\Transaction;
 use App\Services\CommissionService;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 
 trait NotificationService
 {
@@ -22,22 +24,12 @@ trait NotificationService
             'title' => 'New Transaction Request',
             'message' => "{$creator->name} has created a transaction for {$transaction->product->name}. Please confirm within {$deadlineText}.",
             'icon' => 'box-tick',
-            'action_buttons' => [
-                [
-                    'text' => 'Confirm',
-                    'action' => 'transaction_confirm',
-                    'style' => 'primary'
-                ],
-                [
-                    'text' => 'Cancel',
-                    'action' => 'transaction_cancel',
-                    'style' => 'secondary'
-                ]
-            ],
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
                 'creator_name' => $creator->name,
+                'creator_id' => $creator->id,
+                'creator_avatar' => $creator->avatar,
                 'product_name' => $transaction->product->name,
                 'amount' => $transaction->price,
                 'confirmation_deadline' => $confirmation_deadline
@@ -57,13 +49,9 @@ trait NotificationService
         if ($creatorRole === 'buyer') {
             // Creator is buyer - they need to make payment
             $message = "{$confirmer->name} has confirmed the transaction. Please make the payment to proceed.";
-            $actionText = 'Make Payment';
-            $action = 'payment';
         } else {
             // Creator is seller - they need to wait for payment or just acknowledge confirmation
             $message = "{$confirmer->name} has confirmed the transaction. Transaction is now active.";
-            $actionText = 'View Transaction';
-            $action = 'navigate';
         }
         
         return $this->createNotification($creator, [
@@ -71,15 +59,6 @@ trait NotificationService
             'title' => 'Transaction Confirmed',
             'message' => $message,
             'icon' => 'tick-circle',
-            'action_buttons' => [
-                [
-                    'text' => $actionText,
-                    'action' => $action,
-                    'route' => 'transaction.show',
-                    'params' => ['referenceCode' => $transaction->reference_code],
-                    'style' => 'primary'
-                ]
-            ],
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
@@ -106,15 +85,6 @@ trait NotificationService
             'title' => 'Invoice Issued',
             'message' => "An invoice has been issued for transaction #{$transaction->reference_code}. Please check your email for payment instructions.",
             'icon' => 'document',
-            'action_buttons' => [
-                [
-                    'text' => 'View Transaction',
-                    'action' => 'navigate',
-                    'route' => 'transaction.show',
-                    'params' => ['referenceCode' => $transaction->reference_code],
-                    'style' => 'primary'
-                ]
-            ],
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
@@ -144,15 +114,6 @@ trait NotificationService
             'title' => 'Wallet Payment',
             'message' => "€{$totalAmount} has been deducted from your wallet for transaction #{$transaction->reference_code}. Please wait for the seller to ship the item.",
             'icon' => 'wallet',
-            'action_buttons' => [
-                [
-                    'text' => 'View Transaction',
-                    'action' => 'navigate',
-                    'route' => 'transaction.show',
-                    'params' => ['referenceCode' => $transaction->reference_code],
-                    'style' => 'primary'
-                ]
-            ],
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
@@ -187,15 +148,6 @@ trait NotificationService
             'title' => 'Payment Received',
             'message' => "{$buyer->name} has paid €{$totalPaid} for transaction #{$transaction->reference_code}. Please ship the item.",
             'icon' => 'wallet',
-            'action_buttons' => [
-                [
-                    'text' => 'Ship Item',
-                    'action' => 'navigate',
-                    'route' => 'transaction.show',
-                    'params' => ['referenceCode' => $transaction->reference_code],
-                    'style' => 'primary'
-                ]
-            ],
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
@@ -222,15 +174,6 @@ trait NotificationService
             'title' => 'Item Shipped',
             'message' => "{$seller->name} has shipped your item for transaction #{$transaction->reference_code}. Please make sure to carefully inspect the package before accepting it from the courier. If the package appears damaged or shows signs of impact, do not accept it. When receiving the package, we strongly recommend recording a video that clearly shows the shipping label, package condition, and time of delivery. Additionally, please film the unpacking process. This documentation will serve as essential evidence in case of any dispute. If no video is provided, SafePocket may not be able to assist, and the risk will lie with the buyer.",
             'icon' => 'truck-time',
-            'action_buttons' => [
-                [
-                    'text' => 'Confirm Receipt',
-                    'action' => 'navigate',
-                    'route' => 'transaction.show',
-                    'params' => ['referenceCode' => $transaction->reference_code],
-                    'style' => 'primary'
-                ]
-            ],
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
@@ -254,15 +197,6 @@ trait NotificationService
             'title' => 'Delivery Confirmed',
             'message' => "{$buyer->name} has confirmed receipt of the item for transaction #{$transaction->reference_code}. Please leave a review.",
             'icon' => 'tick-circle',
-            'action_buttons' => [
-                [
-                    'text' => 'Leave Review',
-                    'action' => 'navigate',
-                    'route' => 'transaction.show',
-                    'params' => ['referenceCode' => $transaction->reference_code],
-                    'style' => 'primary'
-                ]
-            ],
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
@@ -285,15 +219,6 @@ trait NotificationService
             'title' => 'Leave a Review',
             'message' => "Your transaction with {$seller->name} has been completed. Please leave a review to help other users.",
             'icon' => 'star-3',
-            'action_buttons' => [
-                [
-                    'text' => 'Leave Review',
-                    'action' => 'navigate',
-                    'route' => 'transaction.show',
-                    'params' => ['referenceCode' => $transaction->reference_code],
-                    'style' => 'primary'
-                ]
-            ],
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
@@ -319,15 +244,6 @@ trait NotificationService
             'title' => 'Leave a Review',
             'message' => "Your transaction with {$buyer->name} has been completed. Please leave a review to help other users.",
             'icon' => 'star-3',
-            'action_buttons' => [
-                [
-                    'text' => 'Leave Review',
-                    'action' => 'navigate',
-                    'route' => 'transaction.show',
-                    'params' => ['referenceCode' => $transaction->reference_code],
-                    'style' => 'primary'
-                ]
-            ],
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
@@ -373,15 +289,6 @@ trait NotificationService
             'title' => 'Wallet Credited',
             'message' => $message,
             'icon' => 'wallet',
-            'action_buttons' => [
-                [
-                    'text' => 'View Wallet',
-                    'action' => 'navigate',
-                    'route' => 'wallet.index',
-                    'params' => [],
-                    'style' => 'primary'
-                ]
-            ],
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
@@ -406,16 +313,7 @@ trait NotificationService
             'type' => Notification::TYPE_WALLET_CREDIT,
             'title' => 'Payment Received',
             'message' => "€{$formattedAmount} has been credited to your wallet for transaction #{$transaction->reference_code} with {$buyer->name}.",
-            'icon' => 'wallet',
-            'action_buttons' => [
-                [
-                    'text' => 'View Wallet',
-                    'action' => 'navigate',
-                    'route' => 'wallet.index',
-                    'params' => [],
-                    'style' => 'primary'
-                ]
-            ],
+            'icon' => 'Wallet',
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
@@ -441,18 +339,6 @@ trait NotificationService
             'title' => 'Buy Request',
             'message' => "{$creator->name} wants to buy {$transaction->product->title} from you. Please confirm within {$deadlineText}.",
             'icon' => 'shopping-cart',
-            'action_buttons' => [
-                [
-                    'text' => 'Accept',
-                    'action' => 'transaction_confirm',
-                    'style' => 'primary'
-                ],
-                [
-                    'text' => 'Decline',
-                    'action' => 'transaction_cancel',
-                    'style' => 'secondary'
-                ]
-            ],
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
@@ -479,18 +365,6 @@ trait NotificationService
             'title' => 'Sell Request', 
             'message' => "{$creator->name} wants to sell {$transaction->product->title} to you. Please confirm within {$deadlineText}.",
             'icon' => 'box-tick',
-            'action_buttons' => [
-                [
-                    'text' => 'Accept',
-                    'action' => 'transaction_confirm',
-                    'style' => 'primary'
-                ],
-                [
-                    'text' => 'Decline',
-                    'action' => 'transaction_cancel',
-                    'style' => 'secondary'
-                ]
-            ],
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
@@ -512,22 +386,16 @@ trait NotificationService
         $joinerRole = $transaction->buyer_id === $joiner->id ? 'buyer' : 'seller';
         $creatorRole = $transaction->buyer_id === $creator->id ? 'buyer' : 'seller';
         
-        // Different messages and actions based on the roles
+        // Different messages based on the roles
         if ($joinerRole === 'seller' && $creatorRole === 'buyer') {
             // Seller joined, creator is buyer - needs to make payment
             $message = "{$joiner->name} has joined your public transaction as seller. Please make payment to proceed.";
-            $actionText = 'Make Payment';
-            $action = 'payment';
         } elseif ($joinerRole === 'buyer' && $creatorRole === 'seller') {
             // Buyer joined, creator is seller - just view/wait for payment
             $message = "{$joiner->name} has joined your public transaction as buyer. The transaction is now active.";
-            $actionText = 'View Transaction';
-            $action = 'navigate';
         } else {
             // Default message
             $message = "{$joiner->name} has joined your public transaction as {$joinerRole}. The transaction is now confirmed and active.";
-            $actionText = 'View Transaction';
-            $action = 'navigate';
         }
         
         // Create the notification
@@ -536,15 +404,6 @@ trait NotificationService
             'title' => 'Someone Joined Your Transaction',
             'message' => $message,
             'icon' => 'tick-circle',
-            'action_buttons' => [
-                [
-                    'text' => $actionText,
-                    'action' => $action,
-                    'route' => 'transaction.show',
-                    'params' => ['referenceCode' => $transaction->reference_code],
-                    'style' => 'primary'
-                ]
-            ],
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
@@ -563,21 +422,21 @@ trait NotificationService
         
         // Send email notification
         try {
-            \Mail::to($creator->email)->send(new \App\Mail\TransactionNotificationMail(
+            Mail::to($creator->email)->send(new \App\Mail\TransactionNotificationMail(
                 $transaction,
                 $creator,
                 $joiner, // This will be referenced as $creator in the email template, which is correct for our message
                 'public_join'
             ));
             
-            \Log::info('Public transaction join email sent', [
+            Log::info('Public transaction join email sent', [
                 'creator_id' => $creator->id,
                 'creator_email' => $creator->email,
                 'joiner_id' => $joiner->id,
                 'transaction_id' => $transaction->id
             ]);
         } catch (\Exception $e) {
-            \Log::error('Failed to send public transaction join email', [
+            Log::error('Failed to send public transaction join email', [
                 'creator_id' => $creator->id,
                 'creator_email' => $creator->email,
                 'joiner_id' => $joiner->id,
@@ -638,15 +497,6 @@ trait NotificationService
             'type' => Notification::TYPE_REVIEW_REQUEST,
             'title' => 'Review Request',
             'message' => 'Your transaction with ' . ($metadata['other_party_name'] ?? 'User') . ' has been completed. Please leave a review to help other users.',
-            'action_buttons' => [
-                [
-                    'text' => 'Leave Review',
-                    'action' => 'navigate',
-                    'route' => 'transaction.show',
-                    'params' => ['referenceCode' => $metadata['transaction_reference'] ?? null],
-                    'style' => 'primary'
-                ]
-            ],
             'metadata' => $metadata
         ]);
     }
@@ -664,8 +514,8 @@ trait NotificationService
      */
     protected function createNotification(User $user, array $data): Notification
     {
-        \Log::info('=== CREATING NOTIFICATION ===');
-        \Log::info('Creating notification for user', [
+        Log::info('=== CREATING NOTIFICATION ===');
+        Log::info('Creating notification for user', [
             'user_id' => $user->id,
             'user_name' => $user->name,
             'type' => $data['type'],
@@ -683,7 +533,7 @@ trait NotificationService
             'metadata' => $data['metadata'] ?? null,
         ]);
 
-        \Log::info('Notification created with ID: ' . $notification->id);
+        Log::info('Notification created with ID: ' . $notification->id);
 
         return $notification;
     }

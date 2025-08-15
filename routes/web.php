@@ -245,6 +245,7 @@ Route::middleware(['auth', 'terms.accepted'])->group(function () {
     Route::post('/api/notifications/mark-read', [NotificationController::class, 'markAsRead'])->name('api.notifications.mark-read');
     Route::post('/api/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('api.notifications.mark-all-read');
     Route::post('/api/notifications/action', [NotificationController::class, 'handleAction'])->name('api.notifications.action');
+    Route::get('/api/notifications/transaction-details', [NotificationController::class, 'getTransactionDetails'])->name('api.notifications.transaction-details');
     Route::get('/api/notifications/unread-count', [NotificationController::class, 'getUnreadCount'])->name('api.notifications.unread-count');
 
     // Transaction Actions from Chat
