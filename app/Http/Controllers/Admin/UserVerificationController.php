@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\UserVerification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 use ZipArchive;
 use Illuminate\Support\Facades\File;
 
@@ -73,17 +74,17 @@ class UserVerificationController extends Controller
                 
                 $zip->addFromString($userFolderName . '/user_info.txt', $userInfoContent);
                 
-                // Add verification files
-                $this->addFileToZip($zip, $verification->id_front_path, $userFolderName . '/id_front');
-                $this->addFileToZip($zip, $verification->id_back_path, $userFolderName . '/id_back');
-                $this->addFileToZip($zip, $verification->selfie_path, $userFolderName . '/selfie');
-                $this->addFileToZip($zip, $verification->selfie_video_path, $userFolderName . '/selfie_video');
+                // Add verification files from S3
+                $this->addS3FileToZip($zip, $verification->id_front_path, $userFolderName . '/id_front');
+                $this->addS3FileToZip($zip, $verification->id_back_path, $userFolderName . '/id_back');
+                $this->addS3FileToZip($zip, $verification->selfie_path, $userFolderName . '/selfie');
+                $this->addS3FileToZip($zip, $verification->selfie_video_path, $userFolderName . '/selfie_video');
                 
                 // Add address verification images if they exist
                 if ($verification->user->verificationAddress && $verification->user->verificationAddress->image_paths) {
                     $addressImages = $verification->user->verificationAddress->image_paths;
                     foreach ($addressImages as $index => $imagePath) {
-                        $this->addFileToZip($zip, $imagePath, $userFolderName . '/address_image_' . ($index + 1));
+                        $this->addS3FileToZip($zip, $imagePath, $userFolderName . '/address_image_' . ($index + 1));
                     }
                 }
                 
@@ -102,6 +103,7 @@ class UserVerificationController extends Controller
             $summaryContent .= "- user_info.txt contains all verification details\n";
             $summaryContent .= "- Verification files are stored with descriptive names\n";
             $summaryContent .= "- Address verification images are numbered sequentially\n";
+            $summaryContent .= "- All files are sourced from S3 storage\n";
             
             $zip->open($zipPath, ZipArchive::CREATE);
             $zip->addFromString('README.txt', $summaryContent);
@@ -124,7 +126,41 @@ class UserVerificationController extends Controller
     }
     
     /**
-     * Add a file to the zip if it exists
+     * Add a file from S3 to the zip if it exists
+     */
+    private function addS3FileToZip($zip, $filePath, $zipPath)
+    {
+        if (!$filePath) {
+            return;
+        }
+        
+        try {
+            // Check if file exists on S3
+            if (Storage::disk('hetzner')->exists($filePath)) {
+                // Get file extension
+                $extension = pathinfo($filePath, PATHINFO_EXTENSION);
+                if ($extension) {
+                    $zipPath .= '.' . $extension;
+                }
+                
+                // Get file content from S3
+                $fileContent = Storage::disk('hetzner')->get($filePath);
+                
+                // Add file content to zip
+                $zip->addFromString($zipPath, $fileContent);
+            }
+        } catch (\Exception $e) {
+            // Log error but continue with other files
+            Log::warning('Failed to add S3 file to zip: ' . $e->getMessage(), [
+                'filePath' => $filePath,
+                'zipPath' => $zipPath
+            ]);
+        }
+    }
+    
+    /**
+     * Legacy method for local files (kept for backward compatibility)
+     * @deprecated Use addS3FileToZip instead
      */
     private function addFileToZip($zip, $filePath, $zipPath)
     {
