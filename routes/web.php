@@ -140,7 +140,7 @@ Route::middleware(['auth', 'terms.accepted'])->group(function () {
     Route::get('/transaction/{referenceCode}/edit', [TransactionController::class, 'edit'])->name('transaction.edit');
     Route::put('/transaction/{referenceCode}', [TransactionController::class, 'update'])->name('transaction.update');
     Route::get('/api/transaction-files/{filePath}', [TransactionController::class, 'getTransactionFile'])->name('transaction.files.get');
-    
+
     // Admin routes for transaction files (with admin authentication)
     Route::get('/admin/transaction-files/{filePath}', [\App\Http\Controllers\Admin\FileController::class, 'getTransactionFile'])
         ->name('admin.transaction.files.get')
@@ -272,7 +272,8 @@ Route::middleware('guest')->group(function () {
 // Admin-only route for serving private verification files
 Route::get('/verification-files/{filename}', [\App\Http\Controllers\AdminVerificationFileController::class, 'serve'])
     ->name('admin.verification-files')
-    ->middleware('auth');
+    ->middleware(['auth', 'admin'])
+    ->where('filename', '.*');
 
 // Admin route for downloading all user verification files as zip
 Route::get('/admin/verification-files/download-all', [\App\Http\Controllers\Admin\UserVerificationController::class, 'downloadAllFiles'])

@@ -17,7 +17,9 @@ class FileController extends Controller
         if (str_starts_with($path, 'transaction-files/') || 
             str_starts_with($path, 'chat-files/') || 
             str_starts_with($path, 'delivery-images/') ||
-            str_starts_with($path, 'shipping-receipts/')) {
+            str_starts_with($path, 'shipping-receipts/') ||
+            str_starts_with($path, 'id-documents/') ||
+            str_starts_with($path, 'selfie-videos/')) {
             return 'hetzner';
         }
         
@@ -47,8 +49,22 @@ class FileController extends Controller
             
             // For S3 disks, we need to handle file serving differently
             if ($disk === 'hetzner') {
-                // Get file info from S3
-                $mimeType = Storage::disk($disk)->mimeType($fullPath);
+                // Get file info from S3 - use file extension for MIME type
+                $extension = pathinfo($fullPath, PATHINFO_EXTENSION);
+                $mimeType = match ($extension) {
+                    'jpg', 'jpeg' => 'image/jpeg',
+                    'png' => 'image/png',
+                    'gif' => 'image/gif',
+                    'webp' => 'image/webp',
+                    'mp4' => 'video/mp4',
+                    'mov' => 'video/quicktime',
+                    'avi' => 'video/x-msvideo',
+                    'webm' => 'video/webm',
+                    'pdf' => 'application/pdf',
+                    'doc' => 'application/msword',
+                    'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                    default => 'application/octet-stream',
+                };
                 
                 // For images, return as image response with caching (unless it's a download request)
                 if (str_starts_with($mimeType, 'image/') && !$isDownload) {
@@ -119,8 +135,22 @@ class FileController extends Controller
             // Check if this is a download request
             $isDownload = request()->has('download') && request()->get('download') === '1';
             
-            // Get file info
-            $mimeType = Storage::disk($disk)->mimeType($decodedPath);
+            // Get file info - use file extension for MIME type
+            $extension = pathinfo($decodedPath, PATHINFO_EXTENSION);
+            $mimeType = match ($extension) {
+                'jpg', 'jpeg' => 'image/jpeg',
+                'png' => 'image/png',
+                'gif' => 'image/gif',
+                'webp' => 'image/webp',
+                'mp4' => 'video/mp4',
+                'mov' => 'video/quicktime',
+                'avi' => 'video/x-msvideo',
+                'webm' => 'video/webm',
+                'pdf' => 'application/pdf',
+                'doc' => 'application/msword',
+                'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                default => 'application/octet-stream',
+            };
             
             // For S3 disks, stream the file content
             if ($disk === 'hetzner') {
