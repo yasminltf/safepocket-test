@@ -143,7 +143,21 @@ class UserVerificationResource extends Resource
                                 $count = count($files);
                                 $status = $count > 0 ? "✅ {$count} file(s) uploaded" : "❌ No files uploaded";
 
-                                return "{$status}\nFiles: " . implode(', ', $files);
+                                return $status;
+                            }),
+                        
+                        Placeholder::make('verification_files')
+                            ->label('Files Uploaded')
+                            ->content(function ($record) {
+                                if (!$record) return 'No verification record';
+
+                                $files = [];
+                                if ($record->id_front_path && Storage::disk('hetzner')->exists($record->id_front_path)) $files[] = 'ID Front';
+                                if ($record->id_back_path && Storage::disk('hetzner')->exists($record->id_back_path)) $files[] = 'ID Back';
+                                if ($record->selfie_path && Storage::disk('hetzner')->exists($record->selfie_path)) $files[] = 'Selfie';
+                                if ($record->selfie_video_path && Storage::disk('hetzner')->exists($record->selfie_video_path)) $files[] = 'Selfie Video';
+
+                                return empty($files) ? 'No files uploaded' : implode(', ', $files);
                             }),
 
                         Grid::make(2)
@@ -364,7 +378,7 @@ class UserVerificationResource extends Resource
                                                     ->send();
                                             }
                                         }),
-                                ]),
+                                    ]),
                             ]),
                     ]),
 
@@ -389,9 +403,40 @@ class UserVerificationResource extends Resource
                                     default => '❓ Unknown Status'
                                 };
                                 
+                                return $status;
+                            }),
+                        
+                        Placeholder::make('address_full')
+                            ->label('Full Address')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user || !$record->user->verificationAddress) {
+                                    return 'No address verification submitted';
+                                }
+                                
+                                return $record->user->verificationAddress->full_address;
+                            }),
+                        
+                        Placeholder::make('address_images_count')
+                            ->label('Images Uploaded')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user || !$record->user->verificationAddress) {
+                                    return 'No address verification submitted';
+                                }
+                                
+                                $verificationAddress = $record->user->verificationAddress;
                                 $imageCount = $verificationAddress->image_paths ? count($verificationAddress->image_paths) : 0;
                                 
-                                return "{$status}\nAddress: {$verificationAddress->full_address}\nImages: {$imageCount} uploaded\nSubmitted: {$verificationAddress->created_at->format('Y-m-d H:i')}";
+                                return "{$imageCount} image(s) uploaded";
+                            }),
+                        
+                        Placeholder::make('address_submitted')
+                            ->label('Submitted Date')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user || !$record->user->verificationAddress) {
+                                    return 'No address verification submitted';
+                                }
+                                
+                                return $record->user->verificationAddress->created_at->format('Y-m-d H:i');
                             }),
                         
                         // Address Details
@@ -530,16 +575,32 @@ class UserVerificationResource extends Resource
                                             return 'No images uploaded';
                                         }
                                         
-                                        $imageLinks = [];
+                                        $totalImages = count($verificationAddress->image_paths);
+                                        return "Total Images: {$totalImages}";
+                                    }),
+                                
+                                Placeholder::make('address_image_details')
+                                    ->label('Image Details')
+                                    ->content(function ($record) {
+                                        if (!$record || !$record->user || !$record->user->verificationAddress) {
+                                            return 'No address verification submitted';
+                                        }
+                                        
+                                        $verificationAddress = $record->user->verificationAddress;
+                                        if (!$verificationAddress->image_paths || empty($verificationAddress->image_paths)) {
+                                            return 'No images uploaded';
+                                        }
+                                        
+                                        $imageDetails = [];
                                         foreach ($verificationAddress->image_paths as $index => $imagePath) {
                                             if (Storage::disk('hetzner')->exists($imagePath)) {
                                                 $size = Storage::disk('hetzner')->size($imagePath);
                                                 $sizeFormatted = $size > 1024 * 1024 ? round($size / (1024 * 1024), 2) . ' MB' : round($size / 1024, 2) . ' KB';
-                                                $imageLinks[] = "Image " . ($index + 1) . ": {$sizeFormatted} - Click 'View Image " . ($index + 1) . "' to open";
+                                                $imageDetails[] = "Image " . ($index + 1) . ": {$sizeFormatted}";
                                             }
                                         }
                                         
-                                        return count($imageLinks) . " images uploaded:\n" . implode("\n", $imageLinks);
+                                        return empty($imageDetails) ? 'No valid images found' : implode(', ', $imageDetails);
                                     }),
                                 
                                 // Static actions for first few images (simplified approach)
@@ -601,8 +662,21 @@ class UserVerificationResource extends Resource
                                 
                                 $levelMatch = $currentLevel === $calculatedLevel ? '✅' : '⚠️';
                                 
-                                return "Current Level: {$currentLevel}\nCalculated Level: {$calculatedLevel}\nStatus: {$levelMatch} " . 
-                                       ($currentLevel === $calculatedLevel ? 'Levels match' : 'Levels do not match - sync needed');
+                                return $levelMatch . ' ' . ($currentLevel === $calculatedLevel ? 'Levels match' : 'Levels do not match - sync needed');
+                            }),
+                        
+                        Placeholder::make('current_level')
+                            ->label('Current Level')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user) return 'No user record';
+                                return $record->user->user_level;
+                            }),
+                        
+                        Placeholder::make('calculated_level')
+                            ->label('Calculated Level')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user) return 'No user record';
+                                return $record->user_level;
                             }),
                         
                         Actions::make([
