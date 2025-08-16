@@ -63,7 +63,7 @@ class TransactionReceiptMail extends Mailable
         try {
             $pdfPath = InvoicePdfService::generateTransactionReceiptPdf($this->receipt);
             
-            if ($pdfPath && Storage::exists($pdfPath)) {
+            if ($pdfPath && Storage::disk('private')->exists($pdfPath)) {
                 $attachments[] = Attachment::fromStorage($pdfPath)
                     ->as('transaction-receipt-' . $this->receipt->receipt_number . '.pdf')
                     ->withMime('application/pdf');

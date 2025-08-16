@@ -62,7 +62,7 @@ class TransactionInvoiceMail extends Mailable
         try {
             $pdfPath = InvoicePdfService::generateTransactionInvoicePdf($this->invoice);
             
-            if ($pdfPath && Storage::exists($pdfPath)) {
+            if ($pdfPath && Storage::disk('private')->exists($pdfPath)) {
                 $attachments[] = Attachment::fromStorage($pdfPath)
                     ->as('transaction-invoice-' . $this->invoice->invoice_number . '.pdf')
                     ->withMime('application/pdf');

@@ -813,7 +813,9 @@ export default {
             send: "Saada",
             remove: "Eemalda",
             preview: "Eelvaade",
-            filesSentSuccessfully: "{count} fail(i) saadeti edukalt"
+            filesSentSuccessfully: "{count} fail(i) saadeti edukalt",
+            uploading: "Üleslaadimine",
+            pleaseWait: "Palun oodake, kui teie failid laetakse üles..."
         },
         cancel: {
             confirmation: "Kas olete kindel, et soovite selle tehingu tühistada? Seda toimingut ei saa tagasi võtta.",

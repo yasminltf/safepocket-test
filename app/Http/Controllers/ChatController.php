@@ -387,7 +387,7 @@ class ChatController extends Controller
                 $nameWithoutExt = pathinfo($originalName, PATHINFO_FILENAME);
                 $uniqueName = $nameWithoutExt . '_' . time() . '_' . uniqid() . '.' . $extension;
                 
-                $path = $file->storeAs($transactionDirectory, $uniqueName, 'private');
+                $path = $file->storeAs($transactionDirectory, $uniqueName, 'hetzner');
                 
                 \Log::info('Chat file uploaded', [
                     'transaction_id' => $transaction->id,
@@ -763,8 +763,9 @@ class ChatController extends Controller
             $transactionId = (int) $matches[1];
         }
 
-        // Check if file exists
-        if (!Storage::disk('private')->exists($decodedPath)) {
+        // Check if file exists - determine disk based on path
+        $disk = $this->getDiskForPath($decodedPath);
+        if (!Storage::disk($disk)->exists($decodedPath)) {
             abort(404, 'File not found');
         }
 
@@ -813,21 +814,155 @@ class ChatController extends Controller
             abort(403, 'Access denied');
         }
 
-        $fullPath = Storage::disk('private')->path($decodedPath);
+        // For S3 disks, we need to handle file serving differently
+        if ($disk === 'hetzner') {
+            // Get file info from S3
+            $mimeType = Storage::disk($disk)->mimeType($decodedPath);
+            $fileName = basename($decodedPath);
+            
+            // For downloads, try to generate a temporary URL first
+            if (request()->has('download') || !str_starts_with($mimeType, 'image/')) {
+                try {
+                    // Generate a temporary URL that expires in 1 hour for downloads
+                    $tempUrl = Storage::disk($disk)->temporaryUrl($decodedPath, now()->addHour());
+                    return redirect($tempUrl);
+                } catch (\Exception $e) {
+                    // If temporary URL generation fails, fall back to streaming
+                    $fileStream = Storage::disk($disk)->readStream($decodedPath);
+                    return response($fileStream, 200, [
+                        'Content-Type' => $mimeType,
+                        'Content-Disposition' => 'attachment; filename="' . $fileName . '"'
+                    ]);
+                }
+            }
+            
+            // For image display, stream the file content directly from S3
+            if (str_starts_with($mimeType, 'image/')) {
+                $fileStream = Storage::disk($disk)->readStream($decodedPath);
+                return response($fileStream, 200, [
+                    'Content-Type' => $mimeType,
+                    'Cache-Control' => 'public, max-age=3600'
+                ]);
+            }
+        } else {
+            // For local disks, use the original method
+            $fullPath = Storage::disk($disk)->path($decodedPath);
+            $mimeType = mime_content_type($fullPath);
+            
+            // For images, return as image response with caching
+            if (str_starts_with($mimeType, 'image/')) {
+                return response()->file($fullPath, [
+                    'Content-Type' => $mimeType,
+                    'Cache-Control' => 'public, max-age=3600'
+                ]);
+            }
+            
+            // For other files, return as download
+            return response()->download($fullPath);
+        }
+    }
 
-        // Get file info
-        $mimeType = mime_content_type($fullPath);
+    /**
+     * Serve chat file image for display in img tags
+     * This method generates temporary URLs for S3 files or serves local files directly
+     */
+    public function getChatFileImage($filePath)
+    {
+        $user = Auth::user();
 
-        // For images, return as image response with caching
-        if (str_starts_with($mimeType, 'image/')) {
+        if (!$user) {
+            abort(401, 'Authentication required');
+        }
+
+        // Decode the file path
+        $decodedPath = urldecode($filePath);
+
+        // Security check: ensure the path is within chat-files directory
+        if (!str_starts_with($decodedPath, 'chat-files/')) {
+            abort(403, 'Access denied');
+        }
+
+        // Extract transaction ID from path if it follows the new structure
+        $transactionId = null;
+        if (preg_match('/^chat-files\/transaction-(\d+)\//', $decodedPath, $matches)) {
+            $transactionId = (int) $matches[1];
+        }
+
+        // Check if file exists - determine disk based on path
+        $disk = $this->getDiskForPath($decodedPath);
+        if (!Storage::disk($disk)->exists($decodedPath)) {
+            abort(404, 'File not found');
+        }
+
+        // Check if user has access to this file
+        $hasAccess = false;
+
+        if ($transactionId) {
+            // For new transaction-specific directories, check if user is part of that transaction
+            $transaction = Transaction::find($transactionId);
+            if ($transaction && ($transaction->buyer_id === $user->id || $transaction->seller_id === $user->id)) {
+                $hasAccess = true;
+            }
+        }
+
+        // Fallback: check by message metadata for older files or additional verification
+        if (!$hasAccess) {
+            $messages = Message::where('type', 'files')
+                ->whereHas('transaction', function($query) use ($user) {
+                    $query->where(function($q) use ($user) {
+                        $q->where('buyer_id', $user->id)
+                          ->orWhere('seller_id', $user->id);
+                    });
+                })
+                ->get();
+
+            foreach ($messages as $message) {
+                if ($message->metadata) {
+                    try {
+                        $files = json_decode($message->metadata, true);
+                        if (is_array($files)) {
+                            foreach ($files as $file) {
+                                if (isset($file['path']) && $file['path'] === $decodedPath) {
+                                    $hasAccess = true;
+                                    break 2;
+                                }
+                            }
+                        }
+                    } catch (\Exception $e) {
+                        continue;
+                    }
+                }
+            }
+        }
+
+        if (!$hasAccess) {
+            abort(403, 'Access denied');
+        }
+
+        // For S3 disks, generate a temporary URL for the image
+        if ($disk === 'hetzner') {
+            try {
+                // Generate a temporary URL that expires in 1 hour
+                $tempUrl = Storage::disk($disk)->temporaryUrl($decodedPath, now()->addHour());
+                return redirect($tempUrl);
+            } catch (\Exception $e) {
+                // If temporary URL generation fails, fall back to streaming
+                $mimeType = Storage::disk($disk)->mimeType($decodedPath);
+                $fileStream = Storage::disk($disk)->readStream($decodedPath);
+                return response($fileStream, 200, [
+                    'Content-Type' => $mimeType,
+                    'Cache-Control' => 'public, max-age=3600'
+                ]);
+            }
+        } else {
+            // For local disks, serve the file directly
+            $fullPath = Storage::disk($disk)->path($decodedPath);
+            $mimeType = mime_content_type($fullPath);
             return response()->file($fullPath, [
                 'Content-Type' => $mimeType,
                 'Cache-Control' => 'public, max-age=3600'
             ]);
         }
-
-        // For other files, return as download
-        return response()->download($fullPath);
     }
 
     /**
@@ -839,15 +974,15 @@ class ChatController extends Controller
         try {
             $transactionDirectory = 'chat-files/transaction-' . $transactionId;
             
-            if (Storage::disk('private')->exists($transactionDirectory)) {
+            if (Storage::disk('hetzner')->exists($transactionDirectory)) {
                 // Get all files in the transaction directory
-                $files = Storage::disk('private')->allFiles($transactionDirectory);
+                $files = Storage::disk('hetzner')->allFiles($transactionDirectory);
                 
                 // Delete all files
-                Storage::disk('private')->delete($files);
+                Storage::disk('hetzner')->delete($files);
                 
                 // Delete the directory itself
-                Storage::disk('private')->deleteDirectory($transactionDirectory);
+                Storage::disk('hetzner')->deleteDirectory($transactionDirectory);
                 
                 \Log::info('Chat files cleaned up for transaction', [
                     'transaction_id' => $transactionId,
@@ -866,5 +1001,21 @@ class ChatController extends Controller
             
             return false;
         }
+    }
+
+    /**
+     * Determine the appropriate storage disk based on file path
+     */
+    private function getDiskForPath($path)
+    {
+        if (str_starts_with($path, 'transaction-files/') || 
+            str_starts_with($path, 'chat-files/') || 
+            str_starts_with($path, 'delivery-images/') ||
+            str_starts_with($path, 'shipping-receipts/')) {
+            return 'hetzner';
+        }
+        
+        // Default to local private disk for other files
+        return 'private';
     }
 }

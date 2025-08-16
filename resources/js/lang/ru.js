@@ -821,7 +821,9 @@ export default {
             send: 'Отправить',
             remove: 'Удалить',
             preview: 'Предпросмотр',
-            filesSentSuccessfully: '{count} файл(ов) успешно отправлено'
+            filesSentSuccessfully: '{count} файл(ов) успешно отправлено',
+            uploading: 'Загрузка',
+            pleaseWait: 'Пожалуйста, подождите, пока ваши файлы загружаются...'
         },
         cancel: {
             confirmation: 'Вы уверены, что хотите отменить эту транзакцию? Это действие нельзя отменить.',

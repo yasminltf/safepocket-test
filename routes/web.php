@@ -134,10 +134,20 @@ Route::middleware(['auth', 'terms.accepted'])->group(function () {
     Route::post('/chat/{transactionId}/message', [ChatController::class, 'sendMessage'])->name('chat.send');
     Route::post('/chat/{transactionId}/files', [ChatController::class, 'sendFiles'])->name('chat.send.files');
     Route::get('/api/chat-files/{filePath}', [ChatController::class, 'getChatFile'])->name('chat.files.get')->where('filePath', '.*');
+    Route::get('/api/chat-files-image/{filePath}', [ChatController::class, 'getChatFileImage'])->name('chat.files.image')->where('filePath', '.*');
+    Route::get('/api/shipping-receipts/{filePath}', [TransactionController::class, 'getShippingReceipt'])->name('shipping.receipts.get')->where('filePath', '.*');
     Route::get('/chat/transaction/{referenceCode}', [ChatController::class, 'createOrGetChat'])->name('chat.transaction');
     Route::get('/transaction/{referenceCode}/edit', [TransactionController::class, 'edit'])->name('transaction.edit');
     Route::put('/transaction/{referenceCode}', [TransactionController::class, 'update'])->name('transaction.update');
     Route::get('/api/transaction-files/{filePath}', [TransactionController::class, 'getTransactionFile'])->name('transaction.files.get');
+    
+    // Admin routes for transaction files (with admin authentication)
+    Route::get('/admin/transaction-files/{filePath}', [\App\Http\Controllers\Admin\FileController::class, 'getTransactionFile'])
+        ->name('admin.transaction.files.get')
+        ->middleware('admin');
+    Route::get('/admin/shipping-receipts/{filePath}', [\App\Http\Controllers\Admin\FileController::class, 'getShippingReceipt'])
+        ->name('admin.shipping.receipts.get')
+        ->middleware('admin');
 
     // Dispute routes
     Route::post('/transaction/{referenceCode}/dispute/open', [DisputeController::class, 'open'])->name('dispute.open');

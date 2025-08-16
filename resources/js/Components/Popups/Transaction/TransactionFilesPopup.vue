@@ -3,6 +3,7 @@ import { ref, computed } from 'vue';
 import BaseModal from '@/Components/Modals/BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import { useI18n } from 'vue-i18n';
+import { router } from '@inertiajs/vue3';
 
 const { t } = useI18n();
 
@@ -79,7 +80,9 @@ const isImage = (mimeType) => {
 
 const previewImage = (file) => {
     if (isImage(file.mime_type)) {
-        const fileUrl = `/api/transaction-files/${encodeURIComponent(file.path)}`;
+        // Extract just the filename from the path for the route
+        const fileName = file.path.split('/').pop();
+        const fileUrl = route('transaction.files.get', encodeURIComponent(fileName));
         imagePreviewData.value = {
             src: fileUrl,
             alt: file.name,
@@ -112,8 +115,10 @@ const handleImagePreviewKeydown = (event) => {
 
 const downloadFile = async (file) => {
     try {
-        // Use the correct API endpoint for downloading files
-        const response = await fetch(`/api/transaction-files/${encodeURIComponent(file.path)}`, {
+        // Extract just the filename from the path for the route
+        const fileName = file.path.split('/').pop();
+        const fileUrl = route('transaction.files.get', encodeURIComponent(fileName)) + '?download=1';
+        const response = await fetch(fileUrl, {
             headers: {
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
             }
@@ -174,7 +179,7 @@ const downloadFile = async (file) => {
                                     @click="previewImage(file)"
                                 >
                                     <img 
-                                        :src="`/api/transaction-files/${encodeURIComponent(file.path)}`" 
+                                        :src="route('transaction.files.get', encodeURIComponent(file.path.split('/').pop()))" 
                                         :alt="file.name"
                                         class="w-full h-full object-cover"
                                         @error="$event.target.style.display = 'none'"

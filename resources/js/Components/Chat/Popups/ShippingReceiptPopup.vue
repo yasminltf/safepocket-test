@@ -22,7 +22,23 @@ defineEmits(['close']);
 
 const fullReceiptUrl = computed(() => {
     if (!props.receiptImage) return '';
-    // Ensure we don't double-prefix if the path is already correct
+    
+    // If it's already a full URL, return as is
+    if (props.receiptImage.startsWith('http://') || props.receiptImage.startsWith('https://')) {
+        return props.receiptImage;
+    }
+    
+    // For S3 files (shipping-receipts), use the new route
+    if (props.receiptImage.startsWith('shipping-receipts/')) {
+        return route('shipping.receipts.get', encodeURIComponent(props.receiptImage));
+    }
+    
+    // If it's just a filename (without shipping-receipts/ prefix), add the prefix
+    if (props.receiptImage && !props.receiptImage.startsWith('shipping-receipts/') && !props.receiptImage.startsWith('/storage/') && !props.receiptImage.startsWith('http')) {
+        return route('shipping.receipts.get', encodeURIComponent('shipping-receipts/' + props.receiptImage));
+    }
+    
+    // For local files, use the old storage path
     return props.receiptImage.startsWith('/storage/') ? props.receiptImage : `/storage/${props.receiptImage}`;
 });
 </script>

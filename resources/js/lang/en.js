@@ -817,7 +817,9 @@ export default {
             send: "Send",
             remove: "Remove",
             preview: "Preview",
-            filesSentSuccessfully: "{count} file(s) sent successfully"
+            filesSentSuccessfully: "{count} file(s) sent successfully",
+            uploading: "Uploading",
+            pleaseWait: "Please wait while your files are being uploaded..."
         },
         cancel: {
             confirmation: "Are you sure you want to cancel this transaction? This action cannot be undone.",

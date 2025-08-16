@@ -17,13 +17,13 @@ class ViewTransaction extends ViewRecord
             Actions\Action::make('download_receipt')
                 ->label('Download Receipt')
                 ->icon('heroicon-o-document-arrow-down')
-                ->url(fn ($record) => $record->shipping?->receipt_path ? '/storage/' . $record->shipping->receipt_path : null)
+                ->url(fn ($record) => $record->shipping?->receipt_path ? '/admin/shipping-receipts/' . urlencode($record->shipping->receipt_path) : null)
                 ->openUrlInNewTab()
                 ->visible(fn ($record) => $record->shipping?->receipt_path),
             Actions\Action::make('download_delivery_image')
                 ->label('Download Delivery Image')
                 ->icon('heroicon-o-photo')
-                ->url(fn ($record) => $record->shipping?->delivery_image_path ? '/storage/' . $record->shipping->delivery_image_path : null)
+                ->url(fn ($record) => $record->shipping?->delivery_image_path ? '/admin/transaction-files/' . urlencode(basename($record->shipping->delivery_image_path)) : null)
                 ->openUrlInNewTab()
                 ->visible(fn ($record) => $record->shipping?->delivery_image_path),
         ];

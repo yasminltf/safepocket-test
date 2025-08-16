@@ -651,11 +651,29 @@ const confirmationDeadline = computed(() => {
     return currentTransaction.value.confirmation_deadline || '--:--';
 });
 
+// File upload state
+const uploadState = ref({
+    isUploading: false,
+    progress: 0,
+    currentFile: '',
+    totalFiles: 0,
+    uploadedFiles: 0
+});
+
 // Handle file upload and send
 const handleFileSend = async (files) => {
     if (!files || files.length === 0) return;
     
     try {
+        // Set upload state
+        uploadState.value = {
+            isUploading: true,
+            progress: 0,
+            currentFile: '',
+            totalFiles: files.length,
+            uploadedFiles: 0
+        };
+        
         const formData = new FormData();
         
         // Add files to form data
@@ -666,35 +684,86 @@ const handleFileSend = async (files) => {
         // Add CSRF token
         formData.append('_token', document.querySelector('meta[name="csrf-token"]').getAttribute('content'));
         
-        // Send files via API
-        const response = await fetch(route('chat.send.files', props.chat.transaction_id), {
-            method: 'POST',
-            body: formData
+        // Create XMLHttpRequest to track progress
+        const xhr = new XMLHttpRequest();
+        
+        // Track upload progress
+        xhr.upload.addEventListener('progress', (event) => {
+            if (event.lengthComputable) {
+                uploadState.value.progress = Math.round((event.loaded / event.total) * 100);
+            }
         });
         
-        if (!response.ok) {
-            throw new Error('Failed to send files');
-        }
+        // Track load progress (simulate file-by-file progress)
+        xhr.addEventListener('load', () => {
+            uploadState.value.uploadedFiles = files.length;
+            uploadState.value.progress = 100;
+        });
         
-        const data = await response.json();
+        // Send files via XMLHttpRequest
+        xhr.open('POST', route('chat.send.files', props.chat.transaction_id));
         
-        if (data.success) {
-            showSuccess(t('chat.fileUpload.filesSentSuccessfully', { count: files.length }));
-            modalState.value.fileUpload = false;
-            
-            // Update last message ID to prevent polling from adding it again
-            if (data.message) {
-                updateLastMessageId(data.message.id);
+        xhr.onload = function() {
+            if (xhr.status === 200) {
+                try {
+                    const data = JSON.parse(xhr.responseText);
+                    
+                    if (data.success) {
+                        showSuccess(t('chat.fileUpload.filesSentSuccessfully', { count: files.length }));
+                        modalState.value.fileUpload = false;
+                        
+                        // Update last message ID to prevent polling from adding it again
+                        if (data.message) {
+                            updateLastMessageId(data.message.id);
+                        }
+                        
+                        // Scroll to bottom after sending files
+                        scrollToBottom();
+                    } else {
+                        showError(data.message || t('toast.genericError'));
+                    }
+                } catch (parseError) {
+                    showError(t('chat.errors.sendFailed'));
+                }
+            } else {
+                showError(t('chat.errors.sendFailed'));
             }
             
-            // Scroll to bottom after sending files
-            scrollToBottom();
-        } else {
-            showError(data.message || t('toast.genericError'));
-        }
+            // Reset upload state
+            uploadState.value = {
+                isUploading: false,
+                progress: 0,
+                currentFile: '',
+                totalFiles: 0,
+                uploadedFiles: 0
+            };
+        };
+        
+        xhr.onerror = function() {
+            showError(t('chat.errors.sendFailed'));
+            uploadState.value = {
+                isUploading: false,
+                progress: 0,
+                currentFile: '',
+                totalFiles: 0,
+                uploadedFiles: 0
+            };
+        };
+        
+        xhr.send(formData);
+        
     } catch (error) {
         console.error('Error sending files:', error);
         showError(t('chat.errors.sendFailed'));
+        
+        // Reset upload state
+        uploadState.value = {
+            isUploading: false,
+            progress: 0,
+            currentFile: '',
+            totalFiles: 0,
+            uploadedFiles: 0
+        };
     }
 };
 
@@ -745,7 +814,8 @@ const formatFileSize = (bytes) => {
 
 const previewChatFile = (file) => {
     if (isImage(file.mime_type)) {
-        const fileUrl = route('chat.files.get', encodeURIComponent(file.path));
+        // Use the image-specific route for better performance
+        const fileUrl = route('chat.files.image', encodeURIComponent(file.path));
         imagePreviewData.value = {
             src: fileUrl,
             alt: file.name,
@@ -779,7 +849,7 @@ const handleImagePreviewKeydown = (event) => {
 };
 
 const downloadChatFile = (file) => {
-    const fileUrl = route('chat.files.get', encodeURIComponent(file.path));
+    const fileUrl = route('chat.files.get', encodeURIComponent(file.path)) + '?download=1';
     const link = document.createElement('a');
     link.href = fileUrl;
     link.download = file.name;
@@ -965,7 +1035,7 @@ const getSystemMessageTitle = (message) => {
                                                 <div class="flex-shrink-0">
                                                     <div v-if="isImage(file.mime_type)" class="w-12 h-12 bg-gray-200 dark:bg-gray-700 rounded-lg overflow-hidden">
                                                         <img 
-                                                            :src="route('chat.files.get', encodeURIComponent(file.path))" 
+                                                            :src="route('chat.files.image', encodeURIComponent(file.path))" 
                                                             :alt="file.name"
                                                             class="w-full h-full object-cover"
                                                         />
@@ -1065,6 +1135,40 @@ const getSystemMessageTitle = (message) => {
                                         <Icon name="right-arrow" size="sm" />
                                     </div>
                                 </template>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upload Progress -->
+                    <div v-if="uploadState.isUploading" class="px-6 py-3 border-t dark:border-dark-ex-gray2 border-ex-black bg-ex-gray1 dark:bg-dark-ex-gray1">
+                        <div class="flex items-center gap-3">
+                            <div class="flex-shrink-0">
+                                <div class="w-8 h-8 bg-ex-success rounded-full flex items-center justify-center">
+                                    <Icon name="attachment" size="lg" class="text-ex-white" />
+                                </div>
+                            </div>
+                            
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-sm font-medium text-ex-black1 dark:text-dark-ex-black3">
+                                        {{ $t('chat.fileUpload.uploading') }} {{ uploadState.uploadedFiles }}/{{ uploadState.totalFiles }}
+                                    </span>
+                                    <span class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">
+                                        {{ uploadState.progress }}%
+                                    </span>
+                                </div>
+                                
+                                <!-- Progress Bar -->
+                                <div class="w-full bg-ex-gray2 dark:bg-dark-ex-gray2 rounded-full h-2">
+                                    <div 
+                                        class="bg-ex-success h-2 rounded-full transition-all duration-300 ease-out"
+                                        :style="{ width: uploadState.progress + '%' }"
+                                    ></div>
+                                </div>
+                                
+                                <p class="text-xs text-ex-gray4 dark:text-dark-ex-gray5 mt-1">
+                                    {{ $t('chat.fileUpload.pleaseWait') }}
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -1200,6 +1304,8 @@ const getSystemMessageTitle = (message) => {
 
         <FileUploadModal
             :show="modalState.fileUpload"
+            :is-uploading="uploadState.isUploading"
+            :upload-progress="uploadState.progress"
             @close="modalState.fileUpload = false"
             @send="handleFileSend"
         />

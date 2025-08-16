@@ -16,6 +16,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\Filter;
 use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Actions\ActionGroup;
+use Exception;
 
 class TransactionResource extends Resource
 {
@@ -499,15 +500,95 @@ class TransactionResource extends Resource
                             ->schema([
                                 Infolists\Components\TextEntry::make('shipping.receipt_path')
                                     ->label('Shipping Receipt')
-                                    ->url(fn ($state) => $state ? '/storage/' . $state : null)
+                                    ->url(fn ($state) => $state ? '/admin/shipping-receipts/' . urlencode($state) : null)
                                     ->openUrlInNewTab()
                                     ->formatStateUsing(fn ($state) => $state ? 'View Receipt' : 'No receipt'),
                                 Infolists\Components\TextEntry::make('shipping.delivery_image_path')
                                     ->label('Delivery Image')
-                                    ->url(fn ($state) => $state ? '/storage/' . $state : null)
+                                    ->url(fn ($state) => $state ? '/admin/transaction-files/' . urlencode(basename($state)) : null)
                                     ->openUrlInNewTab()
                                     ->formatStateUsing(fn ($state) => $state ? 'View Image' : 'No image'),
                             ]),
+                        // Transaction Files Section
+                        Infolists\Components\TextEntry::make('product.description')
+                            ->label('Transaction Description')
+                            ->formatStateUsing(function ($state) {
+                                if (!$state) {
+                                    return 'No description';
+                                }
+                                
+                                // Remove the Files: [...] part from the description
+                                $descriptionWithoutFiles = preg_replace('/\s*Files:\s*\[.*\]\s*$/', '', $state);
+                                return $descriptionWithoutFiles ?: 'No description';
+                            }),
+                        Infolists\Components\TextEntry::make('transaction_files')
+                            ->label('Transaction Files')
+                            ->html()
+                            ->getStateUsing(function ($record) {
+                                if (!$record->product || !$record->product->description) {
+                                    return '<span class="text-gray-500">No files attached</span>';
+                                }
+                                
+                                $description = $record->product->description;
+                                $filesMatch = preg_match('/Files: (\[.*\])/', $description, $matches);
+                                
+                                if (!$filesMatch) {
+                                    return '<span class="text-gray-500">No files attached</span>';
+                                }
+                                
+                                try {
+                                    $files = json_decode($matches[1], true);
+                                    if (empty($files)) {
+                                        return '<span class="text-gray-500">No files attached</span>';
+                                    }
+                                    
+                                    $html = '<div class="space-y-3">';
+                                    foreach ($files as $file) {
+                                        $fileName = basename($file['path']);
+                                        $isImage = str_starts_with($file['mime_type'] ?? '', 'image/');
+                                        
+                                        if ($isImage) {
+                                            // For images, show thumbnail with preview and download
+                                            $previewUrl = '/admin/transaction-files/' . urlencode($fileName);
+                                            $downloadUrl = '/admin/transaction-files/' . urlencode($fileName) . '?download=1';
+                                            
+                                            $html .= '<div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">';
+                                            $html .= '<div class="w-16 h-16 rounded-lg overflow-hidden bg-gray-200">';
+                                            $html .= '<img src="' . $previewUrl . '" alt="' . htmlspecialchars($file['name']) . '" class="w-full h-full object-cover" />';
+                                            $html .= '</div>';
+                                            $html .= '<div class="flex-1">';
+                                            $html .= '<div class="font-medium text-gray-900">' . htmlspecialchars($file['name']) . '</div>';
+                                            $html .= '<div class="text-sm text-gray-500">' . number_format($file['size'] / 1024, 1) . ' KB</div>';
+                                            $html .= '</div>';
+                                            $html .= '<div class="flex gap-2">';
+                                            $html .= '<a href="' . $previewUrl . '" target="_blank" class="px-3 py-2 text-sm bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors">Preview</a>';
+                                            $html .= '<a href="' . $downloadUrl . '" class="px-3 py-2 text-sm bg-green-500 text-white rounded hover:bg-green-600 transition-colors">Download</a>';
+                                            $html .= '</div>';
+                                            $html .= '</div>';
+                                        } else {
+                                            // For other files, show download only
+                                            $downloadUrl = '/admin/transaction-files/' . urlencode($fileName) . '?download=1';
+                                            
+                                            $html .= '<div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">';
+                                            $html .= '<div class="w-16 h-16 rounded-lg bg-gray-200 flex items-center justify-center">';
+                                            $html .= '<svg class="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>';
+                                            $html .= '</div>';
+                                            $html .= '<div class="flex-1">';
+                                            $html .= '<div class="font-medium text-gray-900">' . htmlspecialchars($file['name']) . '</div>';
+                                            $html .= '<div class="text-sm text-gray-500">' . number_format($file['size'] / 1024, 1) . ' KB</div>';
+                                            $html .= '</div>';
+                                            $html .= '<a href="' . $downloadUrl . '" class="px-3 py-2 text-sm bg-green-500 text-white rounded hover:bg-green-600 transition-colors">Download</a>';
+                                            $html .= '</div>';
+                                        }
+                                    }
+                                    $html .= '</div>';
+                                    
+                                    return $html;
+                                } catch (Exception $e) {
+                                    return '<span class="text-red-500">Error parsing files</span>';
+                                }
+                            })
+                            ->columnSpanFull(),
                     ])
                     ->collapsible()
                     ->collapsed(),

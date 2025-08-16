@@ -265,7 +265,7 @@ const canExpandStep = () => {
                     <div v-if="transaction.shipping.receipt_path" class="mt-3">
                         <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ $t('shipping.receipt') }}:</span>
                         <div class="mt-1">
-                            <img :src="`/storage/${transaction.shipping.receipt_path}`" 
+                            <img :src="transaction.shipping.receipt_path.startsWith('shipping-receipts/') ? route('shipping.receipts.get', encodeURIComponent(transaction.shipping.receipt_path)) : (transaction.shipping.receipt_path && !transaction.shipping.receipt_path.startsWith('/storage/') && !transaction.shipping.receipt_path.startsWith('http') ? route('shipping.receipts.get', encodeURIComponent('shipping-receipts/' + transaction.shipping.receipt_path)) : `/storage/${transaction.shipping.receipt_path}`)" 
                                  alt="Shipping receipt" 
                                  class="max-w-full h-32 object-cover rounded-lg border border-ex-gray3 dark:border-dark-ex-gray4">
                         </div>
@@ -347,7 +347,7 @@ const canExpandStep = () => {
                         <!-- Shipping Receipt Image -->
                         <div v-if="transaction.shipping.receipt_path" class="mt-4">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm block mb-2">{{ $t('shippingStep.receiptLabel') }}:</span>
-                            <img :src="`/storage/${transaction.shipping.receipt_path}`" 
+                            <img :src="transaction.shipping.receipt_path.startsWith('shipping-receipts/') ? route('shipping.receipts.get', encodeURIComponent(transaction.shipping.receipt_path)) : (transaction.shipping.receipt_path && !transaction.shipping.receipt_path.startsWith('/storage/') && !transaction.shipping.receipt_path.startsWith('http') ? route('shipping.receipts.get', encodeURIComponent('shipping-receipts/' + transaction.shipping.receipt_path)) : `/storage/${transaction.shipping.receipt_path}`)" 
                                  alt="Shipping receipt" 
                                  class="w-full max-h-96 object-contain rounded-lg border border-ex-gray3 dark:border-dark-ex-gray4">
                         </div>
