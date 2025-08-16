@@ -92,7 +92,8 @@ class AdminVerificationFileController extends Controller
     private function getDiskForPath($path)
     {
         if (str_starts_with($path, 'id-documents/') || 
-            str_starts_with($path, 'selfie-videos/')) {
+            str_starts_with($path, 'selfie-videos/') ||
+            str_starts_with($path, 'verification-addresses/')) {
             return 'hetzner';
         }
         

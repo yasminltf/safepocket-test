@@ -307,6 +307,7 @@ export default {
         clickToUploadImages: "Click to upload images",
         submitForVerification: "Submit for Verification",
         submitNewVerification: "Submit New Verification Address",
+        uploadedImages: "Uploaded Images",
         addressVerificationNote: "Your address verification will be reviewed by our team within 24-48 hours.",
         maxImagesError: "You can only upload 1 image at a time",
         fillRequiredFields: "Please fill in all required fields",
