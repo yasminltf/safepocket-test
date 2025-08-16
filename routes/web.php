@@ -280,6 +280,41 @@ Route::get('/admin/verification-files/download-all', [\App\Http\Controllers\Admi
     ->name('admin.verification-files.download-all')
     ->middleware(['auth', 'admin']);
 
+// Admin file manager routes with rate limiting
+Route::prefix('admin/file-manager')->middleware(['auth', 'admin'])->group(function () {
+    Route::get('/', [\App\Http\Controllers\Admin\FileManagerController::class, 'index'])
+        ->name('admin.file-manager.index');
+    Route::get('/contents', [\App\Http\Controllers\Admin\FileManagerController::class, 'getContents'])
+        ->name('admin.file-manager.contents')
+        ->middleware('throttle:60,1'); // 60 requests per minute
+    Route::post('/directory', [\App\Http\Controllers\Admin\FileManagerController::class, 'createDirectory'])
+        ->name('admin.file-manager.create-directory')
+        ->middleware('throttle:10,1'); // 10 directory creations per minute
+    Route::post('/upload', [\App\Http\Controllers\Admin\FileManagerController::class, 'uploadFile'])
+        ->name('admin.file-manager.upload')
+        ->middleware('throttle:20,1'); // 20 uploads per minute
+    Route::delete('/delete', [\App\Http\Controllers\Admin\FileManagerController::class, 'delete'])
+        ->name('admin.file-manager.delete')
+        ->middleware('throttle:30,1'); // 30 deletions per minute
+    Route::put('/rename', [\App\Http\Controllers\Admin\FileManagerController::class, 'rename'])
+        ->name('admin.file-manager.rename')
+        ->middleware('throttle:30,1'); // 30 renames per minute
+    Route::get('/download', [\App\Http\Controllers\Admin\FileManagerController::class, 'download'])
+        ->name('admin.file-manager.download')
+        ->middleware('throttle:100,1'); // 100 downloads per minute
+    Route::get('/preview', [\App\Http\Controllers\Admin\FileManagerController::class, 'preview'])
+        ->name('admin.file-manager.preview')
+        ->middleware('throttle:100,1'); // 100 previews per minute
+    Route::get('/stats', [\App\Http\Controllers\Admin\FileManagerController::class, 'getStats'])
+        ->name('admin.file-manager.stats')
+        ->middleware('throttle:30,1'); // 30 stats requests per minute
+});
+
+// Quick access route for file manager
+Route::get('/admin/files', function() {
+    return redirect()->route('admin.file-manager.index');
+})->middleware(['auth', 'admin'])->name('admin.files');
+
 // Simple file serving route for admin panel
 Route::get('/admin-files/{filename}', function ($filename) {
     // Decode the filename in case it's URL encoded
