@@ -142,7 +142,7 @@ const openFilePicker = () => {
 <template>
     <BaseModal :show="show" title="Description & Files" subtitle="Please Add Description & Files."
         @update:show="$emit('close')">
-        <div class="space-y-6">
+        <div class="space-y-6 mt-2">
             <TextInput v-model="description" type="textarea" placeholder="Add description here..." rows="4"
                 icon="Edit-Square-3" label="Description"
                 class="w-full bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl" />
