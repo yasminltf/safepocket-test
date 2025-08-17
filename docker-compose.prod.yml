@@ -33,6 +33,7 @@ services:
       - app
     networks:
       - safepocket
+      - shared_network
 
   mysql:
     image: mysql:8.0
@@ -72,3 +73,5 @@ volumes:
 networks:
   safepocket:
     driver: bridge
+  shared_network:
+    external: true

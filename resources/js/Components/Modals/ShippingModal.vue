@@ -122,12 +122,12 @@ const submitShipping = async () => {
         :title="$t('shipping.details')"
         :showCloseButton="true"
     >
-        <div class="space-y-6">
+        <div class="space-y-6 mt-2">
             <TextInput
                     v-model="form.trackingCode"
                 :label="$t('shipping.trackingCode')"
                     :placeholder="$t('shipping.trackingCode')"
-                icon="ticket"
+                icon="barcode"
                 :required="true"
                 />
 

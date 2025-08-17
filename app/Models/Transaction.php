@@ -66,6 +66,54 @@ class Transaction extends Model
         return $this->hasOne(TransactionDeliveryDetails::class);
     }
 
+    /**
+     * Get all deadlines for this transaction
+     */
+    public function deadlines()
+    {
+        return $this->hasMany(TransactionDeadline::class);
+    }
+
+    /**
+     * Get a specific type of deadline
+     */
+    public function deadline($type)
+    {
+        return $this->deadlines()->ofType($type)->first();
+    }
+
+    /**
+     * Get confirmation deadline
+     */
+    public function confirmationDeadline()
+    {
+        return $this->deadline('confirmation');
+    }
+
+    /**
+     * Get payment deadline
+     */
+    public function paymentDeadline()
+    {
+        return $this->deadline('payment');
+    }
+
+    /**
+     * Get delivery deadline
+     */
+    public function deliveryDeadline()
+    {
+        return $this->deadline('delivery');
+    }
+
+    /**
+     * Get shipping deadline
+     */
+    public function shippingDeadline()
+    {
+        return $this->deadline('shipping');
+    }
+
     public function messages()
     {
         return $this->hasMany(Message::class);

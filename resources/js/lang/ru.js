@@ -1100,6 +1100,10 @@ export default {
                 timeToConfirmDescription: 'Пожалуйста, укажите время на подтверждение.',
                 paymentDeadline: 'Срок оплаты',
                 paymentDeadlineDescription: 'Пожалуйста, укажите, сколько времени есть у покупателя на оплату.',
+                shippingDeadline: 'Срок отправки',
+                shippingDeadlineDescription: 'Пожалуйста, укажите, сколько времени есть у продавца на отправку.',
+                deliveryDeadline: 'Срок доставки',
+                deliveryDeadlineDescription: 'Пожалуйста, укажите ожидаемое время доставки.',
                 description: 'Описание и файл',
                 descriptionDescription: 'Пожалуйста, добавьте описание и файлы.',
                 descriptionAdded: 'Описание добавлено',
@@ -1183,6 +1187,18 @@ export default {
             edit: 'Редактировать транзакцию',
             close: 'Закрыть транзакцию',
             history: 'История транзакции'
+        },
+        deadlines: {
+            title: 'Сроки транзакции',
+            confirmation: 'Срок подтверждения',
+            payment: 'Срок оплаты',
+            shipping: 'Срок отправки',
+            delivery: 'Срок доставки',
+            expired: 'Истек',
+            remaining: 'Осталось',
+            overdue: 'Просрочено',
+            tomorrowAt: 'Завтра в {time}',
+            at: 'в'
         },
         history: {
             title: 'История транзакции',
