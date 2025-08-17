@@ -6,6 +6,7 @@ use App\Models\Notification;
 use App\Models\User;
 use App\Models\Transaction;
 use App\Services\CommissionService;
+use App\TransactionStatus;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 
@@ -54,11 +55,37 @@ trait NotificationService
             $message = "{$confirmer->name} has confirmed the transaction. Transaction is now active.";
         }
         
+        // Determine action buttons based on transaction status and creator role
+        $actionButtons = [];
+        
+        if ($transaction->status === \App\TransactionStatus::ACCEPTED->value) {
+            if ($creatorRole === 'buyer') {
+                // Creator is buyer - they need to make payment
+                $actionButtons[] = [
+                    'text' => 'Make Payment',
+                    'action' => 'payment',
+                    'style' => 'primary',
+                    'icon' => 'wallet'
+                ];
+            }
+        }
+        
+        // Always add view transaction button
+        $actionButtons[] = [
+            'text' => 'View Transaction',
+            'action' => 'navigate',
+            'route' => 'transaction.show',
+            'params' => ['referenceCode' => $transaction->reference_code],
+            'style' => 'secondary',
+            'icon' => 'eye'
+        ];
+        
         return $this->createNotification($creator, [
             'type' => Notification::TYPE_TRANSACTION_REQUEST,
             'title' => 'Transaction Confirmed',
             'message' => $message,
             'icon' => 'tick-circle',
+            'action_buttons' => $actionButtons,
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
@@ -70,7 +97,8 @@ trait NotificationService
                 'creator_avatar' => $creator->avatar,
                 'creator_role' => $creatorRole,
                 'product_name' => $transaction->product->name,
-                'amount' => $transaction->price
+                'amount' => $transaction->price,
+                'payment_completed' => false
             ]
         ]);
     }
@@ -85,11 +113,22 @@ trait NotificationService
             'title' => 'Invoice Issued',
             'message' => "An invoice has been issued for transaction #{$transaction->reference_code}. Please check your email for payment instructions.",
             'icon' => 'document',
+            'action_buttons' => [
+                [
+                    'text' => 'View Transaction',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary',
+                    'icon' => 'eye'
+                ]
+            ],
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
                 'invoice_number' => $invoiceNumber,
-                'amount' => $transaction->price
+                'amount' => $transaction->price,
+                'payment_completed' => false
             ]
         ]);
     }
@@ -113,7 +152,7 @@ trait NotificationService
             'type' => Notification::TYPE_PAYMENT_SUCCESS,
             'title' => 'Wallet Payment',
             'message' => "€{$totalAmount} has been deducted from your wallet for transaction #{$transaction->reference_code}. Please wait for the seller to ship the item.",
-            'icon' => 'wallet',
+            'icon' => 'Wallet',
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
@@ -122,7 +161,8 @@ trait NotificationService
                 'seller_avatar' => $seller->avatar,
                 'amount' => $totalAmount,
                 'payment_method' => 'wallet',
-                'payment_breakdown' => $paymentBreakdown
+                'payment_breakdown' => $paymentBreakdown,
+                'payment_completed' => true
             ]
         ]);
     }
@@ -147,7 +187,7 @@ trait NotificationService
             'type' => Notification::TYPE_PAYMENT_SUCCESS,
             'title' => 'Payment Received',
             'message' => "{$buyer->name} has paid €{$totalPaid} for transaction #{$transaction->reference_code}. Please ship the item.",
-            'icon' => 'wallet',
+            'icon' => 'Wallet',
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
@@ -157,7 +197,8 @@ trait NotificationService
                 'amount' => $totalPaid,
                 'seller_amount' => $sellerAmount,
                 'payment_method' => 'wallet',
-                'payment_breakdown' => $paymentBreakdown
+                'payment_breakdown' => $paymentBreakdown,
+                'payment_completed' => true
             ]
         ]);
     }
@@ -219,6 +260,16 @@ trait NotificationService
             'title' => 'Leave a Review',
             'message' => "Your transaction with {$seller->name} has been completed. Please leave a review to help other users.",
             'icon' => 'star-3',
+            'action_buttons' => [
+                [
+                    'text' => 'Leave Review',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary',
+                    'icon' => 'star-3'
+                ]
+            ],
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
@@ -244,6 +295,16 @@ trait NotificationService
             'title' => 'Leave a Review',
             'message' => "Your transaction with {$buyer->name} has been completed. Please leave a review to help other users.",
             'icon' => 'star-3',
+            'action_buttons' => [
+                [
+                    'text' => 'Leave Review',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary',
+                    'icon' => 'star-3'
+                ]
+            ],
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
@@ -288,7 +349,7 @@ trait NotificationService
             'type' => Notification::TYPE_WALLET_CREDIT,
             'title' => 'Wallet Credited',
             'message' => $message,
-            'icon' => 'wallet',
+            'icon' => 'Wallet',
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
@@ -314,6 +375,16 @@ trait NotificationService
             'title' => 'Payment Received',
             'message' => "€{$formattedAmount} has been credited to your wallet for transaction #{$transaction->reference_code} with {$buyer->name}.",
             'icon' => 'Wallet',
+            'action_buttons' => [
+                [
+                    'text' => 'View Wallet',
+                    'action' => 'navigate',
+                    'route' => 'wallet.index',
+                    'params' => [],
+                    'style' => 'primary',
+                    'icon' => 'Wallet'
+                ]
+            ],
             'metadata' => [
                 'transaction_id' => $transaction->id,
                 'transaction_reference' => $transaction->reference_code,
@@ -347,7 +418,8 @@ trait NotificationService
                 'creator_avatar' => $creator->avatar,
                 'product_name' => $transaction->product->title,
                 'amount' => $transaction->product->price,
-                'confirmation_deadline' => $confirmation_deadline
+                'confirmation_deadline' => $confirmation_deadline,
+                'payment_completed' => false
             ]
         ]);
     }
@@ -373,7 +445,8 @@ trait NotificationService
                 'creator_avatar' => $creator->avatar,
                 'product_name' => $transaction->product->title,
                 'amount' => $transaction->product->price,
-                'confirmation_deadline' => $confirmation_deadline
+                'confirmation_deadline' => $confirmation_deadline,
+                'payment_completed' => false
             ]
         ]);
     }
@@ -398,6 +471,31 @@ trait NotificationService
             $message = "{$joiner->name} has joined your public transaction as {$joinerRole}. The transaction is now confirmed and active.";
         }
         
+        // Determine action buttons based on transaction status and creator role
+        $actionButtons = [];
+        
+        if ($transaction->status === \App\TransactionStatus::ACCEPTED->value) {
+            if ($creatorRole === 'buyer') {
+                // Creator is buyer - they need to make payment
+                $actionButtons[] = [
+                    'text' => 'Make Payment',
+                    'action' => 'payment',
+                    'style' => 'primary',
+                    'icon' => 'wallet'
+                ];
+            }
+        }
+        
+        // Always add view transaction button
+        $actionButtons[] = [
+            'text' => 'View Transaction',
+            'action' => 'navigate',
+            'route' => 'transaction.show',
+            'params' => ['referenceCode' => $transaction->reference_code],
+            'style' => 'secondary',
+            'icon' => 'eye'
+        ];
+        
         // Create the notification
         $notification = $this->createNotification($creator, [
             'type' => Notification::TYPE_TRANSACTION_REQUEST,
@@ -416,7 +514,8 @@ trait NotificationService
                 'creator_avatar' => $creator->avatar,
                 'creator_role' => $creatorRole,
                 'product_name' => $transaction->product->name,
-                'amount' => $transaction->price
+                'amount' => $transaction->price,
+                'payment_completed' => false
             ]
         ]);
         
@@ -475,15 +574,6 @@ trait NotificationService
             'title' => "New message from {$senderName}",
             'message' => "{$message} - {$productName}",
             'icon' => 'message-text-1',
-            'action_buttons' => [
-                [
-                    'text' => 'View Chat',
-                    'action' => 'navigate',
-                    'route' => 'chat.show',
-                    'params' => ['transactionId' => $metadata['conversation_id'] ?? null],
-                    'style' => 'primary'
-                ]
-            ],
             'metadata' => $metadata
         ]);
     }

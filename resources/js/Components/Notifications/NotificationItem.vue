@@ -117,6 +117,8 @@ const getButtonClasses = (style) => {
     }
 };
 
+
+
 const formatTime = (timestamp) => {
     const date = new Date(timestamp);
     const now = new Date();
@@ -140,7 +142,13 @@ const fetchTransactionDetails = async () => {
     
     try {
         loading.value = true;
-        const response = await fetch(`/api/notifications/transaction-details?transaction_id=${props.notification.metadata.transaction_id}`, {
+        const params = new URLSearchParams({
+            transaction_id: props.notification.metadata.transaction_id,
+            notification_type: props.notification.type,
+            notification_title: props.notification.title
+        });
+        
+        const response = await fetch(`/api/notifications/transaction-details?${params}`, {
             headers: {
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
@@ -168,6 +176,23 @@ const handleAction = async (button) => {
         return;
     }
     
+    // Handle navigation actions directly
+    if (button.action === 'navigate') {
+        if (button.route === 'wallet.index') {
+            router.visit('/wallet');
+        } else if (button.route === 'transaction.show') {
+            if (button.params && button.params.referenceCode) {
+                router.visit(`/transaction/${button.params.referenceCode}`);
+            } else {
+                console.error('Missing reference code for transaction route');
+            }
+        } else {
+            console.error('Unknown navigation route:', button.route);
+        }
+        return;
+    }
+    
+    // Handle other actions via API
     try {
         loading.value = true;
         const response = await fetch('/api/notifications/action', {

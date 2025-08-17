@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Notification;
+use App\TransactionStatus;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
@@ -292,7 +293,9 @@ class NotificationController extends Controller
     public function getTransactionDetails(Request $request): JsonResponse
     {
         $request->validate([
-            'transaction_id' => 'required|exists:transactions,id'
+            'transaction_id' => 'required|exists:transactions,id',
+            'notification_type' => 'nullable|string',
+            'notification_title' => 'nullable|string'
         ]);
 
         $transaction = \App\Models\Transaction::with(['product', 'buyer', 'seller', 'creator'])
@@ -310,8 +313,8 @@ class NotificationController extends Controller
         $userRole = $transaction->buyer_id === Auth::id() ? 'buyer' : 'seller';
         $isCreator = $transaction->created_by_user_id === Auth::id();
 
-        // Get dynamic action buttons based on transaction status and user role
-        $actionButtons = $this->getDynamicActionButtons($transaction, $userRole, $isCreator);
+        // Get contextually appropriate action buttons based on notification type and transaction status
+        $actionButtons = $this->getContextualActionButtons($transaction, $userRole, $isCreator, $request->notification_type, $request->notification_title);
 
         return response()->json([
             'success' => true,
@@ -351,6 +354,88 @@ class NotificationController extends Controller
             'is_creator' => $isCreator,
             'action_buttons' => $actionButtons,
         ]);
+    }
+
+
+
+    /**
+     * Get contextually appropriate action buttons based on notification type and transaction status
+     */
+    private function getContextualActionButtons($transaction, $userRole, $isCreator, $notificationType = null, $notificationTitle = null): array
+    {
+        // Handle specific notification types first
+        if ($notificationType === 'payment_success' && $notificationTitle === 'Wallet Payment') {
+            return [
+                [
+                    'text' => 'View Wallet',
+                    'action' => 'navigate',
+                    'route' => 'wallet.index',
+                    'params' => [],
+                    'style' => 'primary',
+                    'icon' => 'Wallet'
+                ]
+            ];
+        }
+        
+        if ($notificationType === 'payment_success' && $notificationTitle === 'Payment Received') {
+            return [
+                [
+                    'text' => 'Ship Item',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary',
+                    'icon' => 'truck-time'
+                ]
+            ];
+        }
+        
+        if ($notificationType === 'transaction_success' && $notificationTitle === 'Item Shipped') {
+            return [
+                [
+                    'text' => 'Confirm Receipt',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary',
+                    'icon' => 'tick-circle'
+                ]
+            ];
+        }
+        
+        if ($notificationType === 'wallet_credit') {
+            return [
+                [
+                    'text' => 'View Wallet',
+                    'action' => 'navigate',
+                    'route' => 'wallet.index',
+                    'params' => [],
+                    'style' => 'primary',
+                    'icon' => 'Wallet'
+                ]
+            ];
+        }
+        
+        if ($notificationType === 'review_request') {
+            return [
+                [
+                    'text' => 'Leave Review',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary',
+                    'icon' => 'star-3'
+                ]
+            ];
+        }
+        
+        // For transaction_request notifications, use the existing dynamic logic
+        if ($notificationType === 'transaction_request') {
+            return $this->getDynamicActionButtons($transaction, $userRole, $isCreator);
+        }
+        
+        // Default: return transaction status based buttons
+        return $this->getDynamicActionButtons($transaction, $userRole, $isCreator);
     }
 
     /**
