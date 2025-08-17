@@ -99,6 +99,53 @@ const getStepDeadline = () => {
     return props.transaction.confirmation_deadline || '16:50';
 };
 
+// Get user-friendly deadline for step display
+const getUserFriendlyStepDeadline = () => {
+    // Use the new deadline system if available
+    if (props.transaction.deadlines?.payment) {
+        const deadline = props.transaction.deadlines.payment;
+        if (deadline.is_expired) {
+            return t('transaction.deadlines.expired');
+        }
+        
+        const deadlineDate = new Date(deadline.deadline);
+        const now = new Date();
+        const diffInHours = Math.floor((deadlineDate - now) / (1000 * 60 * 60));
+        
+        if (diffInHours < 24) {
+            // Less than 24 hours: show time like "10:21 AM"
+            return deadlineDate.toLocaleTimeString([], { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+            });
+        } else if (diffInHours < 48) {
+            // 1-2 days: show "Tomorrow at 10:21 AM"
+            return t('transaction.deadlines.tomorrowAt', { 
+                time: deadlineDate.toLocaleTimeString([], { 
+                    hour: 'numeric', 
+                    minute: '2-digit',
+                    hour12: true 
+                })
+            });
+        } else {
+            // More than 2 days: show full date like "Friday, August 21st at 10:21 AM"
+            return deadlineDate.toLocaleDateString([], { 
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric'
+            }) + ' ' + t('transaction.deadlines.at') + ' ' + deadlineDate.toLocaleTimeString([], { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+            });
+        }
+    }
+    
+    // Fallback to old system
+    return props.transaction.confirmation_deadline || '16:50';
+};
+
 // Handle payment receipt modal
 const openPaymentReceiptModal = () => {
     showPaymentReceiptModal.value = true;
@@ -172,7 +219,7 @@ const canExpandStep = () => {
             <div class="flex items-center justify-between flex-1">
                 <span :class="getStepTextClass()" class="font-semibold">{{ $t('chat.steps.buyerPayment') }}</span>
                 <div class="flex items-center gap-2">
-                    <span v-if="hasDeadline()" :class="getStepTextClass()" class="text-sm">{{ getStepDeadline() }}</span>
+                    <span v-if="hasDeadline()" :class="getStepTextClass()" class="text-sm">{{ getUserFriendlyStepDeadline() }}</span>
                     <div v-if="hasDeadline()" :class="getStepIconClass()">
                         <Icon name="timer" size="xl" />
                     </div>
@@ -187,9 +234,9 @@ const canExpandStep = () => {
 
         <!-- Step Content -->
         <div v-if="isExpanded && canExpandStep()" class="ml-8 space-y-4">
-            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
-                {{ $t('chat.steps.buyerMustPay') }} {{ $t('currency.euro') }}{{ transaction.price }} {{ $t('chat.steps.by') }} {{ getStepDeadline() }}.
-            </div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
+                    {{ $t('chat.steps.buyerMustPay') }} {{ $t('currency.euro') }}{{ transaction.price }} {{ $t('chat.steps.by') }} {{ getUserFriendlyStepDeadline() }}.
+                </div>
             
             <!-- Payment User -->
             <div class="flex items-center justify-between">

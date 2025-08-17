@@ -65,6 +65,53 @@ const getStepDeadline = () => {
     return '20:00';
 };
 
+// Get user-friendly deadline for step display
+const getUserFriendlyStepDeadline = () => {
+    // Use the new deadline system if available
+    if (props.transaction.deadlines?.delivery) {
+        const deadline = props.transaction.deadlines.delivery;
+        if (deadline.is_expired) {
+            return t('transaction.deadlines.expired');
+        }
+        
+        const deadlineDate = new Date(deadline.deadline);
+        const now = new Date();
+        const diffInHours = Math.floor((deadlineDate - now) / (1000 * 60 * 60));
+        
+        if (diffInHours < 24) {
+            // Less than 24 hours: show time like "10:21 AM"
+            return deadlineDate.toLocaleTimeString([], { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+            });
+        } else if (diffInHours < 48) {
+            // 1-2 days: show "Tomorrow at 10:21 AM"
+            return t('transaction.deadlines.tomorrowAt', { 
+                time: deadlineDate.toLocaleTimeString([], { 
+                    hour: 'numeric', 
+                    minute: '2-digit',
+                    hour12: true 
+                })
+            });
+        } else {
+            // More than 2 days: show full date like "Friday, August 21st at 10:21 AM"
+            return deadlineDate.toLocaleDateString([], { 
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric'
+            }) + ' ' + t('transaction.deadlines.at') + ' ' + deadlineDate.toLocaleTimeString([], { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+            });
+        }
+    }
+    
+    // Fallback to hardcoded value
+    return '20:00';
+};
+
 // Handle delivery confirmation
 const handleDeliveryConfirmation = () => {
     emit('show-delivery-confirmation');
@@ -121,10 +168,10 @@ const canExpandStep = () => {
             <div class="flex items-center justify-between flex-1">
                 <span :class="getStepTextClass()" class="font-semibold">{{ $t('chat.steps.buyerReceive') }}</span>
                 <div class="flex items-center gap-2">
-                    <span v-if="hasDeadline()" :class="getStepTextClass()" class="text-sm">{{ getStepDeadline() }}</span>
+                    <!-- <span v-if="hasDeadline()" :class="getStepTextClass()" class="text-sm">{{ getUserFriendlyStepDeadline() }}</span>
                     <div v-if="hasDeadline()" :class="getStepIconClass()">
                         <Icon name="timer" size="xl" />
-                    </div>
+                    </div> -->
                     <button v-if="canExpandStep()" @click.stop.prevent="$emit('toggle-expand')"
                         class="text-ex-black1 dark:text-dark-ex-black3 transform transition-transform duration-200"
                         :class="{ 'rotate-180': isExpanded }">
