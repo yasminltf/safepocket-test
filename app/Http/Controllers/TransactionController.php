@@ -213,7 +213,7 @@ class TransactionController extends Controller
             $uploadedFiles = [];
             if ($request->hasFile('files')) {
                 foreach ($request->file('files') as $file) {
-                    $path = $file->store('transaction-files', 'private');
+                    $path = $file->store('transaction-files', 'hetzner');
                     $uploadedFiles[] = [
                         'name' => $file->getClientOriginalName(),
                         'path' => $path,
@@ -735,7 +735,7 @@ class TransactionController extends Controller
                 if ($request->hasFile('files')) {
                     $uploadedFiles = [];
                     foreach ($request->file('files') as $file) {
-                        $path = $file->store('transaction-files', 'private');
+                        $path = $file->store('transaction-files', 'hetzner');
                         $uploadedFiles[] = [
                             'name' => $file->getClientOriginalName(),
                             'path' => $path,
@@ -2389,7 +2389,7 @@ class TransactionController extends Controller
             // Handle file upload
             $receiptPath = null;
             if ($request->hasFile('receipt')) {
-                $receiptPath = $request->file('receipt')->store('shipping-receipts', 'public');
+                $receiptPath = $request->file('receipt')->store('shipping-receipts', 'hetzner');
             }
 
             // Create shipping record
@@ -2487,7 +2487,7 @@ class TransactionController extends Controller
                 ]);
 
                 // Store the file
-                $deliveryImagePath = $file->store('delivery-images', 'private');
+                $deliveryImagePath = $file->store('delivery-images', 'hetzner');
             }
 
             // Update transaction status to delivered
@@ -2780,8 +2780,9 @@ class TransactionController extends Controller
         // Decode the path
         $decodedPath = urldecode($path);
 
-        // Check if file exists
-        if (!Storage::disk('private')->exists($decodedPath)) {
+        // Check if file exists - determine disk based on path
+        $disk = $this->getDiskForPath($decodedPath);
+        if (!Storage::disk($disk)->exists($decodedPath)) {
             abort(404, 'File not found');
         }
 
@@ -2817,7 +2818,7 @@ class TransactionController extends Controller
         }
 
         // Return the file
-        return response()->download(Storage::disk('private')->path($decodedPath));
+        return response()->download(Storage::disk($disk)->path($decodedPath));
     }
 
     /**
@@ -2834,13 +2835,17 @@ class TransactionController extends Controller
         // Decode the file path
         $decodedPath = urldecode($filePath);
 
+        // Reconstruct the full path since we're now receiving just the filename
+        $fullPath = 'transaction-files/' . $decodedPath;
+
         // Security check: ensure the path is within transaction-files directory
-        if (!str_starts_with($decodedPath, 'transaction-files/')) {
+        if (!str_starts_with($fullPath, 'transaction-files/')) {
             abort(403, 'Access denied');
         }
 
-        // Check if file exists
-        if (!Storage::disk('private')->exists($decodedPath)) {
+        // Check if file exists - determine disk based on path
+        $disk = $this->getDiskForPath($fullPath);
+        if (!Storage::disk($disk)->exists($fullPath)) {
             abort(404, 'File not found');
         }
 
@@ -2859,7 +2864,9 @@ class TransactionController extends Controller
                     if ($filesMatch) {
                         $files = json_decode($matches[1], true);
                         foreach ($files as $file) {
-                            if ($file['path'] === $decodedPath) {
+                            // Normalize the path by replacing escaped slashes with regular slashes
+                            $normalizedPath = str_replace('\\/', '/', $file['path']);
+                            if ($normalizedPath === $fullPath) {
                                 $hasAccess = true;
                                 break 2;
                             }
@@ -2875,22 +2882,54 @@ class TransactionController extends Controller
             abort(403, 'Access denied');
         }
 
-        $fullPath = Storage::disk('private')->path($decodedPath);
-
-        // Get file info
-        $fileInfo = pathinfo($fullPath);
-        $mimeType = mime_content_type($fullPath);
-
-        // For images, return as image response with caching
-        if (str_starts_with($mimeType, 'image/')) {
-            return response()->file($fullPath, [
+        // Check if this is a download request
+        $isDownload = request()->has('download') && request()->get('download') === '1';
+        
+        // For S3 disks, we need to handle file serving differently
+        if ($disk === 'hetzner') {
+            // Get file info from S3
+            $mimeType = Storage::disk($disk)->mimeType($fullPath);
+            
+            // For images, return as image response with caching (unless it's a download request)
+            if (str_starts_with($mimeType, 'image/') && !$isDownload) {
+                // Stream the file content directly from S3
+                $fileStream = Storage::disk($disk)->readStream($fullPath);
+                return response()->stream(function () use ($fileStream) {
+                    fpassthru($fileStream);
+                    fclose($fileStream);
+                }, 200, [
+                    'Content-Type' => $mimeType,
+                    'Cache-Control' => 'public, max-age=3600'
+                ]);
+            }
+            
+            // For other files or download requests, return as download
+            $fileName = basename($fullPath);
+            $fileStream = Storage::disk($disk)->readStream($fullPath);
+            return response()->stream(function () use ($fileStream) {
+                fpassthru($fileStream);
+                fclose($fileStream);
+            }, 200, [
                 'Content-Type' => $mimeType,
-                'Cache-Control' => 'public, max-age=3600'
+                'Content-Disposition' => 'attachment; filename="' . $fileName . '"'
             ]);
+        } else {
+            // For local disks, use the original method
+            $localFullPath = Storage::disk($disk)->path($fullPath);
+            $fileInfo = pathinfo($localFullPath);
+            $mimeType = mime_content_type($localFullPath);
+            
+            // For images, return as image response with caching (unless it's a download request)
+            if (str_starts_with($mimeType, 'image/') && !$isDownload) {
+                return response()->file($localFullPath, [
+                    'Content-Type' => $mimeType,
+                    'Cache-Control' => 'public, max-age=3600'
+                ]);
+            }
+            
+            // For other files or download requests, return as download
+            return response()->download($localFullPath);
         }
-
-        // For other files, return as download
-        return response()->download($fullPath);
     }
 
     public function downloadInvoice($invoiceNumber)
@@ -2986,5 +3025,229 @@ class TransactionController extends Controller
 
         // User is authenticated
         return redirect()->route('transaction.create')->with('form_data', $request->only(['name', 'price', 'role']));
+    }
+
+    /**
+     * Determine the appropriate storage disk based on file path
+     */
+    private function getDiskForPath($path)
+    {
+        if (str_starts_with($path, 'transaction-files/') || 
+            str_starts_with($path, 'chat-files/') || 
+            str_starts_with($path, 'delivery-images/') ||
+            str_starts_with($path, 'shipping-receipts/')) {
+            return 'hetzner';
+        }
+        
+        // Default to local private disk for other files
+        return 'private';
+    }
+
+    /**
+     * Serve shipping receipt image for display
+     * This method handles both S3 and local storage
+     */
+    public function getShippingReceipt($filePath)
+    {
+        try {
+            $user = Auth::user();
+            if (!$user) {
+                abort(401, 'Unauthorized');
+            }
+
+            // Decode the file path
+            $decodedPath = urldecode($filePath);
+            
+            // Determine the appropriate storage disk
+            $disk = $this->getDiskForPath($decodedPath);
+            
+            // Check if file exists
+            if (!Storage::disk($disk)->exists($decodedPath)) {
+                abort(404, 'Shipping receipt not found');
+            }
+
+            // Check if this is a download request
+            $isDownload = request()->has('download') && request()->get('download') === '1';
+            
+            // Get file info
+            $mimeType = Storage::disk($disk)->mimeType($decodedPath);
+            
+            // For S3 disks, stream the file content
+            if ($disk === 'hetzner') {
+                $fileStream = Storage::disk($disk)->readStream($decodedPath);
+                
+                // If it's a download request, add download headers
+                $headers = [
+                    'Content-Type' => $mimeType,
+                    'Cache-Control' => 'public, max-age=3600'
+                ];
+                
+                if ($isDownload) {
+                    $fileName = basename($decodedPath);
+                    $headers['Content-Disposition'] = 'attachment; filename="' . $fileName . '"';
+                }
+                
+                return response()->stream(function () use ($fileStream) {
+                    fpassthru($fileStream);
+                    fclose($fileStream);
+                }, 200, $headers);
+            } else {
+                // For local disks, use the original method
+                $fullPath = Storage::disk($disk)->path($decodedPath);
+                
+                if ($isDownload) {
+                    return response()->download($fullPath);
+                } else {
+                    return response()->file($fullPath, [
+                        'Content-Type' => $mimeType,
+                        'Cache-Control' => 'public, max-age=3600'
+                    ]);
+                }
+            }
+        } catch (\Exception $e) {
+            Log::error('Failed to serve shipping receipt: ' . $e->getMessage(), [
+                'file_path' => $filePath,
+                'error' => $e->getMessage()
+            ]);
+            abort(500, 'Failed to serve shipping receipt');
+        }
+    }
+
+    /**
+     * Admin method to serve transaction files (no authentication required)
+     */
+    public function getTransactionFileAdmin($filePath)
+    {
+        try {
+            // Reconstruct the full path since we're now receiving just the filename
+            $fullPath = 'transaction-files/' . urldecode($filePath);
+
+            // Determine the appropriate storage disk
+            $disk = $this->getDiskForPath($fullPath);
+            
+            // Check if file exists
+            if (!Storage::disk($disk)->exists($fullPath)) {
+                abort(404, 'File not found');
+            }
+
+            // Check if this is a download request
+            $isDownload = request()->has('download') && request()->get('download') === '1';
+            
+            // For S3 disks, we need to handle file serving differently
+            if ($disk === 'hetzner') {
+                // Get file info from S3
+                $mimeType = Storage::disk($disk)->mimeType($fullPath);
+                
+                // For images, return as image response with caching (unless it's a download request)
+                if (str_starts_with($mimeType, 'image/') && !$isDownload) {
+                    // Stream the file content directly from S3
+                    $fileStream = Storage::disk($disk)->readStream($fullPath);
+                    return response()->stream(function () use ($fileStream) {
+                        fpassthru($fileStream);
+                        fclose($fileStream);
+                    }, 200, [
+                        'Content-Type' => $mimeType,
+                        'Cache-Control' => 'public, max-age=3600'
+                    ]);
+                }
+                
+                // For other files or download requests, return as download
+                $fileName = basename($fullPath);
+                $fileStream = Storage::disk($disk)->readStream($fullPath);
+                return response()->stream(function () use ($fileStream) {
+                    fpassthru($fileStream);
+                    fclose($fileStream);
+                }, 200, [
+                    'Content-Type' => $mimeType,
+                    'Content-Disposition' => 'attachment; filename="' . $fileName . '"'
+                ]);
+            } else {
+                // For local disks, use the original method
+                $localFullPath = Storage::disk($disk)->path($fullPath);
+                $fileInfo = pathinfo($localFullPath);
+                $mimeType = mime_content_type($localFullPath);
+                
+                // For images, return as image response with caching (unless it's a download request)
+                if (str_starts_with($mimeType, 'image/') && !$isDownload) {
+                    return response()->file($localFullPath, [
+                        'Content-Type' => $mimeType,
+                        'Cache-Control' => 'public, max-age=3600'
+                    ]);
+                }
+                
+                // For other files or download requests, return as download
+                return response()->download($localFullPath);
+            }
+        } catch (\Exception $e) {
+            Log::error('Admin failed to serve transaction file: ' . $e->getMessage(), [
+                'file_path' => $filePath,
+                'error' => $e->getMessage()
+            ]);
+            abort(500, 'Failed to serve file');
+        }
+    }
+
+    /**
+     * Admin method to serve shipping receipts (no authentication required)
+     */
+    public function getShippingReceiptAdmin($filePath)
+    {
+        try {
+            // Decode the file path
+            $decodedPath = urldecode($filePath);
+            
+            // Determine the appropriate storage disk
+            $disk = $this->getDiskForPath($decodedPath);
+            
+            // Check if file exists
+            if (!Storage::disk($disk)->exists($decodedPath)) {
+                abort(404, 'Shipping receipt not found');
+            }
+
+            // Check if this is a download request
+            $isDownload = request()->has('download') && request()->get('download') === '1';
+            
+            // Get file info
+            $mimeType = Storage::disk($disk)->mimeType($decodedPath);
+            
+            // For S3 disks, stream the file content
+            if ($disk === 'hetzner') {
+                $fileStream = Storage::disk($disk)->readStream($decodedPath);
+                
+                // If it's a download request, add download headers
+                $headers = [
+                    'Content-Type' => $mimeType,
+                    'Cache-Control' => 'public, max-age=3600'
+                ];
+                
+                if ($isDownload) {
+                    $fileName = basename($decodedPath);
+                    $headers['Content-Disposition'] = 'attachment; filename="' . $fileName . '"';
+                }
+                
+                return response()->stream(function () use ($fileStream) {
+                    fpassthru($fileStream);
+                    fclose($fileStream);
+                }, 200, $headers);
+            } else {
+                // For local disks, use the original method
+                $fullPath = Storage::disk($disk)->path($decodedPath);
+                
+                if ($isDownload) {
+                    return response()->download($fullPath);
+                } else {
+                    return response()->file($fullPath, [
+                        'Content-Type' => $mimeType,
+                        'Cache-Control' => 'public, max-age=3600'
+                    ]);
+                }
+            }
+        } catch (\Exception $e) {
+            Log::error('Admin failed to serve shipping receipt: ' . $e->getMessage(), [
+                'file_path' => $filePath,
+                'error' => $e->getMessage()
+            ]);
+            abort(500, 'Failed to serve shipping receipt');
+        }
     }
 }

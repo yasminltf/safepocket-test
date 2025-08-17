@@ -343,6 +343,7 @@ export default {
         clickToUploadImages: "Click to upload images",
         submitForVerification: "Submit for Verification",
         submitNewVerification: "Submit New Verification Address",
+        uploadedImages: "Uploaded Images",
         addressVerificationNote: "Your address verification will be reviewed by our team within 24-48 hours.",
         maxImagesError: "You can only upload 1 image at a time",
         fillRequiredFields: "Please fill in all required fields",
@@ -853,7 +854,9 @@ export default {
             send: "Send",
             remove: "Remove",
             preview: "Preview",
-            filesSentSuccessfully: "{count} file(s) sent successfully"
+            filesSentSuccessfully: "{count} file(s) sent successfully",
+            uploading: "Uploading",
+            pleaseWait: "Please wait while your files are being uploaded..."
         },
         cancel: {
             confirmation: "Are you sure you want to cancel this transaction? This action cannot be undone.",

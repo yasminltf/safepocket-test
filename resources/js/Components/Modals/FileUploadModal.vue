@@ -83,6 +83,36 @@
                 </div>
             </div>
 
+            <!-- Upload Progress -->
+            <div v-if="isUploading" class="space-y-3 pt-4">
+                <div class="flex items-center gap-3">
+                    <div class="flex-shrink-0">
+                        <div class="w-6 h-6 bg-ex-success rounded-full flex items-center justify-center">
+                            <Icon name="attachment" size="sm" class="text-ex-white" />
+                        </div>
+                    </div>
+                    
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-sm font-medium text-ex-black1 dark:text-dark-ex-black3">
+                                {{ $t('chat.fileUpload.uploading') }}
+                            </span>
+                            <span class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">
+                                {{ uploadProgress }}%
+                            </span>
+                        </div>
+                        
+                        <!-- Progress Bar -->
+                        <div class="w-full bg-ex-gray2 dark:bg-dark-ex-gray2 rounded-full h-2">
+                            <div 
+                                class="bg-ex-success h-2 rounded-full transition-all duration-300 ease-out"
+                                :style="{ width: uploadProgress + '%' }"
+                            ></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Action Buttons -->
             <div class="flex gap-3 pt-4">
                 <button
@@ -94,10 +124,16 @@
                 
                 <button
                     @click="handleSend"
-                    :disabled="selectedFiles.length === 0"
+                    :disabled="selectedFiles.length === 0 || isUploading"
                     class="flex-1 px-4 py-2 bg-ex-success hover:bg-ex-success/80 disabled:opacity-50 disabled:cursor-not-allowed text-ex-white rounded-lg transition-colors"
                 >
-                    {{ $t('chat.fileUpload.send') }} ({{ selectedFiles.length }})
+                    <span v-if="!isUploading">
+                        {{ $t('chat.fileUpload.send') }} ({{ selectedFiles.length }})
+                    </span>
+                    <span v-else class="flex items-center gap-2">
+                        <Icon name="loading" size="sm" class="animate-spin" />
+                        {{ $t('chat.fileUpload.uploading') }}
+                    </span>
                 </button>
             </div>
         </div>
@@ -162,6 +198,14 @@ const props = defineProps({
     show: {
         type: Boolean,
         required: true
+    },
+    isUploading: {
+        type: Boolean,
+        default: false
+    },
+    uploadProgress: {
+        type: Number,
+        default: 0
     }
 });
 

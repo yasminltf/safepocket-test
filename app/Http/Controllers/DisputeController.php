@@ -443,7 +443,7 @@ class DisputeController extends Controller
                     
                     // Store file in unified chat directory (same as regular chat)
                     $transactionDirectory = 'chat-files/transaction-' . $transaction->id;
-                    $path = $file->storeAs($transactionDirectory, $uniqueName, 'private');
+                    $path = $file->storeAs($transactionDirectory, $uniqueName, 'hetzner');
                     
                     $uploadedFiles[] = [
                         'name' => $originalName, // Keep original name for display

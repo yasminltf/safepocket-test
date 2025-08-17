@@ -134,10 +134,20 @@ Route::middleware(['auth', 'terms.accepted'])->group(function () {
     Route::post('/chat/{transactionId}/message', [ChatController::class, 'sendMessage'])->name('chat.send');
     Route::post('/chat/{transactionId}/files', [ChatController::class, 'sendFiles'])->name('chat.send.files');
     Route::get('/api/chat-files/{filePath}', [ChatController::class, 'getChatFile'])->name('chat.files.get')->where('filePath', '.*');
+    Route::get('/api/chat-files-image/{filePath}', [ChatController::class, 'getChatFileImage'])->name('chat.files.image')->where('filePath', '.*');
+    Route::get('/api/shipping-receipts/{filePath}', [TransactionController::class, 'getShippingReceipt'])->name('shipping.receipts.get')->where('filePath', '.*');
     Route::get('/chat/transaction/{referenceCode}', [ChatController::class, 'createOrGetChat'])->name('chat.transaction');
     Route::get('/transaction/{referenceCode}/edit', [TransactionController::class, 'edit'])->name('transaction.edit');
     Route::put('/transaction/{referenceCode}', [TransactionController::class, 'update'])->name('transaction.update');
     Route::get('/api/transaction-files/{filePath}', [TransactionController::class, 'getTransactionFile'])->name('transaction.files.get');
+
+    // Admin routes for transaction files (with admin authentication)
+    Route::get('/admin/transaction-files/{filePath}', [\App\Http\Controllers\Admin\FileController::class, 'getTransactionFile'])
+        ->name('admin.transaction.files.get')
+        ->middleware('admin');
+    Route::get('/admin/shipping-receipts/{filePath}', [\App\Http\Controllers\Admin\FileController::class, 'getShippingReceipt'])
+        ->name('admin.shipping.receipts.get')
+        ->middleware('admin');
 
     // Dispute routes
     Route::post('/transaction/{referenceCode}/dispute/open', [DisputeController::class, 'open'])->name('dispute.open');
@@ -263,12 +273,48 @@ Route::middleware('guest')->group(function () {
 // Admin-only route for serving private verification files
 Route::get('/verification-files/{filename}', [\App\Http\Controllers\AdminVerificationFileController::class, 'serve'])
     ->name('admin.verification-files')
-    ->middleware('auth');
+    ->middleware(['auth', 'admin'])
+    ->where('filename', '.*');
 
 // Admin route for downloading all user verification files as zip
 Route::get('/admin/verification-files/download-all', [\App\Http\Controllers\Admin\UserVerificationController::class, 'downloadAllFiles'])
     ->name('admin.verification-files.download-all')
     ->middleware(['auth', 'admin']);
+
+// Admin file manager routes with rate limiting
+Route::prefix('admin/file-manager')->middleware(['auth', 'admin'])->group(function () {
+    Route::get('/', [\App\Http\Controllers\Admin\FileManagerController::class, 'index'])
+        ->name('admin.file-manager.index');
+    Route::get('/contents', [\App\Http\Controllers\Admin\FileManagerController::class, 'getContents'])
+        ->name('admin.file-manager.contents')
+        ->middleware('throttle:60,1'); // 60 requests per minute
+    Route::post('/directory', [\App\Http\Controllers\Admin\FileManagerController::class, 'createDirectory'])
+        ->name('admin.file-manager.create-directory')
+        ->middleware('throttle:10,1'); // 10 directory creations per minute
+    Route::post('/upload', [\App\Http\Controllers\Admin\FileManagerController::class, 'uploadFile'])
+        ->name('admin.file-manager.upload')
+        ->middleware('throttle:20,1'); // 20 uploads per minute
+    Route::delete('/delete', [\App\Http\Controllers\Admin\FileManagerController::class, 'delete'])
+        ->name('admin.file-manager.delete')
+        ->middleware('throttle:30,1'); // 30 deletions per minute
+    Route::put('/rename', [\App\Http\Controllers\Admin\FileManagerController::class, 'rename'])
+        ->name('admin.file-manager.rename')
+        ->middleware('throttle:30,1'); // 30 renames per minute
+    Route::get('/download', [\App\Http\Controllers\Admin\FileManagerController::class, 'download'])
+        ->name('admin.file-manager.download')
+        ->middleware('throttle:100,1'); // 100 downloads per minute
+    Route::get('/preview', [\App\Http\Controllers\Admin\FileManagerController::class, 'preview'])
+        ->name('admin.file-manager.preview')
+        ->middleware('throttle:100,1'); // 100 previews per minute
+    Route::get('/stats', [\App\Http\Controllers\Admin\FileManagerController::class, 'getStats'])
+        ->name('admin.file-manager.stats')
+        ->middleware('throttle:30,1'); // 30 stats requests per minute
+});
+
+// Quick access route for file manager
+Route::get('/admin/files', function() {
+    return redirect()->route('admin.file-manager.index');
+})->middleware(['auth', 'admin'])->name('admin.files');
 
 // Simple file serving route for admin panel
 Route::get('/admin-files/{filename}', function ($filename) {

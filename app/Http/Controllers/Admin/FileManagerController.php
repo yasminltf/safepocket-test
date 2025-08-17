@@ -1,0 +1,620 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
+
+class FileManagerController extends Controller
+{
+    /**
+     * Show the file manager interface
+     */
+    public function index()
+    {
+        // Double-check admin access
+        $this->ensureAdminAccess();
+        
+        return view('admin.file-manager.index');
+    }
+
+    /**
+     * Get directory contents
+     */
+    public function getContents(Request $request): JsonResponse
+    {
+        // Double-check admin access
+        $this->ensureAdminAccess();
+        
+        try {
+            $path = $request->get('path', '');
+            $disk = 'hetzner';
+            
+            // Security: Prevent directory traversal attacks
+            $path = $this->sanitizePath($path ?? '');
+            
+            $contents = [];
+            
+            // Get directories
+            $directories = Storage::disk($disk)->directories($path);
+            foreach ($directories as $directory) {
+                $contents[] = [
+                    'name' => basename($directory),
+                    'path' => $directory,
+                    'type' => 'directory',
+                    'size' => null,
+                    'last_modified' => null,
+                    'url' => null
+                ];
+            }
+            
+            // Get files
+            $files = Storage::disk($disk)->files($path);
+            foreach ($files as $file) {
+                try {
+                    $size = Storage::disk($disk)->size($file);
+                    $lastModified = Storage::disk($disk)->lastModified($file);
+                    $mimeType = $this->getMimeType($file);
+                    
+                    $contents[] = [
+                        'name' => basename($file),
+                        'path' => $file,
+                        'type' => 'file',
+                        'size' => $this->formatBytes($size),
+                        'last_modified' => $lastModified ? date('Y-m-d H:i:s', $lastModified) : 'Unknown',
+                        'url' => $this->generateTemporaryUrl($file, $disk),
+                        'mime_type' => $mimeType
+                    ];
+                } catch (\Exception $e) {
+                    // Skip files that can't be read
+                    Log::warning('Failed to read file metadata: ' . $file, ['error' => $e->getMessage()]);
+                }
+            }
+            
+            // Sort: directories first, then files alphabetically
+            usort($contents, function ($a, $b) {
+                if ($a['type'] !== $b['type']) {
+                    return $a['type'] === 'directory' ? -1 : 1;
+                }
+                return strcasecmp($a['name'], $b['name']);
+            });
+            
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'contents' => $contents,
+                    'current_path' => $path,
+                    'parent_path' => $this->getParentPath($path),
+                    'breadcrumbs' => $this->generateBreadcrumbs($path)
+                ]
+            ]);
+            
+        } catch (\Exception $e) {
+            Log::error('File manager error: ' . $e->getMessage(), [
+                'path' => $request->get('path'),
+                'error' => $e->getMessage()
+            ]);
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load directory contents: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Create a new directory
+     */
+    public function createDirectory(Request $request): JsonResponse
+    {
+        // Double-check admin access
+        $this->ensureAdminAccess();
+        
+        try {
+            $request->validate([
+                'path' => 'nullable|string',
+                'name' => 'required|string|regex:/^[a-zA-Z0-9\-\_\.]+$/'
+            ]);
+            
+            $parentPath = $this->sanitizePath($request->get('path', ''));
+            $directoryName = $request->get('name');
+            $fullPath = $parentPath ? $parentPath . '/' . $directoryName : $directoryName;
+            
+            // Check if directory already exists
+            if (Storage::disk('hetzner')->exists($fullPath)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Directory already exists'
+                ], 400);
+            }
+            
+            // Create directory (S3 doesn't have real directories, but we can create an empty file as marker)
+            Storage::disk('hetzner')->put($fullPath . '/.keep', '');
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Directory created successfully',
+                'data' => [
+                    'path' => $fullPath
+                ]
+            ]);
+            
+        } catch (\Exception $e) {
+            Log::error('Create directory error: ' . $e->getMessage(), [
+                'request' => $request->all(),
+                'error' => $e->getMessage()
+            ]);
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to create directory: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Upload file
+     */
+    public function uploadFile(Request $request): JsonResponse
+    {
+        // Double-check admin access
+        $this->ensureAdminAccess();
+        
+        try {
+            $request->validate([
+                'path' => 'nullable|string',
+                'file' => 'required|file|max:10240' // 10MB max
+            ]);
+            
+            $uploadPath = $this->sanitizePath($request->get('path', ''));
+            $file = $request->file('file');
+            $fileName = $file->getClientOriginalName();
+            $fullPath = $uploadPath ? $uploadPath . '/' . $fileName : $fileName;
+            
+            // Check if file already exists
+            if (Storage::disk('hetzner')->exists($fullPath)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'File already exists'
+                ], 400);
+            }
+            
+            // Upload to S3
+            $stream = fopen($file->getRealPath(), 'r');
+            Storage::disk('hetzner')->writeStream($fullPath, $stream);
+            fclose($stream);
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'File uploaded successfully',
+                'data' => [
+                    'path' => $fullPath,
+                    'size' => $this->formatBytes($file->getSize()),
+                    'mime_type' => $file->getMimeType()
+                ]
+            ]);
+            
+        } catch (\Exception $e) {
+            Log::error('Upload file error: ' . $e->getMessage(), [
+                'request' => $request->all(),
+                'error' => $e->getMessage()
+            ]);
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to upload file: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Delete file or directory
+     */
+    public function delete(Request $request): JsonResponse
+    {
+        // Double-check admin access
+        $this->ensureAdminAccess();
+        
+        try {
+            $request->validate([
+                'path' => 'required|string',
+                'type' => 'required|in:file,directory'
+            ]);
+            
+            $path = $this->sanitizePath($request->get('path'));
+            $type = $request->get('type');
+            
+            if ($type === 'directory') {
+                // Delete all files in directory
+                $files = Storage::disk('hetzner')->allFiles($path);
+                foreach ($files as $file) {
+                    Storage::disk('hetzner')->delete($file);
+                }
+                // Delete the directory marker file
+                Storage::disk('hetzner')->delete($path . '/.keep');
+            } else {
+                // Delete single file
+                Storage::disk('hetzner')->delete($path);
+            }
+            
+            return response()->json([
+                'success' => true,
+                'message' => ucfirst($type) . ' deleted successfully'
+            ]);
+            
+        } catch (\Exception $e) {
+            Log::error('Delete error: ' . $e->getMessage(), [
+                'request' => $request->all(),
+                'error' => $e->getMessage()
+            ]);
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to delete ' . $request->get('type') . ': ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Rename file or directory
+     */
+    public function rename(Request $request): JsonResponse
+    {
+        // Double-check admin access
+        $this->ensureAdminAccess();
+        
+        try {
+            $request->validate([
+                'old_path' => 'required|string',
+                'new_name' => 'required|string|regex:/^[a-zA-Z0-9\-\_\.]+$/'
+            ]);
+            
+            $oldPath = $this->sanitizePath($request->get('old_path'));
+            $newName = $request->get('new_name');
+            $parentPath = dirname($oldPath);
+            $newPath = $parentPath === '.' ? $newName : $parentPath . '/' . $newName;
+            
+            // Check if new path already exists
+            if (Storage::disk('hetzner')->exists($newPath)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'A file or directory with this name already exists'
+                ], 400);
+            }
+            
+            // Check if it's a directory
+            if (Storage::disk('hetzner')->exists($oldPath . '/.keep')) {
+                // It's a directory, rename all files
+                $files = Storage::disk('hetzner')->allFiles($oldPath);
+                foreach ($files as $file) {
+                    $newFilePath = str_replace($oldPath, $newPath, $file);
+                    Storage::disk('hetzner')->move($file, $newFilePath);
+                }
+                // Move the directory marker
+                Storage::disk('hetzner')->move($oldPath . '/.keep', $newPath . '/.keep');
+            } else {
+                // It's a file
+                Storage::disk('hetzner')->move($oldPath, $newPath);
+            }
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Renamed successfully',
+                'data' => [
+                    'new_path' => $newPath
+                ]
+            ]);
+            
+        } catch (\Exception $e) {
+            Log::error('Rename error: ' . $e->getMessage(), [
+                'request' => $request->all(),
+                'error' => $e->getMessage()
+            ]);
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to rename: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Download file
+     */
+    public function download(Request $request): Response
+    {
+        // Double-check admin access
+        $this->ensureAdminAccess();
+        
+        try {
+            $request->validate([
+                'path' => 'required|string'
+            ]);
+            
+            $path = $this->sanitizePath($request->get('path'));
+            
+            if (!Storage::disk('hetzner')->exists($path)) {
+                abort(404, 'File not found');
+            }
+            
+            $fileContent = Storage::disk('hetzner')->get($path);
+            $fileName = basename($path);
+            $mimeType = $this->getMimeType($path);
+            
+            return response($fileContent, 200, [
+                'Content-Type' => $mimeType,
+                'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
+                'Content-Length' => strlen($fileContent)
+            ]);
+            
+        } catch (\Exception $e) {
+            Log::error('Download error: ' . $e->getMessage(), [
+                'request' => $request->all(),
+                'error' => $e->getMessage()
+            ]);
+            
+            abort(500, 'Failed to download file');
+        }
+    }
+
+    /**
+     * Get file preview (for images, videos, etc.)
+     */
+    public function preview(Request $request): Response
+    {
+        // Double-check admin access
+        $this->ensureAdminAccess();
+        
+        try {
+            $request->validate([
+                'path' => 'required|string'
+            ]);
+            
+            $path = $this->sanitizePath($request->get('path'));
+            
+            if (!Storage::disk('hetzner')->exists($path)) {
+                abort(404, 'File not found');
+            }
+            
+            $fileContent = Storage::disk('hetzner')->get($path);
+            $mimeType = $this->getMimeType($path);
+            
+            return response($fileContent, 200, [
+                'Content-Type' => $mimeType,
+                'Cache-Control' => 'public, max-age=3600'
+            ]);
+            
+        } catch (\Exception $e) {
+            Log::error('Preview error: ' . $e->getMessage(), [
+                'request' => $request->all(),
+                'error' => $e->getMessage()
+            ]);
+            
+            abort(500, 'Failed to preview file');
+        }
+    }
+
+    /**
+     * Get storage statistics
+     */
+    public function getStats(): JsonResponse
+    {
+        // Double-check admin access
+        $this->ensureAdminAccess();
+        
+        try {
+            $disk = 'hetzner';
+            
+            // Get total file count
+            $allFiles = Storage::disk($disk)->allFiles();
+            $totalFiles = count($allFiles);
+            
+            // Calculate total size
+            $totalSize = 0;
+            foreach ($allFiles as $file) {
+                try {
+                    $totalSize += Storage::disk($disk)->size($file);
+                } catch (\Exception $e) {
+                    // Skip files that can't be read
+                    Log::warning('Failed to read file size: ' . $file, ['error' => $e->getMessage()]);
+                }
+            }
+            
+            // Get directory count
+            $allDirectories = Storage::disk($disk)->allDirectories();
+            $totalDirectories = count($allDirectories);
+            
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'total_files' => $totalFiles,
+                    'total_directories' => $totalDirectories,
+                    'total_size' => $this->formatBytes($totalSize),
+                    'total_size_bytes' => $totalSize
+                ]
+            ]);
+            
+        } catch (\Exception $e) {
+            Log::error('Stats error: ' . $e->getMessage(), [
+                'error' => $e->getMessage()
+            ]);
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to get storage statistics: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Sanitize file path to prevent directory traversal attacks
+     */
+    private function sanitizePath(?string $path): string
+    {
+        // Handle null or empty paths
+        if (empty($path)) {
+            return '';
+        }
+        
+        // Remove any null bytes
+        $path = str_replace(chr(0), '', $path);
+        
+        // Remove any double dots (directory traversal protection)
+        $path = preg_replace('/\.\./', '', $path);
+        
+        // Remove any backslashes (Windows path protection)
+        $path = str_replace('\\', '/', $path);
+        
+        // Remove leading/trailing slashes
+        $path = trim($path, '/');
+        
+        // Additional security: only allow alphanumeric, hyphens, underscores, dots, and forward slashes
+        if (!preg_match('/^[a-zA-Z0-9\-\_\.\/]+$/', $path)) {
+            Log::warning('Suspicious path detected in file manager', ['path' => $path]);
+            return '';
+        }
+        
+        return $path;
+    }
+
+    /**
+     * Get parent path
+     */
+    private function getParentPath(string $path): ?string
+    {
+        if (empty($path)) {
+            return null;
+        }
+        
+        $parent = dirname($path);
+        return $parent === '.' ? '' : $parent;
+    }
+
+    /**
+     * Generate breadcrumbs for navigation
+     */
+    private function generateBreadcrumbs(string $path): array
+    {
+        if (empty($path)) {
+            return [];
+        }
+        
+        $parts = explode('/', $path);
+        $breadcrumbs = [];
+        $currentPath = '';
+        
+        foreach ($parts as $part) {
+            $currentPath = $currentPath ? $currentPath . '/' . $part : $part;
+            $breadcrumbs[] = [
+                'name' => $part,
+                'path' => $currentPath
+            ];
+        }
+        
+        return $breadcrumbs;
+    }
+
+    /**
+     * Format bytes to human readable format
+     */
+    private function formatBytes(int $bytes): string
+    {
+        if ($bytes === 0) {
+            return '0 B';
+        }
+        
+        $units = ['B', 'KB', 'MB', 'GB', 'TB'];
+        $factor = floor(log($bytes, 1024));
+        
+        return round($bytes / pow(1024, $factor), 2) . ' ' . $units[$factor];
+    }
+
+    /**
+     * Get MIME type for a file
+     */
+    private function getMimeType(string $path): string
+    {
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        
+        return match ($extension) {
+            'jpg', 'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            'gif' => 'image/gif',
+            'webp' => 'image/webp',
+            'svg' => 'image/svg+xml',
+            'mp4' => 'video/mp4',
+            'mov' => 'video/quicktime',
+            'avi' => 'video/x-msvideo',
+            'webm' => 'video/webm',
+            'pdf' => 'application/pdf',
+            'doc' => 'application/msword',
+            'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'xls' => 'application/vnd.ms-excel',
+            'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'txt' => 'text/plain',
+            'zip' => 'application/zip',
+            'rar' => 'application/x-rar-compressed',
+            default => 'application/octet-stream',
+        };
+    }
+
+    /**
+     * Generate temporary URL for S3 files
+     */
+    private function generateTemporaryUrl(string $path, string $disk): ?string
+    {
+        try {
+            if (Storage::disk($disk)->exists($path)) {
+                // Return a route to preview the file
+                return route('admin.file-manager.preview', ['path' => $path]);
+            }
+        } catch (\Exception $e) {
+            // If file check fails, return null
+            Log::warning('Failed to check file existence: ' . $path, [
+                'error' => $e->getMessage()
+            ]);
+        }
+        
+        return null;
+    }
+    
+    /**
+     * Ensure only admin users can access this controller
+     */
+    private function ensureAdminAccess(): void
+    {
+        if (!Auth::check()) {
+            abort(401, 'Unauthorized access');
+        }
+        
+        $user = Auth::user();
+        
+        // Check if user has admin privileges (same logic as AdminMiddleware)
+        if (!in_array($user->email, [
+            'skhammari@safepocket.eu',
+            'admin@safepocket.eu'
+        ])) {
+            Log::warning('Unauthorized access attempt to file manager', [
+                'user_id' => $user->id,
+                'user_email' => $user->email,
+                'ip' => request()->ip(),
+                'user_agent' => request()->userAgent()
+            ]);
+            abort(403, 'Access denied. Admin privileges required.');
+        }
+        
+        // Log successful admin access for audit trail
+        Log::info('Admin file manager access', [
+            'user_id' => $user->id,
+            'user_email' => $user->email,
+            'action' => request()->route()->getActionName(),
+            'ip' => request()->ip()
+        ]);
+    }
+}

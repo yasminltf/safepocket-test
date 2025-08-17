@@ -332,8 +332,9 @@ export default {
         addressVerificationImagesDescription: "Laadige üles selge foto dokumendist, mis tõendab teie aadressi (kommunaalarve, pangaväljavõte jne)",
         clickToUploadImages: "Klõpsake piltide üleslaadimiseks",
         submitForVerification: "Esita kinnitamiseks",
-        submitNewVerification: "Esita uus kinnitusaadress",
-        addressVerificationNote: "Teie aadressi kinnituse vaatab meie meeskond üle 24–48 tunni jooksul.",
+        submitNewVerification: "Esita uus aadressi verifitseerimine",
+        uploadedImages: "Üles laaditud pildid",
+        addressVerificationNote: "Teie aadressi verifitseerimine vaatab meie meeskond läbi 24–48 tunni jooksul.",
         maxImagesError: "Saate korraga üles laadida ainult 1 pildi",
         fillRequiredFields: "Palun täitke kõik nõutud väljad",
         uploadOneImage: "Palun laadige üles pilt oma aadressi kinnitamise dokumendist",
@@ -839,7 +840,9 @@ export default {
             send: "Saada",
             remove: "Eemalda",
             preview: "Eelvaade",
-            filesSentSuccessfully: "{count} fail(i) saadeti edukalt"
+            filesSentSuccessfully: "{count} fail(i) saadeti edukalt",
+            uploading: "Üleslaadimine",
+            pleaseWait: "Palun oodake, kui teie failid laetakse üles..."
         },
         cancel: {
             confirmation: "Kas olete kindel, et soovite selle tehingu tühistada? Seda toimingut ei saa tagasi võtta.",

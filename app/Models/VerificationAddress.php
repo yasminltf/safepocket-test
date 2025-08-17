@@ -66,6 +66,14 @@ class VerificationAddress extends Model
         }
 
         return array_map(function ($path) {
+            // Check if file exists on S3 disk
+            if (Storage::disk('hetzner')->exists($path)) {
+                // For S3 files, we need to generate a temporary URL or use a custom route
+                // For now, return the path that will be handled by the admin file serving route
+                return route('admin.verification-files', ['filename' => $path]);
+            }
+            
+            // Fallback to local storage URL
             return Storage::url($path);
         }, $this->image_paths);
     }

@@ -64,6 +64,21 @@ return [
             'throw' => false,
         ],
 
+        'hetzner' => [
+            'driver' => 's3',
+            'key' => env('HETZNER_S3_ACCESS_KEY_ID'),
+            'secret' => env('HETZNER_S3_SECRET_ACCESS_KEY'),
+            'region' => env('HETZNER_S3_REGION', 'us-east-1'),
+            'bucket' => env('HETZNER_S3_BUCKET'),
+            'endpoint' => env('HETZNER_S3_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'visibility' => 'public',
+            'throw' => false,
+            'temporary_url_timeout' => 3600,
+        ],
+
+
+
     ],
 
     /*

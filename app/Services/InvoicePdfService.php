@@ -45,9 +45,9 @@ class InvoicePdfService
             // Generate filename
             $filename = 'transaction-invoice-' . $invoice->invoice_number . '.pdf';
             
-            // Save to storage
+            // Save to storage - explicitly use private disk for PDFs
             $path = 'invoices/transaction/' . $filename;
-            Storage::put($path, $pdf->output());
+            Storage::disk('private')->put($path, $pdf->output());
             
             return $path;
         } catch (\Exception $e) {
@@ -89,9 +89,9 @@ class InvoicePdfService
         // Generate filename
         $filename = 'wallet-invoice-' . $invoice->invoice_number . '.pdf';
         
-        // Save to storage
-        $path = 'invoices/wallet/' . $filename;
-        Storage::put($path, $pdf->output());
+                    // Save to storage - explicitly use private disk for PDFs
+            $path = 'invoices/wallet/' . $filename;
+            Storage::disk('private')->put($path, $pdf->output());
         
         return $path;
     }
@@ -111,7 +111,7 @@ class InvoicePdfService
             return null;
         }
 
-        return Storage::exists($path) ? $path : null;
+        return Storage::disk('private')->exists($path) ? $path : null;
     }
 
     /**
@@ -121,7 +121,7 @@ class InvoicePdfService
     {
         $path = self::getInvoicePdfPath($invoice);
         if ($path) {
-            return Storage::delete($path);
+            return Storage::disk('private')->delete($path);
         }
         return false;
     }
@@ -170,9 +170,9 @@ class InvoicePdfService
         // Generate filename
         $filename = 'transaction-receipt-' . $receipt->receipt_number . '.pdf';
         
-        // Save to storage
-        $path = 'receipts/transaction/' . $filename;
-        Storage::put($path, $pdf->output());
+                    // Save to storage - explicitly use private disk for PDFs
+            $path = 'receipts/transaction/' . $filename;
+            Storage::disk('private')->put($path, $pdf->output());
         
         return $path;
     }

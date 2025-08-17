@@ -623,7 +623,7 @@ class ProfileController extends Controller
 
         // Store uploaded images
         foreach ($request->file('images') as $index => $image) {
-            $path = $image->store('verification-addresses/' . $user->id, 'private');
+            $path = $image->store('verification-addresses/' . $user->id, 'hetzner');
             $imagePaths[] = $path;
         }
 

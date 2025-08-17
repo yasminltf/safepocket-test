@@ -109,10 +109,11 @@ class TransactionNotificationMail extends Mailable
                         $filePath = $file['path'];
                         $fileName = $file['name'];
                         
-                        // Check if file exists in storage
-                        if (Storage::disk('private')->exists($filePath)) {
+                        // Check if file exists in storage - determine disk based on path
+                        $disk = $this->getDiskForPath($filePath);
+                        if (Storage::disk($disk)->exists($filePath)) {
                             // Create regular attachment for all files
-                            $attachments[] = Attachment::fromStorageDisk('private', $filePath)
+                            $attachments[] = Attachment::fromStorageDisk($disk, $filePath)
                                 ->as($fileName)
                                 ->withMime($file['mime_type'] ?? 'application/octet-stream');
                         }
@@ -128,5 +129,24 @@ class TransactionNotificationMail extends Mailable
         }
         
         return $attachments;
+    }
+
+    /**
+     * Determine the appropriate storage disk based on file path
+     */
+    private function getDiskForPath($path)
+    {
+        if (str_starts_with($path, 'transaction-files/') || 
+            str_starts_with($path, 'chat-files/') || 
+            str_starts_with($path, 'delivery-images/')) {
+            return 'hetzner';
+        }
+        
+        if (str_starts_with($path, 'shipping-receipts/')) {
+            return 'hetzner';
+        }
+        
+        // Default to local private disk for other files
+        return 'private';
     }
 }

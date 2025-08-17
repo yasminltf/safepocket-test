@@ -24,6 +24,7 @@ use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Actions;
 use App\Traits\NotificationService;
+use Illuminate\Support\Facades\Storage;
 
 class UserVerificationResource extends Resource
 {
@@ -134,15 +135,29 @@ class UserVerificationResource extends Resource
                                 if (!$record) return 'No verification record';
 
                                 $files = [];
-                                if ($record->id_front_path && file_exists(storage_path('app/private/' . $record->id_front_path))) $files[] = 'ID Front';
-                                if ($record->id_back_path && file_exists(storage_path('app/private/' . $record->id_back_path))) $files[] = 'ID Back';
-                                if ($record->selfie_path && file_exists(storage_path('app/private/' . $record->selfie_path))) $files[] = 'Selfie';
-                                if ($record->selfie_video_path && file_exists(storage_path('app/private/' . $record->selfie_video_path))) $files[] = 'Selfie Video';
+                                if ($record->id_front_path && Storage::disk('hetzner')->exists($record->id_front_path)) $files[] = 'ID Front';
+                                if ($record->id_back_path && Storage::disk('hetzner')->exists($record->id_back_path)) $files[] = 'ID Back';
+                                if ($record->selfie_path && Storage::disk('hetzner')->exists($record->selfie_path)) $files[] = 'Selfie';
+                                if ($record->selfie_video_path && Storage::disk('hetzner')->exists($record->selfie_video_path)) $files[] = 'Selfie Video';
 
                                 $count = count($files);
                                 $status = $count > 0 ? "✅ {$count} file(s) uploaded" : "❌ No files uploaded";
 
-                                return "{$status}\nFiles: " . implode(', ', $files);
+                                return $status;
+                            }),
+                        
+                        Placeholder::make('verification_files')
+                            ->label('Files Uploaded')
+                            ->content(function ($record) {
+                                if (!$record) return 'No verification record';
+
+                                $files = [];
+                                if ($record->id_front_path && Storage::disk('hetzner')->exists($record->id_front_path)) $files[] = 'ID Front';
+                                if ($record->id_back_path && Storage::disk('hetzner')->exists($record->id_back_path)) $files[] = 'ID Back';
+                                if ($record->selfie_path && Storage::disk('hetzner')->exists($record->selfie_path)) $files[] = 'Selfie';
+                                if ($record->selfie_video_path && Storage::disk('hetzner')->exists($record->selfie_video_path)) $files[] = 'Selfie Video';
+
+                                return empty($files) ? 'No files uploaded' : implode(', ', $files);
                             }),
 
                         Grid::make(2)
@@ -153,11 +168,10 @@ class UserVerificationResource extends Resource
                                         Placeholder::make('id_front_info')
                                             ->content(function ($record) {
                                                 if ($record && $record->id_front_path) {
-                                                    $path = storage_path('app/private/' . $record->id_front_path);
-                                                    if (file_exists($path)) {
-                                                        $size = filesize($path);
+                                                    if (Storage::disk('hetzner')->exists($record->id_front_path)) {
+                                                        $size = Storage::disk('hetzner')->size($record->id_front_path);
                                                         $sizeFormatted = $size > 1024 * 1024 ? round($size / (1024 * 1024), 2) . ' MB' : round($size / 1024, 2) . ' KB';
-                                                        return "File: {$record->id_front_path}\nSize: {$sizeFormatted}\nType: Image\nStatus: ✅ File exists on server";
+                                                        return "Status: ✅ File uploaded\nSize: {$sizeFormatted}";
                                                     }
                                                 }
                                                 return 'No file uploaded';
@@ -169,12 +183,12 @@ class UserVerificationResource extends Resource
                                                 ->color('primary')
                                                 ->url(function ($record) {
                                                     if ($record && $record->id_front_path) {
-                                                        return route('admin.files', ['filename' => $record->id_front_path]);
+                                                        return route('admin.verification-files', ['filename' => $record->id_front_path]);
                                                     }
                                                     return '#';
                                                 })
                                                 ->openUrlInNewTab()
-                                                ->visible(fn ($record) => $record && $record->id_front_path && file_exists(storage_path('app/private/' . $record->id_front_path))),
+                                                ->visible(fn ($record) => $record && $record->id_front_path && Storage::disk('hetzner')->exists($record->id_front_path)),
                                         ]),
                                     ]),
 
@@ -184,11 +198,10 @@ class UserVerificationResource extends Resource
                                         Placeholder::make('id_back_info')
                                             ->content(function ($record) {
                                                 if ($record && $record->id_back_path) {
-                                                    $path = storage_path('app/private/' . $record->id_back_path);
-                                                    if (file_exists($path)) {
-                                                        $size = filesize($path);
+                                                    if (Storage::disk('hetzner')->exists($record->id_back_path)) {
+                                                        $size = Storage::disk('hetzner')->size($record->id_back_path);
                                                         $sizeFormatted = $size > 1024 * 1024 ? round($size / (1024 * 1024), 2) . ' MB' : round($size / 1024, 2) . ' KB';
-                                                        return "File: {$record->id_back_path}\nSize: {$sizeFormatted}\nType: Image\nStatus: ✅ File exists on server";
+                                                        return "Status: ✅ File uploaded\nSize: {$sizeFormatted}";
                                                     }
                                                 }
                                                 return 'No file uploaded';
@@ -200,12 +213,12 @@ class UserVerificationResource extends Resource
                                                 ->color('primary')
                                                 ->url(function ($record) {
                                                     if ($record && $record->id_back_path) {
-                                                        return route('admin.files', ['filename' => $record->id_back_path]);
+                                                        return route('admin.verification-files', ['filename' => $record->id_back_path]);
                                                     }
                                                     return '#';
                                                 })
                                                 ->openUrlInNewTab()
-                                                ->visible(fn ($record) => $record && $record->id_back_path && file_exists(storage_path('app/private/' . $record->id_back_path))),
+                                                ->visible(fn ($record) => $record && $record->id_back_path && Storage::disk('hetzner')->exists($record->id_back_path)),
                                         ]),
                                     ]),
 
@@ -215,11 +228,10 @@ class UserVerificationResource extends Resource
                                         Placeholder::make('selfie_info')
                                             ->content(function ($record) {
                                                 if ($record && $record->selfie_path) {
-                                                    $path = storage_path('app/private/' . $record->selfie_path);
-                                                    if (file_exists($path)) {
-                                                        $size = filesize($path);
+                                                    if (Storage::disk('hetzner')->exists($record->selfie_path)) {
+                                                        $size = Storage::disk('hetzner')->size($record->selfie_path);
                                                         $sizeFormatted = $size > 1024 * 1024 ? round($size / (1024 * 1024), 2) . ' MB' : round($size / 1024, 2) . ' KB';
-                                                        return "File: {$record->selfie_path}\nSize: {$sizeFormatted}\nType: Image\nStatus: ✅ File exists on server";
+                                                        return "Status: ✅ File uploaded\nSize: {$sizeFormatted}";
                                                     }
                                                 }
                                                 return 'No file uploaded';
@@ -231,12 +243,12 @@ class UserVerificationResource extends Resource
                                                 ->color('primary')
                                                 ->url(function ($record) {
                                                     if ($record && $record->selfie_path) {
-                                                        return route('admin.files', ['filename' => $record->selfie_path]);
+                                                        return route('admin.verification-files', ['filename' => $record->selfie_path]);
                                                     }
                                                     return '#';
                                                 })
                                                 ->openUrlInNewTab()
-                                                ->visible(fn ($record) => $record && $record->selfie_path && file_exists(storage_path('app/private/' . $record->selfie_path))),
+                                                ->visible(fn ($record) => $record && $record->selfie_path && Storage::disk('hetzner')->exists($record->selfie_path)),
                                         ]),
                                     ]),
 
@@ -246,11 +258,10 @@ class UserVerificationResource extends Resource
                                         Placeholder::make('selfie_video_info')
                                             ->content(function ($record) {
                                                 if ($record && $record->selfie_video_path) {
-                                                    $path = storage_path('app/private/' . $record->selfie_video_path);
-                                                    if (file_exists($path)) {
-                                                        $size = filesize($path);
+                                                    if (Storage::disk('hetzner')->exists($record->selfie_video_path)) {
+                                                        $size = Storage::disk('hetzner')->size($record->selfie_video_path);
                                                         $sizeFormatted = $size > 1024 * 1024 ? round($size / (1024 * 1024), 2) . ' MB' : round($size / 1024, 2) . ' KB';
-                                                        return "File: {$record->selfie_video_path}\nSize: {$sizeFormatted}\nType: Video\nStatus: ✅ File exists on server";
+                                                        return "Status: ✅ File uploaded\nSize: {$sizeFormatted}";
                                                     }
                                                 }
                                                 return 'No file uploaded';
@@ -262,13 +273,111 @@ class UserVerificationResource extends Resource
                                                 ->color('primary')
                                                 ->url(function ($record) {
                                                     if ($record && $record->selfie_video_path) {
-                                                        return route('admin.files', ['filename' => $record->selfie_video_path]);
+                                                        return route('admin.verification-files', ['filename' => $record->selfie_video_path]);
                                                     }
                                                     return '#';
                                                 })
                                                 ->openUrlInNewTab()
-                                                ->visible(fn ($record) => $record && $record->selfie_video_path && file_exists(storage_path('app/private/' . $record->selfie_video_path))),
+                                                ->visible(fn ($record) => $record && $record->selfie_video_path && Storage::disk('hetzner')->exists($record->selfie_video_path)),
                                         ]),
+                                    ]),
+                            ]),
+
+                        // Verification Actions Section
+                        Section::make('Verification Actions')
+                            ->description('Approve, reject, or manage verification status')
+                            ->schema([
+                                Actions::make([
+                                    Action::make('approve_verification')
+                                        ->label('Approve Verification')
+                                        ->icon('heroicon-o-check-circle')
+                                        ->color('success')
+                                        ->requiresConfirmation()
+                                        ->modalHeading('Approve Verification')
+                                        ->modalDescription('Are you sure you want to approve this verification? This will upgrade the user\'s level and send them a notification.')
+                                        ->modalSubmitActionLabel('Yes, Approve')
+                                        ->visible(fn ($record) => $record->verification_status !== 'approved')
+                                        ->action(function ($record) {
+                                            $record->update([
+                                                'verification_status' => 'approved',
+                                                'admin_comment' => 'Approved by admin on ' . now()->format('Y-m-d H:i:s')
+                                            ]);
+
+                                            // Update user level based on verification status
+                                            $record->updateUserLevel();
+
+                                            // Send notification to user
+                                            $record->sendVerificationApprovedNotification();
+
+                                            \Filament\Notifications\Notification::make()
+                                                ->title('Verification approved successfully. User has been notified.')
+                                                ->success()
+                                                ->send();
+                                        }),
+
+                                    Action::make('reject_verification')
+                                        ->label('Reject Verification')
+                                        ->icon('heroicon-o-x-circle')
+                                        ->color('danger')
+                                        ->form([
+                                            Textarea::make('rejection_reason')
+                                                ->label('Rejection Reason (Optional)')
+                                                ->placeholder('Please provide a reason for rejection...')
+                                                ->rows(3)
+                                                ->maxLength(500)
+                                        ])
+                                        ->visible(fn ($record) => $record->verification_status !== 'rejected')
+                                        ->action(function ($record, array $data) {
+                                            $rejectionReason = $data['rejection_reason'] ?? 'Rejected by admin on ' . now()->format('Y-m-d H:i:s');
+
+                                            $record->update([
+                                                'verification_status' => 'rejected',
+                                                'admin_comment' => $rejectionReason
+                                            ]);
+
+                                            // Update user level based on verification status
+                                            $record->updateUserLevel();
+
+                                            // Send notification to user
+                                            $record->sendVerificationRejectedNotification($rejectionReason);
+
+                                            \Filament\Notifications\Notification::make()
+                                                ->title('Verification rejected. User has been notified.')
+                                                ->success()
+                                                ->send();
+                                        }),
+
+                                    Action::make('sync_user_level')
+                                        ->label('Sync User Level')
+                                        ->icon('heroicon-o-arrow-path')
+                                        ->color('warning')
+                                        ->requiresConfirmation()
+                                        ->modalHeading('Sync User Level')
+                                        ->modalDescription(function ($record) {
+                                            if (!$record || !$record->user) return 'No user record';
+                                            
+                                            $currentLevel = $record->user->user_level;
+                                            $calculatedLevel = $record->user_level;
+                                            
+                                            return "This will update the user's level from '{$currentLevel}' to '{$calculatedLevel}' based on their verification status.";
+                                        })
+                                        ->modalSubmitActionLabel('Yes, Sync Level')
+                                        ->visible(function ($record) {
+                                            if (!$record || !$record->user) return false;
+                                            return $record->user->user_level !== $record->user_level;
+                                        })
+                                        ->action(function ($record) {
+                                            if ($record->user) {
+                                                $oldLevel = $record->user->user_level;
+                                                $record->updateUserLevel();
+                                                $newLevel = $record->user->fresh()->user_level;
+                                                
+                                                \Filament\Notifications\Notification::make()
+                                                    ->title("User level updated from '{$oldLevel}' to '{$newLevel}' successfully")
+                                                    ->success()
+                                                    ->send();
+                                            }
+                                        }),
                                     ]),
                             ]),
                     ]),
@@ -294,9 +403,40 @@ class UserVerificationResource extends Resource
                                     default => '❓ Unknown Status'
                                 };
                                 
+                                return $status;
+                            }),
+                        
+                        Placeholder::make('address_full')
+                            ->label('Full Address')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user || !$record->user->verificationAddress) {
+                                    return 'No address verification submitted';
+                                }
+                                
+                                return $record->user->verificationAddress->full_address;
+                            }),
+                        
+                        Placeholder::make('address_images_count')
+                            ->label('Images Uploaded')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user || !$record->user->verificationAddress) {
+                                    return 'No address verification submitted';
+                                }
+                                
+                                $verificationAddress = $record->user->verificationAddress;
                                 $imageCount = $verificationAddress->image_paths ? count($verificationAddress->image_paths) : 0;
                                 
-                                return "{$status}\nAddress: {$verificationAddress->full_address}\nImages: {$imageCount} uploaded\nSubmitted: {$verificationAddress->created_at->format('Y-m-d H:i')}";
+                                return "{$imageCount} image(s) uploaded";
+                            }),
+                        
+                        Placeholder::make('address_submitted')
+                            ->label('Submitted Date')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user || !$record->user->verificationAddress) {
+                                    return 'No address verification submitted';
+                                }
+                                
+                                return $record->user->verificationAddress->created_at->format('Y-m-d H:i');
                             }),
                         
                         // Address Details
@@ -435,17 +575,32 @@ class UserVerificationResource extends Resource
                                             return 'No images uploaded';
                                         }
                                         
-                                        $imageLinks = [];
+                                        $totalImages = count($verificationAddress->image_paths);
+                                        return "Total Images: {$totalImages}";
+                                    }),
+                                
+                                Placeholder::make('address_image_details')
+                                    ->label('Image Details')
+                                    ->content(function ($record) {
+                                        if (!$record || !$record->user || !$record->user->verificationAddress) {
+                                            return 'No address verification submitted';
+                                        }
+                                        
+                                        $verificationAddress = $record->user->verificationAddress;
+                                        if (!$verificationAddress->image_paths || empty($verificationAddress->image_paths)) {
+                                            return 'No images uploaded';
+                                        }
+                                        
+                                        $imageDetails = [];
                                         foreach ($verificationAddress->image_paths as $index => $imagePath) {
-                                            $path = storage_path('app/private/' . $imagePath);
-                                            if (file_exists($path)) {
-                                                $size = filesize($path);
+                                            if (Storage::disk('hetzner')->exists($imagePath)) {
+                                                $size = Storage::disk('hetzner')->size($imagePath);
                                                 $sizeFormatted = $size > 1024 * 1024 ? round($size / (1024 * 1024), 2) . ' MB' : round($size / 1024, 2) . ' KB';
-                                                $imageLinks[] = "Image " . ($index + 1) . ": {$sizeFormatted} - Click 'View Image " . ($index + 1) . "' to open";
+                                                $imageDetails[] = "Image " . ($index + 1) . ": {$sizeFormatted}";
                                             }
                                         }
                                         
-                                        return count($imageLinks) . " images uploaded:\n" . implode("\n", $imageLinks);
+                                        return empty($imageDetails) ? 'No valid images found' : implode(', ', $imageDetails);
                                     }),
                                 
                                 // Static actions for first few images (simplified approach)
@@ -456,12 +611,12 @@ class UserVerificationResource extends Resource
                                         ->color('primary')
                                         ->url(function ($record) {
                                             if ($record && $record->user && $record->user->verificationAddress && isset($record->user->verificationAddress->image_paths[0])) {
-                                                return route('admin.files', ['filename' => $record->user->verificationAddress->image_paths[0]]);
+                                                return route('admin.verification-files', ['filename' => $record->user->verificationAddress->image_paths[0]]);
                                             }
                                             return '#';
                                         })
                                         ->openUrlInNewTab()
-                                        ->visible(fn ($record) => $record && $record->user && $record->user->verificationAddress && isset($record->user->verificationAddress->image_paths[0])),
+                                        ->visible(fn ($record) => $record && $record->user && $record->user->verificationAddress && isset($record->user->verificationAddress->image_paths[0]) && Storage::disk('hetzner')->exists($record->user->verificationAddress->image_paths[0])),
                                     
                                     Action::make('view_address_image_2')
                                         ->label('View Image 2')
@@ -469,12 +624,12 @@ class UserVerificationResource extends Resource
                                         ->color('primary')
                                         ->url(function ($record) {
                                             if ($record && $record->user && $record->user->verificationAddress && isset($record->user->verificationAddress->image_paths[1])) {
-                                                return route('admin.files', ['filename' => $record->user->verificationAddress->image_paths[1]]);
+                                                return route('admin.verification-files', ['filename' => $record->user->verificationAddress->image_paths[1]]);
                                             }
                                             return '#';
                                         })
                                         ->openUrlInNewTab()
-                                        ->visible(fn ($record) => $record && $record->user && $record->user->verificationAddress && isset($record->user->verificationAddress->image_paths[1])),
+                                        ->visible(fn ($record) => $record && $record->user && $record->user->verificationAddress && isset($record->user->verificationAddress->image_paths[1]) && Storage::disk('hetzner')->exists($record->user->verificationAddress->image_paths[1])),
                                     
                                     Action::make('view_address_image_3')
                                         ->label('View Image 3')
@@ -482,12 +637,12 @@ class UserVerificationResource extends Resource
                                         ->color('primary')
                                         ->url(function ($record) {
                                             if ($record && $record->user && $record->user->verificationAddress && isset($record->user->verificationAddress->image_paths[2])) {
-                                                return route('admin.files', ['filename' => $record->user->verificationAddress->image_paths[2]]);
+                                                return route('admin.verification-files', ['filename' => $record->user->verificationAddress->image_paths[2]]);
                                             }
                                             return '#';
                                         })
                                         ->openUrlInNewTab()
-                                        ->visible(fn ($record) => $record && $record->user && $record->user->verificationAddress && isset($record->user->verificationAddress->image_paths[2])),
+                                        ->visible(fn ($record) => $record && $record->user && $record->user->verificationAddress && isset($record->user->verificationAddress->image_paths[2]) && Storage::disk('hetzner')->exists($record->user->verificationAddress->image_paths[2])),
                                 ]),
                             ])
                             ->visible(fn ($record) => $record->user && $record->user->verificationAddress),
@@ -507,8 +662,21 @@ class UserVerificationResource extends Resource
                                 
                                 $levelMatch = $currentLevel === $calculatedLevel ? '✅' : '⚠️';
                                 
-                                return "Current Level: {$currentLevel}\nCalculated Level: {$calculatedLevel}\nStatus: {$levelMatch} " . 
-                                       ($currentLevel === $calculatedLevel ? 'Levels match' : 'Levels do not match - sync needed');
+                                return $levelMatch . ' ' . ($currentLevel === $calculatedLevel ? 'Levels match' : 'Levels do not match - sync needed');
+                            }),
+                        
+                        Placeholder::make('current_level')
+                            ->label('Current Level')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user) return 'No user record';
+                                return $record->user->user_level;
+                            }),
+                        
+                        Placeholder::make('calculated_level')
+                            ->label('Calculated Level')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user) return 'No user record';
+                                return $record->user_level;
                             }),
                         
                         Actions::make([

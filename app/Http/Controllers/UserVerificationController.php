@@ -131,10 +131,10 @@ class UserVerificationController extends Controller
             }
 
             // Store passport image
-            $frontPath = $request->file('id_front')->store('id-documents', 'private');
+            $frontPath = $request->file('id_front')->store('id-documents', 'hetzner');
 
             // Store selfie video
-            $videoPath = $request->file('selfie_video')->store('selfie-videos', 'private');
+            $videoPath = $request->file('selfie_video')->store('selfie-videos', 'hetzner');
 
             $verification->update([
                 'id_type' => 'passport',
@@ -157,7 +157,7 @@ class UserVerificationController extends Controller
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            
+
             return back()->withErrors(['error' => 'Verification submission failed: ' . $e->getMessage()]);
         }
     }
@@ -182,11 +182,11 @@ class UserVerificationController extends Controller
         }
 
         // Store ID images
-        $frontPath = $request->file('id_front')->store('id-documents', 'private');
-        $backPath = $request->file('id_back')->store('id-documents', 'private');
+        $frontPath = $request->file('id_front')->store('id-documents', 'hetzner');
+        $backPath = $request->file('id_back')->store('id-documents', 'hetzner');
 
         // Store selfie video
-        $videoPath = $request->file('selfie_video')->store('selfie-videos', 'private');
+        $videoPath = $request->file('selfie_video')->store('selfie-videos', 'hetzner');
 
         $verification->update([
             'id_type' => 'national_id',
@@ -222,11 +222,11 @@ class UserVerificationController extends Controller
         }
 
         // Store license images
-        $frontPath = $request->file('id_front')->store('id-documents', 'private');
-        $backPath = $request->file('id_back')->store('id-documents', 'private');
+        $frontPath = $request->file('id_front')->store('id-documents', 'hetzner');
+        $backPath = $request->file('id_back')->store('id-documents', 'hetzner');
 
         // Store selfie video
-        $videoPath = $request->file('selfie_video')->store('selfie-videos', 'private');
+        $videoPath = $request->file('selfie_video')->store('selfie-videos', 'hetzner');
 
         $verification->update([
             'id_type' => 'driver_license',
