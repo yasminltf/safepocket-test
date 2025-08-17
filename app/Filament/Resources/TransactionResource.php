@@ -11,6 +11,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Infolists;
 use Filament\Infolists\Infolist;
+
 use Illuminate\Database\Eloquent\Builder;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\Filter;
@@ -523,72 +524,201 @@ class TransactionResource extends Resource
                             }),
                         Infolists\Components\TextEntry::make('transaction_files')
                             ->label('Transaction Files')
-                            ->html()
-                            ->getStateUsing(function ($record) {
-                                if (!$record->product || !$record->product->description) {
-                                    return '<span class="text-gray-500">No files attached</span>';
+                            ->formatStateUsing(function ($state, $record) {
+                                if (!$state || empty($state)) {
+                                    return 'No files attached';
                                 }
                                 
-                                $description = $record->product->description;
-                                $filesMatch = preg_match('/Files: (\[.*\])/', $description, $matches);
-                                
-                                if (!$filesMatch) {
-                                    return '<span class="text-gray-500">No files attached</span>';
+                                $files = json_decode($state, true);
+                                if (!$files || !is_array($files)) {
+                                    return 'No files attached';
                                 }
                                 
-                                try {
-                                    $files = json_decode($matches[1], true);
-                                    if (empty($files)) {
-                                        return '<span class="text-gray-500">No files attached</span>';
-                                    }
-                                    
-                                    $html = '<div class="space-y-3">';
-                                    foreach ($files as $file) {
+                                $fileLinks = [];
+                                foreach ($files as $file) {
+                                    if (isset($file['path'])) {
                                         $fileName = basename($file['path']);
-                                        $isImage = str_starts_with($file['mime_type'] ?? '', 'image/');
-                                        
-                                        if ($isImage) {
-                                            // For images, show thumbnail with preview and download
-                                            $previewUrl = '/admin/transaction-files/' . urlencode($fileName);
-                                            $downloadUrl = '/admin/transaction-files/' . urlencode($fileName) . '?download=1';
-                                            
-                                            $html .= '<div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">';
-                                            $html .= '<div class="w-16 h-16 rounded-lg overflow-hidden bg-gray-200">';
-                                            $html .= '<img src="' . $previewUrl . '" alt="' . htmlspecialchars($file['name']) . '" class="w-full h-full object-cover" />';
-                                            $html .= '</div>';
-                                            $html .= '<div class="flex-1">';
-                                            $html .= '<div class="font-medium text-gray-900">' . htmlspecialchars($file['name']) . '</div>';
-                                            $html .= '<div class="text-sm text-gray-500">' . number_format($file['size'] / 1024, 1) . ' KB</div>';
-                                            $html .= '</div>';
-                                            $html .= '<div class="flex gap-2">';
-                                            $html .= '<a href="' . $previewUrl . '" target="_blank" class="px-3 py-2 text-sm bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors">Preview</a>';
-                                            $html .= '<a href="' . $downloadUrl . '" class="px-3 py-2 text-sm bg-green-500 text-white rounded hover:bg-green-600 transition-colors">Download</a>';
-                                            $html .= '</div>';
-                                            $html .= '</div>';
-                                        } else {
-                                            // For other files, show download only
-                                            $downloadUrl = '/admin/transaction-files/' . urlencode($fileName) . '?download=1';
-                                            
-                                            $html .= '<div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">';
-                                            $html .= '<div class="w-16 h-16 rounded-lg bg-gray-200 flex items-center justify-center">';
-                                            $html .= '<svg class="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>';
-                                            $html .= '</div>';
-                                            $html .= '<div class="flex-1">';
-                                            $html .= '<div class="font-medium text-gray-900">' . htmlspecialchars($file['name']) . '</div>';
-                                            $html .= '<div class="text-sm text-gray-500">' . number_format($file['size'] / 1024, 1) . ' KB</div>';
-                                            $html .= '</div>';
-                                            $html .= '<a href="' . $downloadUrl . '" class="px-3 py-2 text-sm bg-green-500 text-white rounded hover:bg-green-600 transition-colors">Download</a>';
-                                            $html .= '</div>';
-                                        }
+                                        $fileUrl = '/admin/transaction-files/' . urlencode($fileName);
+                                        $fileLinks[] = "<a href='{$fileUrl}' target='_blank' class='text-blue-600 hover:text-blue-800 underline'>{$fileName}</a>";
                                     }
-                                    $html .= '</div>';
-                                    
-                                    return $html;
-                                } catch (Exception $e) {
-                                    return '<span class="text-red-500">Error parsing files</span>';
                                 }
+                                
+                                return empty($fileLinks) ? 'No files attached' : implode('<br>', $fileLinks);
                             })
+                            ->html()
                             ->columnSpanFull(),
+                    ])
+                    ->collapsible()
+                    ->collapsed(),
+
+                Infolists\Components\Section::make('Financial Information')
+                    ->schema([
+                        Infolists\Components\Grid::make(2)
+                            ->schema([
+                                Infolists\Components\TextEntry::make('product.price')
+                                    ->label('Product Price')
+                                    ->money('EUR')
+                                    ->color('success')
+                                    ->weight(FontWeight::Bold),
+                                
+                                Infolists\Components\TextEntry::make('shipping_cost')
+                                    ->label('Shipping Cost')
+                                    ->getStateUsing(function ($record) {
+                                        if (!$record->shippingCompany && !$record->deliveryDetails?->shippingCompany) {
+                                            return 'No shipping company selected';
+                                        }
+                                        
+                                        $shippingCompany = $record->shippingCompany ?? $record->deliveryDetails?->shippingCompany;
+                                        return $shippingCompany ? '€' . number_format($shippingCompany->price, 2) : 'Not set';
+                                    })
+                                    ->color('info'),
+                                
+                                Infolists\Components\TextEntry::make('shipping_cost_on')
+                                    ->label('Shipping Paid By')
+                                    ->formatStateUsing(function ($state) {
+                                        if (!$state) return 'Not specified';
+                                        return ucfirst($state);
+                                    })
+                                    ->color('warning'),
+                                
+                                Infolists\Components\TextEntry::make('buyer_discount_percent')
+                                    ->label('Buyer Discount')
+                                    ->formatStateUsing(function ($state) {
+                                        if (!$state || $state == 0) return 'No discount';
+                                        return $state . '%';
+                                    })
+                                    ->color(function ($state) {
+                                        return $state && $state > 0 ? 'success' : 'gray';
+                                    }),
+                            ]),
+                        
+                        Infolists\Components\Grid::make(2)
+                            ->schema([
+                                Infolists\Components\TextEntry::make('buyer_commission')
+                                    ->label('Buyer Commission')
+                                    ->getStateUsing(function ($record) {
+                                        if (!$record->product) return 'N/A';
+                                        
+                                        $amount = (float) $record->product->price;
+                                        $transactionDate = $record->created_at;
+                                        
+                                        // Calculate buyer commission using the service
+                                        $buyerCommission = \App\Services\CommissionService::calculateBuyerCommissionForDate($amount, $transactionDate);
+                                        
+                                        // Apply buyer discount if exists
+                                        if ($record->buyer_discount_percent > 0) {
+                                            $discount = $buyerCommission * ($record->buyer_discount_percent / 100);
+                                            $buyerCommission = $buyerCommission - $discount;
+                                        }
+                                        
+                                        return '€' . number_format($buyerCommission, 2);
+                                    })
+                                    ->color('danger'),
+                                
+                                Infolists\Components\TextEntry::make('seller_commission')
+                                    ->label('Seller Commission')
+                                    ->getStateUsing(function ($record) {
+                                        if (!$record->product) return 'N/A';
+                                        
+                                        $amount = (float) $record->product->price;
+                                        $transactionDate = $record->created_at;
+                                        
+                                        // Calculate seller commission using the service
+                                        $sellerCommission = \App\Services\CommissionService::calculateSellerCommissionForDate($amount, $transactionDate);
+                                        
+                                        // Apply seller discount if exists
+                                        if ($record->seller_discount_percent > 0) {
+                                            $discount = $sellerCommission * ($record->seller_discount_percent / 100);
+                                            $sellerCommission = $sellerCommission - $discount;
+                                        }
+                                        
+                                        return '€' . number_format($sellerCommission, 2);
+                                    })
+                                    ->color('danger'),
+                                
+                                Infolists\Components\TextEntry::make('buyer_total')
+                                    ->label('Buyer Total Payment')
+                                    ->getStateUsing(function ($record) {
+                                        if (!$record->product) return 'N/A';
+                                        
+                                        $productPrice = (float) $record->product->price;
+                                        $shippingCompany = $record->shippingCompany ?? $record->deliveryDetails?->shippingCompany;
+                                        $shippingCost = $shippingCompany ? (float) $shippingCompany->price : 0;
+                                        $transactionDate = $record->created_at;
+                                        
+                                        // Calculate buyer commission
+                                        $buyerCommission = \App\Services\CommissionService::calculateBuyerCommissionForDate($productPrice, $transactionDate);
+                                        if ($record->buyer_discount_percent > 0) {
+                                            $discount = $buyerCommission * ($record->buyer_discount_percent / 100);
+                                            $buyerCommission = $buyerCommission - $discount;
+                                        }
+                                        
+                                        $total = $productPrice + $buyerCommission;
+                                        
+                                        // Add shipping if buyer pays
+                                        if ($record->shipping_cost_on === 'buyer') {
+                                            $total += $shippingCost;
+                                        }
+                                        
+                                        return '€' . number_format($total, 2);
+                                    })
+                                    ->color('success')
+                                    ->weight(FontWeight::Bold),
+                                
+                                Infolists\Components\TextEntry::make('seller_payout')
+                                    ->label('Seller Receives')
+                                    ->getStateUsing(function ($record) {
+                                        if (!$record->product) return 'N/A';
+                                        
+                                        $productPrice = (float) $record->product->price;
+                                        $shippingCompany = $record->shippingCompany ?? $record->deliveryDetails?->shippingCompany;
+                                        $shippingCost = $shippingCompany ? (float) $shippingCompany->price : 0;
+                                        $transactionDate = $record->created_at;
+                                        
+                                        // Calculate seller commission
+                                        $sellerCommission = \App\Services\CommissionService::calculateSellerCommissionForDate($productPrice, $transactionDate);
+                                        if ($record->seller_discount_percent > 0) {
+                                            $discount = $sellerCommission * ($record->seller_discount_percent / 100);
+                                            $sellerCommission = $sellerCommission - $discount;
+                                        }
+                                        
+                                        $sellerReceives = $productPrice - $sellerCommission;
+                                        
+                                        // Add shipping cost if buyer paid for shipping
+                                        if ($record->shipping_cost_on === 'buyer') {
+                                            $sellerReceives += $shippingCost;
+                                        }
+                                        
+                                        return '€' . number_format($sellerReceives, 2);
+                                    })
+                                    ->color('success')
+                                    ->weight(FontWeight::Bold),
+                            ]),
+                        
+                        Infolists\Components\Grid::make(2)
+                            ->schema([
+                                Infolists\Components\TextEntry::make('platform_fee_rate')
+                                    ->label('Platform Fee Rate')
+                                    ->getStateUsing(function ($record) {
+                                        if (!$record->product) return 'N/A';
+                                        
+                                        $amount = (float) $record->product->price;
+                                        $transactionDate = $record->created_at;
+                                        
+                                        $rate = \App\Models\CommissionConfig::getPlatformFeeRateForDate($amount, $transactionDate);
+                                        return number_format($rate * 100, 2) . '%';
+                                    })
+                                    ->color('info'),
+                                
+                                Infolists\Components\TextEntry::make('fee_paid_by')
+                                    ->label('Fee Paid By')
+                                    ->getStateUsing(function ($record) {
+                                        $transactionDate = $record->created_at;
+                                        $feePaidBy = \App\Models\FeeDeductionConfig::getFeePaidByForDate($transactionDate);
+                                        return ucfirst($feePaidBy);
+                                    })
+                                    ->color('warning'),
+                            ]),
                     ])
                     ->collapsible()
                     ->collapsed(),
