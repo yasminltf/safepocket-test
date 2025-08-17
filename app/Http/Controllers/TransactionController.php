@@ -26,6 +26,7 @@ use App\Services\CommissionService;
 use App\Services\TransactionHistoryService;
 use App\TransactionStatus;
 use App\Traits\NotificationService;
+use App\TransactionDeadlineService;
 
 class TransactionController extends Controller
 {
@@ -333,11 +334,30 @@ class TransactionController extends Controller
                 'shipping_cost_on' => $validated['delivery']['shipping']['payer'],
                 'shipping_time' => $timeToPostHours,
                 'offer_deadline' => $timeToConfirmHours,
-                'confirmation_deadline' => $confirmationDeadline,
-                'payment_deadline' => $paymentDeadline,
                 'buyer_discount_percent' => $discountPercentages['buyer_discount_percent'],
                 'seller_discount_percent' => $discountPercentages['seller_discount_percent'],
             ]);
+
+            // Create deadlines using the new service
+            $deadlineData = [];
+            
+            // Add confirmation deadline
+            if ($validated['parties']['isPublic']) {
+                $deadlineData['confirmation'] = '168h'; // 1 week for public transactions
+            } else {
+                $deadlineData['confirmation'] = $validated['delivery']['timeToConfirm'];
+            }
+            
+            // Add payment deadline for seller-created transactions
+            if ($validated['parties']['role'] === 'seller' && !empty($validated['delivery']['paymentDeadline'])) {
+                $deadlineData['payment'] = $validated['delivery']['paymentDeadline'];
+            }
+            
+            // Add shipping deadline
+            $deadlineData['shipping'] = $validated['delivery']['shipping']['timeToPost'];
+            
+            // Create all deadlines
+            \App\TransactionDeadlineService::createDeadlines($transaction, $deadlineData);
 
             // Auto-confirm for the creator
             if ($validated['parties']['role'] === 'buyer') {
@@ -2052,7 +2072,7 @@ class TransactionController extends Controller
             'created_at' => $transaction->created_at->format('Y-m-d H:i'),
             'createdBy' => $transaction->created_by_user_id,
             'currentUserId' => $user->id,
-            'confirmation_deadline' => $transaction->confirmation_deadline?->format('H:i'),
+            'deadlines' => TransactionDeadlineService::getDeadlineStatus($transaction),
             'confirmedUsers' => array_filter([
                 $transaction->buyer_confirmed_at ? $transaction->buyer_id : null,
                 $transaction->seller_confirmed_at ? $transaction->seller_id : null,

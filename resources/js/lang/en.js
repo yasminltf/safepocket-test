@@ -1067,6 +1067,10 @@ export default {
                 timeToConfirmDescription: "Please Specify The Time Left To Confirm.",
                 paymentDeadline: "Payment Deadline",
                 paymentDeadlineDescription: "Please Specify The Time Buyer Has To Pay.",
+                shippingDeadline: "Shipping Deadline",
+                shippingDeadlineDescription: "Please Specify The Time Seller Has To Ship.",
+                deliveryDeadline: "Delivery Deadline",
+                deliveryDeadlineDescription: "Please Specify The Expected Delivery Time.",
                 description: "Description & File",
                 descriptionDescription: "Please Add Description & Files.",
                 descriptionAdded: "Description Added",
@@ -1150,6 +1154,18 @@ export default {
             edit: "Edit Transaction",
             close: "Close Transaction",
             history: "Transaction History"
+        },
+        deadlines: {
+            title: "Transaction Deadlines",
+            confirmation: "Confirmation Deadline",
+            payment: "Payment Deadline",
+            shipping: "Shipping Deadline",
+            delivery: "Delivery Deadline",
+            expired: "Expired",
+            remaining: "Remaining",
+            overdue: "Overdue",
+            tomorrowAt: "Tomorrow at {time}",
+            at: "at"
         },
         history: {
             title: "Transaction History",

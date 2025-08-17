@@ -3,6 +3,9 @@ import Icon from '@/Components/Icon.vue';
 import { computed } from 'vue';
 import { usePage, router } from '@inertiajs/vue3';
 import axios from 'axios';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = defineProps({
     transaction: {
@@ -49,7 +52,17 @@ const shouldShowActionButtons = () => {
 
 // Get deadline for delivery step
 const getStepDeadline = () => {
-    return '20:00'; // This would come from delivery deadline
+    // Use the new deadline system if available
+    if (props.transaction.deadlines?.delivery) {
+        const deadline = props.transaction.deadlines.delivery;
+        if (deadline.is_expired) {
+            return t('transaction.deadlines.expired');
+        }
+        return deadline.remaining_time;
+    }
+    
+    // Fallback to hardcoded value
+    return '20:00';
 };
 
 // Handle delivery confirmation

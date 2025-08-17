@@ -86,6 +86,16 @@ const getPaymentStatusClass = () => {
 
 // Get deadline for payment step
 const getStepDeadline = () => {
+    // Use the new deadline system if available
+    if (props.transaction.deadlines?.payment) {
+        const deadline = props.transaction.deadlines.payment;
+        if (deadline.is_expired) {
+            return t('transaction.deadlines.expired');
+        }
+        return deadline.remaining_time;
+    }
+    
+    // Fallback to old system
     return props.transaction.confirmation_deadline || '16:50';
 };
 

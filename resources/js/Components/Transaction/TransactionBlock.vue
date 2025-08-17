@@ -4,6 +4,7 @@ import ConfirmationStep from './Steps/ConfirmationStep.vue';
 import PaymentStep from './Steps/PaymentStep.vue';
 import ShippingStep from './Steps/ShippingStep.vue';
 import DeliveryStep from './Steps/DeliveryStep.vue';
+
 import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
 import TransactionFilesPopup from '@/Components/Popups/Transaction/TransactionFilesPopup.vue';
 import OpenDisputeModal from '@/Components/Modals/OpenDisputeModal.vue';
@@ -487,6 +488,8 @@ const getStatusIcon = (status) => {
                             <span>{{ $t('transaction.description') }} & {{ $t('transaction.files.title') }}</span>
                         </button>
                     </div>
+
+
 
                     <!-- Payment Summary (For buyers and sellers when shipping is paid by buyer) -->
                     <div v-if="paymentBreakdown" class="mt-3 p-3 bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-lg">

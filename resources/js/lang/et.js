@@ -1063,6 +1063,10 @@ export default {
                 timeToConfirmDescription: "Palun täpsustage kinnitamiseks jäänud aeg.",
                 paymentDeadline: "Maksetähtaeg",
                 paymentDeadlineDescription: "Palun täpsustage aeg, mis ostjal on maksmiseks.",
+                shippingDeadline: "Saatmise tähtaeg",
+                shippingDeadlineDescription: "Palun täpsustage aeg, mis müüjal on saadetise saatmiseks.",
+                deliveryDeadline: "Kohaletoimetamise tähtaeg",
+                deliveryDeadlineDescription: "Palun täpsustage oodatav kohaletoimetamise aeg.",
                 description: "Kirjeldus ja fail",
                 descriptionDescription: "Palun lisage kirjeldus ja failid.",
                 descriptionAdded: "Kirjeldus lisatud",
@@ -1146,6 +1150,18 @@ export default {
             edit: "Muuda tehingut",
             close: "Sule tehing",
             history: "Tehingute ajalugu"
+        },
+        deadlines: {
+            title: "Tehingu tähtajad",
+            confirmation: "Kinnitamise tähtaeg",
+            payment: "Makse tähtaeg",
+            shipping: "Saatmise tähtaeg",
+            delivery: "Kohaletoimetamise tähtaeg",
+            expired: "Aegunud",
+            remaining: "Jäänud",
+            overdue: "Üle aja",
+            tomorrowAt: "Homme kell {time}",
+            at: "kell"
         },
         history: {
             title: "Tehingute ajalugu",

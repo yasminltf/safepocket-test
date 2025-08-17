@@ -97,7 +97,17 @@ const shouldShowAddressArrow = () => {
 
 // Get deadline for shipping step
 const getStepDeadline = () => {
-    return '18:30'; // This would come from shipping deadline
+    // Use the new deadline system if available
+    if (props.transaction.deadlines?.shipping) {
+        const deadline = props.transaction.deadlines.shipping;
+        if (deadline.is_expired) {
+            return t('transaction.deadlines.expired');
+        }
+        return deadline.remaining_time;
+    }
+    
+    // Fallback to hardcoded value
+    return '18:30';
 };
 
 // Handle shipping modal

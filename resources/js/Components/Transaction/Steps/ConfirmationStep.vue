@@ -121,6 +121,63 @@ const shouldShowConfirmationButton = () => {
 
 // Get deadline for confirmation step
 const getStepDeadline = () => {
+    // Use the new deadline system if available
+    if (props.transaction.deadlines?.confirmation) {
+        const deadline = props.transaction.deadlines.confirmation;
+        if (deadline.is_expired) {
+            return t('transaction.deadlines.expired');
+        }
+        return deadline.remaining_time;
+    }
+    
+    // Fallback to old system
+    return props.transaction.confirmation_deadline || '16:50';
+};
+
+// Get user-friendly deadline for popup display
+const getUserFriendlyDeadline = () => {
+    // Use the new deadline system if available
+    if (props.transaction.deadlines?.confirmation) {
+        const deadline = props.transaction.deadlines.confirmation;
+        if (deadline.is_expired) {
+            return t('transaction.deadlines.expired');
+        }
+        
+        const deadlineDate = new Date(deadline.deadline);
+        const now = new Date();
+        const diffInHours = Math.floor((deadlineDate - now) / (1000 * 60 * 60));
+        
+        if (diffInHours < 24) {
+            // Less than 24 hours: show time like "10:21 AM"
+            return deadlineDate.toLocaleTimeString([], { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+            });
+        } else if (diffInHours < 48) {
+            // 1-2 days: show "Tomorrow at 10:21 AM"
+            return t('transaction.deadlines.tomorrowAt', { 
+                time: deadlineDate.toLocaleTimeString([], { 
+                    hour: 'numeric', 
+                    minute: '2-digit',
+                    hour12: true 
+                })
+            });
+        } else {
+            // More than 2 days: show full date like "Friday, August 21st at 10:21 AM"
+            return deadlineDate.toLocaleDateString([], { 
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric'
+            }) + ' ' + t('transaction.deadlines.at') + ' ' + deadlineDate.toLocaleTimeString([], { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+            });
+        }
+    }
+    
+    // Fallback to old system
     return props.transaction.confirmation_deadline || '16:50';
 };
 
@@ -429,9 +486,9 @@ const canExpandStep = () => {
         <!-- Confirmation Modal -->
         <ConfirmationPopup
             :show="showConfirmationModal"
-            :time="transaction.confirmation_deadline || '16:50'"
+            :time="getUserFriendlyDeadline()"
             :title="$t('chat.popups.confirmation.title')"
-            :message="$t('chat.popups.confirmation.message', { time: transaction.confirmation_deadline || '16:50' })"
+            :message="$t('chat.popups.confirmation.message', { time: getUserFriendlyDeadline() })"
             :confirm-text="$t('chat.popups.confirmation.confirm')"
             :refuse-text="$t('chat.popups.confirmation.refuse')"
             @close="closeConfirmationModal"
