@@ -79,16 +79,38 @@ const totalAmount = computed(() => {
 });
 
 const timeLeftToConfirm = computed(() => {
-    return props.transaction.timeLeftToConfirm || '4h';
+    // Use the new deadline system if available
+    if (props.transaction.deadlines?.confirmation) {
+        const deadline = props.transaction.deadlines.confirmation;
+        if (deadline.is_expired) {
+            return '0h';
+        }
+        return deadline.remaining_time;
+    }
+    
+    // Fallback to old system
+    return props.transaction.timeLeftToConfirm || props.transaction.paymentBreakdown?.timeLeftToConfirm || '4h';
 });
 
 const deliveryTimeToPost = computed(() => {
-    return props.transaction.deliveryTimeToPost || '2h';
+    // Use the new deadline system if available
+    if (props.transaction.deadlines?.shipping) {
+        const deadline = props.transaction.deadlines.shipping;
+        if (deadline.is_expired) {
+            return '0h';
+        }
+        return deadline.remaining_time;
+    }
+    
+    // Fallback to old system
+    return props.transaction.deliveryTimeToPost || props.transaction.paymentBreakdown?.deliveryTimeToPost || '2h';
 });
 
 const shippingCostPayer = computed(() => {
-    return props.transaction.shippingCostOn || 'buyer';
+    return props.transaction.shippingCostOn || props.transaction.paymentBreakdown?.shippingPaidBy || 'buyer';
 });
+
+
 
 const isCurrentUserPayingShipping = computed(() => {
     // For public transactions, we need to check if the current user is the buyer
@@ -283,6 +305,8 @@ const formatPrice = (price) => {
                         </div>
                     </div>
 
+
+
                     <!-- Shipping Details -->
                     <div class="space-y-3">
                         <div class="flex items-center gap-3">
@@ -313,6 +337,8 @@ const formatPrice = (price) => {
                                 {{ deliveryTimeToPost }}
                             </span>
                         </div>
+
+
 
                         <!-- Shipping Cost Responsibility -->
                         <div class="flex items-center justify-between border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
