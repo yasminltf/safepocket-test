@@ -345,7 +345,7 @@ Route::get('/admin-files/{filename}', function ($filename) {
         'Content-Type' => $contentType,
         'Content-Disposition' => 'inline; filename="' . basename($filename) . '"'
     ]);
-})->where('filename', '.*')->name('admin.files');
+})->where('filename', '.*')->name('admin.files.serve');
 
 
 
