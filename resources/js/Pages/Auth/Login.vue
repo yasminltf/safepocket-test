@@ -400,21 +400,33 @@ const handleFacebookAuth = () => {
                 <!-- Signup Form -->
                 <div v-else>
                     <form @submit.prevent="signupSubmit" class="space-y-4 sm:space-y-6">
-                        <TextInput
-                            v-model="signupForm.email"
-                            label="Email"
-                            type="email"
-                            placeholder="Enter your email"
-                            icon="Message-3"
-                            required
-                            :error="signupForm.errors.email"
-                        />
+                        <!-- Email Field -->
+                        <div class="space-y-1 sm:space-y-2">
+                            <label class="block text-ex-black1 dark:text-ex-white text-base sm:text-lg">Email</label>
+                            <div class="relative">
+                                <div class="absolute left-4 top-1/2 -translate-y-1/2">
+                                    <div class="text-ex-gray5 mt-1">
+                                        <Icon name="Message-3" size="2xl" />
+                                    </div>
+                                </div>
+                                <input 
+                                    v-model="signupForm.email" 
+                                    type="email" 
+                                    placeholder="Enter your email" 
+                                    class="w-full bg-ex-gray0 dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-4 py-3 sm:py-4 placeholder-ex-gray5 border border-ex-gray3 dark:border-ex-black1 focus:outline-none focus:border-ex-info"
+                                    required
+                                />
+                            </div>
+                            <div v-if="signupForm.errors.email" class="text-ex-error text-sm mt-1">
+                                {{ Array.isArray(signupForm.errors.email) ? signupForm.errors.email[0] : signupForm.errors.email }}
+                            </div>
+                        </div>
                         <!-- Password Field -->
                         <div class="space-y-1 sm:space-y-2">
                             <label class="block text-ex-black1 dark:text-ex-white text-base sm:text-lg">{{ lang.settings.password }}</label>
                             <div class="relative">
                                 <div class="absolute left-4 top-1/2 -translate-y-1/2">
-                                    <div class="text-ex-gray5">
+                                    <div class="text-ex-gray5 mt-1">
                                         <Icon name="lock-7" size="2xl" />
                                     </div>
                                 </div>
@@ -444,7 +456,7 @@ const handleFacebookAuth = () => {
                             <label class="block text-ex-black1 dark:text-ex-white text-base sm:text-lg">{{ lang.settings.confirmNewPassword }}</label>
                             <div class="relative">
                                 <div class="absolute left-4 top-1/2 -translate-y-1/2">
-                                    <div class="text-ex-gray5">
+                                    <div class="text-ex-gray5 mt-1">
                                         <Icon name="lock-7" size="2xl" />
                                     </div>
                                 </div>
