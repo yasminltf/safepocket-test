@@ -126,7 +126,7 @@ const handleTransactionUpdated = (updatedTransaction = null) => {
                             <span class="text-base sm:text-xl font-bold text-ex-black1 dark:text-dark-ex-black4">{{ $t('dashboard.transactions.noTransactions') }}</span>
                         </div>
                     </div>
-                    <Link v-if="transactionStats.total > 0" :href="route('transaction.index')" class="text-sm sm:text-base text-ex-gray0 hover:text-ex-white transition-colors">{{ $t('dashboard.transactions.seeDetails') }}</Link>
+                    <Link v-if="transactionStats.total > 0" :href="route('transaction.index')" class="text-sm sm:text-base dark:text-ex-gray0 text-ex-black1 hover:text-ex-white transition-colors">{{ $t('dashboard.transactions.seeDetails') }}</Link>
                 </div>
 
                 <div class="flex h-2 gap-2 rounded-full overflow-hidden mb-4 sm:mb-6">
@@ -173,7 +173,7 @@ const handleTransactionUpdated = (updatedTransaction = null) => {
             <div class="dark:bg-ex-black3 bg-ex-gray1 rounded-2xl p-4 sm:p-6">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center text-ex-gray0">
+                        <div class="w-8 h-8 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center dark:text-ex-gray0 text-ex-gray4">
                             <Icon name="Wallet-3" size="4xl" />
                         </div>
                         <div class="flex flex-col">
