@@ -140,14 +140,16 @@ const save = () => {
 
             <div>
                 <h3 class="text-xl font-bold mb-4">{{ t('transaction.deliveryTimeToPost') }}</h3>
-                <div class="flex gap-2 flex-nowrap overflow-x-scroll overflow-y-hidden scrollbar-hide scrollbar-transparent">
-                    <button v-for="time in deliveryTimes" :key="time"
-                        class=" px-6 py-4 rounded-xl text-center"
-                        :class="timeToPost === time ? 'bg-ex-black1 dark:bg-dark-ex-gray2 text-ex-white dark:text-dark-ex-black3' : 'bg-ex-gray2 dark:bg-dark-ex-gray1 text-ex-gray5 dark:text-dark-ex-gray5'"
-                        @click="timeToPost = time"
+                <div class="relative mx-1">
+                    <select 
+                        v-model="timeToPost"
+                        class="w-full px-4 py-4 rounded-xl border bg-ex-gray2 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-black3 appearance-none"
                     >
-                        {{ time }}
-                    </button>
+                        <option value="" disabled>{{ t('transaction.timeToPost') }}</option>
+                        <option v-for="time in deliveryTimes" :key="time" :value="time">
+                            {{ time }}
+                        </option>
+                    </select>
                 </div>
                 <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5 mt-2">{{ t('transaction.shippingPopup.shippingCostOnMe') }}</div>
             </div>

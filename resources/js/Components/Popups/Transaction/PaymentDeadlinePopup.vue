@@ -41,12 +41,17 @@ onMounted(() => {
     <BaseModal :show="show" title="Payment Deadline" subtitle="Please Select The Time Buyer Has To Pay."
         @update:show="$emit('close')">
         <div class="flex gap-2 flex-nowrap overflow-x-auto overflow-y-hidden scrollbar-hide scrollbar-transparent">
-            <button v-for="time in paymentDeadlineTimes" :key="time"
-                class=" px-6 py-4 rounded-xl text-center"
-                :class="selectedTime === time ? 'bg-ex-black1 dark:bg-dark-ex-gray2 text-ex-white dark:text-dark-ex-black3' : 'bg-ex-gray1 dark:bg-dark-ex-gray1 text-ex-gray5 dark:text-dark-ex-gray5'"
-                @click="selectedTime = time">
-                {{ time }}
-            </button>
+            <div class="relative w-full m-1">
+                <select 
+                    v-model="selectedTime"
+                    class="w-full px-4 py-4 rounded-xl border bg-ex-gray2 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-black3 appearance-none"
+                >
+                    <option value="" disabled>{{ t('transaction.selectPaymentDeadline') }}</option>
+                    <option v-for="time in paymentDeadlineTimes" :key="time" :value="time">
+                        {{ time }}
+                    </option>
+                </select>
+            </div>
         </div>
 
         <button @click="save"

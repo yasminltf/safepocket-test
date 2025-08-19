@@ -352,7 +352,7 @@ partiesData.value.seller = {
         :activeTab="currentStep"
         :backButtonRoute="$page.props.prevUrl || route('dashboard')"
     >
-        <div class="bg-ex-white dark:bg-dark-ex-gray1 text-ex-black1 dark:text-dark-ex-black1">
+        <div class="bg-ex-white dark:bg-dark-ex-gray1 text-ex-black1 dark:text-dark-ex-black1 min-h-screen">
             <!-- Content -->
             <div class="p-4 pb-32 lg:pb-20">
                 <!-- Product Step -->
