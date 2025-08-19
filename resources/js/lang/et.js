@@ -182,7 +182,21 @@ export default {
             female: "Naine",
             other: "Muu"
         },
-        support: "Tugi"
+        support: "Tugi",
+        verificationSuccess: {
+            title: "Kinnitamine õnnestus",
+            description: "Teie kasutajalevel on tõstetud tasemele {level}",
+            capabilities: "Te saate:",
+            capabilitiesList: {
+                canCreateTransactions: "Luua uusi tehinguid",
+                canJoinTransactions: "Liituda olemasolevate tehingutega",
+                canWithdrawFunds: "Välja võtta raha rahakotist",
+                maxTransactionAmount: "Maksimaalne tehingu summa {amount}",
+                maxOpenTransactions: "Maksimaalselt {count} avatud tehingut",
+                unlimitedTransactions: "Piiramatud avatud tehingud",
+                noAmountLimit: "Tehingu summa piirangut pole"
+            }
+        }
     },
     address: {
         addNew: "Lisa uus aadress",

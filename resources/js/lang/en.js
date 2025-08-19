@@ -182,7 +182,21 @@ export default {
             female: "Female",
             other: "Other"
         },
-        support: "Support"
+        support: "Support",
+        verificationSuccess: {
+            title: "Verification Successfully Confirmed",
+            description: "Your User Level Has Been Upgraded To {level}",
+            capabilities: "You Can:",
+            capabilitiesList: {
+                canCreateTransactions: "Can create new transactions",
+                canJoinTransactions: "Can join existing transactions",
+                canWithdrawFunds: "Can withdraw funds from wallet",
+                maxTransactionAmount: "Maximum transaction amount {amount}",
+                maxOpenTransactions: "Maximum {count} open transactions",
+                unlimitedTransactions: "Unlimited open transactions",
+                noAmountLimit: "No transaction amount limit"
+            }
+        }
     },
     address: {
         addNew: "Add New Address",

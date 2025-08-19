@@ -1644,5 +1644,19 @@ export default {
     },
     twoFactorVerification: "Двухфакторная аутентификация",
     codeExpiresIn: "Код истекает через",
-    resendCodeIn: "Отправить код повторно через"
+    resendCodeIn: "Отправить код повторно через",
+    verificationSuccess: {
+        title: "Верификация успешно подтверждена",
+        description: "Ваш уровень пользователя был повышен до {level}",
+        capabilities: "Вы можете:",
+        capabilitiesList: {
+            canCreateTransactions: "Создавать новые транзакции",
+            canJoinTransactions: "Присоединяться к существующим транзакциям",
+            canWithdrawFunds: "Выводить средства из кошелька",
+            maxTransactionAmount: "Максимальная сумма транзакции {amount}",
+            maxOpenTransactions: "Максимум {count} открытых транзакций",
+            unlimitedTransactions: "Неограниченное количество открытых транзакций",
+            noAmountLimit: "Нет ограничения на сумму транзакции"
+        }
+    }
 };
