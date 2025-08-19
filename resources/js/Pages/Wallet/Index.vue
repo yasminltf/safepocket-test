@@ -113,10 +113,10 @@ const handleTransactionClick = (transaction) => {
                 @toggle-menu="toggleMenu" 
             />
 
-        <div class="p-6 pt-28 bg-ex-gray0 dark:bg-ex-black4 min-h-screen">
+        <div class="p-4 sm:p-6 pt-24 sm:pt-28 bg-ex-gray0 dark:bg-ex-black4 min-h-screen">
             <!-- Balance Card -->
             <div
-                class="flex flex-col justify-center items-center bg-white dark:bg-dark-ex-white rounded-3xl p-6 mb-6 relative overflow-hidden">
+                class="flex flex-col justify-center items-center bg-white dark:bg-dark-ex-white rounded-3xl p-4 sm:p-6 mb-4 sm:mb-6 relative overflow-hidden">
                 <div class="animated-gradients opacity-10">
                     <div class="gradient-circle blue"></div>
                     <div class="gradient-circle green"></div>
@@ -124,30 +124,30 @@ const handleTransactionClick = (transaction) => {
                 </div>
                 <div class="relative z-10">
                     <div class="flex flex-col items-center justify-center">
-                        <h1 class="text-4xl text-ex-success font-bold">{{ $t('currency.euro') }}{{ balance }}</h1>
-                        <div class="flex items-center text-ex-black1 dark:text-ex-white mt-2 mb-6">
+                        <h1 class="text-3xl sm:text-4xl text-ex-success font-bold">{{ $t('currency.euro') }}{{ balance }}</h1>
+                        <div class="flex items-center text-ex-black1 dark:text-ex-white mt-2 mb-4 sm:mb-6">
                             <div class="text-ex-gray4 mt-1">
                                 <Icon name="Wallet" size="2xl" class="mr-2" />
                             </div>
-                            <p>{{ $t('wallet.index.availableBalance') }}</p>
+                            <p class="text-sm sm:text-base">{{ $t('wallet.index.availableBalance') }}</p>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-2 gap-3 sm:gap-4">
                         <div @click="handleWithdrawClick" 
                             :class="[
                                 canWithdraw ? 'bg-white dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 text-ex-error cursor-pointer hover:bg-ex-gray1 dark:hover:bg-ex-black2' : 'bg-ex-gray2 dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 text-ex-gray5 cursor-pointer hover:bg-ex-gray3 dark:hover:bg-ex-black1',
-                                'py-2 px-4 rounded-xl flex items-center justify-center transition-colors duration-200',
+                                'py-2 px-3 sm:px-4 rounded-xl flex items-center justify-center transition-colors duration-200',
                                 { 'opacity-50 cursor-not-allowed': isLoadingRequirements }
                             ]">
                             <Icon v-if="isLoadingRequirements" name="Loading-3" size="xl" class="mr-auto text-ex-gray5 animate-spin" />
                             <Icon v-else name="Arrow---Up" size="xl" :class="canWithdraw ? 'mr-auto text-ex-error dark:text-white' : 'mr-auto text-ex-gray5'" />
-                            <span class="ml-2">{{ $t('wallet.index.withdraw') }}</span>
+                            <span class="ml-2 text-sm sm:text-base">{{ $t('wallet.index.withdraw') }}</span>
                             <Icon v-if="!canWithdraw && !isLoadingRequirements" name="lock-7" size="sm" class="ml-2 text-ex-gray5" />
                         </div>
                         <Link :href="route('wallet.deposit')"
-                            class="bg-ex-success dark:bg-ex-success text-white py-2 px-4 rounded-xl flex items-center justify-center">
-                        <span>{{ $t('wallet.index.deposit') }}</span>
+                            class="bg-ex-success dark:bg-ex-success text-white py-2 px-3 sm:px-4 rounded-xl flex items-center justify-center">
+                        <span class="text-sm sm:text-base">{{ $t('wallet.index.deposit') }}</span>
                         <Icon name="Arrow---Down" size="xl" class="ml-2 text-white" />
                         </Link>
                     </div>
@@ -155,8 +155,8 @@ const handleTransactionClick = (transaction) => {
             </div>
 
             <!-- Transactions Section -->
-            <div v-if="transactions.length > 0" class="bg-white dark:bg-dark-ex-white rounded-3xl p-6">
-                <div class="flex justify-between items-center mb-6">
+            <div v-if="transactions.length > 0" class="bg-white dark:bg-dark-ex-white rounded-3xl p-4 sm:p-6">
+                <div class="flex justify-between items-center mb-4 sm:mb-6">
                     <div class="flex flex-row items-center justify-between w-full">
                         <div class="flex items-center">
                             <div class="text-ex-gray4 dark:text-ex-gray4">
@@ -166,7 +166,7 @@ const handleTransactionClick = (transaction) => {
                                 <Icon name="Arrow---Down" size="xl" class="ml-[-9px]" />
                             </div>
                         </div>
-                        <h2 class="text-ex-black1 dark:text-white text-lg">{{ $t('wallet.index.allTransactions') }}</h2>
+                        <h2 class="text-ex-black1 dark:text-white text-base sm:text-lg">{{ $t('wallet.index.allTransactions') }}</h2>
                         <div class="text-ex-gray5 dark:text-ex-gray5">
                             <Icon @click="toggleFilters" name="Filter-21" size="xl" class="ml-2" />
                         </div>
@@ -174,13 +174,13 @@ const handleTransactionClick = (transaction) => {
                 </div>
 
                 <!-- Pending Transactions -->
-                <div v-if="pendingTransactions.length > 0" class="mb-6">
-                    <h3 class="text-ex-warning mb-4">{{ $t('wallet.index.pendingTransactions') }}</h3>
-                    <div class="space-y-3">
+                <div v-if="pendingTransactions.length > 0" class="mb-4 sm:mb-6">
+                    <h3 class="text-ex-warning mb-3 sm:mb-4 text-sm sm:text-base">{{ $t('wallet.index.pendingTransactions') }}</h3>
+                    <div class="space-y-2 sm:space-y-3">
                         <div v-for="tx in pendingTransactions" :key="tx.id"
                             @click="handleTransactionClick(tx)"
-                            class="bg-ex-gray1 dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 p-4 rounded-2xl flex items-center cursor-pointer hover:bg-ex-gray2 dark:hover:bg-ex-black2 transition-colors duration-200">
-                            <span class="mr-4">
+                            class="bg-ex-gray1 dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 p-3 sm:p-4 rounded-2xl flex items-center cursor-pointer hover:bg-ex-gray2 dark:hover:bg-ex-black2 transition-colors duration-200">
+                            <span class="mr-3 sm:mr-4">
                                 <div v-if="tx.type === 'deposit' || tx.type === 'payment_received'" class="text-ex-warning">
                                     <Icon name="Arrow---Down" size="xl" />
                                 </div>
@@ -198,8 +198,8 @@ const handleTransactionClick = (transaction) => {
                                 </div>
                             </span>
                             <div class="flex-1">
-                                <div class="text-ex-black1 dark:text-ex-gray1 font-semibold">{{ tx.name }}</div>
-                                <div class="text-ex-gray5 dark:text-ex-gray5 text-sm">{{ tx.date }}</div>
+                                <div class="text-ex-black1 dark:text-ex-gray1 font-semibold text-sm sm:text-base">{{ tx.name }}</div>
+                                <div class="text-ex-gray5 dark:text-ex-gray5 text-xs sm:text-sm">{{ tx.date }}</div>
                                 
                                 <!-- Enhanced transaction details -->
                                 <div v-if="tx.transaction_ref" class="text-ex-gray4 dark:text-ex-gray4 text-xs mt-1">
@@ -222,26 +222,26 @@ const handleTransactionClick = (transaction) => {
                                 </div>
                             </div>
                             <div class="flex flex-col items-end">
-                                <span class="text-ex-gray5 dark:text-ex-gray5">
+                                <span class="text-ex-gray5 dark:text-ex-gray5 text-sm sm:text-base">
                                     {{ (tx.type === 'deposit' || tx.type === 'payment_received') ? '+' : '-' }} {{ $t('currency.euro') }}{{ Math.abs(parseFloat(tx.amount.replace(',', ''))) }}
                                 </span>
-                                <span class="text-ex-warning">{{ $t('wallet.index.pending') }}</span>
+                                <span class="text-ex-warning text-xs sm:text-sm">{{ $t('wallet.index.pending') }}</span>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div v-else class="p-4 flex flex-col gap-4 items-center justify-center text-ex-gray5 rounded-xl">
-                    <p>{{ $t('wallet.index.noPendingTransactions') }}</p>
+                <div v-else class="p-3 sm:p-4 flex flex-col gap-3 sm:gap-4 items-center justify-center text-ex-gray5 rounded-xl">
+                    <p class="text-sm sm:text-base">{{ $t('wallet.index.noPendingTransactions') }}</p>
                 </div>
 
                 <!-- Completed Transactions -->
                 <div v-if="completedTransactions.length > 0">
-                    <h3 class="text-ex-black1 dark:text-white mb-4">{{ $t('wallet.index.completedTransactions') }}</h3>
-                    <div class="space-y-3">
+                    <h3 class="text-ex-black1 dark:text-white mb-3 sm:mb-4 text-sm sm:text-base">{{ $t('wallet.index.completedTransactions') }}</h3>
+                    <div class="space-y-2 sm:space-y-3">
                         <div v-for="tx in completedTransactions" :key="tx.id"
                             @click="handleTransactionClick(tx)"
-                            class="bg-ex-gray1 dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 p-4 rounded-2xl flex items-center cursor-pointer hover:bg-ex-gray2 dark:hover:bg-ex-black2 transition-colors duration-200">
-                            <span class="mr-4">
+                            class="bg-ex-gray1 dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 p-3 sm:p-4 rounded-2xl flex items-center cursor-pointer hover:bg-ex-gray2 dark:hover:bg-ex-black2 transition-colors duration-200">
+                            <span class="mr-3 sm:mr-4">
                                 <div v-if="tx.type === 'deposit' || tx.type === 'payment_received' || tx.type === 'withdrawal_refund'" class="text-ex-success">
                                     <Icon name="Arrow---Down" size="xl" />
                                 </div>
@@ -256,8 +256,8 @@ const handleTransactionClick = (transaction) => {
                                 </div>
                             </span>
                             <div class="flex-1">
-                                <div class="text-ex-black1 dark:text-ex-gray1 font-semibold">{{ tx.name }}</div>
-                                <div class="text-ex-gray5 dark:text-ex-gray5 text-sm">{{ tx.date }}</div>
+                                <div class="text-ex-black1 dark:text-ex-gray1 font-semibold text-sm sm:text-base">{{ tx.name }}</div>
+                                <div class="text-ex-gray5 dark:text-ex-gray5 text-xs sm:text-sm">{{ tx.date }}</div>
                                 
                                 <!-- Enhanced transaction details -->
                                 <div v-if="tx.transaction_ref" class="text-ex-gray4 dark:text-ex-gray4 text-xs mt-1">
@@ -276,18 +276,18 @@ const handleTransactionClick = (transaction) => {
                                     {{ $t('wallet.index.paymentMethod') }}: {{ tx.payment_method }}
                                 </div>
                             </div>
-                            <div class="text-ex-gray1">
+                            <div class="text-ex-gray1 text-sm sm:text-base">
                                 {{ (tx.type === 'deposit' || tx.type === 'payment_received' || tx.type === 'withdrawal_refund') ? '+' : '-' }} {{ $t('currency.euro') }}{{ Math.abs(parseFloat(tx.amount.replace(',', ''))) }}
                             </div>
                         </div>
                     </div>
                 </div>
-                <div v-else class="p-4 flex flex-col gap-4 items-center justify-center text-ex-gray5 rounded-xl">
-                    <p>{{ $t('wallet.index.noCompletedTransactions') }}</p>
+                <div v-else class="p-3 sm:p-4 flex flex-col gap-3 sm:gap-4 items-center justify-center text-ex-gray5 rounded-xl">
+                    <p class="text-sm sm:text-base">{{ $t('wallet.index.noCompletedTransactions') }}</p>
                 </div>
             </div>
-            <div v-else class="p-4 flex flex-col gap-4 items-center justify-center text-ex-gray5 rounded-xl">
-                        <p>{{ $t('wallet.index.noTransactions') }}</p>
+            <div v-else class="p-3 sm:p-4 flex flex-col gap-3 sm:gap-4 items-center justify-center text-ex-gray5 rounded-xl">
+                        <p class="text-sm sm:text-base">{{ $t('wallet.index.noTransactions') }}</p>
                         <i>
                             <svg width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M75 150C116.421 150 150 116.421 150 75C150 33.5786 116.421 0 75 0C33.5786 0 0 33.5786 0 75C0 116.421 33.5786 150 75 150Z" fill="#6184FF" fill-opacity="0.1"/>
