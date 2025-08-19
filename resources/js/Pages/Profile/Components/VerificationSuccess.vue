@@ -79,7 +79,7 @@ const getUserLevelCapabilities = computed(() => {
         <div class="text-center space-y-6">
             <!-- Success Icon -->
             <div class="flex justify-center">
-                <div class="flex justify-center mb-8 mt-12">
+                <div class="flex justify-center mb-8">
                     <img src="/images/check.svg" alt="Money" class="w-32 h-32">
                 </div>
             </div>
