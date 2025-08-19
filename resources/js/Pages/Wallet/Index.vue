@@ -158,16 +158,8 @@ const handleTransactionClick = (transaction) => {
             <div v-if="transactions.length > 0" class="bg-white dark:bg-dark-ex-white rounded-3xl p-4 sm:p-6">
                 <div class="flex justify-between items-center mb-4 sm:mb-6">
                     <div class="flex flex-row items-center justify-between w-full">
-                        <div class="flex items-center">
-                            <div class="text-ex-gray4 dark:text-ex-gray4">
-                                <Icon name="Arrow---Up" size="xl" />
-                            </div>
-                            <div class="text-ex-black0 dark:text-ex-black0 mt-1">
-                                <Icon name="Arrow---Down" size="xl" class="ml-[-9px]" />
-                            </div>
-                        </div>
                         <h2 class="text-ex-black1 dark:text-white text-base sm:text-lg">{{ $t('wallet.index.allTransactions') }}</h2>
-                        <div class="text-ex-gray5 dark:text-ex-gray5">
+                        <div class="text-ex-gray5 dark:text-ex-gray5 mt-1">
                             <Icon @click="toggleFilters" name="Filter-21" size="xl" class="ml-2" />
                         </div>
                     </div>
