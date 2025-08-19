@@ -117,17 +117,17 @@ const save = () => {
         <div class="space-y-8">
             <div>
                 <h3 class="text-xl font-bold mb-4">{{ t('transaction.shippingPopup.shippingCost') }}</h3>
-                <div class="flex gap-4 bg-ex-black1 dark:bg-dark-ex-gray1 rounded-xl p-1">
+                <div class="flex gap-4 bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-1">
                     <button
                         class="flex-1 py-3 rounded-xl text-center"
-                        :class="payer === 'buyer' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : ''"
+                        :class="payer === 'buyer' ? 'bg-ex-black1 dark:bg-dark-ex-white text-white' : ''"
                         @click="payer = 'buyer'"
                     >
                         {{ buyerButtonText }}
                     </button>
                     <button
                         class="flex-1 py-3 rounded-xl text-center"
-                        :class="payer === 'seller' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : ''"
+                        :class="payer === 'seller' ? 'bg-ex-black1 dark:bg-dark-ex-white text-white' : ''"
                         @click="payer = 'seller'"
                     >
                         {{ sellerButtonText }}
@@ -143,7 +143,7 @@ const save = () => {
                 <div class="flex gap-2 flex-nowrap overflow-x-scroll overflow-y-hidden scrollbar-hide scrollbar-transparent">
                     <button v-for="time in deliveryTimes" :key="time"
                         class=" px-6 py-4 rounded-xl text-center"
-                        :class="timeToPost === time ? 'bg-ex-black2 dark:bg-dark-ex-gray2 text-ex-white dark:text-dark-ex-black3' : 'bg-ex-black1 dark:bg-dark-ex-gray1 text-ex-gray5 dark:text-dark-ex-gray5'"
+                        :class="timeToPost === time ? 'bg-ex-black1 dark:bg-dark-ex-gray2 text-ex-white dark:text-dark-ex-black3' : 'bg-ex-gray2 dark:bg-dark-ex-gray1 text-ex-gray5 dark:text-dark-ex-gray5'"
                         @click="timeToPost = time"
                     >
                         {{ time }}
@@ -173,7 +173,7 @@ const save = () => {
                 <!-- Shipping providers list -->
                 <div v-else class="space-y-3">
                     <div v-for="provider in providers" :key="provider.id"
-                        class="bg-ex-black1 dark:bg-dark-ex-white rounded-3xl p-4 flex items-center justify-between cursor-pointer border border-ex-gray2 dark:border-dark-ex-gray2"
+                        class="bg-ex-gray1 dark:bg-dark-ex-white rounded-3xl p-4 flex items-center justify-between cursor-pointer border border-ex-gray2 dark:border-dark-ex-gray2"
                         :class="{ 'border-ex-success dark:border-dark-ex-success': selectedProvider?.id === provider.id }"
                         @click="selectedProvider = provider"
                     >
@@ -188,12 +188,12 @@ const save = () => {
                                 />
                             </div>
                             <div>
-                                <div class="font-medium text-white">{{ provider.name }}</div>
+                                <div class="font-medium text-ex-black1 dark:text-dark-ex-black1">{{ provider.name }}</div>
                                 <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">{{ provider.cost }}</div>
                             </div>
                         </div>
                         <div class="w-6 h-6 flex items-center justify-center"
-                            :class="selectedProvider?.id === provider.id ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-black1 dark:text-dark-ex-gray3'"
+                            :class="selectedProvider?.id === provider.id ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'"
                         >
                             <Icon name="Tick-Square" size="2xl" />
                         </div>

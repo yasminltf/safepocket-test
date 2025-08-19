@@ -43,7 +43,7 @@ onMounted(() => {
         <div class="flex gap-2 flex-nowrap overflow-x-auto overflow-y-hidden scrollbar-hide scrollbar-transparent">
             <button v-for="time in paymentDeadlineTimes" :key="time"
                 class=" px-6 py-4 rounded-xl text-center"
-                :class="selectedTime === time ? 'bg-ex-black2 dark:bg-dark-ex-gray2 text-ex-white dark:text-dark-ex-black3' : 'bg-ex-black1 dark:bg-dark-ex-gray1 text-ex-gray5 dark:text-dark-ex-gray5'"
+                :class="selectedTime === time ? 'bg-ex-black1 dark:bg-dark-ex-gray2 text-ex-white dark:text-dark-ex-black3' : 'bg-ex-gray1 dark:bg-dark-ex-gray1 text-ex-gray5 dark:text-dark-ex-gray5'"
                 @click="selectedTime = time">
                 {{ time }}
             </button>
