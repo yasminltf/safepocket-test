@@ -125,7 +125,7 @@ onMounted(() => {
             <!-- Withdrawal Note -->
             <div class="w-full dark:bg-dark-ex-warning bg-ex-warning rounded-xl p-4 mb-4">
                 <div class="flex items-start gap-3">
-                    <div class="dark:text-dark-ex-gray5 text-ex-gray5">
+                    <div class="dark:text-dark-ex-gray5 text-ex-gray5 my-auto">
                         <Icon name="info-circle" size="xl" />
                     </div>
                     <div class="flex-1">
@@ -138,14 +138,14 @@ onMounted(() => {
 
             <!-- Add New Bank Account Button -->
             <button @click="showNewBankModal = true"
-                class="w-full dark:bg-dark-ex-white bg-ex-black1 rounded-xl py-4 px-2 flex items-center justify-between">
+                class="w-full dark:bg-dark-ex-white bg-ex-gray3 rounded-xl py-4 px-3 flex items-center justify-between">
                 <div class="flex items-center gap-4">
-                    <div class="dark:text-dark-ex-gray5 text-ex-gray5">
-                        <Icon name="Location-3" size="2xl" />
+                    <div class="dark:text-dark-ex-black1 text-ex-black1 my-auto">
+                        <Icon name="bank-2" size="2xl" />
                     </div>
-                    <span class="text-ex-gray5 dark:text-dark-ex-gray5 text-lg">{{ $t('bank.addNew') }}</span>
+                    <span class="text-ex-black1 dark:text-dark-ex-black1 text-base font-semibold">{{ $t('bank.addNew') }}</span>
                 </div>
-                <div class="dark:text-dark-ex-black3 text-ex-black3">
+                <div class="dark:text-dark-ex-black1 text-ex-black1 my-auto">
                     <Icon name="Plus-3" size="xl" />
                 </div>
             </button>
@@ -159,7 +159,7 @@ onMounted(() => {
             <div v-else-if="bankAccounts.length > 0" class="mt-4 space-y-4">
                 <div v-for="account in bankAccounts"
                      :key="account.id"
-                     class="w-full dark:bg-dark-ex-white bg-ex-black1 rounded-xl p-2 flex items-center justify-between">
+                     class="w-full dark:bg-dark-ex-white bg-ex-gray2 rounded-xl p-3 flex items-center justify-between">
                     <div class="flex items-center gap-4">
                         <div class="w-8 h-8 rounded-full bg-[#97C93D] text-sm flex items-center justify-center uppercase text-white font-semibold">
                             {{ account.bank_name.substring(0, 3).toLowerCase() }}
@@ -172,8 +172,8 @@ onMounted(() => {
                             </div>
                         </div>
                     </div>
-                    <button @click="handleDeleteBankAccount(account.id)" class="dark:text-dark-ex-black3 text-ex-black3 hover:text-red-500 dark:hover:text-red-400 transition-colors">
-                        <Icon name="more-square" size="xl" />
+                    <button @click="handleDeleteBankAccount(account.id)" class="dark:text-dark-ex-error text-ex-error hover:text-red-500 dark:hover:text-red-400 transition-colors">
+                        <Icon name="Delete-3" size="xl" />
                     </button>
                 </div>
             </div>
