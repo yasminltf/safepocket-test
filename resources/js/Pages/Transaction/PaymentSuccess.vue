@@ -111,21 +111,21 @@ const handleShare = () => {
                 <!-- Header -->
                 <div class="p-6">
                     <div class="flex items-center gap-4">
-                        <Link :href="route('dashboard')" class="text-ex-white dark:text-dark-ex-black">
+                        <Link :href="route('dashboard')" class="text-ex-black1 dark:text-dark-ex-black1">
                             <Icon name="arrow-left" size="xl" />
                         </Link>
-                        <h1 class="text-ex-white dark:text-dark-ex-black font-bold text-xl">
+                        <h1 class="text-ex-black1 dark:text-dark-ex-black1 font-bold text-xl">
                             {{ $t('common.home') }}
                         </h1>
                     </div>
                 </div>
 
                 <!-- Main Content -->
-                <div class="flex-grow p-6 flex items-center overflow-y-auto">
+                <div class="flex-grow p-6 pt-24 flex items-center overflow-y-auto">
                     <div class="max-w-md mx-auto space-y-6 w-full">
                         
                         <!-- Success Icon -->
-                        <div class="flex justify-center mb-8 mt-12">
+                        <div class="flex justify-center mb-4 mt-48">
                             <img src="/images/check.svg" alt="Money" class="w-32 h-32">
                         </div>
 
@@ -134,7 +134,7 @@ const handleShare = () => {
                             <h2 class="text-ex-success text-2xl font-bold">
                                 {{ isWalletPayment ? $t('payment.paymentWasSuccessful') : $t('payment.invoiceWasCreated') }}
                             </h2>
-                            <p class="text-ex-gray4 dark:text-dark-ex-gray4 mt-2">
+                            <p class="text-ex-gray5 dark:text-dark-ex-gray4 mt-4">
                                 {{ isWalletPayment 
                                     ? $t('payment.paymentSuccessDetail', { amount: formattedAmount })
                                     : $t('payment.invoiceSuccessDetail', { amount: formattedAmount })
@@ -143,14 +143,14 @@ const handleShare = () => {
                         </div>
 
                         <!-- Transaction Details Card -->
-                        <div class="bg-ex-black dark:bg-dark-ex-white rounded-xl p-6">
+                        <div class="bg-ex-white dark:bg-dark-ex-white rounded-xl p-6">
                             <!-- Transaction Details Header -->
                             <Link :href="route('transaction.show', transaction.reference_code || transaction.id)" class="flex items-center gap-3 mb-6">
-                                <div class="">
-                                    <Icon name="box-tick" size="xl" class="text-ex-white dark:text-dark-ex-black" />
+                                <div class="text-ex-gray5 dark:text-dark-ex-black1">
+                                    <Icon name="box-tick" size="xl" />
                                 </div>
                                 <div class="flex items-center justify-between flex-1">
-                                    <span class="text-ex-white dark:text-dark-ex-black font-semibold text-lg">
+                                    <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold text-lg">
                                         {{ $t('payment.transactionDetails') }}
                                     </span>
                                     <!-- <Icon name="arrow-right" size="lg" class="text-ex-gray4 dark:text-dark-ex-gray4" /> -->
@@ -160,21 +160,21 @@ const handleShare = () => {
                             <!-- Product Info -->
                             <div class="space-y-4">
                                 <div>
-                                    <h3 class="text-ex-white dark:text-dark-ex-black font-bold text-xl mb-2">
+                                    <h3 class="text-ex-gray5 dark:text-dark-ex-black font-bold text-xl mb-2">
                                         {{ transaction?.product?.name || 'MacBook Air 13-Inch With M2 Chip' }}
                                     </h3>
-                                    <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm mb-4">
+                                    <p class="text-ex-gray5 dark:text-dark-ex-gray4 text-sm mb-4">
                                         {{ transactionCreatedAtRelative }}
                                     </p>
                                     
-                                    <div class="flex items-center gap-4 mb-6">
+                                    <div class="flex flex-row flex-wrap gap-2 items-center gap-4 mb-6">
                                         <div class="bg-ex-gray2 dark:bg-dark-ex-gray2 px-3 py-1 rounded-xl">
-                                                                                    <span class="text-ex-white dark:text-dark-ex-black1 text-sm font-medium">
-                                            {{ transaction?.product?.category?.name || 'Laptop' }}
+                                                                                    <span class="text-ex-gray5 dark:text-dark-ex-black1 text-sm font-medium">
+                                            {{ transaction?.product?.category }}
                                         </span>
                                         </div>
-                                        <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm truncate">
-                                            {{ transaction?.product?.url || 'Apple.Com/Shop/Buy-Mac/Macbook-Air/13...' }}
+                                        <span class="text-ex-gray5 dark:text-dark-ex-gray4 text-sm truncate">
+                                            {{ transaction?.product?.url }}
                                         </span>
                                     </div>
                                 </div>
@@ -184,7 +184,7 @@ const handleShare = () => {
                                     <!-- Amount -->
                                     <div class="flex items-center justify-between">
                                         <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('payment.amount') }}:</span>
-                                        <span class="text-ex-white dark:text-dark-ex-black font-bold text-lg">
+                                        <span class="text-ex-gray5 dark:text-dark-ex-black font-bold text-lg">
                                             {{ formattedAmount }}
                                         </span>
                                     </div>
@@ -192,7 +192,7 @@ const handleShare = () => {
                                     <!-- Date -->
                                     <div class="flex items-center justify-between">
                                         <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('payment.date') }}:</span>
-                                        <span class="text-ex-white dark:text-dark-ex-black font-semibold">
+                                        <span class="text-ex-gray5 dark:text-dark-ex-black font-semibold">
                                             {{ transactionDate }}
                                         </span>
                                     </div>
@@ -200,8 +200,8 @@ const handleShare = () => {
                                     <!-- Product -->
                                     <div class="flex items-center justify-between">
                                         <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('payment.product') }}:</span>
-                                                                            <span class="text-ex-white dark:text-dark-ex-black font-semibold">
-                                        {{ transaction?.product?.name || 'MacBook Air 13-Inch With M2 Chip' }}
+                                                                            <span class="text-ex-gray5 dark:text-dark-ex-black font-semibold">
+                                        {{ transaction?.product?.name}}
                                     </span>
                                     </div>
                                 </div>
@@ -225,7 +225,7 @@ const handleShare = () => {
                                 :class="[
                                     'flex-1 font-semibold py-4 px-6 rounded-xl transition-all duration-200',
                                     ((isWalletPayment && receiptNumber) || (isInvoicePayment && invoiceNumber))
-                                        ? 'bg-ex-black dark:bg-dark-ex-white text-ex-white dark:text-dark-ex-black hover:bg-ex-black/90 dark:hover:bg-dark-ex-white/90'
+                                        ? 'bg-ex-gray2 dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black hover:bg-ex-black/90 dark:hover:bg-dark-ex-white/90'
                                         : 'bg-ex-gray3 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray4 cursor-not-allowed'
                                 ]"
                             >
@@ -236,22 +236,22 @@ const handleShare = () => {
                         <!-- Receipt Information for Wallet Payments -->
                         <div v-if="isWalletPayment && receiptNumber" class="bg-ex-black dark:bg-dark-ex-white rounded-xl p-4">
                             <div class="flex items-center gap-3 mb-3">
-                                <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                                <div class="flex items-center justify-center text-ex-gray5 dark:text-dark-ex-black1">
                                     <Icon name="receipt" size="lg" />
                                 </div>
-                                <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
+                                <span class="text-ex-gray5 dark:text-dark-ex-black1 text-md">
                                     {{ $t('payment.receiptDetails') }}
                                 </span>
                             </div>
                             
                             <div class="space-y-2">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.receiptNumber') }}:</span>
-                                    <span class="text-ex-white dark:text-dark-ex-black font-medium">{{ receiptNumber }}</span>
+                                    <span class="text-ex-gray5 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.receiptNumber') }}:</span>
+                                    <span class="text-ex-black1 dark:text-dark-ex-black font-medium">{{ receiptNumber }}</span>
                                 </div>
                                 <div v-if="email" class="flex items-center justify-between">
-                                    <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.receiptSentToEmail') }}:</span>
-                                    <span class="text-ex-white dark:text-dark-ex-black font-medium">{{ email }}</span>
+                                    <span class="text-ex-gray5 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.receiptSentToEmail') }}:</span>
+                                    <span class="text-ex-black1 dark:text-dark-ex-black font-medium">{{ email }}</span>
                                 </div>
                             </div>
                         </div>
@@ -259,10 +259,10 @@ const handleShare = () => {
                         <!-- Invoice Information for Invoice Payments -->
                         <div v-if="isInvoicePayment && invoiceNumber" class="bg-ex-black dark:bg-dark-ex-white rounded-xl p-4">
                             <div class="flex items-center gap-3 mb-3">
-                                <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                                <div class="flex items-center justify-center text-ex-gray5 dark:text-dark-ex-black1">
                                     <Icon name="invoice-2" size="lg" />
                                 </div>
-                                <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
+                                <span class="text-ex-gray5 dark:text-dark-ex-black1 text-md">
                                     {{ $t('payment.invoiceDetails') }}
                                 </span>
                             </div>
@@ -270,11 +270,11 @@ const handleShare = () => {
                             <div class="space-y-2">
                                 <div class="flex items-center justify-between">
                                     <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.invoiceNumber') }}:</span>
-                                    <span class="text-ex-white dark:text-dark-ex-black font-medium">{{ invoiceNumber }}</span>
+                                    <span class="text-ex-black1 dark:text-dark-ex-black font-medium">{{ invoiceNumber }}</span>
                                 </div>
                                 <div v-if="email" class="flex items-center justify-between">
                                     <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.invoiceSentToEmail') }}:</span>
-                                    <span class="text-ex-white dark:text-dark-ex-black font-medium">{{ email }}</span>
+                                    <span class="text-ex-black1 dark:text-dark-ex-black font-medium">{{ email }}</span>
                                 </div>
                             </div>
                         </div>
