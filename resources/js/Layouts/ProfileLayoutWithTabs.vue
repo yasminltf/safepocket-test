@@ -78,9 +78,9 @@ const handleTabClick = (tabId) => {
 </script>
 
 <template>
-    <div class="dark:bg-dark-ex-white bg-ex-white h-screen lg:w-[40%] mx-auto">
+    <div class="dark:bg-dark-ex-white bg-ex-white h-screen lg:w-[40%] mx-auto flex flex-col">
         <!-- Header -->
-        <div class="dark:bg-dark-ex-white bg-ex-white flex items-center mt-12 px-6 pb-12 pt-4 border-b dark:border-dark-ex-gray2 border-ex-black1">
+        <div class="dark:bg-dark-ex-white bg-ex-white flex items-center mt-4 px-6 pb-8 pt-4 border-b dark:border-dark-ex-gray2 border-ex-black1">
             <Link :href="backButtonRoute ? backButtonRoute : route('profile.index')" class="text-ex-black1 dark:text-dark-ex-black1">
                 <Icon name="arrow-left-2" size="2xl" />
             </Link>
@@ -119,7 +119,7 @@ const handleTabClick = (tabId) => {
         </div>
 
         <!-- Main Content -->
-        <div :class="[tabs.length > 0 ? 'mt-4' : 'mt-0', 'space-y-4 px-3']">
+        <div :class="[tabs.length > 0 ? 'mt-4' : 'mt-0', 'space-y-4 px-3 overflow-y-auto flex-1']">
             <slot></slot>
         </div>
         

@@ -352,11 +352,11 @@ partiesData.value.seller = {
         :activeTab="currentStep"
         :backButtonRoute="$page.props.prevUrl || route('dashboard')"
     >
-        <div class="min-h-screen bg-ex-white dark:bg-dark-ex-gray1 text-ex-black1 dark:text-dark-ex-black1">
+        <div class="bg-ex-white dark:bg-dark-ex-gray1 text-ex-black1 dark:text-dark-ex-black1">
             <!-- Content -->
-            <div class="p-4 overflow-y-auto h-[calc(100vh-180px)]">
+            <div class="p-4 pb-32 lg:pb-20">
                 <!-- Product Step -->
-                <div v-show="isCurrentStep('product')" class="space-y-4 pb-20">
+                <div v-show="isCurrentStep('product')" class="space-y-4 lg:pb-20">
                     <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showCategoryModal = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
@@ -464,7 +464,7 @@ partiesData.value.seller = {
                 </div>
 
                 <!-- Parties Step -->
-                <div v-show="isCurrentStep('parties')" class="space-y-4 pb-20">
+                <div v-show="isCurrentStep('parties')" class="space-y-4 lg:pb-20">
                     <div class="space-y-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
                         <h2 class="text-sm font-semibold">{{ t('transaction.create.parties.myRole') }}</h2>
                         <div class="flex gap-4 bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-1">
@@ -588,7 +588,7 @@ partiesData.value.seller = {
                 </div>
 
                 <!-- Delivery Step -->
-                <div v-show="isCurrentStep('delivery')" class="space-y-4 pb-20">
+                <div v-show="isCurrentStep('delivery')" class="space-y-4 lg:pb-20">
                     <!-- Only show delivery address for non-public transactions or when buyer is creating -->
                     <div v-if="!(partiesData.isPublic && partiesData.role === 'seller')" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDeliveryAddressPopup = true">
                         <div class="flex items-center justify-between">
@@ -681,7 +681,7 @@ partiesData.value.seller = {
             </div>
 
             <!-- Footer -->
-            <div class="fixed lg:w-[40%] mx-auto bottom-0 left-0 right-0 p-4 rounded-t-3xl flex gap-4 bg-ex-gray1 dark:bg-dark-ex-white">
+            <div class="fixed lg:w-[40%] mx-auto bottom-0 left-0 right-0 p-4 rounded-t-3xl flex gap-4 bg-ex-gray1 dark:bg-dark-ex-white z-20 shadow-lg">
                 <button
                     v-if="currentStep !== steps[0].id"
                     @click="handlePrevious"
