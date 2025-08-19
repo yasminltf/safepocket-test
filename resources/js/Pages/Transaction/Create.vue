@@ -382,7 +382,7 @@ partiesData.value.seller = {
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ t('transaction.create.product.titleDescription') }}</div>
                                 </div>
                             </div>
-                            <div :class="productData.title ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <div :class="productData.title ? 'text-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
@@ -430,7 +430,7 @@ partiesData.value.seller = {
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ t('transaction.create.product.linkDescription') }}</div>
                                 </div>
                             </div>
-                            <div :class="productData.productLink ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <div :class="productData.productLink ? 'text-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
@@ -451,7 +451,7 @@ partiesData.value.seller = {
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ t('transaction.create.product.priceDescription') }}</div>
                                 </div>
                             </div>
-                            <div :class="productData.price ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <div :class="productData.price ? 'text-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
@@ -601,7 +601,7 @@ partiesData.value.seller = {
                                     </div>
                                 </div>
                             </div>
-                            <div :class="deliveryData.address ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <div :class="deliveryData.address ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
@@ -619,7 +619,7 @@ partiesData.value.seller = {
                                     </div>
                                 </div>
                             </div>
-                            <div :class="deliveryData.shipping.provider ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <div :class="deliveryData.shipping.provider ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
@@ -637,7 +637,7 @@ partiesData.value.seller = {
                                     </div>
                                 </div>
                             </div>
-                            <div :class="deliveryData.timeToConfirm ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <div :class="deliveryData.timeToConfirm ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
@@ -655,7 +655,7 @@ partiesData.value.seller = {
                                     </div>
                                 </div>
                             </div>
-                            <div :class="deliveryData.paymentDeadline ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <div :class="deliveryData.paymentDeadline ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
@@ -672,7 +672,7 @@ partiesData.value.seller = {
                                     </div>
                                 </div>
                             </div>
-                            <div :class="deliveryData.description ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <div :class="deliveryData.description ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
