@@ -510,7 +510,7 @@ export default {
         confirm: 'Подтвердить',
         back: 'Назад',
         confirmed: 'Подтверждено',
-        clearAll: 'Очистить все',
+        clearAll: 'Очистить',
         all: 'Все',
         loading: 'Загрузка',
         retry: 'Повторить',

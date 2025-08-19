@@ -502,7 +502,7 @@ export default {
         confirm: "Kinnita",
         back: "Tagasi",
         confirmed: "Kinnitatud",
-        clearAll: "Tühjenda kõik",
+        clearAll: "Tühjenda",
         all: "Kõik",
         loading: "Laadimine",
         retry: "Proovi uuesti",

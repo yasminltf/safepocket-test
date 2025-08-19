@@ -512,7 +512,7 @@ export default {
         confirm: "Confirm",
         back: "Back",
         confirmed: "Confirmed",
-        clearAll: "Clear All",
+        clearAll: "Clear",
         all: "All",
         loading: "Loading",
         retry: "Retry",
