@@ -285,7 +285,7 @@ const handleLogout = async () => {
 
         <!-- Mobile Bottom Navigation -->
         <nav v-if="!hideBottomNav"
-             class="fixed bottom-4 left-4 right-4 dark:bg-dark-ex-white bg-ex-white rounded-3xl lg:hidden shadow-[0_4px_20px_rgba(255,255,255,0.05)] z-50">
+             class="fixed bottom-4 left-4 right-4 dark:bg-dark-ex-white bg-ex-white rounded-3xl lg:hidden shadow-lg drop-shadow-lg z-50">
             <div class="flex justify-around items-center h-16">
                 <Link v-for="item in MobileMenuItems" :key="item.name" :href="item.route"
                       class="flex flex-col items-center justify-center flex-1 h-full text-ex-gray5 dark:text-ex-gray0"

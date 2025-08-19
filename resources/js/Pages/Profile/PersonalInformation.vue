@@ -415,7 +415,7 @@ const getFormattedGender = () => {
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
                     <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
-                        <Icon name="user-circle-3" size="2xl" />
+                        <Icon name="users-01" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
                         <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.gender') }}</div>

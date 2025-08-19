@@ -6,6 +6,10 @@ import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import NewBankAccountModal from '@/Components/Modals/NewBankAccountModal.vue';
 import { useToast } from '@/composables/useToast.js';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
+
 
 const showNewBankModal = ref(false);
 const bankAccounts = ref([]);
@@ -39,11 +43,11 @@ const fetchBankAccounts = async () => {
         if (response.ok) {
             bankAccounts.value = await response.json();
         } else {
-            showError('Failed to load bank accounts');
+            showError(t('bank.loadError'));
         }
     } catch (error) {
         console.error('Error fetching bank accounts:', error);
-        showError( 'Failed to load bank accounts');
+        showError(t('bank.loadError'));
     } finally {
         loading.value = false;
     }
@@ -72,21 +76,21 @@ const handleSaveBankAccount = async (formData) => {
         const result = await response.json();
 
         if (response.ok) {
-            showSuccess( result.message || 'Bank account added successfully');
+            showSuccess(result.message || t('bank.addSuccess'));
             await fetchBankAccounts(); // Refresh the list
             showNewBankModal.value = false;
         } else {
-            showError( result.message || 'Failed to add bank account');
+            showError(result.message || t('bank.addError'));
         }
     } catch (error) {
         console.error('Error saving bank account:', error);
-        showError( 'Failed to add bank account');
+        showError(t('bank.addError'));
     }
 };
 
 // Handle deleting bank account
 const handleDeleteBankAccount = async (accountId) => {
-    if (!confirm('Are you sure you want to delete this bank account?')) {
+    if (!confirm(t('bank.deleteConfirm'))) {
         return;
     }
 
@@ -102,14 +106,14 @@ const handleDeleteBankAccount = async (accountId) => {
         const result = await response.json();
 
         if (response.ok) {
-            showSuccess( result.message || 'Bank account deleted successfully');
+            showSuccess(result.message || t('bank.deleteSuccess'));
             await fetchBankAccounts(); // Refresh the list
         } else {
-            showError( result.message || 'Failed to delete bank account');
+            showError(result.message || t('bank.deleteError'));
         }
     } catch (error) {
         console.error('Error deleting bank account:', error);
-        showError( 'Failed to delete bank account');
+        showError(t('bank.deleteError'));
     }
 };
 
@@ -125,12 +129,12 @@ onMounted(() => {
             <!-- Withdrawal Note -->
             <div class="w-full dark:bg-dark-ex-warning bg-ex-warning rounded-xl p-4 mb-4">
                 <div class="flex items-start gap-3">
-                    <div class="dark:text-dark-ex-gray5 text-ex-gray5">
+                    <div class="dark:text-dark-ex-gray5 text-ex-gray5 my-auto">
                         <Icon name="info-circle" size="xl" />
                     </div>
                     <div class="flex-1">
                         <p class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm leading-relaxed">
-                            {{ $t('bank.withdrawalNote') }}
+                            {{ t('bank.withdrawalNote') }}
                         </p>
                     </div>
                 </div>
@@ -138,28 +142,28 @@ onMounted(() => {
 
             <!-- Add New Bank Account Button -->
             <button @click="showNewBankModal = true"
-                class="w-full dark:bg-dark-ex-white bg-ex-black1 rounded-xl py-4 px-2 flex items-center justify-between">
+                class="w-full dark:bg-dark-ex-white bg-ex-gray3 rounded-xl py-4 px-3 flex items-center justify-between">
                 <div class="flex items-center gap-4">
-                    <div class="dark:text-dark-ex-gray5 text-ex-gray5">
-                        <Icon name="Location-3" size="2xl" />
+                    <div class="dark:text-dark-ex-black1 text-ex-black1 my-auto">
+                        <Icon name="bank-2" size="2xl" />
                     </div>
-                    <span class="text-ex-gray5 dark:text-dark-ex-gray5 text-lg">{{ $t('bank.addNew') }}</span>
+                    <span class="text-ex-black1 dark:text-dark-ex-black1 text-base font-semibold">{{ $t('bank.addNew') }}</span>
                 </div>
-                <div class="dark:text-dark-ex-black3 text-ex-black3">
+                <div class="dark:text-dark-ex-black1 text-ex-black1 my-auto">
                     <Icon name="Plus-3" size="xl" />
                 </div>
             </button>
 
             <!-- Loading State -->
             <div v-if="loading" class="mt-4 text-center">
-                <div class="text-ex-gray4 dark:text-dark-ex-gray4">Loading bank accounts...</div>
+                <div class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('bank.loading') }}</div>
             </div>
 
             <!-- Bank Accounts List -->
             <div v-else-if="bankAccounts.length > 0" class="mt-4 space-y-4">
                 <div v-for="account in bankAccounts"
                      :key="account.id"
-                     class="w-full dark:bg-dark-ex-white bg-ex-black1 rounded-xl p-2 flex items-center justify-between">
+                     class="w-full dark:bg-dark-ex-white bg-ex-gray2 rounded-xl p-3 flex items-center justify-between">
                     <div class="flex items-center gap-4">
                         <div class="w-8 h-8 rounded-full bg-[#97C93D] text-sm flex items-center justify-center uppercase text-white font-semibold">
                             {{ account.bank_name.substring(0, 3).toLowerCase() }}
@@ -172,15 +176,15 @@ onMounted(() => {
                             </div>
                         </div>
                     </div>
-                    <button @click="handleDeleteBankAccount(account.id)" class="dark:text-dark-ex-black3 text-ex-black3 hover:text-red-500 dark:hover:text-red-400 transition-colors">
-                        <Icon name="more-square" size="xl" />
+                    <button @click="handleDeleteBankAccount(account.id)" class="dark:text-dark-ex-error text-ex-error hover:text-red-500 dark:hover:text-red-400 transition-colors">
+                        <Icon name="Delete-3" size="xl" />
                     </button>
                 </div>
             </div>
 
             <!-- Empty State -->
             <div v-else-if="!loading" class="mt-4 text-center">
-                <div class="text-ex-gray4 dark:text-dark-ex-gray4">No bank accounts added yet.</div>
+                <div class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('bank.noAccounts') }}</div>
             </div>
         </ProfileLayout>
 

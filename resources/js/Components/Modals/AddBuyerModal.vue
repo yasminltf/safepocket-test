@@ -105,14 +105,14 @@ const save = () => {
                         </p>
                     </div>
                     <div v-else v-for="user in recentUsers" :key="user.id"
-                        class="bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 flex items-center justify-between cursor-pointer border border-ex-gray2 dark:border-dark-ex-gray2"
-                        :class="{ 'border-ex-success dark:border-dark-ex-success bg-ex-gray2 dark:bg-dark-ex-gray1': selectedUser?.id === user.id }"
+                        class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 flex items-center justify-between cursor-pointer border border-ex-gray2 dark:border-dark-ex-gray2"
+                        :class="{ 'border-ex-success dark:border-dark-ex-success bg-ex-gray1 dark:bg-dark-ex-gray1': selectedUser?.id === user.id }"
                         @click="selectedUser = user">
                         <div class="flex items-center gap-4">
                             <img :src="user.avatar" :alt="user.name" class="w-12 h-12 rounded-full border border-ex-black1 dark:border-dark-ex-gray2 p-0.5" />
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <span class="font-medium text-white">{{ user.name }}</span>
+                                    <span class="font-medium text-ex-black1 dark:text-dark-ex-black1">{{ user.name }}</span>
                                     <div class="text-ex-success dark:text-dark-ex-success">
                                         <Icon v-if="user.verified" name="verify" size="sm" />
                                     </div>
@@ -121,7 +121,7 @@ const save = () => {
                             </div>
                         </div>
                         <div class="w-6 h-6 flex items-center justify-center"
-                            :class="selectedUser?.id === user.id ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-black1 dark:text-dark-ex-gray3'">
+                            :class="selectedUser?.id === user.id ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
                             <Icon name="Tick-Square" size="2xl" />
                         </div>
                     </div>

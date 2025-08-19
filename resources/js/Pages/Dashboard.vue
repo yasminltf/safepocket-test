@@ -90,12 +90,12 @@ const handleTransactionUpdated = (updatedTransaction = null) => {
             @close="closeCreateTransactionModal"
         />
 
-        <div class="p-6 pt-28 space-y-6">
+        <div class="p-4 sm:p-6 pt-24 sm:pt-28 space-y-4 sm:space-y-6">
             <!-- Transaction Progress Section -->
-            <div class="dark:bg-ex-black3 bg-ex-gray1 rounded-2xl p-6">
-                <div class="flex items-center justify-between mb-6">
-                    <div class="flex items-center gap-4">
-                        <div class="w-12 h-12 flex items-center justify-center">
+            <div class="dark:bg-ex-black3 bg-ex-gray1 rounded-2xl p-4 sm:p-6">
+                <div class="flex items-center justify-between mb-4 sm:mb-6">
+                    <div class="flex items-center gap-2 sm:gap-4">
+                        <div class="w-8 h-8 sm:w-12 sm:h-12 flex items-center justify-center">
                             <i>
                                 <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M13.5712 25.2227C14.2951 24.6466 14.4121 23.5851 13.8354 22.8639C13.2566 22.1407 12.1939 22.0238 11.472 22.5999L8.80825 24.7292C8.08428 25.3053 7.9674 26.369 8.54404 27.0901C9.12076 27.8113 10.1855 27.9302 10.9074 27.352" stroke="#F7F7FB" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
@@ -118,36 +118,36 @@ const handleTransactionUpdated = (updatedTransaction = null) => {
                                 </svg>
                             </i>
                         </div>
-                        <div v-if="transactionStats.total > 0" class="flex items-baseline gap-3">
-                            <span class="text-4xl font-bold text-ex-black1 dark:text-dark-ex-black4">{{ transactionStats.total }}</span>
-                            <span class="text-xl text-ex-black1 dark:text-dark-ex-black4">{{ $t('dashboard.transactions.title') }}</span>
+                        <div v-if="transactionStats.total > 0" class="flex items-baseline gap-2 sm:gap-3">
+                            <span class="text-2xl sm:text-4xl font-bold text-ex-black1 dark:text-dark-ex-black4">{{ transactionStats.total }}</span>
+                            <span class="text-base sm:text-xl text-ex-black1 dark:text-dark-ex-black4">{{ $t('dashboard.transactions.title') }}</span>
                         </div>
-                        <div v-else class="flex items-baseline gap-3">
-                            <span class="text-xl font-bold text-ex-black1 dark:text-dark-ex-black4">{{ $t('dashboard.transactions.noTransactions') }}</span>
+                        <div v-else class="flex items-baseline gap-2 sm:gap-3">
+                            <span class="text-base sm:text-xl font-bold text-ex-black1 dark:text-dark-ex-black4">{{ $t('dashboard.transactions.noTransactions') }}</span>
                         </div>
                     </div>
-                    <Link v-if="transactionStats.total > 0" :href="route('transaction.index')" class="text-ex-gray0 hover:text-ex-white transition-colors">{{ $t('dashboard.transactions.seeDetails') }}</Link>
+                    <Link v-if="transactionStats.total > 0" :href="route('transaction.index')" class="text-sm sm:text-base dark:text-ex-gray0 text-ex-black1 hover:text-ex-white transition-colors">{{ $t('dashboard.transactions.seeDetails') }}</Link>
                 </div>
 
-                <div class="flex h-2 gap-2 rounded-full overflow-hidden mb-6">
+                <div class="flex h-2 gap-2 rounded-full overflow-hidden mb-4 sm:mb-6">
                     <div v-if="transactionStats.total > 0" class="bg-ex-success rounded-full" :style="{ width: (transactionStats.successful / transactionStats.total * 100) + '%' }"></div>
                     <div v-if="transactionStats.total > 0" class="bg-ex-warning rounded-full" :style="{ width: (transactionStats.pending / transactionStats.total * 100) + '%' }"></div>
                     <div v-if="transactionStats.total > 0" class="bg-ex-error rounded-full" :style="{ width: (transactionStats.canceled / transactionStats.total * 100) + '%' }"></div>
                     <div v-else class="bg-ex-black0 w-full"></div>
                 </div>
 
-                <div class="flex justify-around gap-8 mb-6">
-                    <div class="flex items-center gap-2">
-                        <div class="w-3.5 h-2 rounded-full bg-ex-success"></div>
-                        <span class="text-ex-black1 dark:text-dark-ex-black4">{{ transactionStats.successful }} {{ $t('dashboard.transactions.successful') }}</span>
+                <div class="flex justify-around gap-4 sm:gap-8 mb-4 sm:mb-6">
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <div class="w-3 h-1.5 sm:w-3.5 sm:h-2 rounded-full bg-ex-success"></div>
+                        <span class="text-sm sm:text-base text-ex-black1 dark:text-dark-ex-black4">{{ transactionStats.successful }} {{ $t('dashboard.transactions.successful') }}</span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <div class="w-3.5 h-2 rounded-full bg-ex-warning"></div>
-                        <span class="text-ex-black1 dark:text-dark-ex-black4">{{ transactionStats.pending }} {{ $t('dashboard.transactions.pending') }}</span>
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <div class="w-3 h-1.5 sm:w-3.5 sm:h-2 rounded-full bg-ex-warning"></div>
+                        <span class="text-sm sm:text-base text-ex-black1 dark:text-dark-ex-black4">{{ transactionStats.pending }} {{ $t('dashboard.transactions.pending') }}</span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <div class="w-3.5 h-2 rounded-full bg-ex-error"></div>
-                        <span class="text-ex-black1 dark:text-dark-ex-black4">{{ transactionStats.canceled }} {{ $t('dashboard.transactions.canceled') }}</span>
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <div class="w-3 h-1.5 sm:w-3.5 sm:h-2 rounded-full bg-ex-error"></div>
+                        <span class="text-sm sm:text-base text-ex-black1 dark:text-dark-ex-black4">{{ transactionStats.canceled }} {{ $t('dashboard.transactions.canceled') }}</span>
                     </div>
                 </div>
 
@@ -170,26 +170,26 @@ const handleTransactionUpdated = (updatedTransaction = null) => {
             </div>
 
             <!-- Balance Card -->
-            <div class="dark:bg-ex-black3 bg-ex-gray1 rounded-2xl p-6">
+            <div class="dark:bg-ex-black3 bg-ex-gray1 rounded-2xl p-4 sm:p-6">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
-                        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-ex-gray0">
+                        <div class="w-8 h-8 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center dark:text-ex-gray0 text-ex-gray4">
                             <Icon name="Wallet-3" size="4xl" />
                         </div>
                         <div class="flex flex-col">
-                            <span class="text-lg text-ex-black1 dark:text-dark-ex-black4">{{ $t('dashboard.wallet.title') }}</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black4">{{ $t('dashboard.wallet.balance') }}</span>
+                            <span class="text-base sm:text-lg text-ex-black1 dark:text-dark-ex-black4">{{ $t('dashboard.wallet.title') }}</span>
+                            <span class="text-sm sm:text-base text-ex-black1 dark:text-dark-ex-black4">{{ $t('dashboard.wallet.balance') }}</span>
                         </div>
                     </div>
-                    <div class="text-3xl font-bold text-ex-black1 dark:text-dark-ex-black4">{{ $t('currency.euro') }} {{ balance.toFixed(2) }}</div>
+                    <div class="text-2xl sm:text-3xl font-bold text-ex-black1 dark:text-dark-ex-black4">{{ $t('currency.euro') }} {{ balance.toFixed(2) }}</div>
                 </div>
             </div>
 
             <!-- Transaction History -->
-            <div class="dark:bg-ex-black3 bg-ex-gray1 rounded-2xl p-6">
-                <div class="flex items-center justify-between mb-3">
+            <div class="dark:bg-ex-black3 bg-ex-gray1 rounded-2xl p-4 sm:p-6">
+                <div class="flex items-center justify-between mb-2 sm:mb-3">
                     <div class="flex items-center gap-1">
-                        <div class="w-12 h-12 flex items-center justify-center">
+                        <div class="w-8 h-8 sm:w-12 sm:h-12 flex items-center justify-center">
                             <i>
                                 <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <mask id="mask0_1000_60487" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="22" height="22">
@@ -205,15 +205,15 @@ const handleTransactionUpdated = (updatedTransaction = null) => {
                                 </svg>
                             </i>
                         </div>
-                        <span class="text-xl text-ex-black1 dark:text-dark-ex-black4">{{ $t('dashboard.history.title') }}</span>
+                        <span class="text-lg sm:text-xl text-ex-black1 dark:text-dark-ex-black4">{{ $t('dashboard.history.title') }}</span>
                     </div>
-                    <Link v-if="transactionStats.total > 0" :href="route('transaction.index')" class="text-ex-gray5 hover:text-ex-white transition-colors">{{ $t('dashboard.history.seeDetails') }}</Link>
+                    <Link v-if="transactionStats.total > 0" :href="route('transaction.index')" class="text-sm sm:text-base text-ex-gray5 hover:text-ex-white transition-colors">{{ $t('dashboard.history.seeDetails') }}</Link>
                 </div>
 
                 <hr class="border-ex-black1">
 
-                <div class="space-y-4 mt-4">
-                    <div v-if="transactionStats.total > 0" class="space-y-4">
+                <div class="space-y-3 sm:space-y-4 mt-3 sm:mt-4">
+                    <div v-if="transactionStats.total > 0" class="space-y-3 sm:space-y-4">
                         <TransactionBlock 
                             v-for="transaction in transactions" 
                             :key="transaction.id"
@@ -221,8 +221,8 @@ const handleTransactionUpdated = (updatedTransaction = null) => {
                             @transaction-updated="handleTransactionUpdated"
                         />
                     </div>
-                    <div v-else class="p-4 flex flex-col gap-4 items-center justify-center text-ex-gray5 rounded-xl">
-                        <p>{{ $t('dashboard.transactions.noTransactions') }}</p>
+                    <div v-else class="p-4 flex flex-col gap-3 sm:gap-4 items-center justify-center text-ex-gray5 rounded-xl">
+                        <p class="text-sm sm:text-base">{{ $t('dashboard.transactions.noTransactions') }}</p>
                         <i>
                             <svg width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M75 150C116.421 150 150 116.421 150 75C150 33.5786 116.421 0 75 0C33.5786 0 0 33.5786 0 75C0 116.421 33.5786 150 75 150Z" fill="#6184FF" fill-opacity="0.1"/>

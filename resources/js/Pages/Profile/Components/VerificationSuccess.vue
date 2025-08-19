@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref, onMounted, watch } from 'vue';
 import BaseModal from '@/Components/Modals/BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import { useI18n } from 'vue-i18n';
@@ -23,6 +23,32 @@ const closeModal = () => {
     emit('update:show', false);
 };
 
+// Verification config data
+const verificationConfig = ref(null);
+const loading = ref(false);
+const error = ref(null);
+
+// Fetch verification config data
+const fetchVerificationConfig = async () => {
+    if (!props.userLevel) return;
+    
+    loading.value = true;
+    error.value = null;
+    
+    try {
+        const response = await fetch(`/api/verification-configs/${props.userLevel}`);
+        if (!response.ok) {
+            throw new Error('Failed to fetch verification config');
+        }
+        verificationConfig.value = await response.json();
+    } catch (err) {
+        error.value = err.message;
+        console.error('Error fetching verification config:', err);
+    } finally {
+        loading.value = false;
+    }
+};
+
 // Get user level text
 const userLevelText = computed(() => {
     switch(props.userLevel) {
@@ -34,40 +60,57 @@ const userLevelText = computed(() => {
     }
 });
 
-// Get user level capabilities based on level
+// Get user level capabilities based on config
 const getUserLevelCapabilities = computed(() => {
-    switch(props.userLevel) {
-        case 'intermediate':
-            return [
-                'Joining In Buying And Selling Transactions',
-                'Create Sales Transaction',
-                'The Wallet Amount Cannot Be Withdrawn.',
-                'Maximum One Open Transaction',
-                'Maximum Transaction Amount 1,000 Euros'
-            ];
-        case 'advanced':
-            return [
-                'Joining In Buying And Selling Transactions',
-                'Create Sales Transaction',
-                'Wallet Amount Can Be Withdrawn',
-                'Maximum Three Open Transactions',
-                'Maximum Transaction Amount 5,000 Euros'
-            ];
-        case 'trusted_merchant':
-            return [
-                'Joining In Buying And Selling Transactions',
-                'Create Sales Transaction',
-                'Wallet Amount Can Be Withdrawn',
-                'Unlimited Open Transactions',
-                'No Transaction Amount Limit'
-            ];
-        default:
-            return [
-                'Joining In Buying And Selling Transactions',
-                'Maximum Three Open Transactions',
-                'Maximum Transaction Amount 500 Euros'
-            ];
+    if (!verificationConfig.value) return [];
+    
+    const capabilities = [];
+    
+    // Add permission-based capabilities
+    if (verificationConfig.value.can_create_transactions) {
+        capabilities.push(t('profile.verificationSuccess.capabilitiesList.canCreateTransactions'));
     }
+    
+    if (verificationConfig.value.can_join_transactions) {
+        capabilities.push(t('profile.verificationSuccess.capabilitiesList.canJoinTransactions'));
+    }
+    
+    if (verificationConfig.value.can_withdraw_funds) {
+        capabilities.push(t('profile.verificationSuccess.capabilitiesList.canWithdrawFunds'));
+    }
+    
+    // Add transaction limits
+    if (verificationConfig.value.max_open_transactions > 0) {
+        if (verificationConfig.value.max_open_transactions >= 10) {
+            capabilities.push(t('profile.verificationSuccess.capabilitiesList.unlimitedTransactions'));
+        } else {
+            capabilities.push(t('profile.verificationSuccess.capabilitiesList.maxOpenTransactions', { count: verificationConfig.value.max_open_transactions }));
+        }
+    }
+    
+    if (verificationConfig.value.max_transaction_amount > 0) {
+        if (verificationConfig.value.max_transaction_amount >= 10000) {
+            capabilities.push(t('profile.verificationSuccess.capabilitiesList.noAmountLimit'));
+        } else {
+            const amount = new Intl.NumberFormat('de-DE', {
+                style: 'currency',
+                currency: 'EUR'
+            }).format(verificationConfig.value.max_transaction_amount);
+            capabilities.push(t('profile.verificationSuccess.capabilitiesList.maxTransactionAmount', { amount }));
+        }
+    }
+    
+    return capabilities;
+});
+
+// Fetch config when component mounts or userLevel changes
+onMounted(() => {
+    fetchVerificationConfig();
+});
+
+// Watch for userLevel changes
+watch(() => props.userLevel, () => {
+    fetchVerificationConfig();
 });
 </script>
 
@@ -75,31 +118,45 @@ const getUserLevelCapabilities = computed(() => {
     <BaseModal
         :show="show"
         @close="closeModal"
+        title="Verification Success"
     >
         <div class="text-center space-y-6">
             <!-- Success Icon -->
             <div class="flex justify-center">
-                <div class="flex justify-center mb-8 mt-12">
-                    <img src="/images/check.svg" alt="Money" class="w-32 h-32">
+                <div class="flex justify-center mb-8">
+                    <img src="/images/check.svg" alt="Success" class="w-32 h-32">
                 </div>
             </div>
 
             <!-- Success Message -->
             <div class="space-y-3">
                 <h3 class="text-xl font-semibold text-ex-black1 dark:text-dark-ex-black1">
-                    Verification Successfully Confirmed
+                    {{ t('profile.verificationSuccess.title') }}
                 </h3>
                 <p class="text-ex-black1 dark:text-dark-ex-black1">
-                    Your User Level Has Been Upgraded To {{ userLevelText }}
+                    <span v-html="t('profile.verificationSuccess.description', { level: `<strong>${userLevelText}</strong>` })"></span>
                 </p>
             </div>
 
+            <!-- Loading State -->
+            <div v-if="loading" class="text-center">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-ex-success mx-auto"></div>
+                <p class="text-ex-gray4 dark:text-dark-ex-gray4 mt-2">Loading capabilities...</p>
+            </div>
+
+            <!-- Error State -->
+            <div v-else-if="error" class="text-center">
+                <p class="text-ex-error dark:text-dark-ex-error text-sm">{{ error }}</p>
+            </div>
+
             <!-- User Level Capabilities -->
-            <div class="text-left space-y-3">
-                <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">You Can:</p>
+            <div v-else-if="verificationConfig" class="text-left space-y-3">
+                <p class="text-ex-black1 dark:text-dark-ex-black1 text-base font-semibold">{{ t('profile.verificationSuccess.capabilities') }}</p>
                 <ul class="space-y-2">
                     <li v-for="capability in getUserLevelCapabilities" :key="capability" class="flex items-start gap-2">
-                        <span class="text-ex-black1 dark:text-dark-ex-black1 text-sm">•</span>
+                        <div class="text-ex-success dark:text-dark-ex-success">
+                            <Icon name="Tick-Square" class="w-4 h-4" />
+                        </div>
                         <span class="text-ex-black1 dark:text-dark-ex-black1 text-sm">{{ capability }}</span>
                     </li>
                 </ul>

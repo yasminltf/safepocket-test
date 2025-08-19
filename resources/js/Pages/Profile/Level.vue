@@ -93,7 +93,7 @@ const getIconClass = (levelId) => {
         return 'dark:text-ex-success text-ex-success';
     } else if (userLevel.value + 1 === levelId) {
         // Next level to reach - white/active color
-        return 'dark:text-dark-ex-black3 text-ex-black3';
+        return 'dark:text-dark-ex-black3 text-ex-gray5';
     } else {
         // Future level - gray color
         return 'dark:text-dark-ex-gray4 text-ex-gray4';
@@ -103,10 +103,10 @@ const getIconClass = (levelId) => {
 const getTextClass = (levelId) => {
     if (userLevel.value >= levelId) {
         // Current or completed level - green color (achieved)
-        return 'dark:text-ex-success text-ex-success';
+        return 'dark:text-ex-success text-ex-success font-semibold';
     } else if (userLevel.value + 1 === levelId) {
         // Next level to reach - white/active color
-        return 'dark:text-dark-ex-black3 text-ex-black3';
+        return 'dark:text-dark-ex-black3 text-ex-gray5';
     } else {
         // Future level - gray color
         return 'dark:text-dark-ex-gray4 text-ex-gray4';
@@ -181,7 +181,7 @@ const toggleLevel = (levelId) => {
 <template>
     <AppLayout>
         <ProfileLayout title="Level">
-            <div class="dark:bg-dark-ex-white bg-ex-black1 rounded-xl p-4">
+            <div class="dark:bg-dark-ex-white bg-ex-gray2 rounded-xl p-4">
                 <div class="relative">
                     <!-- Vertical Timeline Line -->
                     <div class="absolute left-[22px] top-8 bottom-8 w-[2px] dark:bg-dark-ex-gray3 bg-ex-gray3"></div>
@@ -226,19 +226,19 @@ const toggleLevel = (levelId) => {
                                     <!-- Verification Status for Each Level -->
                                     <template v-if="level.id === 1">
                                         <!-- Email Verification -->
-                                        <div class="ml-16 p-4 dark:bg-dark-ex-white bg-ex-black1 border border-dark-ex-gray3 rounded-xl flex items-center justify-between">
+                                        <div class="ml-16 p-4 dark:bg-dark-ex-white bg-ex-white border border-dark-ex-gray3 rounded-xl flex items-center justify-between">
                                             <div class="flex items-center gap-3">
-                                                <div class="dark:text-dark-ex-gray5 text-ex-gray5 mt-2"><Icon name="Message-3" size="xl" /></div>
-                                                <span class="text-white">{{ t('level.emailConfirmation') }}</span>
+                                                <div class="dark:text-dark-ex-black1 text-ex-black1 mt-2"><Icon name="Message-3" size="xl" /></div>
+                                                <span class="text-ex-black1 dark:text-dark-ex-black1">{{ t('level.emailConfirmation') }}</span>
                                             </div>
                                             <span class="text-ex-success font-semibold">{{ t('common.done') }}</span>
                                         </div>
                                         
                                         <!-- Phone Verification -->
-                                        <div v-if="props.verificationStatus.phone" class="ml-16 p-4 dark:bg-dark-ex-white bg-ex-black1 border border-dark-ex-gray3 rounded-xl flex items-center justify-between">
+                                        <div v-if="props.verificationStatus.phone" class="ml-16 p-4 dark:bg-dark-ex-white bg-ex-white border border-dark-ex-gray3 rounded-xl flex items-center justify-between">
                                             <div class="flex items-center gap-3">
-                                                <div class="dark:text-dark-ex-gray5 text-ex-gray5 mt-2"><Icon name="phone" size="xl" /></div>
-                                                <span class="text-white">{{ t('level.mobileNumberVerification') }}</span>
+                                                <div class="dark:text-dark-ex-black1 text-ex-black1 mt-2"><Icon name="mobile" size="xl" /></div>
+                                                <span class="text-ex-black1 dark:text-dark-ex-black1">{{ t('level.mobileNumberVerification') }}</span>
                                             </div>
                                             <span class="text-ex-success font-semibold">{{ t('common.done') }}</span>
                                         </div>
@@ -254,40 +254,42 @@ const toggleLevel = (levelId) => {
                                         <Link :href="route('profile.verification')"
                                             class="ml-16 w-[calc(100%-64px)] p-4 dark:bg-dark-ex-black4 bg-ex-white border border-dark-ex-gray3 rounded-xl flex items-center justify-center">
                                             <span class="text-dark-ex-gray1 font-semibold">{{ t('level.idVerification') }}</span>
-                                            <Icon name="arrow-right-1" size="xl" class="text-dark-ex-gray5" />
+                                            <div class="dark:text-dark-ex-gray5 text-ex-gray5 mt-1.5 ml-2">
+                                                <Icon name="arrow-right-1" size="xl" />
+                                            </div>
                                         </Link>
                                     </template>
 
                                     <!-- Address and Biometric for Advanced -->
                                     <template v-if="level.id === 3">
                                         <!-- Address Verification -->
-                                        <div v-if="props.verificationStatus.address" class="ml-16 p-4 dark:bg-dark-ex-white bg-ex-black1 border border-dark-ex-gray3 rounded-xl flex items-center justify-between">
+                                        <div v-if="props.verificationStatus.address" class="ml-16 p-4 dark:bg-dark-ex-white bg-ex-white border border-dark-ex-gray3 rounded-xl flex items-center justify-between">
                                             <div class="flex items-center gap-3">
                                                 <div class="dark:text-dark-ex-gray5 text-ex-gray5 mt-2">
                                                     <Icon name="Location-3" size="xl" />
                                                 </div>
-                                                <span class="text-white">{{ t('level.addressVerification') }}</span>
+                                                <span class="text-ex-black1 dark:text-dark-ex-black1">{{ t('level.addressVerification') }}</span>
                                             </div>
                                             <span class="text-ex-success font-semibold">{{ t('common.done') }}</span>
                                         </div>
-                                        <div v-else-if="verificationAddress && verificationAddress.status === 'pending'" class="ml-16 p-4 dark:bg-dark-ex-white bg-ex-black1 border border-dark-ex-gray3 rounded-xl flex items-center justify-between">
+                                        <div v-else-if="verificationAddress && verificationAddress.status === 'pending'" class="ml-16 p-4 dark:bg-dark-ex-white bg-ex-white border border-dark-ex-gray3 rounded-xl flex items-center justify-between">
                                             <div class="flex items-center gap-3">
                                                 <div class="dark:text-dark-ex-gray5 text-ex-gray5 mt-2">
                                                     <Icon name="Location-3" size="xl" />
                                                 </div>
-                                                <span class="text-white">{{ t('level.addressVerification') }}</span>
+                                                <span class="text-ex-black1 dark:text-dark-ex-black1">{{ t('level.addressVerification') }}</span>
                                             </div>
                                             <span class="text-ex-warning font-semibold">{{ t('common.pending') }}</span>
                                         </div>
                                         <div v-else-if="verificationAddress && verificationAddress.status === 'rejected'" class="ml-16 space-y-3">
                                             <!-- Rejected Status Display -->
-                                            <div class="p-4 dark:bg-dark-ex-white bg-ex-black1 border border-ex-error rounded-xl flex items-center justify-between">
+                                            <div class="p-4 dark:bg-dark-ex-white bg-ex-white border border-ex-error rounded-xl flex items-center justify-between">
                                                 <div class="flex items-center gap-3">
                                                     <div class="dark:text-dark-ex-gray5 text-ex-gray5 mt-2">
                                                         <Icon name="Location-3" size="xl" />
                                                     </div>
                                                     <div>
-                                                        <span class="text-white block">{{ t('level.addressVerification') }}</span>
+                                                        <span class="text-ex-black1 dark:text-dark-ex-black1 block">{{ t('level.addressVerification') }}</span>
                                                         <span class="text-ex-error text-sm" v-if="verificationAddress.admin_comment">{{ verificationAddress.admin_comment }}</span>
                                                     </div>
                                                 </div>
@@ -317,10 +319,10 @@ const toggleLevel = (levelId) => {
                                         </button>
                                         
                                         <!-- Biometric Verification -->
-                                        <div v-if="props.verificationStatus.biometric" class="ml-16 p-4 dark:bg-dark-ex-white bg-ex-black1 border border-dark-ex-gray3 rounded-xl flex items-center justify-between">
+                                        <div v-if="props.verificationStatus.biometric" class="ml-16 p-4 dark:bg-dark-ex-white bg-ex-white border border-dark-ex-gray3 rounded-xl flex items-center justify-between">
                                             <div class="flex items-center gap-3">
                                                 <div class="dark:text-dark-ex-gray5 text-ex-gray5 mt-2"><Icon name="fingerprint" size="xl" /></div>
-                                                <span class="text-white">{{ t('level.biometricVerification') }}</span>
+                                                <span class="text-ex-black1 dark:text-dark-ex-black1">{{ t('level.biometricVerification') }}</span>
                                             </div>
                                             <span class="text-ex-success font-semibold">{{ t('common.done') }}</span>
                                         </div>
@@ -345,7 +347,7 @@ const toggleLevel = (levelId) => {
 
                                     <!-- Abilities Section -->
                                     <div class="ml-16 space-y-1">
-                                        <div class="text-dark-ex-gray5 mb-1">{{ t('level.youCan') }}:</div>
+                                        <div class="text-dark-ex-gray5 text-base font-semibold mb-1">{{ t('level.youCan') }}</div>
                                         <div v-for="ability in level.abilities" 
                                              :key="ability"
                                              class="flex items-center gap-2 ml-4">

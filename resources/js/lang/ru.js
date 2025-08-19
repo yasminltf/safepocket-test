@@ -510,7 +510,7 @@ export default {
         confirm: 'Подтвердить',
         back: 'Назад',
         confirmed: 'Подтверждено',
-        clearAll: 'Очистить все',
+        clearAll: 'Очистить',
         all: 'Все',
         loading: 'Загрузка',
         retry: 'Повторить',
@@ -629,7 +629,15 @@ export default {
         additionalInfo: 'Дополнительная информация',
         country: 'Страна',
         logo: 'Логотип',
-        withdrawalNote: 'Мы будем выводить деньги только на счета, принадлежащие вам, а не кому-то другому.'
+        withdrawalNote: 'Мы будем выводить деньги только на счета, принадлежащие вам, а не кому-то другому.',
+        loading: 'Загрузка банковских счетов...',
+        noAccounts: 'Банковские счета еще не добавлены.',
+        deleteConfirm: 'Вы уверены, что хотите удалить этот банковский счет?',
+        addSuccess: 'Банковский счет успешно добавлен',
+        addError: 'Не удалось добавить банковский счет',
+        deleteSuccess: 'Банковский счет успешно удален',
+        deleteError: 'Не удалось удалить банковский счет',
+        loadError: 'Не удалось загрузить банковские счета'
     },
     wallet: {
         deposit: {
@@ -1644,5 +1652,19 @@ export default {
     },
     twoFactorVerification: "Двухфакторная аутентификация",
     codeExpiresIn: "Код истекает через",
-    resendCodeIn: "Отправить код повторно через"
+    resendCodeIn: "Отправить код повторно через",
+    verificationSuccess: {
+        title: "Верификация успешно подтверждена",
+        description: "Ваш уровень пользователя был повышен до {level}",
+        capabilities: "Вы можете:",
+        capabilitiesList: {
+            canCreateTransactions: "Создавать новые транзакции",
+            canJoinTransactions: "Присоединяться к существующим транзакциям",
+            canWithdrawFunds: "Выводить средства из кошелька",
+            maxTransactionAmount: "Максимальная сумма транзакции {amount}",
+            maxOpenTransactions: "Максимум {count} открытых транзакций",
+            unlimitedTransactions: "Неограниченное количество открытых транзакций",
+            noAmountLimit: "Нет ограничения на сумму транзакции"
+        }
+    }
 };

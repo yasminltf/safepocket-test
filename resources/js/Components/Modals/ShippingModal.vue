@@ -149,15 +149,15 @@ const submitShipping = async () => {
 
             <!-- Upload Receipt -->
             <div>
-                <label class="block text-ex-white text-sm font-medium mb-4">
+                <label class="block dark:text-ex-white text-ex-black1 text-sm font-medium mb-4">
                     {{ $t('shipping.pleaseUploadPostalReceipt') }}
                     <span class="text-ex-error dark:text-dark-ex-error text-xl">*</span>
                 </label>
                 
                 <!-- Upload Button -->
                 <div class="mb-4">
-                    <label class="cursor-pointer inline-flex items-center px-6 py-3 bg-ex-gray-dark border border-ex-gray-dark rounded-lg text-ex-white hover:bg-ex-gray-dark/80 transition-colors">
-                        <div class="w-5 h-5 mr-2 mb-1 text-ex-white">
+                    <label class="cursor-pointer inline-flex items-center px-6 py-3 bg-ex-gray-dark border border-ex-gray-dark rounded-lg dark:text-ex-white text-ex-black1 hover:bg-ex-gray-dark/80 transition-colors">
+                        <div class="w-5 h-5 mr-2 mb-1 dark:text-ex-white text-ex-black1">
                             <Icon name="Upload" />
                         </div>
                         {{ $t('shipping.uploadFile') }}
@@ -180,9 +180,9 @@ const submitShipping = async () => {
                     />
                     <button
                         @click="removeFile"
-                        class="absolute top-2 right-2 w-8 h-8 bg-ex-danger rounded-full flex items-center justify-center text-white hover:bg-red-700 transition-colors"
+                        class="absolute top-2 right-2 w-8 h-8 bg-ex-error dark:bg-dark-ex-error rounded-full flex items-center justify-center text-white hover:bg-red-700 transition-colors"
                     >
-                        <div class="w-4 h-4 text-ex-error dark:text-dark-ex-error mb-2">
+                        <div class="w-4 h-4 text-ex-white mb-2">
                             <Icon name="image-remove" />
                         </div>
                     </button>

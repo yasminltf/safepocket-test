@@ -56,14 +56,14 @@ const emit = defineEmits(['close', 'confirm', 'refuse']);
                 <button
                     @click="emit('refuse')"
                     :disabled="isUserConfirmed"
-                    class="px-6 py-3 rounded-xl bg-ex-error dark:bg-dark-ex-error text-white text-sm font-medium transition-colors hover:bg-opacity-80 disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="px-6 py-3 rounded-xl border border-ex-error dark:border-dark-ex-error text-ex-error dark:text-dark-ex-error text-sm font-medium transition-colors hover:bg-opacity-80 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     {{ refuseText }}
                 </button>
                 <button
                     @click="emit('confirm')"
                     :disabled="isUserConfirmed"
-                    class="px-6 py-3 rounded-xl bg-ex-warning dark:bg-dark-ex-warning text-ex-black3 dark:text-dark-ex-black3 text-sm font-medium transition-colors hover:bg-opacity-80 disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="px-6 py-3 rounded-xl bg-ex-success dark:bg-dark-ex-success text-ex-black3 dark:text-dark-ex-black3 text-sm font-medium transition-colors hover:bg-opacity-80 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     {{ confirmText }}
                 </button>

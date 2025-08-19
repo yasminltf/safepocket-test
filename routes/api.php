@@ -64,6 +64,17 @@ Route::middleware(['web', 'auth'])->group(function () {
             'requirements' => $user->getWithdrawalRequirements()
         ]);
     })->name('api.withdrawal-requirements');
+
+    // Verification config routes
+    Route::get('/verification-configs/{level}', function ($level) {
+        $config = \App\Models\VerificationConfig::getByLevel($level);
+        
+        if (!$config) {
+            return response()->json(['error' => 'Verification level not found'], 404);
+        }
+        
+        return response()->json($config);
+    })->name('api.verification-configs.show');
 });
 
 

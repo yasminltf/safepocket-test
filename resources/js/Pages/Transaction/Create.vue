@@ -352,12 +352,12 @@ partiesData.value.seller = {
         :activeTab="currentStep"
         :backButtonRoute="$page.props.prevUrl || route('dashboard')"
     >
-        <div class="min-h-screen bg-ex-white dark:bg-dark-ex-gray1 text-ex-black1 dark:text-dark-ex-black1">
+        <div class="bg-ex-white dark:bg-dark-ex-gray1 text-ex-black1 dark:text-dark-ex-black1 min-h-screen">
             <!-- Content -->
-            <div class="p-4 overflow-y-auto h-[calc(100vh-180px)]">
+            <div class="p-4 pb-32 lg:pb-20">
                 <!-- Product Step -->
-                <div v-show="isCurrentStep('product')" class="space-y-4 pb-20">
-                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showCategoryModal = true">
+                <div v-show="isCurrentStep('product')" class="space-y-4 lg:pb-20">
+                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border border-ex-black1 dark:border-dark-ex-gray4 cursor-pointer" @click="showCategoryModal = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="Category-3" size="2xl" class="text-gray-400" />
@@ -366,7 +366,7 @@ partiesData.value.seller = {
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ productData.categoryName || t('transaction.create.product.categoryDescription') }}</div>
                                 </div>
                             </div>
-                            <div :class="productData.categoryId ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <div :class="productData.categoryId ? 'text-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
@@ -382,7 +382,7 @@ partiesData.value.seller = {
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ t('transaction.create.product.titleDescription') }}</div>
                                 </div>
                             </div>
-                            <div :class="productData.title ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <div :class="productData.title ? 'text-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
@@ -430,7 +430,7 @@ partiesData.value.seller = {
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ t('transaction.create.product.linkDescription') }}</div>
                                 </div>
                             </div>
-                            <div :class="productData.productLink ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <div :class="productData.productLink ? 'text-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
@@ -451,7 +451,7 @@ partiesData.value.seller = {
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ t('transaction.create.product.priceDescription') }}</div>
                                 </div>
                             </div>
-                            <div :class="productData.price ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <div :class="productData.price ? 'text-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
@@ -464,37 +464,37 @@ partiesData.value.seller = {
                 </div>
 
                 <!-- Parties Step -->
-                <div v-show="isCurrentStep('parties')" class="space-y-4 pb-20">
+                <div v-show="isCurrentStep('parties')" class="space-y-4 lg:pb-20">
                     <div class="space-y-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
                         <h2 class="text-sm font-semibold">{{ t('transaction.create.parties.myRole') }}</h2>
-                        <div class="flex gap-4 bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-1">
+                        <div class="flex gap-4 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-1">
                             <button
                                 class="flex-1 py-3 rounded-xl text-center"
-                                :class="partiesData.role === 'buyer' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : ''"
+                                :class="partiesData.role === 'buyer' ? 'bg-ex-black1 dark:bg-dark-ex-white text-white' : ''"
                                 @click="partiesData.role = 'buyer'"
                             >
                                 {{ t('transaction.create.parties.buyer') }}
                             </button>
                             <button
                                 class="flex-1 py-3 rounded-xl text-center"
-                                :class="partiesData.role === 'seller' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white' : ''"
+                                :class="partiesData.role === 'seller' ? 'bg-ex-black1 dark:bg-dark-ex-white text-white' : ''"
                                 @click="partiesData.role = 'seller'"
                             >
                                 {{ t('transaction.create.parties.seller') }}
                             </button>
                         </div>
 
-                        <div class="w-full h-[1px] bg-ex-black1 dark:bg-dark-ex-gray2"></div>
+                        <div class="w-full h-[1px] bg-ex-gray2 dark:bg-dark-ex-gray2"></div>
 
                         <!-- Current User Section -->
-                        <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-3xl p-4 border border-ex-black1 dark:border-dark-ex-gray2">
+                        <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-3xl p-4 border border-ex-gray3 dark:border-dark-ex-gray2">
                             <div class="flex items-center gap-4">
                                 <img :src="partiesData.role === 'buyer' ? partiesData.buyer?.avatar : partiesData.seller?.avatar"
                                     :alt="partiesData.role === 'buyer' ? partiesData.buyer?.name : partiesData.seller?.name"
-                                    class="w-12 h-12 rounded-full border border-ex-black1 dark:border-dark-ex-gray2 p-0.5" />
+                                    class="w-12 h-12 rounded-full border border-ex-gray3 dark:border-dark-ex-gray2 p-0.5" />
                                 <div>
                                     <div class="flex items-center gap-2">
-                                        <span class="font-medium text-white">{{ partiesData.role === 'buyer' ? partiesData.buyer?.name : partiesData.seller?.name }}</span>
+                                        <span class="font-medium text-ex-black1 dark:text-dark-ex-black1">{{ partiesData.role === 'buyer' ? partiesData.buyer?.name : partiesData.seller?.name }}</span>
                                         <div class="text-ex-success dark:text-dark-ex-success">
                                             <Icon v-if="partiesData.role === 'buyer' ? partiesData.buyer?.verified : partiesData.seller?.verified" name="verify" size="sm" />
                                         </div>
@@ -508,17 +508,17 @@ partiesData.value.seller = {
                         <!-- Swap Icon -->
                         <div class="relative -mt-8">
                             <div class="absolute left-1/2 -translate-x-1/2 -translate-y-[65%] z-10">
-                                <div class="w-12 h-12 flex text-ex-success dark:text-dark-ex-success items-center justify-center bg-ex-black1 dark:bg-dark-ex-white border border-ex-black1 dark:border-dark-ex-gray2 rounded-3xl">
+                                <div class="w-12 h-12 flex text-ex-success dark:text-dark-ex-success items-center justify-center bg-ex-gray2 dark:bg-dark-ex-white border border-ex-gray3 dark:border-dark-ex-gray2 rounded-3xl">
                                     <Icon name="Swap" size="2xl" />
                                 </div>
                             </div>
 
                             <!-- Other Party Section -->
-                            <div class="flex items-center gap-4 flex-col rounded-3xl border border-ex-black1 dark:border-dark-ex-gray2 pt-4 mt-4">
+                            <div class="flex items-center gap-4 flex-col rounded-3xl border border-ex-gray3 dark:border-dark-ex-gray2 pt-4 mt-4">
                                 <!-- Only show other party section if public access is not selected -->
                                 <div class="w-full" v-if="!partiesData.isPublic">
                                     <div v-if="partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer"
-                                        class="w-full bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4"
+                                        class="w-full bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4"
                                     >
                                         <div class="flex items-center justify-between">
                                             <div class="flex items-center gap-4">
@@ -528,7 +528,7 @@ partiesData.value.seller = {
                                                 />
                                                 <div>
                                                     <div class="flex items-center gap-2">
-                                                        <span class="font-medium text-white">{{ (partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).name }}</span>
+                                                        <span class="font-medium text-ex-black1 dark:text-dark-ex-black1">{{ (partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).name }}</span>
                                                         <div class="text-ex-success dark:text-dark-ex-success">
                                                             <Icon v-if="(partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).verified" name="verify" size="sm" />
                                                         </div>
@@ -547,10 +547,10 @@ partiesData.value.seller = {
                                     </div>
 
                                     <button v-else
-                                        class="w-full bg-ex-black1 dark:bg-dark-ex-white rounded-xl p-4 flex items-center gap-4"
+                                        class="w-full bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 flex items-center gap-4"
                                         @click="showAddBuyerModal = true"
                                     >
-                                        <div class="w-12 h-12 rounded-full bg-ex-black2 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray5 p-0.5 border border-ex-black1 dark:border-dark-ex-gray2 flex items-center justify-center">
+                                        <div class="w-12 h-12 rounded-full bg-ex-gray2 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray5 p-0.5 border border-ex-gray3 dark:border-dark-ex-gray2 flex items-center justify-center">
                                             <Icon name="Profile" size="2xl" />
                                         </div>
                                         <div class="flex-1 text-left">
@@ -563,7 +563,7 @@ partiesData.value.seller = {
                                         </div>
                                     </button>
 
-                                    <div class="w-[90%] h-[1px] bg-ex-gray1 dark:bg-dark-ex-gray2 mx-auto"></div>
+                                    <div class="w-[90%] h-[1px] bg-ex-gray2 dark:bg-dark-ex-gray2 mx-auto"></div>
                                 </div>
 
                                 <div class="flex gap-4 w-full items-center justify-center bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
@@ -579,7 +579,7 @@ partiesData.value.seller = {
                                     </button>
                                     <div>
                                         <div class="font-medium">{{ t('transaction.create.parties.publicAccess') }}</div>
-                                        <div class="text-sm text-ex-gray1 dark:text-dark-ex-gray5">{{ t('transaction.create.parties.forPublicJoining') }}</div>
+                                        <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">{{ t('transaction.create.parties.forPublicJoining') }}</div>
                                     </div>
                                 </div>
                             </div>
@@ -588,9 +588,9 @@ partiesData.value.seller = {
                 </div>
 
                 <!-- Delivery Step -->
-                <div v-show="isCurrentStep('delivery')" class="space-y-4 pb-20">
+                <div v-show="isCurrentStep('delivery')" class="space-y-4 lg:pb-20">
                     <!-- Only show delivery address for non-public transactions or when buyer is creating -->
-                    <div v-if="!(partiesData.isPublic && partiesData.role === 'seller')" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDeliveryAddressPopup = true">
+                    <div v-if="!(partiesData.isPublic && partiesData.role === 'seller')" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDeliveryAddressPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="routing" size="2xl" class="text-gray-400" />
@@ -601,13 +601,13 @@ partiesData.value.seller = {
                                     </div>
                                 </div>
                             </div>
-                            <div :class="deliveryData.address ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <div :class="deliveryData.address ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
                     </div>
 
-                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showShippingPopup = true">
+                    <div class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showShippingPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="truck-time" size="2xl" class="text-gray-400" />
@@ -619,14 +619,14 @@ partiesData.value.seller = {
                                     </div>
                                 </div>
                             </div>
-                            <div :class="deliveryData.shipping.provider ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <div :class="deliveryData.shipping.provider ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
                     </div>
 
                     <!-- Only show time to confirm for non-public transactions -->
-                    <div v-if="!partiesData.isPublic" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showTimeToConfirmPopup = true">
+                    <div v-if="!partiesData.isPublic" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showTimeToConfirmPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="stopwatch-fast" size="2xl" class="text-gray-400" />
@@ -637,14 +637,14 @@ partiesData.value.seller = {
                                     </div>
                                 </div>
                             </div>
-                            <div :class="deliveryData.timeToConfirm ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <div :class="deliveryData.timeToConfirm ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
                     </div>
 
                     <!-- Payment Deadline - Only for sellers -->
-                    <div v-if="partiesData.role === 'seller'" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showPaymentDeadlinePopup = true">
+                    <div v-if="partiesData.role === 'seller'" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showPaymentDeadlinePopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="stopwatch-fast" size="2xl" class="text-gray-400" />
@@ -655,13 +655,13 @@ partiesData.value.seller = {
                                     </div>
                                 </div>
                             </div>
-                            <div :class="deliveryData.paymentDeadline ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <div :class="deliveryData.paymentDeadline ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
                     </div>
 
-                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDescriptionPopup = true">
+                    <div class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDescriptionPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="Document-3" size="2xl" class="text-gray-400" />
@@ -672,7 +672,7 @@ partiesData.value.seller = {
                                     </div>
                                 </div>
                             </div>
-                            <div :class="deliveryData.description ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <div :class="deliveryData.description ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
@@ -681,11 +681,11 @@ partiesData.value.seller = {
             </div>
 
             <!-- Footer -->
-            <div class="fixed lg:w-[40%] mx-auto bottom-0 left-0 right-0 p-4 rounded-t-3xl flex gap-4 bg-ex-gray1 dark:bg-dark-ex-white">
+            <div class="fixed lg:w-[40%] mx-auto bottom-0 left-0 right-0 p-4 rounded-t-3xl flex gap-4 bg-ex-gray1 dark:bg-dark-ex-white z-20 shadow-lg">
                 <button
                     v-if="currentStep !== steps[0].id"
                     @click="handlePrevious"
-                    class="flex-1 font-bold rounded-xl py-4 flex items-center justify-center gap-2 bg-ex-success dark:bg-dark-ex-success text-white"
+                    class="flex-1 font-bold rounded-xl py-4 flex items-center justify-center gap-2 text-ex-success"
                     :disabled="isLoading"
                 >
                     <Icon name="arrow-left" size="xl" />
@@ -695,7 +695,7 @@ partiesData.value.seller = {
                     @click="handleNext"
                     class="flex-1 font-bold rounded-xl py-4 flex items-center justify-center gap-2"
                     :disabled="!canProceed || isLoading"
-                    :class="canProceed && !isLoading ? 'bg-ex-success dark:bg-dark-ex-success text-white' : 'bg-ex-gray1 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray4'"
+                    :class="canProceed && !isLoading ? 'bg-ex-success dark:bg-dark-ex-success text-white' : 'bg-ex-gray2 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray4'"
                 >
                     <span v-if="isLoading" class="inline-block w-5 h-5 border-2 border-t-transparent border-white rounded-full animate-spin mr-2"></span>
                     {{ currentStep === steps[steps.length - 1].id ? t('transaction.create.create') : t('transaction.create.next') }}

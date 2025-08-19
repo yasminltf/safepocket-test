@@ -224,7 +224,7 @@ const handleFacebookAuth = () => {
 <template>
     <div class="min-h-screen bg-ex-gray0 dark:bg-ex-black4 text-ex-black1 dark:text-ex-gray0">
         <!-- Back Button and Logo Section with Animation -->
-        <div class="pb-8 relative">
+        <div class="pb-4 sm:pb-8 relative">
             <!-- Animated Background -->
             <div class="animated-gradients opacity-20">
                 <div class="gradient-circle blue" style="left: -10%; height: 60%; width: 60%;"></div>
@@ -232,7 +232,7 @@ const handleFacebookAuth = () => {
                 <div class="gradient-circle red" style="left: 45%; height: 50%; width: 50%;"></div>
             </div>
             <!-- Back Button -->
-            <div class="p-4 relative z-10">
+            <div class="p-3 sm:p-4 relative z-10">
                 <Link href="/" class="text-3xl text-ex-black1 dark:text-ex-gray0">
                     <div class="w-10 h-10 flex items-center justify-center">
                         <Icon name="Arrow---Left-3" size="2xl" />
@@ -241,27 +241,27 @@ const handleFacebookAuth = () => {
             </div>
 
             <!-- Logo -->
-            <div class="flex items-center flex-col mb-4 relative z-10">
-                <div class="w-24 h-24 flex items-center justify-center">
+            <div class="flex items-center flex-col mb-2 sm:mb-4 relative z-10">
+                <div class="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
                     <img src="/logo.svg" alt="SafePocket" class="w-full h-full" />
                 </div>
-                <h1 class="text-3xl font-bold mt-1">
+                <h1 class="text-2xl sm:text-3xl font-bold mt-1">
                     <span class="text-ex-success">Safe</span>Pocket
                 </h1>
             </div>
         </div>
 
         <!-- Login/Signup Container with Rounded Top Corners -->
-        <div class="bg-ex-white dark:bg-dark-ex-white rounded-t-[32px] px-6 pt-6 pb-4 relative -mt-4 xs:w-full md:w-2/3 lg:w-1/3 mx-auto">
+        <div class="bg-ex-white dark:bg-dark-ex-white rounded-t-[32px] px-4 sm:px-6 pt-4 sm:pt-6 pb-4 relative -mt-2 sm:-mt-4 xs:w-full md:w-2/3 lg:w-1/3 mx-auto">
             <!-- Tabs - Always visible -->
-            <div class="bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-2xl p-1 flex mb-8">
+            <div class="bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-2xl p-1 flex mb-6 sm:mb-8">
                 <button @click="activeTabState = 'login'; showVerificationMessage = false"
-                    class="flex-1 py-4 rounded-2xl text-lg font-semibold transition-all duration-300"
+                    class="flex-1 py-3 sm:py-4 rounded-2xl text-base sm:text-lg font-semibold transition-all duration-300"
                     :class="activeTabState === 'login' ? 'bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white' : 'text-ex-gray5'">
                     {{ lang.auth.login }}
                 </button>
                 <button @click="activeTabState = 'signup'; showVerificationMessage = activeTabState === 'signup' ? showVerificationMessage : false"
-                    class="flex-1 py-4 rounded-2xl text-lg font-semibold transition-all duration-300"
+                    class="flex-1 py-3 sm:py-4 rounded-2xl text-base sm:text-lg font-semibold transition-all duration-300"
                     :class="activeTabState === 'signup' ? 'bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white' : 'text-ex-gray5'">
                     {{ lang.auth.signup }}
                 </button>
@@ -269,13 +269,13 @@ const handleFacebookAuth = () => {
 
             <!-- Login Form -->
             <div v-if="activeTabState === 'login'">
-                <form @submit.prevent="loginSubmit" class="space-y-6">
-                    <h2 class="text-2xl font-bold text-center mb-8">{{ lang.auth.welcomeBack }}</h2>
+                <form @submit.prevent="loginSubmit" class="space-y-4 sm:space-y-6">
+                    <h2 class="text-xl sm:text-2xl font-bold text-center mb-6 sm:mb-8">{{ lang.auth.welcomeBack }}</h2>
 
-                    <div class="space-y-6">
+                    <div class="space-y-4 sm:space-y-6">
                         <!-- Email Field -->
-                        <div class="space-y-2">
-                            <label class="block text-ex-black1 dark:text-ex-white text-lg">{{ lang.profile.email }}</label>
+                        <div class="space-y-1 sm:space-y-2">
+                            <label class="block text-ex-black1 dark:text-ex-white text-base sm:text-lg">{{ lang.profile.email }}</label>
                             <div class="relative">
                                 <div class="absolute left-4 top-1/2 -translate-y-1/2">
                                     <div class="text-ex-gray5">
@@ -286,7 +286,7 @@ const handleFacebookAuth = () => {
                                     v-model="loginForm.email" 
                                     type="email" 
                                     :placeholder="lang.auth.enterEmail" 
-                                    class="w-full bg-ex-gray0 dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-4 py-4 placeholder-ex-gray5 border border-ex-gray3 dark:border-ex-black1 focus:outline-none focus:border-ex-info"
+                                    class="w-full bg-ex-gray0 dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-4 py-3 sm:py-4 placeholder-ex-gray5 border border-ex-gray3 dark:border-ex-black1 focus:outline-none focus:border-ex-info"
                                     required
                                 />
                             </div>
@@ -296,8 +296,8 @@ const handleFacebookAuth = () => {
                         </div>
 
                         <!-- Password Field -->
-                        <div class="space-y-2">
-                            <label class="block text-ex-black1 dark:text-ex-white text-lg">{{ lang.settings.password }}</label>
+                        <div class="space-y-1 sm:space-y-2">
+                            <label class="block text-ex-black1 dark:text-ex-white text-base sm:text-lg">{{ lang.settings.password }}</label>
                             <div class="relative">
                                 <div class="absolute left-4 top-1/2 -translate-y-1/2">
                                     <div class="text-ex-gray5">
@@ -308,7 +308,7 @@ const handleFacebookAuth = () => {
                                     v-model="loginForm.password" 
                                     :type="showPassword ? 'text' : 'password'" 
                                     :placeholder="lang.auth.enterPassword" 
-                                    class="w-full bg-ex-gray0 dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-12 py-4 placeholder-ex-gray5 border border-ex-gray3 dark:border-ex-black1 focus:outline-none focus:border-ex-info"
+                                    class="w-full bg-ex-gray0 dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-12 py-3 sm:py-4 placeholder-ex-gray5 border border-ex-gray3 dark:border-ex-black1 focus:outline-none focus:border-ex-info"
                                     required
                                 />
                                 <!-- Password visibility toggle button -->
@@ -345,34 +345,34 @@ const handleFacebookAuth = () => {
                         </Link>
                     </div>
 
-                    <button type="submit" class="w-full bg-ex-success dark:bg-dark-ex-gray2 text-ex-white rounded-2xl py-4 font-semibold mt-8"
+                    <button type="submit" class="w-full bg-ex-success dark:bg-dark-ex-gray2 text-ex-white rounded-2xl py-3 sm:py-4 font-semibold mt-6 sm:mt-8"
                         :disabled="loginForm.processing">
                         {{ lang.auth.login }}
                     </button>
                 </form>
 
                 <!-- Social Login Section for Login -->
-                <div class="mt-8">
-                    <div class="flex items-center gap-4 mb-6">
+                <div class="mt-6 sm:mt-8">
+                    <div class="flex items-center gap-4 mb-4 sm:mb-6">
                         <hr class="flex-1 border-ex-gray3 dark:border-ex-black2" />
                         <span class="text-ex-gray5">{{ lang.common.or }}</span>
                         <hr class="flex-1 border-ex-gray3 dark:border-ex-black2" />
                     </div>
 
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-2 gap-3 sm:gap-4">
                         <button type="button" @click="handleFacebookAuth"
-                            class="flex items-center justify-center gap-2 bg-ex-gray0 dark:bg-ex-black2 text-ex-black1 dark:text-ex-white rounded-2xl py-4 px-4 border border-ex-gray3 dark:border-ex-black1">
+                            class="flex items-center justify-center gap-2 bg-ex-gray0 dark:bg-ex-black2 text-ex-black1 dark:text-ex-white rounded-2xl py-3 sm:py-4 px-3 sm:px-4 border border-ex-gray3 dark:border-ex-black1">
                             <div>
-                                <img src="/images/social-media/facebook.svg" alt="Facebook" class="w-6 h-6" />
+                                <img src="/images/social-media/facebook.svg" alt="Facebook" class="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
-                            <span>{{ lang.auth.loginWithFacebook }}</span>
+                            <span class="text-sm sm:text-base">{{ lang.auth.loginWithFacebook }}</span>
                         </button>
                         <button type="button" @click="handleGoogleAuth"
-                            class="flex items-center justify-center gap-2 bg-ex-gray0 dark:bg-ex-black2 text-ex-black1 dark:text-ex-white rounded-2xl py-4 px-4 border border-ex-gray3 dark:border-ex-black1">
+                            class="flex items-center justify-center gap-2 bg-ex-gray0 dark:bg-ex-black2 text-ex-black1 dark:text-ex-white rounded-2xl py-3 sm:py-4 px-3 sm:px-4 border border-ex-gray3 dark:border-ex-black1">
                             <div>
-                                <img src="/images/social-media/google.svg" alt="Google" class="w-6 h-6" />
+                                <img src="/images/social-media/google.svg" alt="Google" class="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
-                            <span>{{ lang.auth.loginWithGoogle }}</span>
+                            <span class="text-sm sm:text-base">{{ lang.auth.loginWithGoogle }}</span>
                         </button>
                     </div>
                 </div>
@@ -382,14 +382,14 @@ const handleFacebookAuth = () => {
             <div v-if="activeTabState === 'signup'">
                 <!-- Verification Message -->
                 <div v-if="showVerificationMessage" class="py-4 min-h-[50vh]">
-                    <div class="text-center py-8">
-                        <h2 class="text-xl font-semibold text-ex-black3 dark:text-ex-white mb-4">{{ lang.auth.verificationLinkSent }}</h2>
-                        <p class="text-ex-black1 dark:text-ex-white mb-8">
+                    <div class="text-center py-6 sm:py-8">
+                        <h2 class="text-lg sm:text-xl font-semibold text-ex-black3 dark:text-ex-white mb-3 sm:mb-4">{{ lang.auth.verificationLinkSent }}</h2>
+                        <p class="text-ex-black1 dark:text-ex-white mb-6 sm:mb-8">
                             {{ lang.auth.verificationEmailSent }}
                             <span class="text-ex-info">{{ verificationEmail || signupForm.email }}</span>. 
                             {{ lang.auth.checkEmailAndClick }}
                         </p>
-                        <div class="mt-8">
+                        <div class="mt-6 sm:mt-8">
                             <button @click="backToSignup" class="text-ex-info">
                                 {{ lang.auth.didntReceiveEmail }}
                             </button>
@@ -399,22 +399,34 @@ const handleFacebookAuth = () => {
 
                 <!-- Signup Form -->
                 <div v-else>
-                    <form @submit.prevent="signupSubmit" class="space-y-6">
-                        <TextInput
-                            v-model="signupForm.email"
-                            label="Email"
-                            type="email"
-                            placeholder="Enter your email"
-                            icon="Message-3"
-                            required
-                            :error="signupForm.errors.email"
-                        />
-                        <!-- Password Field -->
-                        <div class="space-y-2">
-                            <label class="block text-ex-black1 dark:text-ex-white text-lg">{{ lang.settings.password }}</label>
+                    <form @submit.prevent="signupSubmit" class="space-y-4 sm:space-y-6">
+                        <!-- Email Field -->
+                        <div class="space-y-1 sm:space-y-2">
+                            <label class="block text-ex-black1 dark:text-ex-white text-base sm:text-lg">Email</label>
                             <div class="relative">
                                 <div class="absolute left-4 top-1/2 -translate-y-1/2">
-                                    <div class="text-ex-gray5">
+                                    <div class="text-ex-gray5 mt-1">
+                                        <Icon name="Message-3" size="2xl" />
+                                    </div>
+                                </div>
+                                <input 
+                                    v-model="signupForm.email" 
+                                    type="email" 
+                                    placeholder="Enter your email" 
+                                    class="w-full bg-ex-gray0 dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-4 py-3 sm:py-4 placeholder-ex-gray5 border border-ex-gray3 dark:border-ex-black1 focus:outline-none focus:border-ex-info"
+                                    required
+                                />
+                            </div>
+                            <div v-if="signupForm.errors.email" class="text-ex-error text-sm mt-1">
+                                {{ Array.isArray(signupForm.errors.email) ? signupForm.errors.email[0] : signupForm.errors.email }}
+                            </div>
+                        </div>
+                        <!-- Password Field -->
+                        <div class="space-y-1 sm:space-y-2">
+                            <label class="block text-ex-black1 dark:text-ex-white text-base sm:text-lg">{{ lang.settings.password }}</label>
+                            <div class="relative">
+                                <div class="absolute left-4 top-1/2 -translate-y-1/2">
+                                    <div class="text-ex-gray5 mt-1">
                                         <Icon name="lock-7" size="2xl" />
                                     </div>
                                 </div>
@@ -422,7 +434,7 @@ const handleFacebookAuth = () => {
                                     v-model="signupForm.password" 
                                     :type="showSignupPassword ? 'text' : 'password'" 
                                     placeholder="Enter your password" 
-                                    class="w-full bg-ex-gray0 dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-12 py-4 placeholder-ex-gray5 border border-ex-gray3 dark:border-ex-black1 focus:outline-none focus:border-ex-info"
+                                    class="w-full bg-ex-gray0 dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-12 py-3 sm:py-4 placeholder-ex-gray5 border border-ex-gray3 dark:border-ex-black1 focus:outline-none focus:border-ex-info"
                                     required
                                 />
                                 <!-- Password visibility toggle button -->
@@ -440,11 +452,11 @@ const handleFacebookAuth = () => {
                         </div>
 
                         <!-- Confirm Password Field -->
-                        <div class="space-y-2">
-                            <label class="block text-ex-black1 dark:text-ex-white text-lg">{{ lang.settings.confirmNewPassword }}</label>
+                        <div class="space-y-1 sm:space-y-2">
+                            <label class="block text-ex-black1 dark:text-ex-white text-base sm:text-lg">{{ lang.settings.confirmNewPassword }}</label>
                             <div class="relative">
                                 <div class="absolute left-4 top-1/2 -translate-y-1/2">
-                                    <div class="text-ex-gray5">
+                                    <div class="text-ex-gray5 mt-1">
                                         <Icon name="lock-7" size="2xl" />
                                     </div>
                                 </div>
@@ -452,7 +464,7 @@ const handleFacebookAuth = () => {
                                     v-model="signupForm.password_confirmation" 
                                     :type="showSignupPasswordConfirmation ? 'text' : 'password'" 
                                     placeholder="Confirm your password" 
-                                    class="w-full bg-ex-gray0 dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-12 py-4 placeholder-ex-gray5 border border-ex-gray3 dark:border-ex-black1 focus:outline-none focus:border-ex-info"
+                                    class="w-full bg-ex-gray0 dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-12 py-3 sm:py-4 placeholder-ex-gray5 border border-ex-gray3 dark:border-ex-black1 focus:outline-none focus:border-ex-info"
                                     required
                                 />
                                 <!-- Password visibility toggle button -->
@@ -470,7 +482,7 @@ const handleFacebookAuth = () => {
                         </div>
 
                         <!-- Terms and Conditions Checkbox -->
-                        <div class="space-y-2">
+                        <div class="space-y-1 sm:space-y-2">
                             <label class="flex items-start gap-3 cursor-pointer">
                                 <div class="relative w-5 h-5 flex-shrink-0">
                                     <input 
@@ -508,27 +520,27 @@ const handleFacebookAuth = () => {
                     </form>
 
                     <!-- Social Login Section for Signup -->
-                    <div class="mt-8">
-                        <div class="flex items-center gap-4 mb-6">
+                    <div class="mt-6 sm:mt-8">
+                        <div class="flex items-center gap-4 mb-4 sm:mb-6">
                             <hr class="flex-1 border-ex-gray3 dark:border-ex-black2" />
                             <span class="text-ex-gray5">{{ lang.common.or }}</span>
                             <hr class="flex-1 border-ex-gray3 dark:border-ex-black2" />
                         </div>
 
-                        <div class="grid grid-cols-2 gap-4">
+                        <div class="grid grid-cols-2 gap-3 sm:gap-4">
                             <button type="button" @click="handleFacebookAuth"
-                                class="flex items-center justify-center gap-2 bg-ex-gray0 dark:bg-ex-black2 text-ex-black1 dark:text-ex-white rounded-2xl py-4 px-4 border border-ex-gray3 dark:border-ex-black1">
+                                class="flex items-center justify-center gap-2 bg-ex-gray0 dark:bg-ex-black2 text-ex-black1 dark:text-ex-white rounded-2xl py-3 sm:py-4 px-3 sm:px-4 border border-ex-gray3 dark:border-ex-black1">
                                 <div>
-                                    <img src="/images/social-media/facebook.svg" alt="Facebook" class="w-6 h-6" />
+                                    <img src="/images/social-media/facebook.svg" alt="Facebook" class="w-5 h-5 sm:w-6 sm:h-6" />
                                 </div>
-                                <span>{{ lang.auth.signupWithFacebook }}</span>
+                                <span class="text-sm sm:text-base">{{ lang.auth.signupWithFacebook }}</span>
                             </button>
                             <button type="button" @click="handleGoogleAuth"
-                                class="flex items-center justify-center gap-2 bg-ex-gray0 dark:bg-ex-black2 text-ex-black1 dark:text-ex-white rounded-2xl py-4 px-4 border border-ex-gray3 dark:border-ex-black1">
+                                class="flex items-center justify-center gap-2 bg-ex-gray0 dark:bg-ex-black2 text-ex-black1 dark:text-ex-white rounded-2xl py-3 sm:py-4 px-3 sm:px-4 border border-ex-gray3 dark:border-ex-black1">
                                 <div>
-                                    <img src="/images/social-media/google.svg" alt="Google" class="w-6 h-6" />
+                                    <img src="/images/social-media/google.svg" alt="Google" class="w-5 h-5 sm:w-6 sm:h-6" />
                                 </div>
-                                <span>{{ lang.auth.signupWithGoogle }}</span>
+                                <span class="text-sm sm:text-base">{{ lang.auth.signupWithGoogle }}</span>
                             </button>
                         </div>
                     </div>
@@ -536,7 +548,7 @@ const handleFacebookAuth = () => {
             </div>
 
             <!-- Language Selector - Always visible -->
-            <div class="flex justify-center items-center gap-1 mt-8 pb-4 relative">
+            <div class="flex justify-center items-center gap-1 mt-6 sm:mt-8 pb-4 relative">
                 <span class="text-ex-black1 dark:text-ex-white">{{ lang.language.title }}</span>
                 <div 
                     @click="showLanguageSelector = !showLanguageSelector" 

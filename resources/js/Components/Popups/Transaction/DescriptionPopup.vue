@@ -145,11 +145,11 @@ const openFilePicker = () => {
         <div class="space-y-6 mt-2">
             <TextInput v-model="description" type="textarea" placeholder="Add description here..." rows="4"
                 icon="Edit-Square-3" label="Description"
-                class="w-full bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl" />
+                class="w-full bg-ex-gray1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl" />
 
             <div class="space-y-4">
                 <div class="flex items-center gap-3">
-                    <div class="flex-1 flex items-center justify-center rounded-xl bg-ex-black1 dark:bg-dark-ex-white p-4 border border-ex-gray3 dark:border-dark-ex-gray3">
+                    <div class="flex-1 flex items-center justify-center rounded-xl bg-ex-gray1 dark:bg-dark-ex-white p-4 border border-ex-gray3 dark:border-dark-ex-gray3">
                     <label class="cursor-pointer w-full">
                         <input type="file" multiple class="hidden" @change="handleFileUpload"
                             accept="image/*,.pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx">
@@ -168,7 +168,7 @@ const openFilePicker = () => {
                     </div>
                     
                     <div v-for="(file, index) in files" :key="index"
-                        class="bg-ex-black1 dark:bg-dark-ex-white rounded-3xl p-4 border border-ex-gray2 dark:border-dark-ex-gray2">
+                        class="bg-ex-gray1 dark:bg-dark-ex-white rounded-3xl p-4 border border-ex-gray2 dark:border-dark-ex-gray2">
                         
                         <!-- Image Preview -->
                         <div v-if="(file.type && file.type.startsWith('image/')) || (file.mime_type && file.mime_type.startsWith('image/'))" class="space-y-3">
@@ -186,7 +186,7 @@ const openFilePicker = () => {
                                         </div>
                                     </div>
                                     <div>
-                                        <div class="font-medium text-white dark:text-dark-ex-black3">{{ file.name }}</div>
+                                        <div class="font-medium text-ex-black1 dark:text-dark-ex-black3">{{ file.name }}</div>
                                         <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">
                                             {{ formatFileSize(file.size) }}
                                         </div>

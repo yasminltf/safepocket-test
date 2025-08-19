@@ -182,7 +182,21 @@ export default {
             female: "Naine",
             other: "Muu"
         },
-        support: "Tugi"
+        support: "Tugi",
+        verificationSuccess: {
+            title: "Kinnitamine õnnestus",
+            description: "Teie kasutajalevel on tõstetud tasemele {level}",
+            capabilities: "Te saate:",
+            capabilitiesList: {
+                canCreateTransactions: "Luua uusi tehinguid",
+                canJoinTransactions: "Liituda olemasolevate tehingutega",
+                canWithdrawFunds: "Välja võtta raha rahakotist",
+                maxTransactionAmount: "Maksimaalne tehingu summa {amount}",
+                maxOpenTransactions: "Maksimaalselt {count} avatud tehingut",
+                unlimitedTransactions: "Piiramatud avatud tehingud",
+                noAmountLimit: "Tehingu summa piirangut pole"
+            }
+        }
     },
     address: {
         addNew: "Lisa uus aadress",
@@ -502,7 +516,7 @@ export default {
         confirm: "Kinnita",
         back: "Tagasi",
         confirmed: "Kinnitatud",
-        clearAll: "Tühjenda kõik",
+        clearAll: "Tühjenda",
         all: "Kõik",
         loading: "Laadimine",
         retry: "Proovi uuesti",
@@ -621,7 +635,15 @@ export default {
         additionalInfo: "Lisainformatsioon",
         country: "Riik",
         logo: "Logo",
-        withdrawalNote: "Võtame raha välja ainult kontodele, mis kuuluvad teile, mitte kellelegi teisele."
+        withdrawalNote: "Võtame raha välja ainult kontodele, mis kuuluvad teile, mitte kellelegi teisele.",
+        loading: "Pangakontode laadimine...",
+        noAccounts: "Pangakontosid pole veel lisatud.",
+        deleteConfirm: "Kas olete kindel, et soovite selle pangakonto kustutada?",
+        addSuccess: "Pangakonto lisati edukalt",
+        addError: "Pangakonto lisamine ebaõnnestus",
+        deleteSuccess: "Pangakonto kustutati edukalt",
+        deleteError: "Pangakonto kustutamine ebaõnnestus",
+        loadError: "Pangakontode laadimine ebaõnnestus"
     },
     wallet: {
         deposit: {

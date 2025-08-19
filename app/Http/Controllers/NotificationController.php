@@ -492,7 +492,7 @@ class NotificationController extends Controller
                         'text' => 'Make Payment',
                         'action' => 'payment',
                         'style' => 'primary',
-                        'icon' => 'wallet'
+                        'icon' => 'Wallet'
                     ];
                     $buttons[] = [
                         'text' => 'Cancel',

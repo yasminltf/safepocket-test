@@ -395,7 +395,7 @@ const paymentBreakdown = computed(() => {
             <!-- Transaction Info Block -->
             <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <!-- Transaction ID -->
-                <div class="flex items-center justify-between mb-3">
+                <div class="flex flex-row flex-wrap gap-2 w-full justify-center items-center mb-3">
                     <div class="text-ex-success dark:text-dark-ex-success text-sm font-medium">
                         ID: {{ transaction.reference_code || transaction.id }}
                     </div>
@@ -413,7 +413,7 @@ const paymentBreakdown = computed(() => {
                 </div>
 
                 <!-- Product Name -->
-                <div class="text-ex-gray5 dark:text-dark-ex-black4 font-bold text-xl mb-3">
+                <div class="text-ex-black1 dark:text-dark-ex-black4 font-bold text-xl mb-3">
                     {{ transaction.product.name }}
                 </div>
 
@@ -429,9 +429,9 @@ const paymentBreakdown = computed(() => {
                 </div>
 
                 <!-- Category and URL on same line -->
-                <div class="flex items-center gap-4 mb-4">
+                <div class="flex flex-row flex-wrap gap-2 w-full items-center mb-4">
                     <div
-                        class="bg-ex-gray3 dark:bg-dark-ex-gray3 px-2 py-1 rounded text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                        class="bg-ex-gray2 dark:bg-dark-ex-gray3 px-2 py-1 rounded text-ex-gray5 dark:text-dark-ex-gray5 text-sm">
                         {{ transaction.product.category }}
                     </div>
                     <div class="flex items-center gap-2">
@@ -471,7 +471,7 @@ const paymentBreakdown = computed(() => {
                     <div class="space-y-2">
                         <div class="flex justify-between text-sm">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.productPrice') }}:</span>
-                            <span class="text-ex-white dark:text-dark-ex-black4">€{{ paymentBreakdown.productPrice.toFixed(2) }}</span>
+                            <span class="text-ex-black1 dark:text-dark-ex-black4">€{{ paymentBreakdown.productPrice.toFixed(2) }}</span>
                         </div>
                         <div v-if="paymentBreakdown.shippingCost > 0" class="flex justify-between text-sm">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5">
@@ -482,24 +482,24 @@ const paymentBreakdown = computed(() => {
                                 </span>
                                 <span v-else class="text-ex-success dark:text-dark-ex-success">({{ $t('payment.buyer') }})</span>:
                             </span>
-                            <span class="text-ex-white dark:text-dark-ex-black4">€{{ paymentBreakdown.shippingCost.toFixed(2) }}</span>
+                            <span class="text-ex-black1 dark:text-dark-ex-black4">€{{ paymentBreakdown.shippingCost.toFixed(2) }}</span>
                         </div>
                         <div v-if="isBuyer && (paymentBreakdown.originalBuyerCommission > 0 || paymentBreakdown.buyerCommission > 0)" class="flex justify-between text-sm">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.fee') }}:</span>
-                            <span class="text-ex-white dark:text-dark-ex-black4">
+                            <span class="text-ex-black1 dark:text-dark-ex-black4">
                                 <span v-if="paymentBreakdown.buyerDiscount > 0" class="line-through text-ex-gray4 dark:text-dark-ex-gray5">€{{ paymentBreakdown.originalBuyerCommission.toFixed(2) }}</span>
                                 <span :class="paymentBreakdown.buyerDiscount > 0 ? 'ml-2' : ''">€{{ paymentBreakdown.buyerCommission.toFixed(2) }}</span>
                             </span>
                         </div>
                         <div v-if="isSeller && (paymentBreakdown.originalSellerCommission > 0 || paymentBreakdown.sellerCommission > 0)" class="flex justify-between text-sm">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.fee') }}:</span>
-                            <span class="text-ex-white dark:text-dark-ex-black4">
+                            <span class="text-ex-black1 dark:text-dark-ex-black4">
                                 <span v-if="paymentBreakdown.sellerDiscount > 0" class="line-through text-ex-gray4 dark:text-dark-ex-gray5">€{{ paymentBreakdown.originalSellerCommission.toFixed(2) }}</span>
                                 <span :class="paymentBreakdown.sellerDiscount > 0 ? 'ml-2' : ''">€{{ paymentBreakdown.sellerCommission.toFixed(2) }}</span>
                             </span>
                         </div>
                         <div class="flex justify-between text-sm font-semibold border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-2 mt-2">
-                            <span class="text-ex-white dark:text-dark-ex-black4">{{ isBuyer ? $t('payment.totalAmount') : $t('payment.totalReceipt') }}:</span>
+                            <span class="text-ex-gray4 dark:text-dark-ex-black4">{{ isBuyer ? $t('payment.totalAmount') : $t('payment.totalReceipt') }}:</span>
                             <span class="text-ex-success dark:text-dark-ex-success">€{{ paymentBreakdown.total.toFixed(2) }}</span>
                         </div>
                     </div>
@@ -507,7 +507,7 @@ const paymentBreakdown = computed(() => {
             </div>
 
             <!-- Transaction Status Steps -->
-            <div class="bg-ex-black dark:bg-dark-ex-gray2 p-4 rounded-xl">
+            <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="text-ex-black1 dark:text-dark-ex-black4 font-semibold text-lg mb-4">
                     {{ $t('transaction.status.latestTransactionStatus') }}
                 </div>
@@ -599,7 +599,7 @@ const paymentBreakdown = computed(() => {
                         <div class="text-ex-warning dark:text-ex-warning mt-0.5">
                             <Icon name="warning-2" size="sm"/>
                         </div>
-                        <p class="text-ex-warning dark:text-ex-warning text-sm">
+                        <p class="text-ex-warning dark:text-ex-warning font-medium text-sm">
                             {{ $t('dispute.infoMessage') }}
                         </p>
                     </div>
@@ -609,7 +609,7 @@ const paymentBreakdown = computed(() => {
                     @click="showOpenDisputeModal = true"
                     class="w-full bg-ex-error text-white py-3 px-4 rounded-lg hover:bg-opacity-90 transition-colors duration-200 flex items-center justify-center gap-2"
                 >
-                    <Icon name="warning-2" size="lg"/>
+                    <Icon name="warning" size="lg"/>
                     <span>{{ $t('dispute.openDispute') }}</span>
                 </button>
             </div>

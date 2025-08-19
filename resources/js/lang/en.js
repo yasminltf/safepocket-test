@@ -182,7 +182,21 @@ export default {
             female: "Female",
             other: "Other"
         },
-        support: "Support"
+        support: "Support",
+        verificationSuccess: {
+            title: "Verification Successfully Confirmed",
+            description: "Your User Level Has Been Upgraded To {level}",
+            capabilities: "You Can:",
+            capabilitiesList: {
+                canCreateTransactions: "Can create new transactions",
+                canJoinTransactions: "Can join existing transactions",
+                canWithdrawFunds: "Can withdraw funds from wallet",
+                maxTransactionAmount: "Maximum transaction amount {amount}",
+                maxOpenTransactions: "Maximum {count} open transactions",
+                unlimitedTransactions: "Unlimited open transactions",
+                noAmountLimit: "No transaction amount limit"
+            }
+        }
     },
     address: {
         addNew: "Add New Address",
@@ -512,7 +526,7 @@ export default {
         confirm: "Confirm",
         back: "Back",
         confirmed: "Confirmed",
-        clearAll: "Clear All",
+        clearAll: "Clear",
         all: "All",
         loading: "Loading",
         retry: "Retry",
@@ -635,7 +649,15 @@ export default {
         additionalInfo: "Additional Information",
         country: "Country",
         logo: "Logo",
-        withdrawalNote: "We will only withdraw money to accounts that belong to you and not to somebody else."
+        withdrawalNote: "We will only withdraw money to accounts that belong to you and not to somebody else.",
+        loading: "Loading bank accounts...",
+        noAccounts: "No bank accounts added yet.",
+        deleteConfirm: "Are you sure you want to delete this bank account?",
+        addSuccess: "Bank account added successfully",
+        addError: "Failed to add bank account",
+        deleteSuccess: "Bank account deleted successfully",
+        deleteError: "Failed to delete bank account",
+        loadError: "Failed to load bank accounts"
     },
     wallet: {
         deposit: {

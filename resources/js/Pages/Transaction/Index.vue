@@ -187,9 +187,9 @@ const getStatusIcon = (status) => {
             />
 
         <!-- Header -->
-        <div class="flex items-center justify-between mt-16 px-6 pb-6 pt-4 bg-ex-black dark:bg-dark-ex-white border-b dark:border-dark-ex-gray2 border-ex-black">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mt-16 px-6 pb-6 pt-4 bg-ex-black dark:bg-dark-ex-white border-b dark:border-dark-ex-gray2 border-ex-black gap-4">
             <h1 class="text-ex-black1 dark:text-dark-ex-black4 font-bold text-xl"></h1>
-            <Link v-if="canCreateTransaction" :href="route('transaction.create')">
+            <Link v-if="canCreateTransaction" :href="route('transaction.create')" class="w-full sm:w-auto">
                 <NewTransactionButton icon="Plus-3" width="w-full sm:w-[300px]">
                     {{ $t('transaction.newTransaction') }}
                 </NewTransactionButton>
