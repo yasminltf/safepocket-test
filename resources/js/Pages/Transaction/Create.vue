@@ -29,7 +29,7 @@ const steps = [
     { id: 'delivery', name: t('transaction.tabs.delivery'), icon: 'truck-time' }
 ];
 
-const currentStep = ref('parties');
+const currentStep = ref('delivery');
 const productData = ref({
     categoryName: '',
     categoryId: '',
@@ -590,7 +590,7 @@ partiesData.value.seller = {
                 <!-- Delivery Step -->
                 <div v-show="isCurrentStep('delivery')" class="space-y-4 lg:pb-20">
                     <!-- Only show delivery address for non-public transactions or when buyer is creating -->
-                    <div v-if="!(partiesData.isPublic && partiesData.role === 'seller')" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDeliveryAddressPopup = true">
+                    <div v-if="!(partiesData.isPublic && partiesData.role === 'seller')" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDeliveryAddressPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="routing" size="2xl" class="text-gray-400" />
@@ -601,13 +601,13 @@ partiesData.value.seller = {
                                     </div>
                                 </div>
                             </div>
-                            <div :class="deliveryData.address ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
+                            <div :class="deliveryData.address ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
                     </div>
 
-                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showShippingPopup = true">
+                    <div class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showShippingPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="truck-time" size="2xl" class="text-gray-400" />
@@ -619,14 +619,14 @@ partiesData.value.seller = {
                                     </div>
                                 </div>
                             </div>
-                            <div :class="deliveryData.shipping.provider ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
+                            <div :class="deliveryData.shipping.provider ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
                     </div>
 
                     <!-- Only show time to confirm for non-public transactions -->
-                    <div v-if="!partiesData.isPublic" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showTimeToConfirmPopup = true">
+                    <div v-if="!partiesData.isPublic" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showTimeToConfirmPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="stopwatch-fast" size="2xl" class="text-gray-400" />
@@ -637,14 +637,14 @@ partiesData.value.seller = {
                                     </div>
                                 </div>
                             </div>
-                            <div :class="deliveryData.timeToConfirm ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
+                            <div :class="deliveryData.timeToConfirm ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
                     </div>
 
                     <!-- Payment Deadline - Only for sellers -->
-                    <div v-if="partiesData.role === 'seller'" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showPaymentDeadlinePopup = true">
+                    <div v-if="partiesData.role === 'seller'" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showPaymentDeadlinePopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="stopwatch-fast" size="2xl" class="text-gray-400" />
@@ -655,13 +655,13 @@ partiesData.value.seller = {
                                     </div>
                                 </div>
                             </div>
-                            <div :class="deliveryData.paymentDeadline ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
+                            <div :class="deliveryData.paymentDeadline ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
                     </div>
 
-                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDescriptionPopup = true">
+                    <div class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDescriptionPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="Document-3" size="2xl" class="text-gray-400" />
@@ -672,7 +672,7 @@ partiesData.value.seller = {
                                     </div>
                                 </div>
                             </div>
-                            <div :class="deliveryData.description ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
+                            <div :class="deliveryData.description ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
