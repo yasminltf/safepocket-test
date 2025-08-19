@@ -543,7 +543,7 @@ const canExpandStep = () => {
                 <!-- Close Button -->
                 <div class="text-center">
                     <button @click="closeAddressModal" 
-                            class="px-6 py-3 bg-ex-primary dark:bg-dark-ex-primary text-white font-semibold rounded-xl">
+                            class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
                         {{ $t('common.close') }}
                     </button>
                 </div>
