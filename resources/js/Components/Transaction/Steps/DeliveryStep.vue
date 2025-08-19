@@ -132,7 +132,7 @@ const getStepIconClass = () => {
         case 'pending':
             return 'text-ex-warning dark:text-dark-ex-warning';
         default:
-            return 'text-ex-gray4 dark:text-dark-ex-gray4';
+            return 'text-ex-gray3 dark:text-dark-ex-gray3';
     }
 };
 
@@ -143,7 +143,7 @@ const getStepTextClass = () => {
         case 'pending':
             return 'text-ex-warning dark:text-dark-ex-warning';
         default:
-            return 'text-ex-gray4 dark:text-dark-ex-gray4';
+            return 'text-ex-gray3 dark:text-dark-ex-gray3';
     }
 };
 
