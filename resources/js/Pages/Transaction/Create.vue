@@ -357,7 +357,7 @@ partiesData.value.seller = {
             <div class="p-4 pb-32 lg:pb-20">
                 <!-- Product Step -->
                 <div v-show="isCurrentStep('product')" class="space-y-4 lg:pb-20">
-                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showCategoryModal = true">
+                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border border-ex-black1 dark:border-dark-ex-gray4 cursor-pointer" @click="showCategoryModal = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="Category-3" size="2xl" class="text-gray-400" />
@@ -366,7 +366,7 @@ partiesData.value.seller = {
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ productData.categoryName || t('transaction.create.product.categoryDescription') }}</div>
                                 </div>
                             </div>
-                            <div :class="productData.categoryId ? 'text-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
+                            <div :class="productData.categoryId ? 'text-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
