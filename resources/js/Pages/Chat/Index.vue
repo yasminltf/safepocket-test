@@ -346,7 +346,7 @@ onUnmounted(() => {
                 @toggle-menu="toggleMenu" 
             />
 
-        <div class="dark:bg-dark-ex-gray1 bg-ex-black h-screen">
+        <div class="dark:bg-dark-ex-gray1 bg-ex-black h-screen mt-16">
             <div class="top-[88px] left-0 right-0 px-6 py-6 bg-ex-black dark:bg-dark-ex-white">
                 <!-- Search Bar -->
                 <div class="relative flex items-center justify-between">
@@ -420,7 +420,7 @@ onUnmounted(() => {
             </div>
 
             <!-- Chat List -->
-            <div v-else class="flex-1 overflow-y-auto px-4 mt-4">
+            <div v-else class="flex-1 overflow-y-auto px-4 mt-4 pb-24">
                 <div v-if="!hasChats" class="text-center py-8">
                     <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-lg">
                         {{ isFiltered ? $t('chat.noFilteredResults') : $t('chat.noChats') }}
