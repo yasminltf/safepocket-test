@@ -9,7 +9,7 @@
             margin: 20mm;
             size: A4;
         }
-        
+
         body {
             font-family: Arial, sans-serif;
             font-size: 12px;
@@ -18,7 +18,7 @@
             margin: 0;
             padding: 0;
         }
-        
+
         .header {
             display: flex;
             justify-content: space-between;
@@ -27,13 +27,13 @@
             border-bottom: 2px solid #10b981;
             padding-bottom: 20px;
         }
-        
+
         .logo-section {
             display: flex;
             align-items: center;
             gap: 15px;
         }
-        
+
         .logo {
             width: 60px;
             height: 60px;
@@ -46,44 +46,44 @@
             font-size: 24px;
             font-weight: bold;
         }
-        
+
         .logo-text {
             font-size: 18px;
             font-weight: bold;
             color: #10b981;
         }
-        
+
         .receipt-info {
             text-align: center;
         }
-        
+
         .receipt-number {
             font-size: 16px;
             font-weight: bold;
             margin-bottom: 5px;
         }
-        
+
         .receipt-date {
             font-size: 14px;
             color: #666;
         }
-        
+
         .company-info {
             text-align: right;
             font-size: 11px;
             line-height: 1.3;
         }
-        
+
         .company-name {
             font-weight: bold;
             font-size: 14px;
             margin-bottom: 5px;
         }
-        
+
         .section {
             margin-bottom: 25px;
         }
-        
+
         .section-title {
             font-size: 14px;
             font-weight: bold;
@@ -92,66 +92,66 @@
             border-bottom: 1px solid #ddd;
             padding-bottom: 5px;
         }
-        
+
         .parties-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 20px;
             margin-bottom: 25px;
         }
-        
+
         .party-box {
             border: 1px solid #ddd;
             padding: 15px;
             border-radius: 5px;
         }
-        
+
         .party-title {
             font-weight: bold;
             margin-bottom: 10px;
             color: #10b981;
         }
-        
+
         .product-details {
             border: 1px solid #ddd;
             padding: 15px;
             border-radius: 5px;
             margin-bottom: 25px;
         }
-        
+
         .product-title {
             font-size: 16px;
             font-weight: bold;
             margin-bottom: 10px;
         }
-        
+
         .product-info {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 10px;
             margin-bottom: 15px;
         }
-        
+
         .payment-summary {
             border: 1px solid #ddd;
             padding: 15px;
             border-radius: 5px;
             margin-bottom: 25px;
         }
-        
+
         .payment-row {
             display: flex;
             justify-content: space-between;
             margin-bottom: 8px;
         }
-        
+
         .payment-row.total {
             border-top: 2px solid #10b981;
             padding-top: 10px;
             font-weight: bold;
             font-size: 16px;
         }
-        
+
         .footer {
             margin-top: 40px;
             text-align: center;
@@ -160,7 +160,7 @@
             border-top: 1px solid #ddd;
             padding-top: 20px;
         }
-        
+
         .status-badge {
             display: inline-block;
             background-color: #10b981;
@@ -178,13 +178,13 @@
             <div class="logo">SP</div>
             <div class="logo-text">SafePocket</div>
         </div>
-        
+
         <div class="receipt-info">
             <div class="receipt-number">RECEIPT #{{ $receipt->receipt_number }}</div>
             <div class="receipt-date">{{ $receipt->generated_at->format('F j, Y') }}</div>
             <div class="status-badge">PAID</div>
         </div>
-        
+
         <div class="company-info">
             <div class="company-name">{{ $company['name'] ?? 'SafePocket' }}</div>
             <div>{{ $company['address'] ?? 'Estonia' }}</div>
@@ -200,14 +200,14 @@
                 <div class="party-title">Buyer</div>
                 <div><strong>Name:</strong> {{ $transaction->buyer->name ?? 'N/A' }}</div>
                 <div><strong>Email:</strong> {{ $transaction->buyer->email ?? 'N/A' }}</div>
-                <div><strong>Phone:</strong> {{ $transaction->buyer->phoneVerification->phone_number ?? 'N/A' }}</div>
+                <div><strong>ID:</strong> {{ $transaction->buyer->id ?? 'N/A' }}</div>
             </div>
-            
+
             <div class="party-box">
                 <div class="party-title">Seller</div>
                 <div><strong>Name:</strong> {{ $transaction->seller->name ?? 'N/A' }}</div>
                 <div><strong>Email:</strong> {{ $transaction->seller->email ?? 'N/A' }}</div>
-                <div><strong>Phone:</strong> {{ $transaction->seller->phoneVerification->phone_number ?? 'N/A' }}</div>
+                <div><strong>ID:</strong> {{ $transaction->seller->id ?? 'N/A' }}</div>
             </div>
         </div>
     </div>
@@ -222,7 +222,7 @@
                 <div><strong>Payment Method:</strong> SafePocket Wallet</div>
                 <div><strong>Payment Date:</strong> {{ $receipt->generated_at->format('F j, Y \a\t g:i A') }}</div>
             </div>
-            
+
             @if($transaction->delivery_address)
             <div style="margin-top: 15px;">
                 <strong>Delivery Address:</strong><br>
@@ -240,20 +240,20 @@
                 @php
                     $sellerPayout = $receipt->metadata['seller_payout'] ?? null;
                 @endphp
-                
+
                 @if($sellerPayout)
                     <div class="payment-row">
                         <span>Product Price:</span>
                         <span>€{{ number_format($sellerPayout['productPrice'] ?? 0, 2) }}</span>
                     </div>
-                    
+
                     @if(($sellerPayout['shippingCost'] ?? 0) > 0 && ($sellerPayout['shippingPaidBy'] ?? '') === 'seller')
                         <div class="payment-row">
                             <span>Shipping Cost (Paid by you):</span>
                             <span>€{{ number_format($sellerPayout['shippingCost'] ?? 0, 2) }}</span>
                         </div>
                     @endif
-                    
+
                     @if(isset($receipt->metadata['seller_commission_deducted']) && $receipt->metadata['seller_commission_deducted'] > 0)
                         <div class="payment-row">
                             <span>Platform Fee (Deducted):</span>
@@ -267,7 +267,7 @@
                             </span>
                         </div>
                     @endif
-                    
+
                     <div class="payment-row total">
                         <span>Amount Received:</span>
                         <span>€{{ number_format($sellerPayout['sellerReceives'] ?? $receipt->amount, 2) }}</span>
@@ -285,14 +285,14 @@
                         <span>Product Price:</span>
                         <span>€{{ number_format($paymentBreakdown['productPrice'] ?? 0, 2) }}</span>
                     </div>
-                    
+
                     @if(($paymentBreakdown['shippingCost'] ?? 0) > 0)
                     <div class="payment-row">
                         <span>Shipping Cost:</span>
                         <span>€{{ number_format($paymentBreakdown['shippingCost'] ?? 0, 2) }}</span>
                     </div>
                     @endif
-                    
+
                     @if(isset($paymentBreakdown['originalBuyerCommission']) && $paymentBreakdown['originalBuyerCommission'] > 0 || ($paymentBreakdown['buyerCommission'] ?? 0) > 0)
                     <div class="payment-row">
                         <span>Service Fee:</span>
@@ -306,7 +306,7 @@
                         </span>
                     </div>
                     @endif
-                    
+
                     <div class="payment-row total">
                         <span>Total Amount:</span>
                         <span>€{{ number_format($paymentBreakdown['total'] ?? $receipt->amount, 2) }}</span>
@@ -338,4 +338,4 @@
         <p>Thank you for using SafePocket!</p>
     </div>
 </body>
-</html> 
+</html>

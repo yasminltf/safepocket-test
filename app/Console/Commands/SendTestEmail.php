@@ -23,6 +23,7 @@ use App\Mail\SignUpVerification;
 use App\Mail\WalletInvoiceMail;
 use App\Models\TransactionReceipt;
 use App\Models\Transaction;
+use App\Models\TransactionInvoice;
 use App\Models\User;
 use App\Models\Product;
 use App\Models\Category;
@@ -326,25 +327,37 @@ class SendTestEmail extends Command
         $transaction = $this->createFakeTransaction($user);
         $product = $transaction->product;
         
-        // Create a mock invoice object
-        $invoice = (object) [
-            'id' => $faker->uuid,
-            'invoice_number' => 'INV-' . $faker->numberBetween(10000, 99999),
+        // Create a proper TransactionInvoice model
+        $invoice = TransactionInvoice::create([
+            'user_id' => $user->id,
+            'transaction_id' => $transaction->id,
             'amount' => $faker->randomFloat(2, 50, 500),
-            'tax_amount' => $faker->randomFloat(2, 5, 50),
-            'total_amount' => $faker->randomFloat(2, 55, 550),
-            'status' => 'paid',
-            'created_at' => now(),
-            'transaction' => $transaction,
-            'product' => $product,
-            'user' => $user,
-        ];
+            'invoice_number' => TransactionInvoice::generateInvoiceNumber(),
+            'status' => 'pending',
+            'payment_method' => 'invoice',
+            'expires_at' => now()->addDays(30),
+            'sent_at' => now(),
+            'metadata' => [
+                'user_email' => $user->email,
+                'user_name' => $user->name,
+                'transaction_id' => $transaction->id,
+                'product_title' => $product->title,
+                'payment_breakdown' => [
+                    'product_price' => $faker->randomFloat(2, 40, 400),
+                    'shipping_cost' => $faker->randomFloat(2, 5, 25),
+                    'platform_fee' => $faker->randomFloat(2, 2, 20),
+                    'total' => $faker->randomFloat(2, 50, 500),
+                ],
+                'created_via' => 'test_command'
+            ]
+        ]);
 
         Mail::to($email)->send(new TransactionInvoiceMail($invoice));
         
-        // Clean up
-        $product->delete();
+        // Clean up (order matters due to foreign key constraints)
+        $invoice->delete();
         $transaction->delete();
+        $product->delete();
     }
 
     /**
