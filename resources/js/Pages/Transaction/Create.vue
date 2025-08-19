@@ -29,7 +29,7 @@ const steps = [
     { id: 'delivery', name: t('transaction.tabs.delivery'), icon: 'truck-time' }
 ];
 
-const currentStep = ref('delivery');
+const currentStep = ref('product');
 const productData = ref({
     categoryName: '',
     categoryId: '',
@@ -685,7 +685,7 @@ partiesData.value.seller = {
                 <button
                     v-if="currentStep !== steps[0].id"
                     @click="handlePrevious"
-                    class="flex-1 font-bold rounded-xl py-4 flex items-center justify-center gap-2 bg-ex-success dark:bg-dark-ex-success text-white"
+                    class="flex-1 font-bold rounded-xl py-4 flex items-center justify-center gap-2 text-ex-success"
                     :disabled="isLoading"
                 >
                     <Icon name="arrow-left" size="xl" />
@@ -695,7 +695,7 @@ partiesData.value.seller = {
                     @click="handleNext"
                     class="flex-1 font-bold rounded-xl py-4 flex items-center justify-center gap-2"
                     :disabled="!canProceed || isLoading"
-                    :class="canProceed && !isLoading ? 'bg-ex-success dark:bg-dark-ex-success text-white' : 'bg-ex-gray1 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray4'"
+                    :class="canProceed && !isLoading ? 'bg-ex-success dark:bg-dark-ex-success text-white' : 'bg-ex-gray2 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray4'"
                 >
                     <span v-if="isLoading" class="inline-block w-5 h-5 border-2 border-t-transparent border-white rounded-full animate-spin mr-2"></span>
                     {{ currentStep === steps[steps.length - 1].id ? t('transaction.create.create') : t('transaction.create.next') }}
