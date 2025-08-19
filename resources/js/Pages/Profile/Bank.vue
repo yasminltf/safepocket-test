@@ -6,6 +6,10 @@ import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import NewBankAccountModal from '@/Components/Modals/NewBankAccountModal.vue';
 import { useToast } from '@/composables/useToast.js';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
+
 
 const showNewBankModal = ref(false);
 const bankAccounts = ref([]);
@@ -39,11 +43,11 @@ const fetchBankAccounts = async () => {
         if (response.ok) {
             bankAccounts.value = await response.json();
         } else {
-            showError('Failed to load bank accounts');
+            showError(t('bank.loadError'));
         }
     } catch (error) {
         console.error('Error fetching bank accounts:', error);
-        showError( 'Failed to load bank accounts');
+        showError(t('bank.loadError'));
     } finally {
         loading.value = false;
     }
@@ -72,21 +76,21 @@ const handleSaveBankAccount = async (formData) => {
         const result = await response.json();
 
         if (response.ok) {
-            showSuccess( result.message || 'Bank account added successfully');
+            showSuccess(result.message || t('bank.addSuccess'));
             await fetchBankAccounts(); // Refresh the list
             showNewBankModal.value = false;
         } else {
-            showError( result.message || 'Failed to add bank account');
+            showError(result.message || t('bank.addError'));
         }
     } catch (error) {
         console.error('Error saving bank account:', error);
-        showError( 'Failed to add bank account');
+        showError(t('bank.addError'));
     }
 };
 
 // Handle deleting bank account
 const handleDeleteBankAccount = async (accountId) => {
-    if (!confirm('Are you sure you want to delete this bank account?')) {
+    if (!confirm(t('bank.deleteConfirm'))) {
         return;
     }
 
@@ -102,14 +106,14 @@ const handleDeleteBankAccount = async (accountId) => {
         const result = await response.json();
 
         if (response.ok) {
-            showSuccess( result.message || 'Bank account deleted successfully');
+            showSuccess(result.message || t('bank.deleteSuccess'));
             await fetchBankAccounts(); // Refresh the list
         } else {
-            showError( result.message || 'Failed to delete bank account');
+            showError(result.message || t('bank.deleteError'));
         }
     } catch (error) {
         console.error('Error deleting bank account:', error);
-        showError( 'Failed to delete bank account');
+        showError(t('bank.deleteError'));
     }
 };
 
@@ -130,7 +134,7 @@ onMounted(() => {
                     </div>
                     <div class="flex-1">
                         <p class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm leading-relaxed">
-                            {{ $t('bank.withdrawalNote') }}
+                            {{ t('bank.withdrawalNote') }}
                         </p>
                     </div>
                 </div>
@@ -152,7 +156,7 @@ onMounted(() => {
 
             <!-- Loading State -->
             <div v-if="loading" class="mt-4 text-center">
-                <div class="text-ex-gray4 dark:text-dark-ex-gray4">Loading bank accounts...</div>
+                <div class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('bank.loading') }}</div>
             </div>
 
             <!-- Bank Accounts List -->
@@ -180,7 +184,7 @@ onMounted(() => {
 
             <!-- Empty State -->
             <div v-else-if="!loading" class="mt-4 text-center">
-                <div class="text-ex-gray4 dark:text-dark-ex-gray4">No bank accounts added yet.</div>
+                <div class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('bank.noAccounts') }}</div>
             </div>
         </ProfileLayout>
 

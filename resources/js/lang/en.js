@@ -649,7 +649,15 @@ export default {
         additionalInfo: "Additional Information",
         country: "Country",
         logo: "Logo",
-        withdrawalNote: "We will only withdraw money to accounts that belong to you and not to somebody else."
+        withdrawalNote: "We will only withdraw money to accounts that belong to you and not to somebody else.",
+        loading: "Loading bank accounts...",
+        noAccounts: "No bank accounts added yet.",
+        deleteConfirm: "Are you sure you want to delete this bank account?",
+        addSuccess: "Bank account added successfully",
+        addError: "Failed to add bank account",
+        deleteSuccess: "Bank account deleted successfully",
+        deleteError: "Failed to delete bank account",
+        loadError: "Failed to load bank accounts"
     },
     wallet: {
         deposit: {

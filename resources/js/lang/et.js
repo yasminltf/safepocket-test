@@ -635,7 +635,15 @@ export default {
         additionalInfo: "Lisainformatsioon",
         country: "Riik",
         logo: "Logo",
-        withdrawalNote: "Võtame raha välja ainult kontodele, mis kuuluvad teile, mitte kellelegi teisele."
+        withdrawalNote: "Võtame raha välja ainult kontodele, mis kuuluvad teile, mitte kellelegi teisele.",
+        loading: "Pangakontode laadimine...",
+        noAccounts: "Pangakontosid pole veel lisatud.",
+        deleteConfirm: "Kas olete kindel, et soovite selle pangakonto kustutada?",
+        addSuccess: "Pangakonto lisati edukalt",
+        addError: "Pangakonto lisamine ebaõnnestus",
+        deleteSuccess: "Pangakonto kustutati edukalt",
+        deleteError: "Pangakonto kustutamine ebaõnnestus",
+        loadError: "Pangakontode laadimine ebaõnnestus"
     },
     wallet: {
         deposit: {
