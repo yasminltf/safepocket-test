@@ -145,7 +145,7 @@ onMounted(() => {
     >
         <div class="space-y-6">
             <!-- Tab Navigation - Only show if current user is the buyer -->
-            <div v-if="props.isCurrentUserBuyer" class="flex gap-4 bg-ex-black1 dark:bg-dark-ex-gray1 rounded-xl p-1">
+            <div v-if="props.isCurrentUserBuyer" class="flex gap-4 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-1">
                 <button 
                     class="flex-1 py-3 rounded-xl text-center font-medium transition-all"
                     :class="activeTab === 'new' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white dark:text-dark-ex-black3' : 'text-ex-gray5 dark:text-dark-ex-gray5'"
@@ -273,7 +273,7 @@ onMounted(() => {
 
                 <div v-else class="space-y-3">
                     <div v-for="address in addresses" :key="address.id"
-                        class="bg-ex-black1 dark:bg-dark-ex-white rounded-3xl p-4 flex items-center justify-between cursor-pointer border-2 transition-all"
+                        class="bg-ex-gray1 dark:bg-dark-ex-white rounded-3xl p-4 flex items-center justify-between cursor-pointer border-2 transition-all"
                         :class="{ 
                             'border-ex-success dark:border-dark-ex-success': selectedAddress?.id === address.id,
                             'border-ex-gray2 dark:border-dark-ex-gray2': selectedAddress?.id !== address.id
@@ -287,7 +287,7 @@ onMounted(() => {
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                             <div>
-                                <div class="font-medium text-white dark:text-dark-ex-black3">{{ address.title }}</div>
+                                <div class="font-medium text-ex-black1 dark:text-dark-ex-black3">{{ address.title }}</div>
                                 <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">{{ address.recipient }}</div>
                                 <!-- Only show full address details if current user is the buyer -->
                                 <div v-if="props.isCurrentUserBuyer" class="text-xs text-ex-gray4 dark:text-dark-ex-gray4">
@@ -295,9 +295,9 @@ onMounted(() => {
                                 </div>
                             </div>
                         </div>
-                        <div v-if="props.isCurrentUserBuyer" class="text-ex-black3 dark:text-dark-ex-black3">
+                        <!-- <div v-if="props.isCurrentUserBuyer" class="text-ex-black3 dark:text-dark-ex-black3">
                             <Icon name="more-square" size="xl" />
-                        </div>
+                        </div> -->
                     </div>
                 </div>
             </div>
