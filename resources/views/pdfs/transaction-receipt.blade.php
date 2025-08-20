@@ -249,15 +249,6 @@
                     <div><strong>ID:</strong> {{ $transaction->seller->id ?? 'N/A' }}</div>
                 </div>
             </div>
-
-            <div class="party-box">
-                <div class="party-title">Client</div>
-                <div class="party-info">
-                    <div><strong>Name:</strong> {{ $transaction->client->name ?? 'N/A' }}</div>
-                    <div><strong>Email:</strong> {{ $transaction->client->email ?? 'N/A' }}</div>
-                    <div><strong>ID:</strong> {{ $transaction->client->id ?? 'N/A' }}</div>
-                </div>
-            </div>
         </div>
     </div>
 
