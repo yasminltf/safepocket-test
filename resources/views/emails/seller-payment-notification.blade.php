@@ -164,7 +164,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <div class="logo">SafePocket</div>
+            <img src="https://safepocket.eu/images/logo.svg" alt="SafePocket Logo" style="width: 56px; height: 65px; margin-bottom: 15px;">
             <div class="title">Payment Received!</div>
             <div class="subtitle">Your buyer has completed the payment</div>
         </div>

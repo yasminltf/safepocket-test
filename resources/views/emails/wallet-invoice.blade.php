@@ -60,7 +60,7 @@
 </head>
 <body>
     <div class="header">
-        <h1>SafePocket</h1>
+        <img src="https://safepocket.eu/images/logo.svg" alt="SafePocket Logo" class="logo">
         <h2>Wallet Deposit Invoice</h2>
     </div>
     

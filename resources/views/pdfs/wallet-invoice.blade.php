@@ -6,236 +6,247 @@
     <title>Wallet Deposit Invoice - {{ $invoice->invoice_number }}</title>
     <style>
         @page {
-            margin: 20mm;
+            margin: 15mm;
             size: A4;
         }
-        
+
         body {
             font-family: Arial, sans-serif;
-            font-size: 12px;
-            line-height: 1.4;
+            font-size: 10px;
+            line-height: 1.3;
             color: #333;
             margin: 0;
             padding: 0;
         }
-        
+
         .header {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            margin-bottom: 30px;
-            border-bottom: 2px solid #22D15E;
-            padding-bottom: 20px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #10b981;
+            padding-bottom: 15px;
         }
-        
+
         .logo-section {
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 12px;
         }
-        
+
         .logo {
-            width: 60px;
-            height: 60px;
-            background: linear-gradient(135deg, #22D15E, #16A34A);
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #10b981, #059669);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             color: white;
-            font-size: 24px;
+            font-size: 20px;
             font-weight: bold;
         }
-        
+
         .logo-text {
-            font-size: 18px;
+            font-size: 16px;
             font-weight: bold;
-            color: #22D15E;
+            color: #10b981;
         }
-        
+
         .invoice-info {
             text-align: center;
         }
-        
+
         .invoice-number {
-            font-size: 16px;
-            font-weight: bold;
-            margin-bottom: 5px;
-        }
-        
-        .order-date {
             font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .order-date {
+            font-size: 12px;
             color: #666;
         }
-        
+
         .company-info {
             text-align: right;
-            font-size: 11px;
-            line-height: 1.3;
+            font-size: 9px;
+            line-height: 1.2;
         }
-        
+
         .company-name {
             font-weight: bold;
-            font-size: 14px;
-            margin-bottom: 5px;
+            font-size: 12px;
+            margin-bottom: 3px;
         }
-        
+
         .section {
-            margin-bottom: 25px;
+            margin-bottom: 18px;
         }
-        
+
         .section-title {
-            font-size: 14px;
+            font-size: 12px;
             font-weight: bold;
-            color: #22D15E;
-            margin-bottom: 10px;
+            color: #10b981;
+            margin-bottom: 8px;
             border-bottom: 1px solid #ddd;
-            padding-bottom: 5px;
+            padding-bottom: 3px;
         }
-        
+
         .customer-info {
             border: 1px solid #ddd;
-            padding: 20px;
-            border-radius: 8px;
+            padding: 15px;
+            border-radius: 6px;
             background-color: #f9f9f9;
-            margin-bottom: 25px;
+            margin-bottom: 18px;
         }
-        
+
         .customer-title {
             font-weight: bold;
-            color: #22D15E;
-            margin-bottom: 15px;
-            font-size: 13px;
+            color: #10b981;
+            margin-bottom: 10px;
+            font-size: 11px;
         }
-        
+
         .customer-details {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            font-size: 11px;
-            line-height: 1.4;
+            gap: 12px;
+            font-size: 9px;
+            line-height: 1.3;
         }
-        
+
         .customer-details p {
-            margin: 3px 0;
+            margin: 2px 0;
         }
-        
+
         .item-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
         }
-        
+
         .item-table th {
-            background-color: #22D15E;
+            background-color: #10b981;
             color: white;
-            padding: 10px;
+            padding: 8px;
             text-align: left;
-            font-size: 12px;
+            font-size: 10px;
             font-weight: bold;
         }
-        
+
         .item-table td {
-            padding: 10px;
+            padding: 8px;
             border-bottom: 1px solid #ddd;
-            font-size: 11px;
+            font-size: 9px;
         }
-        
+
         .item-description {
             width: 60%;
         }
-        
+
         .item-amount {
             width: 40%;
             text-align: right;
         }
-        
+
         .total-section {
             text-align: right;
-            margin-top: 20px;
+            margin-top: 15px;
         }
-        
+
         .total-amount {
-            font-size: 18px;
+            font-size: 16px;
             font-weight: bold;
-            color: #22D15E;
-            margin-bottom: 5px;
+            color: #10b981;
+            margin-bottom: 3px;
         }
-        
+
         .total-words {
-            font-size: 11px;
+            font-size: 9px;
             color: #666;
             font-style: italic;
         }
-        
+
         .notes-section {
-            margin-top: 30px;
-            padding: 15px;
+            margin-top: 20px;
+            padding: 12px;
             background-color: #f9f9f9;
-            border-radius: 8px;
-            border-left: 4px solid #22D15E;
+            border-radius: 6px;
+            border-left: 4px solid #10b981;
         }
-        
+
         .notes-title {
             font-weight: bold;
-            color: #22D15E;
-            margin-bottom: 10px;
+            color: #10b981;
+            margin-bottom: 6px;
+            font-size: 11px;
         }
-        
+
         .notes-content {
-            font-size: 10px;
-            line-height: 1.4;
+            font-size: 8px;
+            line-height: 1.3;
         }
-        
+
         .notes-content p {
-            margin: 5px 0;
+            margin: 3px 0;
         }
-        
+
         .footer {
-            margin-top: 30px;
+            margin-top: 20px;
             text-align: center;
-            font-size: 10px;
+            font-size: 8px;
             color: #666;
             border-top: 1px solid #ddd;
-            padding-top: 15px;
+            padding-top: 10px;
         }
-        
+
         .bank-info {
             background-color: #e8f5e8;
-            padding: 15px;
-            border-radius: 8px;
-            margin: 20px 0;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 15px 0;
             border: 1px solid #4CAF50;
         }
-        
+
         .bank-title {
             font-weight: bold;
             color: #2E7D32;
-            margin-bottom: 10px;
-        }
-        
-        .bank-details {
+            margin-bottom: 6px;
             font-size: 11px;
-            line-height: 1.4;
         }
-        
+
+        .bank-details {
+            font-size: 9px;
+            line-height: 1.3;
+        }
+
         .bank-details p {
-            margin: 3px 0;
+            margin: 2px 0;
+        }
+
+        .safepocket-logo {
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .safepocket-logo svg {
+            width: 80px;
+            height: 93px;
         }
     </style>
 </head>
 <body>
+    <div class="safepocket-logo">
+        <img src="logo-lg.png" alt="SafePocket Logo" style="width: 56px; height: 65px;">
+    </div>
+
     <div class="header">
-        <div class="logo-section">
-            <div class="logo">💰</div>
-            <div class="logo-text">Receipt</div>
-        </div>
-        
         <div class="invoice-info">
             <div class="invoice-number">Invoice Number: {{ $invoice->invoice_number }}</div>
             <div class="order-date">Order Date: {{ $invoice->created_at->format('d.m.Y') }}</div>
         </div>
-        
+
         <div class="company-info">
             <div class="company-name">{{ $company['name'] ?? 'DigiXpress OÜ' }}</div>
             <div>Reg.nr: {{ $company['registration_number'] ?? '17068120' }}</div>
@@ -251,11 +262,11 @@
             @endif
         </div>
     </div>
-    
-    <div style="text-align: center; margin-bottom: 20px; font-size: 11px; color: #666;">
+
+    <div style="text-align: center; margin-bottom: 15px; font-size: 9px; color: #666;">
         {{ $company['name'] ?? 'SafePocket' }} is a product of {{ $company['name'] ?? 'DigiXpress OÜ' }}, registered in Estonia
     </div>
-    
+
     <div class="section">
         <div class="section-title">Customer Information</div>
         <div class="customer-info">
@@ -272,7 +283,7 @@
             </div>
         </div>
     </div>
-    
+
     <div class="section">
         <div class="section-title">Deposit Details</div>
         <table class="item-table">
@@ -295,13 +306,13 @@
                 </tr>
             </tbody>
         </table>
-        
+
         <div class="total-section">
             <div class="total-amount">Total: {{ \App\Services\InvoicePdfService::formatCurrency($invoice->amount) }}</div>
             <div class="total-words">The total amount in words: {{ \App\Services\InvoicePdfService::numberToWords($invoice->amount) }} euros.</div>
         </div>
     </div>
-    
+
     @if($bankAccount)
     <div class="bank-info">
         <div class="bank-title">Payment Information</div>
@@ -316,7 +327,7 @@
         </div>
     </div>
     @endif
-    
+
     <div class="notes-section">
         <div class="notes-title">Important Notes</div>
         <div class="notes-content">
@@ -326,10 +337,10 @@
             <p><strong>Security:</strong> All deposits are processed securely and your funds will be available in your SafePocket wallet once the payment is confirmed.</p>
         </div>
     </div>
-    
+
     <div class="footer">
         <p>This invoice was generated automatically by {{ $company['name'] ?? 'SafePocket' }}</p>
         <p>© {{ date('Y') }} {{ $company['name'] ?? 'SafePocket' }}. All rights reserved.</p>
     </div>
 </body>
-</html> 
+</html>

@@ -93,17 +93,19 @@
 <body>
     <div class="header">
         <div class="logo">
+            <img src="https://safepocket.eu/images/logo.svg" alt="SafePocket Logo" style="width: 56px; height: 65px;">
+
             <span class="safe">Safe</span>Pocket
         </div>
     </div>
 
     <div class="content">
         <h2>Payment Receipt</h2>
-        
+
         <p>Hi {{ $user->name }},</p>
-        
+
         <p>Thank you for your payment! Your transaction has been successfully processed using your SafePocket wallet.</p>
-        
+
         <div class="receipt-details">
             <h3>Receipt Details</h3>
             <p><strong>Receipt Number:</strong> {{ $receipt->receipt_number }}</p>
@@ -119,16 +121,16 @@
             @php
                 $breakdown = $receipt->metadata['payment_breakdown'];
             @endphp
-            
+
             <div class="payment-row">
                 <span class="payment-label">Product Price:</span>
                 <span class="payment-value">€{{ number_format($breakdown['productPrice'], 2) }}</span>
             </div>
-            
+
             @if($breakdown['shippingCost'] > 0)
             <div class="payment-row">
                 <span class="payment-label">
-                    Shipping Cost 
+                    Shipping Cost
                     @if($breakdown['shippingPaidBy'] === 'buyer')
                         <small style="color: #10b981;">(Paid by you)</small>
                     @else
@@ -138,7 +140,7 @@
                 <span class="payment-value">€{{ number_format($breakdown['shippingCost'], 2) }}</span>
             </div>
             @endif
-            
+
             @if(isset($breakdown['originalBuyerCommission']) && $breakdown['originalBuyerCommission'] > 0 || $breakdown['buyerCommission'] > 0)
             <div class="payment-row">
                 <span class="payment-label">Service Fee:</span>
@@ -152,7 +154,7 @@
                 </span>
             </div>
             @endif
-            
+
             <div class="payment-row">
                 <span class="payment-label">Total Amount:</span>
                 <span class="payment-value">€{{ number_format($breakdown['total'], 2) }}</span>
@@ -165,9 +167,9 @@
         @endif
 
         <p>Your payment has been processed and the seller has been notified. The transaction will now proceed to the shipping phase.</p>
-        
+
         <p>You can view the full receipt details in the attached PDF file.</p>
-        
+
         <div style="text-align: center;">
             <a href="{{ route('transaction.show', $transaction->reference_code) }}" class="button">View Transaction</a>
         </div>
@@ -178,4 +180,4 @@
         <p>&copy; {{ date('Y') }} SafePocket. All rights reserved.</p>
     </div>
 </body>
-</html> 
+</html>

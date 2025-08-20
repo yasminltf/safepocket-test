@@ -4,6 +4,8 @@
 
 The `mail:test` Artisan command allows developers and administrators to send test emails with realistic fake transaction data for testing purposes. This is essential for verifying email templates, testing email delivery systems, and ensuring proper formatting before sending emails to real users.
 
+**✨ New Feature**: All PDF attachments now include the SafePocket logo and are optimized to fit on a single page for better user experience.
+
 ## Command Syntax
 
 ```bash
@@ -29,18 +31,21 @@ The `mail:test` Artisan command allows developers and administrators to send tes
 Sends a payment received receipt to sellers.
 - **Template**: `emails.seller-receipt`
 - **Mail Class**: `SellerReceiptMail`
+- **PDF**: `transaction-receipt.blade.php` with SafePocket branding
 - **Data Generated**: Transaction, Product, Category, Shipping Company, Wallet Transaction, Transaction Receipt
 
 #### `transaction-receipt`
 Sends a transaction payment receipt.
 - **Template**: `emails.transaction-receipt`
 - **Mail Class**: `TransactionReceiptMail`
+- **PDF**: `transaction-receipt.blade.php` with SafePocket branding
 - **Data Generated**: Transaction, Product, Category, Shipping Company, Wallet Transaction, Transaction Receipt
 
 #### `transaction-invoice`
 Sends a transaction invoice.
 - **Template**: `emails.transaction-invoice`
 - **Mail Class**: `TransactionInvoiceMail`
+- **PDF**: `transaction-invoice.blade.php` with SafePocket branding
 - **Data Generated**: Transaction, Product, Category, Shipping Company
 
 #### `transaction-notification`
@@ -85,6 +90,7 @@ Sends withdrawal rejection notification.
 Sends wallet deposit invoice.
 - **Template**: `emails.wallet-invoice`
 - **Mail Class**: `WalletInvoiceMail`
+- **PDF**: `wallet-invoice.blade.php` with SafePocket branding
 - **Data Generated**: User, Wallet Invoice
 
 ### 3. Account & Security Emails
@@ -146,6 +152,39 @@ Sends fee structure change notifications.
 - **Template**: `emails.fee-deduction-config-change`
 - **Mail Class**: `FeeDeductionConfigChangeMail`
 - **Data Generated**: User, Fee Deduction Config
+
+## PDF Attachments & Branding
+
+### SafePocket Logo Integration
+All PDF attachments now feature the SafePocket logo prominently displayed in the header:
+- **Logo Design**: Circular gradient background with "SP" initials
+- **Color Scheme**: Brand-consistent colors for each document type
+- **Positioning**: Top-left corner for maximum brand visibility
+
+### PDF Optimization Features
+- **Single Page Layout**: All PDFs are optimized to fit on one A4 page
+- **Compact Design**: Reduced margins (15mm) and optimized spacing
+- **Efficient Layout**: Parties information arranged side-by-side to save space
+- **Readable Typography**: Balanced font sizes for optimal readability
+
+### Document Types with PDFs
+1. **Transaction Invoice** (`transaction-invoice.blade.php`)
+   - SafePocket logo with purple gradient
+   - Client and Seller information side-by-side
+   - Item breakdown and payment details
+   - Bank information and important notes
+
+2. **Transaction Receipt** (`transaction-receipt.blade.php`)
+   - SafePocket logo with green gradient
+   - Buyer and Seller information side-by-side
+   - Product details and payment summary
+   - Payment status and transaction details
+
+3. **Wallet Invoice** (`wallet-invoice.blade.php`)
+   - SafePocket logo with green gradient
+   - Customer information in compact layout
+   - Deposit details and payment instructions
+   - Bank information and security notes
 
 ## Usage Examples
 
@@ -311,6 +350,7 @@ To see detailed error information, the command provides comprehensive error mess
 - Use realistic email addresses for testing
 - Test with different user scenarios
 - Verify email content and formatting
+- **Check PDF attachments for proper branding and layout**
 
 ### 2. Production Usage
 - Only use `--force` flag when absolutely necessary
@@ -324,6 +364,12 @@ To see detailed error information, the command provides comprehensive error mess
 - Monitor database size during testing
 - Use specific user IDs for targeted testing
 
+### 4. PDF Testing
+- Verify SafePocket logo appears correctly
+- Check that PDFs fit on single page
+- Ensure parties information is properly arranged
+- Test with different data scenarios
+
 ## Integration with Development Workflow
 
 ### 1. Development Phase
@@ -331,18 +377,21 @@ To see detailed error information, the command provides comprehensive error mess
 - Test email layouts and content
 - Verify responsive design
 - Check email client compatibility
+- **Test PDF generation and branding**
 
 ### 2. Testing Phase
 - Integrate with automated testing
 - Test email delivery systems
 - Verify email queue processing
 - Test email attachments and PDFs
+- **Validate PDF layout and content**
 
 ### 3. Deployment Phase
 - Verify emails work in staging
 - Test email delivery in production
 - Monitor email system performance
 - Validate email templates
+- **Ensure PDFs render correctly in production**
 
 ## Security Considerations
 
@@ -384,6 +433,12 @@ To see detailed error information, the command provides comprehensive error mess
 - Minimal CPU usage
 - Fast cleanup operations
 
+### 4. PDF Generation
+- Optimized PDF templates for single-page layout
+- Efficient CSS styling and layout
+- Minimal file size for better email delivery
+- Fast PDF generation and attachment
+
 ## Future Enhancements
 
 ### 1. Planned Features
@@ -391,12 +446,14 @@ To see detailed error information, the command provides comprehensive error mess
 - Email template validation
 - Performance benchmarking
 - Integration with testing frameworks
+- **PDF template customization options**
 
 ### 2. Potential Improvements
 - Custom data scenarios
 - Email preview functionality
 - Template comparison tools
 - Automated testing workflows
+- **Additional PDF document types**
 
 ## Support and Maintenance
 
@@ -411,6 +468,7 @@ To see detailed error information, the command provides comprehensive error mess
 - Add new email types as they're implemented
 - Update examples and use cases
 - Maintain troubleshooting guides
+- **Document PDF template changes**
 
 ### 3. Community Feedback
 - Report issues and bugs
@@ -421,3 +479,5 @@ To see detailed error information, the command provides comprehensive error mess
 ---
 
 **Note**: This command is designed for development and testing purposes. Always use with caution in production environments and ensure proper testing procedures are followed.
+
+**✨ PDF Features**: All PDF attachments now include SafePocket branding and are optimized for single-page layout, providing a professional and consistent user experience.

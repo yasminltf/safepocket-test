@@ -52,6 +52,8 @@
 <body>
     <div class="header">
         <div class="logo">
+            <img src="https://safepocket.eu/images/logo.svg" alt="SafePocket Logo" style="width: 56px; height: 65px;">
+
             <span class="safe">Safe</span>Pocket
         </div>
     </div>

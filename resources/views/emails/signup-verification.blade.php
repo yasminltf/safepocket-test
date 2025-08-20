@@ -62,7 +62,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <img src="{{ asset('logo.svg') }}" alt="SafePocket Logo" class="logo">
+            <img src="{{ asset('logo.png') }}" alt="SafePocket Logo" class="logo">
             <h1>Verify Your Email Address</h1>
         </div>
         
