@@ -69,6 +69,8 @@
 </head>
 <body>
     <div class="header">
+        <img src="https://safepocket.eu/images/logo.svg" alt="SafePocket Logo" style="width: 56px; height: 65px;">
+
         <h1>💰 Payment Received!</h1>
         <p>Congratulations! You have received payment for your transaction.</p>
     </div>

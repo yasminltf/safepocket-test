@@ -116,7 +116,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <div class="logo">SafePocket</div>
+            <img src="{{ asset('logo.png') }}" alt="SafePocket Logo" style="width: 56px; height: 65px; margin-bottom: 15px;">
             <h1 class="title">Account Deletion Verification</h1>
             <p class="subtitle">Please enter the verification code below to confirm your account deletion request</p>
         </div>

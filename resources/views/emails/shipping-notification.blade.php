@@ -142,6 +142,8 @@
 <body>
     <div class="container">
         <div class="header">
+            <img src="https://safepocket.eu/images/logo.svg" alt="SafePocket Logo" style="width: 56px; height: 65px;">
+
             <h1>🚚 Your Item Has Been Shipped!</h1>
             <p>Great news! The seller has shipped your item and provided tracking information.</p>
         </div>

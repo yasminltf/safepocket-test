@@ -154,7 +154,7 @@ const handleAddBankAccount = () => {
                     <div class="flex items-center justify-between">
                         <div class="flex items-center space-x-4">
                             <div class="text-ex-gray5 dark:text-ex-gray0">
-                                <Icon name="bank" size="2xl" />
+                                <Icon name="bank-2" size="2xl" />
                             </div>
                             <div>
                                 <h2 class="text-ex-black1 dark:text-ex-white text-lg font-medium">{{ $t('wallet.withdraw.bankAccount') }}</h2>
@@ -220,7 +220,6 @@ const handleAddBankAccount = () => {
                                         class="w-3 h-3 rounded-full bg-ex-success dark:bg-dark-ex-success"
                                     ></div>
                                 </div>
-                                <Icon name="more-square" size="xl" />
                             </div>
                         </div>
                         <button class="flex items-center justify-center space-x-2 p-4 rounded-xl text-ex-success dark:text-ex-success" @click="handleAddBankAccount">

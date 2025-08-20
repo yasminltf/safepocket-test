@@ -157,6 +157,7 @@
 <body>
     <div class="container">
         <div class="header">
+            <img src="https://safepocket.eu/images/logo.svg" alt="SafePocket Logo" style="width: 56px; height: 65px;">
             <h1>SafePocket</h1>
             <h2>Transaction Notification</h2>
         </div>
