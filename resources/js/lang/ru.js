@@ -1124,6 +1124,10 @@ export default {
             next: 'Далее',
             previous: 'Назад',
             create: 'Создать',
+            validationError: 'Пожалуйста, заполните все обязательные поля для продолжения',
+            validationErrorTitle: 'Ошибка валидации',
+            validationErrorWithStep: 'Пожалуйста, заполните все обязательные поля в разделе {step} для продолжения',
+            urlValidationError: 'Пожалуйста, введите корректный URL',
             success: {
                 title: 'Транзакция успешно создана',
                 description: 'Ваша транзакция была успешно создана. У {buyerName} есть {timeToConfirm}, чтобы подтвердить приглашение.',

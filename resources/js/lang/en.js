@@ -1144,6 +1144,10 @@ export default {
             next: "Next",
             previous: "Previous",
             create: "Create",
+            validationError: "Please complete all required fields to continue",
+            validationErrorTitle: "Validation Error",
+            validationErrorWithStep: "Please complete all required fields in {step} to continue",
+            urlValidationError: "Please enter a valid URL",
             success: {
                 title: "Transaction Created Successfully",
                 description: "Your transaction has been created successfully. {buyerName} has {timeToConfirm} to confirm the invitation.",

@@ -1130,6 +1130,10 @@ export default {
             next: "Järgmine",
             previous: "Eelmine",
             create: "Loo",
+            validationError: "Palun täitke kõik vajalikud väljad jätkamiseks",
+            validationErrorTitle: "Valideerimise viga",
+            validationErrorWithStep: "Palun täitke kõik vajalikud väljad sammus {step} jätkamiseks",
+            urlValidationError: "Palun sisestage kehtiv URL",
             success: {
                 title: "Tehing loodi edukalt",
                 description: "Teie tehing on edukalt loodud. Kasutajal {buyerName} on kutse kinnitamiseks aega {timeToConfirm}.",
