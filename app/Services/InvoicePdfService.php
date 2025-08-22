@@ -144,6 +144,14 @@ class InvoicePdfService
     }
 
     /**
+     * Format user ID with offset (5000 + id)
+     */
+    public static function formatUserId($userId): string
+    {
+        return $userId ? (5000 + (int) $userId) : 'N/A';
+    }
+
+    /**
      * Generate PDF for transaction receipt
      */
     public static function generateTransactionReceiptPdf(TransactionReceipt $receipt): string

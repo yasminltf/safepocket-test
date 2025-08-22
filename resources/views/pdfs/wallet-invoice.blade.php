@@ -299,7 +299,7 @@
                         <strong>Wallet Deposit</strong><br>
                         <small style="color: #666;">
                             Deposit to SafePocket wallet account<br>
-                            User ID: {{ $user->id }}
+                            User ID: {{ \App\Services\InvoicePdfService::formatUserId($user->id) }}
                         </small>
                     </td>
                     <td class="item-amount">{{ \App\Services\InvoicePdfService::formatCurrency($invoice->amount) }}</td>

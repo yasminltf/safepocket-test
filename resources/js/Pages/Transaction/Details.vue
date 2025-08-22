@@ -107,9 +107,9 @@ const formatCurrency = (amount) => {
     return `€${parseFloat(amount).toFixed(2)}`;
 };
 
-// Format user ID (1000 + id)
+// Format user ID (5000 + id)
 const formatUserId = (userId) => {
-    return userId ? (1000 + parseInt(userId)).toString() : 'N/A';
+    return userId ? (5000 + parseInt(userId)).toString() : 'N/A';
 };
 
 // Steps logic from TransactionBlock
