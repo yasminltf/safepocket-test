@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import BaseModal from './BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import axios from 'axios';
@@ -54,6 +54,21 @@ const toggleSubcategories = (categoryId) => {
     const category = categories.value.find(category => category.id === categoryId);
     category.showSubcategories = !category.showSubcategories;
 };
+
+// Add escape key handler
+const handleEscapeKey = (event) => {
+    if (event.key === 'Escape' && props.show) {
+        emit('update:show', false);
+    }
+};
+
+onMounted(() => {
+    document.addEventListener('keydown', handleEscapeKey);
+});
+
+onUnmounted(() => {
+    document.removeEventListener('keydown', handleEscapeKey);
+});
 </script>
 
 <template>
