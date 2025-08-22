@@ -2073,6 +2073,8 @@ class TransactionController extends Controller
             'createdBy' => $transaction->created_by_user_id,
             'currentUserId' => $user->id,
             'deadlines' => TransactionDeadlineService::getDeadlineStatus($transaction),
+            'confirmation_deadline' => $transaction->confirmation_deadline?->format('Y-m-d H:i:s'),
+            'payment_deadline' => $transaction->payment_deadline?->format('Y-m-d H:i:s'),
             'confirmedUsers' => array_filter([
                 $transaction->buyer_confirmed_at ? $transaction->buyer_id : null,
                 $transaction->seller_confirmed_at ? $transaction->seller_id : null,
