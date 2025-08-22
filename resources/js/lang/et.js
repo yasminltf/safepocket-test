@@ -1014,7 +1014,29 @@ export default {
             tryAgain: "Proovi uuesti",
             done: "Valmis",
             errorLoadingProviders: "Saatmisteenuse pakkujate laadimine ebaõnnestus",
-            selectProvider: "Palun valige saatmisteenuse pakkuja."
+            selectProvider: "Palun valige saatmisteenuse pakkuja.",
+            maxHoursError: "You cannot enter more than 24 hours. Please use days for longer periods.",
+            validationError: "Validation Error"
+        },
+        timeToConfirmPopup: {
+            title: "Time To Confirm",
+            subtitle: "Please Select The Time Left To Confirm.",
+            selectTime: "Select Time",
+            done: "Done",
+            maxHoursError: "You cannot enter more than 24 hours. Please use days for longer periods.",
+            validationError: "Validation Error"
+        },
+        paymentDeadlinePopup: {
+            title: "Payment Deadline",
+            subtitle: "Please Select The Time Buyer Has To Pay.",
+            selectTime: "Select Time",
+            done: "Done",
+            maxHoursError: "You cannot enter more than 24 hours. Please use days for longer periods.",
+            validationError: "Validation Error"
+        },
+        timeUnits: {
+            hours: "Hours",
+            days: "Days"
         },
         status: {
             title: "Viimase tehingu olek",

@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import BaseModal from '@/Components/Modals/BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import axios from 'axios';
+import ToastService from '@/Services/ToastService';
 
 const props = defineProps({
     show: Boolean,
@@ -17,15 +18,14 @@ const props = defineProps({
 const emit = defineEmits(['close', 'save']);
 
 const payer = ref('buyer');
-const timeToPost = ref('2h');
+const timeToPostUnit = ref('h');
+const timeToPostValue = ref(2);
 const selectedProvider = ref(null);
 const providers = ref([]);
 const isLoading = ref(false);
 const error = ref(null);
 
 const { t } = useI18n();
-
-const deliveryTimes = ref([]);
 
 // Computed properties for dynamic text based on user role
 const buyerButtonText = computed(() => {
@@ -45,16 +45,6 @@ const shippingCostText = computed(() => {
         return payer.value === 'buyer' ? t('transaction.shippingPopup.shippingCostOnBuyer') : t('transaction.shippingPopup.shippingCostOnSeller');
     }
 });
-
-const fetchTimeOptions = async () => {
-    try {
-        const response = await axios.get('/api/time-options');
-        deliveryTimes.value = response.data.delivery?.map(opt => opt.value) || [];
-    } catch (err) {
-        console.error('Error fetching delivery times:', err);
-        deliveryTimes.value = ['1h', '2h', '4h', '6h', '8h', '12h', '24h', '48h', '72h', '96h']; // fallback
-    }
-};
 
 const fetchShippingProviders = async () => {
     try {
@@ -76,12 +66,18 @@ const fetchShippingProviders = async () => {
 };
 
 onMounted(() => {
-    fetchTimeOptions();
     fetchShippingProviders();
     // Initialize values from props if available
     if (props.initialData) {
         payer.value = props.initialData.payer || 'buyer';
-        timeToPost.value = props.initialData.timeToPost || '2h';
+        if (props.initialData.timeToPost) {
+            // Parse existing time format (e.g., "2h" -> unit: "h", value: 2)
+            const match = props.initialData.timeToPost.match(/^(\d+)([hd])$/);
+            if (match) {
+                timeToPostValue.value = parseInt(match[1]);
+                timeToPostUnit.value = match[2];
+            }
+        }
         if (props.initialData.provider) {
             // We'll set the selected provider when the data is loaded
             const providerId = props.initialData.provider.id;
@@ -94,11 +90,34 @@ onMounted(() => {
     }
 });
 
+const validateTimeInput = () => {
+    if (timeToPostUnit.value === 'h' && timeToPostValue.value > 24) {
+        return false;
+    }
+    return true;
+};
+
+const validateShippingProvider = () => {
+    if (!selectedProvider.value) {
+        return false;
+    }
+    return true;
+};
+
 const save = () => {
+    if (!validateTimeInput()) {
+        return;
+    }
+    
+    if (!validateShippingProvider()) {
+        return;
+    }
+    
     if (selectedProvider.value) {
+        const timeToPost = `${timeToPostValue.value}${timeToPostUnit.value}`;
         emit('save', {
             payer: payer.value,
-            timeToPost: timeToPost.value,
+            timeToPost: timeToPost,
             provider: selectedProvider.value,
             cost: parseFloat(selectedProvider.value.cost)
         });
@@ -140,24 +159,42 @@ const save = () => {
 
             <div>
                 <h3 class="text-xl font-bold mb-4">{{ t('transaction.deliveryTimeToPost') }}</h3>
-                <div class="relative mx-1">
-                    <select 
-                        v-model="timeToPost"
-                        class="w-full px-4 py-4 rounded-xl border bg-ex-gray2 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-black3 appearance-none"
-                    >
-                        <option value="" disabled>{{ t('transaction.timeToPost') }}</option>
-                        <option v-for="time in deliveryTimes" :key="time" :value="time">
-                            {{ time }}
-                        </option>
-                    </select>
+                <div class="flex gap-3 items-center">
+                    <div class="flex-1">
+                        <select 
+                            v-model="timeToPostUnit"
+                            class="w-full px-4 py-4 rounded-xl border bg-ex-gray2 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-black3 appearance-none"
+                        >
+                            <option value="h">{{ t('transaction.timeUnits.hours') }}</option>
+                            <option value="d">{{ t('transaction.timeUnits.days') }}</option>
+                        </select>
+                    </div>
+                    <div class="flex-1">
+                        <input 
+                            v-model.number="timeToPostValue"
+                            type="number"
+                            min="1"
+                            :max="timeToPostUnit === 'h' ? 24 : 365"
+                            class="w-full px-4 py-4 rounded-xl border bg-ex-gray2 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-black3"
+                            :class="timeToPostUnit === 'h' && timeToPostValue > 24 ? 'border-red-500 dark:border-red-500' : ''"
+                            placeholder="0"
+                        />
+                    </div>
                 </div>
-                <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5 mt-2">{{ t('transaction.shippingPopup.shippingCostOnMe') }}</div>
+                <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5 mt-2">
+                    {{ shippingCostText }}
+                </div>
+                <div v-if="timeToPostUnit === 'h' && timeToPostValue > 24" class="text-sm text-red-500 mt-2">
+                    {{ t('transaction.shippingPopup.maxHoursError') }}
+                </div>
             </div>
 
             <div class="w-full h-[1px] bg-ex-gray2 dark:bg-dark-ex-gray2"></div>
 
             <div>
-                <h3 class="text-xl font-bold mb-4">{{ t('transaction.shippingPopup.shippingDelivery') }}</h3>
+                <h3 class="text-xl font-bold mb-4" :class="{ 'text-red-500 dark:text-red-500': !selectedProvider && providers.length > 0 }">
+                    {{ t('transaction.shippingPopup.shippingDelivery') }}
+                </h3>
 
                 <!-- Loading state -->
                 <div v-if="isLoading" class="flex justify-center items-center py-10">
@@ -176,7 +213,10 @@ const save = () => {
                 <div v-else class="space-y-3">
                     <div v-for="provider in providers" :key="provider.id"
                         class="bg-ex-gray1 dark:bg-dark-ex-white rounded-3xl p-4 flex items-center justify-between cursor-pointer border border-ex-gray2 dark:border-dark-ex-gray2"
-                        :class="{ 'border-ex-success dark:border-dark-ex-success': selectedProvider?.id === provider.id }"
+                        :class="{ 
+                            'border-ex-success dark:border-dark-ex-success': selectedProvider?.id === provider.id,
+                            'border-red-500 dark:border-red-500': !selectedProvider && providers.length > 0
+                        }"
                         @click="selectedProvider = provider"
                     >
                         <div class="flex items-center gap-4">
@@ -201,13 +241,18 @@ const save = () => {
                         </div>
                     </div>
                 </div>
+                
+                <!-- Validation message for shipping provider -->
+                <div v-if="!selectedProvider && providers.length > 0" class="text-sm text-red-500 mt-2 text-center">
+                    {{ t('transaction.shippingPopup.selectProvider') }}
+                </div>
             </div>
         </div>
 
         <button
             @click="save"
             class="w-full bg-ex-success dark:bg-dark-ex-success text-black font-bold rounded-2xl py-4 mt-8 flex items-center justify-center text-lg"
-            :disabled="!selectedProvider || isLoading"
+            :disabled="isLoading"
         >
             {{ t('transaction.shippingPopup.done') }}
         </button>
