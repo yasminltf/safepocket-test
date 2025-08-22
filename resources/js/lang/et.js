@@ -851,7 +851,8 @@ export default {
             report: "Teata probleemist",
             chatWith: "Vestle kasutajaga ",
             edit: "Muuda tehingut",
-            close: "Sule tehing"
+            close: "Sule tehing",
+            chatDisabled: "Vestlus on selle tehingu oleku jaoks keelatud"
         },
         fileUpload: {
             title: "Laadi failid üles",

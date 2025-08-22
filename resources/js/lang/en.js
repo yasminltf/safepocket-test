@@ -865,7 +865,8 @@ export default {
             report: "Report Problem",
             chatWith: "Chat With ",
             edit: "Edit Transaction",
-            close: "Close Transaction"
+            close: "Close Transaction",
+            chatDisabled: "Chat is disabled for this transaction status"
         },
         fileUpload: {
             title: "Upload Files",
