@@ -757,20 +757,23 @@ watch(() => deliveryData.value.description, (newValue) => {
                                     </div>
 
                                     <button v-else
-                                        class="w-full bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 flex items-center gap-4 border transition-colors duration-200"
-                                        :class="validationErrors.parties.buyer || validationErrors.parties.seller ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
+                                        class="w-full bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-4 flex items-center gap-4 border-2 border-dashed border-ex-gray3 dark:border-dark-ex-gray2 transition-all duration-200 hover:border-ex-success dark:hover:border-dark-ex-success"
+                                        :class="validationErrors.parties.buyer || validationErrors.parties.seller ? 'border-red-500 dark:border-red-500' : ''"
                                         @click="showAddBuyerModal = true"
                                     >
-                                        <div class="w-12 h-12 rounded-full bg-ex-gray2 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray5 p-0.5 border border-ex-gray3 dark:border-dark-ex-gray2 flex items-center justify-center">
+                                        <div class="w-12 h-12 rounded-full bg-ex-success dark:bg-dark-ex-success text-white p-0.5 border border-ex-success dark:border-dark-ex-success flex items-center justify-center">
                                             <Icon name="Profile" size="2xl" />
                                         </div>
                                         <div class="flex-1 text-left">
-                                            <div class="text-ex-black1 dark:text-dark-ex-black1">
+                                            <div class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
                                                 {{ partiesData.role === 'buyer' ? t('transaction.create.parties.addSeller') : t('transaction.create.parties.addBuyer') }}
                                             </div>
-                                            <div class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm">
+                                            <div class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm font-medium">
                                                 {{ t('transaction.create.parties.selectParty', { role: partiesData.role === 'buyer' ? t('transaction.role.seller').toLowerCase() : t('transaction.role.buyer').toLowerCase() }) }}
                                             </div>
+                                        </div>
+                                        <div class="text-ex-success dark:text-dark-ex-success">
+                                            <Icon name="Plus-Square" size="2xl" />
                                         </div>
                                     </button>
 
