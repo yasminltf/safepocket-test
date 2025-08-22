@@ -1303,7 +1303,14 @@ export default {
         waitingForSeller: "Waiting for seller",
         publicTransaction: "Public transaction",
         joinAsBuyer: "Join as Buyer",
-        joinAsSeller: "Join as Seller"
+        joinAsSeller: "Join as Seller",
+        limitReached: "Transaction Limit Reached",
+        limitReachedMessage: "You have reached your maximum number of open transactions.",
+        currentOpenTransactions: "Open Transactions",
+        pleaseCompleteFirst: "Please complete existing transactions first.",
+        viewMyTransactions: "View My Transactions",
+        completeProfile: "Complete Profile",
+        profileRequirementsMessage: "To create a transaction, you must first complete your profile and verification requirements."
     },
     update: {
         title: "Update Available",

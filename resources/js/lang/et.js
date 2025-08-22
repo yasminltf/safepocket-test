@@ -1289,7 +1289,14 @@ export default {
         waitingForSeller: "Ootan müüjat",
         publicTransaction: "Avalik tehing",
         joinAsBuyer: "Liitu ostjana",
-        joinAsSeller: "Liitu müüjana"
+        joinAsSeller: "Liitu müüjana",
+        limitReached: "Tehingute limiit saavutatud",
+        limitReachedMessage: "Olete saavutanud oma maksimaalse avatud tehingute arvu.",
+        currentOpenTransactions: "Avatud tehingud",
+        pleaseCompleteFirst: "Palun lõpetage kõigepealt olemasolevad tehingud.",
+        viewMyTransactions: "Vaata minu tehinguid",
+        completeProfile: "Täida profiil",
+        profileRequirementsMessage: "Tehingu loomiseks peate kõigepealt täitma oma profiili ja verifitseerimisnõuded."
     },
     update: {
         title: "Uuendus saadaval",

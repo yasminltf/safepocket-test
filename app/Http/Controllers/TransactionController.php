@@ -95,6 +95,45 @@ class TransactionController extends Controller
     public function store(Request $request)
     {
         try {
+            $user = Auth::user();
+
+            // Check if user can create a new transaction (including transaction limit check)
+            if (!$user->canCreateNewTransaction()) {
+                $requirements = $user->getTransactionCreationRequirements();
+                
+                if (in_array('transaction_limit_reached', $requirements['missing_requirements'])) {
+                    $maxTransactions = $requirements['max_open_transactions'];
+                    $currentCount = $requirements['current_open_transactions'];
+                    
+                    if ($request->expectsJson()) {
+                        return response()->json([
+                            'success' => false, 
+                            'message' => "You have reached your maximum number of open transactions ({$maxTransactions}). You currently have {$currentCount} open transactions. Please complete existing transactions first."
+                        ], 403);
+                    }
+                    return back()->withErrors([
+                        'general' => "You have reached your maximum number of open transactions ({$maxTransactions}). You currently have {$currentCount} open transactions. Please complete existing transactions first."
+                    ]);
+                }
+                
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'], 403);
+                }
+                return back()->withErrors([
+                    'general' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'
+                ]);
+            }
+
+            // Check if user can create transaction
+            if (!$user->canCreateTransaction()) {
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'], 403);
+                }
+                return back()->withErrors([
+                    'general' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'
+                ]);
+            }
+
             // Handle FormData requests (when files are present)
             if ($request->hasFile('files') && $request->has('product')) {
                 // Parse JSON data from FormData
@@ -169,18 +208,6 @@ class TransactionController extends Controller
                 }
                 return back()->withErrors([
                     'general' => 'Payment deadline is required when seller creates a transaction.'
-                ]);
-            }
-
-            $user = Auth::user();
-
-            // Check if user can create transaction
-            if (!$user->canCreateTransaction()) {
-                if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'], 403);
-                }
-                return back()->withErrors([
-                    'general' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'
                 ]);
             }
 

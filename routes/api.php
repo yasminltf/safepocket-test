@@ -65,6 +65,12 @@ Route::middleware(['web', 'auth'])->group(function () {
         ]);
     })->name('api.withdrawal-requirements');
 
+    // User transaction limits
+    Route::get('/user/transaction-limits', function () {
+        $user = Auth::user();
+        return response()->json($user->getTransactionCreationRequirements());
+    })->name('api.user.transaction-limits');
+
     // Verification config routes
     Route::get('/verification-configs/{level}', function ($level) {
         $config = \App\Models\VerificationConfig::getByLevel($level);

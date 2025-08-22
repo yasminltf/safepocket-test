@@ -1283,7 +1283,14 @@ export default {
         waitingForSeller: 'Ожидание продавца',
         publicTransaction: 'Публичная транзакция',
         joinAsBuyer: 'Присоединиться как покупатель',
-        joinAsSeller: 'Присоединиться как продавец'
+        joinAsSeller: 'Присоединиться как продавец',
+        limitReached: "Лимит транзакций достигнут",
+        limitReachedMessage: "Вы достигли максимального количества открытых транзакций.",
+        currentOpenTransactions: "Открытые транзакции",
+        pleaseCompleteFirst: "Пожалуйста, сначала завершите существующие транзакции.",
+        viewMyTransactions: "Посмотреть мои транзакции",
+        completeProfile: "Завершить профиль",
+        profileRequirementsMessage: "Для создания транзакции необходимо сначала завершить профиль и требования верификации."
     },
     update: {
         title: 'Доступно обновление',
