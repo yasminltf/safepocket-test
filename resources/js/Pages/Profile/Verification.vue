@@ -4,9 +4,11 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import WaitingConfirmation from './Components/WaitingConfirmation.vue';
+import PersonalInfoRequiredModal from '@/Components/Modals/PersonalInfoRequiredModal.vue';
 import Lottie from '@/Components/LottieAnimation.vue';
 import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import axios from 'axios';
 
 const { t } = useI18n();
 
@@ -28,6 +30,8 @@ const props = defineProps({
 
 const showWaitingConfirmation = ref(false);
 const showIntro = ref(true); // Always show intro animation
+const showPersonalInfoModal = ref(false);
+const personalInfoCheckLoading = ref(true);
 
 const verificationMethods = ref([
     {
@@ -53,7 +57,27 @@ const verificationMethods = ref([
     }
 ]);
 
-onMounted(() => {
+// Check personal information completion
+const checkPersonalInfoCompletion = async () => {
+    try {
+        const response = await axios.get('/api/user/transaction-limits');
+        const data = response.data;
+
+        // If personal info is not complete, show the modal
+        if (!data.verification_status.personal_info || !data.verification_status.email || !data.verification_status.phone) {
+            showPersonalInfoModal.value = true;
+        }
+    } catch (error) {
+        console.error('Error checking personal info completion:', error);
+    } finally {
+        personalInfoCheckLoading.value = false;
+    }
+};
+
+onMounted(async () => {
+    // Check personal information completion first
+    await checkPersonalInfoCompletion();
+
     // Update verification statuses from user data if available
     if (props.verificationMethods) {
         if (props.verificationMethods.passport_verified) {
@@ -63,7 +87,7 @@ onMounted(() => {
         } else if (props.verificationMethods.passport_rejected) {
             updateMethodStatus('passport', 'rejected');
         }
-        
+
         if (props.verificationMethods.national_id_verified) {
             updateMethodStatus('national_id', 'verified');
         } else if (props.verificationMethods.national_id_pending) {
@@ -71,7 +95,7 @@ onMounted(() => {
         } else if (props.verificationMethods.national_id_rejected) {
             updateMethodStatus('national_id', 'rejected');
         }
-        
+
         if (props.verificationMethods.driving_license_verified) {
             updateMethodStatus('driving_license', 'verified');
         } else if (props.verificationMethods.driving_license_pending) {
@@ -129,7 +153,13 @@ const getStatusText = (status) => {
     <AppLayout :hide-bottom-nav="true">
         <div class="min-h-screen">
             <ProfileLayout :title="t('verification.title')">
-                <div class="space-y-6">
+                <!-- Loading state while checking personal info -->
+                <div v-if="personalInfoCheckLoading" class="flex justify-center items-center h-64">
+                    <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-ex-success dark:border-ex-success"></div>
+                </div>
+
+                <!-- Main content (only show if personal info is complete) -->
+                <div v-else-if="!showPersonalInfoModal" class="space-y-6">
                     <!-- Welcome Section with Animation -->
                     <div v-if="showIntro" class="p-6 space-y-6 dark:bg-dark-ex-white bg-ex-white rounded-2xl">
                         <div class="text-center space-y-4">
@@ -148,11 +178,11 @@ const getStatusText = (status) => {
 
                     <!-- Verification Methods -->
                     <div v-if="!showIntro" class="space-y-4">
-                        <div v-for="method in verificationMethods" 
+                        <div v-for="method in verificationMethods"
                             :key="method.id"
                             @click="handleMethodClick(method.id)"
-                            :class="{ 
-                                'cursor-pointer hover:bg-ex-black1/5 dark:hover:bg-dark-ex-black1/5': !method.status || method.status === 'rejected', 
+                            :class="{
+                                'cursor-pointer hover:bg-ex-black1/5 dark:hover:bg-dark-ex-black1/5': !method.status || method.status === 'rejected',
                                 'opacity-90 cursor-not-allowed': method.status === 'pending',
                                 'opacity-90 cursor-default': method.status === 'verified'
                             }"
@@ -195,6 +225,12 @@ const getStatusText = (status) => {
                 v-if="showWaitingConfirmation"
                 v-model:show="showWaitingConfirmation"
             />
+
+            <!-- Personal Info Required Modal -->
+            <PersonalInfoRequiredModal
+                v-if="showPersonalInfoModal"
+                v-model:show="showPersonalInfoModal"
+            />
         </div>
     </AppLayout>
-</template> 
+</template>

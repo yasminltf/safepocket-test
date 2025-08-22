@@ -636,7 +636,12 @@ export default {
         waitingConfirmation: {
             title: "Verification in Progress",
             description: "Your verification is being processed. This usually takes 24-48 hours. We will notify you once it's complete."
-        }
+        },
+        personalInfoRequired: "Personal Information Required",
+        cannotAccess: "You Cannot Access Verification",
+        personalInfoMessage: "To access verification features, you must first complete your personal information.",
+        pleaseCompleteFirst: "Please complete your personal information first.",
+        completePersonalInfo: "Complete Personal Information"
     },
     bank: {
         title: "Bank",

@@ -622,7 +622,12 @@ export default {
         waitingConfirmation: {
             title: "Kinnitamine on pooleli",
             description: "Teie kinnitust töödeldakse. See võtab tavaliselt 24-48 tundi. Teavitame teid, kui see on valmis."
-        }
+        },
+        personalInfoRequired: "Isikliku teabe täitmine on nõutav",
+        cannotAccess: "Te ei saa juurdepääsu kinnitamisele",
+        personalInfoMessage: "Kinnitamise funktsioonidele juurdepääsuks peate esmalt täitma oma isikliku teabe.",
+        pleaseCompleteFirst: "Palun täitke esmalt oma isiklik teave.",
+        completePersonalInfo: "Täitke isiklik teave"
     },
     bank: {
         title: "Pank",
