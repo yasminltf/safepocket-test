@@ -50,6 +50,7 @@ export default {
         language: "Language",
         security: "Security",
         devices: "Devices",
+        discountCodes: "Discount Codes",
         languageDescription: "Please Select Your Language.",
         thisDevice: "This Device",
         otherDevices: "Other Devices",
@@ -550,7 +551,8 @@ export default {
         sendCode: "Send Code",
         sending: "Sending...",
         verify: "Verify",
-        verifying: "Verifying..."
+        verifying: "Verifying...",
+        validating: "Validating..."
     },
     auth: {
         login: "Login",
@@ -1692,5 +1694,31 @@ export default {
             message: "Your transaction has been completed. Please leave a review to help other users.",
             action: "Leave Review"
         }
+    },
+    discountCodes: {
+        title: "Discount Codes",
+        enterCode: "Enter Discount Code",
+        codePlaceholder: "Enter your discount code here",
+        validate: "Validate",
+        usageHistory: "Usage History",
+        noHistory: "No discount codes used yet",
+        validUntil: "Valid Until",
+        discountApplied: "Discount applied successfully",
+        codeClaimed: "Discount code claimed successfully",
+        invalidCode: "Invalid discount code",
+        codeExpired: "This discount code has expired",
+        codeNotAvailable: "This discount code is not available for you",
+        notAuthorized: "This discount code is not available for you to claim",
+        alreadyUsed: "You have already used this discount code",
+        alreadyClaimed: "You have already claimed this discount code",
+        validationError: "An error occurred while validating the code",
+        myCodes: "My Discount Codes",
+        noMyCodes: "You don't have any discount codes yet",
+        discount: "discount",
+        usageCount: "Usage Count",
+        viewUsage: "View Usage",
+        usageFor: "Usage for",
+        noUsageForCode: "No usage found for this code",
+        transaction: "Transaction"
     }
 };

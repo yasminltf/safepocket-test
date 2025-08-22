@@ -721,6 +721,15 @@ class ProfileController extends Controller
         ]);
     }
 
+    public function discountCodes()
+    {
+        $user = Auth::user();
+        
+        return Inertia::render('Profile/DiscountCodes', [
+            'user' => $user
+        ]);
+    }
+
     public function terminateSession(Request $request, $deviceId, DeviceService $deviceService)
     {
         $user = Auth::user();

@@ -33,7 +33,7 @@ defineEmits(['close']);
         <div v-if="show" class="fixed inset-0 z-50">
             <!-- Backdrop -->
             <div class="fixed inset-0 transition-opacity duration-150">
-                <div class="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-[4px]"></div>
+                <div class="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-[4px]" @click="$emit('update:show', false)"></div>
             </div>
 
             <!-- Content wrapper -->

@@ -41,6 +41,10 @@ const goToDevices = () => {
     router.visit(route('profile.devices'));
 };
 
+const goToDiscountCodes = () => {
+    router.visit(route('profile.discount-codes'));
+};
+
 const goToDeleteAccount = () => {
     router.visit(route('profile.delete-account'));
 };
@@ -115,6 +119,20 @@ const goToDeleteAccount = () => {
                         </div>
                     </div>
 
+                    <!-- Discount Codes -->
+                    <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
+                        @click="goToDiscountCodes">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div class="text-ex-gray4">
+                                    <Icon name="tag" size="2xl" />
+                                </div>
+                                <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">{{ $t('settings.discountCodes') }}</span>
+                            </div>
+                            <Icon name="arrow-right-3" class="text-ex-gray4" size="xl" />
+                        </div>
+                    </div>
+
                     <!-- Delete Account -->
                     <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
                         @click="goToDeleteAccount">
@@ -129,6 +147,7 @@ const goToDeleteAccount = () => {
                         </div>
                     </div>
                 </div>
+
             </ProfileLayout>
 
             <!-- Language Modal -->
