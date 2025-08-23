@@ -138,6 +138,22 @@ class Transaction extends Model
     }
 
     /**
+     * Get discount code usages for this transaction
+     */
+    public function discountCodeUsages()
+    {
+        return $this->hasMany(\App\Models\DiscountCodeUsage::class);
+    }
+
+    /**
+     * Get the total discount amount for this transaction
+     */
+    public function getTotalDiscountAmount(): float
+    {
+        return $this->discountCodeUsages()->sum('discount_amount');
+    }
+
+    /**
      * Get the other party in the transaction for a given user
      */
     public function getOtherParty($userId)

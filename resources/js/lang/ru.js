@@ -50,6 +50,7 @@ export default {
         language: 'Язык',
         security: 'Безопасность',
         devices: 'Устройства',
+        discountCodes: 'Коды скидок',
         languageDescription: 'Пожалуйста, выберите ваш язык.',
         thisDevice: 'Это устройство',
         otherDevices: 'Другие устройства',
@@ -616,7 +617,12 @@ export default {
         waitingConfirmation: {
             title: 'Верификация в процессе',
             description: 'Ваша верификация обрабатывается. Обычно это занимает 24-48 часов. Мы уведомим вас, как только она будет завершена.'
-        }
+        },
+        personalInfoRequired: 'Требуется личная информация',
+        cannotAccess: 'Вы не можете получить доступ к верификации',
+        personalInfoMessage: 'Для доступа к функциям верификации вы должны сначала заполнить свою личную информацию.',
+        pleaseCompleteFirst: 'Пожалуйста, сначала заполните свою личную информацию.',
+        completePersonalInfo: 'Заполнить личную информацию'
     },
     bank: {
         title: 'Банк',
@@ -845,7 +851,8 @@ export default {
             report: 'Сообщить о проблеме',
             chatWith: 'Чат с ',
             edit: 'Редактировать транзакцию',
-            close: 'Закрыть транзакцию'
+            close: 'Закрыть транзакцию',
+            chatDisabled: 'Чат отключен для этого статуса транзакции'
         },
         fileUpload: {
             title: 'Загрузить файлы',
@@ -1008,7 +1015,29 @@ export default {
             tryAgain: "Попробовать снова",
             done: "Готово",
             errorLoadingProviders: "Не удалось загрузить службы доставки",
-            selectProvider: "Пожалуйста, выберите службу доставки."
+            selectProvider: "Пожалуйста, выберите службу доставки.",
+            maxHoursError: "You cannot enter more than 24 hours. Please use days for longer periods.",
+            validationError: "Validation Error"
+        },
+        timeToConfirmPopup: {
+            title: "Time To Confirm",
+            subtitle: "Please Select The Time Left To Confirm.",
+            selectTime: "Select Time",
+            done: "Done",
+            maxHoursError: "You cannot enter more than 24 hours. Please use days for longer periods.",
+            validationError: "Validation Error"
+        },
+        paymentDeadlinePopup: {
+            title: "Payment Deadline",
+            subtitle: "Please Select The Time Buyer Has To Pay.",
+            selectTime: "Select Time",
+            done: "Done",
+            maxHoursError: "You cannot enter more than 24 hours. Please use days for longer periods.",
+            validationError: "Validation Error"
+        },
+        timeUnits: {
+            hours: "Hours",
+            days: "Days"
         },
         status: {
             title: 'Последний статус транзакции',
@@ -1124,6 +1153,10 @@ export default {
             next: 'Далее',
             previous: 'Назад',
             create: 'Создать',
+            validationError: 'Пожалуйста, заполните все обязательные поля для продолжения',
+            validationErrorTitle: 'Ошибка валидации',
+            validationErrorWithStep: 'Пожалуйста, заполните все обязательные поля в разделе {step} для продолжения',
+            urlValidationError: 'Пожалуйста, введите корректный URL',
             success: {
                 title: 'Транзакция успешно создана',
                 description: 'Ваша транзакция была успешно создана. У {buyerName} есть {timeToConfirm}, чтобы подтвердить приглашение.',
@@ -1256,7 +1289,14 @@ export default {
         waitingForSeller: 'Ожидание продавца',
         publicTransaction: 'Публичная транзакция',
         joinAsBuyer: 'Присоединиться как покупатель',
-        joinAsSeller: 'Присоединиться как продавец'
+        joinAsSeller: 'Присоединиться как продавец',
+        limitReached: "Лимит транзакций достигнут",
+        limitReachedMessage: "Вы достигли максимального количества открытых транзакций.",
+        currentOpenTransactions: "Открытые транзакции",
+        pleaseCompleteFirst: "Пожалуйста, сначала завершите существующие транзакции.",
+        viewMyTransactions: "Посмотреть мои транзакции",
+        completeProfile: "Завершить профиль",
+        profileRequirementsMessage: "Для создания транзакции необходимо сначала завершить профиль и требования верификации."
     },
     update: {
         title: 'Доступно обновление',
@@ -1649,6 +1689,33 @@ export default {
             message: 'Ваша транзакция завершена. Пожалуйста, оставьте отзыв, чтобы помочь другим пользователям.',
             action: 'Оставить отзыв'
         }
+    },
+    discountCodes: {
+        title: "Коды скидок",
+
+        enterCode: "Ввести код скидки",
+        codePlaceholder: "Введите ваш код скидки здесь",
+        validate: "Проверить",
+        usageHistory: "История использования",
+        noHistory: "Коды скидок еще не использовались",
+        validUntil: "Действует до",
+        discountApplied: "Скидка успешно применена",
+        codeClaimed: "Код скидки успешно получен",
+        invalidCode: "Недействительный код скидки",
+        codeExpired: "Этот код скидки истек",
+        codeNotAvailable: "Этот код скидки недоступен для вас",
+        notAuthorized: "Этот код скидки недоступен для вас для получения",
+        alreadyUsed: "Вы уже использовали этот код скидки",
+        alreadyClaimed: "Вы уже получили этот код скидки",
+        validationError: "Произошла ошибка при проверке кода",
+        myCodes: "Мои коды скидок",
+        noMyCodes: "У вас пока нет кодов скидок",
+        discount: "скидка",
+        usageCount: "Количество использований",
+        viewUsage: "Посмотреть использование",
+        usageFor: "Использование для",
+        noUsageForCode: "Использование для этого кода не найдено",
+        transaction: "Транзакция"
     },
     twoFactorVerification: "Двухфакторная аутентификация",
     codeExpiresIn: "Код истекает через",

@@ -99,6 +99,13 @@ const handleTabChange = (tabId) => {
     router.get(route('transaction.edit', props.transaction.reference_code), { tab: tabId }, { preserveState: true, replace: true });
 };
 
+// Check if chat is allowed for this transaction status
+const canChat = computed(() => {
+    // Chat is disabled for expired, closed, canceled, and refunded transactions
+    const disabledStatuses = ['expired', 'closed', 'canceled', 'refunded'];
+    return !disabledStatuses.includes(props.transaction.status);
+});
+
 // Watch for tab changes and update the URL
 watch(activeTab, (newTab) => {
     router.get(route('transaction.edit', props.transaction.reference_code), { tab: newTab }, { preserveState: true, replace: true });
@@ -683,8 +690,18 @@ const showSellerDropdown = ref(false);
                         {{ t('transaction.edit.success.transactionDetail') }}
                     </button>
                     <button 
+                        v-if="canChat"
                         @click="router.visit(route('chat.transaction', transaction.reference_code))"
                         class="flex-1 bg-transparent border-2 border-ex-success text-ex-success font-semibold py-3 px-4 rounded-xl hover:bg-ex-success hover:text-white transition-all duration-200"
+                    >
+                        {{ t('transaction.edit.success.chat') }}
+                    </button>
+                    
+                    <button 
+                        v-else
+                        disabled
+                        class="flex-1 bg-transparent border-2 border-ex-gray3 text-ex-gray4 font-semibold py-3 px-4 rounded-xl cursor-not-allowed opacity-50"
+                        :title="t('transaction.tooltips.chatDisabled')"
                     >
                         {{ t('transaction.edit.success.chat') }}
                     </button>

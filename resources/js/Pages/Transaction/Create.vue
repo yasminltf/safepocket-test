@@ -60,10 +60,99 @@ const deliveryData = ref({
     files: []
 });
 
+// Add validation state tracking
+const validationErrors = ref({
+    product: {},
+    parties: {},
+    delivery: {}
+});
+
 const isCurrentStep = (step) => currentStep.value === step;
 
 const goToStep = (step) => {
     currentStep.value = step;
+};
+
+// Validation functions for each step
+const validateProductStep = () => {
+    const errors = {};
+    
+    if (!productData.value.categoryId) {
+        errors.category = true;
+    }
+    if (!productData.value.title) {
+        errors.title = true;
+    }
+    if (!productData.value.price) {
+        errors.price = true;
+    }
+    if (!productData.value.productLink) {
+        errors.productLink = 'required';
+    } else if (!isValidUrl(productData.value.productLink)) {
+        errors.productLink = 'invalid';
+    }
+    
+    validationErrors.value.product = errors;
+    return Object.keys(errors).length === 0;
+};
+
+// URL validation helper function
+const isValidUrl = (string) => {
+    try {
+        const url = new URL(string);
+        return url.protocol === 'http:' || url.protocol === 'https:';
+    } catch (_) {
+        return false;
+    }
+};
+
+const validatePartiesStep = () => {
+    const errors = {};
+    
+    if (!partiesData.value.role) {
+        errors.role = true;
+    }
+    
+    if (partiesData.value.role === 'buyer') {
+        if (!partiesData.value.isPublic && !partiesData.value.seller) {
+            errors.seller = true;
+        }
+    } else {
+        if (!partiesData.value.isPublic && !partiesData.value.buyer) {
+            errors.buyer = true;
+        }
+    }
+    
+    validationErrors.value.parties = errors;
+    return Object.keys(errors).length === 0;
+};
+
+const validateDeliveryStep = () => {
+    const errors = {};
+    
+    // For public transactions created by sellers, don't require delivery address
+    const addressRequired = !(partiesData.value.isPublic && partiesData.value.role === 'seller');
+    if (addressRequired && !deliveryData.value.address) {
+        errors.address = true;
+    }
+    
+    if (!deliveryData.value.shipping.provider) {
+        errors.shipping = true;
+    }
+    
+    // For public transactions, don't require timeToConfirm (hardcoded to 1 week in backend)
+    const timeToConfirmRequired = !partiesData.value.isPublic;
+    if (timeToConfirmRequired && !deliveryData.value.timeToConfirm) {
+        errors.timeToConfirm = true;
+    }
+    
+    // If seller is creating the transaction, also require payment deadline
+    if (partiesData.value.role === 'seller' && !deliveryData.value.paymentDeadline) {
+        errors.paymentDeadline = true;
+    }
+    
+    validationErrors.value.delivery = errors;
+    return Object.keys(errors).length === 0;
 };
 
 const canProceed = computed(() => {
@@ -101,9 +190,40 @@ const isLoading = ref(false);
 const errorMessage = ref('');
 
 const handleNext = () => {
+    let isValid = false;
+    
+    // Validate current step
+    switch (currentStep.value) {
+        case 'product':
+            isValid = validateProductStep();
+            break;
+        case 'parties':
+            isValid = validatePartiesStep();
+            break;
+        case 'delivery':
+            isValid = validateDeliveryStep();
+            break;
+    }
+    
+    if (!isValid) {
+        // Show validation error toast with step name
+        const currentStepName = steps.find(step => step.id === currentStep.value)?.name || '';
+        const errorMessage = currentStepName 
+            ? t('transaction.create.validationErrorWithStep', { step: currentStepName })
+            : t('transaction.create.validationError');
+        
+        ToastService.error(errorMessage, {
+            title: t('transaction.create.validationErrorTitle'),
+            duration: 5000
+        });
+        return;
+    }
+    
     const currentIndex = steps.findIndex(step => step.id === currentStep.value);
     if (currentIndex < steps.length - 1) {
         currentStep.value = steps[currentIndex + 1].id;
+        // Clear validation errors when moving to next step
+        validationErrors.value = { product: {}, parties: {}, delivery: {} };
     } else {
         // Submit transaction
         createTransaction();
@@ -312,8 +432,50 @@ const formatPrice = () => {
 // Update the current user data
 const currentUser = ref(props.user);
 
-// Watch for role changes to update the current user's position
-watch(() => partiesData.value.role, (newRole) => {
+
+
+// Initialize the current user as seller (since that's the default role)
+partiesData.value.seller = {
+    id: currentUser.value.id,
+    name: currentUser.value.name,
+    username: currentUser.value.username,
+    avatar: currentUser.value.avatar,
+    verified: currentUser.value.verified
+};
+
+// Watch for changes to clear validation errors
+watch(() => productData.value.categoryId, (newValue) => {
+    if (newValue && validationErrors.value.product.category) {
+        delete validationErrors.value.product.category;
+    }
+});
+
+watch(() => productData.value.title, (newValue) => {
+    if (newValue && validationErrors.value.product.title) {
+        delete validationErrors.value.product.title;
+    }
+});
+
+watch(() => productData.value.price, (newValue) => {
+    if (newValue && validationErrors.value.product.price) {
+        delete validationErrors.value.product.price;
+    }
+});
+
+watch(() => productData.value.productLink, (newValue) => {
+    if (newValue && validationErrors.value.product.productLink) {
+        // Only clear the error if it's a valid URL
+        if (isValidUrl(newValue)) {
+            delete validationErrors.value.product.productLink;
+        }
+    }
+});
+
+watch(() => partiesData.value.role, (newValue) => {
+    if (newValue && validationErrors.value.parties.role) {
+        delete validationErrors.value.parties.role;
+    }
+    
     // Create a copy of the current user data to avoid reference issues
     const userData = {
         id: currentUser.value.id,
@@ -328,21 +490,63 @@ watch(() => partiesData.value.role, (newRole) => {
     partiesData.value.seller = null;
 
     // Set current user in the appropriate role
-    if (newRole === 'buyer') {
+    if (newValue === 'buyer') {
         partiesData.value.buyer = userData;
     } else {
         partiesData.value.seller = userData;
     }
 });
 
-// Initialize the current user as seller (since that's the default role)
-partiesData.value.seller = {
-    id: currentUser.value.id,
-    name: currentUser.value.name,
-    username: currentUser.value.username,
-    avatar: currentUser.value.avatar,
-    verified: currentUser.value.verified
-};
+watch(() => partiesData.value.isPublic, (newValue) => {
+    if (newValue) {
+        // Clear buyer/seller validation errors when switching to public
+        delete validationErrors.value.parties.buyer;
+        delete validationErrors.value.parties.seller;
+    }
+});
+
+watch(() => partiesData.value.buyer, (newValue) => {
+    if (newValue && validationErrors.value.parties.buyer) {
+        delete validationErrors.value.parties.buyer;
+    }
+});
+
+watch(() => partiesData.value.seller, (newValue) => {
+    if (newValue && validationErrors.value.parties.seller) {
+        delete validationErrors.value.parties.seller;
+    }
+});
+
+watch(() => deliveryData.value.address, (newValue) => {
+    if (newValue && validationErrors.value.delivery.address) {
+        delete validationErrors.value.delivery.address;
+    }
+});
+
+watch(() => deliveryData.value.shipping.provider, (newValue) => {
+    if (newValue && validationErrors.value.delivery.shipping) {
+        delete validationErrors.value.delivery.shipping;
+    }
+});
+
+watch(() => deliveryData.value.timeToConfirm, (newValue) => {
+    if (newValue && validationErrors.value.delivery.timeToConfirm) {
+        delete validationErrors.value.delivery.timeToConfirm;
+    }
+});
+
+watch(() => deliveryData.value.paymentDeadline, (newValue) => {
+    if (newValue && validationErrors.value.delivery.paymentDeadline) {
+        delete validationErrors.value.delivery.paymentDeadline;
+    }
+});
+
+watch(() => deliveryData.value.description, (newValue) => {
+    if (newValue && validationErrors.value.delivery.description) {
+        delete validationErrors.value.delivery.description;
+    }
+});
+
 </script>
 
 <template>
@@ -357,7 +561,9 @@ partiesData.value.seller = {
             <div class="p-4 pb-32 lg:pb-20">
                 <!-- Product Step -->
                 <div v-show="isCurrentStep('product')" class="space-y-4 lg:pb-20">
-                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border border-ex-black1 dark:border-dark-ex-gray4 cursor-pointer" @click="showCategoryModal = true">
+                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border cursor-pointer transition-colors duration-200"
+                         :class="validationErrors.product.category ? 'border-red-500 dark:border-red-500' : 'border-ex-black1 dark:border-dark-ex-gray4'"
+                         @click="showCategoryModal = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="Category-3" size="2xl" class="text-gray-400" />
@@ -373,7 +579,8 @@ partiesData.value.seller = {
                     </div>
 
 
-                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
+                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
+                         :class="validationErrors.product.title ? 'border-red-500 dark:border-red-500' : 'border-transparent'">
                         <div class="flex items-center justify-between mb-4">
                             <div class="flex items-center gap-4">
                                 <Icon name="Edit-Square-3" size="2xl" class="text-gray-400" />
@@ -421,7 +628,8 @@ partiesData.value.seller = {
                         </div>
                     </div>
 
-                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
+                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
+                         :class="validationErrors.product.productLink ? 'border-red-500 dark:border-red-500' : 'border-transparent'">
                         <div class="flex items-center justify-between mb-4">
                             <div class="flex items-center gap-4">
                                 <Icon name="link-1" size="2xl" class="text-gray-400" />
@@ -442,7 +650,8 @@ partiesData.value.seller = {
                         />
                     </div>
 
-                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
+                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
+                         :class="validationErrors.product.price ? 'border-red-500 dark:border-red-500' : 'border-transparent'">
                         <div class="flex items-center justify-between mb-4">
                             <div class="flex items-center gap-4">
                                 <Icon name="money" size="2xl" class="text-gray-400" />
@@ -465,7 +674,8 @@ partiesData.value.seller = {
 
                 <!-- Parties Step -->
                 <div v-show="isCurrentStep('parties')" class="space-y-4 lg:pb-20">
-                    <div class="space-y-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
+                    <div class="space-y-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
+                         :class="validationErrors.parties.role ? 'border-red-500 dark:border-red-500' : 'border-transparent'">
                         <h2 class="text-sm font-semibold">{{ t('transaction.create.parties.myRole') }}</h2>
                         <div class="flex gap-4 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-1">
                             <button
@@ -547,19 +757,23 @@ partiesData.value.seller = {
                                     </div>
 
                                     <button v-else
-                                        class="w-full bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 flex items-center gap-4"
+                                        class="w-full bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-4 flex items-center gap-4 border-2 border-dashed border-ex-gray3 dark:border-dark-ex-gray2 transition-all duration-200 hover:border-ex-success dark:hover:border-dark-ex-success"
+                                        :class="validationErrors.parties.buyer || validationErrors.parties.seller ? 'border-red-500 dark:border-red-500' : ''"
                                         @click="showAddBuyerModal = true"
                                     >
-                                        <div class="w-12 h-12 rounded-full bg-ex-gray2 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray5 p-0.5 border border-ex-gray3 dark:border-dark-ex-gray2 flex items-center justify-center">
+                                        <div class="w-12 h-12 rounded-full bg-ex-success dark:bg-dark-ex-success text-white p-0.5 border border-ex-success dark:border-dark-ex-success flex items-center justify-center">
                                             <Icon name="Profile" size="2xl" />
                                         </div>
                                         <div class="flex-1 text-left">
-                                            <div class="text-ex-black1 dark:text-dark-ex-black1">
+                                            <div class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
                                                 {{ partiesData.role === 'buyer' ? t('transaction.create.parties.addSeller') : t('transaction.create.parties.addBuyer') }}
                                             </div>
-                                            <div class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm">
+                                            <div class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm font-medium">
                                                 {{ t('transaction.create.parties.selectParty', { role: partiesData.role === 'buyer' ? t('transaction.role.seller').toLowerCase() : t('transaction.role.buyer').toLowerCase() }) }}
                                             </div>
+                                        </div>
+                                        <div class="text-ex-success dark:text-dark-ex-success">
+                                            <Icon name="Plus-Square" size="2xl" />
                                         </div>
                                     </button>
 
@@ -590,7 +804,10 @@ partiesData.value.seller = {
                 <!-- Delivery Step -->
                 <div v-show="isCurrentStep('delivery')" class="space-y-4 lg:pb-20">
                     <!-- Only show delivery address for non-public transactions or when buyer is creating -->
-                    <div v-if="!(partiesData.isPublic && partiesData.role === 'seller')" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDeliveryAddressPopup = true">
+                    <div v-if="!(partiesData.isPublic && partiesData.role === 'seller')" 
+                         class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                         :class="validationErrors.delivery.address ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
+                         @click="showDeliveryAddressPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="routing" size="2xl" class="text-gray-400" />
@@ -607,7 +824,9 @@ partiesData.value.seller = {
                         </div>
                     </div>
 
-                    <div class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showShippingPopup = true">
+                    <div class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                         :class="validationErrors.delivery.shipping ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
+                         @click="showShippingPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="truck-time" size="2xl" class="text-gray-400" />
@@ -626,7 +845,10 @@ partiesData.value.seller = {
                     </div>
 
                     <!-- Only show time to confirm for non-public transactions -->
-                    <div v-if="!partiesData.isPublic" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showTimeToConfirmPopup = true">
+                    <div v-if="!partiesData.isPublic" 
+                         class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                         :class="validationErrors.delivery.timeToConfirm ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
+                         @click="showTimeToConfirmPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="stopwatch-fast" size="2xl" class="text-gray-400" />
@@ -644,7 +866,10 @@ partiesData.value.seller = {
                     </div>
 
                     <!-- Payment Deadline - Only for sellers -->
-                    <div v-if="partiesData.role === 'seller'" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showPaymentDeadlinePopup = true">
+                    <div v-if="partiesData.role === 'seller'" 
+                         class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                         :class="validationErrors.delivery.paymentDeadline ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
+                         @click="showPaymentDeadlinePopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="stopwatch-fast" size="2xl" class="text-gray-400" />
@@ -661,7 +886,9 @@ partiesData.value.seller = {
                         </div>
                     </div>
 
-                    <div class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDescriptionPopup = true">
+                    <div class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                         :class="validationErrors.delivery.description ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
+                         @click="showDescriptionPopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <Icon name="Document-3" size="2xl" class="text-gray-400" />
@@ -693,15 +920,16 @@ partiesData.value.seller = {
                 </button>
                 <button
                     @click="handleNext"
-                    class="flex-1 font-bold rounded-xl py-4 flex items-center justify-center gap-2"
-                    :disabled="!canProceed || isLoading"
-                    :class="canProceed && !isLoading ? 'bg-ex-success dark:bg-dark-ex-success text-white' : 'bg-ex-gray2 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray4'"
+                    class="flex-1 font-bold rounded-xl py-4 flex items-center justify-center gap-2 transition-colors duration-200"
+                    :class="isLoading ? 'bg-ex-gray2 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray4' : 'bg-ex-success dark:bg-dark-ex-success text-white hover:bg-ex-success/90 dark:hover:bg-dark-ex-success/90'"
                 >
                     <span v-if="isLoading" class="inline-block w-5 h-5 border-2 border-t-transparent border-white rounded-full animate-spin mr-2"></span>
                     {{ currentStep === steps[steps.length - 1].id ? t('transaction.create.create') : t('transaction.create.next') }}
                     <Icon name="arrow-right-1" size="xl" v-if="currentStep !== steps[steps.length - 1].id" />
                 </button>
             </div>
+
+
 
             <!-- Error Message (keeping for backward compatibility) -->
             <div v-if="errorMessage" class="fixed bg-ex-danger text-white p-4 rounded-lg shadow-lg bottom-24 left-1/2 transform -translate-x-1/2 max-w-md z-50">

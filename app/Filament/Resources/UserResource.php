@@ -22,6 +22,11 @@ use Filament\Tables\Actions\Action;
 use App\Services\TrustedMerchantService;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\TextInput;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\DiscountCodeNotificationMail;
+use App\Models\DiscountCode;
+use Filament\Notifications\Notification;
+use Illuminate\Database\Eloquent\Collection;
 
 class UserResource extends Resource
 {
@@ -427,6 +432,50 @@ class UserResource extends Resource
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\BulkAction::make('send_discount_code')
+                        ->label('Send Discount Code')
+                        ->icon('heroicon-o-gift')
+                        ->color('success')
+                        ->form([
+                            Forms\Components\Select::make('discount_code_id')
+                                ->label('Select Discount Code')
+                                ->options(function () {
+                                    return DiscountCode::where('status', 'active')
+                                        ->get()
+                                        ->mapWithKeys(function ($code) {
+                                            $label = "{$code->code} - {$code->name} ({$code->discount_percentage}% off)";
+                                            if ($code->type === 'time_based' && $code->valid_until) {
+                                                $label .= " - Valid until " . $code->valid_until->format('M d, Y');
+                                            }
+                                            return [$code->id => $label];
+                                        });
+                                })
+                                ->searchable()
+                                ->required()
+                                ->helperText('Choose the discount code to send to selected users'),
+                        ])
+                        ->action(function (array $data, Collection $records) {
+                            $discountCode = DiscountCode::find($data['discount_code_id']);
+                            
+                            if (!$discountCode) {
+                                return;
+                            }
+
+                            foreach ($records as $user) {
+                                // Send email to user with discount code
+                                Mail::to($user->email)->send(new DiscountCodeNotificationMail($user, $discountCode));
+                            }
+
+                            Notification::make()
+                                ->title('Discount codes sent successfully')
+                                ->body("Sent '{$discountCode->name}' to " . count($records) . " users")
+                                ->success()
+                                ->send();
+                        })
+                        ->requiresConfirmation()
+                        ->modalHeading('Send Discount Code to Selected Users')
+                        ->modalDescription("This will send the selected discount code to the selected users via email.")
+                        ->modalSubmitActionLabel('Send Codes'),
                 ]),
             ])
             ->defaultSort('created_at', 'desc');

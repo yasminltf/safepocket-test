@@ -11,6 +11,7 @@ import { Link } from '@inertiajs/vue3';
 import { useTransactions } from '@/composables/useTransactions';
 import { debounce } from 'lodash';
 import PageHeader from '@/Components/PageHeader.vue';
+import axios from 'axios'; // Added axios import
 
 const props = defineProps({
     canCreateTransaction: Boolean,
@@ -48,7 +49,10 @@ const {
 const showCreateTransactionModal = ref(false);
 const showFilterModal = ref(false);
 
-// Initialize with server-side data if available
+// Check if user can actually create a transaction (including limits)
+const canActuallyCreateTransaction = ref(false);
+
+// Check transaction limits when component mounts
 onMounted(async () => {
     if (props.transactions && props.transactions.length > 0) {
         transactions.value = props.transactions;
@@ -58,6 +62,17 @@ onMounted(async () => {
         currentPage.value = 1;
     } else {
         await fetchTransactions();
+    }
+    
+    // Check transaction limits
+    try {
+        const response = await axios.get('/api/user/transaction-limits');
+        const requirements = response.data;
+        canActuallyCreateTransaction.value = requirements.can_create;
+    } catch (error) {
+        console.error('Error checking transaction limits:', error);
+        // Fallback to basic permission check
+        canActuallyCreateTransaction.value = props.canCreateTransaction;
     }
 });
 
@@ -189,13 +204,13 @@ const getStatusIcon = (status) => {
         <!-- Header -->
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mt-16 px-6 pb-6 pt-4 bg-ex-black dark:bg-dark-ex-white border-b dark:border-dark-ex-gray2 border-ex-black gap-4">
             <h1 class="text-ex-black1 dark:text-dark-ex-black4 font-bold text-xl"></h1>
-            <Link v-if="canCreateTransaction" :href="route('transaction.create')" class="w-full sm:w-auto">
+            <Link v-if="canActuallyCreateTransaction" :href="route('transaction.create')" class="w-full sm:w-auto">
                 <NewTransactionButton icon="Plus-3" width="w-full sm:w-[300px]">
                     {{ $t('transaction.newTransaction') }}
                 </NewTransactionButton>
             </Link>
             <NewTransactionButton 
-                v-if="!canCreateTransaction"
+                v-if="!canActuallyCreateTransaction"
                 @click="showCreateTransactionModal = true"
                 icon="Plus-3"
                 width="w-full sm:w-[300px]"

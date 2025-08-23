@@ -288,7 +288,7 @@
                 <div class="party-info">
                     <p><strong>Name:</strong> {{ $transaction->seller->name() }}</p>
                     <p><strong>Email:</strong> {{ $transaction->seller->email }}</p>
-                    <p><strong>User ID:</strong> {{ $transaction->seller->id }}</p>
+                    <p><strong>User ID:</strong> {{ \App\Services\InvoicePdfService::formatUserId($transaction->seller->id) }}</p>
                 </div>
             </div>
 
@@ -297,7 +297,7 @@
                 <div class="party-info">
                     <p><strong>Name:</strong> {{ $transaction->buyer->name() }}</p>
                     <p><strong>Email:</strong> {{ $transaction->buyer->email }}</p>
-                    <p><strong>User ID:</strong> {{ $transaction->buyer->id }}</p>
+                    <p><strong>User ID:</strong> {{ \App\Services\InvoicePdfService::formatUserId($transaction->buyer->id) }}</p>
                 </div>
             </div>
         </div>

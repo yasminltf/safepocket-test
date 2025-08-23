@@ -50,6 +50,7 @@ export default {
         language: "Language",
         security: "Security",
         devices: "Devices",
+        discountCodes: "Discount Codes",
         languageDescription: "Please Select Your Language.",
         thisDevice: "This Device",
         otherDevices: "Other Devices",
@@ -550,7 +551,8 @@ export default {
         sendCode: "Send Code",
         sending: "Sending...",
         verify: "Verify",
-        verifying: "Verifying..."
+        verifying: "Verifying...",
+        validating: "Validating..."
     },
     auth: {
         login: "Login",
@@ -636,7 +638,12 @@ export default {
         waitingConfirmation: {
             title: "Verification in Progress",
             description: "Your verification is being processed. This usually takes 24-48 hours. We will notify you once it's complete."
-        }
+        },
+        personalInfoRequired: "Personal Information Required",
+        cannotAccess: "You Cannot Access Verification",
+        personalInfoMessage: "To access verification features, you must first complete your personal information.",
+        pleaseCompleteFirst: "Please complete your personal information first.",
+        completePersonalInfo: "Complete Personal Information"
     },
     bank: {
         title: "Bank",
@@ -865,7 +872,8 @@ export default {
             report: "Report Problem",
             chatWith: "Chat With ",
             edit: "Edit Transaction",
-            close: "Close Transaction"
+            close: "Close Transaction",
+            chatDisabled: "Chat is disabled for this transaction status"
         },
         fileUpload: {
             title: "Upload Files",
@@ -1028,7 +1036,29 @@ export default {
             tryAgain: "Try Again",
             done: "Done",
             errorLoadingProviders: "Failed to load shipping providers",
-            selectProvider: "Please select a shipping provider."
+            selectProvider: "Please select a shipping provider.",
+            maxHoursError: "You cannot enter more than 24 hours. Please use days for longer periods.",
+            validationError: "Validation Error"
+        },
+        timeToConfirmPopup: {
+            title: "Time To Confirm",
+            subtitle: "Please Select The Time Left To Confirm.",
+            selectTime: "Select Time",
+            done: "Done",
+            maxHoursError: "You cannot enter more than 24 hours. Please use days for longer periods.",
+            validationError: "Validation Error"
+        },
+        paymentDeadlinePopup: {
+            title: "Payment Deadline",
+            subtitle: "Please Select The Time Buyer Has To Pay.",
+            selectTime: "Select Time",
+            done: "Done",
+            maxHoursError: "You cannot enter more than 24 hours. Please use days for longer periods.",
+            validationError: "Validation Error"
+        },
+        timeUnits: {
+            hours: "Hours",
+            days: "Days"
         },
         status: {
             title: "Latest Transaction Status",
@@ -1144,6 +1174,10 @@ export default {
             next: "Next",
             previous: "Previous",
             create: "Create",
+            validationError: "Please complete all required fields to continue",
+            validationErrorTitle: "Validation Error",
+            validationErrorWithStep: "Please complete all required fields in {step} to continue",
+            urlValidationError: "Please enter a valid URL",
             success: {
                 title: "Transaction Created Successfully",
                 description: "Your transaction has been created successfully. {buyerName} has {timeToConfirm} to confirm the invitation.",
@@ -1276,7 +1310,14 @@ export default {
         waitingForSeller: "Waiting for seller",
         publicTransaction: "Public transaction",
         joinAsBuyer: "Join as Buyer",
-        joinAsSeller: "Join as Seller"
+        joinAsSeller: "Join as Seller",
+        limitReached: "Transaction Limit Reached",
+        limitReachedMessage: "You have reached your maximum number of open transactions.",
+        currentOpenTransactions: "Open Transactions",
+        pleaseCompleteFirst: "Please complete existing transactions first.",
+        viewMyTransactions: "View My Transactions",
+        completeProfile: "Complete Profile",
+        profileRequirementsMessage: "To create a transaction, you must first complete your profile and verification requirements."
     },
     update: {
         title: "Update Available",
@@ -1653,5 +1694,31 @@ export default {
             message: "Your transaction has been completed. Please leave a review to help other users.",
             action: "Leave Review"
         }
+    },
+    discountCodes: {
+        title: "Discount Codes",
+        enterCode: "Enter Discount Code",
+        codePlaceholder: "Enter your discount code here",
+        validate: "Validate",
+        usageHistory: "Usage History",
+        noHistory: "No discount codes used yet",
+        validUntil: "Valid Until",
+        discountApplied: "Discount applied successfully",
+        codeClaimed: "Discount code claimed successfully",
+        invalidCode: "Invalid discount code",
+        codeExpired: "This discount code has expired",
+        codeNotAvailable: "This discount code is not available for you",
+        notAuthorized: "This discount code is not available for you to claim",
+        alreadyUsed: "You have already used this discount code",
+        alreadyClaimed: "You have already claimed this discount code",
+        validationError: "An error occurred while validating the code",
+        myCodes: "My Discount Codes",
+        noMyCodes: "You don't have any discount codes yet",
+        discount: "discount",
+        usageCount: "Usage Count",
+        viewUsage: "View Usage",
+        usageFor: "Usage for",
+        noUsageForCode: "No usage found for this code",
+        transaction: "Transaction"
     }
 };

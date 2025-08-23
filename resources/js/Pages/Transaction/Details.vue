@@ -95,14 +95,21 @@ const otherPartyName = computed(() => {
     }
 });
 
+// Check if chat is allowed for this transaction status
+const canChat = computed(() => {
+    // Chat is disabled for expired, closed, canceled, and refunded transactions
+    const disabledStatuses = ['expired', 'closed', 'canceled', 'refunded'];
+    return !disabledStatuses.includes(props.transaction.status);
+});
+
 // Format currency
 const formatCurrency = (amount) => {
     return `€${parseFloat(amount).toFixed(2)}`;
 };
 
-// Format user ID (1000 + id)
+// Format user ID (5000 + id)
 const formatUserId = (userId) => {
-    return userId ? (1000 + parseInt(userId)).toString() : 'N/A';
+    return userId ? (5000 + parseInt(userId)).toString() : 'N/A';
 };
 
 // Steps logic from TransactionBlock
@@ -401,9 +408,22 @@ const paymentBreakdown = computed(() => {
                     </div>
                     <!-- Chat Button -->
                     <button
-                        v-if="otherPartyName"
+                        v-if="otherPartyName && canChat"
                         @click="router.visit(route('chat.show', transaction.id))"
                         class="flex items-center gap-2 px-3 py-2 rounded-lg bg-ex-info dark:bg-ex-info text-white hover:bg-opacity-90 transition-colors duration-200 text-sm"
+                    >
+                        <div class="flex items-center justify-center">
+                            <Icon name="Chat-3" size="sm"/>
+                        </div>
+                        <span>{{ $t('transaction.tooltips.chatWith') }} {{ otherPartyName }}</span>
+                    </button>
+                    
+                    <!-- Disabled Chat Button -->
+                    <button
+                        v-if="otherPartyName && !canChat"
+                        disabled
+                        class="flex items-center gap-2 px-3 py-2 rounded-lg bg-ex-gray3 dark:bg-dark-ex-gray3 text-ex-gray5 dark:text-dark-ex-gray5 cursor-not-allowed opacity-50 text-sm"
+                        :title="$t('transaction.tooltips.chatDisabled')"
                     >
                         <div class="flex items-center justify-center">
                             <Icon name="Chat-3" size="sm"/>

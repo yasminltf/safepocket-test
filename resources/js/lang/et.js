@@ -50,6 +50,7 @@ export default {
         language: "Keel",
         security: "Turvalisus",
         devices: "Seadmed",
+        discountCodes: "Allahindluskoodid",
         languageDescription: "Palun valige oma keel.",
         thisDevice: "See seade",
         otherDevices: "Teised seadmed",
@@ -622,7 +623,12 @@ export default {
         waitingConfirmation: {
             title: "Kinnitamine on pooleli",
             description: "Teie kinnitust töödeldakse. See võtab tavaliselt 24-48 tundi. Teavitame teid, kui see on valmis."
-        }
+        },
+        personalInfoRequired: "Isikliku teabe täitmine on nõutav",
+        cannotAccess: "Te ei saa juurdepääsu kinnitamisele",
+        personalInfoMessage: "Kinnitamise funktsioonidele juurdepääsuks peate esmalt täitma oma isikliku teabe.",
+        pleaseCompleteFirst: "Palun täitke esmalt oma isiklik teave.",
+        completePersonalInfo: "Täitke isiklik teave"
     },
     bank: {
         title: "Pank",
@@ -851,7 +857,8 @@ export default {
             report: "Teata probleemist",
             chatWith: "Vestle kasutajaga ",
             edit: "Muuda tehingut",
-            close: "Sule tehing"
+            close: "Sule tehing",
+            chatDisabled: "Vestlus on selle tehingu oleku jaoks keelatud"
         },
         fileUpload: {
             title: "Laadi failid üles",
@@ -1014,7 +1021,29 @@ export default {
             tryAgain: "Proovi uuesti",
             done: "Valmis",
             errorLoadingProviders: "Saatmisteenuse pakkujate laadimine ebaõnnestus",
-            selectProvider: "Palun valige saatmisteenuse pakkuja."
+            selectProvider: "Palun valige saatmisteenuse pakkuja.",
+            maxHoursError: "You cannot enter more than 24 hours. Please use days for longer periods.",
+            validationError: "Validation Error"
+        },
+        timeToConfirmPopup: {
+            title: "Time To Confirm",
+            subtitle: "Please Select The Time Left To Confirm.",
+            selectTime: "Select Time",
+            done: "Done",
+            maxHoursError: "You cannot enter more than 24 hours. Please use days for longer periods.",
+            validationError: "Validation Error"
+        },
+        paymentDeadlinePopup: {
+            title: "Payment Deadline",
+            subtitle: "Please Select The Time Buyer Has To Pay.",
+            selectTime: "Select Time",
+            done: "Done",
+            maxHoursError: "You cannot enter more than 24 hours. Please use days for longer periods.",
+            validationError: "Validation Error"
+        },
+        timeUnits: {
+            hours: "Hours",
+            days: "Days"
         },
         status: {
             title: "Viimase tehingu olek",
@@ -1130,6 +1159,10 @@ export default {
             next: "Järgmine",
             previous: "Eelmine",
             create: "Loo",
+            validationError: "Palun täitke kõik vajalikud väljad jätkamiseks",
+            validationErrorTitle: "Valideerimise viga",
+            validationErrorWithStep: "Palun täitke kõik vajalikud väljad sammus {step} jätkamiseks",
+            urlValidationError: "Palun sisestage kehtiv URL",
             success: {
                 title: "Tehing loodi edukalt",
                 description: "Teie tehing on edukalt loodud. Kasutajal {buyerName} on kutse kinnitamiseks aega {timeToConfirm}.",
@@ -1262,7 +1295,14 @@ export default {
         waitingForSeller: "Ootan müüjat",
         publicTransaction: "Avalik tehing",
         joinAsBuyer: "Liitu ostjana",
-        joinAsSeller: "Liitu müüjana"
+        joinAsSeller: "Liitu müüjana",
+        limitReached: "Tehingute limiit saavutatud",
+        limitReachedMessage: "Olete saavutanud oma maksimaalse avatud tehingute arvu.",
+        currentOpenTransactions: "Avatud tehingud",
+        pleaseCompleteFirst: "Palun lõpetage kõigepealt olemasolevad tehingud.",
+        viewMyTransactions: "Vaata minu tehinguid",
+        completeProfile: "Täida profiil",
+        profileRequirementsMessage: "Tehingu loomiseks peate kõigepealt täitma oma profiili ja verifitseerimisnõuded."
     },
     update: {
         title: "Uuendus saadaval",
@@ -1639,6 +1679,32 @@ export default {
             message: "Teie tehing on lõpule viidud. Palun jätke arvustus, et aidata teisi kasutajaid.",
             action: "Jäta arvustus"
         }
+    },
+    discountCodes: {
+        title: "Allahindluskoodid",
+        enterCode: "Sisesta allahindluskood",
+        codePlaceholder: "Sisesta oma allahindluskood siia",
+        validate: "Kinnita",
+        usageHistory: "Kasutamise ajalugu",
+        noHistory: "Allahindluskoode pole veel kasutatud",
+        validUntil: "Kehtib kuni",
+        discountApplied: "Allahindlus rakendati edukalt",
+        codeClaimed: "Allahindluskood taotleti edukalt",
+        invalidCode: "Vigane allahindluskood",
+        codeExpired: "See allahindluskood on aegunud",
+        codeNotAvailable: "See allahindluskood pole teie jaoks saadaval",
+        notAuthorized: "See allahindluskood pole teile taotlemiseks saadaval",
+        alreadyUsed: "Olete seda allahindluskoodi juba kasutanud",
+        alreadyClaimed: "Olete seda allahindluskoodi juba taotlenud",
+        validationError: "Koodi kinnitamisel ilmnes viga",
+        myCodes: "Minu allahindluskoodid",
+        noMyCodes: "Teil pole veel ühtegi allahindluskoodi",
+        discount: "allahindlus",
+        usageCount: "Kasutuste arv",
+        viewUsage: "Vaata kasutust",
+        usageFor: "Kasutus koodile",
+        noUsageForCode: "Selle koodi jaoks kasutust ei leitud",
+        transaction: "Tehing"
     },
     twoFactorVerification: "Kaheastmeline kinnitamine",
     enterCodeSentTo: "Sisesta 6-kohaline kood, mis saadeti aadressile",

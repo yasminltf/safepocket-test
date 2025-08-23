@@ -1,5 +1,5 @@
 <script setup>
-import { ref, inject } from 'vue';
+import { ref, inject, onMounted } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
@@ -7,6 +7,7 @@ import Icon from '@/Components/Icon.vue';
 import CreateTransactionModal from '@/Components/CreateTransactionModal.vue';
 import NewTransactionButton from '@/Components/NewTransactionButton.vue';
 import TransactionBlock from '@/Components/Transaction/TransactionBlock.vue';
+import axios from 'axios'; // Added axios import
 
 const props = defineProps({
     balance: Number,
@@ -59,6 +60,24 @@ const closeCreateTransactionModal = () => {
 };
 
 const canCreateTransaction = ref(props.canCreateTransaction);
+
+// Check if user can actually create a transaction (including limits)
+const canActuallyCreateTransaction = ref(false);
+
+// Check transaction limits when component mounts
+onMounted(async () => {
+    try {
+        const response = await axios.get('/api/user/transaction-limits');
+        const requirements = response.data;
+        
+        // User can create if they have basic permissions AND haven't hit transaction limits
+        canActuallyCreateTransaction.value = requirements.can_create;
+    } catch (error) {
+        console.error('Error checking transaction limits:', error);
+        // Fallback to basic permission check
+        canActuallyCreateTransaction.value = canCreateTransaction.value;
+    }
+});
 
 // Handle transaction updates
 const handleTransactionUpdated = (updatedTransaction = null) => {
@@ -153,6 +172,14 @@ const handleTransactionUpdated = (updatedTransaction = null) => {
 
                 <NewTransactionButton
                     v-if="!canCreateTransaction"
+                    @click="openCreateTransactionModal"
+                    icon="Plus-3"
+                    width="w-full sm:w-[300px] mx-auto"
+                >
+                    {{ $t('dashboard.transactions.createNew') }}
+                </NewTransactionButton>
+                <NewTransactionButton
+                    v-else-if="!canActuallyCreateTransaction"
                     @click="openCreateTransactionModal"
                     icon="Plus-3"
                     width="w-full sm:w-[300px] mx-auto"

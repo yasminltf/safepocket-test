@@ -237,7 +237,7 @@
                 <div class="party-info">
                     <div><strong>Name:</strong> {{ $transaction->buyer->name ?? 'N/A' }}</div>
                     <div><strong>Email:</strong> {{ $transaction->buyer->email ?? 'N/A' }}</div>
-                    <div><strong>ID:</strong> {{ $transaction->buyer->id ?? 'N/A' }}</div>
+                    <div><strong>ID:</strong> {{ \App\Services\InvoicePdfService::formatUserId($transaction->buyer->id) ?? 'N/A' }}</div>
                 </div>
             </div>
 
@@ -246,7 +246,7 @@
                 <div class="party-info">
                     <div><strong>Name:</strong> {{ $transaction->seller->name ?? 'N/A' }}</div>
                     <div><strong>Email:</strong> {{ $transaction->seller->email ?? 'N/A' }}</div>
-                    <div><strong>ID:</strong> {{ $transaction->seller->id ?? 'N/A' }}</div>
+                    <div><strong>ID:</strong> {{ \App\Services\InvoicePdfService::formatUserId($transaction->seller->id) ?? 'N/A' }}</div>
                 </div>
             </div>
         </div>

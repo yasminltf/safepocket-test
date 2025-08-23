@@ -115,15 +115,15 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
         $emailVerified = $this->email_verified_at !== null;
         $personalInfoComplete = $this->isPersonalInfoComplete();
-        
+
         // Get current verification config - use 'starter' as default if user_level is null
         $userLevel = $this->user_level ?? 'starter';
         $config = \App\Models\VerificationConfig::getByLevel($userLevel);
-        
+
         if (!$config || !$config->can_create_transactions) {
             return false;
         }
-        
+
         return $emailVerified && $phoneVerified && $personalInfoComplete;
     }
 
@@ -144,7 +144,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         if ($phoneVerified && $emailVerified) {
             $finalLevel = 'starter';
         }
-        
+
         if ($phoneVerified && $emailVerified && $biometricVerified) {
             $finalLevel = 'intermediate';
         }
@@ -154,7 +154,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         }
 
         return $finalLevel;
-        
+
     }
 
     public function personalInfoStatus()
@@ -168,15 +168,15 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     {
         $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
         $emailVerified = $this->email_verified_at !== null;
-        
+
         // Get current verification config - use 'starter' as default if user_level is null
         $userLevel = $this->user_level ?? 'starter';
         $config = \App\Models\VerificationConfig::getByLevel($userLevel);
-        
+
         if (!$config || !$config->can_join_transactions) {
             return false;
         }
-        
+
         return $emailVerified && $phoneVerified;
     }
 
@@ -185,11 +185,11 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         // Get current verification config - use 'starter' as default if user_level is null
         $userLevel = $this->user_level ?? 'starter';
         $config = \App\Models\VerificationConfig::getByLevel($userLevel);
-        
+
         if (!$config) {
             return false;
         }
-        
+
         return $config->can_withdraw_funds;
     }
 
@@ -251,7 +251,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
                 \App\TransactionStatus::WAITING_CONFIRMATION->value,
                 \App\TransactionStatus::ACCEPTED->value,
             ])
-            ->count() + 
+            ->count() +
             $this->sellerTransactions()
             ->whereIn('status', [
                 \App\TransactionStatus::PENDING->value,
@@ -266,7 +266,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         if (!$this->canCreateTransaction()) {
             return false;
         }
-        
+
         $maxAmount = $this->getMaxTransactionAmount();
         return $amount <= $maxAmount;
     }
@@ -276,7 +276,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         if (!$this->canJoinTransaction()) {
             return false;
         }
-        
+
         $maxAmount = $this->getMaxTransactionAmount();
         return $amount <= $maxAmount;
     }
@@ -285,8 +285,79 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     {
         $currentCount = $this->getCurrentOpenTransactionsCount();
         $maxAllowed = $this->getMaxOpenTransactions();
-        
+
         return $currentCount >= $maxAllowed;
+    }
+
+    /**
+     * Check if user can create a new transaction (considering both permissions and limits)
+     */
+    public function canCreateNewTransaction()
+    {
+        // First check basic permissions
+        if (!$this->canCreateTransaction()) {
+            return false;
+        }
+
+        // Then check if user has reached their open transaction limit
+        if ($this->hasReachedTransactionLimit()) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Check if user can create a new transaction (only considering transaction limits)
+     * This is used when user already has basic permissions but we want to check limits
+     */
+    public function canCreateNewTransactionConsideringLimits()
+    {
+        // Only check transaction limits, assume basic permissions are already verified
+        return !$this->hasReachedTransactionLimit();
+    }
+
+    /**
+     * Get detailed information about why user cannot create a transaction
+     */
+    public function getTransactionCreationRequirements()
+    {
+        $requirements = [
+            'can_create' => false,
+            'current_level' => $this->calculateUserLevel() ?? 'starter',
+            'max_open_transactions' => $this->getMaxOpenTransactions(),
+            'current_open_transactions' => $this->getCurrentOpenTransactionsCount(),
+            'missing_requirements' => [],
+            'verification_status' => [
+                'email' => $this->email_verified_at !== null,
+                'phone' => $this->phoneVerification && $this->phoneVerification->verified,
+                'personal_info' => $this->isPersonalInfoComplete(),
+            ]
+        ];
+
+        // Check if user can create transactions at current level
+        if ($this->canCreateTransaction()) {
+            // Check if user has reached transaction limit
+            if (!$this->hasReachedTransactionLimit()) {
+                $requirements['can_create'] = true;
+                return $requirements;
+            } else {
+                $requirements['missing_requirements'][] = 'transaction_limit_reached';
+            }
+        } else {
+            // Check what's missing for basic transaction creation
+            if (!$requirements['verification_status']['email']) {
+                $requirements['missing_requirements'][] = 'email_verification';
+            }
+            if (!$requirements['verification_status']['phone']) {
+                $requirements['missing_requirements'][] = 'phone_verification';
+            }
+            if (!$requirements['verification_status']['personal_info']) {
+                $requirements['missing_requirements'][] = 'personal_info';
+            }
+        }
+
+        return $requirements;
     }
 
     public function getCommissionRate()
@@ -316,20 +387,20 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function updateTransactionStats()
     {
         $allTransactions = $this->buyerTransactions()->get()->merge($this->sellerTransactions()->get());
-        
+
         $totalTransactions = $allTransactions->count();
         $successfulTransactions = $allTransactions->whereIn('status', [
             \App\TransactionStatus::DELIVERED->value
         ])->count();
-        
+
         $successRate = $totalTransactions > 0 ? ($successfulTransactions / $totalTransactions) * 100 : 0;
-        
+
         $this->update([
             'total_transactions' => $totalTransactions,
             'successful_transactions' => $successfulTransactions,
             'success_rate' => round($successRate, 2)
         ]);
-        
+
         // Check for trusted merchant eligibility
         if ($this->verification) {
             $this->verification->checkTrustedMerchantEligibility();
@@ -353,7 +424,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'trusted_merchant_approved_at' => null,
             'trusted_merchant_approved_by' => null
         ]);
-        
+
         // Recalculate user level
         if ($this->verification) {
             $this->verification->updateUserLevel();
@@ -544,14 +615,14 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function getAverageRatingAttribute()
     {
         $feedbacks = $this->receivedFeedbacks()->with('reviewSubject')->get();
-        
+
         if ($feedbacks->isEmpty()) {
             return 0;
         }
 
         $totalRating = $feedbacks->sum('rating');
         $totalFeedbacks = $feedbacks->count();
-        
+
         return round($totalRating / $totalFeedbacks, 1);
     }
 
@@ -563,14 +634,14 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         $feedbacks = $this->receivedFeedbacks()
             ->where('review_subject_id', $subjectId)
             ->get();
-        
+
         if ($feedbacks->isEmpty()) {
             return 0;
         }
 
         $totalRating = $feedbacks->sum('rating');
         $totalFeedbacks = $feedbacks->count();
-        
+
         return round($totalRating / $totalFeedbacks, 1);
     }
 }

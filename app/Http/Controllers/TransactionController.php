@@ -95,6 +95,45 @@ class TransactionController extends Controller
     public function store(Request $request)
     {
         try {
+            $user = Auth::user();
+
+            // Check if user can create a new transaction (including transaction limit check)
+            if (!$user->canCreateNewTransaction()) {
+                $requirements = $user->getTransactionCreationRequirements();
+                
+                if (in_array('transaction_limit_reached', $requirements['missing_requirements'])) {
+                    $maxTransactions = $requirements['max_open_transactions'];
+                    $currentCount = $requirements['current_open_transactions'];
+                    
+                    if ($request->expectsJson()) {
+                        return response()->json([
+                            'success' => false, 
+                            'message' => "You have reached your maximum number of open transactions ({$maxTransactions}). You currently have {$currentCount} open transactions. Please complete existing transactions first."
+                        ], 403);
+                    }
+                    return back()->withErrors([
+                        'general' => "You have reached your maximum number of open transactions ({$maxTransactions}). You currently have {$currentCount} open transactions. Please complete existing transactions first."
+                    ]);
+                }
+                
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'], 403);
+                }
+                return back()->withErrors([
+                    'general' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'
+                ]);
+            }
+
+            // Check if user can create transaction
+            if (!$user->canCreateTransaction()) {
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'], 403);
+                }
+                return back()->withErrors([
+                    'general' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'
+                ]);
+            }
+
             // Handle FormData requests (when files are present)
             if ($request->hasFile('files') && $request->has('product')) {
                 // Parse JSON data from FormData
@@ -169,18 +208,6 @@ class TransactionController extends Controller
                 }
                 return back()->withErrors([
                     'general' => 'Payment deadline is required when seller creates a transaction.'
-                ]);
-            }
-
-            $user = Auth::user();
-
-            // Check if user can create transaction
-            if (!$user->canCreateTransaction()) {
-                if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'], 403);
-                }
-                return back()->withErrors([
-                    'general' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'
                 ]);
             }
 
@@ -878,6 +905,15 @@ class TransactionController extends Controller
         // Calculate payment breakdown using the service
         $paymentBreakdown = CommissionService::calculatePaymentBreakdown($transaction, $user);
 
+        // Get available discount codes for the user
+        $availableDiscountCodes = [];
+        try {
+            $discountService = app(\App\Services\DiscountService::class);
+            $availableDiscountCodes = $discountService->getAvailableDiscountCodesForTransaction($user);
+        } catch (\Exception $e) {
+            \Log::error('Error getting discount codes for user: ' . $e->getMessage());
+        }
+
         // Format transaction for frontend
         $formattedTransaction = $this->formatTransactionForFrontend($transaction, $user);
 
@@ -892,6 +928,7 @@ class TransactionController extends Controller
             'transaction' => $formattedTransaction,
             'userWalletBalance' => $user->balance ?? 0, // Get from user's wallet
             'pinEnabled' => $user->pin_enabled ?? false, // Add PIN status
+            'availableDiscountCodes' => $availableDiscountCodes, // Add available discount codes
         ]);
     }
 
@@ -1038,6 +1075,41 @@ class TransactionController extends Controller
 
                     // Record payment completion in history
                     TransactionHistoryService::recordPaymentCompleted($transaction, $user, $request);
+
+                    // Record discount code usage if a discount was applied
+                    if (isset($paymentBreakdown['currentUserDiscount']) && 
+                        $paymentBreakdown['currentUserDiscount']['type'] === 'code' && 
+                        $paymentBreakdown['currentUserDiscount']['discount_code']) {
+                        
+                        $discountCode = $paymentBreakdown['currentUserDiscount']['discount_code'];
+                        $originalCommission = $paymentBreakdown['originalBuyerCommission'];
+                        $finalCommission = $paymentBreakdown['buyerCommission'];
+                        $discountAmount = $originalCommission - $finalCommission;
+                        
+                        // Create discount code usage record
+                        \App\Models\DiscountCodeUsage::create([
+                            'discount_code_id' => $discountCode['id'],
+                            'user_id' => $user->id,
+                            'transaction_id' => $transaction->id,
+                            'discount_amount' => $discountAmount,
+                            'original_amount' => $originalCommission,
+                            'final_amount' => $finalCommission,
+                            'used_at' => now(),
+                            'metadata' => [
+                                'payment_breakdown' => $paymentBreakdown,
+                                'discount_code_details' => $discountCode,
+                                'transaction_reference' => $transaction->reference_code
+                            ]
+                        ]);
+                        
+                        // Increment usage count for count-based discount codes
+                        if ($discountCode['type'] === 'count_based') {
+                            $discountCodeModel = \App\Models\DiscountCode::find($discountCode['id']);
+                            if ($discountCodeModel) {
+                                $discountCodeModel->increment('current_usage_count');
+                            }
+                        }
+                    }
 
                     // Send notifications to both parties
                     $seller = $transaction->seller;
@@ -2073,6 +2145,8 @@ class TransactionController extends Controller
             'createdBy' => $transaction->created_by_user_id,
             'currentUserId' => $user->id,
             'deadlines' => TransactionDeadlineService::getDeadlineStatus($transaction),
+            'confirmation_deadline' => $transaction->confirmation_deadline?->format('Y-m-d H:i:s'),
+            'payment_deadline' => $transaction->payment_deadline?->format('Y-m-d H:i:s'),
             'confirmedUsers' => array_filter([
                 $transaction->buyer_confirmed_at ? $transaction->buyer_id : null,
                 $transaction->seller_confirmed_at ? $transaction->seller_id : null,

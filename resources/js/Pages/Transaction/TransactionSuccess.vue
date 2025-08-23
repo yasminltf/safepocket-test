@@ -179,7 +179,7 @@ const share = async () => {
             <!-- Success Message -->
             <div class="text-center space-y-4">
                 <h2 class="text-3xl font-bold text-[#1E1E1E]">{{ t('transaction.create.transactionSuccess.successMessage') }}</h2>
-                <br><br><br><br>
+                <br>
                 <p class="text-xl text-[#1E1E1E] font-bold">{{ t('transaction.create.transactionSuccess.waitingForConfirmation', { buyerName: buyerName }) }}</p>
                 <p class="text-md text-[#1E1E1E]">{{ t('transaction.create.transactionSuccess.transactionNumber') }}</p>
                 <p class="text-xl font-bold text-[#1E1E1E]">{{ referenceCode }}</p>

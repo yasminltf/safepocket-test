@@ -83,6 +83,12 @@ const refreshTransactionData = async () => {
 
 // Action handlers
 const startChat = () => {
+    // Check if chat is allowed for this transaction status
+    if (!canChat.value) {
+        showError(t('transaction.tooltips.chatDisabled'));
+        return;
+    }
+    
     // Redirect to chat for this transaction
     window.location.href = route('chat.transaction', props.transaction.reference_code);
 };
@@ -243,6 +249,13 @@ const canCloseTransaction = computed(() => {
     const isClosableStatus = closableStatuses.includes(props.transaction.status);
     
     return isCreator && isClosableStatus;
+});
+
+// Check if chat is allowed for this transaction status
+const canChat = computed(() => {
+    // Chat is disabled for expired, closed, canceled, and refunded transactions
+    const disabledStatuses = ['expired', 'closed', 'canceled', 'refunded'];
+    return !disabledStatuses.includes(props.transaction.status);
 });
 
 // Check if current user is the buyer
@@ -417,7 +430,17 @@ const getStatusIcon = (status) => {
                         </span>
                         <div class="flex items-center gap-1 lg:flex-row flex-col">
                             <!-- Chat Button -->
-                            <button @click.stop.prevent="startChat" class="p-1 text-ex-black1 dark:text-dark-ex-black3 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors" :title="`${$t('transaction.tooltips.chatWith')} ${getOtherPartyName()}`">
+                            <button 
+                                @click.stop.prevent="startChat" 
+                                :disabled="!canChat"
+                                :class="[
+                                    'p-1 rounded transition-colors',
+                                    canChat 
+                                        ? 'text-ex-black1 dark:text-dark-ex-black3 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3' 
+                                        : 'text-ex-gray4 dark:text-dark-ex-gray5 cursor-not-allowed opacity-50'
+                                ]"
+                                :title="canChat ? `${$t('transaction.tooltips.chatWith')} ${getOtherPartyName()}` : $t('transaction.tooltips.chatDisabled')"
+                            >
                                 <Icon name="Chat-3" size="xl" />
                             </button>
 

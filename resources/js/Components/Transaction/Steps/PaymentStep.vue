@@ -95,8 +95,8 @@ const getStepDeadline = () => {
         return deadline.remaining_time;
     }
     
-    // Fallback to old system
-    return props.transaction.confirmation_deadline || '16:50';
+    // Fallback to old system - use payment_deadline for payment step, not confirmation_deadline
+    return props.transaction.payment_deadline || '--:--';
 };
 
 // Get user-friendly deadline for step display
@@ -142,8 +142,40 @@ const getUserFriendlyStepDeadline = () => {
         }
     }
     
-    // Fallback to old system
-    return props.transaction.confirmation_deadline || '16:50';
+    // Fallback to old system - use payment_deadline for payment step, not confirmation_deadline
+    if (props.transaction.payment_deadline) {
+        const deadlineDate = new Date(props.transaction.payment_deadline);
+        const now = new Date();
+        const diffInHours = Math.floor((deadlineDate - now) / (1000 * 60 * 60));
+        
+        if (diffInHours < 24) {
+            return deadlineDate.toLocaleTimeString([], { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+            });
+        } else if (diffInHours < 48) {
+            return t('transaction.deadlines.tomorrowAt', { 
+                time: deadlineDate.toLocaleTimeString([], { 
+                    hour: 'numeric', 
+                    minute: '2-digit',
+                    hour12: true 
+                })
+            });
+        } else {
+            return deadlineDate.toLocaleDateString([], { 
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric'
+            }) + ' ' + t('transaction.deadlines.at') + ' ' + deadlineDate.toLocaleTimeString([], { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+            });
+        }
+    }
+    
+    return '--:--';
 };
 
 // Handle payment receipt modal
