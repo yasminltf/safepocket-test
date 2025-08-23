@@ -251,4 +251,9 @@ const emit = defineEmits(['changeLang', 'jumpToSection', 'mobileMenuClick']);
     border-radius: 4px;
     background-color: white;
 }
+
+.active-lang
+{
+    font-weight: 600;
+}
 </style>
