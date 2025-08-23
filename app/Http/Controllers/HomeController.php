@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use App\TransactionDeadlineService;
 
 class HomeController extends Controller
 {
@@ -126,7 +127,8 @@ class HomeController extends Controller
             'created_at' => $transaction->created_at->format('Y-m-d H:i'),
             'createdBy' => $transaction->created_by_user_id,
             'currentUserId' => $user->id,
-            'confirmation_deadline' => $transaction->confirmation_deadline?->format('H:i'),
+            'deadlines' => \App\TransactionDeadlineService::getDeadlineStatus($transaction),
+            'confirmation_deadline' => $transaction->confirmation_deadline?->format('Y-m-d H:i:s'),
             'payment_deadline' => $transaction->payment_deadline?->format('Y-m-d H:i:s'),
             'confirmedUsers' => array_filter([
                 $transaction->buyer_confirmed_at ? $transaction->buyer_id : null,
