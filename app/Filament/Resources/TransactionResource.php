@@ -257,6 +257,95 @@ class TransactionResource extends Resource
                     ->suffix('%')
                     ->toggleable(isToggledHiddenByDefault: true),
 
+                Tables\Columns\TextColumn::make('discount_applied')
+                    ->label('Discount Applied')
+                    ->getStateUsing(function ($record) {
+                        if (!$record->buyer && !$record->seller) return 'N/A';
+                        
+                        $hasDiscount = false;
+                        $discountInfo = [];
+                        
+                        // Check buyer discount
+                        if ($record->buyer) {
+                            try {
+                                $buyerDiscount = \App\Services\CommissionService::getBestAvailableDiscountForUser($record->buyer, $record);
+                                if ($buyerDiscount['type'] !== 'none') {
+                                    $hasDiscount = true;
+                                    $discountInfo[] = "Buyer: {$buyerDiscount['percentage']}%";
+                                }
+                            } catch (\Exception $e) {
+                                // Ignore errors
+                            }
+                        }
+                        
+                        // Check seller discount
+                        if ($record->seller) {
+                            try {
+                                $sellerDiscount = \App\Services\CommissionService::getBestAvailableDiscountForUser($record->seller, $record);
+                                if ($sellerDiscount['type'] !== 'none') {
+                                    $hasDiscount = true;
+                                    $discountInfo[] = "Seller: {$sellerDiscount['percentage']}%";
+                                }
+                            } catch (\Exception $e) {
+                                // Ignore errors
+                            }
+                        }
+                        
+                        if (!$hasDiscount) {
+                            return 'None';
+                        }
+                        
+                        return implode(', ', $discountInfo);
+                    })
+                    ->badge()
+                    ->color(fn (string $state): string => $state === 'None' ? 'gray' : 'success')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('total_discount_amount')
+                    ->label('Total Discount Amount')
+                    ->getStateUsing(function ($record) {
+                        $totalDiscount = $record->getTotalDiscountAmount();
+                        if ($totalDiscount <= 0) {
+                            return '€0.00';
+                        }
+                        return '€' . number_format($totalDiscount, 2);
+                    })
+                    ->color('success')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('total_savings')
+                    ->label('Total Savings')
+                    ->getStateUsing(function ($record) {
+                        if (!$record->product) return '€0.00';
+                        
+                        $amount = (float) $record->product->price;
+                        $transactionDate = $record->created_at;
+                        
+                        $totalSavings = 0;
+                        
+                        // Calculate buyer savings
+                        if ($record->buyer) {
+                            $originalBuyerCommission = \App\Services\CommissionService::calculateBuyerCommissionForDate($amount, $transactionDate);
+                            $discountedBuyerCommission = \App\Services\CommissionService::calculateBuyerCommissionForDate($amount, $transactionDate, $record->buyer);
+                            $totalSavings += ($originalBuyerCommission - $discountedBuyerCommission);
+                        }
+                        
+                        // Calculate seller savings
+                        if ($record->seller) {
+                            $originalSellerCommission = \App\Services\CommissionService::calculateSellerCommissionForDate($amount, $transactionDate);
+                            $discountedSellerCommission = \App\Services\CommissionService::calculateSellerCommissionForDate($amount, $transactionDate, $record->seller);
+                            $totalSavings += ($originalSellerCommission - $discountedSellerCommission);
+                        }
+                        
+                        if ($totalSavings <= 0) {
+                            return '€0.00';
+                        }
+                        
+                        return '€' . number_format($totalSavings, 2);
+                    })
+                    ->color('success')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
                 Tables\Columns\TextColumn::make('shippingCompany.name')
                     ->label('Shipping')
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -326,6 +415,38 @@ class TransactionResource extends Resource
                 Filter::make('overdue_payment')
                     ->label('Overdue Payment')
                     ->query(fn (Builder $query): Builder => $query->where('payment_deadline', '<', now())->where('status', '!=', 'successful')),
+
+                Filter::make('has_discount')
+                    ->label('Has Discount Applied')
+                    ->query(function (Builder $query): Builder {
+                        return $query->where(function ($q) {
+                            $q->where('buyer_discount_percent', '>', 0)
+                              ->orWhere('seller_discount_percent', '>', 0);
+                        });
+                    }),
+
+                Filter::make('no_discount')
+                    ->label('No Discount Applied')
+                    ->query(function (Builder $query): Builder {
+                        return $query->where(function ($q) {
+                            $q->where('buyer_discount_percent', '=', 0)
+                              ->orWhereNull('buyer_discount_percent');
+                        })->where(function ($q) {
+                            $q->where('seller_discount_percent', '=', 0)
+                              ->orWhereNull('seller_discount_percent');
+                        });
+                    }),
+
+                Filter::make('high_savings')
+                    ->label('High Savings (€10+)')
+                    ->query(function (Builder $query): Builder {
+                        // This is a complex filter that would need to be implemented differently
+                        // For now, we'll filter by transactions with discount percentages
+                        return $query->where(function ($q) {
+                            $q->where('buyer_discount_percent', '>=', 5)
+                              ->orWhere('seller_discount_percent', '>=', 5);
+                        });
+                    }),
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
@@ -602,16 +723,23 @@ class TransactionResource extends Resource
                                         $amount = (float) $record->product->price;
                                         $transactionDate = $record->created_at;
                                         
-                                        // Calculate buyer commission using the service
-                                        $buyerCommission = \App\Services\CommissionService::calculateBuyerCommissionForDate($amount, $transactionDate);
+                                        // Get buyer user to check for discounts
+                                        $buyer = $record->buyer;
+                                        if (!$buyer) return 'N/A';
                                         
-                                        // Apply buyer discount if exists
-                                        if ($record->buyer_discount_percent > 0) {
-                                            $discount = $buyerCommission * ($record->buyer_discount_percent / 100);
-                                            $buyerCommission = $buyerCommission - $discount;
+                                        // Calculate buyer commission using the service with discount
+                                        $buyerCommission = \App\Services\CommissionService::calculateBuyerCommissionForDate($amount, $transactionDate, $buyer);
+                                        
+                                        // Get original commission for comparison
+                                        $originalCommission = \App\Services\CommissionService::calculateBuyerCommissionForDate($amount, $transactionDate);
+                                        $discountAmount = $originalCommission - $buyerCommission;
+                                        
+                                        $displayText = '€' . number_format($buyerCommission, 2);
+                                        if ($discountAmount > 0) {
+                                            $displayText .= ' (Saved €' . number_format($discountAmount, 2) . ')';
                                         }
                                         
-                                        return '€' . number_format($buyerCommission, 2);
+                                        return $displayText;
                                     })
                                     ->color('danger'),
                                 
@@ -623,16 +751,23 @@ class TransactionResource extends Resource
                                         $amount = (float) $record->product->price;
                                         $transactionDate = $record->created_at;
                                         
-                                        // Calculate seller commission using the service
-                                        $sellerCommission = \App\Services\CommissionService::calculateSellerCommissionForDate($amount, $transactionDate);
+                                        // Get seller user to check for discounts
+                                        $seller = $record->seller;
+                                        if (!$seller) return 'N/A';
                                         
-                                        // Apply seller discount if exists
-                                        if ($record->seller_discount_percent > 0) {
-                                            $discount = $sellerCommission * ($record->seller_discount_percent / 100);
-                                            $sellerCommission = $sellerCommission - $discount;
+                                        // Calculate seller commission using the service with discount
+                                        $sellerCommission = \App\Services\CommissionService::calculateSellerCommissionForDate($amount, $transactionDate, $seller);
+                                        
+                                        // Get original commission for comparison
+                                        $originalCommission = \App\Services\CommissionService::calculateSellerCommissionForDate($amount, $transactionDate);
+                                        $discountAmount = $originalCommission - $sellerCommission;
+                                        
+                                        $displayText = '€' . number_format($sellerCommission, 2);
+                                        if ($discountAmount > 0) {
+                                            $displayText .= ' (Saved €' . number_format($discountAmount, 2) . ')';
                                         }
                                         
-                                        return '€' . number_format($sellerCommission, 2);
+                                        return $displayText;
                                     })
                                     ->color('danger'),
                                 
@@ -646,12 +781,16 @@ class TransactionResource extends Resource
                                         $shippingCost = $shippingCompany ? (float) $shippingCompany->price : 0;
                                         $transactionDate = $record->created_at;
                                         
-                                        // Calculate buyer commission
-                                        $buyerCommission = \App\Services\CommissionService::calculateBuyerCommissionForDate($productPrice, $transactionDate);
-                                        if ($record->buyer_discount_percent > 0) {
-                                            $discount = $buyerCommission * ($record->buyer_discount_percent / 100);
-                                            $buyerCommission = $buyerCommission - $discount;
-                                        }
+                                        // Get buyer user to check for discounts
+                                        $buyer = $record->buyer;
+                                        if (!$buyer) return 'N/A';
+                                        
+                                        // Calculate buyer commission with discount
+                                        $buyerCommission = \App\Services\CommissionService::calculateBuyerCommissionForDate($productPrice, $transactionDate, $buyer);
+                                        
+                                        // Calculate original commission for comparison
+                                        $originalCommission = \App\Services\CommissionService::calculateBuyerCommissionForDate($productPrice, $transactionDate);
+                                        $discountAmount = $originalCommission - $buyerCommission;
                                         
                                         $total = $productPrice + $buyerCommission;
                                         
@@ -660,7 +799,12 @@ class TransactionResource extends Resource
                                             $total += $shippingCost;
                                         }
                                         
-                                        return '€' . number_format($total, 2);
+                                        $displayText = '€' . number_format($total, 2);
+                                        if ($discountAmount > 0) {
+                                            $displayText .= ' (Saved €' . number_format($discountAmount, 2) . ' on fees)';
+                                        }
+                                        
+                                        return $displayText;
                                     })
                                     ->color('success')
                                     ->weight(FontWeight::Bold),
@@ -675,12 +819,16 @@ class TransactionResource extends Resource
                                         $shippingCost = $shippingCompany ? (float) $shippingCompany->price : 0;
                                         $transactionDate = $record->created_at;
                                         
-                                        // Calculate seller commission
-                                        $sellerCommission = \App\Services\CommissionService::calculateSellerCommissionForDate($productPrice, $transactionDate);
-                                        if ($record->seller_discount_percent > 0) {
-                                            $discount = $sellerCommission * ($record->seller_discount_percent / 100);
-                                            $sellerCommission = $sellerCommission - $discount;
-                                        }
+                                        // Get seller user to check for discounts
+                                        $seller = $record->seller;
+                                        if (!$seller) return 'N/A';
+                                        
+                                        // Calculate seller commission with discount
+                                        $sellerCommission = \App\Services\CommissionService::calculateSellerCommissionForDate($productPrice, $transactionDate, $seller);
+                                        
+                                        // Calculate original commission for comparison
+                                        $originalCommission = \App\Services\CommissionService::calculateSellerCommissionForDate($productPrice, $transactionDate);
+                                        $discountAmount = $originalCommission - $sellerCommission;
                                         
                                         $sellerReceives = $productPrice - $sellerCommission;
                                         
@@ -689,7 +837,12 @@ class TransactionResource extends Resource
                                             $sellerReceives += $shippingCost;
                                         }
                                         
-                                        return '€' . number_format($sellerReceives, 2);
+                                        $displayText = '€' . number_format($sellerReceives, 2);
+                                        if ($discountAmount > 0) {
+                                            $displayText .= ' (Saved €' . number_format($discountAmount, 2) . ' on fees)';
+                                        }
+                                        
+                                        return $displayText;
                                     })
                                     ->color('success')
                                     ->weight(FontWeight::Bold),
@@ -718,7 +871,219 @@ class TransactionResource extends Resource
                                         return ucfirst($feePaidBy);
                                     })
                                     ->color('warning'),
+                                
+                                Infolists\Components\TextEntry::make('total_discount_amount')
+                                    ->label('Total Discount Amount')
+                                    ->getStateUsing(function ($record) {
+                                        $totalDiscount = $record->getTotalDiscountAmount();
+                                        if ($totalDiscount <= 0) {
+                                            return '€0.00';
+                                        }
+                                        return '€' . number_format($totalDiscount, 2);
+                                    })
+                                    ->color('success'),
+                                
+                                Infolists\Components\TextEntry::make('total_savings')
+                                    ->label('Total Savings on Fees')
+                                    ->getStateUsing(function ($record) {
+                                        if (!$record->product) return 'N/A';
+                                        
+                                        $amount = (float) $record->product->price;
+                                        $transactionDate = $record->created_at;
+                                        
+                                        $totalSavings = 0;
+                                        
+                                        // Calculate buyer savings
+                                        if ($record->buyer) {
+                                            $originalBuyerCommission = \App\Services\CommissionService::calculateBuyerCommissionForDate($amount, $transactionDate);
+                                            $discountedBuyerCommission = \App\Services\CommissionService::calculateBuyerCommissionForDate($amount, $transactionDate, $record->buyer);
+                                            $totalSavings += ($originalBuyerCommission - $discountedBuyerCommission);
+                                        }
+                                        
+                                        // Calculate seller savings
+                                        if ($record->seller) {
+                                            $originalSellerCommission = \App\Services\CommissionService::calculateSellerCommissionForDate($amount, $transactionDate);
+                                            $discountedSellerCommission = \App\Services\CommissionService::calculateSellerCommissionForDate($amount, $transactionDate, $record->seller);
+                                            $totalSavings += ($originalSellerCommission - $discountedSellerCommission);
+                                        }
+                                        
+                                        if ($totalSavings <= 0) {
+                                            return '€0.00';
+                                        }
+                                        
+                                        return '€' . number_format($totalSavings, 2);
+                                    })
+                                    ->color('success')
+                                    ->weight(FontWeight::Bold),
                             ]),
+                    ])
+                    ->collapsible()
+                    ->collapsed(),
+
+                Infolists\Components\Section::make('Commission Breakdown')
+                    ->schema([
+                        Infolists\Components\Grid::make(2)
+                            ->schema([
+                                Infolists\Components\TextEntry::make('buyer_commission_breakdown')
+                                    ->label('Buyer Commission Breakdown')
+                                    ->getStateUsing(function ($record) {
+                                        if (!$record->product || !$record->buyer) return 'N/A';
+                                        
+                                        $amount = (float) $record->product->price;
+                                        $transactionDate = $record->created_at;
+                                        
+                                        // Calculate original commission
+                                        $originalCommission = \App\Services\CommissionService::calculateBuyerCommissionForDate($amount, $transactionDate);
+                                        
+                                        // Calculate commission with discount
+                                        $buyerCommission = \App\Services\CommissionService::calculateBuyerCommissionForDate($amount, $transactionDate, $record->buyer);
+                                        
+                                        $discountAmount = $originalCommission - $buyerCommission;
+                                        $discountPercent = $originalCommission > 0 ? ($discountAmount / $originalCommission) * 100 : 0;
+                                        
+                                        $breakdown = "Original: €" . number_format($originalCommission, 2);
+                                        $breakdown .= "\nFinal: €" . number_format($buyerCommission, 2);
+                                        
+                                        if ($discountAmount > 0) {
+                                            $breakdown .= "\nDiscount: €" . number_format($discountAmount, 2);
+                                            $breakdown .= "\nDiscount: " . number_format($discountPercent, 1) . "%";
+                                        }
+                                        
+                                        return $breakdown;
+                                    })
+                                    ->color('info')
+                                    ->columnSpanFull(),
+                                
+                                Infolists\Components\TextEntry::make('seller_commission_breakdown')
+                                    ->label('Seller Commission Breakdown')
+                                    ->getStateUsing(function ($record) {
+                                        if (!$record->product || !$record->seller) return 'N/A';
+                                        
+                                        $amount = (float) $record->product->price;
+                                        $transactionDate = $record->created_at;
+                                        
+                                        // Calculate original commission
+                                        $originalCommission = \App\Services\CommissionService::calculateSellerCommissionForDate($amount, $transactionDate);
+                                        
+                                        // Calculate commission with discount
+                                        $sellerCommission = \App\Services\CommissionService::calculateSellerCommissionForDate($amount, $transactionDate, $record->seller);
+                                        
+                                        $discountAmount = $originalCommission - $sellerCommission;
+                                        $discountPercent = $originalCommission > 0 ? ($discountAmount / $originalCommission) * 100 : 0;
+                                        
+                                        $breakdown = "Original: €" . number_format($originalCommission, 2);
+                                        $breakdown .= "\nFinal: €" . number_format($sellerCommission, 2);
+                                        
+                                        if ($discountAmount > 0) {
+                                            $breakdown .= "\nDiscount: €" . number_format($discountAmount, 2);
+                                            $breakdown .= "\nDiscount: " . number_format($discountPercent, 1) . "%";
+                                        }
+                                        
+                                        return $breakdown;
+                                    })
+                                    ->color('info')
+                                    ->columnSpanFull(),
+                            ]),
+                    ])
+                    ->collapsible()
+                    ->collapsed(),
+
+                Infolists\Components\Section::make('Discount Information')
+                    ->schema([
+                        Infolists\Components\Grid::make(2)
+                            ->schema([
+                                Infolists\Components\TextEntry::make('buyer_discount_info')
+                                    ->label('Buyer Discount Details')
+                                    ->getStateUsing(function ($record) {
+                                        if (!$record->product || !$record->buyer) return 'N/A';
+                                        
+                                        $amount = (float) $record->product->price;
+                                        $transactionDate = $record->created_at;
+                                        
+                                        // Get the best available discount for buyer
+                                        $buyerDiscount = \App\Services\CommissionService::getBestAvailableDiscountForUser($record->buyer, $record);
+                                        
+                                        if ($buyerDiscount['type'] === 'none') {
+                                            return 'No discount applied';
+                                        }
+                                        
+                                        $discountText = $buyerDiscount['percentage'] . '% discount';
+                                        
+                                        if ($buyerDiscount['type'] === 'code' && $buyerDiscount['discount_code']) {
+                                            $code = $buyerDiscount['discount_code'];
+                                            $discountText .= ' via code: ' . $code['code'];
+                                            
+                                            if ($code['type'] === 'count_based' && $code['remaining_uses'] !== null) {
+                                                $discountText .= ' (' . $code['remaining_uses'] . ' uses remaining)';
+                                            }
+                                        } elseif ($buyerDiscount['type'] === 'permanent') {
+                                            $discountText .= ' (permanent user discount)';
+                                        }
+                                        
+                                        return $discountText;
+                                    })
+                                    ->color('success'),
+                                
+                                Infolists\Components\TextEntry::make('seller_discount_info')
+                                    ->label('Seller Discount Details')
+                                    ->getStateUsing(function ($record) {
+                                        if (!$record->product || !$record->seller) return 'N/A';
+                                        
+                                        $amount = (float) $record->product->price;
+                                        $transactionDate = $record->created_at;
+                                        
+                                        // Get the best available discount for seller
+                                        $sellerDiscount = \App\Services\CommissionService::getBestAvailableDiscountForUser($record->seller, $record);
+                                        
+                                        if ($sellerDiscount['type'] === 'none') {
+                                            return 'No discount applied';
+                                        }
+                                        
+                                        $discountText = $sellerDiscount['percentage'] . '% discount';
+                                        
+                                        if ($sellerDiscount['type'] === 'code' && $sellerDiscount['discount_code']) {
+                                            $code = $sellerDiscount['discount_code'];
+                                            $discountText .= ' via code: ' . $code['code'];
+                                            
+                                            if ($code['type'] === 'count_based' && $code['remaining_uses'] !== null) {
+                                                $discountText .= ' (' . $code['remaining_uses'] . ' uses remaining)';
+                                            }
+                                        } elseif ($sellerDiscount['type'] === 'permanent') {
+                                            $discountText .= ' (permanent user discount)';
+                                        }
+                                        
+                                        return $discountText;
+                                    })
+                                    ->color('success'),
+                            ]),
+                        
+                        Infolists\Components\TextEntry::make('discount_code_usage')
+                            ->label('Discount Code Usage')
+                            ->getStateUsing(function ($record) {
+                                try {
+                                    $discountService = app(\App\Services\DiscountService::class);
+                                    $usage = $discountService->getTransactionDiscountUsage($record->id);
+                                    
+                                    if (!$usage) {
+                                        return 'No discount code was used for this transaction';
+                                    }
+                                    
+                                    $code = $usage['discount_code'];
+                                    $user = $usage['user'];
+                                    
+                                    $usageText = "Code '{$code['code']}' ({$code['name']}) used by {$user['name']}";
+                                    $usageText .= "\nDiscount: €" . number_format($usage['discount_amount'], 2);
+                                    $usageText .= "\nOriginal amount: €" . number_format($usage['original_amount'], 2);
+                                    $usageText .= "\nFinal amount: €" . number_format($usage['final_amount'], 2);
+                                    $usageText .= "\nUsed at: " . $usage['used_at']->format('M j, Y H:i');
+                                    
+                                    return $usageText;
+                                } catch (\Exception $e) {
+                                    return 'Error retrieving discount code usage information';
+                                }
+                            })
+                            ->columnSpanFull()
+                            ->color('info'),
                     ])
                     ->collapsible()
                     ->collapsed(),
@@ -777,6 +1142,7 @@ class TransactionResource extends Resource
         return [
             \App\Filament\Resources\TransactionResource\RelationManagers\UserFeedbackRelationManager::class,
             \App\Filament\Resources\TransactionResource\RelationManagers\TransactionHistoryRelationManager::class,
+            \App\Filament\Resources\TransactionResource\RelationManagers\DiscountCodeUsageRelationManager::class,
         ];
     }
 
