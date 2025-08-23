@@ -11,7 +11,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\BadgeColumn;
+
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Select;
@@ -149,24 +149,28 @@ class DiscountCodeResource extends Resource
                     ->label('Name')
                     ->searchable()
                     ->sortable(),
-                BadgeColumn::make('type')
+                TextColumn::make('type')
                     ->label('Type')
-                    ->colors([
-                        'primary' => 'time_based',
-                        'success' => 'count_based',
-                    ])
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'time_based' => 'primary',
+                        'count_based' => 'success',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => ucfirst(str_replace('_', ' ', $state))),
                 TextColumn::make('discount_percentage')
                     ->label('Discount')
                     ->suffix('%')
                     ->sortable(),
-                BadgeColumn::make('status')
+                TextColumn::make('status')
                     ->label('Status')
-                    ->colors([
-                        'success' => 'active',
-                        'warning' => 'inactive',
-                        'danger' => 'expired',
-                    ]),
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'active' => 'success',
+                        'inactive' => 'warning',
+                        'expired' => 'danger',
+                        default => 'gray',
+                    }),
                 TextColumn::make('valid_until')
                     ->label('Valid Until')
                     ->dateTime()
@@ -176,6 +180,22 @@ class DiscountCodeResource extends Resource
                     ->label('Used')
                     ->sortable()
                     ->visible(fn (): bool => true),
+                TextColumn::make('claimed_count')
+                    ->label('Claimed')
+                    ->getStateUsing(function (DiscountCode $record): string {
+                        $claimedBy = $record->claimed_by ?? [];
+                        $count = count($claimedBy);
+                        return $count > 0 ? $count : '0';
+                    })
+                    ->sortable()
+                    ->badge()
+                    ->color(function (string $state): string {
+                        $count = (int) $state;
+                        if ($count === 0) return 'gray';
+                        if ($count <= 5) return 'success';
+                        if ($count <= 20) return 'warning';
+                        return 'danger';
+                    }),
                 TextColumn::make('created_at')
                     ->label('Created')
                     ->dateTime()
