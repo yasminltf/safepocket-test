@@ -361,6 +361,8 @@ class TransactionController extends Controller
                 'shipping_cost_on' => $validated['delivery']['shipping']['payer'],
                 'shipping_time' => $timeToPostHours,
                 'offer_deadline' => $timeToConfirmHours,
+                'confirmation_deadline' => $confirmationDeadline,
+                'payment_deadline' => $paymentDeadline,
                 'buyer_discount_percent' => $discountPercentages['buyer'],
                 'seller_discount_percent' => $discountPercentages['seller'],
             ]);

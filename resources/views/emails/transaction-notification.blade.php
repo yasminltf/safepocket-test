@@ -196,7 +196,7 @@
                 <p><strong>Category:</strong> {{ $transaction->product->category->name }}</p>
                 <p><strong>Condition:</strong> {{ ucfirst($transaction->product->condition) }}</p>
                 <p><strong>Created by:</strong> {{ $creator->name() }}</p>
-                <p><strong>Created at:</strong> {{ $transaction->created_at->format('F j, Y \a\t g:i A') }}</p>
+                <p><strong>Created at:</strong> {{ $transaction->created_at ? $transaction->created_at->format('F j, Y \a\t g:i A') : 'N/A' }}</p>
                 
                 <div class="amount">
                     Amount: €{{ number_format($transaction->product->price, 2) }}
@@ -244,7 +244,7 @@
                     <p><strong>Delivery Address:</strong> {{ $transaction->delivery_address }}</p>
                 @endif
                 
-                @if($notificationType !== 'public_join')
+                @if($notificationType !== 'public_join' && $transaction->confirmation_deadline)
                     <p><strong>Confirmation Deadline:</strong> {{ $transaction->confirmation_deadline->format('F j, Y \a\t g:i A') }}</p>
                 @endif
             </div>
