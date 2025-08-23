@@ -245,6 +245,79 @@ class DiscountService
     }
 
     /**
+     * Check if a discount code can still be used by a user
+     */
+    public function canUserUseDiscountCode($discountCodeId, $userId): bool
+    {
+        $discountCode = DiscountCode::find($discountCodeId);
+        
+        if (!$discountCode || $discountCode->status !== 'active') {
+            return false;
+        }
+
+        // Check if user has claimed this code
+        if (!in_array($userId, $discountCode->claimed_by ?? [])) {
+            return false;
+        }
+
+        // Check time-based validity
+        if ($discountCode->type === 'time_based') {
+            $now = now();
+            if ($discountCode->valid_from && $now->lt($discountCode->valid_from)) {
+                return false;
+            }
+            if ($discountCode->valid_until && $now->gt($discountCode->valid_until)) {
+                return false;
+            }
+        }
+
+        // Check count-based validity
+        if ($discountCode->type === 'count_based') {
+            if ($discountCode->max_usage_count !== null && 
+                $discountCode->current_usage_count >= $discountCode->max_usage_count) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Get discount code usage history for a specific transaction
+     */
+    public function getTransactionDiscountUsage($transactionId): ?array
+    {
+        $usage = DiscountCodeUsage::with(['discountCode', 'user'])
+            ->where('transaction_id', $transactionId)
+            ->first();
+
+        if (!$usage) {
+            return null;
+        }
+
+        return [
+            'id' => $usage->id,
+            'discount_code' => [
+                'id' => $usage->discountCode->id,
+                'code' => $usage->discountCode->code,
+                'name' => $usage->discountCode->name,
+                'description' => $usage->discountCode->description,
+                'type' => $usage->discountCode->type,
+                'discount_percentage' => $usage->discountCode->discount_percentage,
+            ],
+            'user' => [
+                'id' => $usage->user->id,
+                'name' => $usage->user->name,
+            ],
+            'discount_amount' => $usage->discount_amount,
+            'original_amount' => $usage->original_amount,
+            'final_amount' => $usage->final_amount,
+            'used_at' => $usage->used_at,
+            'metadata' => $usage->metadata,
+        ];
+    }
+
+    /**
      * Get user's discount code usage history
      */
     public function getUserDiscountHistory(User $user): array
@@ -276,6 +349,74 @@ class DiscountService
             'active_codes' => $activeCodes,
             'my_codes' => $myCodes
         ];
+    }
+
+    /**
+     * Get available discount codes for a user during transaction payment
+     * This method checks both count-based and time-based codes that can be used
+     */
+    public function getAvailableDiscountCodesForTransaction(User $user): array
+    {
+        $availableCodes = [];
+
+        // Get count-based codes that the user has claimed and can still use
+        $countBasedCodes = DiscountCode::whereJsonContains('claimed_by', $user->id)
+            ->where('status', 'active')
+            ->where('type', 'count_based')
+            ->where(function ($query) {
+                $query->whereNull('max_usage_count')
+                      ->orWhereRaw('current_usage_count < max_usage_count');
+            })
+            ->get();
+
+        foreach ($countBasedCodes as $code) {
+            $remainingUses = $code->getRemainingUsageCount();
+            if ($remainingUses !== null && $remainingUses > 0) {
+                $availableCodes[] = [
+                    'id' => $code->id,
+                    'code' => $code->code,
+                    'name' => $code->name,
+                    'description' => $code->description,
+                    'type' => $code->type,
+                    'discount_percentage' => $code->discount_percentage,
+                    'remaining_uses' => $remainingUses,
+                    'max_usage_count' => $code->max_usage_count,
+                    'current_usage_count' => $code->current_usage_count,
+                ];
+            }
+        }
+
+        // Get time-based codes that the user has claimed and are still valid
+        $timeBasedCodes = DiscountCode::whereJsonContains('claimed_by', $user->id)
+            ->where('status', 'active')
+            ->where('type', 'time_based')
+            ->where(function ($query) {
+                $query->whereNull('valid_until')
+                      ->orWhere('valid_until', '>', now());
+            })
+            ->where(function ($query) {
+                $query->whereNull('valid_from')
+                      ->orWhere('valid_from', '<=', now());
+            })
+            ->get();
+
+        foreach ($timeBasedCodes as $code) {
+            $availableCodes[] = [
+                'id' => $code->id,
+                'code' => $code->code,
+                'name' => $code->name,
+                'description' => $code->description,
+                'type' => $code->type,
+                'discount_percentage' => $code->discount_percentage,
+                'remaining_uses' => null, // Time-based codes don't have usage limits
+                'max_usage_count' => null,
+                'current_usage_count' => null,
+                'valid_from' => $code->valid_from,
+                'valid_until' => $code->valid_until,
+            ];
+        }
+
+        return $availableCodes;
     }
 
 

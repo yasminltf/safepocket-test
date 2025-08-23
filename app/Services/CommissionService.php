@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\CommissionConfig;
 use App\Models\FeeDeductionConfig;
+use Illuminate\Support\Facades\Log;
 
 class CommissionService
 {
@@ -98,11 +99,24 @@ class CommissionService
         $buyer = $transaction->buyer_id ? \App\Models\User::find($transaction->buyer_id) : null;
         $seller = $transaction->seller_id ? \App\Models\User::find($transaction->seller_id) : null;
         
-        // Use stored discount percentages from transaction
+        // Get the best available discount for the current user
+        $currentUserDiscount = self::getBestAvailableDiscountForUser($currentUser, $transaction);
+        
+        // Use stored discount percentages from transaction or calculate new ones
         $buyerDiscountPercent = $transaction->buyer_discount_percent ?? 0;
         $sellerDiscountPercent = $transaction->seller_discount_percent ?? 0;
         
-        // Calculate commissions based on stored discount percentages
+        // If current user is buyer and has a better discount, use it
+        if ($transaction->buyer_id === $currentUser->id && $currentUserDiscount['percentage'] > $buyerDiscountPercent) {
+            $buyerDiscountPercent = $currentUserDiscount['percentage'];
+        }
+        
+        // If current user is seller and has a better discount, use it
+        if ($transaction->seller_id === $currentUser->id && $currentUserDiscount['percentage'] > $sellerDiscountPercent) {
+            $sellerDiscountPercent = $currentUserDiscount['percentage'];
+        }
+        
+        // Calculate commissions based on discount percentages
         $buyerCommission = self::calculateBuyerCommissionForDate($productPrice, $transactionDate, $buyerDiscountPercent > 0 ? (object)['discount_percent' => $buyerDiscountPercent] : null);
         $sellerCommission = self::calculateSellerCommissionForDate($productPrice, $transactionDate, $sellerDiscountPercent > 0 ? (object)['discount_percent' => $sellerDiscountPercent] : null);
         
@@ -150,7 +164,8 @@ class CommissionService
             'sellerDiscountPercent' => $sellerDiscountPercent,
             'total' => $total,
             'shippingPaidBy' => $transaction->shipping_cost_on,
-            'feePaidBy' => FeeDeductionConfig::getFeePaidByForDate($transactionDate)
+            'feePaidBy' => FeeDeductionConfig::getFeePaidByForDate($transactionDate),
+            'currentUserDiscount' => $currentUserDiscount
         ];
     }
 
@@ -206,9 +221,60 @@ class CommissionService
         }
         
         return [
-            'buyer_discount_percent' => $buyerDiscountPercent,
-            'seller_discount_percent' => $sellerDiscountPercent
+            'buyer' => $buyerDiscountPercent,
+            'seller' => $sellerDiscountPercent
         ];
+    }
+
+    /**
+     * Get the best available discount code for a user during transaction payment
+     * This method checks both user's permanent discount and available discount codes
+     */
+    public static function getBestAvailableDiscountForUser($user, $transaction = null): array
+    {
+        $bestDiscount = [
+            'type' => 'none',
+            'percentage' => 0,
+            'source' => null,
+            'discount_code' => null
+        ];
+
+        // Check user's permanent discount percentage
+        if (isset($user->discount_percent) && $user->discount_percent > 0) {
+            $bestDiscount = [
+                'type' => 'permanent',
+                'percentage' => (float) $user->discount_percent,
+                'source' => 'user_profile',
+                'discount_code' => null
+            ];
+        }
+
+        // Check for available discount codes (only if we have a transaction context)
+        if ($transaction) {
+            try {
+                $discountService = app(\App\Services\DiscountService::class);
+                $availableCodes = $discountService->getAvailableDiscountCodesForTransaction($user);
+                
+                foreach ($availableCodes as $code) {
+                    $codePercentage = (float) $code['discount_percentage'];
+                    
+                    // If this code provides a better discount than the current best, use it
+                    if ($codePercentage > $bestDiscount['percentage']) {
+                        $bestDiscount = [
+                            'type' => 'code',
+                            'percentage' => $codePercentage,
+                            'source' => 'discount_code',
+                            'discount_code' => $code
+                        ];
+                    }
+                }
+            } catch (\Exception $e) {
+                // Log error but continue with user's permanent discount
+                Log::error('Error getting discount codes for user: ' . $e->getMessage());
+            }
+        }
+
+        return $bestDiscount;
     }
 
     /**
