@@ -56,8 +56,6 @@ Route::get('/', function () {
         }
     };
 
-    dd(request()->ip());
-
     return Inertia::render(
         'Landing2',
         [
