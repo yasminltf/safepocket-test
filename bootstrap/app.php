@@ -26,6 +26,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'terms.accepted' => \App\Http\Middleware\CheckTermsAccepted::class,
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
         ]);
+
+        $middleware->trustProxies(at: '172.19.0.0/16');
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

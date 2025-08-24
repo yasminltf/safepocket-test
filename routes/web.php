@@ -56,6 +56,8 @@ Route::get('/', function () {
         }
     };
 
+    dd(request()->ip());
+
     return Inertia::render(
         'Landing2',
         [
@@ -180,14 +182,14 @@ Route::middleware(['auth', 'terms.accepted'])->group(function () {
     Route::get('/profile/national-id-verification', [ProfileController::class, 'nationalIdVerification'])->name('profile.national-id-verification');
     Route::get('/profile/driver-license-verification', [ProfileController::class, 'driverLicenseVerification'])->name('profile.driver-license-verification');
     Route::get('/profile/settings', [ProfileController::class, 'settings'])->name('profile.settings');
-    
+
     // Discount code routes
     Route::post('/api/discount-codes/validate', [\App\Http\Controllers\DiscountCodeController::class, 'validateCode'])->name('api.discount-codes.validate');
     Route::get('/api/discount-codes/history', [\App\Http\Controllers\DiscountCodeController::class, 'getUserHistory'])->name('api.discount-codes.history');
     Route::get('/api/discount-codes/active', [\App\Http\Controllers\DiscountCodeController::class, 'getActiveCodes'])->name('api.discount-codes.active');
     Route::get('/api/discount-codes/my-codes', [\App\Http\Controllers\DiscountCodeController::class, 'getMyCodes'])->name('api.discount-codes.my-codes');
     Route::get('/api/discount-codes/{codeId}/usages', [\App\Http\Controllers\DiscountCodeController::class, 'getCodeUsages'])->name('api.discount-codes.code-usages');
-    
+
     Route::get('/profile/security', [ProfileController::class, 'security'])->name('profile.security');
     Route::get('/profile/devices', [ProfileController::class, 'devices'])->name('profile.devices');
     Route::post('/profile/update-language', [ProfileController::class, 'updateLanguage'])->name('profile.update-language');
