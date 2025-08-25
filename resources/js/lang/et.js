@@ -666,7 +666,25 @@ export default {
             invoiceSent: "Arve on saadetud teie e-posti aadressile: {email}",
             invoiceSuccess: "Sissemakse arve loodi edukalt!",
             invoiceFailed: "Arve loomine ebaõnnestus",
-            invoiceError: "Arve loomisel tekkis viga."
+            invoiceError: "Arve loomisel tekkis viga.",
+            paymentInitiated: "Makse on edukalt alustatud!",
+            paymentFailed: "Makse ebaõnnestus",
+            paymentError: "Makse töötlemisel esines viga",
+            everypaySuccess: {
+                title: "Makse õnnestus",
+                paymentReceived: "Makse vastu võetud!",
+                thankYou: "Täname sinu sissemakse eest. Sinu makse on edukalt töödeldud.",
+                paymentDetails: "Makse andmed",
+                amount: "Summa",
+                reference: "Viide",
+                status: "Staatus",
+                completed: "Lõpetatud",
+                date: "Kuupäev",
+                whatHappensNext: "Mis juhtub edasi?",
+                nextStepsDescription: "Sinu rahad lisatakse kohe sinu rahakoti saldole. Saad neid rahasid nüüd kasutada tehingute jaoks.",
+                goToWallet: "Mine rahakotti",
+                goToDashboard: "Mine juhtpaneeli"
+            }
         },
         withdraw: {
             title: "Väljamakse",

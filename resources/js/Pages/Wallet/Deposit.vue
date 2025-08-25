@@ -15,7 +15,7 @@ const selectedPaymentMethod = ref(null);
 const isLoading = ref(false);
 
 const paymentMethods = [
-    { id: 'onlineBanking', name: 'Online Banking', icon: 'bank', fee: 1, disabled: false, comingSoon: true },
+    { id: 'onlineBanking', name: 'Online Banking', icon: 'bank', fee: 1, disabled: false, comingSoon: false },
     { id: 'card', name: 'Visa/Mastercard', icon: 'card', fee: 1, disabled: false, comingSoon: true },
     { id: 'invoice', name: 'Payment By Invoice', icon: 'document-text', fee: 0, disabled: false, comingSoon: false }
 ];
@@ -48,41 +48,60 @@ const handleNext = async () => {
     isLoading.value = true;
 
     try {
-        const response = await fetch(route('wallet.deposit.invoice'), {
+        let endpoint = '';
+        let body = {
+            amount: depositAmount.value,
+            payment_method: selectedPaymentMethod.value
+        };
+
+        // Choose endpoint based on payment method
+        if (selectedPaymentMethod.value === 'onlineBanking') {
+            endpoint = route('wallet.deposit.everypay');
+        } else {
+            endpoint = route('wallet.deposit.invoice');
+        }
+
+        const response = await fetch(endpoint, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
             },
-            body: JSON.stringify({
-                amount: depositAmount.value,
-                payment_method: selectedPaymentMethod.value
-            })
+            body: JSON.stringify(body)
         });
 
         const data = await response.json();
 
         if (data.success) {
-            let successMessage = data.invoice_number 
-                ? `${t('wallet.deposit.invoiceSuccess')} (${data.invoice_number})`
-                : t('wallet.deposit.invoiceSuccess');
-            
-            // Add email status to message if available
-            if (data.email_sent === false) {
-                successMessage += ' (Email delivery may be delayed)';
+            if (selectedPaymentMethod.value === 'onlineBanking') {
+                // Redirect to EveryPay payment page
+                showSuccess(t('wallet.deposit.paymentInitiated') || 'Payment initiated successfully!');
+                setTimeout(() => {
+                    window.location.href = data.redirect_url;
+                }, 1500);
+            } else {
+                // Handle invoice creation
+                let successMessage = data.invoice_number 
+                    ? `${t('wallet.deposit.invoiceSuccess')} (${data.invoice_number})`
+                    : t('wallet.deposit.invoiceSuccess');
+                
+                // Add email status to message if available
+                if (data.email_sent === false) {
+                    successMessage += ' (Email delivery may be delayed)';
+                }
+                
+                showSuccess(successMessage);
+                // Redirect to wallet page after a short delay to show the toast
+                setTimeout(() => {
+                    window.location.href = route('wallet.index');
+                }, 2000);
             }
-            
-            showSuccess(successMessage);
-            // Redirect to wallet page after a short delay to show the toast
-            setTimeout(() => {
-                window.location.href = route('wallet.index');
-            }, 2000);
         } else {
-            showError(t('wallet.deposit.invoiceFailed') + ': ' + data.message);
+            showError(t('wallet.deposit.paymentFailed') || 'Payment failed' + ': ' + data.message);
         }
     } catch (error) {
-        console.error('Invoice creation error:', error);
-        showError(t('wallet.deposit.invoiceError'));
+        console.error('Payment error:', error);
+        showError(t('wallet.deposit.paymentError') || 'An error occurred while processing payment');
     } finally {
         isLoading.value = false;
     }

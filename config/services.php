@@ -77,4 +77,12 @@ return [
         ],
     ],
 
+    'everypay' => [
+        'base_url' => env('EVERYPAY_BASE_URL', 'https://igw-demo.every-pay.com/api/v4'),
+        'username' => env('EVERYPAY_USERNAME'),
+        'password' => env('EVERYPAY_PASSWORD'),
+        'account_name' => env('EVERYPAY_ACCOUNT_NAME', 'EUR3D1'),
+        'test_mode' => env('EVERYPAY_TEST_MODE', true),
+    ],
+
 ];
