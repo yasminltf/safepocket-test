@@ -35,7 +35,7 @@ class EveryPayService
     {
         try {
             $payload = $this->buildCITPayload($data);
-            
+
             $response = Http::withBasicAuth($this->username, $this->password)
                 ->withHeaders([
                     'Content-Type' => 'application/json',
@@ -44,7 +44,7 @@ class EveryPayService
 
             if ($response->successful()) {
                 $responseData = $response->json();
-                
+
                 Log::info('EveryPay CIT payment initiated successfully', [
                     'payment_reference' => $responseData['payment_reference'],
                     'order_reference' => $responseData['order_reference'],
@@ -93,7 +93,7 @@ class EveryPayService
     protected function buildCITPayload(array $data)
     {
         $user = Auth::user();
-        
+
         return [
             'account_name' => $this->accountName,
             'nonce' => $this->generateNonce(),
@@ -139,7 +139,8 @@ class EveryPayService
      */
     protected function generateOrderReference()
     {
-        return 'SP_' . time() . '_' . Str::random(8);
+//        return 'SP_' . time() . '_' . Str::random(8);
+        return Str::uuid();
     }
 
     /**
@@ -157,7 +158,7 @@ class EveryPayService
 
         // Remove any non-digit characters
         $phone = preg_replace('/[^0-9]/', '', $phone);
-        
+
         // Check for common country codes
         if (Str::startsWith($phone, '372')) {
             return 372; // Estonia
@@ -184,7 +185,7 @@ class EveryPayService
 
         // Remove any non-digit characters
         $phone = preg_replace('/[^0-9]/', '', $phone);
-        
+
         // Remove country code if present
         if (Str::startsWith($phone, '372')) {
             return substr($phone, 3);
@@ -266,7 +267,7 @@ class EveryPayService
 
             // Get current payment status
             $statusResponse = $this->getPaymentStatus($paymentReference);
-            
+
             if (!$statusResponse['success']) {
                 Log::error('EveryPay callback failed to get payment status', [
                     'payment_reference' => $paymentReference,
@@ -276,7 +277,7 @@ class EveryPayService
             }
 
             $paymentData = $statusResponse['data'];
-            
+
             Log::info('EveryPay callback processed', [
                 'payment_reference' => $paymentReference,
                 'event_name' => $eventName,
