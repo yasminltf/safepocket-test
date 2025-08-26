@@ -59,7 +59,7 @@ class EveryPayService
                 {
                     return [
                         'success' => false,
-                        'error' => $paymentLink['message'],
+                        'error' => $paymentLink['error'],
                         'status' => $paymentLink['status']
                     ];
                 }
@@ -243,6 +243,8 @@ class EveryPayService
                 ];
             }
 
+            Log::error('failed to get payment status for '. $paymentReference.' ', $response->json());
+
             return [
                 'success' => false,
                 'error' => 'Failed to get payment status',
@@ -326,6 +328,7 @@ class EveryPayService
 
     public function completePayment(array $paymentData)
     {
+        Log::info('complete payment : completing payment for payment reference '. $paymentData['payment_reference']);
         $body = [
             'api_username' => $paymentData['api_username'],
             'timestamp' => Carbon::now()->toISOString(),
