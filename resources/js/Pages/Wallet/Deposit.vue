@@ -74,11 +74,8 @@ const handleNext = async () => {
 
         if (data.success) {
             if (selectedPaymentMethod.value === 'onlineBanking') {
-                // Redirect to EveryPay payment page
-                showSuccess(t('wallet.deposit.paymentInitiated') || 'Payment initiated successfully!');
-                setTimeout(() => {
-                    window.location.href = data.redirect_url;
-                }, 1500);
+                // Redirect to EveryPay payment page immediately without toast
+                window.location.href = data.redirect_url;
             } else {
                 // Handle invoice creation
                 let successMessage = data.invoice_number 

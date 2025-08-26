@@ -613,7 +613,8 @@ class WalletController extends Controller
 //                'amount' => $validated['amount'],
 //                'order_reference' => 'SP-DEP-' . time() . '-' . Str::random(8)
 //            ]);
-            $result = $everyPayService->initiateOneOffPayment($validated['amount']);
+            // todo: get the fee from the config later
+            $result = $everyPayService->initiateOneOffPayment($validated['amount'] + 1);
 
             if (!$result['success']) {
                 return response()->json([
