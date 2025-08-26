@@ -139,7 +139,7 @@ class EveryPayService
      */
     protected function generateOrderReference()
     {
-        return 'SP_' . time() . '_' . Str::random(8);
+        return 'SP-' . time() . '-' . Str::random(8);
     }
 
     /**
