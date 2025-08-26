@@ -52,6 +52,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'trusted_merchant_approved_by',
         'discount_percent',
         'deletion_requested_at',
+        'nationality_id',
+        'residency_country_id',
     ];
 
     /**
@@ -159,7 +161,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
     public function personalInfoStatus()
     {
-        $personalInfoBool = $this->first_name !== null && $this->last_name !== null && $this->date_of_birth !== null && $this->gender !== null;
+        $personalInfoBool = $this->first_name !== null && $this->last_name !== null && $this->date_of_birth !== null && $this->gender !== null && $this->nationality_id !== null;
         $personalInfoVerified = $this->phoneVerification && $this->phoneVerification->verified;
         return $personalInfoBool && $personalInfoVerified;
     }
@@ -433,7 +435,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
     public function isPersonalInfoComplete()
     {
-        return $this->first_name !== null && $this->last_name !== null && $this->date_of_birth !== null && $this->gender !== null;
+        return $this->first_name !== null && $this->last_name !== null && $this->date_of_birth !== null && $this->gender !== null && $this->nationality_id !== null;
     }
 
     public function name() {
@@ -478,6 +480,16 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
         // Fallback to generated avatar
         return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=22D15E';
+    }
+
+    public function nationality()
+    {
+        return $this->belongsTo(Nationality::class);
+    }
+
+    public function residencyCountry()
+    {
+        return $this->belongsTo(Country::class, 'residency_country_id');
     }
 
     public function addresses()

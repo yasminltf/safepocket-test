@@ -24,6 +24,8 @@ export default {
         nameUpdateSuccess: "Nimi on edukalt uuendatud",
         dobUpdateSuccess: "Sünniaeg on edukalt uuendatud",
         genderUpdateSuccess: "Sugu on edukalt uuendatud",
+        nationalityUpdateSuccess: "Rahvus on edukalt uuendatud",
+        residencyUpdateSuccess: "Elukohamaa on edukalt uuendatud",
         profileImageUpdateSuccess: "Profiilipilt on edukalt uuendatud",
         genericError: "Tekkis viga. Palun proovige uuesti.",
         sessionTerminated: "Sessioon lõpetati edukalt",
@@ -122,6 +124,8 @@ export default {
         phoneNumber: "Telefoninumber",
         dateOfBirth: "Sünniaeg",
         gender: "Sugu",
+        nationality: "Rahvus",
+        residencyCountry: "Elukohamaa",
         profileImage: "Profiilipilt",
         addressDetails: {
             recipient: "Saaja nimi",
@@ -182,6 +186,16 @@ export default {
             male: "Mees",
             female: "Naine",
             other: "Muu"
+        },
+        nationalityModal: {
+            title: "Rahvus",
+            searchPlaceholder: "Otsi rahvust...",
+            noResults: "Teie otsingule vastavat rahvust ei leitud.",
+            warning: "Märkus: Kord valitud rahvust ei saa enam muuta."
+        },
+        residencyModal: {
+            title: "Elukohamaa",
+            description: "Sisesta oma elukohamaa."
         },
         support: "Tugi",
         verificationSuccess: {

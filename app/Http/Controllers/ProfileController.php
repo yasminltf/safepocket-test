@@ -228,9 +228,13 @@ class ProfileController extends Controller
                     'year' => $user->date_of_birth->format('Y'),
                 ] : null,
                 'gender' => $user->gender,
+                'nationality' => $user->nationality,
+                'residencyCountry' => $user->residencyCountry,
                 'biometricVerification' => $user->verification && in_array($user->verification->verification_status, ['pending', 'rejected', 'approved']),
                 'profileImage' => $user->profile_image ? '/storage/' . $user->profile_image : $user->avatar ?? 'https://ui-avatars.com/api/?name=' . $user->name . '&background=22D15E',
-            ]
+            ],
+            'nationalities' => \App\Models\Nationality::all(),
+            'countries' => \App\Models\Country::all(),
         ]);
     }
 
@@ -248,6 +252,8 @@ class ProfileController extends Controller
             'dateOfBirth.month' => 'required_with:dateOfBirth|numeric|min:1|max:12',
             'dateOfBirth.year' => 'required_with:dateOfBirth|numeric|min:1900|max:' . date('Y'),
             'gender' => 'nullable|in:male,female',
+            'nationality_id' => 'nullable|exists:nationalities,id',
+            'residency_country_id' => 'nullable|exists:countries,id',
         ]);
 
         $updateData = [
@@ -256,6 +262,8 @@ class ProfileController extends Controller
             'last_name' => $validated['lastName'] ?? $user->last_name,
             // 'phone_number' => $validated['phoneNumber'] ?? $user->phone_number,
             'gender' => $validated['gender'] ?? $user->gender,
+            'nationality_id' => $validated['nationality_id'] ?? $user->nationality_id,
+            'residency_country_id' => $validated['residency_country_id'] ?? $user->residency_country_id,
         ];
 
         // Format date of birth if provided
@@ -272,6 +280,11 @@ class ProfileController extends Controller
         // check to see if gender is already set
         if ($user->gender) {
             unset($updateData['gender']);
+        }
+
+        // check to see if nationality is already set
+        if ($user->nationality_id) {
+            unset($updateData['nationality_id']);
         }
 
         // check to see if biometric is already set (pending or rejected or approved) then don't allow to update name

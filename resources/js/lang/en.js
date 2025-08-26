@@ -24,6 +24,8 @@ export default {
         nameUpdateSuccess: "Name updated successfully",
         dobUpdateSuccess: "Date of birth updated successfully",
         genderUpdateSuccess: "Gender updated successfully",
+        nationalityUpdateSuccess: "Nationality updated successfully",
+        residencyUpdateSuccess: "Residency country updated successfully",
         profileImageUpdateSuccess: "Profile image updated successfully",
         genericError: "An error occurred. Please try again.",
         sessionTerminated: "Session terminated successfully",
@@ -122,6 +124,8 @@ export default {
         phoneNumber: "Phone Number",
         dateOfBirth: "Date of Birth",
         gender: "Gender",
+        nationality: "Nationality",
+        residencyCountry: "Residency Country",
         profileImage: "Profile Image",
         addressDetails: {
             recipient: "Recipient's Name",
@@ -182,6 +186,16 @@ export default {
             male: "Male",
             female: "Female",
             other: "Other"
+        },
+        nationalityModal: {
+            title: "Nationality",
+            searchPlaceholder: "Search nationality...",
+            noResults: "No nationality found matching your search.",
+            warning: "Note: Once selected, nationality cannot be changed."
+        },
+        residencyModal: {
+            title: "Residency Country",
+            description: "Please choose your residency country."
         },
         support: "Support",
         verificationSuccess: {

@@ -24,6 +24,8 @@ export default {
         nameUpdateSuccess: 'Имя успешно обновлено',
         dobUpdateSuccess: 'Дата рождения успешно обновлена',
         genderUpdateSuccess: 'Пол успешно обновлен',
+        nationalityUpdateSuccess: 'Национальность успешно обновлена',
+        residencyUpdateSuccess: 'Страна проживания успешно обновлена',
         profileImageUpdateSuccess: 'Изображение профиля успешно обновлено',
         genericError: 'Произошла ошибка. Пожалуйста, попробуйте еще раз.',
         sessionTerminated: 'Сессия успешно завершена',
@@ -122,6 +124,8 @@ export default {
         phoneNumber: 'Номер телефона',
         dateOfBirth: 'Дата рождения',
         gender: 'Пол',
+        nationality: 'Национальность',
+        residencyCountry: 'Страна проживания',
         profileImage: 'Изображение профиля',
         addressDetails: {
             recipient: "Имя получателя",
@@ -182,6 +186,16 @@ export default {
             male: 'Мужской',
             female: 'Женский',
             other: 'Другой'
+        },
+        nationalityModal: {
+            title: 'Национальность',
+            searchPlaceholder: 'Поиск национальности...',
+            noResults: 'Национальность, соответствующая вашему поиску, не найдена.',
+            warning: 'Примечание: После выбора национальность нельзя изменить.'
+        },
+        residencyModal: {
+            title: 'Страна проживания',
+            description: 'Пожалуйста, выберите вашу страну проживания.'
         },
         support: 'Поддержка',
     },

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, nextTick } from 'vue';
 import { router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
@@ -8,6 +8,8 @@ import NameModal from '@/Components/Modals/NameModal.vue';
 import PhoneModal from '@/Components/Modals/PhoneModal.vue';
 import DateOfBirthModal from '@/Components/Modals/DateOfBirthModal.vue';
 import GenderModal from '@/Components/Modals/GenderModal.vue';
+import NationalityModal from '@/Components/Modals/NationalityModal.vue';
+import ResidencyModal from '@/Components/Modals/ResidencyModal.vue';
 import OtpVerificationModal from '@/Components/Modals/OtpVerificationModal.vue';
 import ProfileImageModal from '@/Components/Modals/ProfileImageModal.vue';
 import { useI18n } from 'vue-i18n';
@@ -20,6 +22,14 @@ const props = defineProps({
     userData: {
         type: Object,
         required: true
+    },
+    nationalities: {
+        type: Array,
+        default: () => []
+    },
+    countries: {
+        type: Array,
+        default: () => []
     }
 });
 
@@ -27,6 +37,8 @@ const showNameModal = ref(false);
 const showPhoneModal = ref(false);
 const showDateOfBirthModal = ref(false);
 const showGenderModal = ref(false);
+const showNationalityModal = ref(false);
+const showResidencyModal = ref(false);
 const showOtpModal = ref(false);
 const showProfileImageModal = ref(false);
 
@@ -43,6 +55,8 @@ const userData = ref({
         year: ''
     },
     gender: props.userData.gender || '',
+    nationality: props.userData.nationality || null,
+    residencyCountry: props.userData.residencyCountry || null,
     profileImage: props.userData.profileImage || '',
     biometricVerification: props.userData.biometricVerification || false
 });
@@ -263,6 +277,67 @@ const saveGender = (data) => {
     });
 };
 
+const saveNationality = (data) => {
+    isLoading.value = true;
+
+    router.post(route('profile.update-personal-info'), {
+        nationality_id: data.nationality_id
+    }, {
+        preserveScroll: true,
+        onSuccess: (page) => {
+            // Find the nationality object and update userData immediately
+            const nationality = props.nationalities.find(n => n.id === data.nationality_id);
+            
+            // Update userData with new nationality
+            userData.value = {
+                ...userData.value,
+                nationality: nationality
+            };
+            
+            // Use nextTick to ensure DOM updates
+            nextTick(() => {
+                isLoading.value = false;
+                showNationalityModal.value = false;
+                showSuccess(t('toast.nationalityUpdateSuccess'));
+            });
+        },
+        onError: (errors) => {
+            console.error('Error updating nationality:', errors);
+            isLoading.value = false;
+            showError(t('toast.genericError'));
+        }
+    });
+};
+
+const saveResidency = (data) => {
+    isLoading.value = true;
+
+    router.post(route('profile.update-personal-info'), {
+        residency_country_id: data.residency_country_id
+    }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            // Find the country object and update userData
+            const country = props.countries.find(c => c.id === data.residency_country_id);
+            
+            // Update userData with new residency country
+            userData.value = {
+                ...userData.value,
+                residencyCountry: country
+            };
+            
+            isLoading.value = false;
+            showResidencyModal.value = false;
+            showSuccess(t('toast.residencyUpdateSuccess'));
+        },
+        onError: (errors) => {
+            console.error('Error updating residency:', errors);
+            isLoading.value = false;
+            showError(t('toast.genericError'));
+        }
+    });
+};
+
 const updateProfileImage = (file) => {
     if (!file) return;
 
@@ -321,6 +396,16 @@ const getFormattedDateOfBirth = () => {
 const getFormattedGender = () => {
     if (!userData.value.gender) return t('profile.notSet');
     return t(`profile.genderModal.${userData.value.gender.toLowerCase()}`);
+};
+
+const getFormattedNationality = () => {
+    if (!userData.value.nationality) return t('profile.notSet');
+    return userData.value.nationality.name;
+};
+
+const getFormattedResidencyCountry = () => {
+    if (!userData.value.residencyCountry) return t('profile.notSet');
+    return userData.value.residencyCountry.name;
 };
 </script>
 
@@ -427,6 +512,56 @@ const getFormattedGender = () => {
                 </div>
             </button>
 
+            <!-- Nationality -->
+            <div v-if="userData.nationality"
+                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <Icon name="flag-3" size="2xl" />
+                    </div>
+                    <div class="flex flex-col items-start">
+                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.nationality') }}</div>
+                        <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedNationality() }}</div>
+                    </div>
+                </div>
+                <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <Icon name="Check-3" size="2xl" />
+                </div>
+            </div>
+
+            <button v-else @click="showNationalityModal = true"
+                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <Icon name="flag-3" size="2xl" />
+                    </div>
+                    <div class="flex flex-col items-start">
+                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.nationality') }}</div>
+                        <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedNationality() }}</div>
+                    </div>
+                </div>
+                <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <Icon name="Plus-3" size="2xl" />
+                </div>
+            </button>
+
+            <!-- Residency Country -->
+            <button @click="showResidencyModal = true"
+                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <Icon name="Location" size="2xl" />
+                    </div>
+                    <div class="flex flex-col items-start">
+                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.residencyCountry') }}</div>
+                        <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedResidencyCountry() }}</div>
+                    </div>
+                </div>
+                <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <Icon :name="userData.residencyCountry ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
+                </div>
+            </button>
+
             <!-- Profile Image -->
             <button @click="showProfileImageModal = true"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
@@ -490,6 +625,20 @@ const getFormattedGender = () => {
             v-model:show="showGenderModal"
             :initial-data="{ gender: userData.gender }"
             @save="saveGender"
+        />
+
+        <NationalityModal
+            v-model:show="showNationalityModal"
+            :initial-data="{ nationality_id: userData.nationality?.id }"
+            :nationalities="nationalities"
+            @save="saveNationality"
+        />
+
+        <ResidencyModal
+            v-model:show="showResidencyModal"
+            :initial-data="{ residency_country_id: userData.residencyCountry?.id }"
+            :countries="countries"
+            @save="saveResidency"
         />
 
         <ProfileImageModal
