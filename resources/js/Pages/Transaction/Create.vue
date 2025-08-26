@@ -88,9 +88,8 @@ const validateProductStep = () => {
     if (!productData.value.price) {
         errors.price = true;
     }
-    if (!productData.value.productLink) {
-        errors.productLink = 'required';
-    } else if (!isValidUrl(productData.value.productLink)) {
+    // Product link validation removed - it's optional
+    if (productData.value.productLink && !isValidUrl(productData.value.productLink)) {
         errors.productLink = 'invalid';
     }
     
@@ -483,9 +482,9 @@ watch(() => productData.value.price, (newValue) => {
 });
 
 watch(() => productData.value.productLink, (newValue) => {
-    if (newValue && validationErrors.value.product.productLink) {
-        // Only clear the error if it's a valid URL
-        if (isValidUrl(newValue)) {
+    if (validationErrors.value.product.productLink) {
+        // Clear the error if field is empty (since it's optional) or if it's a valid URL
+        if (!newValue || isValidUrl(newValue)) {
             delete validationErrors.value.product.productLink;
         }
     }
