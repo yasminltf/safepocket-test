@@ -7,32 +7,31 @@
         leave-from-class="transform scale-100 opacity-100"
         leave-to-class="transform scale-95 opacity-0"
     >
-        <div 
-            v-if="show" 
+        <div
+            v-if="show"
             class="fixed inset-0 z-50 flex items-start justify-center pt-4"
-            @click="handleClick"
         >
             <!-- Blurry background overlay -->
             <div class="absolute inset-0 bg-ex-black1/20 dark:bg-ex-black1/20"></div>
-            
+
             <!-- Notification content -->
-            <div class="relative w-4/5 max-w-2xl bg-ex-gray1/50 dark:bg-ex-black3/50 rounded-2xl p-6 shadow-2xl border border-ex-gray2 dark:border-ex-black2 backdrop-blur-md">
+            <div @click="handleClick" class="relative w-4/5 max-w-2xl bg-ex-gray1/50 dark:bg-ex-black3/50 rounded-2xl p-6 shadow-2xl border border-ex-gray2 dark:border-ex-black2 backdrop-blur-md cursor-pointer hover:cursor-pointer">
                 <!-- Header -->
                 <div class="flex items-start gap-3 mb-3">
                     <!-- Avatar or Icon -->
                     <div class="flex-shrink-0">
                         <div v-if="shouldShowAvatar(notification)" class="w-10 h-10 rounded-full overflow-hidden">
-                            <img 
-                                :src="getNotificationAvatar(notification)" 
+                            <img
+                                :src="getNotificationAvatar(notification)"
                                 :alt="getNotificationAvatarAlt(notification)"
                                 class="w-full h-full object-cover"
                                 @error="handleAvatarError"
                             />
                         </div>
                         <div v-else class="w-10 h-10 rounded-full bg-ex-gray2 dark:bg-ex-black3 flex items-center justify-center">
-                            <Icon 
-                                :name="getNotificationIcon(notification)" 
-                                size="lg" 
+                            <Icon
+                                :name="getNotificationIcon(notification)"
+                                size="lg"
                                 class="text-ex-black1 dark:text-ex-white"
                             />
                         </div>
@@ -44,7 +43,7 @@
                             <h3 class="text-lg font-semibold text-ex-black1 dark:text-ex-white">
                                 {{ notification.title }}
                             </h3>
-                            <button 
+                            <button
                                 @click.stop="close"
                                 class="text-ex-gray5 dark:text-ex-gray5 hover:text-ex-black1 dark:hover:text-ex-white transition-colors p-1"
                             >
@@ -120,54 +119,54 @@ const getNotificationIcon = (notification) => {
 const shouldShowAvatar = (notification) => {
     const avatarTypes = [
         'transaction_request',
-        'buy_request', 
+        'buy_request',
         'transaction_confirmed',
         'payment_received',
         'shipping',
         'delivery_confirmation',
         'review_request'
     ];
-    
-    return avatarTypes.includes(notification.type) && 
-           notification.metadata && 
-           (notification.metadata.creator_name || 
-            notification.metadata.confirmer_name || 
-            notification.metadata.buyer_name || 
+
+    return avatarTypes.includes(notification.type) &&
+           notification.metadata &&
+           (notification.metadata.creator_name ||
+            notification.metadata.confirmer_name ||
+            notification.metadata.buyer_name ||
             notification.metadata.seller_name ||
             notification.metadata.other_party_name);
 };
 
 const getNotificationAvatar = (notification) => {
     // Get the other party's avatar URL from metadata
-    const otherPartyAvatar = notification.metadata?.creator_avatar || 
-                            notification.metadata?.confirmer_avatar || 
-                            notification.metadata?.buyer_avatar || 
+    const otherPartyAvatar = notification.metadata?.creator_avatar ||
+                            notification.metadata?.confirmer_avatar ||
+                            notification.metadata?.buyer_avatar ||
                             notification.metadata?.seller_avatar ||
                             notification.metadata?.other_party_avatar;
-    
+
     if (otherPartyAvatar) {
         // Return the user's real avatar URL
         return otherPartyAvatar;
     }
-    
+
     // Fallback to generated avatar if no avatar URL
-    const otherPartyName = notification.metadata?.creator_name || 
-                          notification.metadata?.confirmer_name || 
-                          notification.metadata?.buyer_name || 
+    const otherPartyName = notification.metadata?.creator_name ||
+                          notification.metadata?.confirmer_name ||
+                          notification.metadata?.buyer_name ||
                           notification.metadata?.seller_name ||
                           notification.metadata?.other_party_name;
-    
+
     if (otherPartyName) {
         return `https://ui-avatars.com/api/?name=${encodeURIComponent(otherPartyName)}&background=22D15E&color=fff&size=40`;
     }
-    
+
     return null;
 };
 
 const getNotificationAvatarAlt = (notification) => {
-    return notification.metadata?.creator_name || 
-           notification.metadata?.confirmer_name || 
-           notification.metadata?.buyer_name || 
+    return notification.metadata?.creator_name ||
+           notification.metadata?.confirmer_name ||
+           notification.metadata?.buyer_name ||
            notification.metadata?.seller_name ||
            notification.metadata?.other_party_name ||
            'User';
@@ -195,4 +194,4 @@ const formatTime = (timestamp) => {
         return `${days}d ago`;
     }
 };
-</script> 
+</script>
