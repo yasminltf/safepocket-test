@@ -25,13 +25,13 @@ class WalletController extends Controller
 {
     /**
      * Index - This is the wallet index page.
-     * 
+     *
      * @return \Inertia\Response
      */
     public function index()
     {
         $user = Auth::user();
-        
+
         // Get transaction invoices (pending invoices) first
         $pendingInvoices = \App\Models\TransactionInvoice::where('user_id', $user->id)
             ->where('status', 'pending')
@@ -103,7 +103,7 @@ class WalletController extends Controller
             ->map(function($walletTx) {
                 // Check if this wallet transaction has a receipt
                 $receipt = \App\Models\TransactionReceipt::where('wallet_transaction_id', $walletTx->id)->first();
-                
+
                 return [
                     'id' => 'wallet_' . $walletTx->id,
                     'name' => $this->getWalletTransactionName($walletTx),
@@ -173,12 +173,12 @@ class WalletController extends Controller
             case 'withdraw':
                 return 'Wallet Withdrawal';
             case 'transaction_payment':
-                return $walletTx->relatedTransaction ? 
-                    'Payment to ' . $walletTx->relatedTransaction->seller->name : 
+                return $walletTx->relatedTransaction ?
+                    'Payment to ' . $walletTx->relatedTransaction->seller->name :
                     'Transaction Payment';
             case 'payment_received':
-                return $walletTx->relatedTransaction ? 
-                    'Payment from ' . $walletTx->relatedTransaction->buyer->name : 
+                return $walletTx->relatedTransaction ?
+                    'Payment from ' . $walletTx->relatedTransaction->buyer->name :
                     'Payment Received';
             case 'transaction_refund':
                 return 'Transaction Refund';
@@ -191,7 +191,7 @@ class WalletController extends Controller
 
     /**
      * Deposit - This is the deposit page.
-     * 
+     *
      * @return \Inertia\Response
      */
     public function deposit()
@@ -201,7 +201,7 @@ class WalletController extends Controller
 
     /**
      * Process deposit - Handle deposit payment processing
-     * 
+     *
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      */
@@ -250,19 +250,19 @@ class WalletController extends Controller
 
     /**
      * Withdraw - This is the withdrawal page.
-     * 
+     *
      * @return \Inertia\Response
      */
     public function withdraw()
     {
         $user = Auth::user();
-        
+
         // Check if user can withdraw based on verification level
         if (!$user->canWithdrawFunds()) {
             $requirements = $user->getWithdrawalRequirements();
-            
+
             $errorMessage = 'Withdrawal requires advanced verification level. ';
-            
+
             if (!empty($requirements['missing_requirements'])) {
                 $missingItems = [];
                 foreach ($requirements['missing_requirements'] as $requirement) {
@@ -275,7 +275,7 @@ class WalletController extends Controller
                             break;
                     }
                 }
-                
+
                 if (count($missingItems) === 1) {
                     $errorMessage .= 'Please complete your ' . $missingItems[0] . ' to access withdrawals.';
                 } else {
@@ -284,12 +284,12 @@ class WalletController extends Controller
             } else {
                 $errorMessage .= 'Please upgrade your account to withdraw funds.';
             }
-            
+
             return redirect()->route('wallet.index')->withErrors([
                 'withdraw' => $errorMessage
             ]);
         }
-        
+
         return Inertia::render('Wallet/Withdraw', [
             'balance' => $user->balance,
         ]);
@@ -297,20 +297,20 @@ class WalletController extends Controller
 
     /**
      * Pre Withdraw - This is the first step of the withdrawal process.
-     * 
+     *
      * @param Request $request
      * @return \Inertia\Response
      */
     public function preWithdraw(Request $request)
     {
         $user = Auth::user();
-        
+
         // Check if user can withdraw based on verification level
         if (!$user->canWithdrawFunds()) {
             $requirements = $user->getWithdrawalRequirements();
-            
+
             $errorMessage = 'Withdrawal requires advanced verification level. ';
-            
+
             if (!empty($requirements['missing_requirements'])) {
                 $missingItems = [];
                 foreach ($requirements['missing_requirements'] as $requirement) {
@@ -323,7 +323,7 @@ class WalletController extends Controller
                             break;
                     }
                 }
-                
+
                 if (count($missingItems) === 1) {
                     $errorMessage .= 'Please complete your ' . $missingItems[0] . ' to access withdrawals.';
                 } else {
@@ -332,12 +332,12 @@ class WalletController extends Controller
             } else {
                 $errorMessage .= 'Please upgrade your account to withdraw funds.';
             }
-            
+
             return redirect()->route('wallet.index')->withErrors([
                 'withdraw' => $errorMessage
             ]);
         }
-        
+
         $withdrawData = $request->validate([
             'amount' => 'required|numeric|min:1',
             'bank_account_id' => 'required|integer|exists:bank_accounts,id',
@@ -365,20 +365,20 @@ class WalletController extends Controller
 
     /**
      * Process withdrawal - Handle the actual withdrawal processing
-     * 
+     *
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
      */
     public function processWithdrawal(Request $request)
     {
         $user = Auth::user();
-        
+
         // Check if user can withdraw based on verification level
         if (!$user->canWithdrawFunds()) {
             $requirements = $user->getWithdrawalRequirements();
-            
+
             $errorMessage = 'Withdrawal requires advanced verification level. ';
-            
+
             if (!empty($requirements['missing_requirements'])) {
                 $missingItems = [];
                 foreach ($requirements['missing_requirements'] as $requirement) {
@@ -391,7 +391,7 @@ class WalletController extends Controller
                             break;
                     }
                 }
-                
+
                 if (count($missingItems) === 1) {
                     $errorMessage .= 'Please complete your ' . $missingItems[0] . ' to access withdrawals.';
                 } else {
@@ -400,13 +400,13 @@ class WalletController extends Controller
             } else {
                 $errorMessage .= 'Please upgrade your account to withdraw funds.';
             }
-            
+
             return response()->json([
                 'success' => false,
                 'message' => $errorMessage
             ], 403);
         }
-        
+
         // Check if user has PIN enabled
         if (!$user->pin_enabled) {
             return response()->json([
@@ -414,7 +414,7 @@ class WalletController extends Controller
                 'message' => 'PIN code is required for withdrawals. Please set up your PIN code first.'
             ], 403);
         }
-        
+
         $validated = $request->validate([
             'amount' => 'required|numeric|min:1',
             'bank_account_id' => 'required|integer|exists:bank_accounts,id',
@@ -499,7 +499,7 @@ class WalletController extends Controller
 
     /**
      * Withdraw Success - This is the final step of the withdrawal process.
-     * 
+     *
      * @param Request $request
      * @return \Inertia\Response
      */
@@ -536,7 +536,7 @@ class WalletController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             $validated = $request->validate([
                 'amount' => 'required|numeric|min:1|max:10000',
                 'payment_method' => 'required|string|in:invoice'
@@ -601,17 +601,17 @@ class WalletController extends Controller
     {
         try {
             $user = Auth::user();
-            
+
             $validated = $request->validate([
                 'amount' => 'required|numeric|min:1|max:10000',
                 'payment_method' => 'required|string|in:onlineBanking'
             ]);
 
             $everyPayService = new EveryPayService();
-            
+
             $result = $everyPayService->initiateCITPayment([
                 'amount' => $validated['amount'],
-                'order_reference' => 'SP_DEP_' . time() . '_' . Str::random(8)
+                'order_reference' => 'SP_DEP-' . time() . '-' . Str::random(8)
             ]);
 
             if (!$result['success']) {
@@ -662,9 +662,9 @@ class WalletController extends Controller
     {
         try {
             $everyPayService = new EveryPayService();
-            
+
             $result = $everyPayService->processCallback($request->all());
-            
+
             if (!$result['success']) {
                 Log::error('EveryPay callback processing failed', [
                     'error' => $result['error'],
@@ -675,7 +675,7 @@ class WalletController extends Controller
 
             // Find and update payment record
             $payment = EveryPayPayment::where('payment_reference', $result['payment_reference'])->first();
-            
+
             if ($payment) {
                 $payment->update([
                     'payment_state' => $result['payment_state'],
@@ -726,13 +726,13 @@ class WalletController extends Controller
     {
         try {
             $payment = EveryPayPayment::where('payment_reference', $payment_reference)->first();
-            
+
             if (!$payment) {
                 return redirect()->route('wallet.index')->withErrors(['error' => 'Payment not found']);
             }
 
             $user = Auth::user();
-            
+
             if ($payment->user_id !== $user->id) {
                 return redirect()->route('wallet.index')->withErrors(['error' => 'Unauthorized access']);
             }
