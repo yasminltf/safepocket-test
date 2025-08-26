@@ -611,7 +611,7 @@ class WalletController extends Controller
 
             $result = $everyPayService->initiateCITPayment([
                 'amount' => $validated['amount'],
-                'order_reference' => 'SP_DEP-' . time() . '-' . Str::random(8)
+                'order_reference' => 'SP-DEP-' . time() . '-' . Str::random(8)
             ]);
 
             if (!$result['success']) {
