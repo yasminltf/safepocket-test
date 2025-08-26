@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use Exception;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
@@ -51,11 +53,25 @@ class EveryPayService
                     'amount' => $responseData['initial_amount']
                 ]);
 
-                return [
-                    'success' => true,
-                    'data' => $responseData,
-                    'redirect_url' => $this->buildRedirectUrl($responseData['payment_reference'])
-                ];
+                $paymentLink = $this->completePayment($responseData);
+
+                if (is_array($paymentLink))
+                {
+                    return [
+                        'success' => false,
+                        'error' => $paymentLink['message'],
+                        'status' => $paymentLink['status']
+                    ];
+                }
+
+                else
+                {
+                    return [
+                        'success' => true,
+                        'data' => $responseData,
+                        'redirect_url' => $paymentLink
+                    ];
+                }
             }
 
             Log::error('EveryPay CIT payment failed', [
@@ -304,6 +320,63 @@ class EveryPayService
                 'success' => false,
                 'error' => 'Callback processing failed',
                 'exception' => $e->getMessage()
+            ];
+        }
+    }
+
+    public function completePayment(array $paymentData)
+    {
+        $body = [
+            'api_username' => $paymentData['api_username'],
+            'timestamp' => Carbon::now()->toISOString(),
+            'nonce' => $this->generateNonce(),
+            'payment_reference' => $paymentData['payment_reference'],
+        ];
+
+        Log::info('complete payment : getting token from payment status request');
+        $paymentStatus = $this->getPaymentStatus($paymentData['payment_reference']);
+        Log::info('complete payment : result is ', $paymentStatus);
+
+        if (!$paymentStatus['success'])
+        {
+            Log::error('complete payment : payment status unsuccessful', $paymentStatus);
+            return $paymentStatus;
+        }
+
+        $body['token_details']['token'] = $paymentStatus['cc_details']['token'];
+
+        Log::info('complete payment : assigned payment status. body is', $body);
+
+        try {
+            $response = Http::withBasicAuth($this->username, $this->password)
+                ->post($this->baseUrl.'/payments/charge', $body);
+
+            Log::info('complete payment : request sent. response is ', $response->json());
+
+            if ($response->successful())
+            {
+                Log::info('complete payment : payment link retrieved ', $response->json('payment_link'));
+
+                return $response->json('payment_link');
+            }
+
+            else
+            {
+                Log::error('complete payment : request was unsuccessful');
+
+                return [
+                    'error'  => 'failed while trying to connect to payment gateway',
+                    'status' => $response->status()
+                ];
+            }
+
+        } catch (Exception $e)
+        {
+            Log::error('complete payment : error while trying to send the request to get payment link');
+
+            return [
+                'error'  => 'failed while trying to connect to payment gateway',
+                'status' => 500
             ];
         }
     }
