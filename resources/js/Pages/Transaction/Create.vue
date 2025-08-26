@@ -78,7 +78,7 @@ const goToStep = (step) => {
 // Validation functions for each step
 const validateProductStep = () => {
     const errors = {};
-    
+
     if (!productData.value.categoryId) {
         errors.category = true;
     }
@@ -92,7 +92,7 @@ const validateProductStep = () => {
     if (productData.value.productLink && !isValidUrl(productData.value.productLink)) {
         errors.productLink = 'invalid';
     }
-    
+
     validationErrors.value.product = errors;
     return Object.keys(errors).length === 0;
 };
@@ -109,11 +109,11 @@ const isValidUrl = (string) => {
 
 const validatePartiesStep = () => {
     const errors = {};
-    
+
     if (!partiesData.value.role) {
         errors.role = true;
     }
-    
+
     if (partiesData.value.role === 'buyer') {
         if (!partiesData.value.isPublic && !partiesData.value.seller) {
             errors.seller = true;
@@ -123,35 +123,35 @@ const validatePartiesStep = () => {
             errors.buyer = true;
         }
     }
-    
+
     validationErrors.value.parties = errors;
     return Object.keys(errors).length === 0;
 };
 
 const validateDeliveryStep = () => {
     const errors = {};
-    
+
     // For public transactions created by sellers, don't require delivery address
     const addressRequired = !(partiesData.value.isPublic && partiesData.value.role === 'seller');
     if (addressRequired && !deliveryData.value.address) {
         errors.address = true;
     }
-    
+
     if (!deliveryData.value.shipping.provider) {
         errors.shipping = true;
     }
-    
+
     // For public transactions, don't require timeToConfirm (hardcoded to 1 week in backend)
     const timeToConfirmRequired = !partiesData.value.isPublic;
     if (timeToConfirmRequired && !deliveryData.value.timeToConfirm) {
         errors.timeToConfirm = true;
     }
-    
+
     // If seller is creating the transaction, also require payment deadline
     if (partiesData.value.role === 'seller' && !deliveryData.value.paymentDeadline) {
         errors.paymentDeadline = true;
     }
-    
+
     validationErrors.value.delivery = errors;
     return Object.keys(errors).length === 0;
 };
@@ -171,7 +171,7 @@ const canProceed = computed(() => {
             const addressRequired = !(partiesData.value.isPublic && partiesData.value.role === 'seller');
             // For public transactions, don't require timeToConfirm (hardcoded to 1 week in backend)
             const timeToConfirmRequired = !partiesData.value.isPublic;
-            
+
             const baseRequirements = (addressRequired ? deliveryData.value.address : true) &&
                                    deliveryData.value.shipping.provider &&
                                    (timeToConfirmRequired ? deliveryData.value.timeToConfirm : true);
@@ -192,7 +192,7 @@ const errorMessage = ref('');
 
 const handleNext = () => {
     let isValid = false;
-    
+
     // Validate current step
     switch (currentStep.value) {
         case 'product':
@@ -205,21 +205,21 @@ const handleNext = () => {
             isValid = validateDeliveryStep();
             break;
     }
-    
+
     if (!isValid) {
         // Show validation error toast with step name
         const currentStepName = steps.find(step => step.id === currentStep.value)?.name || '';
-        const errorMessage = currentStepName 
+        const errorMessage = currentStepName
             ? t('transaction.create.validationErrorWithStep', { step: currentStepName })
             : t('transaction.create.validationError');
-        
+
         ToastService.error(errorMessage, {
             title: t('transaction.create.validationErrorTitle'),
             duration: 5000
         });
         return;
     }
-    
+
     const currentIndex = steps.findIndex(step => step.id === currentStep.value);
     if (currentIndex < steps.length - 1) {
         currentStep.value = steps[currentIndex + 1].id;
@@ -286,7 +286,7 @@ const createTransaction = async () => {
                 title: 'Success',
                 duration: 3000
             });
-            
+
             // Navigate to success page with the response data
             router.visit(route('transaction.success', {
                 id: response.data.id,
@@ -301,7 +301,7 @@ const createTransaction = async () => {
         }
     } catch (error) {
         console.error('Transaction creation error:', error);
-        
+
         // Handle validation errors
         if (error.response?.status === 422) {
             const validationErrors = error.response.data.errors;
@@ -311,7 +311,7 @@ const createTransaction = async () => {
                     validationErrors[field].forEach(message => {
                         // Clean up field names for better user experience
                         let cleanMessage = message;
-                        
+
                         // Replace common field path patterns with user-friendly names
                         const fieldMappings = {
                             'product.product link': t('transaction.create.product.link'),
@@ -327,7 +327,7 @@ const createTransaction = async () => {
                             'delivery.payment deadline': t('transaction.create.delivery.paymentDeadline'),
                             'delivery.description': t('transaction.create.delivery.description')
                         };
-                        
+
                         // Apply field name mappings
                         Object.keys(fieldMappings).forEach(fieldPath => {
                             const fieldName = fieldMappings[fieldPath];
@@ -340,7 +340,7 @@ const createTransaction = async () => {
                                 `${fieldName} field`
                             );
                         });
-                        
+
                         ToastService.error(cleanMessage, {
                             title: 'Validation Error',
                             duration: 5000
@@ -361,7 +361,7 @@ const createTransaction = async () => {
                 duration: 5000
             });
         }
-        
+
         // Clear the old error message since we're using toasts now
         errorMessage.value = '';
     } finally {
@@ -494,7 +494,7 @@ watch(() => partiesData.value.role, (newValue) => {
     if (newValue && validationErrors.value.parties.role) {
         delete validationErrors.value.parties.role;
     }
-    
+
     // Create a copy of the current user data to avoid reference issues
     const userData = {
         id: currentUser.value.id,
@@ -580,24 +580,6 @@ watch(() => deliveryData.value.description, (newValue) => {
             <div class="p-4 pb-32 lg:pb-20">
                 <!-- Product Step -->
                 <div v-show="isCurrentStep('product')" class="space-y-4 lg:pb-20">
-                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border cursor-pointer transition-colors duration-200"
-                         :class="validationErrors.product.category ? 'border-red-500 dark:border-red-500' : 'border-ex-black1 dark:border-dark-ex-gray4'"
-                         @click="showCategoryModal = true">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-4">
-                                <Icon name="Category-3" size="2xl" class="text-gray-400" />
-                                <div>
-                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.product.category') }}</div>
-                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ productData.categoryName || t('transaction.create.product.categoryDescription') }}</div>
-                                </div>
-                            </div>
-                            <div :class="productData.categoryId ? 'text-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
-                                <Icon name="Tick-Square" size="2xl" />
-                            </div>
-                        </div>
-                    </div>
-
-
                     <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
                          :class="validationErrors.product.title ? 'border-red-500 dark:border-red-500' : 'border-transparent'">
                         <div class="flex items-center justify-between mb-4">
@@ -643,6 +625,23 @@ watch(() => deliveryData.value.description, (newValue) => {
                                 >
                                     {{ t('transaction.create.product.used') }}
                                 </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border cursor-pointer transition-colors duration-200"
+                         :class="validationErrors.product.category ? 'border-red-500 dark:border-red-500' : 'border-ex-black1 dark:border-dark-ex-gray4'"
+                         @click="showCategoryModal = true">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <Icon name="Category-3" size="2xl" class="text-gray-400" />
+                                <div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.product.category') }}</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ productData.categoryName || t('transaction.create.product.categoryDescription') }}</div>
+                                </div>
+                            </div>
+                            <div :class="productData.categoryId ? 'text-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
+                                <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
                     </div>
@@ -823,7 +822,7 @@ watch(() => deliveryData.value.description, (newValue) => {
                 <!-- Delivery Step -->
                 <div v-show="isCurrentStep('delivery')" class="space-y-4 lg:pb-20">
                     <!-- Only show delivery address for non-public transactions or when buyer is creating -->
-                    <div v-if="!(partiesData.isPublic && partiesData.role === 'seller')" 
+                    <div v-if="!(partiesData.isPublic && partiesData.role === 'seller')"
                          class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
                          :class="validationErrors.delivery.address ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
                          @click="showDeliveryAddressPopup = true">
@@ -864,7 +863,7 @@ watch(() => deliveryData.value.description, (newValue) => {
                     </div>
 
                     <!-- Only show time to confirm for non-public transactions -->
-                    <div v-if="!partiesData.isPublic" 
+                    <div v-if="!partiesData.isPublic"
                          class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
                          :class="validationErrors.delivery.timeToConfirm ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
                          @click="showTimeToConfirmPopup = true">
@@ -885,7 +884,7 @@ watch(() => deliveryData.value.description, (newValue) => {
                     </div>
 
                     <!-- Payment Deadline - Only for sellers -->
-                    <div v-if="partiesData.role === 'seller'" 
+                    <div v-if="partiesData.role === 'seller'"
                          class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
                          :class="validationErrors.delivery.paymentDeadline ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
                          @click="showPaymentDeadlinePopup = true">
