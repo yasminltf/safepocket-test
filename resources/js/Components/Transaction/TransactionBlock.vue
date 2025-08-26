@@ -115,6 +115,16 @@ const editTransaction = (event) => {
     router.visit(route('transaction.edit', props.transaction.reference_code));
 };
 
+const replicateTransaction = (event) => {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+
+    // Navigate to replicate page using Inertia router
+    router.visit(route('transaction.replicate', props.transaction.reference_code));
+};
+
 const closeTransaction = () => {
     console.log('Close transaction:', props.transaction.reference_code);
     
@@ -447,6 +457,11 @@ const getStatusIcon = (status) => {
                             <!-- Edit Transaction Button -->
                             <button @click.stop.prevent="editTransaction" class="p-1 text-ex-black1 dark:text-dark-ex-black3 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors" :title="$t('transaction.tooltips.edit')">
                                 <Icon name="Edit-3" size="xl" />
+                            </button>
+
+                            <!-- Replicate Transaction Button -->
+                            <button @click.stop.prevent="replicateTransaction" class="p-1 text-ex-black1 dark:text-dark-ex-black3 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors" :title="$t('transaction.tooltips.replicate')">
+                                <Icon name="copy" size="xl" />
                             </button>
 
                             <!-- Transaction History Button -->

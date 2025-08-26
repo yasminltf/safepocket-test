@@ -20,7 +20,9 @@ const { t } = useI18n();
 const props = defineProps({
     user: Object,
     countries: Array,
-    form_data: Object
+    form_data: Object,
+    isReplicating: Boolean,
+    originalTransaction: String
 });
 
 const steps = [
@@ -31,32 +33,32 @@ const steps = [
 
 const currentStep = ref('product');
 const productData = ref({
-    categoryName: '',
-    categoryId: '',
+    categoryName: props.form_data?.categoryName ?? '',
+    categoryId: props.form_data?.categoryId ?? '',
     title: props.form_data?.name ?? '',
-    productLink: '',
+    productLink: props.form_data?.productLink ?? '',
     price: props.form_data?.price ?? '',
-    condition: 'used'
+    condition: props.form_data?.condition ?? 'used'
 });
 
 const partiesData = ref({
     role: props.form_data?.role ?? 'seller',
     buyer: null,
     seller: null,
-    isPublic: false
+    isPublic: props.form_data?.isPublic ?? false
 });
 
 const deliveryData = ref({
-    address: '',
+    address: props.form_data?.deliveryAddress ?? '',
     shipping: {
-        payer: 'buyer',
-        timeToPost: '2h',
-        provider: null,
+        payer: props.form_data?.shippingPayer ?? 'buyer',
+        timeToPost: props.form_data?.timeToPost ?? '2h',
+        provider: props.form_data?.shippingProvider ?? null,
         cost: 0
     },
-    timeToConfirm: null,
-    paymentDeadline: null,
-    description: '',
+    timeToConfirm: props.form_data?.timeToConfirm ?? null,
+    paymentDeadline: props.form_data?.paymentDeadline ?? null,
+    description: props.form_data?.description ?? '',
     files: []
 });
 
@@ -434,14 +436,32 @@ const currentUser = ref(props.user);
 
 
 
-// Initialize the current user as seller (since that's the default role)
-partiesData.value.seller = {
-    id: currentUser.value.id,
-    name: currentUser.value.name,
-    username: currentUser.value.username,
-    avatar: currentUser.value.avatar,
-    verified: currentUser.value.verified
-};
+// Initialize the current user based on their role
+if (partiesData.value.role === 'buyer') {
+    partiesData.value.buyer = {
+        id: currentUser.value.id,
+        name: currentUser.value.name,
+        username: currentUser.value.username,
+        avatar: currentUser.value.avatar,
+        verified: currentUser.value.verified
+    };
+    // Set other party if replicating
+    if (props.form_data?.otherParty) {
+        partiesData.value.seller = props.form_data.otherParty;
+    }
+} else {
+    partiesData.value.seller = {
+        id: currentUser.value.id,
+        name: currentUser.value.name,
+        username: currentUser.value.username,
+        avatar: currentUser.value.avatar,
+        verified: currentUser.value.verified
+    };
+    // Set other party if replicating
+    if (props.form_data?.otherParty) {
+        partiesData.value.buyer = props.form_data.otherParty;
+    }
+}
 
 // Watch for changes to clear validation errors
 watch(() => productData.value.categoryId, (newValue) => {
@@ -551,7 +571,7 @@ watch(() => deliveryData.value.description, (newValue) => {
 
 <template>
     <ProfileLayoutWithTabs
-        :title="t('transaction.create.title')"
+        :title="isReplicating ? t('transaction.replicate.title') : t('transaction.create.title')"
         :tabs="steps"
         :activeTab="currentStep"
         :backButtonRoute="$page.props.prevUrl || route('dashboard')"

@@ -642,6 +642,117 @@ class TransactionController extends Controller
         ]);
     }
 
+    public function replicate($referenceCode)
+    {
+        $user = Auth::user();
+        $transaction = \App\Models\Transaction::with([
+            'product.category',
+            'buyer',
+            'seller',
+            'shippingCompany',
+            'deliveryDetails.shippingCompany'
+        ])->where('reference_code', $referenceCode)->firstOrFail();
+
+        // Check if user is part of this transaction
+        if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
+            return redirect()->route('transaction.index')->with('error', 'Unauthorized access to transaction');
+        }
+
+        // Get categories and countries data for the form
+        $categories = Category::all();
+        $countries = \App\Models\Country::all()->map(function ($country) {
+            return [
+                'value' => $country->id,
+                'label' => $country->name,
+            ];
+        });
+
+        $userData = [
+            'id' => $user->id,
+            'name' => $user->name,
+            'username' => '@' . $user->username,
+            'avatar' => $user->avatar,
+            'verified' => $user->verified
+        ];
+
+        // Prepare form data based on the original transaction
+        $formData = [
+            'name' => $transaction->product->title,
+            'price' => $transaction->product->price,
+            'role' => $transaction->buyer_id === $user->id ? 'buyer' : 'seller',
+            'categoryId' => $transaction->product->category_id,
+            'categoryName' => $transaction->product->category->name,
+            'productLink' => $transaction->product->link,
+            'condition' => $transaction->product->condition,
+            'description' => $transaction->product->description,
+            'isPublic' => $transaction->type === 'public',
+            'otherParty' => null,
+            'deliveryAddress' => null,
+            'shippingProvider' => null,
+            'shippingPayer' => $transaction->shipping_cost_on ?? 'buyer',
+            'timeToPost' => $transaction->shipping_time ? $this->formatTimeFromHours($transaction->shipping_time) : '2h',
+            'timeToConfirm' => $transaction->offer_deadline ? $this->formatTimeFromHours($transaction->offer_deadline) : null,
+            'paymentDeadline' => $transaction->payment_deadline ? $transaction->payment_deadline->format('Y-m-d H:i:s') : null
+        ];
+
+        // Add other party info if it's not a public transaction
+        if ($transaction->type !== 'public') {
+            $otherParty = $transaction->buyer_id === $user->id ? $transaction->seller : $transaction->buyer;
+            if ($otherParty) {
+                $formData['otherParty'] = [
+                    'id' => $otherParty->id,
+                    'name' => $otherParty->name(),
+                    'username' => '@' . $otherParty->username,
+                    'avatar' => $otherParty->avatar,
+                    'verified' => $otherParty->verified
+                ];
+            }
+        }
+
+        // Add delivery details if available
+        if ($transaction->deliveryDetails) {
+            $formData['deliveryAddress'] = [
+                'id' => null, // Don't reuse the same address ID
+                'title' => $transaction->deliveryDetails->address_title,
+                'recipient' => $transaction->deliveryDetails->recipient_name,
+                'phone' => $transaction->deliveryDetails->recipient_phone,
+                'street_line' => $transaction->deliveryDetails->street_line,
+                'city' => $transaction->deliveryDetails->city,
+                'state' => $transaction->deliveryDetails->state,
+                'zip' => $transaction->deliveryDetails->zip_code,
+                'country' => $transaction->deliveryDetails->country,
+            ];
+
+            // Add shipping provider info
+            if ($transaction->deliveryDetails->shippingCompany) {
+                $formData['shippingProvider'] = [
+                    'id' => $transaction->deliveryDetails->shippingCompany->id,
+                    'name' => $transaction->deliveryDetails->shippingCompany->name,
+                    'image' => $transaction->deliveryDetails->shippingCompany->image,
+                    'price' => $transaction->deliveryDetails->shippingCompany->price,
+                ];
+            }
+        } elseif ($transaction->shippingCompany) {
+            // Fallback to main shipping company
+            $formData['shippingProvider'] = [
+                'id' => $transaction->shippingCompany->id,
+                'name' => $transaction->shippingCompany->name,
+                'image' => $transaction->shippingCompany->image,
+                'price' => $transaction->shippingCompany->price,
+            ];
+        }
+
+        return Inertia::render('Transaction/Create', [
+            'canCreateTransaction' => $user->canCreateTransaction(),
+            'categories' => $categories,
+            'countries' => $countries,
+            'user' => $userData,
+            'form_data' => $formData,
+            'isReplicating' => true,
+            'originalTransaction' => $transaction->reference_code
+        ]);
+    }
+
     public function update($referenceCode, Request $request)
     {
         $user = Auth::user();

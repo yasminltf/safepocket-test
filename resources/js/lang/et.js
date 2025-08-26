@@ -871,6 +871,8 @@ export default {
             report: "Teata probleemist",
             chatWith: "Vestle kasutajaga ",
             edit: "Muuda tehingut",
+            replicate: "Kopeeri tehing",
+            history: "Tehingu ajalugu",
             close: "Sule tehing",
             chatDisabled: "Vestlus on selle tehingu oleku jaoks keelatud"
         },
@@ -1182,22 +1184,26 @@ export default {
                 description: "Teie tehing on edukalt loodud. Kasutajal {buyerName} on kutse kinnitamiseks aega {timeToConfirm}.",
                 viewTransaction: "Vaata tehingut",
                 backToHome: "Tagasi avalehele"
-            },
-            transactionSuccess: {
-                title: "Tehing loodud",
-                successMessage: "Tehing loodi edukalt.",
-                waitingForConfirmation: "Ootan, et {buyerName} kinnitaks tehingu",
-                transactionNumber: "Teie tehingu viitekood:",
-                copyLink: "Kopeeri link",
-                share: "Jaga",
-                timeLeft: "{time} {unit} jäänud",
-                minutes: "Minutit",
-                hours: "Tundi",
-                days: "Päeva",
-                minute: "Minut",
-                hour: "Tund",
-                day: "Päev"
-            },
+            }
+        },
+        replicate: {
+            title: "Kopeeri tehing",
+            description: "Loo uus tehing selle tehingu andmete põhjal. Enne loomist saate muuta mis tahes andmeid."
+        },
+        transactionSuccess: {
+            title: "Tehing loodud",
+            successMessage: "Tehing loodi edukalt.",
+            waitingForConfirmation: "Ootan, et {buyerName} kinnitaks tehingu",
+            transactionNumber: "Teie tehingu viitekood:",
+            copyLink: "Kopeeri link",
+            share: "Jaga",
+            timeLeft: "{time} {unit} jäänud",
+            minutes: "Minutit",
+            hours: "Tundi",
+            days: "Päeva",
+            minute: "Minut",
+            hour: "Tund",
+            day: "Päev",
             email: {
                 transactionDescription: "Tehingu kirjeldus",
                 attachedFiles: "Manustatud failid",

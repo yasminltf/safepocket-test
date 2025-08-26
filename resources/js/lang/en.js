@@ -886,6 +886,8 @@ export default {
             report: "Report Problem",
             chatWith: "Chat With ",
             edit: "Edit Transaction",
+            replicate: "Replicate Transaction",
+            history: "Transaction History",
             close: "Close Transaction",
             chatDisabled: "Chat is disabled for this transaction status"
         },
@@ -1197,22 +1199,26 @@ export default {
                 description: "Your transaction has been created successfully. {buyerName} has {timeToConfirm} to confirm the invitation.",
                 viewTransaction: "View Transaction",
                 backToHome: "Back to Home"
-            },
-            transactionSuccess: {
-                title: "Transaction Created",
-                successMessage: "Transaction Created Successfully.",
-                waitingForConfirmation: "Waiting For {buyerName} To Confirm The Transaction",
-                transactionNumber: "Your Transaction Reference Code:",
-                copyLink: "Copy Link",
-                share: "Share",
-                timeLeft: "{time} {unit} Left",
-                minutes: "Minutes",
-                hours: "Hours",
-                days: "Days",
-                minute: "Minute",
-                hour: "Hour",
-                day: "Day"
-            },
+            }
+        },
+        replicate: {
+            title: "Replicate Transaction",
+            description: "Create a new transaction based on this transaction's details. You can modify any details before creating."
+        },
+        transactionSuccess: {
+            title: "Transaction Created",
+            successMessage: "Transaction Created Successfully.",
+            waitingForConfirmation: "Waiting For {buyerName} To Confirm The Transaction",
+            transactionNumber: "Your Transaction Reference Code:",
+            copyLink: "Copy Link",
+            share: "Share",
+            timeLeft: "{time} {unit} Left",
+            minutes: "Minutes",
+            hours: "Hours",
+            days: "Days",
+            minute: "Minute",
+            hour: "Hour",
+            day: "Day",
             email: {
                 transactionDescription: "Transaction Description",
                 attachedFiles: "Attached Files",

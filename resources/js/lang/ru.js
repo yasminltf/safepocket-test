@@ -865,6 +865,8 @@ export default {
             report: 'Сообщить о проблеме',
             chatWith: 'Чат с ',
             edit: 'Редактировать транзакцию',
+            replicate: 'Дублировать транзакцию',
+            history: 'История транзакции',
             close: 'Закрыть транзакцию',
             chatDisabled: 'Чат отключен для этого статуса транзакции'
         },
@@ -1176,22 +1178,26 @@ export default {
                 description: 'Ваша транзакция была успешно создана. У {buyerName} есть {timeToConfirm}, чтобы подтвердить приглашение.',
                 viewTransaction: 'Посмотреть транзакцию',
                 backToHome: 'Вернуться на главную'
-            },
-            transactionSuccess: {
-                title: 'Транзакция создана',
-                successMessage: 'Транзакция успешно создана.',
-                waitingForConfirmation: 'Ожидание подтверждения транзакции от {buyerName}',
-                transactionNumber: 'Ваш ID транзакции:',
-                copyLink: 'Копировать ссылку',
-                share: 'Поделиться',
-                timeLeft: 'Осталось {time} {unit}',
-                minutes: 'Минут',
-                hours: 'Часов',
-                days: 'Дней',
-                minute: 'Минута',
-                hour: 'Час',
-                day: 'День'
-            },
+            }
+        },
+        replicate: {
+            title: 'Дублировать транзакцию',
+            description: 'Создать новую транзакцию на основе деталей этой транзакции. Вы можете изменить любые детали перед созданием.'
+        },
+        transactionSuccess: {
+            title: 'Транзакция создана',
+            successMessage: 'Транзакция успешно создана.',
+            waitingForConfirmation: 'Ожидание подтверждения транзакции от {buyerName}',
+            transactionNumber: 'Ваш ID транзакции:',
+            copyLink: 'Копировать ссылку',
+            share: 'Поделиться',
+            timeLeft: 'Осталось {time} {unit}',
+            minutes: 'Минут',
+            hours: 'Часов',
+            days: 'Дней',
+            minute: 'Минута',
+            hour: 'Час',
+            day: 'День',
             email: {
                 transactionDescription: 'Описание транзакции',
                 attachedFiles: 'Прикрепленные файлы',
