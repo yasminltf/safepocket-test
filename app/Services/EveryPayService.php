@@ -341,19 +341,19 @@ class EveryPayService
             'payment_reference' => $paymentData['payment_reference'],
         ];
 
-        Log::info('complete payment : getting token from payment status request');
-        $paymentStatus = $this->getPaymentStatus($paymentData['payment_reference'], $paymentData['api_username']);
-        Log::info('complete payment : result is ', $paymentStatus);
+//        Log::info('complete payment : getting token from payment status request');
+//        $paymentStatus = $this->getPaymentStatus($paymentData['payment_reference'], $paymentData['api_username']);
+//        Log::info('complete payment : result is ', $paymentStatus);
+//
+//        if (!$paymentStatus['success'])
+//        {
+//            Log::error('complete payment : payment status unsuccessful', $paymentStatus);
+//            return $paymentStatus;
+//        }
 
-        if (!$paymentStatus['success'])
-        {
-            Log::error('complete payment : payment status unsuccessful', $paymentStatus);
-            return $paymentStatus;
-        }
-
-        $body['token_details']['token'] = $paymentStatus['cc_details']['token'];
-
-        Log::info('complete payment : assigned payment status. body is', $body);
+//        $body['token_details']['token'] = $paymentStatus['cc_details']['token'];
+//
+//        Log::info('complete payment : assigned payment status. body is', $body);
 
         try {
             $response = Http::withBasicAuth($this->username, $this->password)
@@ -370,7 +370,7 @@ class EveryPayService
 
             else
             {
-                Log::error('complete payment : request was unsuccessful');
+                Log::error('complete payment : request was unsuccessful. body is', $body);
 
                 return [
                     'error'  => 'failed while trying to connect to payment gateway',
