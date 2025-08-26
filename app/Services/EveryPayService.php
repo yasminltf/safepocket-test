@@ -228,13 +228,18 @@ class EveryPayService
      * Get payment status
      *
      * @param string $paymentReference
+     * @param string $apiUsername
      * @return array
      */
-    public function getPaymentStatus(string $paymentReference)
+    public function getPaymentStatus(string $paymentReference, string $apiUsername)
     {
         try {
             $response = Http::withBasicAuth($this->username, $this->password)
-                ->get($this->baseUrl . '/payments/' . $paymentReference);
+                ->get($this->baseUrl . '/payments/' . $paymentReference,
+                    [
+                        'api_username' => $apiUsername
+                    ]
+                );
 
             if ($response->successful()) {
                 return [
@@ -337,7 +342,7 @@ class EveryPayService
         ];
 
         Log::info('complete payment : getting token from payment status request');
-        $paymentStatus = $this->getPaymentStatus($paymentData['payment_reference']);
+        $paymentStatus = $this->getPaymentStatus($paymentData['payment_reference'], $paymentData['api_username']);
         Log::info('complete payment : result is ', $paymentStatus);
 
         if (!$paymentStatus['success'])
