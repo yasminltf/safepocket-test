@@ -645,6 +645,26 @@ class TransactionController extends Controller
     public function replicate($referenceCode)
     {
         $user = Auth::user();
+        
+        // Check if user can create a new transaction (including transaction limit check)
+        if (!$user->canCreateNewTransaction()) {
+            $requirements = $user->getTransactionCreationRequirements();
+            
+            if (in_array('transaction_limit_reached', $requirements['missing_requirements'])) {
+                $maxTransactions = $requirements['max_open_transactions'];
+                $currentCount = $requirements['current_open_transactions'];
+                
+                return redirect()->route('transaction.index')->with('error', "You have reached your maximum number of open transactions ({$maxTransactions}). You currently have {$currentCount} open transactions. Please complete existing transactions first.");
+            }
+            
+            return redirect()->route('transaction.index')->with('error', 'You are not eligible to create transactions. Please complete your profile and verification requirements first.');
+        }
+
+        // Check if user can create transaction
+        if (!$user->canCreateTransaction()) {
+            return redirect()->route('transaction.index')->with('error', 'You are not eligible to create transactions. Please complete your profile and verification requirements first.');
+        }
+        
         $transaction = \App\Models\Transaction::with([
             'product.category',
             'buyer',

@@ -9,6 +9,7 @@ import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirma
 import TransactionFilesPopup from '@/Components/Popups/Transaction/TransactionFilesPopup.vue';
 import OpenDisputeModal from '@/Components/Modals/OpenDisputeModal.vue';
 import TransactionHistoryModal from '@/Components/Modals/TransactionHistoryModal.vue';
+import CreateTransactionModal from '@/Components/CreateTransactionModal.vue';
 import { ref, onMounted, onUnmounted, watch, computed } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -43,6 +44,7 @@ const showDeliveryConfirmation = ref(false);
 const showFilesPopup = ref(false);
 const showOpenDisputeModal = ref(false);
 const showTransactionHistory = ref(false);
+const showCreateTransactionModal = ref(false);
 const deliveryConfirmationPopup = ref(null);
 
 // Toggle main expansion
@@ -115,14 +117,30 @@ const editTransaction = (event) => {
     router.visit(route('transaction.edit', props.transaction.reference_code));
 };
 
-const replicateTransaction = (event) => {
+const replicateTransaction = async (event) => {
     if (event) {
         event.preventDefault();
         event.stopPropagation();
     }
 
-    // Navigate to replicate page using Inertia router
-    router.visit(route('transaction.replicate', props.transaction.reference_code));
+    try {
+        // Check transaction limits before navigating
+        const response = await axios.get('/api/user/transaction-limits');
+        const requirements = response.data;
+        
+        if (!requirements.can_create) {
+            // User cannot create transactions, show modal
+            showCreateTransactionModal.value = true;
+            return;
+        }
+        
+        // User can create transactions, navigate to replicate page
+        router.visit(route('transaction.replicate', props.transaction.reference_code));
+    } catch (error) {
+        console.error('Error checking transaction limits:', error);
+        // Fallback: navigate anyway and let backend handle the error
+        router.visit(route('transaction.replicate', props.transaction.reference_code));
+    }
 };
 
 const closeTransaction = () => {
@@ -669,6 +687,12 @@ const getStatusIcon = (status) => {
             :show="showTransactionHistory"
             :transaction-id="transaction.reference_code || transaction.id"
             @close="showTransactionHistory = false"
+        />
+
+        <!-- Create Transaction Modal (for limits) -->
+        <CreateTransactionModal
+            :show="showCreateTransactionModal"
+            @close="showCreateTransactionModal = false"
         />
     </div>
 </template>
