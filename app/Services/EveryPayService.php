@@ -155,7 +155,7 @@ class EveryPayService
      */
     protected function generateOrderReference()
     {
-        return 'SP-' . time() . '-' . Str::random(8);
+        return 'SP-DEP' . time() . '-' . Str::random(8);
     }
 
     /**
@@ -341,19 +341,19 @@ class EveryPayService
             'payment_reference' => $paymentData['payment_reference'],
         ];
 
-//        Log::info('complete payment : getting token from payment status request');
-//        $paymentStatus = $this->getPaymentStatus($paymentData['payment_reference'], $paymentData['api_username']);
-//        Log::info('complete payment : result is ', $paymentStatus);
-//
-//        if (!$paymentStatus['success'])
-//        {
-//            Log::error('complete payment : payment status unsuccessful', $paymentStatus);
-//            return $paymentStatus;
-//        }
+        Log::info('complete payment : getting token from payment status request');
+        $paymentStatus = $this->getPaymentStatus($paymentData['payment_reference'], $paymentData['api_username']);
+        Log::info('complete payment : result is ', $paymentStatus);
 
-//        $body['token_details']['token'] = $paymentStatus['cc_details']['token'];
-//
-//        Log::info('complete payment : assigned payment status. body is', $body);
+        if (!$paymentStatus['success'])
+        {
+            Log::error('complete payment : payment status unsuccessful', $paymentStatus);
+            return $paymentStatus;
+        }
+
+        $body['token_details']['token'] = $paymentStatus['cc_details']['token'];
+
+        Log::info('complete payment : assigned payment status. body is', $body);
 
         try {
             $response = Http::withBasicAuth($this->username, $this->password)
@@ -385,6 +385,60 @@ class EveryPayService
             return [
                 'error'  => 'failed while trying to connect to payment gateway',
                 'status' => 500
+            ];
+        }
+    }
+
+    public function initiateOneOffPayment(string $amount): array
+    {
+        $orderReference = $this->generateOrderReference();
+
+        $body = [
+            'account_name'      => 'EUR3D1',
+            'nonce'             => $this->generateNonce(),
+            'timestamp'         => Carbon::now()->toISOString(),
+            'amount'            => $amount,
+            'order_reference'   => $orderReference,
+            'customer_url'      => route('wallet.deposit.everypay.callback'),
+            'api_username'      => '09972fe9ef24502f'
+        ];
+
+        try {
+            Log::info('initializing one-off payment for order['.$orderReference.'] with request body : ', $body);
+            $response = Http::withBasicAuth($this->username, $this->password)
+                ->post($this->baseUrl.'/payments/oneoff', $body);
+
+            $responseData = $response->json();
+
+            Log::info('response of one-off payment for order['.$orderReference.'] : ', $responseData);
+
+            if ($response->successful())
+            {
+                return [
+                    'success'       => true,
+                    'data'          => $responseData,
+                    'redirect_url'  => $responseData['payment_link']
+                ];
+            }
+
+            else
+            {
+                Log::error('one-off payment for order['.$orderReference.'] failed. data : ', $responseData);
+
+                return [
+                    'success' => false,
+                    'error'   => 'payment initiation failed',
+                    'status'  => $response->status()
+                ];
+            }
+        } catch (Exception $exception)
+        {
+            Log::error('exception while trying to initialize one-off payment : '.$exception->getMessage());
+
+            return [
+                'success' => false,
+                'error'   => 'payment initiation failed',
+                'status'  => 500
             ];
         }
     }

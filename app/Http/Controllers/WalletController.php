@@ -609,10 +609,11 @@ class WalletController extends Controller
 
             $everyPayService = new EveryPayService();
 
-            $result = $everyPayService->initiateCITPayment([
-                'amount' => $validated['amount'],
-                'order_reference' => 'SP-DEP-' . time() . '-' . Str::random(8)
-            ]);
+//            $result = $everyPayService->initiateCITPayment([
+//                'amount' => $validated['amount'],
+//                'order_reference' => 'SP-DEP-' . time() . '-' . Str::random(8)
+//            ]);
+            $result = $everyPayService->initiateOneOffPayment($validated['amount']);
 
             if (!$result['success']) {
                 return response()->json([
