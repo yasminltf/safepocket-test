@@ -204,19 +204,47 @@
                     <h3 class="text-lg font-medium text-gray-900">Admin Actions</h3>
                 </div>
                 <div class="p-6 space-y-4">
+                    {{-- Payment Status Indicator --}}
+                    <div class="mb-4 p-3 rounded-md {{ $buyerHasPaid ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200' }}">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                @if($buyerHasPaid)
+                                    <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                    </svg>
+                                @else
+                                    <svg class="h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                                    </svg>
+                                @endif
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium {{ $buyerHasPaid ? 'text-green-800' : 'text-red-800' }}">
+                                    @if($buyerHasPaid)
+                                        Buyer has paid €{{ number_format($buyerPaymentAmount, 2) }}
+                                    @else
+                                        Buyer has not made payment
+                                    @endif
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
                     <button wire:click="openCancelModal" 
                         class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
                         Cancel Transaction
                     </button>
                     
                     <button wire:click="openRefundModal" 
-                        class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500">
-                        Process Refund
+                        {{ !$buyerHasPaid ? 'disabled' : '' }}
+                        class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white {{ $buyerHasPaid ? 'bg-yellow-600 hover:bg-yellow-700' : 'bg-gray-400 cursor-not-allowed' }} focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500">
+                        Process Refund {{ !$buyerHasPaid ? '(Payment Required)' : '' }}
                     </button>
                     
                     <button wire:click="openCompleteModal" 
-                        class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
-                        Mark Complete
+                        {{ !$buyerHasPaid ? 'disabled' : '' }}
+                        class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white {{ $buyerHasPaid ? 'bg-green-600 hover:bg-green-700' : 'bg-gray-400 cursor-not-allowed' }} focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                        Mark Complete {{ !$buyerHasPaid ? '(Payment Required)' : '' }}
                     </button>
                     
                     <button wire:click="openCloseDisputeModal" 
@@ -334,10 +362,14 @@
                                     <div class="mt-2 space-y-3">
                                         <div>
                                             <label class="block text-sm font-medium text-gray-700">Refund Amount (€)</label>
+                                            @if($buyerHasPaid)
+                                                <p class="text-sm text-gray-500 mt-1">Maximum refund amount: €{{ number_format($buyerPaymentAmount, 2) }}</p>
+                                            @endif
                                             <input 
                                                 type="number" 
                                                 step="0.01" 
                                                 min="0"
+                                                max="{{ $buyerPaymentAmount }}"
                                                 wire:model="refundAmount" 
                                                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500">
                                             @error('refundAmount') 

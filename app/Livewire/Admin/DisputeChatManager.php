@@ -8,8 +8,10 @@ use App\Models\Transaction;
 use App\Models\Message;
 use App\Models\User;
 use App\Models\Notification;
+use App\Models\WalletTransaction;
 use App\TransactionStatus;
 use App\Services\TransactionHistoryService;
+use App\Services\CommissionService;
 use App\Mail\AdminJoinedDisputeMail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -43,6 +45,10 @@ class DisputeChatManager extends Component
     public $completionNotes = '';
     public $closeDisputeReason = '';
 
+    // Payment status
+    public $buyerHasPaid = false;
+    public $buyerPaymentAmount = 0;
+
     public function mount($disputeId)
     {
         $this->dispute = Dispute::with([
@@ -56,8 +62,28 @@ class DisputeChatManager extends Component
         
         $this->transaction = $this->dispute->transaction;
         $this->adminNotes = $this->dispute->admin_notes ?? '';
+        $this->checkBuyerPaymentStatus();
         $this->loadMessages();
         $this->assignToCurrentAdmin();
+    }
+
+    protected function checkBuyerPaymentStatus()
+    {
+        // Check if the transaction has been paid by checking payment_completed_at or wallet transactions
+        $this->buyerHasPaid = $this->transaction->payment_completed_at !== null;
+        
+        if ($this->buyerHasPaid) {
+            // Get the payment amount from wallet transactions
+            $buyerPayment = WalletTransaction::where('related_transaction_id', $this->transaction->id)
+                ->where('user_id', $this->transaction->buyer_id)
+                ->where('type', 'transaction_payment')
+                ->where('status', 'completed')
+                ->first();
+            
+            $this->buyerPaymentAmount = $buyerPayment ? abs($buyerPayment->amount) : 0;
+        } else {
+            $this->buyerPaymentAmount = 0;
+        }
     }
 
     public function loadMessages()
@@ -192,35 +218,72 @@ class DisputeChatManager extends Component
 
     public function processRefund()
     {
+        // Check if buyer has paid
+        if (!$this->buyerHasPaid) {
+            session()->flash('error', 'Cannot process refund: Buyer has not made any payment for this transaction.');
+            return;
+        }
+
         $this->validate([
-            'refundAmount' => 'required|numeric|min:0',
+            'refundAmount' => 'required|numeric|min:0.01|max:' . $this->buyerPaymentAmount,
             'refundReason' => 'required|string|max:1000'
         ]);
 
         try {
             DB::transaction(function () {
+                $buyer = $this->transaction->buyer;
+                $refundAmount = (float) $this->refundAmount;
+
+                // Credit buyer's wallet
+                $buyerBalanceBefore = $buyer->balance ?? 0;
+                $buyerBalanceAfter = $buyerBalanceBefore + $refundAmount;
+                $buyer->balance = $buyerBalanceAfter;
+                $buyer->save();
+
+                // Create wallet transaction record for buyer refund
+                $refundWalletTransaction = WalletTransaction::create([
+                    'user_id' => $buyer->id,
+                    'type' => 'transaction_refund',
+                    'amount' => $refundAmount, // Positive for buyer (addition)
+                    'balance_before' => $buyerBalanceBefore,
+                    'balance_after' => $buyerBalanceAfter,
+                    'status' => 'completed',
+                    'description' => 'Refund for transaction #' . $this->transaction->reference_code . ' - ' . $this->transaction->product->title,
+                    'related_transaction_id' => $this->transaction->id,
+                    'metadata' => [
+                        'refund_reason' => $this->refundReason,
+                        'admin_id' => Auth::id(),
+                        'admin_name' => Auth::user()->name(),
+                        'original_payment_amount' => $this->buyerPaymentAmount
+                    ],
+                    'processed_at' => now()
+                ]);
+
                 // Update transaction status
                 $this->transaction->update([
                     'status' => TransactionStatus::REFUNDED->value
                 ]);
 
-                // Update dispute
+                // Update dispute status
                 $this->dispute->update([
                     'status' => 'resolved',
-                    'resolution' => "Refund processed by admin. Amount: €{$this->refundAmount}. Reason: {$this->refundReason}",
+                    'resolution' => "Refund processed by admin: €{$refundAmount}. Reason: {$this->refundReason}",
                 ]);
 
                 // Record in transaction history
                 TransactionHistoryService::recordRefunded(
                     $this->transaction,
-                    "Admin refund: €{$this->refundAmount}. Reason: {$this->refundReason}",
+                    "Admin refund: €{$refundAmount}. Reason: {$this->refundReason}",
                     Auth::user(),
                     request()
                 );
 
                 // Send system message
-                $this->createSystemMessage("Refund of €{$this->refundAmount} has been processed by admin. Reason: {$this->refundReason}");
+                $this->createSystemMessage("Refund of €{$refundAmount} has been processed by admin. Reason: {$this->refundReason}");
             });
+
+            // Send notifications and email to buyer
+            $this->sendRefundNotifications();
 
             $this->showRefundModal = false;
             session()->flash('message', 'Refund processed successfully.');
@@ -238,16 +301,54 @@ class DisputeChatManager extends Component
 
     public function markComplete()
     {
+        // Check if buyer has paid
+        if (!$this->buyerHasPaid) {
+            session()->flash('error', 'Cannot mark transaction as complete: Buyer has not made any payment for this transaction.');
+            return;
+        }
+
         $this->validate(['completionNotes' => 'nullable|string|max:1000']);
 
         try {
             DB::transaction(function () {
+                $seller = $this->transaction->seller;
+                
+                // Calculate seller payout using the same service as normal completion
+                $sellerPayout = CommissionService::calculateSellerPayout($this->transaction);
+                $sellerAmount = $sellerPayout['sellerReceives'];
+                
+                // Credit seller's wallet
+                $sellerBalanceBefore = $seller->balance ?? 0;
+                $sellerBalanceAfter = $sellerBalanceBefore + $sellerAmount;
+                $seller->balance = $sellerBalanceAfter;
+                $seller->save();
+
+                // Create wallet transaction record for seller
+                $sellerWalletTransaction = WalletTransaction::create([
+                    'user_id' => $seller->id,
+                    'type' => 'payment_received',
+                    'amount' => $sellerAmount, // Positive for seller (addition)
+                    'balance_before' => $sellerBalanceBefore,
+                    'balance_after' => $sellerBalanceAfter,
+                    'status' => 'completed',
+                    'description' => 'Payment received for transaction #' . $this->transaction->reference_code . ' - ' . $this->transaction->product->title . ' (Completed by admin)',
+                    'related_transaction_id' => $this->transaction->id,
+                    'metadata' => [
+                        'seller_payout' => $sellerPayout,
+                        'admin_completion' => true,
+                        'admin_id' => Auth::id(),
+                        'admin_name' => Auth::user()->name(),
+                        'admin_notes' => $this->completionNotes
+                    ],
+                    'processed_at' => now()
+                ]);
+
                 // Update transaction status to delivered (final status)
                 $this->transaction->update([
                     'status' => TransactionStatus::DELIVERED->value
                 ]);
 
-                // Update dispute
+                // Update dispute status
                 $this->dispute->update([
                     'status' => 'resolved',
                     'resolution' => 'Transaction marked as complete by admin. ' . ($this->completionNotes ? "Notes: {$this->completionNotes}" : ''),
@@ -258,18 +359,21 @@ class DisputeChatManager extends Component
                     $this->transaction,
                     'completed_by_admin',
                     'Transaction marked complete by admin: ' . ($this->completionNotes ?: 'No additional notes'),
-                    ['admin_notes' => $this->completionNotes],
+                    ['admin_notes' => $this->completionNotes, 'seller_payout' => $sellerAmount],
                     Auth::user(),
                     request()
                 );
 
                 // Send system message
-                $message = "Transaction has been marked as complete by admin.";
+                $message = "Transaction has been marked as complete by admin. Seller has been paid €{$sellerAmount}.";
                 if ($this->completionNotes) {
                     $message .= " Notes: {$this->completionNotes}";
                 }
                 $this->createSystemMessage($message);
             });
+
+            // Send notifications to seller
+            $this->sendCompletionNotifications();
 
             $this->showCompleteModal = false;
             session()->flash('message', 'Transaction marked as complete successfully.');
@@ -450,6 +554,87 @@ class DisputeChatManager extends Component
                     'reason' => $this->closeDisputeReason,
                 ],
                 'read' => false,
+            ]);
+        }
+    }
+
+    protected function sendRefundNotifications()
+    {
+        $admin = Auth::user();
+        $buyer = $this->transaction->buyer;
+        $refundAmount = (float) $this->refundAmount;
+        
+        // Create in-app notification for buyer
+        Notification::create([
+            'user_id' => $buyer->id,
+            'type' => 'refund_processed',
+            'title' => 'Refund Processed',
+            'message' => "Your refund of €{$refundAmount} for transaction #{$this->transaction->reference_code} has been processed by admin.",
+            'data' => [
+                'transaction_id' => $this->transaction->id,
+                'dispute_id' => $this->dispute->id,
+                'refund_amount' => $refundAmount,
+                'admin_name' => $admin->name(),
+                'reason' => $this->refundReason,
+            ],
+            'read' => false,
+        ]);
+
+        // Send email notification to buyer
+        try {
+            Mail::to($buyer->email)->send(new \App\Mail\TransactionRefundMail(
+                $this->transaction,
+                $buyer,
+                $admin,
+                $refundAmount,
+                $this->refundReason
+            ));
+        } catch (\Exception $e) {
+            Log::error('Failed to send refund email', [
+                'buyer_id' => $buyer->id,
+                'transaction_id' => $this->transaction->id,
+                'error' => $e->getMessage()
+            ]);
+        }
+    }
+
+    protected function sendCompletionNotifications()
+    {
+        $admin = Auth::user();
+        $seller = $this->transaction->seller;
+        $sellerPayout = CommissionService::calculateSellerPayout($this->transaction);
+        $sellerAmount = $sellerPayout['sellerReceives'];
+        
+        // Create in-app notification for seller
+        Notification::create([
+            'user_id' => $seller->id,
+            'type' => 'transaction_completed_by_admin',
+            'title' => 'Transaction Completed by Admin',
+            'message' => "Your transaction #{$this->transaction->reference_code} has been marked as complete by admin. You have received €{$sellerAmount}.",
+            'data' => [
+                'transaction_id' => $this->transaction->id,
+                'dispute_id' => $this->dispute->id,
+                'payout_amount' => $sellerAmount,
+                'admin_name' => $admin->name(),
+                'notes' => $this->completionNotes,
+            ],
+            'read' => false,
+        ]);
+
+        // Send email notification to seller
+        try {
+            Mail::to($seller->email)->send(new \App\Mail\TransactionCompletedByAdminMail(
+                $this->transaction,
+                $seller,
+                $admin,
+                $sellerAmount,
+                $this->completionNotes
+            ));
+        } catch (\Exception $e) {
+            Log::error('Failed to send transaction completion email', [
+                'seller_id' => $seller->id,
+                'transaction_id' => $this->transaction->id,
+                'error' => $e->getMessage()
             ]);
         }
     }
