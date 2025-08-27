@@ -105,10 +105,10 @@ Route::middleware(['auth', 'terms.accepted'])->group(function () {
     Route::get('/wallet/deposit', [WalletController::class, 'deposit'])->name('wallet.deposit');
     Route::post('/wallet/deposit', [WalletController::class, 'processDeposit'])->name('wallet.deposit.process');
     Route::post('/wallet/deposit/invoice', [WalletController::class, 'createInvoice'])->name('wallet.deposit.invoice');
-    
+
     // EveryPay payment routes
     Route::post('/wallet/deposit/everypay', [WalletController::class, 'initiateEveryPayPayment'])->name('wallet.deposit.everypay');
-    Route::post('/wallet/deposit/everypay/callback', [WalletController::class, 'everyPayCallback'])->name('wallet.deposit.everypay.callback');
+    Route::get('/wallet/deposit/everypay/callback', [WalletController::class, 'everyPayCallback'])->name('wallet.deposit.everypay.callback');
     Route::get('/wallet/deposit/everypay/success/{payment_reference}', [WalletController::class, 'everyPaySuccess'])->name('wallet.deposit.everypay.success');
     Route::get('/wallet/withdraw', [WalletController::class, 'withdraw'])->name('wallet.withdraw');
     Route::get('/wallet/withdraw/preview', [WalletController::class, 'preWithdraw'])->name('wallet.withdraw.preview');
