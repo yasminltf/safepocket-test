@@ -399,7 +399,7 @@ class EveryPayService
         $orderReference = $this->generateOrderReference();
 
         $body = [
-            'account_name'      => 'EUR3D1',
+            'account_name'      => $this->accountName,
             'nonce'             => $this->generateNonce(),
             'timestamp'         => Carbon::now()->toISOString(),
             'amount'            => $amount,
