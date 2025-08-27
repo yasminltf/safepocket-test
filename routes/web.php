@@ -149,6 +149,11 @@ Route::middleware(['auth', 'terms.accepted'])->group(function () {
     Route::get('/admin/shipping-receipts/{filePath}', [\App\Http\Controllers\Admin\FileController::class, 'getShippingReceipt'])
         ->name('admin.shipping.receipts.get')
         ->middleware('admin');
+    
+    // Admin dispute management route
+    Route::get('/admin/disputes/{disputeId}/manage-chat', [\App\Http\Controllers\Admin\DisputeChatController::class, 'show'])
+        ->name('admin.disputes.manage-chat')
+        ->middleware('admin');
 
     // Dispute routes
     Route::post('/transaction/{referenceCode}/dispute/open', [DisputeController::class, 'open'])->name('dispute.open');
