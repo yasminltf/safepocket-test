@@ -695,7 +695,25 @@ export default {
             invoiceSent: "Invoice has been sent to your email address: {email}",
             invoiceSuccess: "Deposit invoice created successfully!",
             invoiceFailed: "Failed to create invoice",
-            invoiceError: "An error occurred while creating the invoice."
+            invoiceError: "An error occurred while creating the invoice.",
+            paymentInitiated: "Payment initiated successfully!",
+            paymentFailed: "Payment failed",
+            paymentError: "An error occurred while processing payment",
+            everypaySuccess: {
+                title: "Payment Successful",
+                paymentReceived: "Payment Received!",
+                thankYou: "Thank you for your deposit. Your payment has been processed successfully.",
+                paymentDetails: "Payment Details",
+                amount: "Amount",
+                reference: "Reference",
+                status: "Status",
+                completed: "Completed",
+                date: "Date",
+                whatHappensNext: "What happens next?",
+                nextStepsDescription: "Your funds will be added to your wallet balance immediately. You can now use these funds for transactions.",
+                goToWallet: "Go to Wallet",
+                goToDashboard: "Go to Dashboard"
+            }
         },
         withdraw: {
             title: "Withdraw",

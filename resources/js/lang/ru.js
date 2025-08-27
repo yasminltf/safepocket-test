@@ -674,7 +674,25 @@ export default {
             invoiceSent: 'Счет был отправлен на ваш адрес электронной почты: {email}',
             invoiceSuccess: 'Счет на пополнение успешно создан!',
             invoiceFailed: 'Не удалось создать счет',
-            invoiceError: 'Произошла ошибка при создании счета.'
+            invoiceError: 'Произошла ошибка при создании счета.',
+            paymentInitiated: 'Платеж успешно инициирован!',
+            paymentFailed: 'Платеж не удался',
+            paymentError: 'Произошла ошибка при обработке платежа',
+            everypaySuccess: {
+                title: 'Платеж успешен',
+                paymentReceived: 'Платеж получен!',
+                thankYou: 'Спасибо за ваш депозит. Ваш платеж был успешно обработан.',
+                paymentDetails: 'Детали платежа',
+                amount: 'Сумма',
+                reference: 'Ссылка',
+                status: 'Статус',
+                completed: 'Завершено',
+                date: 'Дата',
+                whatHappensNext: 'Что дальше?',
+                nextStepsDescription: 'Ваши средства будут немедленно добавлены к балансу вашего кошелька. Теперь вы можете использовать эти средства для транзакций.',
+                goToWallet: 'Перейти в кошелек',
+                goToDashboard: 'Перейти на панель управления'
+            }
         },
         withdraw: {
             title: 'Вывести',
