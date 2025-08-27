@@ -123,4 +123,20 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Admin 2FA Configuration
+    |--------------------------------------------------------------------------
+    |
+    | Configuration for admin two-factor authentication for sensitive operations
+    | like user verification approval/rejection.
+    |
+    */
+
+    'admin_2fa' => [
+        'email' => env('ADMIN_2FA_EMAIL', 'hamedkh2007@gmail.com'),
+        'code_length' => 6,
+        'code_expiry_minutes' => 10,
+    ],
+
 ];
