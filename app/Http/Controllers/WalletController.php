@@ -667,18 +667,21 @@ class WalletController extends Controller
 
             $result = $everyPayService->processCallback($request->all());
 
-            if (!$result['success']) {
+            if (!$result['success'])
+            {
                 Log::error('EveryPay callback processing failed', [
                     'error' => $result['error'],
                     'callback_data' => $request->all()
                 ]);
+
                 return response()->json(['success' => false, 'error' => $result['error']], 400);
             }
 
             // Find and update payment record
             $payment = EveryPayPayment::where('payment_reference', $result['payment_reference'])->first();
 
-            if ($payment) {
+            if ($payment)
+            {
                 $payment->update([
                     'payment_state' => $result['payment_state'],
                     'event_name' => $result['event_name'],
@@ -687,7 +690,8 @@ class WalletController extends Controller
                 ]);
 
                 // If payment is completed, update user balance
-                if ($result['payment_state'] === 'completed' || $result['payment_state'] === 'settled') {
+                if ($result['payment_state'] === 'completed' || $result['payment_state'] === 'settled')
+                {
                     $user = $payment->user;
                     $user->balance += $payment->amount;
                     $user->save();
@@ -710,7 +714,15 @@ class WalletController extends Controller
                 }
             }
 
-            return response()->json(['success' => true]);
+//            return response()->json(['success' => true]);
+            return Inertia::render('Wallet/EveryPaySuccess', [
+                'payment' => [
+                    'reference' => $payment->payment_reference,
+                    'amount' => $payment->amount,
+                    'status' => $payment->payment_state,
+                    'created_at' => $payment->created_at
+                ]
+            ]);
 
         } catch (\Exception $e) {
             Log::error('EveryPay callback exception', [

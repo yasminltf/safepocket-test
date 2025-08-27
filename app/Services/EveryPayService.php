@@ -228,20 +228,20 @@ class EveryPayService
      * Get payment status
      *
      * @param string $paymentReference
-     * @param string $apiUsername
      * @return array
      */
-    public function getPaymentStatus(string $paymentReference, string $apiUsername)
+    public function getPaymentStatus(string $paymentReference): array
     {
         try {
             $response = Http::withBasicAuth($this->username, $this->password)
                 ->get($this->baseUrl . '/payments/' . $paymentReference,
                     [
-                        'api_username' => $apiUsername
+                        'api_username' => $this->username
                     ]
                 );
 
-            if ($response->successful()) {
+            if ($response->successful())
+            {
                 return [
                     'success' => true,
                     'data' => $response->json()
@@ -279,22 +279,26 @@ class EveryPayService
     {
         try {
             $paymentReference = $callbackData['payment_reference'] ?? null;
-            $eventName = $callbackData['event_name'] ?? null;
+            $event_name = $callbackData['event_name'] ?? null;
             $orderReference = $callbackData['order_reference'] ?? null;
 
-            if (!$paymentReference || !$eventName) {
+            if (!$paymentReference)
+            {
                 Log::warning('EveryPay callback missing required data', $callbackData);
+
                 return ['success' => false, 'error' => 'Missing required callback data'];
             }
 
             // Get current payment status
             $statusResponse = $this->getPaymentStatus($paymentReference);
 
-            if (!$statusResponse['success']) {
+            if (!$statusResponse['success'])
+            {
                 Log::error('EveryPay callback failed to get payment status', [
                     'payment_reference' => $paymentReference,
                     'callback_data' => $callbackData
                 ]);
+
                 return $statusResponse;
             }
 
@@ -302,7 +306,7 @@ class EveryPayService
 
             Log::info('EveryPay callback processed', [
                 'payment_reference' => $paymentReference,
-                'event_name' => $eventName,
+                'payment_method' => $paymentData['payment_method'],
                 'payment_state' => $paymentData['payment_state'] ?? 'unknown'
             ]);
 
@@ -310,7 +314,8 @@ class EveryPayService
                 'success' => true,
                 'payment_reference' => $paymentReference,
                 'order_reference' => $orderReference,
-                'event_name' => $eventName,
+                'event_name' => $event_name ?? 'unknown',
+                'payment_method' => $paymentData['payment_method'],
                 'payment_state' => $paymentData['payment_state'] ?? 'unknown',
                 'amount' => $paymentData['standing_amount'] ?? 0,
                 'payment_data' => $paymentData
@@ -342,7 +347,7 @@ class EveryPayService
         ];
 
         Log::info('complete payment : getting token from payment status request');
-        $paymentStatus = $this->getPaymentStatus($paymentData['payment_reference'], $paymentData['api_username']);
+        $paymentStatus = $this->getPaymentStatus($paymentData['payment_reference']);
         Log::info('complete payment : result is ', $paymentStatus);
 
         if (!$paymentStatus['success'])
