@@ -51,6 +51,82 @@
         </div>
     </div>
 
+    {{-- Transaction Steps --}}
+    <div class="bg-white shadow-sm rounded-lg border">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-lg font-semibold text-gray-900">Transaction Progress</h2>
+        </div>
+        <div class="p-6">
+            <div class="relative">
+                @foreach($transactionSteps as $index => $step)
+                    <div class="flex items-start space-x-4 {{ $index > 0 ? 'mt-6' : '' }}">
+                        {{-- Step Icon --}}
+                        <div class="flex-shrink-0 relative">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center
+                                @if($step['completed']) 
+                                    bg-green-100 text-green-600
+                                @elseif($step['pending']) 
+                                    bg-yellow-100 text-yellow-600
+                                @else 
+                                    bg-gray-100 text-gray-400
+                                @endif">
+                                @if($step['completed'])
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                @elseif($step['pending'])
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                @else
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
+                                    </svg>
+                                @endif
+                            </div>
+                            
+                            {{-- Connection Line --}}
+                            @if($index < count($transactionSteps) - 1)
+                                <div class="absolute top-8 left-4 w-0.5 h-6 transform -translate-x-0.5
+                                    @if($step['completed']) 
+                                        bg-green-200
+                                    @else 
+                                        bg-gray-200
+                                    @endif"></div>
+                            @endif
+                        </div>
+
+                        {{-- Step Content --}}
+                        <div class="flex-1 min-w-0 pb-6">
+                            <div class="flex items-center space-x-2">
+                                <h3 class="text-sm font-medium 
+                                    @if($step['completed']) 
+                                        text-green-600
+                                    @elseif($step['pending']) 
+                                        text-yellow-600
+                                    @else 
+                                        text-gray-400
+                                    @endif">
+                                    {{ $step['name'] }}
+                                </h3>
+                                @if($step['completed'])
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
+                                        Completed
+                                    </span>
+                                @elseif($step['pending'])
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800">
+                                        Pending
+                                    </span>
+                                @endif
+                            </div>
+                            <p class="text-sm text-gray-500 mt-1">{{ $step['description'] }}</p>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {{-- Chat Area --}}
         <div class="lg:col-span-2">
@@ -60,7 +136,7 @@
                 </div>
                 
                 {{-- Messages Container --}}
-                <div class="h-96 overflow-y-auto p-4 space-y-4" wire:poll.5s="refreshMessages">
+                <div id="messages-container" class="h-96 overflow-y-auto p-4 space-y-4" wire:poll.5s="refreshMessages">
                     @forelse($messages as $message)
                         <div class="flex {{ $message['is_admin_message'] ? 'justify-end' : 'justify-start' }}">
                             <div class="max-w-xs lg:max-w-md">
@@ -100,9 +176,10 @@
                         <div class="flex-1">
                             <textarea 
                                 wire:model="newMessage" 
-                                placeholder="Type your message as admin..."
+                                placeholder="Type your message as admin... (Press Enter to send, Shift+Enter for new line)"
                                 rows="3"
                                 class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 resize-none"
+                                onkeydown="handleEnterKey(event, this)"
                                 required></textarea>
                             @error('newMessage') 
                                 <span class="text-red-500 text-sm">{{ $message }}</span> 
@@ -142,9 +219,9 @@
                         Mark Complete
                     </button>
                     
-                    <button wire:click="openEditModal" 
+                    <button wire:click="openCloseDisputeModal" 
                         class="w-full inline-flex justify-center items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                        Edit Transaction
+                        Close Dispute
                     </button>
                 </div>
             </div>
@@ -341,88 +418,43 @@
         </div>
     @endif
 
-    {{-- Edit Transaction Modal --}}
-    @if($showEditModal)
+    {{-- Close Dispute Modal --}}
+    @if($showCloseDisputeModal)
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity z-50">
             <div class="fixed inset-0 z-10 overflow-y-auto">
                 <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-                    <div class="relative transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-2xl">
+                    <div class="relative transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg">
                         <div class="bg-white px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
                             <div class="sm:flex sm:items-start">
                                 <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-blue-100 sm:mx-0 sm:h-10 sm:w-10">
                                     <svg class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
                                 </div>
                                 <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left w-full">
-                                    <h3 class="text-base font-semibold leading-6 text-gray-900">Edit Transaction</h3>
-                                    <div class="mt-4 space-y-4">
-                                        <div class="grid grid-cols-2 gap-4">
-                                            <div>
-                                                <label class="block text-sm font-medium text-gray-700">Buyer</label>
-                                                <select wire:model="editData.buyer_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                                                    <option value="">Select Buyer</option>
-                                                    @foreach($users as $user)
-                                                        <option value="{{ $user->id }}">{{ $user->first_name }} {{ $user->last_name }} ({{ $user->email }})</option>
-                                                    @endforeach
-                                                </select>
-                                                @error('editData.buyer_id') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
-                                            </div>
-                                            <div>
-                                                <label class="block text-sm font-medium text-gray-700">Seller</label>
-                                                <select wire:model="editData.seller_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                                                    <option value="">Select Seller</option>
-                                                    @foreach($users as $user)
-                                                        <option value="{{ $user->id }}">{{ $user->first_name }} {{ $user->last_name }} ({{ $user->email }})</option>
-                                                    @endforeach
-                                                </select>
-                                                @error('editData.seller_id') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
-                                            </div>
-                                        </div>
-                                        
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-700">Delivery Address</label>
-                                            <textarea wire:model="editData.delivery_address" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
-                                            @error('editData.delivery_address') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
-                                        </div>
-                                        
-                                        <div class="grid grid-cols-2 gap-4">
-                                            <div>
-                                                <label class="block text-sm font-medium text-gray-700">Shipping Company</label>
-                                                <select wire:model="editData.shipping_company_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                                                    <option value="">Select Company</option>
-                                                    @foreach($shippingCompanies as $company)
-                                                        <option value="{{ $company->id }}">{{ $company->name }}</option>
-                                                    @endforeach
-                                                </select>
-                                                @error('editData.shipping_company_id') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
-                                            </div>
-                                            <div>
-                                                <label class="block text-sm font-medium text-gray-700">Shipping Paid By</label>
-                                                <select wire:model="editData.shipping_cost_on" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                                                    <option value="">Select</option>
-                                                    <option value="buyer">Buyer</option>
-                                                    <option value="seller">Seller</option>
-                                                </select>
-                                                @error('editData.shipping_cost_on') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
-                                            </div>
-                                        </div>
-                                        
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-700">Tracking Number</label>
-                                            <input type="text" wire:model="editData.tracking_number" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                                            @error('editData.tracking_number') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
-                                        </div>
+                                    <h3 class="text-base font-semibold leading-6 text-gray-900">Close Dispute</h3>
+                                    <div class="mt-2">
+                                        <p class="text-sm text-gray-500">
+                                            This will close the dispute and restore the transaction to its previous status. Please provide a reason:
+                                        </p>
+                                        <textarea 
+                                            wire:model="closeDisputeReason" 
+                                            placeholder="Reason for closing the dispute..."
+                                            rows="3"
+                                            class="mt-3 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
+                                        @error('closeDisputeReason') 
+                                            <span class="text-red-500 text-sm">{{ $message }}</span> 
+                                        @enderror
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
-                            <button wire:click="updateTransaction" type="button" class="inline-flex w-full justify-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 sm:ml-3 sm:w-auto">
-                                Update Transaction
+                            <button wire:click="closeDispute" type="button" class="inline-flex w-full justify-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 sm:ml-3 sm:w-auto">
+                                Close Dispute
                             </button>
-                            <button wire:click="closeModal('showEditModal')" type="button" class="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto">
-                                Close
+                            <button wire:click="closeModal('showCloseDisputeModal')" type="button" class="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto">
+                                Cancel
                             </button>
                         </div>
                     </div>
@@ -446,6 +478,43 @@
 </div>
 
 <script>
+    // Auto-scroll chat to bottom
+    function scrollToBottom() {
+        const container = document.getElementById('messages-container');
+        if (container) {
+            container.scrollTop = container.scrollHeight;
+        }
+    }
+    
+    // Handle Enter key for sending messages
+    function handleEnterKey(event, textarea) {
+        if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            // Trigger the Livewire sendMessage method
+            const form = textarea.closest('form');
+            if (form) {
+                form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+            }
+        }
+    }
+    
+    // Auto-scroll on page load and when new messages arrive
+    document.addEventListener('DOMContentLoaded', function() {
+        scrollToBottom();
+    });
+    
+    // Auto-scroll after Livewire updates
+    document.addEventListener('livewire:updated', function() {
+        scrollToBottom();
+    });
+    
+    // Auto-scroll after polling updates
+    Livewire.hook('message.processed', (message, component) => {
+        if (component.fingerprint.name === 'admin.dispute-chat-manager') {
+            setTimeout(scrollToBottom, 100);
+        }
+    });
+
     // Auto-hide flash messages
     setTimeout(() => {
         const flashMessages = document.querySelectorAll('[class*="fixed top-4 right-4"]');

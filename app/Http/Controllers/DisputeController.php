@@ -26,9 +26,9 @@ class DisputeController extends Controller
     public function show($transactionId)
     {
         $transaction = Transaction::with([
-            'product', 
-            'buyer', 
-            'seller', 
+            'product',
+            'buyer',
+            'seller',
             'creator',
             'dispute.initiatedBy',
             'dispute.assignedAdmin'
@@ -73,7 +73,7 @@ class DisputeController extends Controller
 
         // Prepare chat data
         $otherParty = $transaction->buyer_id === $user->id ? $transaction->seller : $transaction->buyer;
-        
+
         $chat = [
             'id' => $transaction->id,
             'transaction_id' => $transaction->id,
@@ -143,7 +143,7 @@ class DisputeController extends Controller
         }
 
         // Check if dispute already exists and is active (not cancelled)
-        if ($transaction->dispute && $transaction->dispute->status !== 'cancelled') {
+        if ($transaction->dispute && ($transaction->dispute->status !== 'cancelled' && $transaction->dispute->status !== 'resolved')) {
             return response()->json([
                 'success' => false,
                 'message' => 'A dispute already exists for this transaction.'
@@ -154,7 +154,7 @@ class DisputeController extends Controller
             DB::beginTransaction();
 
             // If there's a cancelled dispute, update it; otherwise create a new one
-            if ($transaction->dispute && $transaction->dispute->status === 'cancelled') {
+            if ($transaction->dispute && ($transaction->dispute->status === 'cancelled' || $transaction->dispute->status === 'resolved')) {
                 $dispute = $transaction->dispute;
                 $dispute->update([
                     'initiated_by' => $user->id,
@@ -212,7 +212,7 @@ class DisputeController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error opening dispute: ' . $e->getMessage());
-            
+
             return response()->json([
                 'success' => false,
                 'message' => 'An error occurred while opening the dispute.'
@@ -295,7 +295,7 @@ class DisputeController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error cancelling dispute: ' . $e->getMessage());
-            
+
             return response()->json([
                 'success' => false,
                 'message' => 'An error occurred while cancelling the dispute.'
@@ -342,7 +342,7 @@ class DisputeController extends Controller
                     ->where('is_admin_message', true)
                     ->where('sender_id', $user->id)
                     ->count();
-                
+
                 if ($existingAdminMessages === 0) {
                     $isFirstAdminMessage = true;
                 }
@@ -387,7 +387,7 @@ class DisputeController extends Controller
 
         } catch (\Exception $e) {
             Log::error('Error sending dispute message: ' . $e->getMessage());
-            
+
             return response()->json([
                 'success' => false,
                 'message' => 'An error occurred while sending the message.'
@@ -440,18 +440,18 @@ class DisputeController extends Controller
                     $extension = $file->getClientOriginalExtension();
                     $nameWithoutExt = pathinfo($originalName, PATHINFO_FILENAME);
                     $uniqueName = $nameWithoutExt . '_' . time() . '_' . uniqid() . '.' . $extension;
-                    
+
                     // Store file in unified chat directory (same as regular chat)
                     $transactionDirectory = 'chat-files/transaction-' . $transaction->id;
                     $path = $file->storeAs($transactionDirectory, $uniqueName, 'hetzner');
-                    
+
                     $uploadedFiles[] = [
                         'name' => $originalName, // Keep original name for display
                         'path' => $path,
                         'size' => $file->getSize(),
                         'mime_type' => $file->getMimeType(),
                     ];
-                    
+
                     $filePaths[] = $path;
                 }
             }
@@ -460,7 +460,7 @@ class DisputeController extends Controller
             $filesData = json_encode($uploadedFiles);
             $fileCount = count($uploadedFiles);
             $filesList = implode(', ', array_column($uploadedFiles, 'name'));
-            
+
             $message = Message::create([
                 'transaction_id' => $transaction->id,
                 'dispute_id' => $dispute->id,
@@ -563,7 +563,7 @@ class DisputeController extends Controller
     {
         // Get the recipient (the other party in the transaction)
         $recipient = $transaction->buyer_id === $sender->id ? $transaction->seller : $transaction->buyer;
-        
+
         // Don't send notification if recipient is the same as sender (shouldn't happen, but safety check)
         if ($recipient->id === $sender->id) {
             return;
@@ -571,7 +571,7 @@ class DisputeController extends Controller
 
         // Truncate message for notification
         $truncatedMessage = $this->truncateMessage($message->content, 50);
-        
+
         // Create notification metadata
         $metadata = [
             'sender_id' => $sender->id,
@@ -599,7 +599,7 @@ class DisputeController extends Controller
     {
         // Get the recipient (the other party in the transaction)
         $recipient = $transaction->buyer_id === $sender->id ? $transaction->seller : $transaction->buyer;
-        
+
         // Don't send notification if recipient is the same as sender (shouldn't happen, but safety check)
         if ($recipient->id === $sender->id) {
             return;
@@ -631,7 +631,7 @@ class DisputeController extends Controller
     {
         // Get the recipient (the other party in the transaction)
         $recipient = $transaction->buyer_id === $sender->id ? $transaction->seller : $transaction->buyer;
-        
+
         // Don't send notification if recipient is the same as sender (shouldn't happen, but safety check)
         if ($recipient->id === $sender->id) {
             return;
@@ -664,7 +664,7 @@ class DisputeController extends Controller
         if (strlen($message) <= $length) {
             return $message;
         }
-        
+
         return substr($message, 0, $length) . '...';
     }
 
@@ -676,7 +676,7 @@ class DisputeController extends Controller
         $senderName = $metadata['sender_name'] ?? 'User';
         $message = $metadata['message'] ?? 'You have a new dispute message.';
         $productName = $metadata['product_name'] ?? 'Product';
-        
+
         $this->createNotification($user, [
             'type' => Notification::TYPE_DISPUTE_MESSAGE,
             'title' => "New dispute message from {$senderName}",
@@ -703,7 +703,7 @@ class DisputeController extends Controller
         $senderName = $metadata['sender_name'] ?? 'User';
         $reason = $metadata['reason'] ?? 'No reason specified.';
         $productName = $metadata['product_name'] ?? 'Product';
-        
+
         $this->createNotification($user, [
             'type' => Notification::TYPE_DISPUTE_OPENED,
             'title' => "New dispute opened by {$senderName}",
@@ -730,7 +730,7 @@ class DisputeController extends Controller
         $senderName = $metadata['sender_name'] ?? 'User';
         $reason = $metadata['reason'] ?? 'No reason specified.';
         $productName = $metadata['product_name'] ?? 'Product';
-        
+
         $this->createNotification($user, [
             'type' => Notification::TYPE_DISPUTE_CANCELLED,
             'title' => "Dispute cancelled by {$senderName}",

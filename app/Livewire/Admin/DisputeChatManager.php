@@ -7,10 +7,14 @@ use App\Models\Dispute;
 use App\Models\Transaction;
 use App\Models\Message;
 use App\Models\User;
+use App\Models\Notification;
 use App\TransactionStatus;
 use App\Services\TransactionHistoryService;
+use App\Mail\AdminJoinedDisputeMail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Validate;
 
@@ -30,14 +34,14 @@ class DisputeChatManager extends Component
     public $showCancelModal = false;
     public $showRefundModal = false;
     public $showCompleteModal = false;
-    public $showEditModal = false;
+    public $showCloseDisputeModal = false;
 
     // Modal form data
     public $cancelReason = '';
     public $refundAmount = '';
     public $refundReason = '';
     public $completionNotes = '';
-    public $editData = [];
+    public $closeDisputeReason = '';
 
     public function mount($disputeId)
     {
@@ -87,6 +91,12 @@ class DisputeChatManager extends Component
             
             // Send system message
             $this->createSystemMessage("Admin {$admin->name()} has joined the dispute chat.");
+            
+            // Send email notifications to both parties
+            $this->sendAdminJoinedEmails($admin);
+            
+            // Send app notifications to both parties
+            $this->sendAdminJoinedNotifications($admin);
         }
     }
 
@@ -269,62 +279,53 @@ class DisputeChatManager extends Component
         }
     }
 
-    public function openEditModal()
+    public function openCloseDisputeModal()
     {
-        $this->showEditModal = true;
-        $this->editData = [
-            'buyer_id' => $this->transaction->buyer_id,
-            'seller_id' => $this->transaction->seller_id,
-            'delivery_address' => $this->transaction->delivery_address,
-            'shipping_company_id' => $this->transaction->shipping_company_id,
-            'shipping_cost_on' => $this->transaction->shipping_cost_on,
-            'tracking_number' => $this->transaction->tracking_number,
-        ];
+        $this->showCloseDisputeModal = true;
+        $this->closeDisputeReason = '';
     }
 
-    public function updateTransaction()
+    public function closeDispute()
     {
-        $this->validate([
-            'editData.buyer_id' => 'required|exists:users,id',
-            'editData.seller_id' => 'required|exists:users,id|different:editData.buyer_id',
-            'editData.delivery_address' => 'nullable|string',
-            'editData.shipping_company_id' => 'nullable|exists:shipping_companies,id',
-            'editData.shipping_cost_on' => 'nullable|in:buyer,seller',
-            'editData.tracking_number' => 'nullable|string|max:255',
-        ]);
+        $this->validate(['closeDisputeReason' => 'required|string|max:1000']);
 
         try {
-            $changes = [];
-            $originalData = $this->transaction->toArray();
+            DB::transaction(function () {
+                // Update dispute status
+                $this->dispute->update([
+                    'status' => 'resolved',
+                    'resolution' => 'Dispute closed by admin: ' . $this->closeDisputeReason,
+                ]);
 
-            $this->transaction->update($this->editData);
-
-            // Track what changed
-            foreach ($this->editData as $key => $newValue) {
-                $oldValue = $originalData[$key] ?? null;
-                if ($oldValue != $newValue) {
-                    $changes[] = ucfirst(str_replace('_', ' ', $key)) . ": {$oldValue} → {$newValue}";
+                // Restore transaction to its previous status before dispute
+                if ($this->dispute->previous_status !== null) {
+                    $this->transaction->update([
+                        'status' => $this->dispute->previous_status
+                    ]);
                 }
-            }
 
-            if (!empty($changes)) {
                 // Record in transaction history
-                TransactionHistoryService::recordEdited(
+                TransactionHistoryService::record(
                     $this->transaction,
-                    $changes,
+                    'dispute_closed_by_admin',
+                    'Dispute closed by admin: ' . $this->closeDisputeReason,
+                    ['admin_reason' => $this->closeDisputeReason],
                     Auth::user(),
                     request()
                 );
 
                 // Send system message
-                $this->createSystemMessage("Transaction details updated by admin. Changes: " . implode(', ', $changes));
-            }
+                $this->createSystemMessage("Dispute has been closed by admin. Reason: {$this->closeDisputeReason}");
+            });
 
-            $this->showEditModal = false;
-            session()->flash('message', 'Transaction updated successfully.');
+            // Send notifications to both parties
+            $this->sendDisputeClosedNotifications();
+
+            $this->showCloseDisputeModal = false;
+            session()->flash('message', 'Dispute closed successfully.');
             $this->loadMessages();
         } catch (\Exception $e) {
-            session()->flash('error', 'Failed to update transaction: ' . $e->getMessage());
+            session()->flash('error', 'Failed to close dispute: ' . $e->getMessage());
         }
     }
 
@@ -333,7 +334,7 @@ class DisputeChatManager extends Component
         Message::create([
             'transaction_id' => $this->transaction->id,
             'dispute_id' => $this->dispute->id,
-            'sender_id' => null, // System message
+            'sender_id' => Auth::id(), // Use admin's ID for system messages
             'content' => $content,
             'type' => 'system',
             'is_admin_message' => true,
@@ -342,9 +343,165 @@ class DisputeChatManager extends Component
 
     protected function notifyUsers($message)
     {
-        // Here you would implement notifications to the buyer and seller
-        // This could be email notifications, push notifications, etc.
-        // For now, we'll just create a simple notification in the system
+        $admin = Auth::user();
+        
+        // Send notifications to both buyer and seller
+        $recipients = collect([$this->transaction->buyer, $this->transaction->seller])
+            ->filter() // Remove null values
+            ->unique('id'); // Ensure no duplicates
+            
+        // Debug: Log recipient count to ensure both parties are included
+        Log::info("Sending admin message notifications to {$recipients->count()} recipients", [
+            'dispute_id' => $this->dispute->id,
+            'recipients' => $recipients->pluck('id')->toArray()
+        ]);
+            
+        foreach ($recipients as $user) {
+            // Create in-app notification
+            Notification::create([
+                'user_id' => $user->id,
+                'type' => 'dispute_admin_message',
+                'title' => 'New Admin Message in Dispute',
+                'message' => "Admin {$admin->name()} sent a message in dispute #{$this->dispute->id}",
+                'data' => [
+                    'dispute_id' => $this->dispute->id,
+                    'transaction_id' => $this->transaction->id,
+                    'admin_name' => $admin->name(),
+                    'message_preview' => substr($message->content, 0, 100),
+                ],
+                'read' => false,
+            ]);
+        }
+    }
+    
+    protected function sendAdminJoinedEmails($admin)
+    {
+        $recipients = collect([$this->transaction->buyer, $this->transaction->seller])
+            ->filter() // Remove null values
+            ->unique('id'); // Ensure no duplicates
+            
+        foreach ($recipients as $user) {
+            try {
+                Mail::to($user->email)->send(new AdminJoinedDisputeMail(
+                    $user,
+                    $this->dispute,
+                    $this->transaction,
+                    $admin
+                ));
+            } catch (\Exception $e) {
+                Log::error('Failed to send admin joined email: ' . $e->getMessage());
+            }
+        }
+    }
+    
+    protected function sendAdminJoinedNotifications($admin)
+    {
+        $recipients = collect([$this->transaction->buyer, $this->transaction->seller])
+            ->filter() // Remove null values
+            ->unique('id'); // Ensure no duplicates
+            
+        // Debug: Log recipient count to ensure both parties are included for admin joined notifications
+        Log::info("Sending admin joined notifications to {$recipients->count()} recipients", [
+            'dispute_id' => $this->dispute->id,
+            'recipients' => $recipients->pluck('id')->toArray()
+        ]);
+            
+        foreach ($recipients as $user) {
+            // Create in-app notification
+            Notification::create([
+                'user_id' => $user->id,
+                'type' => 'dispute_admin_joined',
+                'title' => 'Admin Joined Your Dispute',
+                'message' => "Admin {$admin->name()} has joined dispute #{$this->dispute->id} and will help resolve the issue",
+                'data' => [
+                    'dispute_id' => $this->dispute->id,
+                    'transaction_id' => $this->transaction->id,
+                    'admin_name' => $admin->name(),
+                ],
+                'read' => false,
+            ]);
+        }
+    }
+
+    protected function sendDisputeClosedNotifications()
+    {
+        $admin = Auth::user();
+        $recipients = collect([$this->transaction->buyer, $this->transaction->seller])
+            ->filter() // Remove null values
+            ->unique('id'); // Ensure no duplicates
+            
+        // Debug: Log recipient count to ensure both parties are included for dispute closed notifications
+        Log::info("Sending dispute closed notifications to {$recipients->count()} recipients", [
+            'dispute_id' => $this->dispute->id,
+            'recipients' => $recipients->pluck('id')->toArray()
+        ]);
+            
+        foreach ($recipients as $user) {
+            // Create in-app notification
+            Notification::create([
+                'user_id' => $user->id,
+                'type' => 'dispute_closed_by_admin',
+                'title' => 'Dispute Closed by Admin',
+                'message' => "Your dispute #{$this->dispute->id} has been closed by admin {$admin->name()}",
+                'data' => [
+                    'dispute_id' => $this->dispute->id,
+                    'transaction_id' => $this->transaction->id,
+                    'admin_name' => $admin->name(),
+                    'reason' => $this->closeDisputeReason,
+                ],
+                'read' => false,
+            ]);
+        }
+    }
+
+    public function getTransactionSteps()
+    {
+        $status = $this->transaction->status;
+        
+        return [
+            [
+                'name' => 'Transaction Created',
+                'description' => 'Transaction was created and is waiting for confirmation',
+                'completed' => in_array($status, [1, 2, 5, 6, 7, 9, 10]),
+                'pending' => $status == 0,
+                'icon' => 'plus-circle'
+            ],
+            [
+                'name' => 'Both Parties Confirmed',
+                'description' => 'Both buyer and seller have confirmed the transaction',
+                'completed' => in_array($status, [2, 5, 6, 7, 9, 10]),
+                'pending' => $status == 1,
+                'icon' => 'check-circle'
+            ],
+            [
+                'name' => 'Payment Completed',
+                'description' => 'Buyer has made the payment',
+                'completed' => in_array($status, [5, 6, 7, 9, 10]),
+                'pending' => $status == 2,
+                'icon' => 'credit-card'
+            ],
+            [
+                'name' => 'Product Shipped',
+                'description' => 'Seller has shipped the product',
+                'completed' => in_array($status, [6, 7, 9, 10]),
+                'pending' => $status == 5,
+                'icon' => 'truck'
+            ],
+            [
+                'name' => 'Product Delivered',
+                'description' => 'Product has been delivered to buyer',
+                'completed' => in_array($status, [7]),
+                'pending' => $status == 6,
+                'icon' => 'package'
+            ],
+            [
+                'name' => 'Transaction Complete',
+                'description' => 'Buyer confirmed receipt and seller is paid',
+                'completed' => $status == 7,
+                'pending' => false,
+                'icon' => 'flag'
+            ]
+        ];
     }
 
     public function closeModal($modalName)
@@ -355,8 +512,7 @@ class DisputeChatManager extends Component
     public function render()
     {
         return view('livewire.admin.dispute-chat-manager', [
-            'users' => User::select('id', 'first_name', 'last_name', 'email')->get(),
-            'shippingCompanies' => \App\Models\ShippingCompany::all(),
+            'transactionSteps' => $this->getTransactionSteps(),
         ]);
     }
 }
