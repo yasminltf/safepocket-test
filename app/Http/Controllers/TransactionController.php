@@ -43,7 +43,8 @@ class TransactionController extends Controller
             'creator.phoneVerification',
             'shippingCompany',
             'shipping',
-            'deliveryDetails.shippingCompany'
+            'deliveryDetails.shippingCompany',
+            'dispute'
         ])
         ->where(function($query) use ($user) {
             $query->where('buyer_id', $user->id)
@@ -2860,7 +2861,8 @@ class TransactionController extends Controller
             'creator.phoneVerification',
             'shippingCompany',
             'shipping',
-            'deliveryDetails.shippingCompany'
+            'deliveryDetails.shippingCompany',
+            'dispute'
         ])
         ->where(function($q) use ($user) {
             $q->where('buyer_id', $user->id)

@@ -19,7 +19,7 @@ class HomeController extends Controller
         if ($user->level !== 'starter') {
             // Get user's transactions
             $allTransactions = $user->transactions()
-                ->with(['product.category', 'buyer', 'seller', 'creator', 'deliveryDetails.shippingCompany'])
+                ->with(['product.category', 'buyer', 'seller', 'creator', 'deliveryDetails.shippingCompany', 'dispute'])
                 ->orderBy('created_at', 'desc')
                 ->get();
             
@@ -186,6 +186,16 @@ class HomeController extends Controller
                 'description' => $transaction->shipping->description,
                 'receipt_path' => $transaction->shipping->receipt_path,
                 'shipped_at' => $transaction->shipping->shipped_at?->format('Y-m-d H:i'),
+            ] : null,
+            // Add dispute information
+            'dispute' => $transaction->dispute ? [
+                'id' => $transaction->dispute->id,
+                'status' => $transaction->dispute->status,
+                'reason' => $transaction->dispute->reason,
+                'previous_status' => $transaction->dispute->previous_status,
+                'resolved' => $transaction->dispute->resolved,
+                'created_at' => $transaction->dispute->created_at->format('Y-m-d H:i'),
+                'initiated_by' => $transaction->dispute->initiated_by === $user->id ? 'me' : 'other_party',
             ] : null,
         ];
     }
