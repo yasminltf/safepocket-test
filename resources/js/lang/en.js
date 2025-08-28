@@ -479,7 +479,7 @@ export default {
         receiptSummary: "Receipt Summary",
         productPrice: "Product Price",
         shippingCost: "Shipping Cost",
-        fee: "Service Fee",
+        fee: "Fee",
         discount: "Fee Discount",
         totalReceipt: "Total Receipt",
         me: "me",

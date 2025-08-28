@@ -455,7 +455,7 @@ export default {
         receiptSummary: 'Сводка по квитанции',
         productPrice: 'Цена товара',
         shippingCost: 'Стоимость доставки',
-        fee: 'Комиссия за обслуживание',
+        fee: 'Комиссия',
         discount: 'Скидка на комиссию',
         totalReceipt: 'Итоговая квитанция',
         me: 'я',
