@@ -3507,7 +3507,7 @@ class TransactionController extends Controller
                 ]
             );
 
-            Log::info('initiating transaction payment for user ', $user->username);
+            Log::info('initiating transaction payment for user '.$user->username);
             $everyPayService = new EveryPayService();
             $result = $everyPayService->initiateOneOffPayment($validatedData['amount']);
 
