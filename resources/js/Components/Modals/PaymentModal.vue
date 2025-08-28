@@ -73,43 +73,75 @@ const handlePayByWallet = async () => {
 
 const handlePayByBank = async () => {
     // Only allow invoice payment
-    if (selectedBankMethod.value !== 'invoice') {
+    if (selectedBankMethod.value === 'card') {
         alert('Only payment by invoice is currently available');
         return;
     }
 
     isProcessing.value = true;
+    let route;
+    let body;
+
+    if (selectedBankMethod.value === 'invoice')
+    {
+        route = route('transaction.pay.invoice', props.transaction.reference_code);
+        body = {
+            payment_method: selectedBankMethod.value
+        };
+    }
+
+    else if (selectedBankMethod.value === 'onlineBanking')
+    {
+        route = route('transaction.pay.online-banking');
+        body = {
+            amount: totalAmount
+        };
+    }
 
     try {
-        const response = await fetch(route('transaction.pay.invoice', props.transaction.reference_code), {
+        const response = await fetch(route, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
             },
-            body: JSON.stringify({
-                payment_method: selectedBankMethod.value
-            })
+            body: JSON.stringify(body)
         });
 
         const data = await response.json();
 
-        if (data.success) {
-            // If there's a redirect URL, navigate to it
-            if (data.redirect_url) {
-                router.visit(data.redirect_url);
-            } else {
-                // Show success modal with invoice details (fallback)
-                successData.value = {
-                    title: data.email_sent ? 'Invoice Created Successfully!' : 'Invoice Created Successfully!',
-                    message: data.message,
-                    invoiceNumber: data.invoice_number,
-                    email: data.email,
-                    emailSent: data.email_sent
-                };
-                showSuccessModal.value = true;
+        if (data.success)
+        {
+            if (selectedBankMethod.value === 'invoice')
+            {
+                // If there's a redirect URL, navigate to it
+                if (data.redirect_url) {
+                    router.visit(data.redirect_url);
+                } else {
+                    // Show success modal with invoice details (fallback)
+                    successData.value = {
+                        title: data.email_sent ? 'Invoice Created Successfully!' : 'Invoice Created Successfully!',
+                        message: data.message,
+                        invoiceNumber: data.invoice_number,
+                        email: data.email,
+                        emailSent: data.email_sent
+                    };
+                    showSuccessModal.value = true;
+                }
             }
-        } else {
+
+            else if (selectedBankMethod.value === 'onlineBanking')
+            {
+                // If there's a redirect URL, navigate to it
+                if (data.redirect_url) {
+                    window.location.href = data.redirect_url;
+                } else {
+                    alert(data.message || 'Failed to redirect to bank gateway. Please try again.');
+                }
+            }
+        }
+
+        else {
             alert(data.message || 'Failed to create invoice. Please try again.');
         }
     } catch (error) {
@@ -123,8 +155,8 @@ const handlePayByBank = async () => {
 const handlePinVerified = () => {
     // Close PIN modal first
     showPinModal.value = false;
-    
-    // Show confirmation modal  
+
+    // Show confirmation modal
     showConfirmModal.value = true;
 };
 
@@ -135,7 +167,7 @@ const handlePinError = (error) => {
 
 const handlePaymentSuccess = (paymentData) => {
     showConfirmModal.value = false;
-    
+
     // For wallet payments, redirect to success page like invoice payments
     if (paymentData.method === 'wallet') {
         // Use Inertia router to redirect to payment success page with receipt information
@@ -146,7 +178,7 @@ const handlePaymentSuccess = (paymentData) => {
             receiptNumber: paymentData.receiptNumber || '',
             email: paymentData.email || props.transaction.buyer?.email || ''
         });
-        
+
         // Use Inertia router for proper navigation
         router.visit(route('transaction.payment.success.show') + '?' + params.toString());
     } else {
@@ -188,23 +220,23 @@ const goToDeposit = () => {
         <div class="space-y-6">
             <!-- Payment Method Tabs -->
             <div class="flex bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-1">
-                <button 
+                <button
                     @click="activeTab = 'wallet'"
                     :class="[
                         'flex-1 py-3 px-4 rounded-lg font-semibold transition-all duration-200',
-                        activeTab === 'wallet' 
-                            ? 'bg-ex-black dark:bg-dark-ex-white text-ex-gray5 dark:text-dark-ex-black shadow-lg' 
+                        activeTab === 'wallet'
+                            ? 'bg-ex-black dark:bg-dark-ex-white text-ex-gray5 dark:text-dark-ex-black shadow-lg'
                             : 'text-ex-gray4 dark:text-dark-ex-gray4 hover:text-ex-black1 dark:hover:text-dark-ex-black1'
                     ]"
                 >
                     {{ $t('payment.byWallet') }}
                 </button>
-                <button 
+                <button
                     @click="activeTab = 'bank'"
                     :class="[
                         'flex-1 py-3 px-4 rounded-lg font-semibold transition-all duration-200',
-                        activeTab === 'bank' 
-                            ? 'bg-ex-black dark:bg-dark-ex-white text-ex-gray5 dark:text-dark-ex-black shadow-lg' 
+                        activeTab === 'bank'
+                            ? 'bg-ex-black dark:bg-dark-ex-white text-ex-gray5 dark:text-dark-ex-black shadow-lg'
                             : 'text-ex-gray4 dark:text-dark-ex-gray4 hover:text-ex-black1 dark:hover:text-dark-ex-black1'
                     ]"
                 >
@@ -233,7 +265,7 @@ const goToDeposit = () => {
                     </div>
 
                     <!-- Deposit Button -->
-                    <button 
+                    <button
                         @click="goToDeposit"
                         class="w-full bg-transparent border-2 border-ex-success text-ex-success font-semibold py-3 px-4 rounded-xl hover:bg-ex-success hover:text-white transition-all duration-200"
                     >
@@ -263,7 +295,7 @@ const goToDeposit = () => {
                 </div>
 
                 <!-- Pay Button -->
-                <button 
+                <button
                     @click="handlePayByWallet"
                     :disabled="!canPayByWallet || isProcessing"
                     :class="[
@@ -286,8 +318,12 @@ const goToDeposit = () => {
             <!-- Bank Tab Content -->
             <div v-if="activeTab === 'bank'" class="space-y-6">
                 <!-- Online Banking -->
-                <div 
-                    class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6 bg-ex-gray1 dark:bg-dark-ex-gray2 opacity-50 cursor-not-allowed"
+                <div
+                    class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6 cursor-pointer transition-all duration-200"
+                    :class="{
+                    'border-ex-success dark:border-dark-ex-success': selectedBankMethod === 'onlineBanking',
+                    'hover:bg-ex-gray1 dark:hover:bg-dark-ex-gray1': selectedBankMethod !== 'onlineBanking'
+                }"
                     @click="selectedBankMethod = 'onlineBanking'"
                 >
                     <div class="flex items-center justify-between">
@@ -308,7 +344,7 @@ const goToDeposit = () => {
                 </div>
 
                 <!-- Visa/Mastercard -->
-                <div 
+                <div
                     class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6 bg-ex-gray1 dark:bg-dark-ex-gray2 opacity-50 cursor-not-allowed"
                     @click="selectedBankMethod = 'card'"
                 >
@@ -330,7 +366,7 @@ const goToDeposit = () => {
                 </div>
 
                 <!-- Payment by Invoice -->
-                <div 
+                <div
                     class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6 cursor-pointer transition-all duration-200"
                     :class="{
                         'border-ex-success dark:border-dark-ex-success': selectedBankMethod === 'invoice',
@@ -341,7 +377,7 @@ const goToDeposit = () => {
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
                             <div class="">
-                                <Icon name="receipt-2" size="2xl" 
+                                <Icon name="receipt-2" size="2xl"
                                     :class="selectedBankMethod === 'invoice' ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-black1 dark:text-dark-ex-black1'" />
                             </div>
                             <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
@@ -351,7 +387,7 @@ const goToDeposit = () => {
                         <div class="flex items-center gap-2">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
                             <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€0</span>
-                            <div 
+                            <div
                                 class="w-6 h-6 rounded-full border-2 flex items-center justify-center"
                                 :class="{
                                     'border-ex-success dark:border-dark-ex-success': selectedBankMethod === 'invoice',
@@ -367,12 +403,12 @@ const goToDeposit = () => {
                     </div>
                 </div>
 
-                <button 
-                    @click="selectedBankMethod === 'invoice' ? handlePayByBank() : null"
-                    :disabled="selectedBankMethod !== 'invoice' || isProcessing"
+                <button
+                    @click="selectedBankMethod === 'card' ? null : handlePayByBank()"
+                    :disabled="selectedBankMethod === 'card' || isProcessing"
                     :class="[
                         'w-full py-4 px-6 rounded-xl font-semibold text-lg transition-all duration-200',
-                        selectedBankMethod === 'invoice' && !isProcessing
+                        selectedBankMethod !== 'card' && !isProcessing
                             ? 'bg-ex-success dark:bg-dark-ex-success text-white hover:bg-ex-success/90'
                             : 'bg-ex-gray3 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray4 cursor-not-allowed'
                     ]"
@@ -425,4 +461,4 @@ const goToDeposit = () => {
             @update:show="showPinRequiredModal = $event"
         />
     </BaseModal>
-</template> 
+</template>

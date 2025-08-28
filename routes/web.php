@@ -122,6 +122,8 @@ Route::middleware(['auth', 'terms.accepted'])->group(function () {
     Route::get('/transaction/{referenceCode}/payment', [TransactionController::class, 'payment'])->name('transaction.payment');
     Route::post('/transaction/{referenceCode}/pay', [TransactionController::class, 'processPayment'])->name('transaction.pay');
     Route::post('/transaction/{referenceCode}/pay/invoice', [TransactionController::class, 'createPaymentInvoice'])->name('transaction.pay.invoice');
+    Route::post('/transaction/pay/online-banking', [TransactionController::class, 'initiatePayment'])->name('transaction.pay.online-banking');
+    Route::post('/transaction/pay/online-banking/callback', [TransactionController::class, 'onlineBankingPaymentCallback'])->name('transaction.pay.online-banking.callback');
     Route::get('/transaction/receipt/{receiptNumber}/download', [TransactionController::class, 'downloadReceipt'])->name('transaction.receipt.download');
     Route::get('/transaction/invoice/{invoiceNumber}/download', [TransactionController::class, 'downloadInvoice'])->name('transaction.invoice.download');
     Route::get('/transaction/payment/success', [TransactionController::class, 'paymentSuccess'])->name('transaction.payment.success.show');
@@ -154,7 +156,7 @@ Route::middleware(['auth', 'terms.accepted'])->group(function () {
     Route::get('/admin/shipping-receipts/{filePath}', [\App\Http\Controllers\Admin\FileController::class, 'getShippingReceipt'])
         ->name('admin.shipping.receipts.get')
         ->middleware('admin');
-    
+
     // Admin dispute management route
     Route::get('/admin/disputes/{disputeId}/manage-chat', [\App\Http\Controllers\Admin\DisputeChatController::class, 'show'])
         ->name('admin.disputes.manage-chat')

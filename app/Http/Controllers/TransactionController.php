@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\EveryPayPayment;
+use App\Services\EveryPayService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -3489,6 +3491,127 @@ class TransactionController extends Controller
                 'error' => $e->getMessage()
             ]);
             abort(500, 'Failed to serve shipping receipt');
+        }
+    }
+
+    public function initiatePayment(Request $request)
+    {
+        Log::info('initiating transaction payment');
+
+        try {
+            $user = Auth::user();
+
+            $validatedData = $request->validate(
+                [
+                    'amount' => 'required|numeric|min:1|max:10000',
+                ]
+            );
+
+            Log::info('initiating transaction payment for user ', $user->username);
+            $everyPayService = new EveryPayService();
+            $result = $everyPayService->initiateOneOffPayment($validatedData['amount']);
+
+            if (!$result['success'])
+            {
+                return response()->json(
+                    [
+                        'success' => false,
+                        'message' => $result['error']
+                    ],
+                    400
+                );
+            }
+
+            // Store payment record
+            $payment = EveryPayPayment::create([
+                'user_id' => $user->id,
+                'payment_reference' => $result['data']['payment_reference'],
+                'order_reference' => $result['data']['order_reference'],
+                'amount' => $validatedData['amount'],
+                'currency' => 'EUR',
+                'payment_state' => $result['data']['payment_state'],
+                'payment_data' => $result['data'],
+                'payment_created_at' => $result['data']['payment_created_at']
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Payment initiated successfully',
+                'payment_reference' => $result['data']['payment_reference'],
+                'redirect_url' => $result['redirect_url']
+            ]);
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            Log::error('EveryPay payment initiation failed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to initiate payment. Please try again.'
+            ], 500);
+        }
+    }
+
+    public function onlineBankingPaymentCallback(Request $request)
+    {
+        try {
+            $everyPayService = new EveryPayService();
+
+            $result = $everyPayService->processCallback($request->all());
+
+            if (!$result['success'])
+            {
+                Log::error('EveryPay callback processing failed', [
+                    'error' => $result['error'],
+                    'callback_data' => $request->all()
+                ]);
+
+                return response()->json(['success' => false, 'error' => $result['error']], 400);
+            }
+
+            // Find and update payment record
+            $payment = EveryPayPayment::where('payment_reference', $result['payment_reference'])->first();
+
+            if ($payment)
+            {
+                $payment->update([
+                    'payment_state' => $result['payment_state'],
+                    'event_name' => $result['event_name'],
+                    'callback_data' => $request->all(),
+                    'processed_at' => now()
+                ]);
+
+                // If payment is completed, update user balance
+                if ($result['payment_state'] === 'completed' || $result['payment_state'] === 'settled')
+                {
+                    $user = $payment->user;
+                    $user->balance += $payment->amount;
+                    $user->save();
+
+                    // TODO: transaction payment success implementation
+                }
+            }
+
+//            return response()->json(['success' => true]);
+            return Inertia::render('Wallet/EveryPaySuccess', [
+                'payment' => [
+                    'reference' => $payment->payment_reference,
+                    'amount' => $payment->amount,
+                    'status' => $payment->payment_state,
+                    'created_at' => $payment->created_at
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('EveryPay callback exception', [
+                'error' => $e->getMessage(),
+                'callback_data' => $request->all()
+            ]);
+            return response()->json(['success' => false, 'error' => 'Callback processing failed'], 500);
         }
     }
 }
