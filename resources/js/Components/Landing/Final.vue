@@ -389,6 +389,14 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         Have a Safe Transaction
                     </span>
                 </div>
+
+                <div class="flex flex-col gap-2.5 w-full items-start">
+                    <span v-for="(paymentLogo, index) in props.footerSettings.payments" :key="index"
+                        class="flex items-center justify-center">
+                        <img :src="paymentLogo" alt="SafePocket" class="h-12" />
+                    </span>
+                </div>
+
 <!--                <div class="flex flex-col gap-5 w-full">-->
 <!--                    <span class="flex items-center justify-start gap-2.5">-->
 <!--                        <span class="text-[16px] font-bold text-black">Newsletter</span>-->
