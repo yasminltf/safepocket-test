@@ -94,7 +94,7 @@ const handlePayByBank = async () => {
     {
         link = route('transaction.pay.online-banking');
         body = {
-            amount: totalAmount
+            amount: totalAmount.value
         };
     }
 
