@@ -20,9 +20,9 @@ const canAccept = computed(() => {
 
 const acceptTerms = async () => {
     if (!canAccept.value) return;
-    
+
     isProcessing.value = true;
-    
+
     try {
         const response = await axios.post(route('terms.accept'), {
             scrolled_to_bottom: true,
@@ -32,10 +32,10 @@ const acceptTerms = async () => {
                 'Content-Type': 'application/json',
             }
         });
-        
+
         // Success - redirect to dashboard
         window.location.href = '/dashboard';
-        
+
     } catch (error) {
         console.error('Error accepting terms:', error);
         isProcessing.value = false;
@@ -49,7 +49,7 @@ onMounted(() => {
 
 <template>
     <AppLayout>
-        <div class="min-h-screen bg-ex-gray0 dark:bg-ex-black4 pt-28">
+        <div class="min-h-screen bg-ex-gray0 dark:bg-ex-black4 pt-4">
             <div class="max-w-4xl mx-auto p-6">
                 <!-- Header -->
                 <div class="bg-white dark:bg-dark-ex-white rounded-3xl p-6 mb-6">
@@ -69,7 +69,7 @@ onMounted(() => {
 
                 <!-- Terms Content -->
                 <div class="bg-white dark:bg-dark-ex-white rounded-3xl p-6 mb-6">
-                    <div 
+                    <div
                         ref="termsContainer"
                         class="max-h-96 overflow-y-auto pr-4 space-y-6 text-ex-black1 dark:text-ex-white"
                         style="scrollbar-width: thin; scrollbar-color: #cbd5e1 #f1f5f9;"
@@ -242,7 +242,7 @@ onMounted(() => {
                             <Icon v-else name="Check" size="xl" class="mr-2" />
                             {{ isProcessing ? 'Processing...' : 'I Accept the Terms and Conditions' }}
                         </button>
-                        
+
                         <p class="text-ex-gray4 dark:text-ex-gray5 text-sm mt-4">
                             By clicking "I Accept", you agree to be bound by these terms and conditions.
                         </p>
@@ -284,4 +284,4 @@ onMounted(() => {
 .dark .overflow-y-auto::-webkit-scrollbar-thumb:hover {
     background: #64748b;
 }
-</style> 
+</style>
