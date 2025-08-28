@@ -111,7 +111,7 @@ const sections = ref([
     },
     {
         component: 'Final',
-        props: { settings: props.settings.contact_section, footerPages: props.footerPages },
+        props: { settings: props.settings.contact_section, footerPages: props.footerPages, footerSettings: props.settings.footer_section },
         events: {},
         object: null,
         zIndex: 5

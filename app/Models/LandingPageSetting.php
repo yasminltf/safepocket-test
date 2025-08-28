@@ -19,5 +19,6 @@ class LandingPageSetting extends Model
         'features_section' => 'array',
         'faq_section' => 'array',
         'contact_section' => 'array',
+        'footer_section' => 'array'
     ];
 }

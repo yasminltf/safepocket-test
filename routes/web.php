@@ -36,7 +36,7 @@ Route::get('/', function () {
 
     $convertPathsToUrls = function (&$data) use (&$convertPathsToUrls)
     {
-        $assetKeys = ['icon', 'file'];
+        $assetKeys = ['icon', 'file', 'image'];
         $defaultAssetDir = 'images';
 
         foreach ($data as $key => &$value)

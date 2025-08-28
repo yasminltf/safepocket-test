@@ -56,6 +56,7 @@ class LandingPage extends Page implements HasForms
                         Tabs\Tab::make('Features')->icon('heroicon-o-sparkles')->schema($this->getFeaturesSchema()),
                         Tabs\Tab::make('FAQ')->icon('heroicon-o-question-mark-circle')->schema($this->getFaqSchema()),
                         Tabs\Tab::make('Contact Us')->icon('heroicon-o-phone')->schema($this->getContactSchema()),
+                        Tabs\Tab::make('Footer')->icon('heroicon-o-computer-desktop')->schema($this->getFooterSchema()),
                     ])->columnSpanFull(),
             ])
             ->statePath('data')
@@ -279,6 +280,15 @@ class LandingPage extends Page implements HasForms
                 TextInput::make('link')->label('Full URL')->url()->live(onBlur: true),
             ])->grid(2)->collapsible()->cloneable()
                 ->itemLabel(fn (array $state): ?string => $state['link'] ?? null),
+        ];
+    }
+
+    protected function getFooterSchema(): array
+    {
+        return [
+            Repeater::make('footer_section.payments')->label('Payment logos')->schema([
+                FileUpload::make("image")->label('image')->image()->disk('public')->live(onBlur: true),
+            ])
         ];
     }
 

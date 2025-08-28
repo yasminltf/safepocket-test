@@ -19,6 +19,10 @@ const props = defineProps(
         footerPages: {
             type: Object,
             required: true
+        },
+        footerSettings: {
+            type: Object,
+            required: true
         }
     }
 );
@@ -237,6 +241,11 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 {{ lang.landing.footer.tagline }}
                             </div>
                         </div>
+                    </div>
+
+                    <div class="flex items-center gap-4 border-b md:border-b-0 md:border-r border-[#1E1E1E]/10 pb-4 md:pb-0 md:px-8">
+                        <img v-for="(paymentLogo, index) in props.footerSettings.payments" :key="index"
+                            :src="paymentLogo.image" alt="SafePocket" class="h-12" />
                     </div>
 
                     <!-- Middle - Newsletter -->
