@@ -1660,6 +1660,17 @@ export default {
         cancelSuccess: "Dispute cancelled successfully",
         openDispute: "Open Dispute",
         infoMessage: "If you have an issue with this transaction that cannot be resolved directly with the other party, you can open a dispute. An admin will intervene to help resolve the issue. Disputes can be opened as soon as both parties confirm the transaction and until the buyer confirms receipt. You can open multiple disputes if needed.",
+        transactionInDispute: {
+            title: "⚠️ Transaction in Dispute",
+            message: "This transaction is currently in dispute. An admin is handling the case.",
+            statusBeforeDispute: "Status before dispute:",
+            openedBy: "Dispute opened by:",
+            me: "you",
+            otherParty: "the other party",
+            reason: "Reason:",
+            openedDate: "Opened on:",
+            description: "Transaction steps are shown for reference only and cannot be expanded during the dispute process."
+        },
         selectReason: "Select a common reason or write your own:",
         reasonLabel: "Dispute Reason",
         reasonPlaceholder: "Please describe the issue with this transaction in detail...",

@@ -77,7 +77,7 @@ const isCurrentUserPartOfTransaction = computed(() => {
                          props.transaction.auth?.user?.id ||
                          page.props.auth?.user?.id ||
                          window.Laravel?.user?.id;
-    
+
     return props.transaction.buyer_id === currentUserId || props.transaction.seller_id === currentUserId;
 });
 
@@ -87,7 +87,7 @@ const otherPartyName = computed(() => {
     if (!isCurrentUserPartOfTransaction.value) {
         return '';
     }
-    
+
     if (isCreator.value) {
         return props.transaction.buyer?.name || '';
     } else {
@@ -237,9 +237,36 @@ const handleReviewSubmitted = () => {
     hasSubmittedReview.value = true;
 };
 
+// Map enum status to frontend status
+const mapEnumStatusToFrontend = (enumStatus) => {
+    const statusMap = {
+        0: 'pending_join',
+        1: 'waiting_confirmation',
+        2: 'waiting_payment',
+        3: 'rejected',
+        4: 'canceled',
+        5: 'waiting_shipping',
+        6: 'shipped',
+        7: 'delivered',
+        8: 'expired',
+        9: 'dispute',
+        10: 'refunded',
+        11: 'canceled',
+        12: 'canceled',
+        13: 'canceled',
+        14: 'canceled'
+    };
+    return statusMap[enumStatus] || 'pending_join';
+};
+
 // Get step status based on transaction status
 const getStepStatus = (step) => {
-    const status = props.transaction.status;
+    // If transaction is in dispute, use the previous_status to show step colors
+    let status = props.transaction.status;
+    if (isInDispute.value && props.transaction.dispute?.previous_status !== undefined) {
+        // Map the enum value to frontend status
+        status = mapEnumStatusToFrontend(props.transaction.dispute.previous_status);
+    }
 
     switch (step) {
         case 1: // Confirmation
@@ -339,7 +366,7 @@ const handleOpenDispute = async (reason) => {
         if (response.data.success) {
             showSuccess('Dispute opened successfully');
             showOpenDisputeModal.value = false;
-            
+
             // Redirect to dispute chat
             router.visit(response.data.chat_url);
         } else {
@@ -357,7 +384,7 @@ const canOpenDispute = computed(() => {
     const validStatuses = ['waiting_payment', 'payment_confirmed', 'waiting_shipping', 'shipped', 'delivered'];
     const isPartOfTransaction = isCurrentUserPartOfTransaction.value;
     const noExistingDispute = props.transaction.status !== 'dispute';
-    
+
     return validStatuses.includes(props.transaction.status) && isPartOfTransaction && noExistingDispute;
 });
 
@@ -371,18 +398,23 @@ const isSeller = computed(() => {
     return props.transaction.seller_id === props.transaction.currentUserId;
 });
 
+// Check if transaction is in dispute
+const isInDispute = computed(() => {
+    return props.transaction.status === 'dispute' && props.transaction.dispute;
+});
+
 // Get payment breakdown for display
 const paymentBreakdown = computed(() => {
     // Show for buyers always
     if (isBuyer.value && props.transaction.paymentBreakdown) {
         return props.transaction.paymentBreakdown;
     }
-    
+
     // Show for sellers only when shipping is paid by buyer
     if (isSeller.value && props.transaction.paymentBreakdown && props.transaction.paymentBreakdown.shippingPaidBy === 'buyer') {
         return props.transaction.paymentBreakdown;
     }
-    
+
     // Don't show for sellers when shipping is paid by seller
     return null;
 });
@@ -417,7 +449,7 @@ const paymentBreakdown = computed(() => {
                         </div>
                         <span>{{ $t('transaction.tooltips.chatWith') }} {{ otherPartyName }}</span>
                     </button>
-                    
+
                     <!-- Disabled Chat Button -->
                     <button
                         v-if="otherPartyName && !canChat"
@@ -526,6 +558,23 @@ const paymentBreakdown = computed(() => {
                 </div>
             </div>
 
+            <!-- Dispute Warning (only shown when transaction is in dispute) -->
+            <div v-if="transaction.status === 'dispute' && transaction.dispute" class="bg-ex-warning bg-opacity-10 dark:bg-ex-warning dark:bg-opacity-10 border-2 border-ex-warning border-opacity-50 p-4 rounded-xl mb-4">
+                <div class="flex items-start gap-3">
+                    <div class="flex items-center justify-center text-ex-warning dark:text-ex-warning mt-1">
+                        <Icon name="warning-2" size="lg"/>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-ex-warning dark:text-ex-warning font-bold text-lg mb-2">
+                            {{ $t('dispute.transactionInDispute.title') }}
+                        </h3>
+                        <p class="text-ex-warning dark:text-ex-warning font-medium mb-3">
+                            {{ $t('dispute.transactionInDispute.message') }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
             <!-- Transaction Status Steps -->
             <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="text-ex-black1 dark:text-dark-ex-black4 font-semibold text-lg mb-4">
@@ -544,7 +593,8 @@ const paymentBreakdown = computed(() => {
                             :transaction="transaction"
                             :step-status="getStepStatus(1)"
                             :is-expanded="expandedSteps[1]"
-                            @toggle-expand="() => toggleStepExpand(1)"
+                            :is-in-dispute="isInDispute"
+                            @toggle-expand="() => !isInDispute && toggleStepExpand(1)"
                             @transaction-updated="handleTransactionUpdated"
                         />
 
@@ -553,7 +603,8 @@ const paymentBreakdown = computed(() => {
                             :transaction="transaction"
                             :step-status="getStepStatus(2)"
                             :is-expanded="expandedSteps[2]"
-                            @toggle-expand="() => toggleStepExpand(2)"
+                            :is-in-dispute="isInDispute"
+                            @toggle-expand="() => !isInDispute && toggleStepExpand(2)"
                         />
 
                         <!-- Step 3: Shipping -->
@@ -561,7 +612,8 @@ const paymentBreakdown = computed(() => {
                             :transaction="transaction"
                             :step-status="getStepStatus(3)"
                             :is-expanded="expandedSteps[3]"
-                            @toggle-expand="() => toggleStepExpand(3)"
+                            :is-in-dispute="isInDispute"
+                            @toggle-expand="() => !isInDispute && toggleStepExpand(3)"
                             @transaction-updated="handleTransactionUpdated"
                         />
 
@@ -570,7 +622,8 @@ const paymentBreakdown = computed(() => {
                             :transaction="transaction"
                             :step-status="getStepStatus(4)"
                             :is-expanded="expandedSteps[4]"
-                            @toggle-expand="() => toggleStepExpand(4)"
+                            :is-in-dispute="isInDispute"
+                            @toggle-expand="() => !isInDispute && toggleStepExpand(4)"
                             @transaction-updated="handleTransactionUpdated"
                             @show-delivery-confirmation="showDeliveryConfirmation = true"
                         />
@@ -613,7 +666,7 @@ const paymentBreakdown = computed(() => {
                 <div class="text-ex-black1 dark:text-dark-ex-black4 font-semibold text-lg mb-4">
                     {{ $t('dispute.title') }}
                 </div>
-                
+
                 <div class="bg-ex-warning bg-opacity-10 dark:bg-ex-warning dark:bg-opacity-10 border border-ex-warning border-opacity-30 rounded-lg p-3 mb-4">
                     <div class="flex items-start gap-2">
                         <div class="text-ex-warning dark:text-ex-warning mt-0.5">

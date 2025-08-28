@@ -20,6 +20,10 @@ const props = defineProps({
     isExpanded: {
         type: Boolean,
         default: false
+    },
+    isInDispute: {
+        type: Boolean,
+        default: false
     }
 });
 
@@ -95,13 +99,13 @@ const shouldShowConfirmationButton = () => {
     if (!userId) return false;
 
     const isCurrentUserCreator = userId === props.transaction.createdBy;
-    
+
     // For public transactions, allow non-creators to join even if they're not part of the transaction yet
     if (props.transaction.type === 'public') {
         const isCurrentUserBuyer = props.transaction.buyer_id === userId;
         const isCurrentUserSeller = props.transaction.seller_id === userId;
         const isPartOfTransaction = isCurrentUserBuyer || isCurrentUserSeller;
-        
+
         // Show button if user is not the creator and either:
         // 1. They're not part of the transaction yet (can join)
         // 2. They're part of the transaction but haven't confirmed yet
@@ -114,7 +118,7 @@ const shouldShowConfirmationButton = () => {
         }
         return false;
     }
-    
+
     // For private transactions, only show if user is not the creator
     return !isCurrentUserCreator;
 };
@@ -129,7 +133,7 @@ const getStepDeadline = () => {
         }
         return deadline.remaining_time;
     }
-    
+
     // Fallback to old system
     return props.transaction.confirmation_deadline || '16:50';
 };
@@ -142,41 +146,41 @@ const getUserFriendlyStepDeadline = () => {
         if (deadline.is_expired) {
             return t('transaction.deadlines.expired');
         }
-        
+
         const deadlineDate = new Date(deadline.deadline);
         const now = new Date();
         const diffInHours = Math.floor((deadlineDate - now) / (1000 * 60 * 60));
-        
+
         if (diffInHours < 24) {
             // Less than 24 hours: show time like "10:21 AM"
-            return deadlineDate.toLocaleTimeString([], { 
-                hour: 'numeric', 
+            return deadlineDate.toLocaleTimeString([], {
+                hour: 'numeric',
                 minute: '2-digit',
-                hour12: true 
+                hour12: true
             });
         } else if (diffInHours < 48) {
             // 1-2 days: show "Tomorrow at 10:21 AM"
-            return t('transaction.deadlines.tomorrowAt', { 
-                time: deadlineDate.toLocaleTimeString([], { 
-                    hour: 'numeric', 
+            return t('transaction.deadlines.tomorrowAt', {
+                time: deadlineDate.toLocaleTimeString([], {
+                    hour: 'numeric',
                     minute: '2-digit',
-                    hour12: true 
+                    hour12: true
                 })
             });
         } else {
             // More than 2 days: show full date like "Friday, August 21st at 10:21 AM"
-            return deadlineDate.toLocaleDateString([], { 
+            return deadlineDate.toLocaleDateString([], {
                 weekday: 'long',
                 month: 'long',
                 day: 'numeric'
-            }) + ' ' + t('transaction.deadlines.at') + ' ' + deadlineDate.toLocaleTimeString([], { 
-                hour: 'numeric', 
+            }) + ' ' + t('transaction.deadlines.at') + ' ' + deadlineDate.toLocaleTimeString([], {
+                hour: 'numeric',
                 minute: '2-digit',
-                hour12: true 
+                hour12: true
             });
         }
     }
-    
+
     // Fallback to old system
     return props.transaction.confirmation_deadline || '16:50';
 };
@@ -189,41 +193,41 @@ const getUserFriendlyDeadline = () => {
         if (deadline.is_expired) {
             return t('transaction.deadlines.expired');
         }
-        
+
         const deadlineDate = new Date(deadline.deadline);
         const now = new Date();
         const diffInHours = Math.floor((deadlineDate - now) / (1000 * 60 * 60));
-        
+
         if (diffInHours < 24) {
             // Less than 24 hours: show time like "10:21 AM"
-            return deadlineDate.toLocaleTimeString([], { 
-                hour: 'numeric', 
+            return deadlineDate.toLocaleTimeString([], {
+                hour: 'numeric',
                 minute: '2-digit',
-                hour12: true 
+                hour12: true
             });
         } else if (diffInHours < 48) {
             // 1-2 days: show "Tomorrow at 10:21 AM"
-            return t('transaction.deadlines.tomorrowAt', { 
-                time: deadlineDate.toLocaleTimeString([], { 
-                    hour: 'numeric', 
+            return t('transaction.deadlines.tomorrowAt', {
+                time: deadlineDate.toLocaleTimeString([], {
+                    hour: 'numeric',
                     minute: '2-digit',
-                    hour12: true 
+                    hour12: true
                 })
             });
         } else {
             // More than 2 days: show full date like "Friday, August 21st at 10:21 AM"
-            return deadlineDate.toLocaleDateString([], { 
+            return deadlineDate.toLocaleDateString([], {
                 weekday: 'long',
                 month: 'long',
                 day: 'numeric'
-            }) + ' ' + t('transaction.deadlines.at') + ' ' + deadlineDate.toLocaleTimeString([], { 
-                hour: 'numeric', 
+            }) + ' ' + t('transaction.deadlines.at') + ' ' + deadlineDate.toLocaleTimeString([], {
+                hour: 'numeric',
                 minute: '2-digit',
-                hour12: true 
+                hour12: true
             });
         }
     }
-    
+
     // Fallback to old system
     return props.transaction.confirmation_deadline || '16:50';
 };
@@ -244,7 +248,7 @@ const joinAsBuyer = () => {
     }
 };
 
-// Handle joining as seller in public transaction  
+// Handle joining as seller in public transaction
 const joinAsSeller = () => {
     // For joining as seller, just show confirmation modal
     showConfirmationModal.value = true;
@@ -257,7 +261,7 @@ const closeConfirmationModal = () => {
 const handleDeliveryAddressSelect = async (data) => {
     selectedDeliveryAddress.value = data.address;
     showDeliveryAddressPopup.value = false;
-    
+
     // For public transactions where user is joining as buyer (buyer_id is null), automatically confirm after selecting address
     if (props.transaction.type === 'public' && !props.transaction.buyer_id) {
         await handleConfirmTransaction();
@@ -280,14 +284,14 @@ const handleConfirmTransaction = async () => {
 
         if (response.data.success) {
             showSuccess('Transaction confirmed successfully');
-            
+
             // Close any open modals
             showConfirmationModal.value = false;
             showDeliveryAddressPopup.value = false;
-            
+
             // Reset selected delivery address
             selectedDeliveryAddress.value = null;
-            
+
             emit('transaction-updated');
         } else {
             console.error('Failed to confirm transaction:', response.data.message);
@@ -371,6 +375,10 @@ const hasDeadline = () => {
 };
 
 const canExpandStep = () => {
+    // Don't allow expansion if transaction is in dispute
+    if (props.isInDispute) {
+        return false;
+    }
     return props.stepStatus === 'pending' || props.stepStatus === 'completed';
 };
 </script>

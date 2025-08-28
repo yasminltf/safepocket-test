@@ -1645,6 +1645,17 @@ export default {
         cancelSuccess: "Vaidlus tühistati edukalt",
         openDispute: "Ava vaidlus",
         infoMessage: "Kui teil on selle tehinguga probleem, mida ei saa otse teise osapoolega lahendada, võite avada vaidluse. Probleemi lahendamiseks sekkub administraator. Vaidlusi saab avada niipea, kui mõlemad osapooled on tehingu kinnitanud ja kuni ostja kinnitab kättesaamist. Vajadusel saate avada mitu vaidlust.",
+        transactionInDispute: {
+            title: "⚠️ Tehing vaidluses",
+            message: "See tehing on hetkel vaidluses. Administraator käsitleb juhtumit.",
+            statusBeforeDispute: "Staatus enne vaidlust:",
+            openedBy: "Vaidluse avas:",
+            me: "teie",
+            otherParty: "teine osapool",
+            reason: "Põhjus:",
+            openedDate: "Avatud:",
+            description: "Tehingu sammud on näidatud ainult viitamiseks ja neid ei saa vaidluse käigus avada."
+        },
         selectReason: "Valige levinud põhjus või kirjutage oma:",
         reasonLabel: "Vaidluse põhjus",
         reasonPlaceholder: "Palun kirjeldage selle tehingu probleemi üksikasjalikult...",

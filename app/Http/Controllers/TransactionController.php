@@ -100,14 +100,14 @@ class TransactionController extends Controller
             // Check if user can create a new transaction (including transaction limit check)
             if (!$user->canCreateNewTransaction()) {
                 $requirements = $user->getTransactionCreationRequirements();
-                
+
                 if (in_array('transaction_limit_reached', $requirements['missing_requirements'])) {
                     $maxTransactions = $requirements['max_open_transactions'];
                     $currentCount = $requirements['current_open_transactions'];
-                    
+
                     if ($request->expectsJson()) {
                         return response()->json([
-                            'success' => false, 
+                            'success' => false,
                             'message' => "You have reached your maximum number of open transactions ({$maxTransactions}). You currently have {$currentCount} open transactions. Please complete existing transactions first."
                         ], 403);
                     }
@@ -115,7 +115,7 @@ class TransactionController extends Controller
                         'general' => "You have reached your maximum number of open transactions ({$maxTransactions}). You currently have {$currentCount} open transactions. Please complete existing transactions first."
                     ]);
                 }
-                
+
                 if ($request->expectsJson()) {
                     return response()->json(['success' => false, 'message' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'], 403);
                 }
@@ -264,7 +264,7 @@ class TransactionController extends Controller
 
             // Convert time strings to hours
             $timeToPostHours = $this->convertTimeToHours($validated['delivery']['shipping']['timeToPost']);
-            
+
             // For public transactions, hardcode confirmation deadline to 1 week (168 hours)
             if ($validated['parties']['isPublic']) {
                 $timeToConfirmHours = 168; // 1 week = 7 days * 24 hours
@@ -347,7 +347,7 @@ class TransactionController extends Controller
 
             // Get discount percentages for users
             $discountPercentages = CommissionService::getDiscountPercentagesForUsers($buyerId, $sellerId);
-            
+
             // Create transaction
             $transaction = \App\Models\Transaction::create([
                 'buyer_id' => $buyerId,
@@ -369,22 +369,22 @@ class TransactionController extends Controller
 
             // Create deadlines using the new service
             $deadlineData = [];
-            
+
             // Add confirmation deadline
             if ($validated['parties']['isPublic']) {
                 $deadlineData['confirmation'] = '168h'; // 1 week for public transactions
             } else {
                 $deadlineData['confirmation'] = $validated['delivery']['timeToConfirm'];
             }
-            
+
             // Add payment deadline for seller-created transactions
             if ($validated['parties']['role'] === 'seller' && !empty($validated['delivery']['paymentDeadline'])) {
                 $deadlineData['payment'] = $validated['delivery']['paymentDeadline'];
             }
-            
+
             // Add shipping deadline
             $deadlineData['shipping'] = $validated['delivery']['shipping']['timeToPost'];
-            
+
             // Create all deadlines
             \App\TransactionDeadlineService::createDeadlines($transaction, $deadlineData);
 
@@ -455,7 +455,7 @@ class TransactionController extends Controller
                         // Message: "Buyer (name) wants to buy (product) from you"
                         $this->createBuyRequestNotification($otherParty, $transaction, $transaction->confirmation_deadline);
                     } else {
-                        // Seller is creating transaction - send sell request to buyer  
+                        // Seller is creating transaction - send sell request to buyer
                         // Message: "Seller (name) wants to sell (product) to you"
                         $this->createSellRequestNotification($otherParty, $transaction, $transaction->confirmation_deadline);
                     }
@@ -538,14 +538,15 @@ class TransactionController extends Controller
             'deliveryDetails.shippingCompany',
             'feedbacks.reviewSubject',
             'feedbacks.reviewer',
-            'feedbacks.reviewedUser'
+            'feedbacks.reviewedUser',
+            'dispute'
         ])->where('reference_code', $referenceCode)->firstOrFail();
 
         // Check if user is part of this transaction or if it's a public transaction they can potentially join
         $isPartOfTransaction = ($transaction->buyer_id === $user->id || $transaction->seller_id === $user->id);
-        $canViewPublicTransaction = ($transaction->type === 'public' && 
+        $canViewPublicTransaction = ($transaction->type === 'public' &&
                                    ($transaction->buyer_id === null || $transaction->seller_id === null));
-        
+
         if (!$isPartOfTransaction && !$canViewPublicTransaction) {
             abort(403, 'Unauthorized access to transaction');
         }
@@ -645,18 +646,18 @@ class TransactionController extends Controller
     public function replicate($referenceCode)
     {
         $user = Auth::user();
-        
+
         // Check if user can create a new transaction (including transaction limit check)
         if (!$user->canCreateNewTransaction()) {
             $requirements = $user->getTransactionCreationRequirements();
-            
+
             if (in_array('transaction_limit_reached', $requirements['missing_requirements'])) {
                 $maxTransactions = $requirements['max_open_transactions'];
                 $currentCount = $requirements['current_open_transactions'];
-                
+
                 return redirect()->route('transaction.index')->with('error', "You have reached your maximum number of open transactions ({$maxTransactions}). You currently have {$currentCount} open transactions. Please complete existing transactions first.");
             }
-            
+
             return redirect()->route('transaction.index')->with('error', 'You are not eligible to create transactions. Please complete your profile and verification requirements first.');
         }
 
@@ -664,7 +665,7 @@ class TransactionController extends Controller
         if (!$user->canCreateTransaction()) {
             return redirect()->route('transaction.index')->with('error', 'You are not eligible to create transactions. Please complete your profile and verification requirements first.');
         }
-        
+
         $transaction = \App\Models\Transaction::with([
             'product.category',
             'buyer',
@@ -1210,15 +1211,15 @@ class TransactionController extends Controller
                     TransactionHistoryService::recordPaymentCompleted($transaction, $user, $request);
 
                     // Record discount code usage if a discount was applied
-                    if (isset($paymentBreakdown['currentUserDiscount']) && 
-                        $paymentBreakdown['currentUserDiscount']['type'] === 'code' && 
+                    if (isset($paymentBreakdown['currentUserDiscount']) &&
+                        $paymentBreakdown['currentUserDiscount']['type'] === 'code' &&
                         $paymentBreakdown['currentUserDiscount']['discount_code']) {
-                        
+
                         $discountCode = $paymentBreakdown['currentUserDiscount']['discount_code'];
                         $originalCommission = $paymentBreakdown['originalBuyerCommission'];
                         $finalCommission = $paymentBreakdown['buyerCommission'];
                         $discountAmount = $originalCommission - $finalCommission;
-                        
+
                         // Create discount code usage record
                         \App\Models\DiscountCodeUsage::create([
                             'discount_code_id' => $discountCode['id'],
@@ -1234,7 +1235,7 @@ class TransactionController extends Controller
                                 'transaction_reference' => $transaction->reference_code
                             ]
                         ]);
-                        
+
                         // Increment usage count for count-based discount codes
                         if ($discountCode['type'] === 'count_based') {
                             $discountCodeModel = \App\Models\DiscountCode::find($discountCode['id']);
@@ -1606,10 +1607,10 @@ class TransactionController extends Controller
 
             // Check if user is part of this transaction or can join a public transaction
             $isPartOfTransaction = ($transaction->buyer_id === $user->id || $transaction->seller_id === $user->id);
-            $canJoinPublicTransaction = ($transaction->type === 'public' && 
+            $canJoinPublicTransaction = ($transaction->type === 'public' &&
                                        ($transaction->buyer_id === null || $transaction->seller_id === null) &&
                                        !$isPartOfTransaction);
-            
+
             if (!$isPartOfTransaction && !$canJoinPublicTransaction) {
                 if ($request->expectsJson()) {
                     return response()->json(['success' => false, 'message' => 'You are not authorized to confirm this transaction.'], 403);
@@ -1618,7 +1619,7 @@ class TransactionController extends Controller
                     'general' => 'You are not authorized to confirm this transaction.'
                 ]);
             }
-            
+
             // If joining a public transaction, assign the user to the missing role
             if ($canJoinPublicTransaction) {
                 if ($transaction->buyer_id === null) {
@@ -1628,14 +1629,14 @@ class TransactionController extends Controller
                     $transaction->seller_id = $user->id;
                     Log::info('Assigned user as seller to public transaction', ['user_id' => $user->id, 'transaction_id' => $transaction->id]);
                 }
-                
+
                 // Update status to WAITING_CONFIRMATION now that both parties are assigned
                 $transaction->status = \App\TransactionStatus::WAITING_CONFIRMATION->value;
                 Log::info('Updated public transaction status to WAITING_CONFIRMATION after user joined');
-                
+
                 // Save the transaction with the new party assignment
                 $transaction->save();
-                
+
                 // Refresh relationships to ensure buyer and seller are properly loaded
                 $transaction->refresh();
                 $transaction->load(['buyer', 'seller', 'creator']);
@@ -1742,12 +1743,12 @@ class TransactionController extends Controller
             // Check if transaction is in the right status
             Log::info('Transaction status check - Status: ' . $transaction->status . ', Expected: ' . \App\TransactionStatus::WAITING_CONFIRMATION->value . ' or ' . \App\TransactionStatus::PENDING->value . ' for public transactions');
             $allowedStatuses = [\App\TransactionStatus::WAITING_CONFIRMATION->value];
-            
+
             // For public transactions, also allow PENDING status
             if ($transaction->type === 'public') {
                 $allowedStatuses[] = \App\TransactionStatus::PENDING->value;
             }
-            
+
             if (!in_array($transaction->status, $allowedStatuses)) {
                 if ($request->expectsJson()) {
                     return response()->json(['success' => false, 'message' => 'Transaction is not in a confirmable state.'], 400);
@@ -1797,7 +1798,7 @@ class TransactionController extends Controller
             // Handle delivery address for public transactions
             if ($transaction->type === 'public' && $request->has('delivery_address')) {
                 $deliveryAddress = $request->input('delivery_address');
-                
+
                 // Update delivery address in the transaction
                 if (is_array($deliveryAddress)) {
                     // Format the address data
@@ -1814,13 +1815,13 @@ class TransactionController extends Controller
                         'shipping_cost_on' => $transaction->shipping_cost_on,
                         'shipping_time_hours' => $transaction->shipping_time,
                     ];
-                    
+
                     // Update or create delivery details
                     $deliveryDetails = $transaction->deliveryDetails ?? new \App\Models\TransactionDeliveryDetails();
                     $deliveryDetails->transaction_id = $transaction->id;
                     $deliveryDetails->fill($addressData);
                     $deliveryDetails->save();
-                    
+
                     // Update the transaction's delivery_address field
                     $formattedAddress = implode(', ', array_filter([
                         $deliveryAddress['street_line'] ?? '',
@@ -1830,7 +1831,7 @@ class TransactionController extends Controller
                         $deliveryAddress['country'] ?? ''
                     ]));
                     $transaction->delivery_address = $formattedAddress;
-                    
+
                     Log::info('Updated delivery address for public transaction', ['address' => $formattedAddress]);
                 }
             }
@@ -1872,7 +1873,7 @@ class TransactionController extends Controller
                 // Only send notification to creator if they are not the current user (who just confirmed)
                 if ($creator->id !== $user->id) {
                     Log::info('Sending notification to creator: ' . $creator->id . ' (' . $creator->name . ')');
-                    
+
                     // For public transactions, use the special join notification with email
                     if ($transaction->type === 'public') {
                         $this->createPublicTransactionJoinNotification($creator, $transaction, $user);
@@ -2265,7 +2266,7 @@ class TransactionController extends Controller
     private function formatTransactionForFrontend($transaction, $user)
     {
         $isBuyer = $transaction->buyer_id === $user->id;
-        
+
         return [
             'id' => $transaction->id,
             'reference_code' => $transaction->reference_code,
@@ -2368,8 +2369,18 @@ class TransactionController extends Controller
                 ];
             }),
             // Add payment breakdown for buyers and sellers
-            'paymentBreakdown' => $isBuyer ? \App\Services\CommissionService::calculatePaymentBreakdown($transaction, $user) : 
+            'paymentBreakdown' => $isBuyer ? \App\Services\CommissionService::calculatePaymentBreakdown($transaction, $user) :
                 \App\Services\CommissionService::calculateSellerPaymentBreakdown($transaction, $user),
+            // Add dispute information
+            'dispute' => $transaction->dispute ? [
+                'id' => $transaction->dispute->id,
+                'status' => $transaction->dispute->status,
+                'reason' => $transaction->dispute->reason,
+                'previous_status' => $transaction->dispute->previous_status,
+                'resolved' => $transaction->dispute->resolved,
+                'created_at' => $transaction->dispute->created_at->format('Y-m-d H:i'),
+                'initiated_by' => $transaction->dispute->initiated_by === $user->id ? 'me' : 'other_party',
+            ] : null,
         ];
     }
 
@@ -2752,7 +2763,7 @@ class TransactionController extends Controller
             // Credit seller's wallet and send notification
             $sellerPayout = CommissionService::calculateSellerPayout($transaction);
             $sellerAmount = $sellerPayout['sellerReceives'];
-            
+
             // Calculate seller commission for display
             $sellerCommission = CommissionService::calculateSellerCommission($transaction->product->price);
 
@@ -2939,7 +2950,8 @@ class TransactionController extends Controller
             'creator.phoneVerification',
             'shippingCompany',
             'shipping',
-            'deliveryDetails.shippingCompany'
+            'deliveryDetails.shippingCompany',
+            'dispute'
         ])->where('reference_code', $referenceCode)->firstOrFail();
 
         // Check if user is part of this transaction
@@ -2964,7 +2976,7 @@ class TransactionController extends Controller
             }
 
             $user = Auth::user();
-            
+
             // Check if user is part of this transaction
             if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
                 return response()->json(['error' => 'Unauthorized'], 403);
@@ -3111,12 +3123,12 @@ class TransactionController extends Controller
 
         // Check if this is a download request
         $isDownload = request()->has('download') && request()->get('download') === '1';
-        
+
         // For S3 disks, we need to handle file serving differently
         if ($disk === 'hetzner') {
             // Get file info from S3
             $mimeType = Storage::disk($disk)->mimeType($fullPath);
-            
+
             // For images, return as image response with caching (unless it's a download request)
             if (str_starts_with($mimeType, 'image/') && !$isDownload) {
                 // Stream the file content directly from S3
@@ -3129,7 +3141,7 @@ class TransactionController extends Controller
                     'Cache-Control' => 'public, max-age=3600'
                 ]);
             }
-            
+
             // For other files or download requests, return as download
             $fileName = basename($fullPath);
             $fileStream = Storage::disk($disk)->readStream($fullPath);
@@ -3145,7 +3157,7 @@ class TransactionController extends Controller
             $localFullPath = Storage::disk($disk)->path($fullPath);
             $fileInfo = pathinfo($localFullPath);
             $mimeType = mime_content_type($localFullPath);
-            
+
             // For images, return as image response with caching (unless it's a download request)
             if (str_starts_with($mimeType, 'image/') && !$isDownload) {
                 return response()->file($localFullPath, [
@@ -3153,7 +3165,7 @@ class TransactionController extends Controller
                     'Cache-Control' => 'public, max-age=3600'
                 ]);
             }
-            
+
             // For other files or download requests, return as download
             return response()->download($localFullPath);
         }
@@ -3243,7 +3255,7 @@ class TransactionController extends Controller
             'role' => 'required|string|in:buyer,seller',
         ]);
 
-        if (!auth()->check()) 
+        if (!auth()->check())
         {
             // Store input in session
             session()->put('saved_form_data', $request->only(['name', 'price', 'role']));
@@ -3259,13 +3271,13 @@ class TransactionController extends Controller
      */
     private function getDiskForPath($path)
     {
-        if (str_starts_with($path, 'transaction-files/') || 
-            str_starts_with($path, 'chat-files/') || 
+        if (str_starts_with($path, 'transaction-files/') ||
+            str_starts_with($path, 'chat-files/') ||
             str_starts_with($path, 'delivery-images/') ||
             str_starts_with($path, 'shipping-receipts/')) {
             return 'hetzner';
         }
-        
+
         // Default to local private disk for other files
         return 'private';
     }
@@ -3284,10 +3296,10 @@ class TransactionController extends Controller
 
             // Decode the file path
             $decodedPath = urldecode($filePath);
-            
+
             // Determine the appropriate storage disk
             $disk = $this->getDiskForPath($decodedPath);
-            
+
             // Check if file exists
             if (!Storage::disk($disk)->exists($decodedPath)) {
                 abort(404, 'Shipping receipt not found');
@@ -3295,25 +3307,25 @@ class TransactionController extends Controller
 
             // Check if this is a download request
             $isDownload = request()->has('download') && request()->get('download') === '1';
-            
+
             // Get file info
             $mimeType = Storage::disk($disk)->mimeType($decodedPath);
-            
+
             // For S3 disks, stream the file content
             if ($disk === 'hetzner') {
                 $fileStream = Storage::disk($disk)->readStream($decodedPath);
-                
+
                 // If it's a download request, add download headers
                 $headers = [
                     'Content-Type' => $mimeType,
                     'Cache-Control' => 'public, max-age=3600'
                 ];
-                
+
                 if ($isDownload) {
                     $fileName = basename($decodedPath);
                     $headers['Content-Disposition'] = 'attachment; filename="' . $fileName . '"';
                 }
-                
+
                 return response()->stream(function () use ($fileStream) {
                     fpassthru($fileStream);
                     fclose($fileStream);
@@ -3321,7 +3333,7 @@ class TransactionController extends Controller
             } else {
                 // For local disks, use the original method
                 $fullPath = Storage::disk($disk)->path($decodedPath);
-                
+
                 if ($isDownload) {
                     return response()->download($fullPath);
                 } else {
@@ -3351,7 +3363,7 @@ class TransactionController extends Controller
 
             // Determine the appropriate storage disk
             $disk = $this->getDiskForPath($fullPath);
-            
+
             // Check if file exists
             if (!Storage::disk($disk)->exists($fullPath)) {
                 abort(404, 'File not found');
@@ -3359,12 +3371,12 @@ class TransactionController extends Controller
 
             // Check if this is a download request
             $isDownload = request()->has('download') && request()->get('download') === '1';
-            
+
             // For S3 disks, we need to handle file serving differently
             if ($disk === 'hetzner') {
                 // Get file info from S3
                 $mimeType = Storage::disk($disk)->mimeType($fullPath);
-                
+
                 // For images, return as image response with caching (unless it's a download request)
                 if (str_starts_with($mimeType, 'image/') && !$isDownload) {
                     // Stream the file content directly from S3
@@ -3377,7 +3389,7 @@ class TransactionController extends Controller
                         'Cache-Control' => 'public, max-age=3600'
                     ]);
                 }
-                
+
                 // For other files or download requests, return as download
                 $fileName = basename($fullPath);
                 $fileStream = Storage::disk($disk)->readStream($fullPath);
@@ -3393,7 +3405,7 @@ class TransactionController extends Controller
                 $localFullPath = Storage::disk($disk)->path($fullPath);
                 $fileInfo = pathinfo($localFullPath);
                 $mimeType = mime_content_type($localFullPath);
-                
+
                 // For images, return as image response with caching (unless it's a download request)
                 if (str_starts_with($mimeType, 'image/') && !$isDownload) {
                     return response()->file($localFullPath, [
@@ -3401,7 +3413,7 @@ class TransactionController extends Controller
                         'Cache-Control' => 'public, max-age=3600'
                     ]);
                 }
-                
+
                 // For other files or download requests, return as download
                 return response()->download($localFullPath);
             }
@@ -3422,10 +3434,10 @@ class TransactionController extends Controller
         try {
             // Decode the file path
             $decodedPath = urldecode($filePath);
-            
+
             // Determine the appropriate storage disk
             $disk = $this->getDiskForPath($decodedPath);
-            
+
             // Check if file exists
             if (!Storage::disk($disk)->exists($decodedPath)) {
                 abort(404, 'Shipping receipt not found');
@@ -3433,25 +3445,25 @@ class TransactionController extends Controller
 
             // Check if this is a download request
             $isDownload = request()->has('download') && request()->get('download') === '1';
-            
+
             // Get file info
             $mimeType = Storage::disk($disk)->mimeType($decodedPath);
-            
+
             // For S3 disks, stream the file content
             if ($disk === 'hetzner') {
                 $fileStream = Storage::disk($disk)->readStream($decodedPath);
-                
+
                 // If it's a download request, add download headers
                 $headers = [
                     'Content-Type' => $mimeType,
                     'Cache-Control' => 'public, max-age=3600'
                 ];
-                
+
                 if ($isDownload) {
                     $fileName = basename($decodedPath);
                     $headers['Content-Disposition'] = 'attachment; filename="' . $fileName . '"';
                 }
-                
+
                 return response()->stream(function () use ($fileStream) {
                     fpassthru($fileStream);
                     fclose($fileStream);
@@ -3459,7 +3471,7 @@ class TransactionController extends Controller
             } else {
                 // For local disks, use the original method
                 $fullPath = Storage::disk($disk)->path($decodedPath);
-                
+
                 if ($isDownload) {
                     return response()->download($fullPath);
                 } else {

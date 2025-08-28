@@ -19,6 +19,10 @@ const props = defineProps({
     isExpanded: {
         type: Boolean,
         default: false
+    },
+    isInDispute: {
+        type: Boolean,
+        default: false
     }
 });
 
@@ -27,8 +31,8 @@ const emit = defineEmits(['toggle-expand', 'transaction-updated', 'show-delivery
 // Get current user ID
 const currentUserId = computed(() => {
     const page = usePage();
-    return props.transaction.currentUserId || 
-           props.transaction.auth?.user?.id || 
+    return props.transaction.currentUserId ||
+           props.transaction.auth?.user?.id ||
            page.props.auth?.user?.id ||
            window.Laravel?.user?.id;
 });
@@ -60,7 +64,7 @@ const getStepDeadline = () => {
         }
         return deadline.remaining_time;
     }
-    
+
     // Fallback to hardcoded value
     return '20:00';
 };
@@ -73,41 +77,41 @@ const getUserFriendlyStepDeadline = () => {
         if (deadline.is_expired) {
             return t('transaction.deadlines.expired');
         }
-        
+
         const deadlineDate = new Date(deadline.deadline);
         const now = new Date();
         const diffInHours = Math.floor((deadlineDate - now) / (1000 * 60 * 60));
-        
+
         if (diffInHours < 24) {
             // Less than 24 hours: show time like "10:21 AM"
-            return deadlineDate.toLocaleTimeString([], { 
-                hour: 'numeric', 
+            return deadlineDate.toLocaleTimeString([], {
+                hour: 'numeric',
                 minute: '2-digit',
-                hour12: true 
+                hour12: true
             });
         } else if (diffInHours < 48) {
             // 1-2 days: show "Tomorrow at 10:21 AM"
-            return t('transaction.deadlines.tomorrowAt', { 
-                time: deadlineDate.toLocaleTimeString([], { 
-                    hour: 'numeric', 
+            return t('transaction.deadlines.tomorrowAt', {
+                time: deadlineDate.toLocaleTimeString([], {
+                    hour: 'numeric',
                     minute: '2-digit',
-                    hour12: true 
+                    hour12: true
                 })
             });
         } else {
             // More than 2 days: show full date like "Friday, August 21st at 10:21 AM"
-            return deadlineDate.toLocaleDateString([], { 
+            return deadlineDate.toLocaleDateString([], {
                 weekday: 'long',
                 month: 'long',
                 day: 'numeric'
-            }) + ' ' + t('transaction.deadlines.at') + ' ' + deadlineDate.toLocaleTimeString([], { 
-                hour: 'numeric', 
+            }) + ' ' + t('transaction.deadlines.at') + ' ' + deadlineDate.toLocaleTimeString([], {
+                hour: 'numeric',
                 minute: '2-digit',
-                hour12: true 
+                hour12: true
             });
         }
     }
-    
+
     // Fallback to hardcoded value
     return '20:00';
 };
@@ -152,6 +156,10 @@ const hasDeadline = () => {
 };
 
 const canExpandStep = () => {
+    // Don't allow expansion if transaction is in dispute
+    if (props.isInDispute) {
+        return false;
+    }
     return props.stepStatus === 'pending' || props.stepStatus === 'completed';
 };
 </script>
@@ -190,7 +198,7 @@ const canExpandStep = () => {
             <div v-else-if="isSeller" class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
                 {{ $t('chat.steps.sellerDeliveryInstructions') }}
             </div>
-            
+
             <!-- Action buttons for delivery step -->
             <div v-if="shouldShowActionButtons()" class="flex gap-2 justify-center">
                 <button @click="handleDeliveryConfirmation" class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
@@ -202,4 +210,4 @@ const canExpandStep = () => {
             </div>
         </div>
     </div>
-</template> 
+</template>

@@ -90,7 +90,7 @@ const startChat = () => {
         showError(t('transaction.tooltips.chatDisabled'));
         return;
     }
-    
+
     // Redirect to chat for this transaction
     window.location.href = route('chat.transaction', props.transaction.reference_code);
 };
@@ -127,13 +127,13 @@ const replicateTransaction = async (event) => {
         // Check transaction limits before navigating
         const response = await axios.get('/api/user/transaction-limits');
         const requirements = response.data;
-        
+
         if (!requirements.can_create) {
             // User cannot create transactions, show modal
             showCreateTransactionModal.value = true;
             return;
         }
-        
+
         // User can create transactions, navigate to replicate page
         router.visit(route('transaction.replicate', props.transaction.reference_code));
     } catch (error) {
@@ -145,7 +145,7 @@ const replicateTransaction = async (event) => {
 
 const closeTransaction = () => {
     console.log('Close transaction:', props.transaction.reference_code);
-    
+
     // Show confirmation popup
     if (confirm(t('transaction.close.confirmation'))) {
         // Make API call to close transaction
@@ -260,10 +260,10 @@ const canOpenDispute = computed(() => {
     // Can open dispute after both parties confirm (waiting_payment) until before buyer confirms receipt
     // Valid statuses: waiting_payment, payment_confirmed, waiting_shipping, shipped, delivered (but not successful/completed)
     const validStatuses = ['waiting_payment', 'payment_confirmed', 'waiting_shipping', 'shipped', 'delivered'];
-    const isPartOfTransaction = props.transaction.buyer_id === props.transaction.currentUserId || 
+    const isPartOfTransaction = props.transaction.buyer_id === props.transaction.currentUserId ||
                                props.transaction.seller_id === props.transaction.currentUserId;
     const noExistingDispute = props.transaction.status !== 'dispute';
-    
+
     return validStatuses.includes(props.transaction.status) && isPartOfTransaction && noExistingDispute;
 });
 
@@ -271,11 +271,11 @@ const canOpenDispute = computed(() => {
 const canCloseTransaction = computed(() => {
     // Only the creator can close the transaction
     const isCreator = props.transaction.createdBy === props.transaction.currentUserId;
-    
+
     // Can only close when status is below ACCEPTED (pending_join or waiting_confirmation)
     const closableStatuses = ['pending_join', 'waiting_confirmation'];
     const isClosableStatus = closableStatuses.includes(props.transaction.status);
-    
+
     return isCreator && isClosableStatus;
 });
 
@@ -296,18 +296,45 @@ const isSeller = computed(() => {
     return props.transaction.seller_id === props.transaction.currentUserId;
 });
 
+// Check if transaction is in dispute
+const isInDispute = computed(() => {
+    return props.transaction.status === 'dispute' && props.transaction.dispute;
+});
+
+// Map enum status to frontend status
+const mapEnumStatusToFrontend = (enumStatus) => {
+    const statusMap = {
+        0: 'pending_join',
+        1: 'waiting_confirmation',
+        2: 'waiting_payment',
+        3: 'rejected',
+        4: 'canceled',
+        5: 'waiting_shipping',
+        6: 'shipped',
+        7: 'delivered',
+        8: 'expired',
+        9: 'dispute',
+        10: 'refunded',
+        11: 'canceled',
+        12: 'canceled',
+        13: 'canceled',
+        14: 'canceled'
+    };
+    return statusMap[enumStatus] || 'pending_join';
+};
+
 // Get payment breakdown for display
 const paymentBreakdown = computed(() => {
     // Show for buyers always
     if (isBuyer.value && props.transaction.paymentBreakdown) {
         return props.transaction.paymentBreakdown;
     }
-    
+
     // Show for sellers only when shipping is paid by buyer
     if (isSeller.value && props.transaction.paymentBreakdown && props.transaction.paymentBreakdown.shippingPaidBy === 'buyer') {
         return props.transaction.paymentBreakdown;
     }
-    
+
     // Don't show for sellers when shipping is paid by seller
     return null;
 });
@@ -322,7 +349,7 @@ const handleOpenDispute = async (reason) => {
         if (response.data.success) {
             showSuccess('Dispute opened successfully');
             showOpenDisputeModal.value = false;
-            
+
             // Redirect to dispute chat
             router.visit(response.data.chat_url);
         } else {
@@ -337,7 +364,12 @@ const handleOpenDispute = async (reason) => {
 
 // Get step status based on transaction status
 const getStepStatus = (step) => {
-    const status = props.transaction.status;
+    // If transaction is in dispute, use the previous_status to show step colors
+    let status = props.transaction.status;
+    if (isInDispute.value && props.transaction.dispute?.previous_status !== undefined) {
+        // Map the enum value to frontend status
+        status = mapEnumStatusToFrontend(props.transaction.dispute.previous_status);
+    }
 
     switch (step) {
         case 1: // Confirmation
@@ -458,13 +490,13 @@ const getStatusIcon = (status) => {
                         </span>
                         <div class="flex items-center gap-1 lg:flex-row flex-col">
                             <!-- Chat Button -->
-                            <button 
-                                @click.stop.prevent="startChat" 
+                            <button
+                                @click.stop.prevent="startChat"
                                 :disabled="!canChat"
                                 :class="[
                                     'p-1 rounded transition-colors',
-                                    canChat 
-                                        ? 'text-ex-black1 dark:text-dark-ex-black3 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3' 
+                                    canChat
+                                        ? 'text-ex-black1 dark:text-dark-ex-black3 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3'
                                         : 'text-ex-gray4 dark:text-dark-ex-gray5 cursor-not-allowed opacity-50'
                                 ]"
                                 :title="canChat ? `${$t('transaction.tooltips.chatWith')} ${getOtherPartyName()}` : $t('transaction.tooltips.chatDisabled')"
@@ -615,7 +647,8 @@ const getStatusIcon = (status) => {
                         :transaction="transaction"
                         :step-status="getStepStatus(1)"
                         :is-expanded="expandedSteps[1]"
-                        @toggle-expand="toggleStepExpand(1)"
+                        :is-in-dispute="isInDispute"
+                        @toggle-expand="() => !isInDispute && toggleStepExpand(1)"
                         @transaction-updated="handleTransactionUpdated"
                     />
 
@@ -624,7 +657,8 @@ const getStatusIcon = (status) => {
                         :transaction="transaction"
                         :step-status="getStepStatus(2)"
                         :is-expanded="expandedSteps[2]"
-                        @toggle-expand="toggleStepExpand(2)"
+                        :is-in-dispute="isInDispute"
+                        @toggle-expand="() => !isInDispute && toggleStepExpand(2)"
                     />
 
                     <!-- Step 3: Shipping -->
@@ -632,7 +666,8 @@ const getStatusIcon = (status) => {
                         :transaction="transaction"
                         :step-status="getStepStatus(3)"
                         :is-expanded="expandedSteps[3]"
-                        @toggle-expand="toggleStepExpand(3)"
+                        :is-in-dispute="isInDispute"
+                        @toggle-expand="() => !isInDispute && toggleStepExpand(3)"
                         @transaction-updated="handleTransactionUpdated"
                     />
 
@@ -641,7 +676,8 @@ const getStatusIcon = (status) => {
                         :transaction="transaction"
                         :step-status="getStepStatus(4)"
                         :is-expanded="expandedSteps[4]"
-                        @toggle-expand="toggleStepExpand(4)"
+                        :is-in-dispute="isInDispute"
+                        @toggle-expand="() => !isInDispute && toggleStepExpand(4)"
                         @transaction-updated="handleTransactionUpdated"
                         @show-delivery-confirmation="showDeliveryConfirmation = true"
                     />
