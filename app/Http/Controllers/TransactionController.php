@@ -3588,9 +3588,6 @@ class TransactionController extends Controller
                 // If payment is completed, update user balance
                 if ($result['payment_state'] === 'completed' || $result['payment_state'] === 'settled')
                 {
-                    $user = $payment->user;
-                    $user->balance += $payment->amount;
-                    $user->save();
 
                     // TODO: transaction payment success implementation
                 }
