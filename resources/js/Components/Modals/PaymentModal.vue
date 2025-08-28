@@ -79,12 +79,12 @@ const handlePayByBank = async () => {
     }
 
     isProcessing.value = true;
-    let route;
+    let link;
     let body;
 
     if (selectedBankMethod.value === 'invoice')
     {
-        route = route('transaction.pay.invoice', props.transaction.reference_code);
+        link = route('transaction.pay.invoice', props.transaction.reference_code);
         body = {
             payment_method: selectedBankMethod.value
         };
@@ -92,14 +92,14 @@ const handlePayByBank = async () => {
 
     else if (selectedBankMethod.value === 'onlineBanking')
     {
-        route = route('transaction.pay.online-banking');
+        link = route('transaction.pay.online-banking');
         body = {
             amount: totalAmount
         };
     }
 
     try {
-        const response = await fetch(route, {
+        const response = await fetch(link, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -404,7 +404,7 @@ const goToDeposit = () => {
                 </div>
 
                 <button
-                    @click="selectedBankMethod === 'card' ? null : handlePayByBank()"
+                    @click="selectedBankMethod === 'card' ? null : handlePayByBank"
                     :disabled="selectedBankMethod === 'card' || isProcessing"
                     :class="[
                         'w-full py-4 px-6 rounded-xl font-semibold text-lg transition-all duration-200',
