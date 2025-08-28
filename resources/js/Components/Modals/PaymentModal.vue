@@ -329,7 +329,8 @@ const goToDeposit = () => {
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
                             <div class="">
-                                <Icon name="bank" size="2xl" class="text-ex-gray4 dark:text-dark-ex-gray4" />
+                                <Icon name="receipt-2" size="2xl"
+                                      :class="selectedBankMethod === 'onlineBanking' ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-black1 dark:text-dark-ex-black1'" />
                             </div>
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4 font-semibold">
                                 {{ $t('payment.onlineBanking') }}
@@ -404,7 +405,7 @@ const goToDeposit = () => {
                 </div>
 
                 <button
-                    @click="selectedBankMethod === 'card' ? null : handlePayByBank"
+                    @click="selectedBankMethod === 'card' ? null : handlePayByBank()"
                     :disabled="selectedBankMethod === 'card' || isProcessing"
                     :class="[
                         'w-full py-4 px-6 rounded-xl font-semibold text-lg transition-all duration-200',
