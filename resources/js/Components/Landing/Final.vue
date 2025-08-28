@@ -390,7 +390,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     </span>
                 </div>
 
-                <div class="flex flex-col gap-2.5 w-full items-start">
+                <div class="flex gap-2.5 w-full items-start">
                     <span v-for="(paymentLogo, index) in props.footerSettings.payments" :key="index"
                         class="flex items-center justify-center">
                         <img :src="paymentLogo.image" alt="SafePocket" class="h-12" />
