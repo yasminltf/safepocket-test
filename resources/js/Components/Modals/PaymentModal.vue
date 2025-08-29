@@ -333,14 +333,25 @@ const goToDeposit = () => {
                                 <Icon name="receipt-2" size="2xl"
                                       :class="selectedBankMethod === 'onlineBanking' ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-black1 dark:text-dark-ex-black1'" />
                             </div>
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4 font-semibold">
+                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
                                 {{ $t('payment.onlineBanking') }}
                             </span>
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4 font-semibold">€3</span>
-                            <div class="w-6 h-6 rounded-full border-2 border-ex-gray3 dark:border-dark-ex-gray3"></div>
+                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€3</span>
+                            <div
+                                class="w-6 h-6 rounded-full border-2 flex items-center justify-center"
+                                :class="{
+                                    'border-ex-success dark:border-dark-ex-success': selectedBankMethod === 'onlineBanking',
+                                    'border-ex-gray3 dark:border-dark-ex-gray3': selectedBankMethod !== 'onlineBanking'
+                                }"
+                            >
+                                <div
+                                    v-if="selectedBankMethod === 'onlineBanking'"
+                                    class="w-3 h-3 rounded-full bg-ex-success dark:bg-dark-ex-success"
+                                ></div>
+                            </div>
                         </div>
                     </div>
                 </div>
