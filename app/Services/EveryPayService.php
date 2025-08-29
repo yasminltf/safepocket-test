@@ -394,7 +394,7 @@ class EveryPayService
         }
     }
 
-    public function initiateOneOffPayment(string $amount): array
+    public function initiateOneOffPayment(string $amount, string $customerUrl = null): array
     {
         $orderReference = $this->generateOrderReference();
 
@@ -404,7 +404,7 @@ class EveryPayService
             'timestamp'         => Carbon::now()->toISOString(),
             'amount'            => $amount,
             'order_reference'   => $orderReference,
-            'customer_url'      => route('wallet.deposit.everypay.callback'),
+            'customer_url'      => $customerUrl ?? route('wallet.deposit.everypay.callback'),
             'api_username'      => '09972fe9ef24502f'
         ];
 

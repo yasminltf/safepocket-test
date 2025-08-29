@@ -460,7 +460,24 @@ export default {
         totalReceipt: 'Итоговая квитанция',
         me: 'я',
         seller: 'продавец',
-        buyer: 'покупатель'
+        buyer: 'покупатель',
+        everypaySuccess: {
+            title: 'Оплата транзакции прошла успешно',
+            paymentReceived: 'Платеж получен!',
+            thankYou: 'Спасибо за вашу оплату. Ваш платеж за транзакцию был успешно обработан.',
+            paymentDetails: 'Детали платежа',
+            transactionCode: 'Код транзакции',
+            product: 'Товар',
+            amount: 'Сумма',
+            reference: 'Референс',
+            status: 'Статус',
+            completed: 'Завершено',
+            date: 'Дата',
+            whatHappensNext: 'Что происходит дальше?',
+            nextStepsDescription: 'Продавец был уведомлен и теперь отправит ваш товар. Вы можете отслеживать прогресс в деталях транзакции.',
+            goToTransaction: 'Посмотреть транзакцию',
+            goToTransactions: 'Мои транзакции'
+        }
     },
     shipping: {
         notification: {

@@ -1263,11 +1263,52 @@ class TransactionController extends Controller
                 });
             }
 
-            // Bank payment (not implemented yet)
-            return response()->json([
-                'success' => false,
-                'message' => 'Bank payment is not available yet.'
-            ], 400);
+            // Process bank payment via EveryPay
+            if ($validated['method'] === 'bank') {
+                try {
+                    // Cancel any pending invoices for this transaction
+                    $this->cancelPendingInvoices($transaction->id, $user->id);
+
+                    $everyPayService = new EveryPayService();
+                    $callbackUrl = route('transaction.payment.everypay.callback');
+                    $result = $everyPayService->initiateOneOffPayment($expectedAmount, $callbackUrl);
+
+                    if (!$result['success']) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => $result['error'] ?? 'Failed to initiate payment'
+                        ], 400);
+                    }
+
+                    // Store payment record with transaction reference
+                    $payment = EveryPayPayment::create([
+                        'user_id' => $user->id,
+                        'transaction_id' => $transaction->id,
+                        'payment_reference' => $result['data']['payment_reference'],
+                        'order_reference' => $result['data']['order_reference'],
+                        'amount' => $expectedAmount,
+                        'currency' => 'EUR',
+                        'payment_type' => 'transaction_payment',
+                        'payment_state' => $result['data']['payment_state'],
+                        'payment_data' => $result['data'],
+                        'payment_created_at' => $result['data']['payment_created_at']
+                    ]);
+
+                    return response()->json([
+                        'success' => true,
+                        'message' => 'Payment initiated successfully',
+                        'payment_reference' => $result['data']['payment_reference'],
+                        'redirect_url' => $result['redirect_url']
+                    ]);
+
+                } catch (\Exception $e) {
+                    Log::error('Transaction EveryPay payment initiation failed: ' . $e->getMessage());
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Failed to initiate payment. Please try again.'
+                    ], 500);
+                }
+            }
 
         } catch (\Exception $e) {
             Log::error('Payment processing failed: ' . $e->getMessage());
@@ -3553,6 +3594,194 @@ class TransactionController extends Controller
                 'success' => false,
                 'message' => 'Failed to initiate payment. Please try again.'
             ], 500);
+        }
+    }
+
+    public function transactionPaymentCallback(Request $request)
+    {
+        try {
+            $everyPayService = new EveryPayService();
+
+            $result = $everyPayService->processCallback($request->all());
+
+            if (!$result['success']) {
+                Log::error('EveryPay transaction payment callback processing failed', [
+                    'error' => $result['error'],
+                    'callback_data' => $request->all()
+                ]);
+
+                return response()->json(['success' => false, 'error' => $result['error']], 400);
+            }
+
+            // Find and update payment record
+            $payment = EveryPayPayment::where('payment_reference', $result['payment_reference'])
+                ->where('payment_type', 'transaction_payment')
+                ->with(['transaction.product', 'transaction.seller', 'user'])
+                ->first();
+
+            if (!$payment) {
+                Log::error('Transaction payment not found', [
+                    'payment_reference' => $result['payment_reference']
+                ]);
+                return response()->json(['success' => false, 'error' => 'Payment not found'], 404);
+            }
+
+            $payment->update([
+                'payment_state' => $result['payment_state'],
+                'event_name' => $result['event_name'],
+                'callback_data' => $request->all(),
+                'processed_at' => now()
+            ]);
+
+            // If payment is completed, process transaction payment
+            if ($result['payment_state'] === 'completed' || $result['payment_state'] === 'settled') {
+                DB::transaction(function () use ($payment, $request) {
+                    $transaction = $payment->transaction;
+                    $user = $payment->user;
+                    $seller = $transaction->seller;
+
+                    // Calculate payment breakdown
+                    $paymentBreakdown = CommissionService::calculatePaymentBreakdown($transaction, $user);
+                    $commission = $paymentBreakdown['buyerCommission'];
+
+                    // Create buyer's wallet transaction record
+                    $buyerWalletTransaction = WalletTransaction::create([
+                        'user_id' => $user->id,
+                        'type' => 'transaction_payment',
+                        'amount' => -$payment->amount, // Negative for buyer (deduction)
+                        'balance_before' => $user->balance ?? 0,
+                        'balance_after' => ($user->balance ?? 0) - $payment->amount,
+                        'status' => 'completed',
+                        'description' => 'Payment for transaction #' . $transaction->reference_code . ' - ' . $transaction->product->title,
+                        'related_transaction_id' => $transaction->id,
+                        'metadata' => [
+                            'payment_breakdown' => $paymentBreakdown,
+                            'payment_method' => 'everypay',
+                            'commission_deducted' => $commission,
+                            'payment_reference' => $payment->payment_reference
+                        ],
+                        'processed_at' => now()
+                    ]);
+
+                    // Generate transaction receipt
+                    $receipt = TransactionReceipt::create([
+                        'user_id' => $user->id,
+                        'transaction_id' => $transaction->id,
+                        'wallet_transaction_id' => $buyerWalletTransaction->id,
+                        'amount' => $payment->amount,
+                        'receipt_number' => TransactionReceipt::generateReceiptNumber(),
+                        'payment_method' => 'everypay',
+                        'generated_at' => now(),
+                        'sent_at' => now(),
+                        'metadata' => [
+                            'payment_breakdown' => $paymentBreakdown,
+                            'buyer_name' => $user->name(),
+                            'seller_name' => $seller->name(),
+                            'product_title' => $transaction->product->title,
+                            'commission_deducted' => $commission,
+                            'payment_reference' => $payment->payment_reference
+                        ]
+                    ]);
+
+                    // Send receipt email to buyer
+                    try {
+                        Mail::to($user->email)->send(new TransactionReceiptMail($receipt));
+                    } catch (\Exception $e) {
+                        Log::error('Failed to send transaction receipt email', [
+                            'user_id' => $user->id,
+                            'receipt_number' => $receipt->receipt_number,
+                            'error' => $e->getMessage()
+                        ]);
+                    }
+
+                    // Send payment notification email to seller
+                    try {
+                        Mail::to($seller->email)->send(new \App\Mail\SellerPaymentNotificationMail(
+                            $transaction,
+                            $user,
+                            $seller,
+                            $paymentBreakdown
+                        ));
+                    } catch (\Exception $e) {
+                        Log::error('Failed to send seller payment notification email', [
+                            'seller_id' => $seller->id,
+                            'transaction_id' => $transaction->id,
+                            'error' => $e->getMessage()
+                        ]);
+                    }
+
+                    // Update transaction status to COMPLETED (payment successful, waiting for seller to ship)
+                    $transaction->update([
+                        'status' => \App\TransactionStatus::COMPLETED->value,
+                        'payment_completed_at' => now(),
+                    ]);
+
+                    // Record payment completion in history
+                    TransactionHistoryService::recordPaymentCompleted($transaction, $user, $request);
+
+                    // Record discount code usage if a discount was applied
+                    if (isset($paymentBreakdown['currentUserDiscount']) &&
+                        $paymentBreakdown['currentUserDiscount']['type'] === 'code' &&
+                        $paymentBreakdown['currentUserDiscount']['discount_code']) {
+
+                        $discountCode = $paymentBreakdown['currentUserDiscount']['discount_code'];
+                        $originalCommission = $paymentBreakdown['originalBuyerCommission'];
+                        $finalCommission = $paymentBreakdown['buyerCommission'];
+                        $discountAmount = $originalCommission - $finalCommission;
+
+                        // Create discount code usage record
+                        \App\Models\DiscountCodeUsage::create([
+                            'discount_code_id' => $discountCode['id'],
+                            'user_id' => $user->id,
+                            'transaction_id' => $transaction->id,
+                            'discount_amount' => $discountAmount,
+                            'original_amount' => $originalCommission,
+                            'final_amount' => $finalCommission,
+                            'used_at' => now(),
+                            'metadata' => [
+                                'payment_breakdown' => $paymentBreakdown,
+                                'discount_code_details' => $discountCode,
+                                'transaction_reference' => $transaction->reference_code,
+                                'payment_reference' => $payment->payment_reference
+                            ]
+                        ]);
+
+                        // Increment usage count for count-based discount codes
+                        if ($discountCode['type'] === 'count_based') {
+                            $discountCodeModel = \App\Models\DiscountCode::find($discountCode['id']);
+                            if ($discountCodeModel) {
+                                $discountCodeModel->increment('current_usage_count');
+                            }
+                        }
+                    }
+
+                    // Send notifications to both parties
+                    $this->createWalletPaymentNotification($user, $transaction, $paymentBreakdown);
+                    $this->createPaymentReceivedNotification($seller, $transaction, $paymentBreakdown);
+                });
+            }
+
+            return Inertia::render('Wallet/EveryPaySuccess', [
+                'payment' => [
+                    'reference' => $payment->payment_reference,
+                    'amount' => $payment->amount,
+                    'status' => $payment->payment_state,
+                    'created_at' => $payment->created_at,
+                    'type' => 'transaction_payment',
+                    'transaction' => [
+                        'reference_code' => $payment->transaction->reference_code,
+                        'product_title' => $payment->transaction->product->title
+                    ]
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('EveryPay transaction payment callback exception', [
+                'error' => $e->getMessage(),
+                'callback_data' => $request->all(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json(['success' => false, 'error' => 'Callback processing failed'], 500);
         }
     }
 

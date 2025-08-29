@@ -12,10 +12,12 @@ class EveryPayPayment extends Model
 
     protected $fillable = [
         'user_id',
+        'transaction_id',
         'payment_reference',
         'order_reference',
         'amount',
         'currency',
+        'payment_type',
         'payment_state',
         'event_name',
         'payment_data',
@@ -39,6 +41,14 @@ class EveryPayPayment extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the transaction associated with the payment
+     */
+    public function transaction(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\Transaction::class);
     }
 
     /**

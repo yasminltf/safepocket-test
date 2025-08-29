@@ -92,8 +92,9 @@ const handlePayByBank = async () => {
 
     else if (selectedBankMethod.value === 'onlineBanking')
     {
-        link = route('transaction.pay.online-banking');
+        link = route('transaction.pay', props.transaction.reference_code);
         body = {
+            method: 'bank',
             amount: totalAmount.value
         };
     }

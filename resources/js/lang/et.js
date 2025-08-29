@@ -474,7 +474,24 @@ export default {
         totalReceipt: "Kviitungi kogusumma",
         me: "mina",
         seller: "müüja",
-        buyer: "ostja"
+        buyer: "ostja",
+        everypaySuccess: {
+            title: "Tehingu makse õnnestus",
+            paymentReceived: "Makse kätte saadud!",
+            thankYou: "Täname teid makse eest. Teie tehingu makse on edukalt töödeldud.",
+            paymentDetails: "Makse üksikasjad",
+            transactionCode: "Tehingu kood",
+            product: "Toode",
+            amount: "Summa",
+            reference: "Viide",
+            status: "Olek",
+            completed: "Lõpetatud",
+            date: "Kuupäev",
+            whatHappensNext: "Mis edasi saab?",
+            nextStepsDescription: "Müüja on teavitatud ja saadab nüüd teie eseme. Saate jälgida edenemist oma tehingu üksikasjades.",
+            goToTransaction: "Vaata tehingut",
+            goToTransactions: "Minu tehingud"
+        }
     },
     shipping: {
         trackingCode: "Jälgimiskood",

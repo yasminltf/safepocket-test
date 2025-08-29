@@ -124,6 +124,7 @@ Route::middleware(['auth', 'terms.accepted'])->group(function () {
     Route::post('/transaction/{referenceCode}/pay/invoice', [TransactionController::class, 'createPaymentInvoice'])->name('transaction.pay.invoice');
     Route::post('/transaction/pay/online-banking', [TransactionController::class, 'initiatePayment'])->name('transaction.pay.online-banking');
     Route::post('/transaction/pay/online-banking/callback', [TransactionController::class, 'onlineBankingPaymentCallback'])->name('transaction.pay.online-banking.callback');
+    Route::get('/transaction/payment/everypay/callback', [TransactionController::class, 'transactionPaymentCallback'])->name('transaction.payment.everypay.callback');
     Route::get('/transaction/receipt/{receiptNumber}/download', [TransactionController::class, 'downloadReceipt'])->name('transaction.receipt.download');
     Route::get('/transaction/invoice/{invoiceNumber}/download', [TransactionController::class, 'downloadInvoice'])->name('transaction.invoice.download');
     Route::get('/transaction/payment/success', [TransactionController::class, 'paymentSuccess'])->name('transaction.payment.success.show');

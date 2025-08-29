@@ -484,7 +484,24 @@ export default {
         totalReceipt: "Total Receipt",
         me: "me",
         seller: "seller",
-        buyer: "buyer"
+        buyer: "buyer",
+        everypaySuccess: {
+            title: "Transaction Payment Successful",
+            paymentReceived: "Payment Received!",
+            thankYou: "Thank you for your payment. Your transaction payment has been processed successfully.",
+            paymentDetails: "Payment Details",
+            transactionCode: "Transaction Code",
+            product: "Product",
+            amount: "Amount",
+            reference: "Reference",
+            status: "Status",
+            completed: "Completed",
+            date: "Date",
+            whatHappensNext: "What happens next?",
+            nextStepsDescription: "The seller has been notified and will now ship your item. You can track the progress in your transaction details.",
+            goToTransaction: "View Transaction",
+            goToTransactions: "My Transactions"
+        }
     },
     shipping: {
         trackingCode: "Tracking Code",
