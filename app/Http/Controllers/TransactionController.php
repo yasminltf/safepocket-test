@@ -3656,7 +3656,7 @@ class TransactionController extends Controller
                         'related_transaction_id' => $transaction->id,
                         'metadata' => [
                             'payment_breakdown' => $paymentBreakdown,
-                            'payment_method' => 'everypay',
+                            'payment_method' => 'Online Banking',
                             'commission_deducted' => $commission,
                             'payment_reference' => $payment->payment_reference
                         ],
@@ -3670,7 +3670,7 @@ class TransactionController extends Controller
                         'wallet_transaction_id' => $buyerWalletTransaction->id,
                         'amount' => $payment->amount,
                         'receipt_number' => TransactionReceipt::generateReceiptNumber(),
-                        'payment_method' => 'everypay',
+                        'payment_method' => 'Online Banking',
                         'generated_at' => now(),
                         'sent_at' => now(),
                         'metadata' => [
@@ -3756,7 +3756,6 @@ class TransactionController extends Controller
                     }
 
                     // Send notifications to both parties
-                    $this->createWalletPaymentNotification($user, $transaction, $paymentBreakdown);
                     $this->createPaymentReceivedNotification($seller, $transaction, $paymentBreakdown);
                 });
             }
