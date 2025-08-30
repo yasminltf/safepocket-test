@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\CountryCodes;
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Languages;
 use App\Models\User;
 use App\Models\UserVerification;
 use App\Models\Country;
@@ -737,7 +738,7 @@ class ProfileController extends Controller
     public function discountCodes()
     {
         $user = Auth::user();
-        
+
         return Inertia::render('Profile/DiscountCodes', [
             'user' => $user
         ]);
@@ -763,8 +764,10 @@ class ProfileController extends Controller
 
     public function updateLanguage(Request $request)
     {
+        $choices = 'in:'.Languages::getAsString();
+
         $request->validate([
-            'language' => ['required', 'string', 'in:en,et,ru'],
+            'language' => ['required', 'string', $choices],
         ]);
 
         $user = $request->user();
