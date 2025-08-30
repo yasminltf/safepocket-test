@@ -1665,6 +1665,7 @@ export default {
         disputeOpened: "Dispute Opened",
         disputeCancelled: "Dispute Cancelled",
         adminJoined: "Admin Joined",
+        safePocketAgentJoined: "SafePocket Agent has joined the chat to assist with dispute resolution.",
         openedAt: "Opened at:",
         closedAt: "Closed at:",
         admin: "Admin",

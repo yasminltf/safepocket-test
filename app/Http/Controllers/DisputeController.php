@@ -363,11 +363,11 @@ class DisputeController extends Controller
                     'transaction_id' => $transaction->id,
                     'dispute_id' => $dispute->id,
                     'sender_id' => $user->id,
-                    'content' => "Admin " . $user->name . " joined the dispute",
+                    'content' => "SafePocket Agent has joined the chat to assist with dispute resolution.",
                     'type' => 'system',
                     'is_admin_message' => false,
                     'metadata' => json_encode([
-                        'title' => 'Admin Joined',
+                        'title' => 'SafePocket Agent Joined',
                         'event' => 'admin_joined',
                         'admin_id' => $user->id,
                         'admin_name' => $user->name

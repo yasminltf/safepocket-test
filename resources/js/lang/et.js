@@ -1650,6 +1650,7 @@ export default {
         disputeOpened: "Vaidlus avatud",
         disputeCancelled: "Vaidlus tühistatud",
         adminJoined: "Administraator liitus",
+        safePocketAgentJoined: "SafePocket agent on liitunud vestlusega, et aidata vaidlust lahendada.",
         openedAt: "Avatud:",
         closedAt: "Suletud:",
         admin: "Admin",
