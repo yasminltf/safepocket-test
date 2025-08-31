@@ -653,28 +653,28 @@ class DisputeChatManager extends Component
             [
                 'name' => 'Transaction Created',
                 'description' => 'Transaction was created and is waiting for confirmation',
-                'completed' => in_array($status, [1, 2, 5, 6, 7, 9, 10]),
+                'completed' => in_array($status, [1, 2, 5, 6, 7, 9]),
                 'pending' => $status == 0,
                 'icon' => 'plus-circle'
             ],
             [
                 'name' => 'Both Parties Confirmed',
                 'description' => 'Both buyer and seller have confirmed the transaction',
-                'completed' => in_array($status, [2, 5, 6, 7, 9, 10]),
+                'completed' => in_array($status, [2, 5, 6, 7, 9]),
                 'pending' => $status == 1,
                 'icon' => 'check-circle'
             ],
             [
                 'name' => 'Payment Completed',
                 'description' => 'Buyer has made the payment',
-                'completed' => in_array($status, [5, 6, 7, 9, 10]),
+                'completed' => in_array($status, [5, 6, 7, 9]),
                 'pending' => $status == 2,
                 'icon' => 'credit-card'
             ],
             [
                 'name' => 'Product Shipped',
                 'description' => 'Seller has shipped the product',
-                'completed' => in_array($status, [6, 7, 9, 10]),
+                'completed' => in_array($status, [6, 7, 9]),
                 'pending' => $status == 5,
                 'icon' => 'truck'
             ],
@@ -691,6 +691,13 @@ class DisputeChatManager extends Component
                 'completed' => $status == 7,
                 'pending' => false,
                 'icon' => 'flag'
+            ],
+            [
+                'name' => 'Transaction Refunded',
+                'description' => 'Transaction has been refunded to buyer',
+                'completed' => $status == 10,
+                'pending' => false,
+                'icon' => 'arrow-left-circle'
             ]
         ];
     }
