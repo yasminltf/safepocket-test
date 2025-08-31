@@ -641,7 +641,13 @@ class DisputeChatManager extends Component
 
     public function getTransactionSteps()
     {
-        $status = $this->transaction->status;
+        // If dispute is open, show transaction status from before the dispute was opened
+        // If dispute is resolved/closed, show the real current transaction status
+        if ($this->dispute->isOpen()) {
+            $status = $this->dispute->previous_status;
+        } else {
+            $status = $this->transaction->status;
+        }
         
         return [
             [
