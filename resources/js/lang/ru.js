@@ -1660,6 +1660,7 @@ export default {
         disputeOpened: 'Спор открыт',
         disputeCancelled: 'Спор отменен',
         adminJoined: 'Администратор присоединился',
+        safePocketAgentJoined: 'Агент SafePocket присоединился к чату для помощи в разрешении спора.',
         openedAt: 'Открыт:',
         closedAt: 'Закрыт:',
         admin: 'Администратор',

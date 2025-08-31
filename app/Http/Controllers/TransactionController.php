@@ -178,7 +178,7 @@ class TransactionController extends Controller
                 'delivery.shipping.payer' => 'required|in:buyer,seller',
                 'delivery.shipping.timeToPost' => 'required|string',
                 'delivery.timeToConfirm' => 'nullable|string', // Made optional for public transactions
-                'delivery.paymentDeadline' => 'nullable|string', // Only required for sellers
+                'delivery.paymentDeadline' => 'required|string', // Required for both buyer and seller
                 'delivery.description' => 'nullable|string',
                 'files.*' => 'nullable|file|max:5120', // 5MB max per file
             ]);
@@ -204,13 +204,13 @@ class TransactionController extends Controller
                 ]);
             }
 
-            // Additional validation: if seller is creating, payment deadline is required
-            if ($validated['parties']['role'] === 'seller' && empty($validated['delivery']['paymentDeadline'])) {
+            // Payment deadline is required for both buyer and seller
+            if (empty($validated['delivery']['paymentDeadline'])) {
                 if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => 'Payment deadline is required when seller creates a transaction.'], 422);
+                    return response()->json(['success' => false, 'message' => 'Payment deadline is required.'], 422);
                 }
                 return back()->withErrors([
-                    'general' => 'Payment deadline is required when seller creates a transaction.'
+                    'general' => 'Payment deadline is required.'
                 ]);
             }
 
@@ -276,11 +276,8 @@ class TransactionController extends Controller
                 $timeToConfirmHours = $this->convertTimeToHours($validated['delivery']['timeToConfirm']);
             }
 
-            // Convert payment deadline to hours (only for seller-created transactions)
-            $paymentDeadlineHours = null;
-            if ($validated['parties']['role'] === 'seller' && !empty($validated['delivery']['paymentDeadline'])) {
-                $paymentDeadlineHours = $this->convertTimeToHours($validated['delivery']['paymentDeadline']);
-            }
+            // Convert payment deadline to hours (required for both buyer and seller)
+            $paymentDeadlineHours = $this->convertTimeToHours($validated['delivery']['paymentDeadline']);
 
             // Process address - handle both string and object formats, or null for public transactions created by sellers
             $deliveryAddress = $validated['delivery']['address'] ?? null;
@@ -380,10 +377,8 @@ class TransactionController extends Controller
                 $deadlineData['confirmation'] = $validated['delivery']['timeToConfirm'];
             }
 
-            // Add payment deadline for seller-created transactions
-            if ($validated['parties']['role'] === 'seller' && !empty($validated['delivery']['paymentDeadline'])) {
-                $deadlineData['payment'] = $validated['delivery']['paymentDeadline'];
-            }
+            // Add payment deadline (required for both buyer and seller)
+            $deadlineData['payment'] = $validated['delivery']['paymentDeadline'];
 
             // Add shipping deadline
             $deadlineData['shipping'] = $validated['delivery']['shipping']['timeToPost'];

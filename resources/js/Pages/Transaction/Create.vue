@@ -147,8 +147,8 @@ const validateDeliveryStep = () => {
         errors.timeToConfirm = true;
     }
 
-    // If seller is creating the transaction, also require payment deadline
-    if (partiesData.value.role === 'seller' && !deliveryData.value.paymentDeadline) {
+    // Payment deadline is required for both buyer and seller
+    if (!deliveryData.value.paymentDeadline) {
         errors.paymentDeadline = true;
     }
 
@@ -176,12 +176,8 @@ const canProceed = computed(() => {
                                    deliveryData.value.shipping.provider &&
                                    (timeToConfirmRequired ? deliveryData.value.timeToConfirm : true);
 
-            // If seller is creating the transaction, also require payment deadline
-            if (partiesData.value.role === 'seller') {
-                return baseRequirements && deliveryData.value.paymentDeadline;
-            }
-
-            return baseRequirements;
+            // Payment deadline is required for both buyer and seller
+            return baseRequirements && deliveryData.value.paymentDeadline;
         default:
             return false;
     }
@@ -883,9 +879,8 @@ watch(() => deliveryData.value.description, (newValue) => {
                         </div>
                     </div>
 
-                    <!-- Payment Deadline - Only for sellers -->
-                    <div v-if="partiesData.role === 'seller'"
-                         class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                    <!-- Payment Deadline - Available for both buyer and seller -->
+                    <div class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
                          :class="validationErrors.delivery.paymentDeadline ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
                          @click="showPaymentDeadlinePopup = true">
                         <div class="flex items-center justify-between">

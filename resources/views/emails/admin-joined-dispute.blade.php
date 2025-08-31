@@ -139,7 +139,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>🛡️ Admin Support Assigned</h1>
+            <h1>🛡️ SafePocket Agent Assigned</h1>
         </div>
         
         <div class="content">
@@ -147,11 +147,11 @@
                 Hello {{ $user->name() }},
             </div>
             
-            <p>Good news! An admin has joined your dispute and will help resolve the issue.</p>
+            <p>Good news! A SafePocket Agent has joined your dispute and will help resolve the issue.</p>
             
             <div class="admin-section">
                 <div class="admin-icon">👨‍💼</div>
-                <h3>{{ $admin->name() }} has joined your dispute</h3>
+                <h3>SafePocket Agent has joined your dispute</h3>
                 <p>Our support team is now actively working on your case and will help facilitate a fair resolution.</p>
             </div>
             
@@ -174,7 +174,7 @@
                     <span class="info-value">{{ $dispute->reason }}</span>
                 </div>
                 <div class="info-row">
-                    <span class="info-label">Assigned Admin:</span>
+                    <span class="info-label">Assigned Agent:</span>
                     <span class="info-value">{{ $admin->name() }}</span>
                 </div>
             </div>
@@ -182,11 +182,11 @@
             <div class="next-steps">
                 <h3>🎯 What Happens Next?</h3>
                 <ul>
-                    <li>The admin will review your dispute and the transaction details</li>
-                    <li>You can continue chatting with the other party and the admin</li>
-                    <li>The admin may ask for additional information or clarification</li>
-                    <li>The admin will work towards a fair resolution for all parties</li>
-                    <li>You'll receive notifications for any updates or admin messages</li>
+                    <li>The SafePocket Agent will review your dispute and the transaction details</li>
+                    <li>You can continue chatting with the other party and the agent</li>
+                    <li>The agent may ask for additional information or clarification</li>
+                    <li>The agent will work towards a fair resolution for all parties</li>
+                    <li>You'll receive notifications for any updates or agent messages</li>
                 </ul>
             </div>
             

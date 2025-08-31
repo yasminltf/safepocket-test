@@ -5,6 +5,7 @@ import BaseModal from '@/Components/Modals/BaseModal.vue';
 import { ref, computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import { useCountdown } from '@/composables/useCountdown';
 
 const { t } = useI18n();
 
@@ -99,66 +100,41 @@ const shouldShowAddressArrow = () => {
     return ['shipped', 'delivered', 'successful', 'canceled', 'expired'].includes(status);
 };
 
-// Get deadline for shipping step
-const getStepDeadline = () => {
-    // Use the new deadline system if available
-    if (props.transaction.deadlines?.shipping) {
-        const deadline = props.transaction.deadlines.shipping;
-        if (deadline.is_expired) {
-            return t('transaction.deadlines.expired');
-        }
-        return deadline.remaining_time;
+// Setup countdown for shipping deadline
+const shippingDeadline = computed(() => {
+    if (props.transaction.deadlines?.shipping?.deadline) {
+        return props.transaction.deadlines.shipping.deadline;
     }
+    return null;
+});
 
-    // Fallback to hardcoded value
-    return '18:30';
+const originalShippingDuration = computed(() => {
+    if (props.transaction.deadlines?.shipping?.original_duration_seconds) {
+        return props.transaction.deadlines.shipping.original_duration_seconds;
+    }
+    // Default to 48 hours (172800 seconds) if no original duration is provided
+    return 172800;
+});
+
+const { 
+    formattedCountdown: shippingCountdown, 
+    countdownClass: shippingCountdownClass,
+    isExpired: isShippingExpired
+} = useCountdown(shippingDeadline, originalShippingDuration);
+
+// Get deadline for shipping step (legacy support)
+const getStepDeadline = () => {
+    if (!shippingDeadline.value) return '18:30';
+    if (isShippingExpired.value) {
+        return t('transaction.deadlines.expired');
+    }
+    return shippingCountdown.value;
 };
 
 // Get user-friendly deadline for step display
 const getUserFriendlyStepDeadline = () => {
-    // Use the new deadline system if available
-    if (props.transaction.deadlines?.shipping) {
-        const deadline = props.transaction.deadlines.shipping;
-        if (deadline.is_expired) {
-            return t('transaction.deadlines.expired');
-        }
-
-        const deadlineDate = new Date(deadline.deadline);
-        const now = new Date();
-        const diffInHours = Math.floor((deadlineDate - now) / (1000 * 60 * 60));
-
-        if (diffInHours < 24) {
-            // Less than 24 hours: show time like "10:21 AM"
-            return deadlineDate.toLocaleTimeString([], {
-                hour: 'numeric',
-                minute: '2-digit',
-                hour12: true
-            });
-        } else if (diffInHours < 48) {
-            // 1-2 days: show "Tomorrow at 10:21 AM"
-            return t('transaction.deadlines.tomorrowAt', {
-                time: deadlineDate.toLocaleTimeString([], {
-                    hour: 'numeric',
-                    minute: '2-digit',
-                    hour12: true
-                })
-            });
-        } else {
-            // More than 2 days: show full date like "Friday, August 21st at 10:21 AM"
-            return deadlineDate.toLocaleDateString([], {
-                weekday: 'long',
-                month: 'long',
-                day: 'numeric'
-            }) + ' ' + t('transaction.deadlines.at') + ' ' + deadlineDate.toLocaleTimeString([], {
-                hour: 'numeric',
-                minute: '2-digit',
-                hour12: true
-            });
-        }
-    }
-
-    // Fallback to hardcoded value
-    return '18:30';
+    if (!shippingDeadline.value) return '18:30';
+    return shippingCountdown.value;
 };
 
 // Handle shipping modal
@@ -240,8 +216,8 @@ const canExpandStep = () => {
             <div class="flex items-center justify-between flex-1">
                 <span :class="getStepTextClass()" class="font-semibold">{{ $t('chat.steps.sellerSend') }}</span>
                 <div class="flex items-center gap-2">
-                    <span v-if="hasDeadline()" :class="getStepTextClass()" class="text-sm">{{ getUserFriendlyStepDeadline() }}</span>
-                    <div v-if="hasDeadline()" :class="getStepIconClass()">
+                    <span v-if="hasDeadline()" :class="shippingCountdownClass" class="text-sm font-mono">{{ getUserFriendlyStepDeadline() }}</span>
+                    <div v-if="hasDeadline()" :class="shippingCountdownClass">
                         <Icon name="timer" size="xl" />
                     </div>
                     <button v-if="canExpandStep()" @click.stop.prevent="$emit('toggle-expand')"
@@ -256,7 +232,7 @@ const canExpandStep = () => {
         <!-- Step Content -->
         <div v-if="isExpanded && canExpandStep()" class="ml-8 space-y-4">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
-                    {{ $t('chat.steps.lastChanceToPost') }} {{ getUserFriendlyStepDeadline() }}
+                    {{ $t('chat.steps.lastChanceToPost') }} <span :class="shippingCountdownClass" class="font-mono">{{ getUserFriendlyStepDeadline() }}</span>
                 </div>
 
             <!-- Seller Info -->

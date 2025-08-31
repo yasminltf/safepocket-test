@@ -6,6 +6,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import axios from 'axios';
 import { useToast } from '@/composables/useToast.js';
+import { useCountdown } from '@/composables/useCountdown';
 
 const { showSuccess, showError } = useToast();
 const { t } = useI18n();
@@ -88,98 +89,39 @@ const getPaymentStatusClass = () => {
     }
 };
 
-// Get deadline for payment step
-const getStepDeadline = () => {
-    // Use the new deadline system if available
-    if (props.transaction.deadlines?.payment) {
-        const deadline = props.transaction.deadlines.payment;
-        if (deadline.is_expired) {
-            return t('transaction.deadlines.expired');
-        }
-        return deadline.remaining_time;
+// Setup countdown for payment deadline
+const paymentDeadline = computed(() => {
+    if (props.transaction.deadlines?.payment?.deadline) {
+        return props.transaction.deadlines.payment.deadline;
     }
+    return props.transaction.payment_deadline;
+});
 
-    // Fallback to old system - use payment_deadline for payment step, not confirmation_deadline
-    return props.transaction.payment_deadline || '--:--';
+const originalPaymentDuration = computed(() => {
+    if (props.transaction.deadlines?.payment?.original_duration_seconds) {
+        return props.transaction.deadlines.payment.original_duration_seconds;
+    }
+    // Default to 24 hours (86400 seconds) if no original duration is provided
+    return 86400;
+});
+
+const { 
+    formattedCountdown: paymentCountdown, 
+    countdownClass: paymentCountdownClass,
+    isExpired: isPaymentExpired
+} = useCountdown(paymentDeadline, originalPaymentDuration);
+
+// Get deadline for payment step (legacy support)
+const getStepDeadline = () => {
+    if (isPaymentExpired.value) {
+        return t('transaction.deadlines.expired');
+    }
+    return paymentCountdown.value;
 };
 
 // Get user-friendly deadline for step display
 const getUserFriendlyStepDeadline = () => {
-    // Use the new deadline system if available
-    if (props.transaction.deadlines?.payment) {
-        const deadline = props.transaction.deadlines.payment;
-        if (deadline.is_expired) {
-            return t('transaction.deadlines.expired');
-        }
-
-        const deadlineDate = new Date(deadline.deadline);
-        const now = new Date();
-        const diffInHours = Math.floor((deadlineDate - now) / (1000 * 60 * 60));
-
-        if (diffInHours < 24) {
-            // Less than 24 hours: show time like "10:21 AM"
-            return deadlineDate.toLocaleTimeString([], {
-                hour: 'numeric',
-                minute: '2-digit',
-                hour12: true
-            });
-        } else if (diffInHours < 48) {
-            // 1-2 days: show "Tomorrow at 10:21 AM"
-            return t('transaction.deadlines.tomorrowAt', {
-                time: deadlineDate.toLocaleTimeString([], {
-                    hour: 'numeric',
-                    minute: '2-digit',
-                    hour12: true
-                })
-            });
-        } else {
-            // More than 2 days: show full date like "Friday, August 21st at 10:21 AM"
-            return deadlineDate.toLocaleDateString([], {
-                weekday: 'long',
-                month: 'long',
-                day: 'numeric'
-            }) + ' ' + t('transaction.deadlines.at') + ' ' + deadlineDate.toLocaleTimeString([], {
-                hour: 'numeric',
-                minute: '2-digit',
-                hour12: true
-            });
-        }
-    }
-
-    // Fallback to old system - use payment_deadline for payment step, not confirmation_deadline
-    if (props.transaction.payment_deadline) {
-        const deadlineDate = new Date(props.transaction.payment_deadline);
-        const now = new Date();
-        const diffInHours = Math.floor((deadlineDate - now) / (1000 * 60 * 60));
-
-        if (diffInHours < 24) {
-            return deadlineDate.toLocaleTimeString([], {
-                hour: 'numeric',
-                minute: '2-digit',
-                hour12: true
-            });
-        } else if (diffInHours < 48) {
-            return t('transaction.deadlines.tomorrowAt', {
-                time: deadlineDate.toLocaleTimeString([], {
-                    hour: 'numeric',
-                    minute: '2-digit',
-                    hour12: true
-                })
-            });
-        } else {
-            return deadlineDate.toLocaleDateString([], {
-                weekday: 'long',
-                month: 'long',
-                day: 'numeric'
-            }) + ' ' + t('transaction.deadlines.at') + ' ' + deadlineDate.toLocaleTimeString([], {
-                hour: 'numeric',
-                minute: '2-digit',
-                hour12: true
-            });
-        }
-    }
-
-    return '--:--';
+    return paymentCountdown.value;
 };
 
 // Handle payment receipt modal
@@ -259,8 +201,8 @@ const canExpandStep = () => {
             <div class="flex items-center justify-between flex-1">
                 <span :class="getStepTextClass()" class="font-semibold">{{ $t('chat.steps.buyerPayment') }}</span>
                 <div class="flex items-center gap-2">
-                    <span v-if="hasDeadline()" :class="getStepTextClass()" class="text-sm">{{ getUserFriendlyStepDeadline() }}</span>
-                    <div v-if="hasDeadline()" :class="getStepIconClass()">
+                    <span v-if="hasDeadline()" :class="paymentCountdownClass" class="text-sm font-mono">{{ getUserFriendlyStepDeadline() }}</span>
+                    <div v-if="hasDeadline()" :class="paymentCountdownClass">
                         <Icon name="timer" size="xl" />
                     </div>
                     <button v-if="canExpandStep()" @click.stop.prevent="$emit('toggle-expand')"
@@ -275,7 +217,7 @@ const canExpandStep = () => {
         <!-- Step Content -->
         <div v-if="isExpanded && canExpandStep()" class="ml-8 space-y-4">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
-                    {{ $t('chat.steps.buyerMustPay') }} {{ $t('currency.euro') }}{{ transaction.price }} {{ $t('chat.steps.by') }} {{ getUserFriendlyStepDeadline() }}.
+                    {{ $t('chat.steps.buyerMustPay') }} {{ $t('currency.euro') }}{{ transaction.price }} {{ $t('chat.steps.by') }} <span :class="paymentCountdownClass" class="font-mono">{{ getUserFriendlyStepDeadline() }}</span>.
                 </div>
 
             <!-- Payment User -->

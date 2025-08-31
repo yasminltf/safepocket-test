@@ -524,16 +524,23 @@ const getSystemMessageTitle = (message) => {
                                 <div class="flex items-center gap-2 mb-2">
                                     <template v-if="!message.is_mine">
                                         <img
-                                            :src="message.is_admin_message ? '/images/admin-avatar.png' : chat.avatar"
+                                            v-if="message.is_admin_message"
+                                            src="/images/logo.svg"
+                                            class="w-8 h-8 rounded-full bg-white p-1"
+                                            alt="Safepocket Agent"
+                                        />
+                                        <img
+                                            v-else
+                                            :src="chat.avatar"
                                             class="w-8 h-8 rounded-full"
-                                            :alt="message.is_admin_message ? 'Admin' : chat.name"
+                                            :alt="chat.name"
                                         />
                                         <span class="text-sm font-medium" :class="[
                                             message.is_admin_message 
                                                 ? 'text-ex-warning dark:text-dark-ex-warning' 
                                                 : 'text-ex-black1 dark:text-dark-ex-black3'
                                         ]">
-                                            {{ message.is_admin_message ? $t('dispute.admin') : chat.name }}
+                                            {{ message.is_admin_message ? 'Safepocket Agent' : chat.name }}
                                         </span>
                                         <Icon v-if="message.is_admin_message" name="Shield-Done" size="sm" class="text-ex-warning dark:text-dark-ex-warning"/>
                                     </template>
@@ -544,9 +551,16 @@ const getSystemMessageTitle = (message) => {
                                                 ? 'text-ex-warning dark:text-dark-ex-warning' 
                                                 : 'text-ex-black1 dark:text-dark-ex-black3'
                                         ]">
-                                            {{ isAdmin ? $t('dispute.admin') + ' (' + $page.props.auth.user.name + ')' : $page.props.auth.user.name }}
+                                            {{ isAdmin ? 'Safepocket agent (' + $page.props.auth.user.name + ')' : $page.props.auth.user.name }}
                                         </span>
                                         <img
+                                            v-if="isAdmin"
+                                            src="/images/logo.svg"
+                                            class="w-8 h-8 rounded-full bg-white p-1"
+                                            :alt="$page.props.auth.user.name"
+                                        />
+                                        <img
+                                            v-else
                                             :src="$page.props.auth.user.avatar"
                                             class="w-8 h-8 rounded-full"
                                             :alt="$page.props.auth.user.name"

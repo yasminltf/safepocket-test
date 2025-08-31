@@ -1,8 +1,9 @@
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import BaseModal from './BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import { useI18n } from 'vue-i18n';
+import BasePopup from '../Popups/BasePopup.vue';
 
 const { t } = useI18n();
 
@@ -29,6 +30,11 @@ const isValid = ref(true);
 const showDayPicker = ref(false);
 const showMonthPicker = ref(false);
 const showYearPicker = ref(false);
+
+// Refs for dropdown positioning
+const dayButtonRef = ref(null);
+const monthButtonRef = ref(null);
+const yearButtonRef = ref(null);
 
 // Generate arrays for days, months, and years
 const days = computed(() => {
@@ -120,6 +126,22 @@ const validateAge = () => {
     error.value = isValid.value ? '' : t('profile.dateOfBirthModal.ageError');
 };
 
+// Close all dropdowns
+const closeAllDropdowns = () => {
+    showDayPicker.value = false;
+    showMonthPicker.value = false;
+    showYearPicker.value = false;
+};
+
+// Click outside handler
+const handleClickOutside = (event) => {
+    if (!dayButtonRef.value?.contains(event.target) && 
+        !monthButtonRef.value?.contains(event.target) && 
+        !yearButtonRef.value?.contains(event.target)) {
+        closeAllDropdowns();
+    }
+};
+
 // Select a day
 const selectDay = (selectedDay) => {
     day.value = selectedDay;
@@ -139,6 +161,36 @@ const selectYear = (selectedYear) => {
     year.value = selectedYear;
     showYearPicker.value = false;
     validateAge();
+};
+
+// Get dropdown positioning style
+const getDropdownStyle = (type) => {
+    let buttonRef;
+    switch (type) {
+        case 'day':
+            buttonRef = dayButtonRef.value;
+            break;
+        case 'month':
+            buttonRef = monthButtonRef.value;
+            break;
+        case 'year':
+            buttonRef = yearButtonRef.value;
+            break;
+        default:
+            return {};
+    }
+    
+    if (!buttonRef) return {};
+    
+    const rect = buttonRef.getBoundingClientRect();
+    const dropdownWidth = rect.width;
+    
+    return {
+        top: `${rect.bottom + 8}px`,
+        left: `${rect.left}px`,
+        width: `${dropdownWidth}px`,
+        minWidth: '120px'
+    };
 };
 
 const save = () => {
@@ -172,106 +224,123 @@ onMounted(() => {
     if (day.value && month.value && year.value) {
         validateAge();
     }
+    
+    // Add click outside listener
+    document.addEventListener('click', handleClickOutside);
+});
+
+// Cleanup on unmount
+onUnmounted(() => {
+    document.removeEventListener('click', handleClickOutside);
 });
 </script>
 
 <template>
-    <BaseModal :show="show" :title="$t('profile.dateOfBirthModal.title')" @update:show="$emit('update:show', $event)">
+    <BasePopup :floating="true" :show="show" :title="$t('profile.dateOfBirthModal.title')" @update:show="$emit('update:show', $event)">
         <!-- Date selection area -->
         <div class="flex justify-between gap-4">
             <!-- Day selector -->
-            <div class="flex-1 relative">
+            <div class="flex-1" ref="dayButtonRef">
                 <button
                     @click="showDayPicker = !showDayPicker; showMonthPicker = false; showYearPicker = false;"
                     type="button"
-                    class="w-full bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-4 text-center"
+                    class="w-full bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-4 text-center transition-colors hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray2"
                 >
                     <div class="text-ex-black2 dark:text-dark-ex-black2 text-sm">{{ $t('profile.dateOfBirthModal.day') }}</div>
                     <div class="text-ex-black2 dark:text-dark-ex-black2 text-2xl font-bold">{{ day || '--' }}</div>
-                    <div class="text-ex-black2 dark:text-dark-ex-black2 mx-auto mt-2">
+                    <div class="text-ex-black2 dark:text-dark-ex-black2 mx-auto mt-2 transition-transform" :class="{ 'rotate-180': showDayPicker }">
                         <Icon name="arrow-down" size="xl" />
                     </div>
                 </button>
-                
-                <!-- Day dropdown -->
-                <div v-if="showDayPicker" 
-                    class="absolute top-full left-0 right-0 mt-2 bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl shadow-lg z-50 max-h-48 overflow-y-auto">
-                    <div class="p-2">
-                        <button
-                            v-for="d in days"
-                            :key="d"
-                            @click="selectDay(d)"
-                            class="w-full p-2 text-left hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray2 rounded-lg mb-1 text-ex-black1 dark:text-dark-ex-black1"
-                            :class="{ 'bg-ex-gray2 dark:bg-dark-ex-gray2': d === day }"
-                        >
-                            {{ d }}
-                        </button>
-                    </div>
-                </div>
             </div>
             
             <!-- Month selector -->
-            <div class="flex-1 relative">
+            <div class="flex-1" ref="monthButtonRef">
                 <button
                     @click="showMonthPicker = !showMonthPicker; showDayPicker = false; showYearPicker = false;"
                     type="button"
-                    class="w-full bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-4 text-center"
+                    class="w-full bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-4 text-center transition-colors hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray2"
                 >
                     <div class="text-ex-black2 dark:text-dark-ex-black2 text-sm">{{ $t('profile.dateOfBirthModal.month') }}</div>
                     <div class="text-ex-black2 dark:text-dark-ex-black2 text-2xl font-bold">{{ month || '--' }}</div>
-                    <div class="text-ex-black2 dark:text-dark-ex-black2 mx-auto mt-2">
+                    <div class="text-ex-black2 dark:text-dark-ex-black2 mx-auto mt-2 transition-transform" :class="{ 'rotate-180': showMonthPicker }">
                         <Icon name="arrow-down" size="xl" />
                     </div>
                 </button>
-                
-                <!-- Month dropdown -->
-                <div v-if="showMonthPicker" 
-                    class="absolute top-full left-0 right-0 mt-2 bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl shadow-lg z-50 max-h-48 overflow-y-auto">
-                    <div class="p-2">
-                        <button
-                            v-for="m in months"
-                            :key="m"
-                            @click="selectMonth(m)"
-                            class="w-full p-2 text-left hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray2 rounded-lg mb-1 text-ex-black1 dark:text-dark-ex-black1"
-                            :class="{ 'bg-ex-gray2 dark:bg-dark-ex-gray2': m === month }"
-                        >
-                            {{ m }}
-                        </button>
-                    </div>
-                </div>
             </div>
             
             <!-- Year selector -->
-            <div class="flex-1 relative">
+            <div class="flex-1" ref="yearButtonRef">
                 <button
                     @click="showYearPicker = !showYearPicker; showDayPicker = false; showMonthPicker = false;"
                     type="button"
-                    class="w-full bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-4 text-center"
+                    class="w-full bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-4 text-center transition-colors hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray2"
                 >
                     <div class="text-ex-black2 dark:text-dark-ex-black2 text-sm">{{ $t('profile.dateOfBirthModal.year') }}</div>
                     <div class="text-ex-black2 dark:text-dark-ex-black2 text-2xl font-bold">{{ year || '--' }}</div>
-                    <div class="text-ex-black2 dark:text-dark-ex-black2 mx-auto mt-2">
+                    <div class="text-ex-black2 dark:text-dark-ex-black2 mx-auto mt-2 transition-transform" :class="{ 'rotate-180': showYearPicker }">
                         <Icon name="arrow-down" size="xl" />
                     </div>
                 </button>
-                
-                <!-- Year dropdown -->
-                <div v-if="showYearPicker" 
-                    class="absolute top-full left-0 right-0 mt-2 bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl shadow-lg z-50 max-h-48 overflow-y-auto">
-                    <div class="p-2">
-                        <button
-                            v-for="y in years"
-                            :key="y"
-                            @click="selectYear(y)"
-                            class="w-full p-2 text-left hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray2 rounded-lg mb-1 text-ex-black1 dark:text-dark-ex-black1"
-                            :class="{ 'bg-ex-gray2 dark:bg-dark-ex-gray2': y === year }"
-                        >
-                            {{ y }}
-                        </button>
-                    </div>
-                </div>
             </div>
         </div>
+        
+        <!-- Floating Dropdowns -->
+        <Teleport to="body">
+            <!-- Day dropdown -->
+            <div v-if="showDayPicker" 
+                class="fixed bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl shadow-lg z-[9999] max-h-48 overflow-y-auto border border-ex-gray2 dark:border-dark-ex-gray2"
+                :style="getDropdownStyle('day')"
+            >
+                <div class="p-2">
+                    <button
+                        v-for="d in days"
+                        :key="d"
+                        @click="selectDay(d)"
+                        class="w-full p-2 text-left hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray2 rounded-lg mb-1 text-ex-black1 dark:text-dark-ex-black1 transition-colors"
+                        :class="{ 'bg-ex-gray2 dark:bg-dark-ex-gray2': d === day }"
+                    >
+                        {{ d }}
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Month dropdown -->
+            <div v-if="showMonthPicker" 
+                class="fixed bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl shadow-lg z-[9999] max-h-48 overflow-y-auto border border-ex-gray2 dark:border-dark-ex-gray2"
+                :style="getDropdownStyle('month')"
+            >
+                <div class="p-2">
+                    <button
+                        v-for="m in months"
+                        :key="m"
+                        @click="selectMonth(m)"
+                        class="w-full p-2 text-left hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray2 rounded-lg mb-1 text-ex-black1 dark:text-dark-ex-black1 transition-colors"
+                        :class="{ 'bg-ex-gray2 dark:bg-dark-ex-gray2': m === month }"
+                    >
+                        {{ m }}
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Year dropdown -->
+            <div v-if="showYearPicker" 
+                class="fixed bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl shadow-lg z-[9999] max-h-48 overflow-y-auto border border-ex-gray2 dark:border-dark-ex-gray2"
+                :style="getDropdownStyle('year')"
+            >
+                <div class="p-2">
+                    <button
+                        v-for="y in years"
+                        :key="y"
+                        @click="selectYear(y)"
+                        class="w-full p-2 text-left hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray2 rounded-lg mb-1 text-ex-black1 dark:text-dark-ex-black1 transition-colors"
+                        :class="{ 'bg-ex-gray2 dark:bg-dark-ex-gray2': y === year }"
+                    >
+                        {{ y }}
+                    </button>
+                </div>
+            </div>
+        </Teleport>
         
         <!-- Error message -->
         <div v-if="error" class="mt-3 text-ex-error dark:text-dark-ex-error text-sm text-center">
@@ -295,11 +364,9 @@ onMounted(() => {
             </div>
             {{ $t('profile.dateOfBirthModal.save') }}
         </button>
-    </BaseModal>
+    </BasePopup>
 </template>
 
 <style scoped>
-.max-h-48 {
-    max-height: 12rem;
-}
+/* Component styles */
 </style> 

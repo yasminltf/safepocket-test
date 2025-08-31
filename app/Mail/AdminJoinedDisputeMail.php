@@ -37,7 +37,7 @@ class AdminJoinedDisputeMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Admin Has Joined Your Dispute - SafePocket Support',
+            subject: 'SafePocket Agent Has Joined Your Dispute - SafePocket Support',
         );
     }
 

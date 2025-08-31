@@ -122,11 +122,13 @@ const goToTransaction = () => {
                             </span>
                         </div>
                         
-                        <div class="flex justify-between items-center py-2 border-b border-ex-gray2 dark:border-ex-black2">
-                            <span class="text-ex-gray5 dark:text-ex-gray5">{{ isTransactionPayment ? $t('payment.everypaySuccess.reference') : $t('wallet.deposit.everypaySuccess.reference') }}</span>
-                            <span class="text-ex-black1 dark:text-ex-white font-mono text-sm">
-                                {{ payment.reference }}
-                            </span>
+                        <div class="py-2 border-b border-ex-gray2 dark:border-ex-black2">
+                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center space-y-1 sm:space-y-0">
+                                <span class="text-ex-gray5 dark:text-ex-gray5">{{ isTransactionPayment ? $t('payment.everypaySuccess.reference') : $t('wallet.deposit.everypaySuccess.reference') }}</span>
+                                <span class="text-ex-black1 dark:text-ex-white font-mono text-sm break-all sm:text-right sm:max-w-xs lg:max-w-md">
+                                    {{ payment.reference }}
+                                </span>
+                            </div>
                         </div>
                         
                         <div class="flex justify-between items-center py-2 border-b border-ex-gray2 dark:border-ex-black2">
