@@ -71,7 +71,7 @@ export function useCountdown(deadline, originalDuration = null) {
         const displayHours = hours % 24;
 
         if (days > 0) {
-            return `${days}d ${displayHours.toString().padStart(2, '0')}:${displayMinutes.toString().padStart(2, '0')}:${displaySeconds.toString().padStart(2, '0')}`;
+            return `${days} day${days > 1 ? 's' : ''}, ${displayHours.toString().padStart(2, '0')}:${displayMinutes.toString().padStart(2, '0')}:${displaySeconds.toString().padStart(2, '0')}`;
         } else if (hours > 0) {
             return `${displayHours.toString().padStart(2, '0')}:${displayMinutes.toString().padStart(2, '0')}:${displaySeconds.toString().padStart(2, '0')}`;
         } else {
