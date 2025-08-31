@@ -7,6 +7,7 @@ import { usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import { useToast } from '@/composables/useToast';
 import { useI18n } from 'vue-i18n';
+import { useCountdown } from '@/composables/useCountdown';
 
 const props = defineProps({
     transaction: {
@@ -123,113 +124,44 @@ const shouldShowConfirmationButton = () => {
     return !isCurrentUserCreator;
 };
 
-// Get deadline for confirmation step
-const getStepDeadline = () => {
-    // Use the new deadline system if available
-    if (props.transaction.deadlines?.confirmation) {
-        const deadline = props.transaction.deadlines.confirmation;
-        if (deadline.is_expired) {
-            return t('transaction.deadlines.expired');
-        }
-        return deadline.remaining_time;
+// Setup countdown for confirmation deadline
+const confirmationDeadline = computed(() => {
+    if (props.transaction.deadlines?.confirmation?.deadline) {
+        return props.transaction.deadlines.confirmation.deadline;
     }
+    return props.transaction.confirmation_deadline;
+});
 
-    // Fallback to old system
-    return props.transaction.confirmation_deadline || '16:50';
+const originalConfirmationDuration = computed(() => {
+    if (props.transaction.deadlines?.confirmation?.original_duration_seconds) {
+        return props.transaction.deadlines.confirmation.original_duration_seconds;
+    }
+    // Default to 24 hours (86400 seconds) if no original duration is provided
+    return 86400;
+});
+
+const { 
+    formattedCountdown: confirmationCountdown, 
+    countdownClass: confirmationCountdownClass,
+    isExpired: isConfirmationExpired
+} = useCountdown(confirmationDeadline, originalConfirmationDuration);
+
+// Get deadline for confirmation step (legacy support)
+const getStepDeadline = () => {
+    if (isConfirmationExpired.value) {
+        return t('transaction.deadlines.expired');
+    }
+    return confirmationCountdown.value;
 };
 
 // Get user-friendly deadline for step display
 const getUserFriendlyStepDeadline = () => {
-    // Use the new deadline system if available
-    if (props.transaction.deadlines?.confirmation) {
-        const deadline = props.transaction.deadlines.confirmation;
-        if (deadline.is_expired) {
-            return t('transaction.deadlines.expired');
-        }
-
-        const deadlineDate = new Date(deadline.deadline);
-        const now = new Date();
-        const diffInHours = Math.floor((deadlineDate - now) / (1000 * 60 * 60));
-
-        if (diffInHours < 24) {
-            // Less than 24 hours: show time like "10:21 AM"
-            return deadlineDate.toLocaleTimeString([], {
-                hour: 'numeric',
-                minute: '2-digit',
-                hour12: true
-            });
-        } else if (diffInHours < 48) {
-            // 1-2 days: show "Tomorrow at 10:21 AM"
-            return t('transaction.deadlines.tomorrowAt', {
-                time: deadlineDate.toLocaleTimeString([], {
-                    hour: 'numeric',
-                    minute: '2-digit',
-                    hour12: true
-                })
-            });
-        } else {
-            // More than 2 days: show full date like "Friday, August 21st at 10:21 AM"
-            return deadlineDate.toLocaleDateString([], {
-                weekday: 'long',
-                month: 'long',
-                day: 'numeric'
-            }) + ' ' + t('transaction.deadlines.at') + ' ' + deadlineDate.toLocaleTimeString([], {
-                hour: 'numeric',
-                minute: '2-digit',
-                hour12: true
-            });
-        }
-    }
-
-    // Fallback to old system
-    return props.transaction.confirmation_deadline || '16:50';
+    return confirmationCountdown.value;
 };
 
 // Get user-friendly deadline for popup display
 const getUserFriendlyDeadline = () => {
-    // Use the new deadline system if available
-    if (props.transaction.deadlines?.confirmation) {
-        const deadline = props.transaction.deadlines.confirmation;
-        if (deadline.is_expired) {
-            return t('transaction.deadlines.expired');
-        }
-
-        const deadlineDate = new Date(deadline.deadline);
-        const now = new Date();
-        const diffInHours = Math.floor((deadlineDate - now) / (1000 * 60 * 60));
-
-        if (diffInHours < 24) {
-            // Less than 24 hours: show time like "10:21 AM"
-            return deadlineDate.toLocaleTimeString([], {
-                hour: 'numeric',
-                minute: '2-digit',
-                hour12: true
-            });
-        } else if (diffInHours < 48) {
-            // 1-2 days: show "Tomorrow at 10:21 AM"
-            return t('transaction.deadlines.tomorrowAt', {
-                time: deadlineDate.toLocaleTimeString([], {
-                    hour: 'numeric',
-                    minute: '2-digit',
-                    hour12: true
-                })
-            });
-        } else {
-            // More than 2 days: show full date like "Friday, August 21st at 10:21 AM"
-            return deadlineDate.toLocaleDateString([], {
-                weekday: 'long',
-                month: 'long',
-                day: 'numeric'
-            }) + ' ' + t('transaction.deadlines.at') + ' ' + deadlineDate.toLocaleTimeString([], {
-                hour: 'numeric',
-                minute: '2-digit',
-                hour12: true
-            });
-        }
-    }
-
-    // Fallback to old system
-    return props.transaction.confirmation_deadline || '16:50';
+    return confirmationCountdown.value;
 };
 
 // Handle confirmation modal
@@ -395,8 +327,8 @@ const canExpandStep = () => {
             <div class="flex items-center justify-between flex-1">
                 <span :class="getStepTextClass()" class="font-semibold">{{ $t('chat.steps.confirmation') }}</span>
                 <div class="flex items-center gap-2">
-                    <span v-if="hasDeadline()" :class="getStepTextClass()" class="text-sm">{{ getUserFriendlyStepDeadline() }}</span>
-                    <div v-if="hasDeadline()" :class="getStepIconClass()">
+                    <span v-if="hasDeadline()" :class="confirmationCountdownClass" class="text-sm font-mono">{{ getUserFriendlyStepDeadline() }}</span>
+                    <div v-if="hasDeadline()" :class="confirmationCountdownClass">
                         <Icon name="timer" size="xl" />
                     </div>
                     <button v-if="canExpandStep()" @click.stop.prevent="$emit('toggle-expand')"
@@ -411,7 +343,7 @@ const canExpandStep = () => {
         <!-- Step Content -->
         <div v-if="isExpanded && canExpandStep()" class="ml-8 space-y-4">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
-                    {{ $t('chat.steps.buyerAndSellerMustConfirmTransactionBy') }} {{ getUserFriendlyStepDeadline() }}.
+                    {{ $t('chat.steps.buyerAndSellerMustConfirmTransactionBy') }} <span :class="confirmationCountdownClass" class="font-mono">{{ getUserFriendlyStepDeadline() }}</span>.
                 </div>
 
             <!-- Confirmation Users with Details -->
