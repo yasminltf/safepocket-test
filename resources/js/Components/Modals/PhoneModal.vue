@@ -124,19 +124,20 @@ const sendCode = () => {
     <BaseModal :show="show" :title="t('profile.phoneModal.title')" @update:show="$emit('update:show', $event)">
         <div class="text-ex-gray4 dark:text-dark-ex-gray4 mb-4">{{ t('profile.phoneModal.phoneDescription') }}</div>
 
-        <div class="flex gap-4">
+        <div class="flex gap-4 pb-4">
             <!-- Country code selector -->
-            <div class="relative">
+            <div class="relative w-1/3">
                 <button
                     @click="showCountryDropdown = !showCountryDropdown"
-                    class="w-36 bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-2 flex items-center justify-between hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    class="w-full h-full bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-2 flex items-center justify-between hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
                     <div class="flex items-center gap-2">
                         <img 
-                            :src="selectedCountry.flag || '/images/flags/et-flag.svg'" 
+                            :src="selectedCountry.flag" 
                             :alt="selectedCountry.name" 
                             class="w-4 h-4 ml-1"
                             @error="$event.target.src = '/images/flags/et-flag.svg'">
                         <span class="text-ex-black1 dark:text-dark-ex-black1 text-sm">{{ selectedCountry.country_code }}</span>
+                        <span class="text-ex-black1 dark:text-dark-ex-black1 text-sm ml-2">{{ selectedCountry.name }}</span>
                     </div>
                     <div class="text-ex-gray4 dark:text-dark-ex-gray4">
                         <Icon name="arrow-down" size="lg" />
@@ -162,7 +163,7 @@ const sendCode = () => {
             </div>
             
             <!-- Phone number input -->
-            <div class="flex-1">
+            <div class="flex w-2/3">
                 <TextInput 
                     v-model="phoneNumber" 
                     type="tel" 
