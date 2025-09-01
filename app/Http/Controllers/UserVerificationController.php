@@ -270,6 +270,7 @@ class UserVerificationController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'phoneNumber' => 'required|string|max:20',
+            'countryCode' => 'required|string|in:+372,+370,+371',
         ]);
 
         if ($validator->fails()) {
@@ -278,7 +279,7 @@ class UserVerificationController extends Controller
 
         $user = Auth::user();
         $phoneNumber = $request->phoneNumber;
-        $countryCode = '372';
+        $countryCode = str_replace('+', '', $request->countryCode); // Remove + prefix
 
         // Generate a random 6-digit code
         $code = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
@@ -318,7 +319,7 @@ class UserVerificationController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'phoneNumber' => 'required|string|max:20',
-            // 'countryCode' => 'required|string|max:5',
+            'countryCode' => 'required|string|in:+372,+370,+371',
             'otp' => 'required|string|size:6',
         ]);
 
@@ -328,7 +329,7 @@ class UserVerificationController extends Controller
 
         $user = Auth::user();
         $phoneNumber = $request->phoneNumber;
-        $countryCode = '372';
+        $countryCode = str_replace('+', '', $request->countryCode); // Remove + prefix
         $otp = $request->otp;
 
         // Find the verification record

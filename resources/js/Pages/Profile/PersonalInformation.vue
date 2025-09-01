@@ -602,6 +602,12 @@ const getFormattedResidencyCountry = () => {
             }"
             :is-loading="isLoading"
             :error="phoneError"
+            :countries="countries.map(c => ({
+                id: c.id,
+                name: c.name,
+                country_code: c.country_code || (c.name === 'Estonia' ? '+372' : c.name === 'Lithuania' ? '+370' : '+371'),
+                flag: c.flag_path ? `/storage/${c.flag_path}` : '/images/flags/et-flag.svg'
+            }))"
             @sendCode="sendPhoneVerificationCode"
         />
 

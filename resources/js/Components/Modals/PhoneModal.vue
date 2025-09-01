@@ -17,26 +17,62 @@ const props = defineProps({
         })
     },
     isLoading: Boolean,
-    error: String
+    error: String,
+    countries: {
+        type: Array,
+        default: () => [
+            { id: 1, name: 'Estonia', country_code: '+372', flag: '/images/flags/et-flag.svg' },
+            { id: 2, name: 'Lithuania', country_code: '+370', flag: '/images/flags/et-flag.svg' },
+            { id: 3, name: 'Latvia', country_code: '+371', flag: '/images/flags/et-flag.svg' }
+        ]
+    }
 });
 
 const emit = defineEmits(['update:show', 'sendCode']);
 
 const countryCode = ref(props.initialData.countryCode || '+372');
 const phoneNumber = ref(props.initialData.phoneNumber || '');
+const showCountryDropdown = ref(false);
 
 // Check if we're in development mode (for less strict validation)
 const isDevelopment = ref(process.env.NODE_ENV === 'development');
 
-// In this implementation, we validate Estonian numbers in production
+// Find current selected country
+const selectedCountry = computed(() => {
+    return props.countries.find(country => country.country_code === countryCode.value) || props.countries[0];
+});
+
+// Select a country
+const selectCountry = (country) => {
+    countryCode.value = country.country_code;
+    showCountryDropdown.value = false;
+    phoneNumber.value = ''; // Clear phone number when country changes
+};
+
+// Validate phone numbers for Baltic countries
 const isValidPhoneNumber = computed(() => {
     if (isDevelopment.value) {
         // In development, accept any number with at least 5 digits
         return phoneNumber.value && phoneNumber.value.trim().length >= 5;
-    } else {
-        // In production, validate Estonian mobile numbers
-        // Estonian mobile numbers typically start with 5 and are 7-8 digits long
-        return phoneNumber.value && /^5\d{6,7}$/.test(phoneNumber.value.trim());
+    }
+    
+    if (!phoneNumber.value) return false;
+    
+    const cleanNumber = phoneNumber.value.trim();
+    
+    // Validate based on selected country
+    switch (countryCode.value) {
+        case '+372': // Estonia
+            // Estonian mobile numbers typically start with 5 and are 7-8 digits long
+            return /^5\d{6,7}$/.test(cleanNumber);
+        case '+370': // Lithuania
+            // Lithuanian mobile numbers are 8 digits and start with 6
+            return /^6\d{7}$/.test(cleanNumber);
+        case '+371': // Latvia
+            // Latvian mobile numbers are 8 digits and start with 2
+            return /^2\d{7}$/.test(cleanNumber);
+        default:
+            return cleanNumber.length >= 7 && cleanNumber.length <= 8;
     }
 });
 
@@ -44,6 +80,34 @@ const handlePhoneInput = (event) => {
     // Only allow numbers
     const value = event.target.value.replace(/[^0-9]/g, '');
     phoneNumber.value = value;
+};
+
+// Get placeholder based on selected country
+const getPhonePlaceholder = () => {
+    switch (countryCode.value) {
+        case '+372': // Estonia
+            return '5XXXXXXX';
+        case '+370': // Lithuania
+            return '6XXXXXXX';
+        case '+371': // Latvia
+            return '2XXXXXXX';
+        default:
+            return 'XXXXXXXX';
+    }
+};
+
+// Get error message based on selected country
+const getValidationErrorMessage = () => {
+    switch (countryCode.value) {
+        case '+372': // Estonia
+            return t('profile.phoneModal.invalidEstonianNumber');
+        case '+370': // Lithuania
+            return t('profile.phoneModal.invalidLithuanianNumber');
+        case '+371': // Latvia
+            return t('profile.phoneModal.invalidLatvianNumber');
+        default:
+            return t('profile.phoneModal.invalidNumber');
+    }
 };
 
 const sendCode = () => {
@@ -62,13 +126,38 @@ const sendCode = () => {
 
         <div class="flex gap-4">
             <!-- Country code selector -->
-            <div class="w-32 bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-2 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <img src="/images/flags/et-flag.svg" alt="Estonia" class="w-4 h-4 ml-2">
-                    <span class="text-ex-black1 dark:text-dark-ex-black1 ml-2">+372</span>
-                </div>
-                <div class="text-ex-gray4 dark:text-dark-ex-gray4 mt-1">
-                    <Icon name="arrow-down" size="xl" />
+            <div class="relative">
+                <button
+                    @click="showCountryDropdown = !showCountryDropdown"
+                    class="w-36 bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-2 flex items-center justify-between hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <div class="flex items-center gap-2">
+                        <img 
+                            :src="selectedCountry.flag || '/images/flags/et-flag.svg'" 
+                            :alt="selectedCountry.name" 
+                            class="w-4 h-4 ml-1"
+                            @error="$event.target.src = '/images/flags/et-flag.svg'">
+                        <span class="text-ex-black1 dark:text-dark-ex-black1 text-sm">{{ selectedCountry.country_code }}</span>
+                    </div>
+                    <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                        <Icon name="arrow-down" size="lg" />
+                    </div>
+                </button>
+                
+                <!-- Country dropdown -->
+                <div v-if="showCountryDropdown" class="absolute top-full left-0 right-0 mt-1 bg-ex-white dark:bg-dark-ex-white rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 z-50">
+                    <button
+                        v-for="country in countries"
+                        :key="country.id"
+                        @click="selectCountry(country)"
+                        class="w-full p-3 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors first:rounded-t-xl last:rounded-b-xl">
+                        <img 
+                            :src="country.flag || '/images/flags/et-flag.svg'" 
+                            :alt="country.name" 
+                            class="w-4 h-4"
+                            @error="$event.target.src = '/images/flags/et-flag.svg'">
+                        <span class="text-ex-black1 dark:text-dark-ex-black1 text-sm">{{ country.country_code }}</span>
+                        <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ country.name }}</span>
+                    </button>
                 </div>
             </div>
             
@@ -80,12 +169,12 @@ const sendCode = () => {
                     :label="t('profile.phoneModal.phoneNumber')" 
                     class="w-full" 
                     @input="handlePhoneInput"
-                    :placeholder="isDevelopment ? 'Any number for testing' : '5XXXXXXX'"
+                    :placeholder="isDevelopment ? 'Any number for testing' : getPhonePlaceholder()"
                 />
                 <div v-if="phoneNumber && !isValidPhoneNumber" class="text-ex-error dark:text-dark-ex-error text-sm mt-1">
                     {{ isDevelopment 
                         ? t('profile.phoneModal.invalidNumberDev') 
-                        : t('profile.phoneModal.invalidEstonianNumber') }}
+                        : getValidationErrorMessage() }}
                 </div>
             </div>
         </div>

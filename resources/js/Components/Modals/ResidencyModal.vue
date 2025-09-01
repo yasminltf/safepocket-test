@@ -21,7 +21,7 @@ const emit = defineEmits(['update:show', 'save']);
 
 const selectedCountry = ref(props.initialData.residency_country_id);
 
-// Find Estonia in the countries list (should always be ID 1 based on seeder)
+// Find Estonia as default (should always be ID 1 based on seeder)
 const estoniaCountry = props.countries.find(country => country.name === 'Estonia') || props.countries[0];
 
 const save = () => {
@@ -31,12 +31,12 @@ const save = () => {
     emit('update:show', false);
 };
 
-// Set Estonia as default when modal opens
-const selectEstonia = () => {
-    selectedCountry.value = estoniaCountry?.id || 1;
+// Select a specific country
+const selectCountry = (countryId) => {
+    selectedCountry.value = countryId;
 };
 
-// Auto-select Estonia when modal opens
+// Auto-select Estonia when modal opens if no country is selected
 if (!selectedCountry.value && estoniaCountry) {
     selectedCountry.value = estoniaCountry.id;
 }
@@ -51,19 +51,27 @@ if (!selectedCountry.value && estoniaCountry) {
                 </p>
             </div>
 
-            <!-- Estonia Option -->
+            <!-- Country Options -->
             <button 
-                @click="selectEstonia"
-                class="w-full dark:bg-dark-ex-white bg-ex-white rounded-xl p-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors border-2 border-ex-success">
+                v-for="country in countries"
+                :key="country.id"
+                @click="selectCountry(country.id)"
+                :class="[
+                    'w-full dark:bg-dark-ex-white bg-ex-white rounded-xl p-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors border-2',
+                    selectedCountry === country.id ? 'border-ex-success' : 'border-transparent'
+                ]">
                 <div class="flex items-center">
                     <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
                         <Icon name="Location" size="xl" />
                     </div>
-                    <span class="text-ex-success font-medium">
-                        {{ estoniaCountry?.name || 'Estonia' }}
+                    <span :class="[
+                        'font-medium',
+                        selectedCountry === country.id ? 'text-ex-success' : 'text-ex-black1 dark:text-dark-ex-black1'
+                    ]">
+                        {{ country.name }}
                     </span>
                 </div>
-                <div class="w-6 h-6 rounded-full text-ex-success flex items-center justify-center">
+                <div v-if="selectedCountry === country.id" class="w-6 h-6 rounded-full text-ex-success flex items-center justify-center">
                     <Icon name="tick" size="sm" class="text-black" />
                 </div>
             </button>

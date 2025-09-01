@@ -71,10 +71,11 @@ class TransactionController extends Controller
 
         $categories = Category::all();
 
-        $countries = \App\Models\Country::all()->map(function ($country) {
+        $countries = \App\Models\Country::active()->get()->map(function ($country) {
             return [
                 'value' => $country->id,
                 'label' => $country->name,
+                'flag_path' => $country->flag_path,
             ];
         });
 
@@ -173,7 +174,15 @@ class TransactionController extends Controller
                 'delivery.address.city' => 'nullable|string',
                 'delivery.address.state' => 'nullable|string',
                 'delivery.address.zip' => 'nullable|string',
-                'delivery.address.country' => 'nullable|string',
+                'delivery.address.country' => [
+                    'nullable',
+                    'string',
+                    function ($attribute, $value, $fail) {
+                        if ($value && !\App\Models\Country::where('id', $value)->where('is_active', true)->exists()) {
+                            $fail('The selected country is not available for delivery.');
+                        }
+                    },
+                ],
                 'delivery.shipping.provider.id' => 'required|exists:shipping_companies,id',
                 'delivery.shipping.payer' => 'required|in:buyer,seller',
                 'delivery.shipping.timeToPost' => 'required|string',
@@ -679,10 +688,11 @@ class TransactionController extends Controller
 
         // Get categories and countries data for the form
         $categories = Category::all();
-        $countries = \App\Models\Country::all()->map(function ($country) {
+        $countries = \App\Models\Country::active()->get()->map(function ($country) {
             return [
                 'value' => $country->id,
                 'label' => $country->name,
+                'flag_path' => $country->flag_path,
             ];
         });
 
