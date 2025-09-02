@@ -42,7 +42,7 @@
           v-for="(step, index) in steps"
           :key="step.key"
           class="w-2 h-2 rounded-full transition-colors duration-200"
-          :class="index === currentStepIndex ? 'bg-ex-blue' : 'bg-ex-gray2 dark:bg-ex-gray3'"
+          :class="index === currentStepIndex ? 'bg-ex-info' : 'bg-ex-gray2 dark:bg-ex-gray3'"
         ></div>
       </div>
 

@@ -1804,6 +1804,28 @@ export default {
                 description: "Seadistage saatmise üksikasjad, tarneaadress ja olulised tähtajad oma tehingu jaoks."
             }
         },
+        "transaction-product": {
+            create: {
+                title: "Tere tulemast tehingu loomisse",
+                description: "Käime läbi uue turvalise tehingu loomise samm-sammult."
+            },
+            product: {
+                title: "Toote üksikasjad",
+                description: "Täitke toote teave, sealhulgas nimi, kategooria, hind ja valikuline toote link."
+            }
+        },
+        "transaction-parties": {
+            parties: {
+                title: "Valige tehingu osapooled",
+                description: "Valige oma roll ja lisage teine osapool oma tehingusse või muutke see avalikuks, et keegi saaks liituda."
+            }
+        },
+        "transaction-delivery": {
+            delivery: {
+                title: "Tarne ja ajakava seaded",
+                description: "Seadistage tarneaadress, saatmispakkuja, maksetähtajad ja lisage mis tahes täiendav kirjeldus või failid."
+            }
+        },
         transactionDetail: {
             status: {
                 title: "Tehingu staatus",

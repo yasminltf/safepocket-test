@@ -1819,6 +1819,28 @@ export default {
                 description: "Set up shipping details, delivery address, and important deadlines for your transaction."
             }
         },
+        "transaction-product": {
+            create: {
+                title: "Welcome to Transaction Creation",
+                description: "Let's walk through creating a new secure transaction step by step."
+            },
+            product: {
+                title: "Product Details",
+                description: "Fill in the product information including name, category, price, and optional product link."
+            }
+        },
+        "transaction-parties": {
+            parties: {
+                title: "Choose Transaction Parties",
+                description: "Select your role and add the other party to your transaction, or make it public for anyone to join."
+            }
+        },
+        "transaction-delivery": {
+            delivery: {
+                title: "Delivery & Timeline Settings",
+                description: "Configure delivery address, shipping provider, payment deadlines, and add any additional description or files."
+            }
+        },
         transactionDetail: {
             status: {
                 title: "Transaction Status",
