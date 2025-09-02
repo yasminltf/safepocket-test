@@ -9,6 +9,7 @@ use App\Http\Controllers\FcmTokenController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\TranslationController;
+use App\Http\Controllers\Api\TourController;
 use App\Models\TimeOption;
 
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
@@ -56,6 +57,15 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::post('/notifications/mark-read', [NotificationController::class, 'markAsRead']);
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead']);
     Route::post('/notifications/action', [NotificationController::class, 'handleAction']);
+
+    // Tour routes
+    Route::prefix('user')->group(function () {
+        Route::get('/tour-status/{tourName}', [TourController::class, 'getTourStatus'])->name('api.user.tour-status');
+        Route::post('/tour-completed', [TourController::class, 'markTourCompleted'])->name('api.user.tour-completed');
+        Route::post('/tour-reset', [TourController::class, 'resetTour'])->name('api.user.tour-reset');
+        Route::post('/tours-reset-all', [TourController::class, 'resetAllTours'])->name('api.user.tours-reset-all');
+        Route::get('/completed-tours', [TourController::class, 'getCompletedTours'])->name('api.user.completed-tours');
+    });
 
     // Wallet routes
     Route::get('/withdrawal-requirements', function () {
