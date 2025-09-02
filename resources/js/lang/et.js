@@ -1650,6 +1650,7 @@ export default {
         disputeOpened: "Vaidlus avatud",
         disputeCancelled: "Vaidlus tühistatud",
         adminJoined: "Administraator liitus",
+        safePocketAgentJoined: "SafePocket agent on liitunud vestlusega, et aidata vaidlust lahendada.",
         openedAt: "Avatud:",
         closedAt: "Suletud:",
         admin: "Admin",
@@ -1744,6 +1745,136 @@ export default {
             title: "Arvustuse taotlus",
             message: "Teie tehing on lõpule viidud. Palun jätke arvustus, et aidata teisi kasutajaid.",
             action: "Jäta arvustus"
+        }
+    },
+    tour: {
+        skip: "Jäta tuur vahele",
+        finish: "Lõpeta",
+        dashboard: {
+            welcome: {
+                title: "Tere tulemast SafePocket'i!",
+                description: "Tehkem kiire tuur, et aidata teil alustada meie turvalise tehingute platvormiga."
+            },
+            balance: {
+                title: "Teie rahakoti saldo",
+                description: "Siin näete oma praegust rahakoti saldot. Saate siit raha sissemakseid teha või raha välja võtta."
+            },
+            createTransaction: {
+                title: "Loo uus tehing",
+                description: "Klõpsake siia, et luua uus turvaline tehing. Saate esemeid ohutult osta või müüa deposiitkaitsega."
+            },
+            transactions: {
+                title: "Hiljutised tehingud",
+                description: "Vaadake oma tehingute ajalugu ja jälgige käimasolevate tehingute arengut."
+            }
+        },
+        wallet: {
+            balance: {
+                title: "Rahakoti saldo",
+                description: "Teie saadaval olev saldo kuvatakse siin. See on raha, mida saate tehinguteks kasutada või oma pangakontole välja võtta."
+            },
+            deposit: {
+                title: "Raha sissemakse",
+                description: "Lisage oma rahakotti raha erinevate makseviisidega, sealhulgas pangaülekanne ja arve makse."
+            },
+            withdraw: {
+                title: "Raha väljamakse",
+                description: "Kandke raha oma rahakotist oma registreeritud pangakontole. Väljamaksed töödeldakse 1-3 tööpäeva jooksul."
+            },
+            transactions: {
+                title: "Tehingute ajalugu",
+                description: "Vaadake kõiki oma rahakoti tehinguid, sealhulgas sissemakseid, väljamakseid ja tehingute eest tehtud makseid."
+            }
+        },
+        transaction: {
+            create: {
+                title: "Loo tehing",
+                description: "Alustage toote andmete sisestamisest, oma rolli valimisest (ostja/müüja) ja tarneteabe määramisest."
+            },
+            product: {
+                title: "Toote informatsioon",
+                description: "Sisestage toote nimi, kategooria, hind ja kõik asjakohased lingid või kirjeldused."
+            },
+            parties: {
+                title: "Tehingu osapooled",
+                description: "Valige, kas ostate või müüte, ja lisage teine osapool oma tehingusse."
+            },
+            delivery: {
+                title: "Tarne seaded",
+                description: "Seadistage saatmise üksikasjad, tarneaadress ja olulised tähtajad oma tehingu jaoks."
+            }
+        },
+        "transaction-product": {
+            create: {
+                title: "Tere tulemast tehingu loomisse",
+                description: "Käime läbi uue turvalise tehingu loomise samm-sammult."
+            },
+            product: {
+                title: "Toote üksikasjad",
+                description: "Täitke toote teave, sealhulgas nimi, kategooria, hind ja valikuline toote link."
+            }
+        },
+        "transaction-parties": {
+            parties: {
+                title: "Valige tehingu osapooled",
+                description: "Valige oma roll ja lisage teine osapool oma tehingusse või muutke see avalikuks, et keegi saaks liituda."
+            }
+        },
+        "transaction-delivery": {
+            delivery: {
+                title: "Tarne ja ajakava seaded",
+                description: "Seadistage tarneaadress, saatmispakkuja, maksetähtajad ja lisage mis tahes täiendav kirjeldus või failid."
+            }
+        },
+        transactionDetail: {
+            status: {
+                title: "Tehingu staatus",
+                description: "Jälgige oma tehingu praegust staatust ja vaadake, millised toimingud on järgmisena vajalikud."
+            },
+            chat: {
+                title: "Suhtlus teise osapoolega",
+                description: "Suhelge turvaliselt ostja või müüjaga meie sisseehitatud sõnumisüsteemi kaudu."
+            },
+            timeline: {
+                title: "Tehingu ajajoon",
+                description: "Jälgige oma tehingu samm-sammulisi edusamme kinnitamisest lõpetamiseni."
+            },
+            actions: {
+                title: "Tehingu toimingud",
+                description: "Kasutage neid nuppe maksete kinnitamiseks, esemete saadetuna märkimiseks või kättesaamise kinnitamiseks."
+            }
+        },
+        profile: {
+            personal: {
+                title: "Isiklik informatsioon",
+                description: "Täitke oma profiil isiklike andmetega. Kinnitatud teave suurendab teie tehingupiiranguid."
+            },
+            verification: {
+                title: "Isikutuvastus",
+                description: "Kinnitage oma isik, et avada kõrgemad tehingupiirangud ja saada teiste kasutajate usaldus."
+            },
+            level: {
+                title: "Kasutaja tase",
+                description: "Teie praegune kasutajatase määrab teie tehingupiirangud ja saadaolevad funktsioonid."
+            },
+            security: {
+                title: "Konto turvalisus",
+                description: "Hallake oma parooli, PIN-koodi ja kaheastmelise autentimise seadeid maksimaalse turvalisuse tagamiseks."
+            }
+        },
+        verification: {
+            documents: {
+                title: "Dokumentide üleslaadimine",
+                description: "Laadige üles selged fotod oma isikutunnistusest. Kasutage head valgustust ja veenduge, et kõik üksikasjad on nähtavad."
+            },
+            selfie: {
+                title: "Selfie kinnitamine",
+                description: "Salvestage lühike video, kus ütlete kuvatud fraasi. See aitab meil teie isikut turvaliselt kinnitada."
+            },
+            status: {
+                title: "Kinnitamise staatus",
+                description: "Jälgige oma kinnitamise edusamme. Enamik kinnitamisi töödeldakse 24-48 tunni jooksul."
+            }
         }
     },
     discountCodes: {

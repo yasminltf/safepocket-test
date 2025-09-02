@@ -41,8 +41,11 @@ class AddressesRelationManager extends RelationManager
                     ->required()
                     ->maxLength(255),
                 Forms\Components\Select::make('country_id')
-                    ->relationship('country', 'name')
-                    ->required(),
+                    ->relationship('country', 'name', fn ($query) => $query->active())
+                    ->searchable()
+                    ->preload()
+                    ->required()
+                    ->helperText('Only active countries are available for selection'),
             ]);
     }
 

@@ -243,11 +243,6 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-4 border-b md:border-b-0 md:border-r border-[#1E1E1E]/10 pb-4 md:pb-0 md:px-8">
-                        <img v-for="(paymentLogo, index) in props.footerSettings.payments" :key="index"
-                            :src="paymentLogo.image" alt="SafePocket" class="h-12" />
-                    </div>
-
                     <!-- Middle - Newsletter -->
 <!--                    <div class="flex flex-col items-center gap-6 border-b md:border-b-0 md:border-r border-[#1E1E1E]/10 pb-4 md:pb-0 md:px-8">-->
 <!--                        <div class="relative">-->
@@ -278,7 +273,11 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     </div>
                 </div>
 
-                <div class="h-[1px] my-6 bg-[#1E1E1E]/10 w-full"></div>
+                <div class="h-[1px] mt-6 bg-[#1E1E1E]/10 w-full"></div>
+                <div class="flex items-center justify-center my-2.5 gap-4 pb-4 md:pb-0 md:px-8">
+                    <img v-for="(paymentLogo, index) in props.footerSettings.payments" :key="index"
+                         :src="paymentLogo.image" alt="SafePocket" class="h-6" />
+                </div>
                 <!-- Powered By -->
                 <div class="text-center text-[#1E1E1E]/60 text-sm">
                     {{ lang.landing.footer.poweredBy }}
@@ -390,13 +389,6 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     </span>
                 </div>
 
-                <div class="flex gap-2.5 w-full items-start">
-                    <span v-for="(paymentLogo, index) in props.footerSettings.payments" :key="index"
-                        class="flex items-center justify-center">
-                        <img :src="paymentLogo.image" alt="SafePocket" class="h-12" />
-                    </span>
-                </div>
-
 <!--                <div class="flex flex-col gap-5 w-full">-->
 <!--                    <span class="flex items-center justify-start gap-2.5">-->
 <!--                        <span class="text-[16px] font-bold text-black">Newsletter</span>-->
@@ -414,6 +406,12 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                       {{ page.label[currentLang] }}
                     </a>
                 </div>
+            </div>
+            <div class="flex gap-2.5 w-full items-start flex-wrap">
+                <span v-for="(paymentLogo, index) in props.footerSettings.payments" :key="index"
+                      class="flex items-center justify-center">
+                    <img :src="paymentLogo.image" alt="SafePocket" class="h-6" />
+                </span>
             </div>
             <div class="flex items-end justify-center w-full font-medium text-[12px] text-black">
                 {{ lang.landing.footer.poweredBy }}

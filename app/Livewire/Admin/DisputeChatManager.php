@@ -116,7 +116,7 @@ class DisputeChatManager extends Component
             $this->dispute->refresh();
             
             // Send system message
-            $this->createSystemMessage("Admin {$admin->name()} has joined the dispute chat.");
+            $this->createSystemMessage("SafePocket Agent has joined the chat to assist with dispute resolution.");
             
             // Send email notifications to both parties
             $this->sendAdminJoinedEmails($admin);
@@ -515,8 +515,8 @@ class DisputeChatManager extends Component
             Notification::create([
                 'user_id' => $user->id,
                 'type' => 'dispute_admin_joined',
-                'title' => 'Admin Joined Your Dispute',
-                'message' => "Admin {$admin->name()} has joined dispute #{$this->dispute->id} and will help resolve the issue",
+                'title' => 'SafePocket Agent Joined Your Dispute',
+                'message' => "SafePocket Agent has joined dispute #{$this->dispute->id} and will help resolve the issue",
                 'data' => [
                     'dispute_id' => $this->dispute->id,
                     'transaction_id' => $this->transaction->id,
@@ -641,34 +641,40 @@ class DisputeChatManager extends Component
 
     public function getTransactionSteps()
     {
-        $status = $this->transaction->status;
+        // If dispute is open, show transaction status from before the dispute was opened
+        // If dispute is resolved/closed, show the real current transaction status
+        if ($this->dispute->isOpen()) {
+            $status = $this->dispute->previous_status;
+        } else {
+            $status = $this->transaction->status;
+        }
         
         return [
             [
                 'name' => 'Transaction Created',
                 'description' => 'Transaction was created and is waiting for confirmation',
-                'completed' => in_array($status, [1, 2, 5, 6, 7, 9, 10]),
+                'completed' => in_array($status, [1, 2, 5, 6, 7, 9]),
                 'pending' => $status == 0,
                 'icon' => 'plus-circle'
             ],
             [
                 'name' => 'Both Parties Confirmed',
                 'description' => 'Both buyer and seller have confirmed the transaction',
-                'completed' => in_array($status, [2, 5, 6, 7, 9, 10]),
+                'completed' => in_array($status, [2, 5, 6, 7, 9]),
                 'pending' => $status == 1,
                 'icon' => 'check-circle'
             ],
             [
                 'name' => 'Payment Completed',
                 'description' => 'Buyer has made the payment',
-                'completed' => in_array($status, [5, 6, 7, 9, 10]),
+                'completed' => in_array($status, [5, 6, 7, 9]),
                 'pending' => $status == 2,
                 'icon' => 'credit-card'
             ],
             [
                 'name' => 'Product Shipped',
                 'description' => 'Seller has shipped the product',
-                'completed' => in_array($status, [6, 7, 9, 10]),
+                'completed' => in_array($status, [6, 7, 9]),
                 'pending' => $status == 5,
                 'icon' => 'truck'
             ],
@@ -685,6 +691,13 @@ class DisputeChatManager extends Component
                 'completed' => $status == 7,
                 'pending' => false,
                 'icon' => 'flag'
+            ],
+            [
+                'name' => 'Transaction Refunded',
+                'description' => 'Transaction has been refunded to buyer',
+                'completed' => $status == 10,
+                'pending' => false,
+                'icon' => 'arrow-left-circle'
             ]
         ];
     }

@@ -55,8 +55,21 @@
                     
                     <div v-for="message in currentMessages" :key="message.id" :class="['flex flex-col', message.is_mine ? 'items-end' : 'items-start']">
                          <div class="flex items-center gap-2 mb-2" :class="{'flex-row-reverse': message.is_mine}">
-                             <img :src="message.user.avatar || '/images/profile/default.png'" class="w-8 h-8 rounded-full" :alt="message.user.name"/>
-                             <span class="text-sm text-ex-black1 dark:text-dark-ex-black3">{{ message.user.name }}</span>
+                             <img 
+                                v-if="message.is_mine"
+                                :src="message.user.avatar || '/images/profile/default.png'" 
+                                class="w-8 h-8 rounded-full" 
+                                :alt="message.user.name"
+                            />
+                             <img 
+                                v-else
+                                src="/images/logo.svg" 
+                                class="w-8 h-8 rounded-full bg-white p-1" 
+                                alt="Safepocket Agent"
+                            />
+                             <span class="text-sm text-ex-black1 dark:text-dark-ex-black3">
+                                {{ message.is_mine ? message.user.name : 'Safepocket Agent' }}
+                            </span>
                          </div>
                         <div :class="['max-w-[70%] rounded-2xl p-4 flex flex-col', message.is_mine ? 'bg-primary rounded-br-none' : 'bg-ex-black1 dark:bg-dark-ex-white rounded-bl-none']">
                             <div :class="message.is_mine ? 'text-ex-black1 dark:text-dark-ex-black3' : 'text-ex-black1 dark:text-dark-ex-black3'">{{ message.content }}</div>

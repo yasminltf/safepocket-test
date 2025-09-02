@@ -397,15 +397,23 @@ class EveryPayService
     public function initiateOneOffPayment(string $amount, string $customerUrl = null): array
     {
         $orderReference = $this->generateOrderReference();
+        $preferredCountry = match (app()->getLocale())
+        {
+            'lv'        => 'LV',
+            'lt'        => 'LT',
+            default     => 'EE'
+        };
 
         $body = [
-            'account_name'      => $this->accountName,
-            'nonce'             => $this->generateNonce(),
-            'timestamp'         => Carbon::now()->toISOString(),
-            'amount'            => $amount,
-            'order_reference'   => $orderReference,
-            'customer_url'      => $customerUrl ?? route('wallet.deposit.everypay.callback'),
-            'api_username'      => '09972fe9ef24502f'
+            'account_name'          => $this->accountName,
+            'nonce'                 => $this->generateNonce(),
+            'timestamp'             => Carbon::now()->toISOString(),
+            'amount'                => $amount,
+            'order_reference'       => $orderReference,
+            'preferred_country'     => $preferredCountry,
+            'locale'                => app()->getLocale(),
+            'customer_url'          => $customerUrl ?? route('wallet.deposit.everypay.callback'),
+            'api_username'          => '09972fe9ef24502f'
         ];
 
         try {

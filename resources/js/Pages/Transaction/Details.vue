@@ -15,6 +15,7 @@ import {useI18n} from 'vue-i18n';
 import axios from 'axios';
 import {useToast} from '@/composables/useToast.js';
 import {useTransactionPolling} from '@/composables/useTransactionPolling.js';
+import { useCountdown } from '@/composables/useCountdown';
 
 const {showSuccess, showError} = useToast();
 
@@ -418,6 +419,28 @@ const paymentBreakdown = computed(() => {
     // Don't show for sellers when shipping is paid by seller
     return null;
 });
+
+// Setup countdown for confirmation deadline in delivery tab
+const confirmationDeadlineForDelivery = computed(() => {
+    if (props.transaction.deadlines?.confirmation?.deadline) {
+        return props.transaction.deadlines.confirmation.deadline;
+    }
+    return props.transaction.confirmation_deadline;
+});
+
+const originalConfirmationDurationForDelivery = computed(() => {
+    if (props.transaction.deadlines?.confirmation?.original_duration_seconds) {
+        return props.transaction.deadlines.confirmation.original_duration_seconds;
+    }
+    // Default to 24 hours (86400 seconds) if no original duration is provided
+    return 86400;
+});
+
+const { 
+    formattedCountdown: confirmationCountdownForDelivery, 
+    countdownClass: confirmationCountdownClassForDelivery,
+    isExpired: isConfirmationExpiredForDelivery
+} = useCountdown(confirmationDeadlineForDelivery, originalConfirmationDurationForDelivery);
 </script>
 
 <template>
@@ -939,8 +962,8 @@ const paymentBreakdown = computed(() => {
                             {{ $t('transaction.timeLeftToConfirmInvitation') }}
                         </span>
                     </div>
-                    <span class="text-ex-gray5 dark:text-dark-ex-black4 font-medium text-lg">
-                        {{ transaction.confirmation_deadline || 'N/A' }}
+                    <span :class="confirmationCountdownClassForDelivery" class="font-medium text-lg font-mono">
+                        {{ confirmationCountdownForDelivery || 'N/A' }}
                     </span>
                 </div>
             </div>

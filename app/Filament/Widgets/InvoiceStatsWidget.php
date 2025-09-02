@@ -18,12 +18,14 @@ class InvoiceStatsWidget extends BaseWidget
             Stat::make('Pending Transaction Invoices', $transactionInvoices->where('status', 'pending')->count())
                 ->description('Awaiting payment confirmation')
                 ->descriptionIcon('heroicon-m-clock')
-                ->color('warning'),
+                ->color('warning')
+                ->url(route('filament.admin.resources.transaction-invoices.index', ['tableFilters[status][value]' => 'pending'])),
 
             Stat::make('Pending Wallet Invoices', $walletInvoices->where('status', 'pending')->count())
                 ->description('Awaiting payment confirmation')
                 ->descriptionIcon('heroicon-m-clock')
-                ->color('warning'),
+                ->color('warning')
+                ->url(route('filament.admin.resources.wallet-invoices.index', ['tableFilters[status][value]' => 'pending'])),
 
             Stat::make('Total Paid Today', 
                 '€' . number_format(
