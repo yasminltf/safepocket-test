@@ -18,8 +18,8 @@ class CountryResource extends Resource
     protected static ?string $model = Country::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-globe-alt';
-    
-    protected static ?string $navigationGroup = 'System Management';
+
+    protected static ?string $navigationGroup = 'Settings';
 
     public static function form(Form $form): Form
     {
@@ -29,19 +29,19 @@ class CountryResource extends Resource
                     ->required()
                     ->maxLength(255)
                     ->columnSpanFull(),
-                
+
                 Forms\Components\TextInput::make('country_code')
                     ->label('Country Code')
                     ->placeholder('+372')
                     ->maxLength(10)
                     ->helperText('Include the + sign (e.g., +372)')
                     ->required(),
-                    
+
                 Forms\Components\Toggle::make('is_active')
                     ->label('Active')
                     ->helperText('Only active countries can be used for phone verification and addresses')
                     ->default(false),
-                    
+
                 Forms\Components\FileUpload::make('flag_path')
                     ->label('Country Flag')
                     ->image()
@@ -66,18 +66,18 @@ class CountryResource extends Resource
                     ->width(40)
                     ->height(30)
                     ->defaultImageUrl('/images/default-flag.png'),
-                    
+
                 Tables\Columns\TextColumn::make('name')
                     ->searchable()
                     ->sortable(),
-                    
+
                 Tables\Columns\TextColumn::make('country_code')
                     ->label('Country Code')
                     ->searchable()
                     ->sortable()
                     ->badge()
                     ->color('gray'),
-                    
+
                 Tables\Columns\IconColumn::make('is_active')
                     ->label('Active')
                     ->boolean()
@@ -86,18 +86,18 @@ class CountryResource extends Resource
                     ->falseIcon('heroicon-o-x-circle')
                     ->trueColor('success')
                     ->falseColor('danger'),
-                    
+
                 Tables\Columns\TextColumn::make('addresses_count')
                     ->label('Addresses')
                     ->counts('addresses')
                     ->sortable()
                     ->toggleable(),
-                    
+
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                    
+
                 Tables\Columns\TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable()
@@ -119,8 +119,8 @@ class CountryResource extends Resource
                     ->color(fn (Country $record): string => $record->is_active ? 'danger' : 'success')
                     ->action(fn (Country $record) => $record->update(['is_active' => !$record->is_active]))
                     ->requiresConfirmation()
-                    ->modalDescription(fn (Country $record): string => 
-                        $record->is_active 
+                    ->modalDescription(fn (Country $record): string =>
+                        $record->is_active
                             ? 'This will prevent users from using this country for phone verification and addresses.'
                             : 'This will allow users to use this country for phone verification and addresses.'
                     ),
