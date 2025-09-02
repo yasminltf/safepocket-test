@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\UserVerification;
 use App\Models\PhoneVerification;
+use App\Models\Country;
 use App\Services\SmsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -268,9 +269,20 @@ class UserVerificationController extends Controller
      */
     public function sendPhoneVerificationCode(Request $request, SmsService $smsService)
     {
+        // Get active countries for validation
+        $activeCountryCodes = Country::active()->pluck('country_code')->toArray();
+        
         $validator = Validator::make($request->all(), [
             'phoneNumber' => 'required|string|max:20',
-            'countryCode' => 'required|string|in:+372,+370,+371',
+            'countryCode' => [
+                'required',
+                'string',
+                function ($attribute, $value, $fail) use ($activeCountryCodes) {
+                    if (!in_array($value, $activeCountryCodes)) {
+                        $fail('The selected country is not available for phone verification.');
+                    }
+                },
+            ],
         ]);
 
         if ($validator->fails()) {
@@ -317,9 +329,20 @@ class UserVerificationController extends Controller
      */
     public function verifyPhoneNumber(Request $request)
     {
+        // Get active countries for validation
+        $activeCountryCodes = Country::active()->pluck('country_code')->toArray();
+        
         $validator = Validator::make($request->all(), [
             'phoneNumber' => 'required|string|max:20',
-            'countryCode' => 'required|string|in:+372,+370,+371',
+            'countryCode' => [
+                'required',
+                'string',
+                function ($attribute, $value, $fail) use ($activeCountryCodes) {
+                    if (!in_array($value, $activeCountryCodes)) {
+                        $fail('The selected country is not available for phone verification.');
+                    }
+                },
+            ],
             'otp' => 'required|string|size:6',
         ]);
 

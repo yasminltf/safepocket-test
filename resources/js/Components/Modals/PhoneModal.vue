@@ -172,13 +172,14 @@ const sendCode = () => {
                     @input="handlePhoneInput"
                     :placeholder="isDevelopment ? 'Any number for testing' : getPhonePlaceholder()"
                 />
-                <div v-if="phoneNumber && !isValidPhoneNumber" class="text-ex-error dark:text-dark-ex-error text-sm mt-1">
+            </div>
+        </div>
+
+        <div v-if="phoneNumber && !isValidPhoneNumber" class="text-ex-error dark:text-dark-ex-error text-sm mt-1">
                     {{ isDevelopment 
                         ? t('profile.phoneModal.invalidNumberDev') 
                         : getValidationErrorMessage() }}
                 </div>
-            </div>
-        </div>
 
         <!-- Error message from prop -->
         <div v-if="error" class="text-ex-error dark:text-dark-ex-error text-center mt-4">
