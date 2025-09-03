@@ -214,26 +214,26 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             <div class="chat-1 flex items-center gap-4 mb-2">
                                 <img src="https://i.pravatar.cc/150?img=1" alt="User"
                                      class="w-8 h-8 rounded-full" />
-                                <span class="text-[#1E1E1E] font-semibold">{{ settings.chat_card.user1_name[currentLang] }}</span>
+                                <span class="text-[#1E1E1E] font-semibold">{{ settings.chat_card.user1_name[currentLang] ?? '' }}</span>
                             </div>
                             <div
                                 :class="`chat-1 bg-[#22D15E] ${currentLang === 'ru' ? 'text-[clamp(12px,1vw,16px)]' : 'text-[clamp(12px,1.1vw,16px)]'} transform -rotate-2 flex items-center justify-between text-white p-[clamp(10px,1vw,16px)] rounded-2xl mb-4 max-w-[80%]`">
-                                <span>{{ settings.chat_card.user1_message[currentLang] }}</span>
+                                <span>{{ settings.chat_card.user1_message[currentLang] ?? '' }}</span>
                                 <span class="text-sm ml-auto">16:50</span>
                             </div>
                             <div class="chat-2 flex items-center gap-4 mb-2 justify-end">
-                                <span class="text-[#1E1E1E] font-semibold">{{ settings.chat_card.user2_name[currentLang] }}</span>
+                                <span class="text-[#1E1E1E] font-semibold">{{ settings.chat_card.user2_name[currentLang] ?? '' }}</span>
                                 <img src="https://i.pravatar.cc/150?img=2" alt="User"
                                      class="w-8 h-8 rounded-full" />
                             </div>
                             <div
                                 class="chat-2 bg-white transform rotate-2 text-[clamp(12px,1.1vw,16px)] flex items-center justify-between text-[#1E1E1E] p-[clamp(10px,1vw,16px)] rounded-2xl mb-4 max-w-[80%] ml-auto border border-[#1E1E1E]/10">
-                                <span>{{ settings.chat_card.user2_message[currentLang] }}</span>
+                                <span>{{ settings.chat_card.user2_message[currentLang] ?? '' }}</span>
                                 <span class="text-sm ml-auto">16:50</span>
                             </div>
-                            <h3 class="text-[clamp(32px,3vw,60px)] font-bold text-[#1E1E1E] mt-[clamp(10px,1vw,32px)] mb-4">{{ settings.chat_card.title[currentLang] }}</h3>
+                            <h3 class="text-[clamp(32px,3vw,60px)] font-bold text-[#1E1E1E] mt-[clamp(10px,1vw,32px)] mb-4">{{ settings.chat_card.title[currentLang] ?? '' }}</h3>
                            <p :class="`text-[#1E1E1E]/70 ${currentLang === 'ru' ? 'text-[clamp(12px,1vw,16px)]' : 'text-[clamp(12px,1.1vw,16px)]'}`">
-                                {{ settings.chat_card.description[currentLang] }}
+                                {{ settings.chat_card.description[currentLang] ?? '' }}
                             </p>
                         </div>
                     </div>
@@ -260,9 +260,9 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                     {{ lang.landing.features.walletDeposit }} ↓
                                 </div>
                             </div>
-                            <h3 class="text-[clamp(32px,3vw,60px)] font-bold text-[#1E1E1E] mb-4">{{ settings.wallet_card.title[currentLang] }}</h3>
+                            <h3 class="text-[clamp(32px,3vw,60px)] font-bold text-[#1E1E1E] mb-4">{{ settings.wallet_card.title[currentLang] ?? '' }}</h3>
                             <p :class="`text-[#1E1E1E]/70 ${currentLang === 'ru' ? 'text-[clamp(12px,1vw,16px)]' : 'text-[clamp(12px,1.1vw,16px)]'}`">
-                                {{ settings.wallet_card.description[currentLang] }}
+                                {{ settings.wallet_card.description[currentLang] ?? '' }}
                             </p>
                         </div>
                     </div>
@@ -277,9 +277,9 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             <img :src="settings.main_card.icon" alt="Features Icon"
                                  class="w-full h-full object-contain" />
                         </div>
-                        <span class="text-[60px] font-bold text-[#1E1E1E]">{{ settings.main_card.title[currentLang] }}</span>
+                        <span class="text-[60px] font-bold text-[#1E1E1E]">{{ settings.main_card.title[currentLang] ?? '' }}</span>
                         <p class="text-[#1E1E1E]/70 text-center text-[14px] font-medium">
-                            {{ settings.main_card.description[currentLang] }}
+                            {{ settings.main_card.description[currentLang] ?? '' }}
                         </p>
                     </div>
                 </div>
@@ -304,10 +304,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             </span>
             <div class="flex flex-col text-center gap-2.5 px-[30px] pb-[62px]">
                 <span class="text-[26px] font-bold text-[#0C2828]">
-                    {{ settings.main_card.title[currentLang] }}
+                    {{ settings.main_card.title[currentLang] ?? '' }}
                 </span>
                     <span class="text-[15px] font-medium text-[#0C2828]">
-                    {{ settings.main_card.description[currentLang] }}
+                    {{ settings.main_card.description[currentLang] ?? '' }}
                 </span>
                 </div>
             </div>
@@ -321,26 +321,26 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 <div class="chat-1 flex items-center gap-4 mb-2">
                     <img src="https://i.pravatar.cc/150?img=1" alt="User"
                          class="w-8 h-8 rounded-full" />
-                    <span class="text-[#1E1E1E] font-semibold">{{ settings.chat_card.user1_name[currentLang] }}</span>
+                    <span class="text-[#1E1E1E] font-semibold">{{ settings.chat_card.user1_name[currentLang] ?? '' }}</span>
                 </div>
                 <div
                     class="chat-1 bg-[#22D15E] transform -rotate-2 flex items-center justify-between text-white p-4 rounded-2xl mb-4 max-w-[80%]">
-                    <span>{{ settings.chat_card.user1_message[currentLang] }}</span>
+                    <span>{{ settings.chat_card.user1_message[currentLang] ?? '' }}</span>
                     <span class="text-sm ml-auto">16:50</span>
                 </div>
                 <div class="chat-2 flex items-center gap-4 mb-2 justify-end">
-                    <span class="text-[#1E1E1E] font-semibold">{{ settings.chat_card.user2_name[currentLang] }}</span>
+                    <span class="text-[#1E1E1E] font-semibold">{{ settings.chat_card.user2_name[currentLang] ?? '' }}</span>
                     <img src="https://i.pravatar.cc/150?img=2" alt="User"
                          class="w-8 h-8 rounded-full" />
                 </div>
                 <div
                     class="chat-2 bg-white transform rotate-2 flex items-center justify-between text-[#1E1E1E] p-4 rounded-2xl mb-4 max-w-[80%] ml-auto border border-[#1E1E1E]/10">
-                    <span>{{ settings.chat_card.user2_message[currentLang] }}</span>
+                    <span>{{ settings.chat_card.user2_message[currentLang] ?? '' }}</span>
                     <span class="text-sm ml-auto">16:50</span>
                 </div>
-                <h3 class="text-5xl font-bold text-[#1E1E1E] mt-8 mb-4">{{ settings.chat_card.title[currentLang] }}</h3>
+                <h3 class="text-5xl font-bold text-[#1E1E1E] mt-8 mb-4">{{ settings.chat_card.title[currentLang] ?? '' }}</h3>
                <p class="text-[#1E1E1E]/70">
-                   {{ settings.chat_card.description[currentLang] }}
+                   {{ settings.chat_card.description[currentLang] ?? '' }}
                </p>
             </div>
             <div
@@ -363,9 +363,9 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         {{ lang.landing.features.walletDeposit }} ↓
                     </div>
                 </div>
-                <h3 class="text-5xl font-bold text-[#1E1E1E] mb-4">{{ settings.wallet_card.title[currentLang] }}</h3>
+                <h3 class="text-5xl font-bold text-[#1E1E1E] mb-4">{{ settings.wallet_card.title[currentLang] ?? '' }}</h3>
                 <p class="text-[#1E1E1E]/70">
-                    {{ settings.wallet_card.description[currentLang] }}
+                    {{ settings.wallet_card.description[currentLang] ?? '' }}
                 </p>
             </div>
         </div>

@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Models\LandingPageSetting;
+use App\Models\Language;
 use Filament\Forms\Components\Fieldset;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Grid;
@@ -16,6 +17,7 @@ use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 class LandingPage extends Page implements HasForms
@@ -28,6 +30,7 @@ class LandingPage extends Page implements HasForms
 
     public ?array $data = [];
     protected static ?LandingPageSetting $settings = null;
+    public Collection $languages;
 
     public function getTitle(): string | Htmlable
     {
@@ -46,6 +49,8 @@ class LandingPage extends Page implements HasForms
 
     public function form(Form $form): Form
     {
+        $this->languages = Language::all();
+
         return $form
             ->schema([
                 Tabs::make('Content Sections')
@@ -135,21 +140,34 @@ class LandingPage extends Page implements HasForms
     private function getTranslatableTextInput(string $name, string $label): Grid
     {
         $placeholder = 'Enter value';
-        return Grid::make(3)->schema([
-            TextInput::make("{$name}.en")->label("{$label} (EN)")->placeholder($placeholder)->live(onBlur: true),
-            TextInput::make("{$name}.et")->label("{$label} (ET)")->placeholder($placeholder)->live(onBlur: true),
-            TextInput::make("{$name}.ru")->label("{$label} (RU)")->placeholder($placeholder)->live(onBlur: true),
-        ]);
+
+        $inputs = [];
+        foreach ($this->languages as $language)
+        {
+            $inputs[] = TextInput::make("{$name}.{$language->key}")
+                ->label("{$label} ({$language->key})")
+                ->placeholder($placeholder)
+                ->live(onBlur: true);
+        }
+
+        return Grid::make(3)->schema($inputs);
     }
 
     private function getTranslatableTextarea(string $name, string $label): Grid
     {
         $placeholder = 'Enter value';
-        return Grid::make(3)->schema([
-            Textarea::make("{$name}.en")->label("{$label} (EN)")->placeholder($placeholder)->live(onBlur: true)->autosize(),
-            Textarea::make("{$name}.et")->label("{$label} (ET)")->placeholder($placeholder)->live(onBlur: true)->autosize(),
-            Textarea::make("{$name}.ru")->label("{$label} (RU)")->placeholder($placeholder)->live(onBlur: true)->autosize(),
-        ]);
+
+        $inputs = [];
+        foreach ($this->languages as $language)
+        {
+            $inputs[] = Textarea::make("{$name}.{$language->key}")
+                ->label("{$label} ({$language->key})")
+                ->placeholder($placeholder)
+                ->live(onBlur: true)
+                ->autosize();
+        }
+
+        return Grid::make(3)->schema($inputs);
     }
 
     /**

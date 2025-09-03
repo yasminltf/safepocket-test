@@ -1,10 +1,8 @@
 <script setup>
 
 import {onMounted, ref, watch, provide, nextTick, onUnmounted} from "vue";
-import etLang from "@/lang/et.js";
-import ruLang from "@/lang/ru.js";
-import enLang from "@/lang/en.js";
 import gsap from "gsap";
+import enLang from "@/lang/en.js";
 import Navigation from "@/Components/Landing/Navigation.vue";
 import Hero from "@/Components/Landing/Hero.vue";
 import TransactionPath from "@/Components/Landing/TransactionPath.vue";
@@ -12,6 +10,8 @@ import PaymentMethods from "@/Components/Landing/PaymentMethods.vue";
 import Features from "@/Components/Landing/Features.vue";
 import Faq from "@/Components/Landing/Faq.vue";
 import Final from "@/Components/Landing/Final.vue";
+import useCountryFlags from "@/composables/useCountryFlags.js";
+import {useLanguageLoader} from "@/composables/useLanguageLoader.js";
 
 provide('gsap', gsap);
 
@@ -22,6 +22,10 @@ const props = defineProps(
             required: true,
         },
         footerPages: {
+          type: Object,
+          required: true
+        },
+        languages: {
           type: Object,
           required: true
         }
@@ -37,27 +41,29 @@ const componentMap = {
     Final
 };
 
-const languages = {
-    'en': '🇺🇸 English',
-    'et': '🇪🇪 Estonian',
-    'ru': '🇷🇺 Russian'
-};
+let languages = {};
+
+props.languages.forEach((language) => {
+    languages[language.key] = {
+        name: useCountryFlags[language.key === 'en' ? 'us' : language.key]+' '+language.name,
+        active: language.active
+    };
+});
+
+const langFiles = ref(null);
+
+await useLanguageLoader(languages).then((data) => {
+    langFiles.value = data;
+});
 
 const currentLanguage = ref(localStorage.getItem('language') || 'en');
-
 provide('currentLanguage', currentLanguage);
 
 const getLang = () => {
-    switch (currentLanguage.value)
-    {
-        case 'et': return etLang;
-        case 'ru': return ruLang;
-        default: return enLang;
-    }
+    return langFiles.value[currentLanguage.value];
 };
 
 const lang = ref(getLang());
-
 provide('lang', lang);
 
 watch(currentLanguage, (newLang) => {
@@ -519,6 +525,7 @@ onUnmounted(() => {
             @changeLang="selectLanguage"
             @jumpToSection="jumpToSection"
             @mobileMenuClick="mobileMenuItemsClick"
+            :languages="languages"
         />
 
         <!-- Left Hand -->

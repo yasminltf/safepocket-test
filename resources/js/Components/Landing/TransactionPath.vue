@@ -89,10 +89,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             <div class="relative z-10 content-rotate-animate content-to-scale-down">
                 <div class="max-w-3xl mx-auto text-center mb-[2vw] pt-[2vw]">
                     <h2 class="text-[clamp(28px,3vw,48px)] font-bold text-[#1E1E1E] leading-[52px] mb-4">
-                        {{ settings.section_title[currentLang] }}
+                        {{ settings.section_title[currentLang] ?? '' }}
                     </h2>
                     <p class="text-[clamp(14px,1.3vw,18px)] text-[#1E1E1E]/80">
-                        {{ settings.section_description[currentLang] }}
+                        {{ settings.section_description[currentLang] ?? '' }}
                     </p>
                 </div>
 
@@ -104,8 +104,8 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 <div class="w-24 h-24 flex items-center justify-center mx-auto">
                                     <img :src="step.icon" :alt="step.title" class="w-[clamp(46px,7vw,100%)]" />
                                 </div>
-                                <h3 class="text-[clamp(14px,1.3vw,18px)] h-[51px] font-bold text-[#1E1E1E] mb-2 line-clamp-2">{{ step.title[currentLang] }}</h3>
-                                <p class="text-[#1E1E1E]/70 text-sm line-clamp-3">{{ step.description[currentLang] }}</p>
+                                <h3 class="text-[clamp(14px,1.3vw,18px)] h-[51px] font-bold text-[#1E1E1E] mb-2 line-clamp-2">{{ step.title[currentLang] ?? '' }}</h3>
+                                <p class="text-[#1E1E1E]/70 text-sm line-clamp-3">{{ step.description[currentLang] ?? '' }}</p>
                             </div>
 
                             <!-- Arrow (except for last item) -->
@@ -156,10 +156,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
         <div class="w-full bg-gradient-to-t from-[rgba(255,255,255,0.21)] to-[rgba(150,255,225,0.85)] rounded-tl-[100px] rounded-tr-[100px] flex flex-col px-2.5 pt-[62px]">
             <div class="w-full flex flex-col items-center justify-center text-center gap-2.5">
                 <span class="font-bold text-[26px] text-[#0C2828]">
-                    {{ settings.section_title[currentLang] }}
+                    {{ settings.section_title[currentLang] ?? '' }}
                 </span>
                 <span class="text-[#0C2828] text[15px] font-medium">
-                    {{ settings.section_description[currentLang] }}
+                    {{ settings.section_description[currentLang] ?? '' }}
                 </span>
             </div>
             <div class="mt-[35px] flex flex-col w-full gap-[18px]">
@@ -170,8 +170,8 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             <div class="w-24 h-24 flex items-center justify-center mx-auto mb-4">
                                 <img :src="step.icon" :alt="step.title" class="w-32 h-32" />
                             </div>
-                            <h3 class="text-lg font-bold text-[#1E1E1E] mb-2 line-clamp-2">{{ step.title[currentLang] }}</h3>
-                            <p class="text-[#1E1E1E]/70 text-sm line-clamp-3">{{ step.description[currentLang] }}</p>
+                            <h3 class="text-lg font-bold text-[#1E1E1E] mb-2 line-clamp-2">{{ step.title[currentLang] ?? '' }}</h3>
+                            <p class="text-[#1E1E1E]/70 text-sm line-clamp-3">{{ step.description[currentLang] ?? '' }}</p>
                         </div>
 
                         <!-- Mobile Arrow -->

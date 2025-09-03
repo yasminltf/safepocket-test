@@ -204,9 +204,9 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 <!-- Right Side - Contact Info -->
                 <div class="md:col-span-6 mt-8 h-full md:mt-0 contactus-box-animate self-start">
                     <div class="w-[508px] relative overflow-hidden bg-gradient-to-b from-[#51FFE2] to-[#51FFE2]/30 backdrop-blur-md rounded-t-full min-h-[calc(100vh-8rem)] flex flex-col items-center justify-start pt-12 text-center">
-                        <h2 class="text-[clamp(36px,3.7vw,48px)] font-bold text-[#1E1E1E] mb-4">{{ settings.title[currentLang] }}</h2>
+                        <h2 class="text-[clamp(36px,3.7vw,48px)] font-bold text-[#1E1E1E] mb-4">{{ settings.title[currentLang] ?? '' }}</h2>
                         <p class="text-[#1E1E1E]/70 max-w-[80%] mb-8">
-                            {{ settings.description[currentLang] }}
+                            {{ settings.description[currentLang] ?? '' }}
                         </p>
                         <div class="relative w-full overflow-hidden h-[400px] desktop-hands">
                             <img
@@ -268,7 +268,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         <a  v-for="page in footerPages" :key="page.slug"
                             :href="route('page', {slug: page.slug})"
                             class="text-[#1E1E1E]/60 hover:text-[#1E1E1E] transition-colors text-sm font-medium">
-                          {{ page.label[currentLang] }}
+                          {{ page.label[currentLang] ?? '' }}
                         </a>
                     </div>
                 </div>
@@ -289,10 +289,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
     <section v-if="isMobile" id="final">
         <div class="bg-gradient-to-t pt-[51px] border border-solid border-[#00FFB73D] from-[#C5FFEF] rounded-tl-full rounded-tr-full rounded-bl-[500px] rounded-br-[500px] to-[#51FFE2] relative flex flex-col items-center text-center">
             <h2 class="text-[26px] font-bold text-[#0C2828]">
-                {{ settings.title[currentLang] }}
+                {{ settings.title[currentLang] ?? '' }}
             </h2>
             <span class="font-medium text-[15px] px-[30px] text-[#0C2828]">
-                {{ settings.description[currentLang] }}
+                {{ settings.description[currentLang] ?? '' }}
             </span>
             <div class="relative w-full md:w-[94%] overflow-hidden h-[400px]">
                 <img
@@ -403,7 +403,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     <a  v-for="page in footerPages" :key="page.slug"
                         :href="route('page', {slug: page.slug})"
                         class="text-[12px] font-normal text-black">
-                      {{ page.label[currentLang] }}
+                      {{ page.label[currentLang] ?? '' }}
                     </a>
                 </div>
             </div>

@@ -233,7 +233,7 @@ onUnmounted(() => {
         <div class="relative z-10 mt-10 container mx-auto px-4 h-full flex flex-col items-center justify-start md:justify-center transition-all duration-500">
             <div class="content-to-scale-down text-center mb-16 h-full max-[430px]:w-[86%]">
                 <h1 :class="`text-[20px] ${currentLang === 'en' ? 'min-[380px]:text-[clamp(26px,5.3vw,72px)]' : 'min-[380px]:text-[clamp(26px,4vw,72px)]'} mt-[clamp(68px,12vw,120px)] font-bold text-white mb-[clamp(18px,2vw,50px)] leading-tight tracking-tight animate-fade-entrance`">
-                    {{ settings.section_title[currentLang] }}<br /> {{ settings.section_subtitle[currentLang] }}
+                    {{ settings.section_title[currentLang] ?? '' }}<br /> {{ settings.section_subtitle[currentLang] ?? '' }}
                 </h1>
                 <!-- Transaction Box -->
                 <div class="relative animate-fade-entrance flex items-center justify-center">
@@ -476,8 +476,8 @@ onUnmounted(() => {
                                                      class="w-16 h-16 md:w-24 md:h-24 mx-auto mb-4 md:mb-6" />
                                                 <h3
                                                     class="max-[400px]:text-[18px] text-[clamp(18px,2vw,30px)] font-extrabold text-[#22D15E] mb-2 md:mb-3">
-                                                    {{ slide.title[currentLang] }}</h3>
-                                                <p class="max-[400px]:text-[14px] text-white/80 text-[clamp(14px,1vw,18px)] font-bold">{{ slide.description[currentLang] }}</p>
+                                                    {{ slide.title[currentLang] ?? '' }}</h3>
+                                                <p class="max-[400px]:text-[14px] text-white/80 text-[clamp(14px,1vw,18px)] font-bold">{{ slide.description[currentLang] ?? '' }}</p>
                                             </div>
                                         </div>
                                     </div>

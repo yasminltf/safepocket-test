@@ -179,10 +179,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         <!-- Content -->
                         <div class="flex flex-col gap-4 justify-center items-center text-center">
                             <h2 class="faq-title-animate text-3xl font-bold text-[#1E1E1E] mb-4">
-                                {{ settings.main_card.title[currentLang] }}
+                                {{ settings.main_card.title[currentLang] ?? '' }}
                             </h2>
                             <p class="faq-desc-animate text-[#1E1E1E]/70 text-xs font-semibold">
-                                {{ settings.main_card.description[currentLang] }}
+                                {{ settings.main_card.description[currentLang] ?? '' }}
                             </p>
                         </div>
                     </div>
@@ -208,10 +208,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         </button>
                     </div>
                     <h2 class="text-2xl md:text-3xl font-bold text-[#1E1E1E] mb-4">
-                        {{ settings.faq.title[currentLang] }}
+                        {{ settings.faq.title[currentLang] ?? '' }}
                     </h2>
                     <p class="text-base md:text-lg text-[#1E1E1E]/70 mb-8 md:mb-12">
-                        {{ settings.faq.subtitle[currentLang] }}
+                        {{ settings.faq.subtitle[currentLang] ?? '' }}
                     </p>
 
                     <!-- FAQ Items -->
@@ -221,7 +221,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                     class="w-full flex items-center justify-between text-left group">
                                 <span
                                     class="text-xl font-semibold text-[#1E1E1E] group-hover:text-[#22D15E] transition-colors">
-                                    {{ faq.question[currentLang] }}
+                                    {{ faq.question[currentLang] ?? '' }}
                                 </span>
                                 <div
                                     :class="`${faq.isOpen ? 'rotate-180' : ''} transition-transform w-6 h-6 flex items-center justify-center rounded-full group-hover:bg-[#22D15E] transition-colors`">
@@ -231,7 +231,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 </div>
                             </button>
                             <div v-if="faq.isOpen" class="mt-4 text-[#1E1E1E]/70 transition-all">
-                                {{ faq.answer[currentLang] }}
+                                {{ faq.answer[currentLang] ?? '' }}
                             </div>
                         </div>
                     </div>
@@ -255,10 +255,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             </span>
             <div class="flex flex-col items-center w-full text-center">
                 <h2 class="text-[26px] font-bold text-[#0C2828]">
-                    {{ settings.main_card.title[currentLang] }}
+                    {{ settings.main_card.title[currentLang] ?? '' }}
                 </h2>
                 <span class="text-[#0C2828] text-[15px] font-medium">
-                    {{ settings.main_card.description[currentLang] }}
+                    {{ settings.main_card.description[currentLang] ?? '' }}
                 </span>
             </div>
         </div>
@@ -267,10 +267,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                  alt="bottom-hand"
                  class="absolute bottom-[100%] -left-[98px]">
             <h2 class="text-[26px] font-bold text-[#0C2828]">
-                {{ settings.faq.title[currentLang] }}
+                {{ settings.faq.title[currentLang] ?? '' }}
             </h2>
             <span class="text-[18px] text-black font-normal">
-                {{ settings.faq.subtitle[currentLang] }}
+                {{ settings.faq.subtitle[currentLang] ?? '' }}
             </span>
             <div class="p-[30px] ">
                 <div v-for="faq in settings.faqs" :key="faq.id" class="border-b border-[#1E1E1E]/10 py-[15px]">
@@ -278,7 +278,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             class="w-full flex items-start justify-between text-left group">
                         <span
                             class="text-[18px] font-bold text-[#202020] group-hover:text-[#22D15E] transition-colors">
-                            {{ faq.question[currentLang] }}
+                            {{ faq.question[currentLang] ?? '' }}
                         </span>
                         <div
                             :class="`${faq.isOpen ? 'rotate-180' : ''} transition-transform w-5 h-5 flex items-center justify-center rounded-full group-hover:bg-[#22D15E] transition-colors`">
@@ -288,7 +288,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         </div>
                     </div>
                     <div v-if="faq.isOpen" class="mt-[13px] text-[15px] text-left font-normal text-black transition-all">
-                        {{ faq.answer[currentLang] }}
+                        {{ faq.answer[currentLang] ?? '' }}
                     </div>
                 </div>
             </div>

@@ -100,7 +100,7 @@ class ProjectSettingResource extends Resource
                                                     ->maxLength(255),
                                             ]),
                                     ]),
-                                
+
                                 Section::make('Branding')
                                     ->schema([
                                         Grid::make(2)
@@ -126,7 +126,7 @@ class ProjectSettingResource extends Resource
                                                     ->default('#1A1A1A'),
                                             ]),
                                     ]),
-                                
+
                                 Section::make('Contact Information')
                                     ->schema([
                                         Grid::make(3)
@@ -145,7 +145,7 @@ class ProjectSettingResource extends Resource
                                                     ->maxLength(255),
                                             ]),
                                     ]),
-                                
+
                                 Section::make('Social Media')
                                     ->schema([
                                         Grid::make(2)
@@ -173,7 +173,7 @@ class ProjectSettingResource extends Resource
                                             ]),
                                     ]),
                             ]),
-                        
+
                         // Commission Settings Tab
                         Tabs\Tab::make('Commission Settings')
                             ->icon('heroicon-o-currency-dollar')
@@ -242,7 +242,7 @@ class ProjectSettingResource extends Resource
                                             ]),
                                     ]),
                             ]),
-                        
+
                         // Transaction Settings Tab
                         Tabs\Tab::make('Transaction Settings')
                             ->icon('heroicon-o-arrows-right-left')
@@ -268,7 +268,7 @@ class ProjectSettingResource extends Resource
                                                     ->minValue(1),
                                             ]),
                                     ]),
-                                
+
                                 Section::make('Amount Limits')
                                     ->schema([
                                         Grid::make(2)
@@ -288,7 +288,7 @@ class ProjectSettingResource extends Resource
                                             ]),
                                     ]),
                             ]),
-                        
+
                         // Payment Settings Tab
                         Tabs\Tab::make('Payment Settings')
                             ->icon('heroicon-o-credit-card')
@@ -308,7 +308,7 @@ class ProjectSettingResource extends Resource
                                                     ->default(true),
                                             ]),
                                     ]),
-                                
+
                                 Section::make('Deposit Limits')
                                     ->schema([
                                         Grid::make(2)
@@ -328,7 +328,7 @@ class ProjectSettingResource extends Resource
                                             ]),
                                     ]),
                             ]),
-                        
+
                         // Email Settings Tab
                         Tabs\Tab::make('Email Settings')
                             ->icon('heroicon-o-envelope')
@@ -374,7 +374,7 @@ class ProjectSettingResource extends Resource
                                             ->label('From Name')
                                             ->maxLength(255),
                                     ]),
-                                
+
                                 Section::make('Brevo API Configuration')
                                     ->schema([
                                         Grid::make(2)
@@ -393,7 +393,7 @@ class ProjectSettingResource extends Resource
                                             ->maxLength(255),
                                     ]),
                             ]),
-                        
+
                         // Security Settings Tab
                         Tabs\Tab::make('Security Settings')
                             ->icon('heroicon-o-shield-check')
@@ -429,7 +429,7 @@ class ProjectSettingResource extends Resource
                                             ]),
                                     ]),
                             ]),
-                        
+
                         // Notification Settings Tab
                         Tabs\Tab::make('Notification Settings')
                             ->icon('heroicon-o-bell')
@@ -450,7 +450,7 @@ class ProjectSettingResource extends Resource
                                             ]),
                                     ]),
                             ]),
-                        
+
                         // Maintenance Settings Tab
                         Tabs\Tab::make('Maintenance Settings')
                             ->icon('heroicon-o-wrench-screwdriver')
@@ -472,7 +472,7 @@ class ProjectSettingResource extends Resource
                                             ]),
                                     ]),
                             ]),
-                        
+
                         // Legal Settings Tab
                         Tabs\Tab::make('Legal Settings')
                             ->icon('heroicon-o-document-text')
@@ -526,7 +526,7 @@ class ProjectSettingResource extends Resource
                                             ]),
                                     ]),
                             ]),
-                        
+
                         // Analytics Settings Tab
                         Tabs\Tab::make('Analytics Settings')
                             ->icon('heroicon-o-chart-bar')
@@ -548,7 +548,7 @@ class ProjectSettingResource extends Resource
                                             ->helperText('Add custom JavaScript tracking code here'),
                                     ]),
                             ]),
-                        
+
                         // API Settings Tab
                         Tabs\Tab::make('API Settings')
                             ->icon('heroicon-o-code-bracket')
@@ -571,7 +571,7 @@ class ProjectSettingResource extends Resource
                                             ->default(true),
                                     ]),
                             ]),
-                        
+
                         // Localization Settings Tab
                         Tabs\Tab::make('Localization Settings')
                             ->icon('heroicon-o-globe-alt')
@@ -635,7 +635,7 @@ class ProjectSettingResource extends Resource
                                             ]),
                                     ]),
                             ]),
-                        
+
                         // Advanced Settings Tab
                         Tabs\Tab::make('Advanced Settings')
                             ->icon('heroicon-o-cpu-chip')
@@ -666,7 +666,7 @@ class ProjectSettingResource extends Resource
                                                     ->visible(fn (Get $get): bool => $get('redis_enabled')),
                                             ]),
                                     ]),
-                                
+
                                 Section::make('File Upload Settings')
                                     ->schema([
                                         Grid::make(2)
@@ -706,7 +706,7 @@ class ProjectSettingResource extends Resource
                                                 'pdf' => 'PDF Document',
                                             ]),
                                     ]),
-                                
+
                                 Section::make('Firebase Settings')
                                     ->schema([
                                         Textarea::make('firebase_config')
@@ -718,7 +718,7 @@ class ProjectSettingResource extends Resource
                                             ->password()
                                             ->maxLength(255),
                                     ]),
-                                
+
                                 Section::make('Version Information')
                                     ->schema([
                                         Grid::make(2)

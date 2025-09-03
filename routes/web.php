@@ -9,6 +9,7 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\AgreementController;
 use App\Http\Controllers\PrivacyController;
+use App\Models\Language;
 use App\Models\Page;
 use App\Http\Controllers\TermsController;
 use Illuminate\Foundation\Application;
@@ -69,7 +70,8 @@ Route::get('/', function () {
 
                 return $settingsArray;
             },
-            'footerPages' => Page::select('slug', 'label')->where('show_in_footer', true)->orderBy('position')->get()->toArray()
+            'footerPages' => Page::select('slug', 'label')->where('show_in_footer', true)->orderBy('position')->get()->toArray(),
+            'languages' => Language::isActive()->get()
         ]
     );
 });

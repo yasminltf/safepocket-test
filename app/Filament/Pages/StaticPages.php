@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Models\Language;
 use Filament\Forms\Components\Actions\Action;
 use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\Repeater;
@@ -13,6 +14,7 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Contracts\Support\Htmlable;
 use App\Models\Page as PageModel;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
 class StaticPages extends Page
@@ -24,6 +26,8 @@ class StaticPages extends Page
     public array $data = [];
 
     protected static array $pages;
+
+    public Collection $languages;
 
     public function getTitle(): string | Htmlable
     {
@@ -55,6 +59,8 @@ class StaticPages extends Page
 
     public function form(Form $form): Form
     {
+        $this->languages = Language::all();
+
         return $form->schema(
             [
                 Repeater::make('pages')->schema(
@@ -71,48 +77,25 @@ class StaticPages extends Page
                                     ->onIcon('heroicon-o-check-circle')->offIcon('heroicon-o-x-circle')->live(onBlur: true),
                             ]
                         ),
-                        Grid::make(3)->schema(
-                            [
-                                TextInput::make('label.en')->label('Enter Page Label (EN)')
-                                    ->placeholder('Privacy Policy')->live(onBlur: true),
-                                TextInput::make('label.et')->label('Enter Page Label (ET)')
-                                    ->placeholder('Privacy Policy')->live(onBlur: true),
-                                TextInput::make('label.ru')->label('Enter Page Label (RU)')
-                                    ->placeholder('Privacy Policy')->live(onBlur: true),
-                            ]
+                        $this->getTranslatableTextInput(
+                            'label',
+                            'Enter Page Label',
+                            'Privacy Policy'
                         ),
-                        Grid::make(3)->schema(
-                            [
-                                TextInput::make('title.en')->label('Enter Page Title (EN)')
-                                    ->placeholder('privacy policy')->live(onBlur: true),
-                                TextInput::make('title.et')->label('Enter Page Title (ET)')
-                                    ->placeholder('privacy policy')->live(onBlur: true),
-                                TextInput::make('title.ru')->label('Enter Page Title (RU)')
-                                    ->placeholder('privacy policy')->live(onBlur: true),
-                            ]
+                        $this->getTranslatableTextInput(
+                            'title',
+                            'Enter Page Title',
+                            'privacy policy'
                         ),
-                        Grid::make(3)->schema(
-                            [
-                                TextInput::make('subtitle.en')->label('Enter Page SubTitle (EN)')
-                                    ->placeholder('Learn how we collect data...')->live(onBlur: true),
-                                TextInput::make('subtitle.et')->label('Enter Page SubTitle (ET)')
-                                    ->placeholder('Learn how we collect data...')->live(onBlur: true),
-                                TextInput::make('subtitle.ru')->label('Enter Page SubTitle (RU)')
-                                    ->placeholder('Learn how we collect data...')->live(onBlur: true),
-                            ]
+                        $this->getTranslatableTextInput(
+                            'subtitle',
+                            'Enter Page SubTitle',
+                            'Learn how we collect data...'
                         ),
-                        Grid::make(3)->schema(
-                            [
-                                RichEditor::make('content.en')->label('Enter Page content (EN)')
-                                    ->placeholder('Learn how we collect data...')
-                                    ->fileAttachmentsDisk('public')->live(onBlur: true),
-                                RichEditor::make('content.et')->label('Enter Page content (ET)')
-                                    ->placeholder('Learn how we collect data...')
-                                    ->fileAttachmentsDisk('public')->live(onBlur: true),
-                                RichEditor::make('content.ru')->label('Enter Page content (RU)')
-                                    ->placeholder('Learn how we collect data...')
-                                    ->fileAttachmentsDisk('public')->live(onBlur: true),
-                            ]
+                        $this->getTranslatableRichEditor(
+                            'content',
+                            'Enter Page content',
+                            'Learn how we collect data...'
                         ),
                     ]
                 )->grid(1)->collapsible()->cloneable()->required()
@@ -120,6 +103,35 @@ class StaticPages extends Page
                     ->deleteAction(fn (Action $action) => $action->requiresConfirmation())
             ]
         )->statePath('data');
+    }
+
+    private function getTranslatableTextInput(string $name, string $label, string $placeholder): Grid
+    {
+        $inputs = [];
+        foreach ($this->languages as $language)
+        {
+            $inputs[] = TextInput::make("{$name}.{$language->key}")
+                ->label("{$label} ({$language->key})")
+                ->placeholder($placeholder)
+                ->live(onBlur: true);
+        }
+
+        return Grid::make(3)->schema($inputs);
+    }
+
+    private function getTranslatableRichEditor(string $name, string $label, string $placeholder): Grid
+    {
+        $inputs = [];
+        foreach ($this->languages as $language)
+        {
+            $inputs[] = RichEditor::make("{$name}.{$language->key}")
+                ->label("{$label} ({$language->key})")
+                ->placeholder($placeholder)
+                ->fileAttachmentsDisk('public')
+                ->live(onBlur: true);
+        }
+
+        return Grid::make(3)->schema($inputs);
     }
 
     public function updated(string $name, mixed $value): void

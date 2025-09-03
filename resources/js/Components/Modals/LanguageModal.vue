@@ -7,16 +7,14 @@ const props = defineProps({
     currentLanguage: {
         type: String,
         default: 'en'
+    },
+    languages: {
+        type: Object,
+        required: true
     }
 });
 
 const emit = defineEmits(['update:show', 'select']);
-
-const languages = [
-    { code: 'en', name: 'English' },
-    { code: 'et', name: 'Estonian' },
-    { code: 'ru', name: 'Russian' }
-];
 
 const handleLanguageSelect = (langCode) => {
     emit('select', langCode);
@@ -29,11 +27,11 @@ const version = 'V23.8.2/2023';
     <BaseModal :show="show" @update:show="$emit('update:show', $event)">
         <div class="p-6">
             <div class="space-y-6">
-                <div v-for="lang in languages" :key="lang.code"
+                <div v-for="(lang, langKey) in languages" :key="langKey"
                     class="flex items-center justify-between cursor-pointer dark:bg-dark-ex-white bg-ex-white border-b dark:border-ex-black2 border-ex-gray-3 p-1"
-                    @click="handleLanguageSelect(lang.code)">
+                    @click="handleLanguageSelect(langKey)">
                     <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">{{ lang.name }}</span>
-                    <div :class="currentLanguage === lang.code ? 'bg-ex-success' : 'bg-ex-gray-2'" class="h-5 w-5 p-2 border-2 border-ex-gray-2 rounded-full">
+                    <div :class="currentLanguage === langKey ? 'bg-ex-success' : 'bg-ex-gray-2'" class="h-5 w-5 p-2 border-2 border-ex-gray-2 rounded-full">
                     </div>
                 </div>
             </div>

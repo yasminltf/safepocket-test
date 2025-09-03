@@ -11,11 +11,23 @@ import { router } from '@inertiajs/vue3';
 const { isDark, toggleDarkMode } = useDarkMode();
 const showLanguageModal = ref(false);
 
-const languages = {
-    'en': 'English',
-    'et': 'Estonian',
-    'ru': 'Russian'
-};
+const props = defineProps(
+    {
+        languages: {
+            type: Object,
+            required: true
+        }
+    }
+);
+
+let languages = {};
+
+props.languages.forEach((language) => {
+    languages[language.key] = {
+        name: language.name,
+        active: language.active
+    };
+});
 
 const currentLanguage = ref(usePage().props.locale || 'en');
 
@@ -85,7 +97,7 @@ const goToDeleteAccount = () => {
                                 <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">{{ $t('settings.language') }}</span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <span class="text-ex-success">{{ languages[currentLanguage] }}</span>
+                                <span class="text-ex-success">{{ languages[currentLanguage].name }}</span>
                                 <Icon name="arrow-right-3" class="text-ex-gray4" size="xl" />
                             </div>
                         </div>
@@ -155,6 +167,7 @@ const goToDeleteAccount = () => {
                 :title="$t('settings.language')"
                 :subtitle="$t('settings.languageDescription')"
                 v-model:show="showLanguageModal"
+                :languages="languages"
                 :current-language="currentLanguage"
                 @select="handleLanguageChange"
             />

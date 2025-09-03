@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\CountryCodes;
+use App\Helpers\LanguageHelper;
 use App\Http\Requests\ProfileUpdateRequest;
-use App\Languages;
+use App\Models\Language;
 use App\Models\User;
 use App\Models\UserVerification;
 use App\Models\Country;
 use App\Models\Address;
-use App\Models\VerificationAddress;
 use App\Models\Transaction;
 use App\TransactionStatus;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -21,8 +20,6 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Services\DeviceService;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Log;
 
 class ProfileController extends Controller
 {
@@ -711,7 +708,7 @@ class ProfileController extends Controller
 
     public function settings()
     {
-        return Inertia::render('Profile/Settings');
+        return Inertia::render('Profile/Settings', ['languages' => Language::isActive()->get()]);
     }
 
     public function security()
@@ -764,7 +761,7 @@ class ProfileController extends Controller
 
     public function updateLanguage(Request $request)
     {
-        $choices = 'in:'.Languages::getAsString();
+        $choices = 'in:'.LanguageHelper::getAllAsString();
 
         $request->validate([
             'language' => ['required', 'string', $choices],

@@ -4,15 +4,19 @@ import {inject, ref, Teleport} from "vue";
 import {Link} from "@inertiajs/vue3";
 import Icon from "@/Components/Icon.vue";
 
+const props = defineProps(
+    {
+        languages: {
+            type: Object,
+            required: true
+        }
+    }
+);
+
 const lang = inject('lang');
 const currentLang = inject('currentLanguage');
 
 const isMobileMenuOpen = ref(false);
-const languages = {
-    'en': '🇺🇸 English',
-    'et': '🇪🇪 Estonian',
-    'ru': '🇷🇺 Russian'
-};
 
 const emit = defineEmits(['changeLang', 'jumpToSection', 'mobileMenuClick']);
 
@@ -22,7 +26,7 @@ const emit = defineEmits(['changeLang', 'jumpToSection', 'mobileMenuClick']);
     <div id="lang-selector-dropdown" class="cursor-pointer z-[9999999999999999999] hidden md:block fixed right-[20px] top-[105px] p-[15px] bg-[#0B2526]/30 text-white px-5 py-4 rounded-bl-[15px] rounded-tl-[15px] font-mono font-semibold">
         <div class="relative flex items-center justify-center gap-x-2.5">
             <span class="flex items-center justify-between text-[13px]">
-                {{ languages[currentLang] }}
+                {{ languages[currentLang].name }}
             </span>
             <span class="flex items-center justify-between text-[13px]">
                 <Icon name="chevron-down" class="text-white/60" />
@@ -34,7 +38,7 @@ const emit = defineEmits(['changeLang', 'jumpToSection', 'mobileMenuClick']);
                   v-for="(langName, langCode) in languages"
                   :key="langCode"
                   @click="emit('changeLang', langCode)">
-                {{ langName }}
+                {{ langName.name }}
             </span>
         </div>
     </div>

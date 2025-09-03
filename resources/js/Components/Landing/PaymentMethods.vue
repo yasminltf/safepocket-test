@@ -115,10 +115,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                  class="w-full h-full object-contain" />
                         </div>
                         <h2 class="secure-icon-heading text-[clamp(20px,2vw,36px)] font-bold text-[#1E1E1E] mb-4 text-center">
-                            {{ settings.main_card.title[currentLang] }}
+                            {{ settings.main_card.title[currentLang] ?? '' }}
                         </h2>
                         <p class="secure-icon-desc text-[clamp(14px,1.2vw,18px)] text-[#1E1E1E]/80 text-center">
-                            {{ settings.main_card.description[currentLang] }}
+                            {{ settings.main_card.description[currentLang] ?? '' }}
                         </p>
                     </div>
                 </div>
@@ -133,9 +133,9 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 <img :src="settings.top_card.icon" alt="Visa/Mastercard"
                                      class="w-full h-full object-contain" />
                             </div>
-                            <h3 class="text-[clamp(16px,1.4vw,20px)] font-bold text-[#1E1E1E] mb-3">{{ settings.top_card.title[currentLang] }}</h3>
+                            <h3 class="text-[clamp(16px,1.4vw,20px)] font-bold text-[#1E1E1E] mb-3">{{ settings.top_card.title[currentLang] ?? '' }}</h3>
                             <p class="text-[clamp(14px,1.15vw,16px)] text-[#1E1E1E]/70">
-                                {{ settings.top_card.description[currentLang] }}
+                                {{ settings.top_card.description[currentLang] ?? '' }}
                             </p>
                         </div>
 
@@ -145,9 +145,9 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 <img :src="settings.middle_card.icon" alt="Payment By Invoice"
                                      class="w-full max-h-[80px] object-contain" />
                             </div>
-                            <h3 class="text-[clamp(16px,1.4vw,20px)] font-bold text-[#1E1E1E] mb-3">{{ settings.middle_card.title[currentLang] }}</h3>
+                            <h3 class="text-[clamp(16px,1.4vw,20px)] font-bold text-[#1E1E1E] mb-3">{{ settings.middle_card.title[currentLang] ?? '' }}</h3>
                             <p class="text-[clamp(14px,1.15vw,16px)] text-[#1E1E1E]/70">
-                                {{ settings.middle_card.description[currentLang] }} <br />
+                                {{ settings.middle_card.description[currentLang] ?? '' }} <br />
                             </p>
                         </div>
 
@@ -158,9 +158,9 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 <img :src="settings.bottom_card.icon" alt="Online Banking"
                                      class="w-full h-full object-contain" />
                             </div>
-                            <h3 class="text-[clamp(16px,1.4vw,20px)] font-bold text-[#1E1E1E] mb-3">{{ settings.bottom_card.title[currentLang] }}</h3>
+                            <h3 class="text-[clamp(16px,1.4vw,20px)] font-bold text-[#1E1E1E] mb-3">{{ settings.bottom_card.title[currentLang] ?? '' }}</h3>
                             <p class="text-[clamp(14px,1.15vw,16px)] text-[#1E1E1E]/70">
-                                {{ settings.bottom_card.description[currentLang] }}
+                                {{ settings.bottom_card.description[currentLang] ?? '' }}
                             </p>
                         </div>
                     </div>
@@ -179,10 +179,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             </div>
             <div class="flex flex-col gap-2.5 text-center mb-[43px]">
                 <h2 class="text-[26px] font-bold text-[#0C2828]">
-                    {{ settings.main_card.title[currentLang] }}
+                    {{ settings.main_card.title[currentLang] ?? '' }}
                 </h2>
                 <span class="text-[15px] font-medium text-[#0C2828]">
-                    {{ settings.main_card.description[currentLang] }}
+                    {{ settings.main_card.description[currentLang] ?? '' }}
                 </span>
             </div>
             <div class="flex flex-col gap-[35px]">
@@ -192,9 +192,9 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         <img :src="settings.top_card.icon" alt="Visa/Mastercard"
                              class="w-full h-full object-contain" />
                     </div>
-                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ settings.top_card.title[currentLang] }}</h3>
+                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ settings.top_card.title[currentLang] ?? '' }}</h3>
                     <p class="text-[#1E1E1E]/70">
-                        {{ settings.top_card.description[currentLang] }}
+                        {{ settings.top_card.description[currentLang] ?? '' }}
                     </p>
                 </div>
                 <div
@@ -203,9 +203,9 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         <img :src="settings.middle_card.icon" alt="Payment By Invoice"
                              class="w-full h-full object-contain" />
                     </div>
-                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ settings.middle_card.title[currentLang] }}</h3>
+                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ settings.middle_card.title[currentLang] ?? '' }}</h3>
                     <p class="text-[#1E1E1E]/70">
-                        {{ settings.middle_card.description[currentLang] }}
+                        {{ settings.middle_card.description[currentLang] ?? '' }}
                     </p>
                 </div>
                 <div
@@ -214,9 +214,9 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         <img :src="settings.bottom_card.icon" alt="Online Banking"
                              class="w-full h-full object-contain" />
                     </div>
-                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ settings.bottom_card.title[currentLang] }}</h3>
+                    <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ settings.bottom_card.title[currentLang] ?? '' }}</h3>
                     <p class="text-[#1E1E1E]/70">
-                        {{ settings.bottom_card.description[currentLang] }}
+                        {{ settings.bottom_card.description[currentLang] ?? '' }}
                     </p>
                 </div>
             </div>
