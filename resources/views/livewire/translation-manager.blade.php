@@ -63,11 +63,11 @@
                         >
                             <div class="fi-input min-h-[2.25rem] w-full items-center inline-flex gap-2 whitespace-nowrap px-3 py-1.5">
                                 <span class="text-sm text-gray-950 dark:text-white">
-                                    @switch($locale)
-                                        @case('en') English @break
-                                        @case('et') Estonian @break
-                                        @case('ru') Russian @break
-                                    @endswitch
+                                    @php
+                                        $languages = \App\Models\Language::getActive();
+                                        $currentLanguage = $languages->where('code', $locale)->first();
+                                    @endphp
+                                    {{ $currentLanguage?->name ?? $locale }}
                                 </span>
                             </div>
                             <div class="fi-input-wrp-end-ico-ctn flex items-center pe-3">
@@ -83,15 +83,14 @@
                             class="fi-dropdown-panel absolute z-10 mt-2 w-full divide-y divide-gray-100 rounded-lg bg-white shadow-lg ring-1 ring-gray-950/5 dark:divide-gray-800 dark:bg-gray-900 dark:ring-white/20"
                         >
                             <div class="fi-dropdown-list p-1">
-                                <button type="button" wire:click="setLocale('en')" role="option" class="fi-dropdown-list-item w-full text-left flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors duration-75 hover:bg-gray-50 focus:bg-gray-50 dark:hover:bg-white/5 dark:focus:bg-white/5 @if($locale === 'en') bg-gray-50 dark:bg-white/5 @endif">
-                                    <span class="fi-dropdown-list-item-label text-gray-700 dark:text-gray-200">English</span>
-                                </button>
-                                <button type="button" wire:click="setLocale('et')" role="option" class="fi-dropdown-list-item w-full text-left flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors duration-75 hover:bg-gray-50 focus:bg-gray-50 dark:hover:bg-white/5 dark:focus:bg-white/5 @if($locale === 'et') bg-gray-50 dark:bg-white/5 @endif">
-                                    <span class="fi-dropdown-list-item-label text-gray-700 dark:text-gray-200">Estonian</span>
-                                </button>
-                                <button type="button" wire:click="setLocale('ru')" role="option" class="fi-dropdown-list-item w-full text-left flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors duration-75 hover:bg-gray-50 focus:bg-gray-50 dark:hover:bg-white/5 dark:focus:bg-white/5 @if($locale === 'ru') bg-gray-50 dark:bg-white/5 @endif">
-                                    <span class="fi-dropdown-list-item-label text-gray-700 dark:text-gray-200">Russian</span>
-                                </button>
+                                @php
+                                    $languages = \App\Models\Language::getActive();
+                                @endphp
+                                @foreach($languages as $language)
+                                    <button type="button" wire:click="setLocale('{{ $language->code }}')" role="option" class="fi-dropdown-list-item w-full text-left flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors duration-75 hover:bg-gray-50 focus:bg-gray-50 dark:hover:bg-white/5 dark:focus:bg-white/5 @if($locale === $language->code) bg-gray-50 dark:bg-white/5 @endif">
+                                        <span class="fi-dropdown-list-item-label text-gray-700 dark:text-gray-200">{{ $language->name }}</span>
+                                    </button>
+                                @endforeach
                             </div>
                         </div>
                     </div>

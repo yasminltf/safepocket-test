@@ -15,7 +15,9 @@ const emit = defineEmits(['update:show', 'select']);
 const languages = [
     { code: 'en', name: 'English' },
     { code: 'et', name: 'Estonian' },
-    { code: 'ru', name: 'Russian' }
+    { code: 'ru', name: 'Russian' },
+    { code: 'lt', name: 'Lithuanian' },
+    { code: 'lv', name: 'Latvian' }
 ];
 
 const handleLanguageSelect = (langCode) => {

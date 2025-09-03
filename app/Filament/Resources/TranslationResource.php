@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\TranslationResource\Pages;
 use App\Models\Translation;
+use App\Models\Language;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -38,6 +39,42 @@ class TranslationResource extends Resource
 
     protected static ?string $navigationLabel = 'Translation Manager';
 
+    /**
+     * Get language options with display names and colors
+     */
+    private static function getLanguageOptions(): array
+    {
+        return Language::getActive()
+            ->pluck('name', 'code')
+            ->toArray();
+    }
+
+    /**
+     * Get language color mapping
+     */
+    private static function getLanguageColors(): array
+    {
+        $colors = ['success', 'warning', 'danger', 'info', 'primary', 'gray'];
+        $languages = Language::getActive();
+        $mapping = [];
+        
+        foreach ($languages as $index => $language) {
+            $mapping[$language->code] = $colors[$index % count($colors)];
+        }
+        
+        return $mapping;
+    }
+
+    /**
+     * Get language name mapping
+     */
+    private static function getLanguageNames(): array
+    {
+        return Language::getActive()
+            ->pluck('name', 'code')
+            ->toArray();
+    }
+
     public static function getNavigationBadge(): ?string
     {
         return static::getModel()::count();
@@ -56,11 +93,7 @@ class TranslationResource extends Resource
                     ->schema([
                         Select::make('locale')
                             ->label('Language')
-                            ->options([
-                                'en' => 'English',
-                                'et' => 'Estonian',
-                                'ru' => 'Russian',
-                            ])
+                            ->options(Language::getAsOptions())
                             ->required()
                             ->searchable(),
 
@@ -92,18 +125,8 @@ class TranslationResource extends Resource
                 Tables\Columns\TextColumn::make('locale')
                     ->label('Language')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'en' => 'success',
-                        'et' => 'warning',
-                        'ru' => 'danger',
-                        default => 'gray',
-                    })
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'en' => 'English',
-                        'et' => 'Estonian',
-                        'ru' => 'Russian',
-                        default => $state,
-                    })
+                    ->color(fn (string $state): string => self::getLanguageColors()[$state] ?? 'gray')
+                    ->formatStateUsing(fn (string $state): string => self::getLanguageNames()[$state] ?? $state)
                     ->searchable()
                     ->sortable(),
 
@@ -147,11 +170,7 @@ class TranslationResource extends Resource
             ->filters([
                 SelectFilter::make('locale')
                     ->label('Language')
-                    ->options([
-                        'en' => 'English',
-                        'et' => 'Estonian',
-                        'ru' => 'Russian',
-                    ]),
+                    ->options(self::getLanguageOptions()),
 
                 Filter::make('is_active')
                     ->label('Active Only')
@@ -165,9 +184,11 @@ class TranslationResource extends Resource
                     ->color('warning')
                     ->action(function () {
                         Translation::clearAllCache();
-                        Cache::forget('api_translations_en');
-                        Cache::forget('api_translations_et');
-                        Cache::forget('api_translations_ru');
+                        
+                        // Clear cache for all active languages
+                        Language::getActive()->each(function ($language) {
+                            Cache::forget("api_translations_{$language->code}");
+                        });
 
                         Notification::make()
                             ->title('Translation cache cleared')
@@ -223,9 +244,11 @@ class TranslationResource extends Resource
                         ->color('danger')
                         ->action(function () {
                             Translation::clearAllCache();
-                            Cache::forget('api_translations_en');
-                            Cache::forget('api_translations_et');
-                            Cache::forget('api_translations_ru');
+                            
+                            // Clear cache for all active languages
+                            Language::getActive()->each(function ($language) {
+                                Cache::forget("api_translations_{$language->code}");
+                            });
 
                             Notification::make()
                                 ->title('All caches cleared')
@@ -245,6 +268,8 @@ class TranslationResource extends Resource
                             Cache::forget('api_translations_en');
                             Cache::forget('api_translations_et');
                             Cache::forget('api_translations_ru');
+                            Cache::forget('api_translations_lt');
+                            Cache::forget('api_translations_lv');
                         }),
 
                     Tables\Actions\BulkAction::make('toggle_active')
@@ -259,6 +284,8 @@ class TranslationResource extends Resource
                             Cache::forget('api_translations_en');
                             Cache::forget('api_translations_et');
                             Cache::forget('api_translations_ru');
+                            Cache::forget('api_translations_lt');
+                            Cache::forget('api_translations_lv');
                         })
                         ->requiresConfirmation(),
 
@@ -268,9 +295,11 @@ class TranslationResource extends Resource
                         ->color('danger')
                         ->action(function () {
                             Translation::clearAllCache();
-                            Cache::forget('api_translations_en');
-                            Cache::forget('api_translations_et');
-                            Cache::forget('api_translations_ru');
+                            
+                            // Clear cache for all active languages
+                            Language::getActive()->each(function ($language) {
+                                Cache::forget("api_translations_{$language->code}");
+                            });
 
                             Notification::make()
                                 ->title('All caches cleared')
@@ -294,18 +323,8 @@ class TranslationResource extends Resource
                         Infolists\Components\TextEntry::make('language')
                             ->label('Language')
                             ->badge()
-                            ->color(fn (string $state): string => match ($state) {
-                                'en' => 'success',
-                                'et' => 'warning',
-                                'ru' => 'danger',
-                                default => 'gray',
-                            })
-                            ->formatStateUsing(fn (string $state): string => match ($state) {
-                                'en' => 'English',
-                                'et' => 'Estonian',
-                                'ru' => 'Russian',
-                                default => $state,
-                            }),
+                            ->color(fn (string $state): string => self::getLanguageColors()[$state] ?? 'gray')
+                            ->formatStateUsing(fn (string $state): string => self::getLanguageNames()[$state] ?? $state),
 
                         Infolists\Components\TextEntry::make('key')
                             ->label('Key')

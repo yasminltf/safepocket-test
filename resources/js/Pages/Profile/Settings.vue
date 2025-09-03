@@ -14,7 +14,9 @@ const showLanguageModal = ref(false);
 const languages = {
     'en': 'English',
     'et': 'Estonian',
-    'ru': 'Russian'
+    'ru': 'Russian',
+    'lt': 'Lithuanian',
+    'lv': 'Latvian'
 };
 
 const currentLanguage = ref(usePage().props.locale || 'en');
