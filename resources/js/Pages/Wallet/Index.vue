@@ -5,6 +5,7 @@ import FilterModal from '@/Components/Modals/FilterModal.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import WalletTransactionPopup from '@/Components/Popups/WalletTransactionPopup.vue';
 import WithdrawalRequirementsModal from '@/Components/Modals/WithdrawalRequirementsModal.vue';
+import OnboardingTour from '@/Components/OnboardingTour.vue';
 import { Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { useToast } from '@/composables/useToast.js';
@@ -22,6 +23,30 @@ const props = defineProps({
 const { showError } = useToast();
 
 const balance = props.balance;
+
+// Tour configuration
+const walletTourSteps = [
+    {
+        key: 'balance',
+        selector: '[data-tour="wallet-balance"]',
+        position: 'bottom'
+    },
+    {
+        key: 'deposit',
+        selector: '[data-tour="deposit-button"]',
+        position: 'bottom'
+    },
+    {
+        key: 'withdraw',
+        selector: '[data-tour="withdraw-button"]',
+        position: 'bottom'
+    },
+    {
+        key: 'transactions',
+        selector: '[data-tour="wallet-transactions"]',
+        position: 'top'
+    }
+];
 const showFilters = ref(false);
 const showTransactionPopup = ref(false);
 const showWithdrawalRequirementsModal = ref(false);
@@ -106,16 +131,23 @@ const handleTransactionClick = (transaction) => {
 
 <template>
     <AppLayout>
-                    <PageHeader 
-                :title="$t('wallet.index.title')" 
-                :is-menu-collapsed="isCollapsed" 
-                :unread-count="$page.props.unreadNotificationsCount || 0"
-                @toggle-menu="toggleMenu" 
-            />
+        <PageHeader 
+            :title="$t('wallet.index.title')" 
+            :is-menu-collapsed="isCollapsed" 
+            :unread-count="$page.props.unreadNotificationsCount || 0"
+            @toggle-menu="toggleMenu" 
+        />
+
+        <!-- Onboarding Tour -->
+        <OnboardingTour
+            tour-name="wallet"
+            :steps="walletTourSteps"
+        />
 
         <div class="p-4 sm:p-6 pt-24 sm:pt-28 bg-ex-gray0 dark:bg-ex-black4 min-h-screen">
             <!-- Balance Card -->
             <div
+                data-tour="wallet-balance"
                 class="flex flex-col justify-center items-center bg-white dark:bg-dark-ex-white rounded-3xl p-4 sm:p-6 mb-4 sm:mb-6 relative overflow-hidden">
                 <div class="animated-gradients opacity-10">
                     <div class="gradient-circle blue"></div>
@@ -135,6 +167,7 @@ const handleTransactionClick = (transaction) => {
 
                     <div class="grid grid-cols-2 gap-3 sm:gap-4">
                         <div @click="handleWithdrawClick" 
+                            data-tour="withdraw-button"
                             :class="[
                                 canWithdraw ? 'bg-white dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 text-ex-error cursor-pointer hover:bg-ex-gray1 dark:hover:bg-ex-black2' : 'bg-ex-gray2 dark:bg-ex-black3 border border-ex-gray2 dark:border-ex-black1 text-ex-gray5 cursor-pointer hover:bg-ex-gray3 dark:hover:bg-ex-black1',
                                 'py-2 px-3 sm:px-4 rounded-xl flex items-center justify-center transition-colors duration-200',
@@ -146,6 +179,7 @@ const handleTransactionClick = (transaction) => {
                             <Icon v-if="!canWithdraw && !isLoadingRequirements" name="lock-7" size="sm" class="ml-2 text-ex-gray5" />
                         </div>
                         <Link :href="route('wallet.deposit')"
+                            data-tour="deposit-button"
                             class="bg-ex-success dark:bg-ex-success text-white py-2 px-3 sm:px-4 rounded-xl flex items-center justify-center">
                         <span class="text-sm sm:text-base">{{ $t('wallet.index.deposit') }}</span>
                         <Icon name="Arrow---Down" size="xl" class="ml-2 text-white" />
@@ -155,7 +189,7 @@ const handleTransactionClick = (transaction) => {
             </div>
 
             <!-- Transactions Section -->
-            <div v-if="transactions.length > 0" class="bg-white dark:bg-dark-ex-white rounded-3xl p-4 sm:p-6">
+            <div v-if="transactions.length > 0" data-tour="wallet-transactions" class="bg-white dark:bg-dark-ex-white rounded-3xl p-4 sm:p-6">
                 <div class="flex justify-between items-center mb-4 sm:mb-6">
                     <div class="flex flex-row items-center justify-between w-full">
                         <h2 class="text-ex-black1 dark:text-white text-base sm:text-lg">{{ $t('wallet.index.allTransactions') }}</h2>

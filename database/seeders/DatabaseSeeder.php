@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
+
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -22,6 +22,15 @@ class DatabaseSeeder extends Seeder
             TimeOptionSeeder::class,
             ProjectSettingSeeder::class,
             CompanyBankAccountSeeder::class,
+            LandingPageSettingSeeder::class,
+            CommissionConfigSeeder::class,
+            FeeDeductionConfigSeeder::class,
+            GeoBlockingSettingSeeder::class,
+            NationalitySeeder::class,
+            NotificationSeeder::class,
+            ReviewSubjectSeeder::class,
+            ShippingCompanySeeder::class,
+            VerificationConfigSeeder::class
         ]);
     }
 }

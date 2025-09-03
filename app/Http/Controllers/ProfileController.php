@@ -232,7 +232,7 @@ class ProfileController extends Controller
                 'profileImage' => $user->profile_image ? '/storage/' . $user->profile_image : $user->avatar ?? 'https://ui-avatars.com/api/?name=' . $user->name . '&background=22D15E',
             ],
             'nationalities' => \App\Models\Nationality::all(),
-            'countries' => \App\Models\Country::all(),
+            'countries' => \App\Models\Country::active()->get(['id', 'name', 'country_code', 'flag_path']),
         ]);
     }
 
@@ -251,7 +251,15 @@ class ProfileController extends Controller
             'dateOfBirth.year' => 'required_with:dateOfBirth|numeric|min:1900|max:' . date('Y'),
             'gender' => 'nullable|in:male,female',
             'nationality_id' => 'nullable|exists:nationalities,id',
-            'residency_country_id' => 'nullable|exists:countries,id',
+            'residency_country_id' => [
+                'nullable',
+                'exists:countries,id',
+                function ($attribute, $value, $fail) {
+                    if ($value && !Country::where('id', $value)->where('is_active', true)->exists()) {
+                        $fail('The selected country is not available for residency.');
+                    }
+                },
+            ],
         ]);
 
         $updateData = [
@@ -350,10 +358,11 @@ class ProfileController extends Controller
             ]);
         }
 
-        $countries = Country::all()->map(function ($country) {
+        $countries = Country::active()->get()->map(function ($country) {
             return [
                 'value' => $country->id,
                 'label' => $country->name,
+                'flag_path' => $country->flag_path,
             ];
         });
 
@@ -485,10 +494,11 @@ class ProfileController extends Controller
             ];
         });
 
-        $countries = Country::all()->map(function ($country) {
+        $countries = Country::active()->get()->map(function ($country) {
             return [
                 'value' => $country->id,
                 'label' => $country->name,
+                'flag_path' => $country->flag_path,
             ];
         });
 
@@ -509,7 +519,15 @@ class ProfileController extends Controller
             'city' => 'required|string|max:255',
             'state' => 'required|string|max:255',
             'zipCode' => 'required|string|max:255',
-            'country' => 'required|string|max:255',
+            'country' => [
+                'required',
+                'exists:countries,id',
+                function ($attribute, $value, $fail) {
+                    if (!Country::where('id', $value)->where('is_active', true)->exists()) {
+                        $fail('The selected country is not available for delivery.');
+                    }
+                },
+            ],
         ]);
 
         logger($request->all());
@@ -577,10 +595,11 @@ class ProfileController extends Controller
             'streetLine' => $address->street_line,
         ];
 
-        $countries = Country::all()->map(function ($country) {
+        $countries = Country::active()->get()->map(function ($country) {
             return [
                 'value' => $country->id,
                 'label' => $country->name,
+                'flag_path' => $country->flag_path,
             ];
         });
         return Inertia::render('Profile/AddressDetail', [

@@ -11,6 +11,7 @@ import ShippingPopup from '@/Components/Popups/Transaction/ShippingPopup.vue';
 import TimeToConfirmPopup from '@/Components/Popups/Transaction/TimeToConfirmPopup.vue';
 import PaymentDeadlinePopup from '@/Components/Popups/Transaction/PaymentDeadlinePopup.vue';
 import DescriptionPopup from '@/Components/Popups/Transaction/DescriptionPopup.vue';
+import OnboardingTour from '@/Components/OnboardingTour.vue';
 import { router } from '@inertiajs/vue3';
 import axios from 'axios';
 import { useI18n } from 'vue-i18n';
@@ -429,6 +430,45 @@ const formatPrice = () => {
 // Update the current user data
 const currentUser = ref(props.user);
 
+// Tour configuration - different tours for each step
+const tourSteps = computed(() => {
+    switch (currentStep.value) {
+        case 'product':
+            return [
+                {
+                    key: 'create',
+                    selector: null,
+                    position: 'center'
+                },
+                {
+                    key: 'product',
+                    selector: '[data-tour="product-section"]',
+                    position: 'bottom'
+                }
+            ];
+        case 'parties':
+            return [
+                {
+                    key: 'parties',
+                    selector: '[data-tour="parties-section"]',
+                    position: 'bottom'
+                }
+            ];
+        case 'delivery':
+            return [
+                {
+                    key: 'delivery',
+                    selector: '[data-tour="delivery-section"]',
+                    position: 'bottom'
+                }
+            ];
+        default:
+            return [];
+    }
+});
+
+const tourName = computed(() => `transaction-${currentStep.value}`);
+
 
 
 // Initialize the current user based on their role
@@ -575,7 +615,7 @@ watch(() => deliveryData.value.description, (newValue) => {
             <!-- Content -->
             <div class="p-4 pb-32 lg:pb-20">
                 <!-- Product Step -->
-                <div v-show="isCurrentStep('product')" class="space-y-4 lg:pb-20">
+                <div v-show="isCurrentStep('product')" data-tour="product-section" class="space-y-4 lg:pb-20">
                     <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
                          :class="validationErrors.product.title ? 'border-red-500 dark:border-red-500' : 'border-transparent'">
                         <div class="flex items-center justify-between mb-4">
@@ -687,7 +727,7 @@ watch(() => deliveryData.value.description, (newValue) => {
                 </div>
 
                 <!-- Parties Step -->
-                <div v-show="isCurrentStep('parties')" class="space-y-4 lg:pb-20">
+                <div v-show="isCurrentStep('parties')" data-tour="parties-section" class="space-y-4 lg:pb-20">
                     <div class="space-y-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
                          :class="validationErrors.parties.role ? 'border-red-500 dark:border-red-500' : 'border-transparent'">
                         <h2 class="text-sm font-semibold">{{ t('transaction.create.parties.myRole') }}</h2>
@@ -816,7 +856,7 @@ watch(() => deliveryData.value.description, (newValue) => {
                 </div>
 
                 <!-- Delivery Step -->
-                <div v-show="isCurrentStep('delivery')" class="space-y-4 lg:pb-20">
+                <div v-show="isCurrentStep('delivery')" data-tour="delivery-section" class="space-y-4 lg:pb-20">
                     <!-- Only show delivery address for non-public transactions or when buyer is creating -->
                     <div v-if="!(partiesData.isPublic && partiesData.role === 'seller')"
                          class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
@@ -952,6 +992,13 @@ watch(() => deliveryData.value.description, (newValue) => {
                 </button>
             </div>
         </div>
+        
+        <!-- Onboarding Tour -->
+        <OnboardingTour
+            :tour-name="tourName"
+            :steps="tourSteps"
+            :key="tourName"
+        />
     </ProfileLayoutWithTabs>
 
     <!-- Modals -->

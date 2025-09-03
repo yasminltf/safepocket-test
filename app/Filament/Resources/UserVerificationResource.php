@@ -290,8 +290,8 @@ class UserVerificationResource extends Resource
                             ->description('Approve, reject, or manage verification status')
                             ->schema([
                                 Actions::make([
-                                    static::makeApproveVerificationAction(),
-                                    static::makeRejectVerificationAction(),
+                                    static::makeDirectApproveVerificationAction(),
+                                    static::makeDirectRejectVerificationAction(),
 
                                     Action::make('sync_user_level')
                                         ->label('Sync User Level')
@@ -400,8 +400,8 @@ class UserVerificationResource extends Resource
                                 
                                 // Address Verification Actions
                                 Actions::make([
-                                    static::makeApproveAddressAction(),
-                                    static::makeRejectAddressAction(),
+                                    static::makeDirectApproveAddressAction(),
+                                    static::makeDirectRejectAddressAction(),
                                 ])
                                 ->visible(fn ($record) => $record->user && $record->user->verificationAddress),
                             ])
@@ -793,5 +793,190 @@ class UserVerificationResource extends Resource
     public static function getNavigationBadge(): ?string
     {
         return static::getModel()::where('biometric_verified', false)->count();
+    }
+
+    /**
+     * Create a direct (non-2FA) action for verification approval
+     */
+    protected static function makeDirectApproveVerificationAction(): Action
+    {
+        return Action::make('approve_verification')
+            ->label('Approve Verification')
+            ->icon('heroicon-o-check-circle')
+            ->color('success')
+            ->requiresConfirmation()
+            ->modalHeading('Approve Verification')
+            ->modalDescription('Are you sure you want to approve this verification? This will upgrade the user\'s level and send them a notification.')
+            ->modalSubmitActionLabel('Yes, Approve')
+            ->visible(fn ($record) => $record->verification_status !== 'approved')
+            ->action(function ($record) {
+                $record->update([
+                    'verification_status' => 'approved',
+                    'admin_comment' => 'Approved by admin on ' . now()->format('Y-m-d H:i:s')
+                ]);
+
+                // Update user level based on verification status
+                $record->updateUserLevel();
+
+                // Send notification to user
+                $record->sendVerificationApprovedNotification();
+
+                \Filament\Notifications\Notification::make()
+                    ->title('Verification approved successfully. User has been notified.')
+                    ->success()
+                    ->send();
+            });
+    }
+
+    /**
+     * Create a direct (non-2FA) action for verification rejection
+     */
+    protected static function makeDirectRejectVerificationAction(): Action
+    {
+        return Action::make('reject_verification')
+            ->label('Reject Verification')
+            ->icon('heroicon-o-x-circle')
+            ->color('danger')
+            ->form([
+                Textarea::make('rejection_reason')
+                    ->label('Rejection Reason (Optional)')
+                    ->placeholder('Please provide a reason for rejection...')
+                    ->rows(3)
+                    ->maxLength(500)
+            ])
+            ->visible(fn ($record) => $record->verification_status !== 'rejected')
+            ->action(function ($record, array $data) {
+                $rejectionReason = $data['rejection_reason'] ?? 'Rejected by admin on ' . now()->format('Y-m-d H:i:s');
+
+                $record->update([
+                    'verification_status' => 'rejected',
+                    'admin_comment' => $rejectionReason
+                ]);
+
+                // Update user level based on verification status
+                $record->updateUserLevel();
+
+                // Send notification to user
+                $record->sendVerificationRejectedNotification($rejectionReason);
+
+                \Filament\Notifications\Notification::make()
+                    ->title('Verification rejected. User has been notified.')
+                    ->success()
+                    ->send();
+            });
+    }
+
+    /**
+     * Create a direct (non-2FA) action for address approval
+     */
+    protected static function makeDirectApproveAddressAction(): Action
+    {
+        return Action::make('approve_address')
+            ->label('Approve Address')
+            ->icon('heroicon-o-check-circle')
+            ->color('success')
+            ->requiresConfirmation()
+            ->modalHeading('Approve Address Verification')
+            ->modalDescription('Are you sure you want to approve this address verification?')
+            ->modalSubmitActionLabel('Yes, Approve')
+            ->visible(fn ($record) => $record->user && $record->user->verificationAddress && $record->user->verificationAddress->status !== 'approved')
+            ->action(function ($record) {
+                if ($record->user && $record->user->verificationAddress) {
+                    $record->user->verificationAddress->update([
+                        'status' => 'approved',
+                        'verified_at' => now(),
+                        'verified_by' => \Illuminate\Support\Facades\Auth::id(),
+                        'admin_comment' => 'Address approved by admin on ' . now()->format('Y-m-d H:i:s')
+                    ]);
+                    
+                    $oldLevel = $record->user->user_level;
+                    $record->updateUserLevel();
+                    $newLevel = $record->user->fresh()->user_level;
+                    
+                    $record->createCustomNotification($record->user, [
+                        'type' => 'address_verification_approved',
+                        'title' => 'Address Verification Approved',
+                        'message' => 'Your address verification has been approved! This may unlock new features and increase your transaction limits.',
+                        'icon' => 'tick-circle',
+                        'action_buttons' => [
+                            [
+                                'text' => 'View Profile',
+                                'action' => 'navigate',
+                                'route' => 'profile.level',
+                                'style' => 'primary'
+                            ]
+                        ],
+                        'metadata' => [
+                            'verification_type' => 'address',
+                            'old_level' => $oldLevel,
+                            'new_level' => $newLevel,
+                            'approved_at' => now()->toISOString(),
+                            'admin_id' => \Illuminate\Support\Facades\Auth::id()
+                        ]
+                    ]);
+                    
+                    \Filament\Notifications\Notification::make()
+                        ->title('Address verification approved successfully')
+                        ->success()
+                        ->send();
+                }
+            });
+    }
+
+    /**
+     * Create a direct (non-2FA) action for address rejection
+     */
+    protected static function makeDirectRejectAddressAction(): Action
+    {
+        return Action::make('reject_address')
+            ->label('Reject Address')
+            ->icon('heroicon-o-x-circle')
+            ->color('danger')
+            ->form([
+                Textarea::make('rejection_reason')
+                    ->label('Rejection Reason')
+                    ->placeholder('Please provide a reason for rejection...')
+                    ->required()
+                    ->rows(3)
+                    ->maxLength(500)
+            ])
+            ->visible(fn ($record) => $record->user && $record->user->verificationAddress && $record->user->verificationAddress->status !== 'rejected')
+            ->action(function ($record, array $data) {
+                if ($record->user && $record->user->verificationAddress) {
+                    $record->user->verificationAddress->update([
+                        'status' => 'rejected',
+                        'admin_comment' => $data['rejection_reason'],
+                        'verified_by' => \Illuminate\Support\Facades\Auth::id(),
+                    ]);
+                    
+                    $record->updateUserLevel();
+                    
+                    $record->createCustomNotification($record->user, [
+                        'type' => 'address_verification_rejected',
+                        'title' => 'Address Verification Rejected',
+                        'message' => 'Your address verification has been rejected. Please review the feedback and resubmit with correct information.',
+                        'icon' => 'close-circle',
+                        'action_buttons' => [
+                            [
+                                'text' => 'View Profile',
+                                'action' => 'navigate',
+                                'route' => 'profile.level',
+                                'style' => 'secondary'
+                            ]
+                        ],
+                        'metadata' => [
+                            'verification_type' => 'address',
+                            'rejection_reason' => $data['rejection_reason'],
+                            'rejected_at' => now()->toISOString(),
+                            'admin_id' => \Illuminate\Support\Facades\Auth::id()
+                        ]
+                    ]);
+                    
+                    \Filament\Notifications\Notification::make()
+                        ->title('Address verification rejected successfully')
+                        ->success()
+                        ->send();
+                }
+            });
     }
 }

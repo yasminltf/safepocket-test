@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#4f46e5",
-  "orientation": "any",
+  "orientation": "portrait",
   "theme_groups": [
     {
       "media": "(prefers-color-scheme: dark)",

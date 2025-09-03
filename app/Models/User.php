@@ -54,6 +54,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'deletion_requested_at',
         'nationality_id',
         'residency_country_id',
+        'completed_tours',
     ];
 
     /**
@@ -86,7 +87,47 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'trusted_merchant_approved_at' => 'datetime',
             'discount_percent' => 'decimal:2',
             'deletion_requested_at' => 'datetime',
+            'completed_tours' => 'array',
         ];
+    }
+
+    /**
+     * Check if user has completed a specific tour
+     */
+    public function hasCompletedTour(string $tourName): bool
+    {
+        $completedTours = $this->completed_tours ?? [];
+        return in_array($tourName, $completedTours);
+    }
+
+    /**
+     * Mark a tour as completed for this user
+     */
+    public function completeTour(string $tourName): void
+    {
+        $completedTours = $this->completed_tours ?? [];
+        if (!in_array($tourName, $completedTours)) {
+            $completedTours[] = $tourName;
+            $this->update(['completed_tours' => $completedTours]);
+        }
+    }
+
+    /**
+     * Reset a specific tour (mark as not completed)
+     */
+    public function resetTour(string $tourName): void
+    {
+        $completedTours = $this->completed_tours ?? [];
+        $completedTours = array_values(array_filter($completedTours, fn($tour) => $tour !== $tourName));
+        $this->update(['completed_tours' => $completedTours]);
+    }
+
+    /**
+     * Reset all tours for this user
+     */
+    public function resetAllTours(): void
+    {
+        $this->update(['completed_tours' => []]);
     }
 
     public function canAccessPanel(Panel $panel): bool

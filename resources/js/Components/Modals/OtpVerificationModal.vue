@@ -108,7 +108,7 @@ const resendCode = () => {
         <div class="text-ex-gray4 dark:text-dark-ex-gray4 mb-4">
             {{ t('profile.otpModal.enterVerificationCode') }} 
             <span class="font-semibold text-ex-black1 dark:text-dark-ex-black1">
-                +{{ countryCode }} {{ phoneNumber }}
+                {{ countryCode }} {{ phoneNumber }}
             </span>
         </div>
 

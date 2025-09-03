@@ -7,6 +7,7 @@ import Icon from '@/Components/Icon.vue';
 import CreateTransactionModal from '@/Components/CreateTransactionModal.vue';
 import NewTransactionButton from '@/Components/NewTransactionButton.vue';
 import TransactionBlock from '@/Components/Transaction/TransactionBlock.vue';
+import OnboardingTour from '@/Components/OnboardingTour.vue';
 import axios from 'axios'; // Added axios import
 
 const props = defineProps({
@@ -61,6 +62,30 @@ const closeCreateTransactionModal = () => {
 
 const canCreateTransaction = ref(props.canCreateTransaction);
 
+// Tour configuration
+const dashboardTourSteps = [
+    {
+        key: 'welcome',
+        selector: null, // No specific element, centered
+        position: 'center'
+    },
+    {
+        key: 'balance',
+        selector: '[data-tour="wallet-balance"]',
+        position: 'bottom'
+    },
+    {
+        key: 'createTransaction',
+        selector: '[data-tour="create-transaction"]',
+        position: 'top'
+    },
+    {
+        key: 'transactions',
+        selector: '[data-tour="transaction-history"]',
+        position: 'top'
+    }
+];
+
 // Check if user can actually create a transaction (including limits)
 const canActuallyCreateTransaction = ref(false);
 
@@ -107,6 +132,12 @@ const handleTransactionUpdated = (updatedTransaction = null) => {
         <CreateTransactionModal
             :show="showCreateTransactionModal"
             @close="closeCreateTransactionModal"
+        />
+
+        <!-- Onboarding Tour -->
+        <OnboardingTour
+            tour-name="dashboard"
+            :steps="dashboardTourSteps"
         />
 
         <div class="p-4 sm:p-6 pt-24 sm:pt-28 space-y-4 sm:space-y-6">
@@ -170,34 +201,36 @@ const handleTransactionUpdated = (updatedTransaction = null) => {
                     </div>
                 </div>
 
-                <NewTransactionButton
-                    v-if="!canCreateTransaction"
-                    @click="openCreateTransactionModal"
-                    icon="Plus-3"
-                    width="w-full sm:w-[300px] mx-auto"
-                >
-                    {{ $t('dashboard.transactions.createNew') }}
-                </NewTransactionButton>
-                <NewTransactionButton
-                    v-else-if="!canActuallyCreateTransaction"
-                    @click="openCreateTransactionModal"
-                    icon="Plus-3"
-                    width="w-full sm:w-[300px] mx-auto"
-                >
-                    {{ $t('dashboard.transactions.createNew') }}
-                </NewTransactionButton>
-                <Link v-else :href="route('transaction.create')">
+                <div data-tour="create-transaction">
                     <NewTransactionButton
+                        v-if="!canCreateTransaction"
+                        @click="openCreateTransactionModal"
                         icon="Plus-3"
                         width="w-full sm:w-[300px] mx-auto"
                     >
                         {{ $t('dashboard.transactions.createNew') }}
                     </NewTransactionButton>
-                </Link>
+                    <NewTransactionButton
+                        v-else-if="!canActuallyCreateTransaction"
+                        @click="openCreateTransactionModal"
+                        icon="Plus-3"
+                        width="w-full sm:w-[300px] mx-auto"
+                    >
+                        {{ $t('dashboard.transactions.createNew') }}
+                    </NewTransactionButton>
+                    <Link v-else :href="route('transaction.create')">
+                        <NewTransactionButton
+                            icon="Plus-3"
+                            width="w-full sm:w-[300px] mx-auto"
+                        >
+                            {{ $t('dashboard.transactions.createNew') }}
+                        </NewTransactionButton>
+                    </Link>
+                </div>
             </div>
 
             <!-- Balance Card -->
-            <div class="dark:bg-ex-black3 bg-ex-gray1 rounded-2xl p-4 sm:p-6">
+            <div data-tour="wallet-balance" class="dark:bg-ex-black3 bg-ex-gray1 rounded-2xl p-4 sm:p-6">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <div class="w-8 h-8 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center dark:text-ex-gray0 text-ex-gray4">
@@ -213,7 +246,7 @@ const handleTransactionUpdated = (updatedTransaction = null) => {
             </div>
 
             <!-- Transaction History -->
-            <div class="dark:bg-ex-black3 bg-ex-gray1 rounded-2xl p-4 sm:p-6">
+            <div data-tour="transaction-history" class="dark:bg-ex-black3 bg-ex-gray1 rounded-2xl p-4 sm:p-6">
                 <div class="flex items-center justify-between mb-2 sm:mb-3">
                     <div class="flex items-center gap-1">
                         <div class="w-8 h-8 sm:w-12 sm:h-12 flex items-center justify-center">

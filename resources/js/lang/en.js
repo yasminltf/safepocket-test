@@ -1762,6 +1762,136 @@ export default {
             action: "Leave Review"
         }
     },
+    tour: {
+        skip: "Skip Tour",
+        finish: "Finish",
+        dashboard: {
+            welcome: {
+                title: "Welcome to SafePocket!",
+                description: "Let's take a quick tour to help you get started with our secure transaction platform."
+            },
+            balance: {
+                title: "Your Wallet Balance",
+                description: "Here you can see your current wallet balance. You can deposit funds or withdraw money from here."
+            },
+            createTransaction: {
+                title: "Create New Transaction",
+                description: "Click here to create a new secure transaction. You can buy or sell items safely with escrow protection."
+            },
+            transactions: {
+                title: "Recent Transactions",
+                description: "View your transaction history and track the progress of ongoing transactions."
+            }
+        },
+        wallet: {
+            balance: {
+                title: "Wallet Balance",
+                description: "Your available balance is displayed here. This is the money you can use for transactions or withdraw to your bank account."
+            },
+            deposit: {
+                title: "Deposit Funds",
+                description: "Add money to your wallet using various payment methods including bank transfer and invoice payment."
+            },
+            withdraw: {
+                title: "Withdraw Funds",
+                description: "Transfer money from your wallet to your registered bank account. Withdrawals are processed within 1-3 business days."
+            },
+            transactions: {
+                title: "Transaction History",
+                description: "See all your wallet transactions including deposits, withdrawals, and payments made for transactions."
+            }
+        },
+        transaction: {
+            create: {
+                title: "Create Transaction",
+                description: "Start by entering product details, selecting your role (buyer/seller), and setting delivery information."
+            },
+            product: {
+                title: "Product Information",
+                description: "Enter the product name, category, price, and any relevant links or descriptions."
+            },
+            parties: {
+                title: "Transaction Parties",
+                description: "Choose whether you're buying or selling, and add the other party to your transaction."
+            },
+            delivery: {
+                title: "Delivery Settings",
+                description: "Set up shipping details, delivery address, and important deadlines for your transaction."
+            }
+        },
+        "transaction-product": {
+            create: {
+                title: "Welcome to Transaction Creation",
+                description: "Let's walk through creating a new secure transaction step by step."
+            },
+            product: {
+                title: "Product Details",
+                description: "Fill in the product information including name, category, price, and optional product link."
+            }
+        },
+        "transaction-parties": {
+            parties: {
+                title: "Choose Transaction Parties",
+                description: "Select your role and add the other party to your transaction, or make it public for anyone to join."
+            }
+        },
+        "transaction-delivery": {
+            delivery: {
+                title: "Delivery & Timeline Settings",
+                description: "Configure delivery address, shipping provider, payment deadlines, and add any additional description or files."
+            }
+        },
+        transactionDetail: {
+            status: {
+                title: "Transaction Status",
+                description: "Track the current status of your transaction and see what actions are needed next."
+            },
+            chat: {
+                title: "Chat with Other Party",
+                description: "Communicate securely with the buyer or seller through our built-in messaging system."
+            },
+            timeline: {
+                title: "Transaction Timeline",
+                description: "Follow the step-by-step progress of your transaction from confirmation to completion."
+            },
+            actions: {
+                title: "Transaction Actions",
+                description: "Use these buttons to confirm payments, mark items as shipped, or confirm delivery."
+            }
+        },
+        profile: {
+            personal: {
+                title: "Personal Information",
+                description: "Complete your profile with personal details. Verified information increases your transaction limits."
+            },
+            verification: {
+                title: "Identity Verification",
+                description: "Verify your identity to unlock higher transaction limits and gain trust from other users."
+            },
+            level: {
+                title: "User Level",
+                description: "Your current user level determines your transaction limits and available features."
+            },
+            security: {
+                title: "Account Security",
+                description: "Manage your password, PIN code, and two-factor authentication settings for maximum security."
+            }
+        },
+        verification: {
+            documents: {
+                title: "Document Upload",
+                description: "Upload clear photos of your ID documents. Use good lighting and ensure all details are visible."
+            },
+            selfie: {
+                title: "Selfie Verification",
+                description: "Record a short video saying the displayed phrase. This helps us verify your identity securely."
+            },
+            status: {
+                title: "Verification Status",
+                description: "Track the progress of your verification. Most verifications are processed within 24-48 hours."
+            }
+        }
+    },
     discountCodes: {
         title: "Discount Codes",
         enterCode: "Enter Discount Code",
