@@ -9,6 +9,7 @@ use App\Models\Country;
 use App\Services\SmsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -110,7 +111,7 @@ class UserVerificationController extends Controller
     public function submitPassportVerification(Request $request)
     {
         try {
-            \Log::info('Passport verification submission started', [
+            Log::info('Passport verification submission started', [
                 'user_id' => Auth::id(),
                 'files' => $request->allFiles()
             ]);
@@ -118,6 +119,7 @@ class UserVerificationController extends Controller
             $request->validate([
                 'id_front' => 'required|image|max:5120', // 5MB max
                 'selfie_video' => 'required|file|mimes:mp4,mov,avi,webm|max:20480', // 20MB max
+                'shoutout_text' => 'nullable|string|max:255',
             ]);
 
             $user = Auth::user();
@@ -142,18 +144,19 @@ class UserVerificationController extends Controller
                 'verification_method' => 'passport',
                 'id_front_path' => $frontPath,
                 'selfie_video_path' => $videoPath,
+                'shoutout_text' => $request->input('shoutout_text'),
                 'verification_status' => 'pending',
                 'biometric_verified' => false // Will be set to true after admin approval
             ]);
 
-            \Log::info('Passport verification submission successful', [
+            Log::info('Passport verification submission successful', [
                 'user_id' => Auth::id(),
                 'verification_id' => $verification->id
             ]);
 
             return Inertia::location(route('profile.index'));
         } catch (\Exception $e) {
-            \Log::error('Passport verification submission failed', [
+            Log::error('Passport verification submission failed', [
                 'user_id' => Auth::id(),
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
@@ -169,6 +172,7 @@ class UserVerificationController extends Controller
             'id_front' => 'required|image|max:5120', // 5MB max
             'id_back' => 'required|image|max:5120', // 5MB max
             'selfie_video' => 'required|file|mimes:mp4,mov,avi|max:20480', // 20MB max
+            'shoutout_text' => 'nullable|string|max:255',
         ]);
 
         $user = Auth::user();
@@ -195,6 +199,7 @@ class UserVerificationController extends Controller
             'id_front_path' => $frontPath,
             'id_back_path' => $backPath,
             'selfie_video_path' => $videoPath,
+            'shoutout_text' => $request->input('shoutout_text'),
             'verification_status' => 'pending',
             'biometric_verified' => false // Will be set to true after admin approval
         ]);
@@ -209,6 +214,7 @@ class UserVerificationController extends Controller
             'id_front' => 'required|image|max:5120', // 5MB max
             'id_back' => 'required|image|max:5120', // 5MB max
             'selfie_video' => 'required|file|mimes:mp4,mov,avi|max:20480', // 20MB max
+            'shoutout_text' => 'nullable|string|max:255',
         ]);
 
         $user = Auth::user();
@@ -235,6 +241,7 @@ class UserVerificationController extends Controller
             'id_front_path' => $frontPath,
             'id_back_path' => $backPath,
             'selfie_video_path' => $videoPath,
+            'shoutout_text' => $request->input('shoutout_text'),
             'verification_status' => 'pending',
             'biometric_verified' => false // Will be set to true after admin approval
         ]);
@@ -315,7 +322,7 @@ class UserVerificationController extends Controller
         $result = $smsService->sendVerificationCode($fullPhoneNumber, $code);
 
         if (!$result['success']) {
-            \Log::error('SMS Sending Failed: ' . $result['message']);
+            Log::error('SMS Sending Failed: ' . $result['message']);
             return response()->json([
                 'errors' => ['phoneNumber' => ['Failed to send verification code. Please try again later.']]
             ], 500);

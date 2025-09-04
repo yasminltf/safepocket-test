@@ -396,9 +396,10 @@ const acceptAndUpload = () => {
     }
     
     console.log('Emitting video file:', recordedVideoFile.value);
+    console.log('Shoutout text:', randomSentence.value);
     console.log('SelfieVideo: Emitting recording-state-change: false');
     emit('recording-state-change', false);
-    emit('complete', recordedVideoFile.value);
+    emit('complete', recordedVideoFile.value, randomSentence.value);
 };
 
 const startVerification = () => {

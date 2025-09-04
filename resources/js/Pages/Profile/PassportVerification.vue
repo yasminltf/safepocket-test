@@ -18,6 +18,7 @@ const activeTab = ref('document');
 const showWaitingConfirmation = ref(false);
 const documentFile = ref(null);
 const selfieFile = ref(null);
+const shoutoutText = ref(null);
 const showInitialState = ref(true);
 const isSubmitting = ref(false);
 const isSelfieRecording = ref(false);
@@ -40,8 +41,9 @@ const handleDocumentComplete = (file) => {
     activeTab.value = 'selfie';
 };
 
-const handleSelfieComplete = (file) => {
+const handleSelfieComplete = (file, shoutout) => {
     selfieFile.value = file;
+    shoutoutText.value = shoutout;
     isSelfieRecording.value = false;
     submitVerification();
 };
@@ -91,6 +93,11 @@ const submitVerification = () => {
         // Use the correct file extension based on the MIME type
         const videoFileExtension = selfieFile.value.type.startsWith('video/mp4') ? 'mp4' : 'webm';
         formData.append('selfie_video', selfieFile.value, `selfie_video.${videoFileExtension}`);
+        
+        // Add the shoutout text
+        if (shoutoutText.value) {
+            formData.append('shoutout_text', shoutoutText.value);
+        }
 
         // Debug FormData contents
         console.log('Form data created with:');

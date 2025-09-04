@@ -17,6 +17,7 @@ const showWaitingConfirmation = ref(false);
 const frontImage = ref(null);
 const backImage = ref(null);
 const selfieVideo = ref(null);
+const shoutoutText = ref(null);
 const showInitialState = ref(true);
 const isSubmitting = ref(false);
 const isSelfieRecording = ref(false);
@@ -49,8 +50,9 @@ const handleBackComplete = (image) => {
     activeTab.value = 'selfie';
 };
 
-const handleSelfieComplete = (video) => {
+const handleSelfieComplete = (video, shoutout) => {
     selfieVideo.value = video;
+    shoutoutText.value = shoutout;
     isSelfieRecording.value = false;
     submitVerification();
 };
@@ -73,6 +75,11 @@ const submitVerification = () => {
     formData.append('id_front', frontBlob, 'license_front.jpg');
     formData.append('id_back', backBlob, 'license_back.jpg');
     formData.append('selfie_video', videoBlob, 'selfie_video.mp4');
+    
+    // Add the shoutout text
+    if (shoutoutText.value) {
+        formData.append('shoutout_text', shoutoutText.value);
+    }
     
     // Submit to backend
     router.post(route('verification.driver-license'), formData, {

@@ -26,6 +26,7 @@ class UserVerification extends Model
         'admin_comment',
         'verification_method', // passport, national_id, driver_license
         'selfie_video_path',
+        'shoutout_text',
     ];
 
     protected $casts = [
