@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayoutWithTabs from '@/Layouts/ProfileLayoutWithTabs.vue';
 import DocumentScan from './Components/DocumentScan.vue';
@@ -20,6 +20,7 @@ const documentFile = ref(null);
 const selfieFile = ref(null);
 const showInitialState = ref(true);
 const isSubmitting = ref(false);
+const isSelfieRecording = ref(false);
 
 const tabs = [
     {
@@ -41,8 +42,20 @@ const handleDocumentComplete = (file) => {
 
 const handleSelfieComplete = (file) => {
     selfieFile.value = file;
+    isSelfieRecording.value = false;
     submitVerification();
 };
+
+const handleSelfieRecordingStateChange = (isRecording) => {
+    console.log('Passport: Recording state changed to:', isRecording);
+    isSelfieRecording.value = isRecording;
+};
+
+const visibleTabs = computed(() => {
+    const result = isSelfieRecording.value ? [] : tabs;
+    console.log('Passport: Visible tabs:', result, 'isSelfieRecording:', isSelfieRecording.value);
+    return result;
+});
 
 const submitVerification = () => {
     if (isSubmitting.value) return;
@@ -139,7 +152,7 @@ onMounted(() => {
         <div class="min-h-screen">
             <ProfileLayoutWithTabs 
                 title="Passport"
-                :tabs="tabs"
+                :tabs="visibleTabs"
                 :active-tab="activeTab"
                 :back-button-route="route('profile.verification')"
             >
@@ -171,6 +184,7 @@ onMounted(() => {
                     <SelfieVideo
                         v-if="!showInitialState && activeTab === 'selfie'"
                         @complete="handleSelfieComplete"
+                        @recording-state-change="handleSelfieRecordingStateChange"
                     />
                     
                     <!-- Loading Indicator -->

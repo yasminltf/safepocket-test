@@ -5,7 +5,7 @@ import Lottie from '@/Components/LottieAnimation.vue';
 import { useI18n } from 'vue-i18n';
 const { t } = useI18n();
 
-const emit = defineEmits(['complete']);
+const emit = defineEmits(['complete', 'recording-state-change']);
 
 const showInitialState = ref(true);
 const showCamera = ref(false);
@@ -396,11 +396,15 @@ const acceptAndUpload = () => {
     }
     
     console.log('Emitting video file:', recordedVideoFile.value);
+    console.log('SelfieVideo: Emitting recording-state-change: false');
+    emit('recording-state-change', false);
     emit('complete', recordedVideoFile.value);
 };
 
 const startVerification = () => {
     showInitialState.value = false;
+    console.log('SelfieVideo: Emitting recording-state-change: true');
+    emit('recording-state-change', true);
     openCamera();
 };
 </script>
@@ -430,7 +434,7 @@ const startVerification = () => {
             <div class="absolute top-12 left-4 right-4 z-50">
                 <div class="bg-dark-ex-gray1 rounded-[18px] p-4 flex items-center justify-between shadow-lg">
                     <div class="flex items-center gap-2">
-                        <button @click="showInitialState = true" class="text-white">
+                        <button @click="() => { showInitialState = true; emit('recording-state-change', false); }" class="text-white">
                             <Icon name="arrow-left-2" size="xl" />
                         </button>
                     </div>

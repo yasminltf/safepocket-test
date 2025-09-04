@@ -19,6 +19,7 @@ const backImage = ref(null);
 const selfieVideo = ref(null);
 const showInitialState = ref(true);
 const isSubmitting = ref(false);
+const isSelfieRecording = ref(false);
 
 const tabs = [
     {
@@ -50,7 +51,12 @@ const handleBackComplete = (image) => {
 
 const handleSelfieComplete = (video) => {
     selfieVideo.value = video;
+    isSelfieRecording.value = false;
     submitVerification();
+};
+
+const handleSelfieRecordingStateChange = (isRecording) => {
+    isSelfieRecording.value = isRecording;
 };
 
 const submitVerification = () => {
@@ -115,7 +121,7 @@ const startVerification = () => {
         <div class="min-h-screen">
             <ProfileLayoutWithTabs 
                 title="National ID"
-                :tabs="tabs"
+                :tabs="isSelfieRecording ? [] : tabs"
                 :active-tab="activeTab"
                 :back-button-route="route('profile.verification')"
             >
@@ -153,6 +159,7 @@ const startVerification = () => {
                     <SelfieVideo
                         v-if="!showInitialState && activeTab === 'selfie'"
                         @complete="handleSelfieComplete"
+                        @recording-state-change="handleSelfieRecordingStateChange"
                     />
                     
                     <!-- Loading Indicator -->
