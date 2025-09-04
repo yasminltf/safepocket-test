@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayoutWithTabs from '@/Layouts/ProfileLayoutWithTabs.vue';
 import DocumentScan from './Components/DocumentScan.vue';
@@ -18,8 +18,10 @@ const activeTab = ref('document');
 const showWaitingConfirmation = ref(false);
 const documentFile = ref(null);
 const selfieFile = ref(null);
+const shoutoutText = ref(null);
 const showInitialState = ref(true);
 const isSubmitting = ref(false);
+const isSelfieRecording = ref(false);
 
 const tabs = [
     {
@@ -39,10 +41,23 @@ const handleDocumentComplete = (file) => {
     activeTab.value = 'selfie';
 };
 
-const handleSelfieComplete = (file) => {
+const handleSelfieComplete = (file, shoutout) => {
     selfieFile.value = file;
+    shoutoutText.value = shoutout;
+    isSelfieRecording.value = false;
     submitVerification();
 };
+
+const handleSelfieRecordingStateChange = (isRecording) => {
+    console.log('Passport: Recording state changed to:', isRecording);
+    isSelfieRecording.value = isRecording;
+};
+
+const visibleTabs = computed(() => {
+    const result = isSelfieRecording.value ? [] : tabs;
+    console.log('Passport: Visible tabs:', result, 'isSelfieRecording:', isSelfieRecording.value);
+    return result;
+});
 
 const submitVerification = () => {
     if (isSubmitting.value) return;
@@ -78,6 +93,11 @@ const submitVerification = () => {
         // Use the correct file extension based on the MIME type
         const videoFileExtension = selfieFile.value.type.startsWith('video/mp4') ? 'mp4' : 'webm';
         formData.append('selfie_video', selfieFile.value, `selfie_video.${videoFileExtension}`);
+        
+        // Add the shoutout text
+        if (shoutoutText.value) {
+            formData.append('shoutout_text', shoutoutText.value);
+        }
 
         // Debug FormData contents
         console.log('Form data created with:');
@@ -139,7 +159,7 @@ onMounted(() => {
         <div class="min-h-screen">
             <ProfileLayoutWithTabs 
                 title="Passport"
-                :tabs="tabs"
+                :tabs="visibleTabs"
                 :active-tab="activeTab"
                 :back-button-route="route('profile.verification')"
             >
@@ -171,6 +191,7 @@ onMounted(() => {
                     <SelfieVideo
                         v-if="!showInitialState && activeTab === 'selfie'"
                         @complete="handleSelfieComplete"
+                        @recording-state-change="handleSelfieRecordingStateChange"
                     />
                     
                     <!-- Loading Indicator -->

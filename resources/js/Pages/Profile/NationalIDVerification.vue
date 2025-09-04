@@ -17,8 +17,10 @@ const showWaitingConfirmation = ref(false);
 const frontImage = ref(null);
 const backImage = ref(null);
 const selfieVideo = ref(null);
+const shoutoutText = ref(null);
 const showInitialState = ref(true);
 const isSubmitting = ref(false);
+const isSelfieRecording = ref(false);
 
 const tabs = [
     {
@@ -48,9 +50,15 @@ const handleBackComplete = (image) => {
     activeTab.value = 'selfie';
 };
 
-const handleSelfieComplete = (video) => {
+const handleSelfieComplete = (video, shoutout) => {
     selfieVideo.value = video;
+    shoutoutText.value = shoutout;
+    isSelfieRecording.value = false;
     submitVerification();
+};
+
+const handleSelfieRecordingStateChange = (isRecording) => {
+    isSelfieRecording.value = isRecording;
 };
 
 const submitVerification = () => {
@@ -67,6 +75,11 @@ const submitVerification = () => {
     formData.append('id_front', frontBlob, 'id_front.jpg');
     formData.append('id_back', backBlob, 'id_back.jpg');
     formData.append('selfie_video', videoBlob, 'selfie_video.mp4');
+    
+    // Add the shoutout text
+    if (shoutoutText.value) {
+        formData.append('shoutout_text', shoutoutText.value);
+    }
     
     // Submit to backend
     router.post(route('verification.national-id'), formData, {
@@ -115,7 +128,7 @@ const startVerification = () => {
         <div class="min-h-screen">
             <ProfileLayoutWithTabs 
                 title="National ID"
-                :tabs="tabs"
+                :tabs="isSelfieRecording ? [] : tabs"
                 :active-tab="activeTab"
                 :back-button-route="route('profile.verification')"
             >
@@ -153,6 +166,7 @@ const startVerification = () => {
                     <SelfieVideo
                         v-if="!showInitialState && activeTab === 'selfie'"
                         @complete="handleSelfieComplete"
+                        @recording-state-change="handleSelfieRecordingStateChange"
                     />
                     
                     <!-- Loading Indicator -->

@@ -95,6 +95,11 @@ class UserVerificationResource extends Resource
                     ->dehydrated(false)
                     ->helperText('Click the link below to view the video'),
 
+                TextInput::make('shoutout_text')
+                    ->label('Shoutout Text')
+                    ->disabled()
+                    ->helperText('The text the user was required to say during video recording'),
+
                 // Toggle::make('biometric_verified')
                 //     ->default(false)
                 //     ->disabled(),
@@ -263,7 +268,8 @@ class UserVerificationResource extends Resource
                                                     if (Storage::disk('hetzner')->exists($record->selfie_video_path)) {
                                                         $size = Storage::disk('hetzner')->size($record->selfie_video_path);
                                                         $sizeFormatted = $size > 1024 * 1024 ? round($size / (1024 * 1024), 2) . ' MB' : round($size / 1024, 2) . ' KB';
-                                                        return "Status: ✅ File uploaded\nSize: {$sizeFormatted}";
+                                                        $shoutoutInfo = $record->shoutout_text ? "\nShoutout Text: \"{$record->shoutout_text}\"" : "\nShoutout Text: Not provided";
+                                                        return "Status: ✅ File uploaded\nSize: {$sizeFormatted}{$shoutoutInfo}";
                                                     }
                                                 }
                                                 return 'No file uploaded';
@@ -623,6 +629,19 @@ class UserVerificationResource extends Resource
                     ->label('ID Type')
                     ->formatStateUsing(fn ($state) => ucfirst(str_replace('_', ' ', $state)))
                     ->toggleable(),
+
+                TextColumn::make('shoutout_text')
+                    ->label('Shoutout Text')
+                    ->limit(30)
+                    ->tooltip(function (TextColumn $column): ?string {
+                        $state = $column->getState();
+                        if (strlen($state) > 30) {
+                            return $state;
+                        }
+                        return null;
+                    })
+                    ->toggleable()
+                    ->toggledHiddenByDefault(),
 
                 TextColumn::make('stage')
                     ->badge()

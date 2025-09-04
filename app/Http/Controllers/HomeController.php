@@ -48,8 +48,19 @@ class HomeController extends Controller
                 ])->count(),
             ];
             
-            // Get latest 5 transactions for display
-            $latestTransactions = $allTransactions->take(5)->map(function($transaction) use ($user) {
+            // Get latest 5 active/open transactions for display
+            // Active transactions are those that are not completed, delivered, cancelled, rejected, expired, or refunded
+            $activeTransactions = $allTransactions->whereIn('status', [
+                \App\TransactionStatus::PENDING->value,
+                \App\TransactionStatus::WAITING_CONFIRMATION->value,
+                \App\TransactionStatus::ACCEPTED->value,
+                \App\TransactionStatus::COMPLETED->value,
+                \App\TransactionStatus::SHIPPED->value,
+                \App\TransactionStatus::DISPUTE->value,
+                \App\TransactionStatus::REPORTED->value
+            ]);
+            
+            $latestTransactions = $activeTransactions->take(5)->map(function($transaction) use ($user) {
                 return $this->formatTransactionForFrontend($transaction, $user);
             });
             

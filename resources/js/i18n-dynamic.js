@@ -28,7 +28,9 @@ const i18n = createI18n({
     messages: {
         en: {},
         et: {},
-        ru: {}
+        ru: {},
+        lt: {},
+        lv: {}
     },
     missing: (locale, key) => {
         // Fallback to key if translation not found

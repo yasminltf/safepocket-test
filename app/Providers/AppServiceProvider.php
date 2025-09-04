@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Models\SupportTicket;
+use App\Models\Language;
+use App\Observers\LanguageObserver;
 use App\Policies\SupportTicketPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Vite;
@@ -31,5 +33,8 @@ class AppServiceProvider extends ServiceProvider
         }
         
         Gate::policy(SupportTicket::class, SupportTicketPolicy::class);
+        
+        // Register model observers
+        Language::observe(LanguageObserver::class);
     }
 }

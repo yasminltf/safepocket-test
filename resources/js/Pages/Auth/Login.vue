@@ -10,6 +10,8 @@ import { useCsrfToken } from '@/composables/useCsrfToken';
 import enLang from '@/lang/en.js';
 import etLang from '@/lang/et.js';
 import ruLang from '@/lang/ru.js';
+import lvLang from '@/lang/lv.js';
+import ltLang from '@/lang/lt.js';
 
 const props = defineProps({
     canResetPassword: Boolean,
@@ -32,7 +34,9 @@ const showLanguageSelector = ref(false);
 const languages = [
     { code: 'en', name: 'English', flag: '/images/flags/us-flag.svg' },
     { code: 'et', name: 'Estonian', flag: '/images/flags/et-flag.svg' },
-    { code: 'ru', name: 'Russian', flag: '/images/flags/ru-flag.svg' }
+    { code: 'ru', name: 'Russian', flag: '/images/flags/ru-flag.svg' },
+    { code: 'lv', name: 'Latvian', flag: '/images/flags/lv-flag.svg' },
+    { code: 'lt', name: 'Lithuanian', flag: '/images/flags/lt-flag.svg' }
 ];
 
 // Get the current language object
@@ -40,6 +44,8 @@ const getLang = () => {
     switch (currentLanguage.value) {
         case 'et': return etLang;
         case 'ru': return ruLang;
+        case 'lv': return lvLang;
+        case 'lt': return ltLang;
         default: return enLang;
     }
 };
