@@ -220,7 +220,7 @@ const emit = defineEmits(['changeLang', 'jumpToSection', 'mobileMenuClick']);
                               v-for="(langName, langCode) in languages"
                               :key="langCode"
                               @click="emit('changeLang', langCode);">
-                            {{ langName }}
+                            {{ langName.name }}
                         </span>
                     </div>
                 </div>
