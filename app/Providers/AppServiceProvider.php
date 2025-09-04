@@ -35,6 +35,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(SupportTicket::class, SupportTicketPolicy::class);
         
         // Register model observers
-        Language::observe(LanguageObserver::class);
+        // Language::observe(LanguageObserver::class);
     }
 }

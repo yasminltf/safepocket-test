@@ -35,5 +35,21 @@ class LanguageSeeder extends Seeder
                 'active' => true
             ],
         );
+
+        Language::create(
+            [
+                'name' => 'Latvian',
+                'key' => 'lv',
+                'active' => true
+            ],
+        );
+
+        Language::create(
+            [
+                'name' => 'Lithuanian',
+                'key' => 'lt',
+                'active' => true
+            ],
+        );
     }
 }
