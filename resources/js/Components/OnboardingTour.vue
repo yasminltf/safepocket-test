@@ -1,15 +1,18 @@
 <template>
   <div v-if="isActive" class="fixed inset-0 z-[9999] overflow-hidden">
-    <!-- Overlay -->
-    <div class="absolute inset-0 bg-black bg-opacity-75 transition-opacity duration-300"></div>
+    <!-- Overlay with cutout -->
+    <div 
+      class="absolute inset-0 bg-black bg-opacity-75 transition-opacity duration-300"
+      :style="overlayStyle"
+    ></div>
 
-    <!-- Spotlight for highlighted element -->
+    <!-- Spotlight border for highlighted element -->
     <div
       v-if="currentStep && highlightedRect"
       class="absolute pointer-events-none transition-all duration-500 ease-in-out"
       :style="spotlightStyle"
     >
-      <div class="absolute inset-0 bg-white bg-opacity-10 rounded-lg border-2 border-white shadow-2xl animate-pulse"></div>
+      <div class="absolute inset-0 rounded-lg border-2 border-white shadow-2xl animate-pulse"></div>
     </div>
 
     <!-- Tour popup -->
@@ -129,6 +132,29 @@ const popupStyle = computed(() => {
   return {
     top: `${popupPosition.value.top}px`,
     left: `${popupPosition.value.left}px`,
+  }
+})
+
+const overlayStyle = computed(() => {
+  if (!highlightedRect.value) return {}
+
+  const rect = highlightedRect.value
+  const padding = 8
+
+  // Create a cutout effect using clip-path
+  return {
+    clipPath: `polygon(
+      0% 0%, 
+      0% 100%, 
+      ${rect.left - padding}px 100%, 
+      ${rect.left - padding}px ${rect.top - padding}px, 
+      ${rect.left + rect.width + padding}px ${rect.top - padding}px, 
+      ${rect.left + rect.width + padding}px ${rect.top + rect.height + padding}px, 
+      ${rect.left - padding}px ${rect.top + rect.height + padding}px, 
+      ${rect.left - padding}px 100%, 
+      100% 100%, 
+      100% 0%
+    )`
   }
 })
 
