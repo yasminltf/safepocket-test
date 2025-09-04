@@ -1824,9 +1824,21 @@ export default {
                 title: "Welcome to Transaction Creation",
                 description: "Let's walk through creating a new secure transaction step by step."
             },
-            product: {
-                title: "Product Details",
-                description: "Fill in the product information including name, category, price, and optional product link."
+            title: {
+                title: "Product Title",
+                description: "Enter a clear and descriptive product title. This helps the other party better understand what is being sold or purchased."
+            },
+            category: {
+                title: "Product Category",
+                description: "Select the appropriate category for your product. This helps organize and find your transaction."
+            },
+            link: {
+                title: "Product Link (Optional)",
+                description: "Add a link to the original product in a store or online platform. This helps the other party verify the product's authenticity."
+            },
+            price: {
+                title: "Product Price",
+                description: "Enter the product price. This amount will be held in escrow until the transaction is completed."
             }
         },
         "transaction-parties": {
@@ -1836,9 +1848,25 @@ export default {
             }
         },
         "transaction-delivery": {
-            delivery: {
-                title: "Delivery & Timeline Settings",
-                description: "Configure delivery address, shipping provider, payment deadlines, and add any additional description or files."
+            address: {
+                title: "Delivery Address",
+                description: "Set the address where the product will be delivered. This information is necessary to ensure secure delivery."
+            },
+            shipping: {
+                title: "Shipping Services",
+                description: "Choose a shipping provider and set the time when the product will be sent after payment confirmation."
+            },
+            timeToConfirm: {
+                title: "Time to Confirm",
+                description: "Set how long the buyer has to confirm product receipt after delivery. After this time, the transaction will be automatically completed."
+            },
+            paymentDeadline: {
+                title: "Payment Deadline",
+                description: "Set the maximum time the buyer can make payment after transaction confirmation. After this time, the transaction will be automatically cancelled."
+            },
+            description: {
+                title: "Additional Description & Files",
+                description: "Add a more detailed product description, usage instructions, or product images to help the other party."
             }
         },
         transactionDetail: {

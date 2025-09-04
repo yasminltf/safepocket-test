@@ -1821,9 +1821,21 @@ export default {
                 title: "Sveiki atvykę į sandorių kūrimą",
                 description: "Pažvelkime, kaip žingsnis po žingsnio sukurti naują saugų sandorį."
             },
-            product: {
-                title: "Prekės detalės",
-                description: "Užpildykite prekės informaciją, įskaitant pavadinimą, kategoriją, kainą ir pasirenkamą prekės nuorodą."
+            title: {
+                title: "Prekės pavadinimas",
+                description: "Įveskite aiškų ir aprašomąjį prekės pavadinimą. Tai padės kitai šaliai geriau suprasti, kas parduodama ar perkama."
+            },
+            category: {
+                title: "Prekės kategorija",
+                description: "Pasirinkite tinkamą savo prekės kategoriją. Tai padės organizuoti ir rasti jūsų sandorį."
+            },
+            link: {
+                title: "Prekės nuoroda (pasirenkama)",
+                description: "Pridėkite nuorodą į originalų prekės produktą parduotuvėje ar internetinėje platformoje. Tai padės kitai šaliai patikrinti prekės autentiškumą."
+            },
+            price: {
+                title: "Prekės kaina",
+                description: "Įveskite prekės kainą. Ši suma bus laikoma užstato sąskaitoje iki sandorio užbaigimo."
             }
         },
         "transaction-parties": {
@@ -1833,9 +1845,25 @@ export default {
             }
         },
         "transaction-delivery": {
-            delivery: {
-                title: "Pristatymo ir laiko nustatymai",
-                description: "Konfigūruokite pristatymo adresą, siuntimo tiekėją, mokėjimo terminus ir pridėkite bet kokį papildomą aprašymą ar failus."
+            address: {
+                title: "Pristatymo adresas",
+                description: "Nustatykite adresą, kur bus pristatyta prekė. Ši informacija yra reikalinga saugiam pristatymui užtikrinti."
+            },
+            shipping: {
+                title: "Siuntimo paslaugos",
+                description: "Pasirinkite siuntimo tiekėją ir nustatykite laiką, kada prekė bus išsiųsta po mokėjimo patvirtinimo."
+            },
+            timeToConfirm: {
+                title: "Laikas patvirtinimui",
+                description: "Nustatykite, kiek laiko pirkėjas turi patvirtinti prekės gavimą po pristatymo. Po šio laiko sandoris bus automatiškai užbaigtas."
+            },
+            paymentDeadline: {
+                title: "Mokėjimo terminas",
+                description: "Nustatykite maksimalų laiką, per kurį pirkėjas gali atlikti mokėjimą po sandorio patvirtinimo. Po šio laiko sandoris bus automatiškai atšauktas."
+            },
+            description: {
+                title: "Papildomas aprašymas ir failai",
+                description: "Pridėkite detalesnį prekės aprašymą, naudojimo instrukcijas ar prekės nuotraukas, kad padėtumėte kitai šaliai."
             }
         },
         transactionDetail: {

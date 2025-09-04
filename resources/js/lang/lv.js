@@ -1821,9 +1821,21 @@ export default {
                 title: "Laipni lūdzam darījumu izveidē",
                 description: "Apskatīsim, kā soli pa solim izveidot jaunu drošu darījumu."
             },
-            product: {
-                title: "Produkta detaļas",
-                description: "Aizpildiet produkta informāciju, ieskaitot nosaukumu, kategoriju, cenu un izvēles produkta saiti."
+            title: {
+                title: "Produkta nosaukums",
+                description: "Ievadiet skaidru un aprakstošu produkta nosaukumu. Tas palīdzēs otrai pusei labāk saprast, kas tiek pārdots vai pirkts."
+            },
+            category: {
+                title: "Produkta kategorija",
+                description: "Izvēlieties atbilstošu kategoriju savam produktam. Tas palīdzēs organizēt un atrast jūsu darījumu."
+            },
+            link: {
+                title: "Produkta saite (izvēles)",
+                description: "Pievienojiet saiti uz oriģinālo produktu veikalā vai tiešsaistes platformā. Tas palīdzēs otrai pusei apstiprināt produkta autentiskumu."
+            },
+            price: {
+                title: "Produkta cena",
+                description: "Ievadiet produkta cenu. Šī summa tiks iesaldēta drošības depozītā līdz darījuma pabeigšanai."
             }
         },
         "transaction-parties": {
@@ -1833,9 +1845,25 @@ export default {
             }
         },
         "transaction-delivery": {
-            delivery: {
-                title: "Piegādes un laika grafika iestatījumi",
-                description: "Konfigurējiet piegādes adresi, piegādes pakalpojumu sniedzēju, maksājumu termiņus un pievienojiet jebkādu papildu aprakstu vai failus."
+            address: {
+                title: "Piegādes adrese",
+                description: "Iestatiet adresi, kur produkts tiks piegādāts. Šī informācija ir nepieciešama, lai nodrošinātu drošu piegādi."
+            },
+            shipping: {
+                title: "Piegādes pakalpojumi",
+                description: "Izvēlieties piegādes pakalpojumu sniedzēju un iestatiet laiku, kad produkts tiks nosūtīts pēc maksājuma apstiprināšanas."
+            },
+            timeToConfirm: {
+                title: "Laiks apstiprināšanai",
+                description: "Iestatiet, cik ilgi pircējam ir laiks apstiprināt produkta saņemšanu pēc piegādes. Pēc šī laika darījums tiks automātiski pabeigts."
+            },
+            paymentDeadline: {
+                title: "Maksājuma termiņš",
+                description: "Iestatiet maksimālo laiku, cik ilgi pircējs var veikt maksājumu pēc darījuma apstiprināšanas. Pēc šī laika darījums tiks automātiski atcelts."
+            },
+            description: {
+                title: "Papildu apraksts un faili",
+                description: "Pievienojiet detalizētāku produkta aprakstu, lietošanas instrukcijas vai produkta attēlus, lai palīdzētu otrai pusei."
             }
         },
         transactionDetail: {

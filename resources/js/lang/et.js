@@ -1809,9 +1809,21 @@ export default {
                 title: "Tere tulemast tehingu loomisse",
                 description: "Käime läbi uue turvalise tehingu loomise samm-sammult."
             },
-            product: {
-                title: "Toote üksikasjad",
-                description: "Täitke toote teave, sealhulgas nimi, kategooria, hind ja valikuline toote link."
+            title: {
+                title: "Toote pealkiri",
+                description: "Sisestage selge ja kirjeldav toote pealkiri. See aitab teisel poolel paremini mõista, mida müüakse või ostetakse."
+            },
+            category: {
+                title: "Toote kategooria",
+                description: "Valige oma tootele sobiv kategooria. See aitab teie tehingut organiseerida ja leida."
+            },
+            link: {
+                title: "Toote link (valikuline)",
+                description: "Lisage link originaaltoote poele või veebiplatvormile. See aitab teisel poolel toote ehtsust kontrollida."
+            },
+            price: {
+                title: "Toote hind",
+                description: "Sisestage toote hind. See summa hoitakse tagatiseks kuni tehingu lõpuleviimiseni."
             }
         },
         "transaction-parties": {
@@ -1821,9 +1833,25 @@ export default {
             }
         },
         "transaction-delivery": {
-            delivery: {
-                title: "Tarne ja ajakava seaded",
-                description: "Seadistage tarneaadress, saatmispakkuja, maksetähtajad ja lisage mis tahes täiendav kirjeldus või failid."
+            address: {
+                title: "Tarneaadress",
+                description: "Määrake aadress, kuhu toode tarnitakse. See teave on vajalik turvalise tarne tagamiseks."
+            },
+            shipping: {
+                title: "Saatmisteenused",
+                description: "Valige saatmispakkuja ja määrake aeg, millal toode saadetakse pärast makse kinnitamist."
+            },
+            timeToConfirm: {
+                title: "Kinnitamise aeg",
+                description: "Määrake, kui kaua on ostjal aega toote kättesaamise kinnitamiseks pärast tarnet. Pärast seda aega lõpetatakse tehing automaatselt."
+            },
+            paymentDeadline: {
+                title: "Makse tähtaeg",
+                description: "Määrake maksimaalne aeg, mil ostja saab maksta pärast tehingu kinnitamist. Pärast seda aega tühistatakse tehing automaatselt."
+            },
+            description: {
+                title: "Täiendav kirjeldus ja failid",
+                description: "Lisage detailsem toote kirjeldus, kasutusjuhised või toote pildid, et aidata teisel poolel."
             }
         },
         transactionDetail: {

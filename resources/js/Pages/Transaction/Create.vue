@@ -441,8 +441,23 @@ const tourSteps = computed(() => {
                     position: 'center'
                 },
                 {
-                    key: 'product',
-                    selector: '[data-tour="product-section"]',
+                    key: 'title',
+                    selector: '[data-tour="product-title"]',
+                    position: 'bottom'
+                },
+                {
+                    key: 'category',
+                    selector: '[data-tour="product-category"]',
+                    position: 'bottom'
+                },
+                {
+                    key: 'link',
+                    selector: '[data-tour="product-link"]',
+                    position: 'bottom'
+                },
+                {
+                    key: 'price',
+                    selector: '[data-tour="product-price"]',
                     position: 'bottom'
                 }
             ];
@@ -455,13 +470,48 @@ const tourSteps = computed(() => {
                 }
             ];
         case 'delivery':
-            return [
-                {
-                    key: 'delivery',
-                    selector: '[data-tour="delivery-section"]',
+            const steps = [];
+            
+            // Add delivery address step only if visible
+            if (!(partiesData.value.isPublic && partiesData.value.role === 'seller')) {
+                steps.push({
+                    key: 'address',
+                    selector: '[data-tour="delivery-address"]',
                     position: 'bottom'
-                }
-            ];
+                });
+            }
+            
+            // Add shipping step (always visible)
+            steps.push({
+                key: 'shipping',
+                selector: '[data-tour="delivery-shipping"]',
+                position: 'bottom'
+            });
+            
+            // Add time to confirm step only if visible (non-public transactions)
+            if (!partiesData.value.isPublic) {
+                steps.push({
+                    key: 'timeToConfirm',
+                    selector: '[data-tour="delivery-time-confirm"]',
+                    position: 'bottom'
+                });
+            }
+            
+            // Add payment deadline step (always visible)
+            steps.push({
+                key: 'paymentDeadline',
+                selector: '[data-tour="delivery-payment-deadline"]',
+                position: 'bottom'
+            });
+            
+            // Add description step (always visible)
+            steps.push({
+                key: 'description',
+                selector: '[data-tour="delivery-description"]',
+                position: 'bottom'
+            });
+            
+            return steps;
         default:
             return [];
     }
@@ -616,7 +666,7 @@ watch(() => deliveryData.value.description, (newValue) => {
             <div class="p-4 pb-32 lg:pb-20">
                 <!-- Product Step -->
                 <div v-show="isCurrentStep('product')" data-tour="product-section" class="space-y-4 lg:pb-20">
-                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
+                    <div data-tour="product-title" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
                          :class="validationErrors.product.title ? 'border-red-500 dark:border-red-500' : 'border-transparent'">
                         <div class="flex items-center justify-between mb-4">
                             <div class="flex items-center gap-4">
@@ -665,7 +715,7 @@ watch(() => deliveryData.value.description, (newValue) => {
                         </div>
                     </div>
 
-                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border cursor-pointer transition-colors duration-200"
+                    <div data-tour="product-category" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border cursor-pointer transition-colors duration-200"
                          :class="validationErrors.product.category ? 'border-red-500 dark:border-red-500' : 'border-ex-black1 dark:border-dark-ex-gray4'"
                          @click="showCategoryModal = true">
                         <div class="flex items-center justify-between">
@@ -682,7 +732,7 @@ watch(() => deliveryData.value.description, (newValue) => {
                         </div>
                     </div>
 
-                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
+                    <div data-tour="product-link" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
                          :class="validationErrors.product.productLink ? 'border-red-500 dark:border-red-500' : 'border-transparent'">
                         <div class="flex items-center justify-between mb-4">
                             <div class="flex items-center gap-4">
@@ -704,7 +754,7 @@ watch(() => deliveryData.value.description, (newValue) => {
                         />
                     </div>
 
-                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
+                    <div data-tour="product-price" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
                          :class="validationErrors.product.price ? 'border-red-500 dark:border-red-500' : 'border-transparent'">
                         <div class="flex items-center justify-between mb-4">
                             <div class="flex items-center gap-4">
@@ -859,6 +909,7 @@ watch(() => deliveryData.value.description, (newValue) => {
                 <div v-show="isCurrentStep('delivery')" data-tour="delivery-section" class="space-y-4 lg:pb-20">
                     <!-- Only show delivery address for non-public transactions or when buyer is creating -->
                     <div v-if="!(partiesData.isPublic && partiesData.role === 'seller')"
+                         data-tour="delivery-address"
                          class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
                          :class="validationErrors.delivery.address ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
                          @click="showDeliveryAddressPopup = true">
@@ -878,7 +929,7 @@ watch(() => deliveryData.value.description, (newValue) => {
                         </div>
                     </div>
 
-                    <div class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                    <div data-tour="delivery-shipping" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
                          :class="validationErrors.delivery.shipping ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
                          @click="showShippingPopup = true">
                         <div class="flex items-center justify-between">
@@ -900,6 +951,7 @@ watch(() => deliveryData.value.description, (newValue) => {
 
                     <!-- Only show time to confirm for non-public transactions -->
                     <div v-if="!partiesData.isPublic"
+                         data-tour="delivery-time-confirm"
                          class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
                          :class="validationErrors.delivery.timeToConfirm ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
                          @click="showTimeToConfirmPopup = true">
@@ -920,7 +972,7 @@ watch(() => deliveryData.value.description, (newValue) => {
                     </div>
 
                     <!-- Payment Deadline - Available for both buyer and seller -->
-                    <div class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                    <div data-tour="delivery-payment-deadline" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
                          :class="validationErrors.delivery.paymentDeadline ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
                          @click="showPaymentDeadlinePopup = true">
                         <div class="flex items-center justify-between">
@@ -939,7 +991,7 @@ watch(() => deliveryData.value.description, (newValue) => {
                         </div>
                     </div>
 
-                    <div class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                    <div data-tour="delivery-description" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
                          :class="validationErrors.delivery.description ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
                          @click="showDescriptionPopup = true">
                         <div class="flex items-center justify-between">
