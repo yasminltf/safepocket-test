@@ -701,6 +701,12 @@ export default {
             paymentInitiated: "Makse on edukalt alustatud!",
             paymentFailed: "Makse ebaõnnestus",
             paymentError: "Makse töötlemisel esines viga",
+            onlineBanking: "Internetipangandus",
+            onlineBankingSubtitle: "(Eesti, Läti, Leedu) + Revolut",
+            card: "Visa/Mastercard",
+            cardSubtitle: "Visa/Mastercard",
+            invoice: "Arvega maksmine",
+            invoiceSubtitle: "(Kogu Euroopas)",
             everypaySuccess: {
                 title: "Makse õnnestus",
                 paymentReceived: "Makse vastu võetud!",

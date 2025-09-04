@@ -716,6 +716,12 @@ export default {
             paymentInitiated: "Payment initiated successfully!",
             paymentFailed: "Payment failed",
             paymentError: "An error occurred while processing payment",
+            onlineBanking: "Online Banking",
+            onlineBankingSubtitle: "(Estonia, Latvia, Lithuania)+ Revolut",
+            card: "Visa/Mastercard",
+            cardSubtitle: "Visa/Mastercard",
+            invoice: "Payment By Invoice",
+            invoiceSubtitle: "(Across Europe)",
             everypaySuccess: {
                 title: "Payment Successful",
                 paymentReceived: "Payment Received!",

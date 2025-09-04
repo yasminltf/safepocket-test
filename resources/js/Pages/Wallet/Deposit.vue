@@ -15,19 +15,19 @@ const selectedPaymentMethod = ref(null);
 const isLoading = ref(false);
 
 const paymentMethods = [
-    { id: 'onlineBanking', name: 'Online Banking', icon: 'bank', fee: 1, disabled: false, comingSoon: false },
-    { id: 'card', name: 'Visa/Mastercard', icon: 'card', fee: 1, disabled: false, comingSoon: true },
-    { id: 'invoice', name: 'Payment By Invoice', icon: 'document-text', fee: 0, disabled: false, comingSoon: false }
+    { id: 'onlineBanking', name: 'wallet.deposit.onlineBanking', subtitle: 'wallet.deposit.onlineBankingSubtitle', icon: 'bank', fee: 1, disabled: false, comingSoon: false },
+    { id: 'card', name: 'wallet.deposit.card', subtitle: 'wallet.deposit.cardSubtitle', icon: 'card', fee: 1, disabled: false, comingSoon: true },
+    { id: 'invoice', name: 'wallet.deposit.invoice', subtitle: 'wallet.deposit.invoiceSubtitle', icon: 'document-text', fee: 0, disabled: false, comingSoon: false }
 ];
 
 const buttonText = computed(() => {
     if (!depositAmount.value) return t('wallet.deposit.next');
-    
+
     const selectedMethod = paymentMethods.find(m => m.id === selectedPaymentMethod.value);
     if (selectedMethod?.comingSoon) {
         return t('wallet.deposit.comingSoon') || 'Coming Soon';
     }
-    
+
     const amount = Number(depositAmount.value);
     const fee = selectedMethod?.fee || 0;
     return `${t('wallet.deposit.totalPay')} ${t('currency.euro')}${(amount + fee).toLocaleString()}`;
@@ -78,15 +78,15 @@ const handleNext = async () => {
                 window.location.href = data.redirect_url;
             } else {
                 // Handle invoice creation
-                let successMessage = data.invoice_number 
+                let successMessage = data.invoice_number
                     ? `${t('wallet.deposit.invoiceSuccess')} (${data.invoice_number})`
                     : t('wallet.deposit.invoiceSuccess');
-                
+
                 // Add email status to message if available
                 if (data.email_sent === false) {
                     successMessage += ' (Email delivery may be delayed)';
                 }
-                
+
                 showSuccess(successMessage);
                 // Redirect to wallet page after a short delay to show the toast
                 setTimeout(() => {
@@ -158,8 +158,9 @@ const handleNext = async () => {
                                     <span :class="{
                                         'text-ex-black1 dark:text-ex-white': !method.disabled,
                                         'text-ex-gray4 dark:text-dark-ex-gray4': method.disabled
-                                    }">{{ method.name }}</span>
+                                    }">{{ $t(method.name) }}</span>
                                     <span v-if="method.comingSoon" class="text-ex-warning dark:text-dark-ex-warning text-sm">{{ $t('wallet.deposit.comingSoon') }}</span>
+                                    <span v-else class="text-ex-warning dark:text-dark-ex-warning text-sm">{{ $t(method.subtitle) }}</span>
                                 </div>
                             </div>
                             <div class="flex items-center space-x-2">
@@ -167,7 +168,7 @@ const handleNext = async () => {
                                     'text-ex-gray5 dark:text-dark-ex-gray5': !method.disabled,
                                     'text-ex-gray4 dark:text-dark-ex-gray4': method.disabled
                                 }" class="mr-2">{{ $t('wallet.deposit.fee') }} {{ $t('currency.euro') }}{{ method.fee }}</span>
-                                <div 
+                                <div
                                     class="w-6 h-6 rounded-full border-2 flex items-center justify-center"
                                     :class="{
                                         'border-ex-success dark:border-dark-ex-success': selectedPaymentMethod === method.id && !method.disabled,
@@ -208,7 +209,7 @@ const handleNext = async () => {
             </div>
             </div>
 
-            
+
         </ProfileLayout>
     </AppLayout>
 </template>
