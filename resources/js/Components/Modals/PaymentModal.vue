@@ -8,6 +8,7 @@ import PaymentSuccessModal from './PaymentSuccessModal.vue';
 import PinRequiredModal from './PinRequiredModal.vue';
 import axios from 'axios';
 import { router } from '@inertiajs/vue3';
+import { useI18n } from 'vue-i18n';
 
 const props = defineProps({
     show: {
@@ -30,6 +31,7 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'payment-success']);
 
+const { t } = useI18n();
 const activeTab = ref('wallet');
 const isProcessing = ref(false);
 const showPinModal = ref(false);
@@ -72,9 +74,9 @@ const handlePayByWallet = async () => {
 };
 
 const handlePayByBank = async () => {
-    // Only allow invoice payment
+    // Show coming soon message for card payment
     if (selectedBankMethod.value === 'card') {
-        alert('Only payment by invoice is currently available');
+        alert(t('wallet.deposit.comingSoon') || 'This payment method will be available soon!');
         return;
     }
 
@@ -358,22 +360,41 @@ const goToDeposit = () => {
 
                 <!-- Visa/Mastercard -->
                 <div
-                    class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6 bg-ex-gray1 dark:bg-dark-ex-gray2 opacity-50 cursor-not-allowed"
+                    class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6 cursor-pointer transition-all duration-200"
+                    :class="{
+                        'border-ex-warning dark:border-dark-ex-warning': selectedBankMethod === 'card',
+                        'hover:bg-ex-gray1 dark:hover:bg-dark-ex-gray1': selectedBankMethod !== 'card'
+                    }"
                     @click="selectedBankMethod = 'card'"
                 >
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
                             <div class="mt-2">
-                                <Icon name="master-card" size="2xl" class="text-ex-gray4 dark:text-dark-ex-gray4" />
+                                <Icon name="master-card" size="2xl" 
+                                      :class="selectedBankMethod === 'card' ? 'text-ex-warning dark:text-dark-ex-warning' : 'text-ex-black1 dark:text-dark-ex-black1'" />
                             </div>
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4 font-semibold">
-                                {{ $t('payment.visaMastercard') }}
-                            </span>
+                            <div class="flex flex-col">
+                                <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
+                                    {{ $t('payment.visaMastercard') }}
+                                </span>
+                                <span class="text-ex-warning dark:text-dark-ex-warning text-sm">{{ $t('wallet.deposit.comingSoon') }}</span>
+                            </div>
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4 font-semibold">€3</span>
-                            <div class="w-6 h-6 rounded-full border-2 border-ex-gray3 dark:border-dark-ex-gray3"></div>
+                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€3</span>
+                            <div
+                                class="w-6 h-6 rounded-full border-2 flex items-center justify-center"
+                                :class="{
+                                    'border-ex-warning dark:border-dark-ex-warning': selectedBankMethod === 'card',
+                                    'border-ex-gray3 dark:border-dark-ex-gray3': selectedBankMethod !== 'card'
+                                }"
+                            >
+                                <div
+                                    v-if="selectedBankMethod === 'card'"
+                                    class="w-3 h-3 rounded-full bg-ex-warning dark:bg-dark-ex-warning"
+                                ></div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -417,11 +438,13 @@ const goToDeposit = () => {
                 </div>
 
                 <button
-                    @click="selectedBankMethod === 'card' ? null : handlePayByBank()"
-                    :disabled="selectedBankMethod === 'card' || isProcessing"
+                    @click="handlePayByBank()"
+                    :disabled="isProcessing"
                     :class="[
                         'w-full py-4 px-6 rounded-xl font-semibold text-lg transition-all duration-200',
-                        selectedBankMethod !== 'card' && !isProcessing
+                        selectedBankMethod === 'card' && !isProcessing
+                            ? 'bg-ex-warning dark:bg-dark-ex-warning text-white hover:bg-ex-warning/90'
+                            : selectedBankMethod !== 'card' && !isProcessing
                             ? 'bg-ex-success dark:bg-dark-ex-success text-white hover:bg-ex-success/90'
                             : 'bg-ex-gray3 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray4 cursor-not-allowed'
                     ]"
@@ -431,7 +454,7 @@ const goToDeposit = () => {
                         {{ $t('payment.processing') }}
                     </div>
                     <div v-else>
-                        {{ $t('payment.totalAmount') }} {{ formattedTotalAmount }}
+                        {{ selectedBankMethod === 'card' ? $t('wallet.deposit.comingSoon') : `${$t('payment.totalAmount')} ${formattedTotalAmount}` }}
                     </div>
                 </button>
             </div>
