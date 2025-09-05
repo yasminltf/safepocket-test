@@ -27,14 +27,14 @@ class InvoiceStatsWidget extends BaseWidget
                 ->color('warning')
                 ->url(route('filament.admin.resources.wallet-invoices.index', ['tableFilters[status][value]' => 'pending'])),
 
-            Stat::make('Total Paid Today', 
-                '€' . number_format(
+            Stat::make('Total Paid Today',
+                '€'.number_format(
                     $transactionInvoices->where('status', 'paid')
                         ->whereDate('paid_at', today())
                         ->sum('amount') +
                     $walletInvoices->where('status', 'paid')
                         ->whereDate('paid_at', today())
-                        ->sum('amount'), 
+                        ->sum('amount'),
                     2
                 )
             )
@@ -42,7 +42,7 @@ class InvoiceStatsWidget extends BaseWidget
                 ->descriptionIcon('heroicon-m-currency-euro')
                 ->color('success'),
 
-            Stat::make('Expired Invoices', 
+            Stat::make('Expired Invoices',
                 $transactionInvoices->where('status', 'expired')->count() +
                 $walletInvoices->where('status', 'expired')->count()
             )
@@ -51,4 +51,4 @@ class InvoiceStatsWidget extends BaseWidget
                 ->color('danger'),
         ];
     }
-} 
+}
