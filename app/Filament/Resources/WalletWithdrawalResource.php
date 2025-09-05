@@ -160,9 +160,9 @@ class WalletWithdrawalResource extends Resource
                         'pending' => 'Pending',
                         'completed' => 'Approved',
                         'failed' => 'Rejected',
-                    ])
-                    ->default('pending'),
+                    ]),
             ])
+            ->defaultSort('created_at', 'desc')
             ->actions([
                 ActionGroup::make([
                     Action::make('approve')
