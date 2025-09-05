@@ -26,11 +26,9 @@ class LanguageResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
-    public static string $englishTranslations;
-
     public static function form(Form $form): Form
     {
-        self::$englishTranslations = File::get(resource_path('js/lang/en.js'));
+        $englishTranslations = self::getLanguageFileContent('en');
 
         return $form
             ->schema([
@@ -43,13 +41,15 @@ class LanguageResource extends Resource
                     Textarea::make('en_translations')
                         ->label('En translations')
                         ->placeholder('English translation file content')
-                        ->visibleOn('create')
-                        ->default(self::$englishTranslations),
+                        ->default($englishTranslations)
+                        ->afterStateHydrated(fn($set) => $set('en_translations', $englishTranslations))
+                        ->visibleOn(['create', 'edit']),
 
                     Textarea::make('newlang_translations')
                         ->label('New lang translations')
+                        ->afterStateHydrated(fn($set, $get, $record) => $record ? $set('newlang_translations', self::getLanguageFileContent($record->key)) : '')
                         ->placeholder('Paste the language translation file content here')
-                        ->visibleOn('create'),
+                        ->visibleOn(['create', 'edit']),
                 ])
             ]);
     }
@@ -89,5 +89,12 @@ class LanguageResource extends Resource
             'create' => Pages\CreateLanguage::route('/create'),
             'edit' => Pages\EditLanguage::route('/{record}/edit'),
         ];
+    }
+
+    public static function getLanguageFileContent(string $key): string
+    {
+        $path = resource_path("js/lang/{$key}.js");
+
+        return File::exists($path) ? File::get($path) : '';
     }
 }
