@@ -403,6 +403,8 @@ export default {
         onlineBanking: "Interneti-pank",
         visaMastercard: "Visa/Mastercard",
         paymentByInvoice: "Maksmine arve alusel",
+        paymentByInvoiceSubtitle: "(kogu ELis)",
+        onlineBankingSubtitle: "Eesti, Läti, Leedu) + Revolut",
         totalAmount: "Kogusumma",
         bankPaymentComingSoon: "Pangamakse tuleb varsti",
         useWalletForNow: "Palun kasutage praegu rahakotiga maksmist",

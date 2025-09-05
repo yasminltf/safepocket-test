@@ -335,9 +335,12 @@ const goToDeposit = () => {
                                 <Icon name="receipt-2" size="2xl"
                                       :class="selectedBankMethod === 'onlineBanking' ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-black1 dark:text-dark-ex-black1'" />
                             </div>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
-                                {{ $t('payment.onlineBanking') }}
-                            </span>
+                            <div class="flex flex-col">
+                                <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
+                                    {{ $t('payment.onlineBanking') }}
+                                </span>
+                                <span class="text-ex-warning dark:text-dark-ex-warning text-sm">{{ $t('payment.onlineBankingSubtitle') }}</span>
+                            </div>
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
@@ -370,7 +373,7 @@ const goToDeposit = () => {
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
                             <div class="mt-2">
-                                <Icon name="master-card" size="2xl" 
+                                <Icon name="master-card" size="2xl"
                                       :class="selectedBankMethod === 'card' ? 'text-ex-warning dark:text-dark-ex-warning' : 'text-ex-black1 dark:text-dark-ex-black1'" />
                             </div>
                             <div class="flex flex-col">
@@ -414,9 +417,12 @@ const goToDeposit = () => {
                                 <Icon name="receipt-2" size="2xl"
                                     :class="selectedBankMethod === 'invoice' ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-black1 dark:text-dark-ex-black1'" />
                             </div>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
-                                {{ $t('payment.paymentByInvoice') }}
-                            </span>
+                            <div class="flex flex-col">
+                                <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
+                                    {{ $t('payment.paymentByInvoice') }}
+                                </span>
+                                <span class="text-ex-warning dark:text-dark-ex-warning text-sm">{{ $t('payment.paymentByInvoiceSubtitle') }}</span>
+                            </div>
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>

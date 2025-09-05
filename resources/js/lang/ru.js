@@ -389,6 +389,8 @@ export default {
         onlineBanking: 'Онлайн-банкинг',
         visaMastercard: 'Visa/Mastercard',
         paymentByInvoice: 'Оплата по счету',
+        paymentByInvoiceSubtitle: "(по всему ЕС)",
+        onlineBankingSubtitle: "Эстония, Латвия, Литва) + Revolut",
         totalAmount: 'Общая сумма',
         bankPaymentComingSoon: 'Оплата банковским переводом скоро появится',
         useWalletForNow: 'Пожалуйста, используйте оплату с кошелька.',
