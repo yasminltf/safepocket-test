@@ -643,15 +643,15 @@ class UserVerificationResource extends Resource
                     ->toggleable()
                     ->toggledHiddenByDefault(),
 
-                TextColumn::make('stage')
-                    ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        '1' => 'warning',
-                        '2' => 'success',
-                        default => 'gray',
-                    }),
+                // TextColumn::make('stage')
+                //     ->badge()
+                //     ->color(fn (string $state): string => match ($state) {
+                //         '1' => 'warning',
+                //         '2' => 'success',
+                //         default => 'gray',
+                //     }),
 
-                TextColumn::make('max_transactions'),
+                // TextColumn::make('max_transactions'),
 
                 TextColumn::make('created_at')
                     ->dateTime()
@@ -683,94 +683,94 @@ class UserVerificationResource extends Resource
             // ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
-                Tables\Actions\Action::make('approve_verification')
-                    ->label('Approve')
-                    ->icon('heroicon-o-check-circle')
-                    ->color('success')
-                    ->requiresConfirmation()
-                    ->modalHeading('Approve Verification')
-                    ->modalDescription('Are you sure you want to approve this verification? This will upgrade the user\'s level and send them a notification.')
-                    ->modalSubmitActionLabel('Yes, Approve')
-                    ->action(function (UserVerification $record) {
-                        $record->update([
-                            'verification_status' => 'approved',
-                            'admin_comment' => 'Approved by admin on ' . now()->format('Y-m-d H:i:s')
-                        ]);
+                // Tables\Actions\Action::make('approve_verification')
+                //     ->label('Approve')
+                //     ->icon('heroicon-o-check-circle')
+                //     ->color('success')
+                //     ->requiresConfirmation()
+                //     ->modalHeading('Approve Verification')
+                //     ->modalDescription('Are you sure you want to approve this verification? This will upgrade the user\'s level and send them a notification.')
+                //     ->modalSubmitActionLabel('Yes, Approve')
+                //     ->action(function (UserVerification $record) {
+                //         $record->update([
+                //             'verification_status' => 'approved',
+                //             'admin_comment' => 'Approved by admin on ' . now()->format('Y-m-d H:i:s')
+                //         ]);
 
-                        // Update user level based on verification status
-                        $record->updateUserLevel();
+                //         // Update user level based on verification status
+                //         $record->updateUserLevel();
 
-                        // Send notification to user
-                        $record->sendVerificationApprovedNotification();
+                //         // Send notification to user
+                //         $record->sendVerificationApprovedNotification();
 
-                        \Filament\Notifications\Notification::make()
-                            ->title('Verification approved successfully. User has been notified.')
-                            ->success()
-                            ->send();
-                    })
-                    ->visible(fn (UserVerification $record) => $record->verification_status !== 'approved'),
-                Tables\Actions\Action::make('reject_verification')
-                    ->label('Reject')
-                    ->icon('heroicon-o-x-circle')
-                    ->color('danger')
-                    ->form([
-                        Textarea::make('rejection_reason')
-                            ->label('Rejection Reason (Optional)')
-                            ->placeholder('Please provide a reason for rejection...')
-                            ->rows(3)
-                            ->maxLength(500)
-                    ])
-                    ->action(function (UserVerification $record, array $data) {
-                        $rejectionReason = $data['rejection_reason'] ?? 'Rejected by admin on ' . now()->format('Y-m-d H:i:s');
+                //         \Filament\Notifications\Notification::make()
+                //             ->title('Verification approved successfully. User has been notified.')
+                //             ->success()
+                //             ->send();
+                //     })
+                //     ->visible(fn (UserVerification $record) => $record->verification_status !== 'approved'),
+                // Tables\Actions\Action::make('reject_verification')
+                //     ->label('Reject')
+                //     ->icon('heroicon-o-x-circle')
+                //     ->color('danger')
+                //     ->form([
+                //         Textarea::make('rejection_reason')
+                //             ->label('Rejection Reason (Optional)')
+                //             ->placeholder('Please provide a reason for rejection...')
+                //             ->rows(3)
+                //             ->maxLength(500)
+                //     ])
+                //     ->action(function (UserVerification $record, array $data) {
+                //         $rejectionReason = $data['rejection_reason'] ?? 'Rejected by admin on ' . now()->format('Y-m-d H:i:s');
 
-                        $record->update([
-                            'verification_status' => 'rejected',
-                            'admin_comment' => $rejectionReason
-                        ]);
+                //         $record->update([
+                //             'verification_status' => 'rejected',
+                //             'admin_comment' => $rejectionReason
+                //         ]);
 
-                        // Update user level based on verification status
-                        $record->updateUserLevel();
+                //         // Update user level based on verification status
+                //         $record->updateUserLevel();
 
-                        // Send notification to user
-                        $record->sendVerificationRejectedNotification($rejectionReason);
+                //         // Send notification to user
+                //         $record->sendVerificationRejectedNotification($rejectionReason);
 
-                        \Filament\Notifications\Notification::make()
-                            ->title('Verification rejected. User has been notified.')
-                            ->success()
-                            ->send();
-                    })
-                    ->visible(fn (UserVerification $record) => $record->verification_status !== 'rejected'),
-                Tables\Actions\Action::make('sync_user_level')
-                    ->label('Sync Level')
-                    ->icon('heroicon-o-arrow-path')
-                    ->color('warning')
-                    ->requiresConfirmation()
-                    ->modalHeading('Sync User Level')
-                    ->modalDescription(function ($record) {
-                        if (!$record || !$record->user) return 'No user record';
+                //         \Filament\Notifications\Notification::make()
+                //             ->title('Verification rejected. User has been notified.')
+                //             ->success()
+                //             ->send();
+                //     })
+                //     ->visible(fn (UserVerification $record) => $record->verification_status !== 'rejected'),
+                // Tables\Actions\Action::make('sync_user_level')
+                //     ->label('Sync Level')
+                //     ->icon('heroicon-o-arrow-path')
+                //     ->color('warning')
+                //     ->requiresConfirmation()
+                //     ->modalHeading('Sync User Level')
+                //     ->modalDescription(function ($record) {
+                //         if (!$record || !$record->user) return 'No user record';
                         
-                        $currentLevel = $record->user->user_level;
-                        $calculatedLevel = $record->user_level;
+                //         $currentLevel = $record->user->user_level;
+                //         $calculatedLevel = $record->user_level;
                         
-                        return "This will update the user's level from '{$currentLevel}' to '{$calculatedLevel}' based on their verification status.";
-                    })
-                    ->modalSubmitActionLabel('Yes, Sync Level')
-                    ->action(function ($record) {
-                        if ($record->user) {
-                            $oldLevel = $record->user->user_level;
-                            $record->updateUserLevel();
-                            $newLevel = $record->user->fresh()->user_level;
+                //         return "This will update the user's level from '{$currentLevel}' to '{$calculatedLevel}' based on their verification status.";
+                //     })
+                //     ->modalSubmitActionLabel('Yes, Sync Level')
+                //     ->action(function ($record) {
+                //         if ($record->user) {
+                //             $oldLevel = $record->user->user_level;
+                //             $record->updateUserLevel();
+                //             $newLevel = $record->user->fresh()->user_level;
                             
-                            \Filament\Notifications\Notification::make()
-                                ->title("User level updated from '{$oldLevel}' to '{$newLevel}' successfully")
-                                ->success()
-                                ->send();
-                        }
-                    })
-                    ->visible(function ($record) {
-                        if (!$record || !$record->user) return false;
-                        return $record->user->user_level !== $record->user_level;
-                    }),
+                //             \Filament\Notifications\Notification::make()
+                //                 ->title("User level updated from '{$oldLevel}' to '{$newLevel}' successfully")
+                //                 ->success()
+                //                 ->send();
+                //         }
+                //     })
+                //     ->visible(function ($record) {
+                //         if (!$record || !$record->user) return false;
+                //         return $record->user->user_level !== $record->user_level;
+                //     }),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
