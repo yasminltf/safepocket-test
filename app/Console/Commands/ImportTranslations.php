@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Translation;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Cache;
 
 class ImportTranslations extends Command
 {
@@ -65,6 +66,8 @@ class ImportTranslations extends Command
                 $importedCount += $count;
 
                 $this->info("Imported {$count} translations for {$locale}");
+
+                Cache::forget("api_translations_{$locale}");
 
             } catch (\Exception $e) {
                 $this->error("Error importing {$locale}: " . $e->getMessage());

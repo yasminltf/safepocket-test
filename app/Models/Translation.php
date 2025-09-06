@@ -95,6 +95,7 @@ class Translation extends Model
         $locales = static::distinct()->pluck('locale');
         foreach ($locales as $locale) {
             static::clearCache($locale);
+            Cache::forget("api_translations_{$locale}");
         }
     }
 
@@ -117,5 +118,6 @@ class Translation extends Model
 
         // Clear cache after import
         static::clearCache($locale);
+        Cache::forget("api_translations_{$locale}");
     }
 }

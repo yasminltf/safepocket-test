@@ -165,9 +165,11 @@ class TranslationResource extends Resource
                     ->color('warning')
                     ->action(function () {
                         Translation::clearAllCache();
-                        Cache::forget('api_translations_en');
-                        Cache::forget('api_translations_et');
-                        Cache::forget('api_translations_ru');
+                        // Cache::forget('api_translations_en');
+                        // Cache::forget('api_translations_et');
+                        // Cache::forget('api_translations_ru');
+                        // Cache::forget('api_translations_lv');
+                        // Cache::forget('api_translations_lt');
 
                         Notification::make()
                             ->title('Translation cache cleared')
