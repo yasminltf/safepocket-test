@@ -425,13 +425,11 @@ class TransactionController extends Controller
                 $transactionData['shipping_cost_on'] = $validated['delivery']['shipping']['payer'];
                 $transactionData['shipping_time'] = $timeToPostHours;
             } else {
-                // Add service-specific fields
+                // Add service-specific fields (no shipping fields needed for services)
                 $transactionData['service_start_date'] = $validated['service']['startDate'];
                 $transactionData['service_deadline'] = $validated['service']['deadline'];
                 $transactionData['service_details'] = $validated['service']['description'];
-                $transactionData['shipping_company_id'] = null;
-                $transactionData['shipping_cost_on'] = 'buyer'; // Default value
-                $transactionData['shipping_time'] = 0;
+                // Don't set shipping fields for service transactions - they will be null by default
             }
 
             $transaction = \App\Models\Transaction::create($transactionData);
