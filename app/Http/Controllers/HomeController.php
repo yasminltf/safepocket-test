@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use App\TransactionDeadlineService;
+use App\ServiceTransactionStatus;
 
 class HomeController extends Controller
 {
@@ -23,20 +24,31 @@ class HomeController extends Controller
                 ->orderBy('created_at', 'desc')
                 ->get();
             
-            // Calculate transaction stats
+            // Calculate transaction stats - separate by transaction type to avoid conflicts
+            $productTransactions = $allTransactions->where('transaction_type', '!=', 'service');
+            $serviceTransactions = $allTransactions->where('transaction_type', 'service');
+            
             $transactionStats = [
                 'total' => $allTransactions->count(),
-                'successful' => $allTransactions->whereIn('status', [
+                'successful' => $productTransactions->whereIn('status', [
                     \App\TransactionStatus::DELIVERED->value
+                ])->count() + $serviceTransactions->whereIn('status', [
+                    \App\ServiceTransactionStatus::SUCCESSFUL->value
                 ])->count(),
-                'pending' => $allTransactions->whereIn('status', [
+                'pending' => $productTransactions->whereIn('status', [
                     \App\TransactionStatus::PENDING->value,
                     \App\TransactionStatus::WAITING_CONFIRMATION->value,
                     \App\TransactionStatus::ACCEPTED->value,
                     \App\TransactionStatus::COMPLETED->value,
                     \App\TransactionStatus::SHIPPED->value
+                ])->count() + $serviceTransactions->whereIn('status', [
+                    \App\ServiceTransactionStatus::PENDING->value,
+                    \App\ServiceTransactionStatus::WAITING_CONFIRMATION->value,
+                    \App\ServiceTransactionStatus::ACCEPTED->value,
+                    \App\ServiceTransactionStatus::IN_PROGRESS->value,
+                    \App\ServiceTransactionStatus::COMPLETED->value
                 ])->count(),
-                'canceled' => $allTransactions->whereIn('status', [
+                'canceled' => $productTransactions->whereIn('status', [
                     \App\TransactionStatus::CANCELLED->value,
                     \App\TransactionStatus::CANCELLED_BY_BUYER->value,
                     \App\TransactionStatus::CANCELLED_BY_SELLER->value,
@@ -45,12 +57,21 @@ class HomeController extends Controller
                     \App\TransactionStatus::REJECTED->value,
                     \App\TransactionStatus::EXPIRED->value,
                     \App\TransactionStatus::REFUNDED->value
+                ])->count() + $serviceTransactions->whereIn('status', [
+                    \App\ServiceTransactionStatus::CANCELLED->value,
+                    \App\ServiceTransactionStatus::CANCELLED_BY_CLIENT->value,
+                    \App\ServiceTransactionStatus::CANCELLED_BY_PROVIDER->value,
+                    \App\ServiceTransactionStatus::CANCELLED_BY_ADMIN->value,
+                    \App\ServiceTransactionStatus::CANCELLED_BY_SYSTEM->value,
+                    \App\ServiceTransactionStatus::REJECTED->value,
+                    \App\ServiceTransactionStatus::EXPIRED->value,
+                    \App\ServiceTransactionStatus::REFUNDED->value
                 ])->count(),
             ];
             
             // Get latest 5 active/open transactions for display
             // Active transactions are those that are not completed, delivered, cancelled, rejected, expired, or refunded
-            $activeTransactions = $allTransactions->whereIn('status', [
+            $activeProductTransactions = $productTransactions->whereIn('status', [
                 \App\TransactionStatus::PENDING->value,
                 \App\TransactionStatus::WAITING_CONFIRMATION->value,
                 \App\TransactionStatus::ACCEPTED->value,
@@ -60,7 +81,19 @@ class HomeController extends Controller
                 \App\TransactionStatus::REPORTED->value
             ]);
             
-            $latestTransactions = $activeTransactions->take(5)->map(function($transaction) use ($user) {
+            $activeServiceTransactions = $serviceTransactions->whereIn('status', [
+                \App\ServiceTransactionStatus::PENDING->value,
+                \App\ServiceTransactionStatus::WAITING_CONFIRMATION->value,
+                \App\ServiceTransactionStatus::ACCEPTED->value,
+                \App\ServiceTransactionStatus::IN_PROGRESS->value,
+                \App\ServiceTransactionStatus::COMPLETED->value,
+                \App\ServiceTransactionStatus::DISPUTE->value,
+                \App\ServiceTransactionStatus::REPORTED->value
+            ]);
+            
+            $activeTransactions = $activeProductTransactions->concat($activeServiceTransactions);
+            
+            $latestTransactions = $activeTransactions->map(function($transaction) use ($user) {
                 return $this->formatTransactionForFrontend($transaction, $user);
             });
             
@@ -86,39 +119,76 @@ class HomeController extends Controller
     }
     
     /**
-     * Map transaction status to frontend format
+     * Map transaction status to frontend format based on transaction type
      */
-    private function mapTransactionStatus($status)
+    private function mapTransactionStatus($status, $transactionType = 'product')
     {
-        switch ($status) {
-            case \App\TransactionStatus::PENDING->value:
-                return 'pending_join';
-            case \App\TransactionStatus::WAITING_CONFIRMATION->value:
-                return 'waiting_confirmation';
-            case \App\TransactionStatus::ACCEPTED->value:
-                return 'waiting_payment';
-            case \App\TransactionStatus::COMPLETED->value:
-                return 'waiting_shipping'; // Payment completed, waiting for seller to ship
-            case \App\TransactionStatus::CANCELLED->value:
-            case \App\TransactionStatus::CANCELLED_BY_BUYER->value:
-            case \App\TransactionStatus::CANCELLED_BY_SELLER->value:
-            case \App\TransactionStatus::CANCELLED_BY_ADMIN->value:
-            case \App\TransactionStatus::CANCELLED_BY_SYSTEM->value:
-                return 'canceled';
-            case \App\TransactionStatus::SHIPPED->value:
-                return 'shipped';
-            case \App\TransactionStatus::DELIVERED->value:
-                return 'delivered';
-            case \App\TransactionStatus::EXPIRED->value:
-                return 'expired';
-            case \App\TransactionStatus::DISPUTE->value:
-                return 'dispute';
-            case \App\TransactionStatus::REFUNDED->value:
-                return 'refunded';
-            case \App\TransactionStatus::REJECTED->value:
-                return 'canceled';
-            default:
-                return 'pending_join';
+        if ($transactionType === 'service') {
+            // Handle ServiceTransactionStatus enum values
+            switch ($status) {
+                case \App\ServiceTransactionStatus::PENDING->value:
+                    return 'pending_join';
+                case \App\ServiceTransactionStatus::WAITING_CONFIRMATION->value:
+                    return 'waiting_confirmation';
+                case \App\ServiceTransactionStatus::ACCEPTED->value:
+                    return 'waiting_payment';
+                case \App\ServiceTransactionStatus::IN_PROGRESS->value:
+                    return 'in_progress';
+                case \App\ServiceTransactionStatus::COMPLETED->value:
+                    return 'service_completed';
+                case \App\ServiceTransactionStatus::SUCCESSFUL->value:
+                    return 'successful';
+                case \App\ServiceTransactionStatus::REJECTED->value:
+                    return 'canceled';
+                case \App\ServiceTransactionStatus::CANCELLED->value:
+                case \App\ServiceTransactionStatus::CANCELLED_BY_CLIENT->value:
+                case \App\ServiceTransactionStatus::CANCELLED_BY_PROVIDER->value:
+                case \App\ServiceTransactionStatus::CANCELLED_BY_ADMIN->value:
+                case \App\ServiceTransactionStatus::CANCELLED_BY_SYSTEM->value:
+                    return 'canceled';
+                case \App\ServiceTransactionStatus::EXPIRED->value:
+                    return 'expired';
+                case \App\ServiceTransactionStatus::DISPUTE->value:
+                    return 'dispute';
+                case \App\ServiceTransactionStatus::REFUNDED->value:
+                    return 'refunded';
+                case \App\ServiceTransactionStatus::REPORTED->value:
+                    return 'reported';
+                default:
+                    return 'pending_join';
+            }
+        } else {
+            // Handle regular TransactionStatus enum values
+            switch ($status) {
+                case \App\TransactionStatus::PENDING->value:
+                    return 'pending_join';
+                case \App\TransactionStatus::WAITING_CONFIRMATION->value:
+                    return 'waiting_confirmation';
+                case \App\TransactionStatus::ACCEPTED->value:
+                    return 'waiting_payment';
+                case \App\TransactionStatus::COMPLETED->value:
+                    return 'waiting_shipping'; // Payment completed, waiting for seller to ship
+                case \App\TransactionStatus::CANCELLED->value:
+                case \App\TransactionStatus::CANCELLED_BY_BUYER->value:
+                case \App\TransactionStatus::CANCELLED_BY_SELLER->value:
+                case \App\TransactionStatus::CANCELLED_BY_ADMIN->value:
+                case \App\TransactionStatus::CANCELLED_BY_SYSTEM->value:
+                    return 'canceled';
+                case \App\TransactionStatus::SHIPPED->value:
+                    return 'shipped';
+                case \App\TransactionStatus::DELIVERED->value:
+                    return 'delivered';
+                case \App\TransactionStatus::EXPIRED->value:
+                    return 'expired';
+                case \App\TransactionStatus::DISPUTE->value:
+                    return 'dispute';
+                case \App\TransactionStatus::REFUNDED->value:
+                    return 'refunded';
+                case \App\TransactionStatus::REJECTED->value:
+                    return 'canceled';
+                default:
+                    return 'pending_join';
+            }
         }
     }
 
@@ -133,7 +203,8 @@ class HomeController extends Controller
             'buyer_id' => $transaction->buyer_id,
             'seller_id' => $transaction->seller_id,
             'type' => $transaction->type === 'public' ? 'public' : ($isBuyer ? 'buy' : 'sell'),
-            'status' => $this->mapTransactionStatus($transaction->status),
+            'transaction_type' => $transaction->transaction_type ?? 'product',
+            'status' => $this->mapTransactionStatus($transaction->status, $transaction->transaction_type ?? 'product'),
             'price' => number_format($transaction->product->price, 2),
             'created_at' => $transaction->created_at->format('Y-m-d H:i'),
             'createdBy' => $transaction->created_by_user_id,

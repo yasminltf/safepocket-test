@@ -147,46 +147,49 @@ class ProfileController extends Controller
         }
 
         // Calculate transaction statistics
+
+        $productTransactions = $user->buyerTransactions()->where('transaction_type', '!=', 'service');
+        $serviceTransactions = $user->buyerTransactions()->where('transaction_type', 'service');
         $transactionStats = [
-            'total' => $user->buyerTransactions()->count() + $user->sellerTransactions()->count(),
-            'completed' => $user->buyerTransactions()->whereIn('status', [
-                \App\TransactionStatus::DELIVERED->value
-            ])->count() + $user->sellerTransactions()->whereIn('status', [
-                \App\TransactionStatus::DELIVERED->value
-            ])->count(),
-            'pending' => $user->buyerTransactions()->whereIn('status', [
-                \App\TransactionStatus::PENDING->value,
-                \App\TransactionStatus::WAITING_CONFIRMATION->value,
-                \App\TransactionStatus::ACCEPTED->value,
-                \App\TransactionStatus::COMPLETED->value,
-                \App\TransactionStatus::SHIPPED->value
-            ])->count() + $user->sellerTransactions()->whereIn('status', [
-                \App\TransactionStatus::PENDING->value,
-                \App\TransactionStatus::WAITING_CONFIRMATION->value,
-                \App\TransactionStatus::ACCEPTED->value,
-                \App\TransactionStatus::COMPLETED->value,
-                \App\TransactionStatus::SHIPPED->value
-            ])->count(),
-            'canceled' => $user->buyerTransactions()->whereIn('status', [
-                \App\TransactionStatus::CANCELLED->value,
-                \App\TransactionStatus::CANCELLED_BY_BUYER->value,
-                \App\TransactionStatus::CANCELLED_BY_SELLER->value,
-                \App\TransactionStatus::CANCELLED_BY_ADMIN->value,
-                \App\TransactionStatus::CANCELLED_BY_SYSTEM->value,
-                \App\TransactionStatus::REJECTED->value,
-                \App\TransactionStatus::EXPIRED->value,
-                \App\TransactionStatus::REFUNDED->value
-            ])->count() + $user->sellerTransactions()->whereIn('status', [
-                \App\TransactionStatus::CANCELLED->value,
-                \App\TransactionStatus::CANCELLED_BY_BUYER->value,
-                \App\TransactionStatus::CANCELLED_BY_SELLER->value,
-                \App\TransactionStatus::CANCELLED_BY_ADMIN->value,
-                \App\TransactionStatus::CANCELLED_BY_SYSTEM->value,
-                \App\TransactionStatus::REJECTED->value,
-                \App\TransactionStatus::EXPIRED->value,
-                \App\TransactionStatus::REFUNDED->value
-            ])->count(),
-        ];
+                'total' => $user->buyerTransactions()->count() + $user->sellerTransactions()->count(),
+                'completed' => $productTransactions->whereIn('status', [
+                    \App\TransactionStatus::DELIVERED->value
+                ])->count() + $serviceTransactions->whereIn('status', [
+                    \App\ServiceTransactionStatus::SUCCESSFUL->value
+                ])->count(),
+                'pending' => $productTransactions->whereIn('status', [
+                    \App\TransactionStatus::PENDING->value,
+                    \App\TransactionStatus::WAITING_CONFIRMATION->value,
+                    \App\TransactionStatus::ACCEPTED->value,
+                    \App\TransactionStatus::COMPLETED->value,
+                    \App\TransactionStatus::SHIPPED->value
+                ])->count() + $serviceTransactions->whereIn('status', [
+                    \App\ServiceTransactionStatus::PENDING->value,
+                    \App\ServiceTransactionStatus::WAITING_CONFIRMATION->value,
+                    \App\ServiceTransactionStatus::ACCEPTED->value,
+                    \App\ServiceTransactionStatus::IN_PROGRESS->value,
+                    \App\ServiceTransactionStatus::COMPLETED->value
+                ])->count(),
+                'canceled' => $productTransactions->whereIn('status', [
+                    \App\TransactionStatus::CANCELLED->value,
+                    \App\TransactionStatus::CANCELLED_BY_BUYER->value,
+                    \App\TransactionStatus::CANCELLED_BY_SELLER->value,
+                    \App\TransactionStatus::CANCELLED_BY_ADMIN->value,
+                    \App\TransactionStatus::CANCELLED_BY_SYSTEM->value,
+                    \App\TransactionStatus::REJECTED->value,
+                    \App\TransactionStatus::EXPIRED->value,
+                    \App\TransactionStatus::REFUNDED->value
+                ])->count() + $serviceTransactions->whereIn('status', [
+                    \App\ServiceTransactionStatus::CANCELLED->value,
+                    \App\ServiceTransactionStatus::CANCELLED_BY_CLIENT->value,
+                    \App\ServiceTransactionStatus::CANCELLED_BY_PROVIDER->value,
+                    \App\ServiceTransactionStatus::CANCELLED_BY_ADMIN->value,
+                    \App\ServiceTransactionStatus::CANCELLED_BY_SYSTEM->value,
+                    \App\ServiceTransactionStatus::REJECTED->value,
+                    \App\ServiceTransactionStatus::EXPIRED->value,
+                    \App\ServiceTransactionStatus::REFUNDED->value
+                ])->count(),
+            ];
 
         return Inertia::render('Profile/Index', [
             'user' => [
