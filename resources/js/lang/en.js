@@ -1188,6 +1188,7 @@ export default {
             payment_confirmed: "Payment Confirmed",
             waiting_shipping: "Seller Send",
             // Service transaction statuses
+            serviceWaitingPayment: "Client Payment",
             serviceInProgress: "Service In Progress",
             waitingServiceCompletion: "Waiting Service Completion",
             serviceCompleted: "Service Completed",

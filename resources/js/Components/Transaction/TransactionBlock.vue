@@ -256,16 +256,21 @@ const hasFiles = computed(() => {
     }
 });
 
-// Check if user can open dispute
+// Check if user can open dispute - separated by transaction type
 const canOpenDispute = computed(() => {
-    // Can open dispute after both parties confirm (waiting_payment) until before buyer confirms receipt
-    // Valid statuses: waiting_payment, payment_confirmed, waiting_shipping, shipped, delivered (but not successful/completed)
-    const validStatuses = ['waiting_payment', 'payment_confirmed', 'waiting_shipping', 'shipped', 'delivered'];
     const isPartOfTransaction = props.transaction.buyer_id === props.transaction.currentUserId ||
                                props.transaction.seller_id === props.transaction.currentUserId;
     const noExistingDispute = props.transaction.status !== 'dispute';
 
-    return validStatuses.includes(props.transaction.status) && isPartOfTransaction && noExistingDispute;
+    if (isServiceTransaction.value) {
+        // Service transaction dispute statuses
+        const validServiceStatuses = ['waiting_payment', 'in_progress', 'service_completed'];
+        return validServiceStatuses.includes(props.transaction.status) && isPartOfTransaction && noExistingDispute;
+    } else {
+        // Product transaction dispute statuses
+        const validProductStatuses = ['waiting_payment', 'payment_confirmed', 'waiting_shipping', 'shipped', 'delivered'];
+        return validProductStatuses.includes(props.transaction.status) && isPartOfTransaction && noExistingDispute;
+    }
 });
 
 // Check if user can close transaction (only creator can close when status is below ACCEPTED)
@@ -434,49 +439,123 @@ const getStepStatus = (step) => {
     }
 };
 
-// Status display helpers
+// Status display helpers - separated by transaction type to avoid conflicts
 const getStatusClass = (status) => {
-    switch (status) {
-        case 'successful':
-        case 'delivered':
-            return 'text-ex-success dark:text-dark-ex-success';
-        case 'waiting_payment':
-        case 'pending_join':
-        case 'waiting_confirmation':
-        case 'waiting_shipping':
-        case 'shipped':
-            return 'text-ex-warning dark:text-dark-ex-warning';
-        case 'canceled':
-        case 'expired':
-        case 'refunded':
-            return 'text-ex-error dark:text-dark-ex-error';
-        case 'dispute':
-            return 'text-orange-500 dark:text-orange-400';
-        default:
-            return 'text-ex-gray4 dark:text-dark-ex-gray4';
+    if (isServiceTransaction.value) {
+        // Service transaction statuses
+        switch (status) {
+            case 'successful':
+            case 'service_completed':
+                return 'text-ex-success dark:text-dark-ex-success';
+            case 'waiting_payment':
+            case 'pending_join':
+            case 'waiting_confirmation':
+            case 'in_progress':
+                return 'text-ex-warning dark:text-dark-ex-warning';
+            case 'canceled':
+            case 'expired':
+            case 'refunded':
+                return 'text-ex-error dark:text-dark-ex-error';
+            case 'dispute':
+                return 'text-orange-500 dark:text-orange-400';
+            default:
+                return 'text-ex-gray4 dark:text-dark-ex-gray4';
+        }
+    } else {
+        // Product transaction statuses
+        switch (status) {
+            case 'successful':
+            case 'delivered':
+                return 'text-ex-success dark:text-dark-ex-success';
+            case 'waiting_payment':
+            case 'pending_join':
+            case 'waiting_confirmation':
+            case 'waiting_shipping':
+            case 'shipped':
+                return 'text-ex-warning dark:text-dark-ex-warning';
+            case 'canceled':
+            case 'expired':
+            case 'refunded':
+                return 'text-ex-error dark:text-dark-ex-error';
+            case 'dispute':
+                return 'text-orange-500 dark:text-orange-400';
+            default:
+                return 'text-ex-gray4 dark:text-dark-ex-gray4';
+        }
     }
 };
 
 const getStatusIcon = (status) => {
-    switch (status) {
-        case 'successful':
-        case 'delivered':
-            return 'tick-circle';
-        case 'waiting_payment':
-        case 'pending_join':
-        case 'waiting_confirmation':
-            return 'time-quarter-past';
-        case 'shipped':
-            return 'truck-time';
-        case 'canceled':
-        case 'expired':
-            return 'close-circle';
-        case 'refunded':
-            return 'wallet-minus';
-        case 'dispute':
-            return 'warning-2';
-        default:
-            return 'info-circle';
+    if (isServiceTransaction.value) {
+        // Service transaction statuses
+        switch (status) {
+            case 'successful':
+            case 'service_completed':
+                return 'tick-circle';
+            case 'waiting_payment':
+            case 'pending_join':
+            case 'waiting_confirmation':
+            case 'in_progress':
+                return 'time-quarter-past';
+            case 'canceled':
+            case 'expired':
+                return 'close-circle';
+            case 'refunded':
+                return 'wallet-minus';
+            case 'dispute':
+                return 'warning-2';
+            default:
+                return 'info-circle';
+        }
+    } else {
+        // Product transaction statuses
+        switch (status) {
+            case 'successful':
+            case 'delivered':
+                return 'tick-circle';
+            case 'waiting_payment':
+            case 'pending_join':
+            case 'waiting_confirmation':
+                return 'time-quarter-past';
+            case 'shipped':
+                return 'truck-time';
+            case 'canceled':
+            case 'expired':
+                return 'close-circle';
+            case 'refunded':
+                return 'wallet-minus';
+            case 'dispute':
+                return 'warning-2';
+            default:
+                return 'info-circle';
+        }
+    }
+};
+
+// Get status translation key for proper i18n handling - separated by transaction type
+const getStatusTranslationKey = (status) => {
+    if (isServiceTransaction.value) {
+        // Service transaction statuses
+        switch (status) {
+            case 'waiting_payment':
+                return 'serviceWaitingPayment';
+            case 'in_progress':
+                return 'inProgress';
+            case 'service_completed':
+                return 'serviceCompleted';
+            default:
+                return status;
+        }
+    } else {
+        // Product transaction statuses
+        switch (status) {
+            case 'waiting_payment':
+                return 'waitingPayment';
+            case 'waiting_shipping':
+                return 'waitingShipping';
+            default:
+                return status;
+        }
     }
 };
 </script>
@@ -662,7 +741,7 @@ const getStatusIcon = (status) => {
                     <div class="flex items-center gap-2" :class="getStatusClass(transaction.status)">
                         <Icon :name="getStatusIcon(transaction.status)" size="xl" />
                         <span class="font-semibold">
-                            {{ $t(`transaction.status.${transaction.status === 'waiting_payment' ? 'waitingPayment' : transaction.status === 'waiting_shipping' ? 'waitingShipping' : transaction.status}`) }}
+                            {{ $t(`transaction.status.${getStatusTranslationKey(transaction.status)}`) }}
                         </span>
                     </div>
                     <button @click.stop.prevent="toggleExpand"
