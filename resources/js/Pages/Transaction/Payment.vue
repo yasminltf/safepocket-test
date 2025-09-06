@@ -112,7 +112,16 @@ const shippingCostPayer = computed(() => {
 
 
 
+const isServiceTransaction = computed(() => {
+    return props.transaction.transaction_type === 'service' || props.transaction.type === 'service';
+});
+
 const isCurrentUserPayingShipping = computed(() => {
+    // Service transactions don't have shipping costs
+    if (isServiceTransaction.value) {
+        return false;
+    }
+    
     // For public transactions, we need to check if the current user is the buyer
     // For private transactions, check based on transaction type
     const currentUserId = props.transaction.currentUserId;
@@ -128,7 +137,8 @@ const isCurrentUserPayingShipping = computed(() => {
         isBuyer,
         shippingCostPayer: shippingCostPayer.value,
         shouldShow,
-        transactionType: props.transaction.type
+        transactionType: props.transaction.type,
+        isServiceTransaction: isServiceTransaction.value
     });
     
     return shouldShow;
@@ -259,8 +269,8 @@ const formatPrice = (price) => {
                 </div>
             </div>
 
-            <!-- Delivery Details Section -->
-            <div class="bg-ex-gray1 dark:bg-dark-ex-white p-4 rounded-xl">
+            <!-- Delivery Details Section (Only for Product Transactions) -->
+            <div v-if="!isServiceTransaction" class="bg-ex-gray1 dark:bg-dark-ex-white p-4 rounded-xl">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
                         <Icon name="truck-time" size="lg" />
@@ -305,8 +315,6 @@ const formatPrice = (price) => {
                         </div>
                     </div>
 
-
-
                     <!-- Shipping Details -->
                     <div class="space-y-3">
                         <div class="flex items-center gap-3">
@@ -338,8 +346,6 @@ const formatPrice = (price) => {
                             </span>
                         </div>
 
-
-
                         <!-- Shipping Cost Responsibility -->
                         <div class="flex items-center justify-between border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
@@ -348,6 +354,83 @@ const formatPrice = (price) => {
                             <span class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
                                 {{ shippingCostPayer === 'buyer' ? $t('payment.buyer') : $t('payment.seller') }}
                                 {{ isCurrentUserPayingShipping ? ` (${$t('payment.me')})` : '' }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service Details Section (Only for Service Transactions) -->
+            <div v-if="isServiceTransaction" class="bg-ex-gray1 dark:bg-dark-ex-white p-4 rounded-xl">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                        <Icon name="setting-2" size="lg" />
+                    </div>
+                    <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
+                        {{ $t('payment.serviceDetails') }}
+                    </span>
+                </div>
+
+                <!-- divider -->
+                <div class="h-px bg-ex-gray3 dark:bg-dark-ex-gray3 my-3"></div>
+
+                <div class="space-y-4">
+                    <!-- Service Description -->
+                    <div v-if="transaction.service_details" class="flex items-start gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                        <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="document-text" size="lg" />
+                        </div>
+                        <div class="flex-1">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
+                                {{ $t('payment.serviceDescription') }}
+                            </div>
+                            <div class="text-ex-gray5 dark:text-dark-ex-black4 text-sm">
+                                {{ transaction.service_details }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Service Start Date -->
+                    <div v-if="transaction.service_start_date" class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                        <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="calendar" size="lg" />
+                        </div>
+                        <div class="flex items-center justify-between flex-1">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                                {{ $t('payment.serviceStartDate') }}
+                            </div>
+                            <span class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
+                                {{ new Date(transaction.service_start_date).toLocaleDateString() }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Service Deadline -->
+                    <div v-if="transaction.service_deadline" class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                        <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="timer" size="lg" />
+                        </div>
+                        <div class="flex items-center justify-between flex-1">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                                {{ $t('payment.serviceDeadline') }}
+                            </div>
+                            <span class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
+                                {{ new Date(transaction.service_deadline).toLocaleDateString() }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Time Left to Confirm -->
+                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                        <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="timer-pause" size="lg" />
+                        </div>
+                        <div class="flex items-center justify-between flex-1">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                                {{ $t('payment.timeLeftToConfirm') }}
+                            </div>
+                            <span class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
+                                {{ timeLeftToConfirm }}
                             </span>
                         </div>
                     </div>

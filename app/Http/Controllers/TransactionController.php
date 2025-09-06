@@ -670,8 +670,8 @@ class TransactionController extends Controller
                 'shipping' => [
                     'payer' => $transaction->shipping_cost_on,
                     'timeToPost' => $this->formatTimeFromHours($transaction->shipping_time),
-                    'provider' => $transaction->shippingCompany->name ?? 'N/A',
-                    'cost' => number_format($transaction->shippingCompany->price ?? 0, 2)
+                    'provider' => $transaction->shippingCompany?->name ?? 'N/A',
+                    'cost' => number_format($transaction->shippingCompany?->price ?? 0, 2)
                 ],
                 'timeToConfirm' => $this->formatTimeFromHours($transaction->offer_deadline)
             ];
@@ -682,8 +682,8 @@ class TransactionController extends Controller
                 'shipping' => [
                     'payer' => $transaction->shipping_cost_on ?? 'buyer',
                     'timeToPost' => $this->formatTimeFromHours($transaction->shipping_time ?? 24),
-                    'provider' => $transaction->shippingCompany->name ?? 'N/A',
-                    'cost' => number_format($transaction->shippingCompany->price ?? 0, 2)
+                    'provider' => $transaction->shippingCompany?->name ?? 'N/A',
+                    'cost' => number_format($transaction->shippingCompany?->price ?? 0, 2)
                 ],
                 'timeToConfirm' => $this->formatTimeFromHours($transaction->offer_deadline ?? 24)
             ];
@@ -1140,9 +1140,9 @@ class TransactionController extends Controller
         // Add accurate payment data
         $formattedTransaction['paymentBreakdown'] = $paymentBreakdown;
         $formattedTransaction['shippingCostOn'] = $transaction->shipping_cost_on;
-        $formattedTransaction['shippingCompanyName'] = $transaction->shippingCompany->name;
+        $formattedTransaction['shippingCompanyName'] = $transaction->shippingCompany?->name;
         $formattedTransaction['timeLeftToConfirm'] = $this->calculateTimeLeft($transaction->confirmation_deadline);
-        $formattedTransaction['deliveryTimeToPost'] = $this->formatTimeFromHours($transaction->shipping_time);
+        $formattedTransaction['deliveryTimeToPost'] = $transaction->shipping_time ? $this->formatTimeFromHours($transaction->shipping_time) : null;
 
         return Inertia::render('Transaction/Payment', [
             'transaction' => $formattedTransaction,
