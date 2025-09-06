@@ -7,12 +7,21 @@ use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $categories = Category::where('is_active', true)->whereNull('parent_id')->get();
+        $transactionType = $request->get('type', 'product');
+        
+        $categories = Category::where('is_active', true)
+            ->where('type', $transactionType)
+            ->whereNull('parent_id')
+            ->get();
+            
         foreach ($categories as $category) {
-            $category->subcategories = Category::where('parent_id', $category->id)->get();
+            $category->subcategories = Category::where('parent_id', $category->id)
+                ->where('is_active', true)
+                ->get();
         }
+        
         return response()->json($categories);
     }
 }

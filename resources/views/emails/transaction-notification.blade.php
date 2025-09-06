@@ -165,7 +165,23 @@
         <div class="content">
             <p>Dear {{ $recipient->name() }},</p>
             
-            @if($notificationType === 'buy_request')
+            @if($notificationType === 'service_request')
+                @if($transaction->transaction_type === 'service')
+                    @php
+                        $creatorRole = $transaction->buyer_id === $creator->id ? 'client' : 'service provider';
+                        $recipientRole = $transaction->buyer_id === $recipient->id ? 'client' : 'service provider';
+                    @endphp
+                    @if($creatorRole === 'client')
+                        <p><strong>{{ $creator->name() }}</strong> wants to hire you for the following service. Please confirm if you want to proceed:</p>
+                    @else
+                        <p><strong>{{ $creator->name() }}</strong> wants to provide the following service for you. Please confirm if you want to proceed:</p>
+                    @endif
+                @endif
+            @elseif($notificationType === 'service_completed')
+                <p><strong>{{ $creator->name() }}</strong> has marked the service as completed for the following transaction. Please review the work and confirm if you're satisfied:</p>
+            @elseif($notificationType === 'service_delivery_confirmed')
+                <p><strong>{{ $creator->name() }}</strong> has confirmed the service delivery for the following transaction. Payment will be released to your wallet:</p>
+            @elseif($notificationType === 'buy_request')
                 <p><strong>{{ $creator->name() }}</strong> has sent you a buy request for the following transaction. Please confirm if you want to proceed:</p>
             @elseif($notificationType === 'sell_request')
                 <p><strong>{{ $creator->name() }}</strong> has sent you a sell request for the following transaction. Please confirm if you want to proceed:</p>
@@ -191,21 +207,46 @@
             </div>
             
             <div class="transaction-details">
-                <h3>Transaction Details</h3>
-                <p><strong>Product:</strong> {{ $transaction->product->title }}</p>
-                <p><strong>Category:</strong> {{ $transaction->product->category->name }}</p>
-                <p><strong>Condition:</strong> {{ ucfirst($transaction->product->condition) }}</p>
-                <p><strong>Created by:</strong> {{ $creator->name() }}</p>
-                <p><strong>Created at:</strong> {{ $transaction->created_at ? $transaction->created_at->format('F j, Y \a\t g:i A') : 'N/A' }}</p>
+                <h3>{{ $transaction->transaction_type === 'service' ? 'Service Details' : 'Transaction Details' }}</h3>
+                
+                @if($transaction->transaction_type === 'service')
+                    <p><strong>Service:</strong> {{ $transaction->product->title }}</p>
+                    <p><strong>Category:</strong> {{ $transaction->product->category->name }}</p>
+                    <p><strong>Created by:</strong> {{ $creator->name() }}</p>
+                    <p><strong>Created at:</strong> {{ $transaction->created_at ? $transaction->created_at->format('F j, Y \a\t g:i A') : 'N/A' }}</p>
+                    
+                    @if($transaction->service_start_date)
+                        <p><strong>Start Date:</strong> {{ \Carbon\Carbon::parse($transaction->service_start_date)->format('F j, Y') }}</p>
+                    @endif
+                    
+                    @if($transaction->service_deadline)
+                        <p><strong>Deadline:</strong> {{ \Carbon\Carbon::parse($transaction->service_deadline)->format('F j, Y') }}</p>
+                    @endif
+                @else
+                    <p><strong>Product:</strong> {{ $transaction->product->title }}</p>
+                    <p><strong>Category:</strong> {{ $transaction->product->category->name }}</p>
+                    <p><strong>Condition:</strong> {{ ucfirst($transaction->product->condition) }}</p>
+                    <p><strong>Created by:</strong> {{ $creator->name() }}</p>
+                    <p><strong>Created at:</strong> {{ $transaction->created_at ? $transaction->created_at->format('F j, Y \a\t g:i A') : 'N/A' }}</p>
+                @endif
                 
                 <div class="amount">
-                    Amount: €{{ number_format($transaction->product->price, 2) }}
+                    {{ $transaction->transaction_type === 'service' ? 'Service Price:' : 'Amount:' }} €{{ number_format($transaction->product->price, 2) }}
                 </div>
                 
                 @if($description)
                     <div style="margin: 15px 0; padding: 15px; background-color: #f8f9fa; border-radius: 8px; border-left: 4px solid #22D15E;">
-                        <h4 style="margin-top: 0; color: #22D15E;">{{ $lang['transactionDescription'] ?? 'Transaction Description' }}</h4>
+                        <h4 style="margin-top: 0; color: #22D15E;">
+                            {{ $transaction->transaction_type === 'service' ? ($lang['serviceDescription'] ?? 'Service Description') : ($lang['transactionDescription'] ?? 'Transaction Description') }}
+                        </h4>
                         <p style="margin: 0; white-space: pre-wrap;">{{ $description }}</p>
+                    </div>
+                @endif
+                
+                @if($transaction->transaction_type === 'service' && $transaction->service_details)
+                    <div style="margin: 15px 0; padding: 15px; background-color: #f0f8ff; border-radius: 8px; border-left: 4px solid #007bff;">
+                        <h4 style="margin-top: 0; color: #007bff;">{{ $lang['serviceRequirements'] ?? 'Service Requirements' }}</h4>
+                        <p style="margin: 0; white-space: pre-wrap;">{{ $transaction->service_details }}</p>
                     </div>
                 @endif
                 

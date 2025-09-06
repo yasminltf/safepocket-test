@@ -4,6 +4,7 @@ import ConfirmationStep from './Steps/ConfirmationStep.vue';
 import PaymentStep from './Steps/PaymentStep.vue';
 import ShippingStep from './Steps/ShippingStep.vue';
 import DeliveryStep from './Steps/DeliveryStep.vue';
+import ServiceExecutionStep from './Steps/ServiceExecutionStep.vue';
 
 import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
 import TransactionFilesPopup from '@/Components/Popups/Transaction/TransactionFilesPopup.vue';
@@ -301,6 +302,11 @@ const isInDispute = computed(() => {
     return props.transaction.status === 'dispute' && props.transaction.dispute;
 });
 
+// Check if transaction is a service transaction
+const isServiceTransaction = computed(() => {
+    return props.transaction.transaction_type === 'service';
+});
+
 // Map enum status to frontend status
 const mapEnumStatusToFrontend = (enumStatus) => {
     const statusMap = {
@@ -371,25 +377,51 @@ const getStepStatus = (step) => {
         status = mapEnumStatusToFrontend(props.transaction.dispute.previous_status);
     }
 
-    switch (step) {
-        case 1: // Confirmation
-            if (['pending_join', 'waiting_confirmation'].includes(status)) return 'pending';
-            if (['waiting_payment', 'payment_confirmed', 'waiting_shipping', 'shipped', 'delivered', 'successful'].includes(status)) return 'completed';
-            return 'inactive';
-        case 2: // Payment
-            if (status === 'waiting_payment') return 'pending';
-            if (['payment_confirmed', 'waiting_shipping', 'shipped', 'delivered', 'successful'].includes(status)) return 'completed';
-            return 'inactive';
-        case 3: // Shipping
-            if (['waiting_shipping', 'payment_confirmed'].includes(status)) return 'pending';
-            if (['shipped', 'delivered', 'successful'].includes(status)) return 'completed';
-            return 'inactive';
-        case 4: // Delivery
-            if (['shipped', 'waiting_delivery_confirmation'].includes(status)) return 'pending';
-            if (['delivered', 'successful'].includes(status)) return 'completed';
-            return 'inactive';
-        default:
-            return 'inactive';
+    if (isServiceTransaction.value) {
+        // Service transaction steps
+        switch (step) {
+            case 1: // Confirmation
+                if (['pending_join', 'waiting_confirmation'].includes(status)) return 'pending';
+                if (['accepted', 'in_progress', 'service_completed', 'successful'].includes(status)) return 'completed';
+                return 'inactive';
+            case 2: // Payment
+                if (status === 'waiting_payment') return 'pending';
+                if (['accepted', 'in_progress', 'service_completed', 'successful'].includes(status)) return 'completed';
+                return 'inactive';
+            case 3: // Service Execution
+                if (['in_progress'].includes(status)) return 'pending';
+                if (['service_completed', 'successful'].includes(status)) return 'completed';
+                if (['accepted'].includes(status)) return 'pending';
+                return 'inactive';
+            case 4: // Service Delivery Confirmation
+                if (['service_completed'].includes(status)) return 'pending';
+                if (['successful'].includes(status)) return 'completed';
+                return 'inactive';
+            default:
+                return 'inactive';
+        }
+    } else {
+        // Product transaction steps
+        switch (step) {
+            case 1: // Confirmation
+                if (['pending_join', 'waiting_confirmation'].includes(status)) return 'pending';
+                if (['waiting_payment', 'payment_confirmed', 'waiting_shipping', 'shipped', 'delivered', 'successful'].includes(status)) return 'completed';
+                return 'inactive';
+            case 2: // Payment
+                if (status === 'waiting_payment') return 'pending';
+                if (['payment_confirmed', 'waiting_shipping', 'shipped', 'delivered', 'successful'].includes(status)) return 'completed';
+                return 'inactive';
+            case 3: // Shipping
+                if (['waiting_shipping', 'payment_confirmed'].includes(status)) return 'pending';
+                if (['shipped', 'delivered', 'successful'].includes(status)) return 'completed';
+                return 'inactive';
+            case 4: // Delivery
+                if (['shipped', 'waiting_delivery_confirmation'].includes(status)) return 'pending';
+                if (['delivered', 'successful'].includes(status)) return 'completed';
+                return 'inactive';
+            default:
+                return 'inactive';
+        }
     }
 };
 
@@ -642,7 +674,7 @@ const getStatusIcon = (status) => {
 
                 <!-- Steps -->
                 <div class="space-y-6">
-                    <!-- Step 1: Confirmation -->
+                    <!-- Step 1: Confirmation (same for both) -->
                     <ConfirmationStep
                         :transaction="transaction"
                         :step-status="getStepStatus(1)"
@@ -652,7 +684,7 @@ const getStatusIcon = (status) => {
                         @transaction-updated="handleTransactionUpdated"
                     />
 
-                    <!-- Step 2: Payment -->
+                    <!-- Step 2: Payment (same for both) -->
                     <PaymentStep
                         :transaction="transaction"
                         :step-status="getStepStatus(2)"
@@ -661,26 +693,55 @@ const getStatusIcon = (status) => {
                         @toggle-expand="() => !isInDispute && toggleStepExpand(2)"
                     />
 
-                    <!-- Step 3: Shipping -->
-                    <ShippingStep
-                        :transaction="transaction"
-                        :step-status="getStepStatus(3)"
-                        :is-expanded="expandedSteps[3]"
-                        :is-in-dispute="isInDispute"
-                        @toggle-expand="() => !isInDispute && toggleStepExpand(3)"
-                        @transaction-updated="handleTransactionUpdated"
-                    />
+                    <!-- Service Transaction Steps -->
+                    <template v-if="isServiceTransaction">
+                        <!-- Step 3: Service Execution -->
+                        <ServiceExecutionStep
+                            :transaction="transaction"
+                            :step-status="getStepStatus(3)"
+                            :is-expanded="expandedSteps[3]"
+                            :is-in-dispute="isInDispute"
+                            @toggle-expand="() => !isInDispute && toggleStepExpand(3)"
+                            @transaction-updated="handleTransactionUpdated"
+                        />
 
-                    <!-- Step 4: Delivery -->
-                    <DeliveryStep
-                        :transaction="transaction"
-                        :step-status="getStepStatus(4)"
-                        :is-expanded="expandedSteps[4]"
-                        :is-in-dispute="isInDispute"
-                        @toggle-expand="() => !isInDispute && toggleStepExpand(4)"
-                        @transaction-updated="handleTransactionUpdated"
-                        @show-delivery-confirmation="showDeliveryConfirmation = true"
-                    />
+                        <!-- Step 4: Service Delivery Confirmation -->
+                        <DeliveryStep
+                            :transaction="transaction"
+                            :step-status="getStepStatus(4)"
+                            :is-expanded="expandedSteps[4]"
+                            :is-in-dispute="isInDispute"
+                            @toggle-expand="() => !isInDispute && toggleStepExpand(4)"
+                            @transaction-updated="handleTransactionUpdated"
+                            @show-delivery-confirmation="showDeliveryConfirmation = true"
+                            :is-service="true"
+                        />
+                    </template>
+
+                    <!-- Product Transaction Steps -->
+                    <template v-else>
+                        <!-- Step 3: Shipping -->
+                        <ShippingStep
+                            :transaction="transaction"
+                            :step-status="getStepStatus(3)"
+                            :is-expanded="expandedSteps[3]"
+                            :is-in-dispute="isInDispute"
+                            @toggle-expand="() => !isInDispute && toggleStepExpand(3)"
+                            @transaction-updated="handleTransactionUpdated"
+                        />
+
+                        <!-- Step 4: Delivery -->
+                        <DeliveryStep
+                            :transaction="transaction"
+                            :step-status="getStepStatus(4)"
+                            :is-expanded="expandedSteps[4]"
+                            :is-in-dispute="isInDispute"
+                            @toggle-expand="() => !isInDispute && toggleStepExpand(4)"
+                            @transaction-updated="handleTransactionUpdated"
+                            @show-delivery-confirmation="showDeliveryConfirmation = true"
+                            :is-service="false"
+                        />
+                    </template>
                 </div>
             </div>
         </div>

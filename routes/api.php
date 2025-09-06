@@ -33,6 +33,10 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/transactions/{referenceCode}', [TransactionController::class, 'apiShow'])->name('api.transactions.show');
     Route::get('/transactions/{referenceCode}/history', [TransactionController::class, 'getHistory'])->name('api.transactions.history');
     Route::post('/transactions/{referenceCode}/ship', [TransactionController::class, 'ship'])->name('transactions.ship');
+    
+    // Service transaction routes
+    Route::post('/transactions/{id}/mark-service-completed', [TransactionController::class, 'markServiceCompleted'])->name('api.transactions.mark-service-completed');
+    Route::post('/transactions/{id}/confirm-service-delivery', [TransactionController::class, 'confirmServiceDelivery'])->name('api.transactions.confirm-service-delivery');
 
     Route::get('/transaction-files/{path}', [TransactionController::class, 'downloadFile'])->name('api.transaction-files.download')->where('path', '.*');
 

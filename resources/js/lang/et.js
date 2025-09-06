@@ -848,6 +848,32 @@ export default {
             sellerDeliveryInstructions: "Palun oodake, kuni ostja kinnitab paki kättesaamist. Kui nad on tarne kinnitanud, viiakse tehing lõpule ja teie makse vabastatakse.",
             lastChanceToPost: "Viimane võimalus postitada:",
             recipientAddress: "Saaja aadress",
+            serviceExecution: {
+                title: "Teenuse täitmine",
+                inProgress: "Teenuse töö käib",
+                waitingClientConfirmation: "Ootan klienti kinnitust",
+                completed: "Teenus lõpetatud",
+                waitingStart: "Ootan teenuse alustamist",
+                servicePeriod: "Teenuse periood",
+                startDate: "Alustamise kuupäev",
+                deadline: "Tähtaeg",
+                timeRemaining: "Aeg jäänud",
+                serviceDetails: "Teenuse üksikasjad",
+                noDetails: "Teenuse üksikasjad puuduvad",
+                markCompleted: "Märgi teenus lõpetatud",
+                markCompletedHint: "Kliki see, kui olete teenuse töö lõpetanud",
+                confirmDelivery: "Kinnita teenus",
+                reportProblem: "Teata probleemist",
+                confirmDeliveryHint: "Vaata tööd ja kinnita, kui olete rahul",
+                markedCompleted: "Teenus märgistatud lõpetatuks",
+                deliveryConfirmed: "Teenuse kinnitamine",
+                markCompletedError: "Teenuse lõpetamise märgistamine ebaõnnestus",
+                confirmDeliveryError: "Teenuse kinnitamise ebaõnnestus",
+                overdue: "Aegunud",
+                oneDayRemaining: "1 päev jäänud",
+                daysRemaining: "{days} päeva jäänud",
+                weeksRemaining: "{weeks} nädalat jäänud"
+            },
             iSent: "Saatsin",
             noDeliveryAddress: "Tarneaadress pole saadaval",
             shippingCompany: "Saatmisfirma",
@@ -1123,7 +1149,13 @@ export default {
             waitingConfirmation: "Kinnituse ootel",
             waiting_payment: "Ostja makse",
             payment_confirmed: "Makse kinnitatud",
-            waiting_shipping: "Müüja saadab"
+            waiting_shipping: "Müüja saadab",
+            // Service transaction statuses
+            serviceInProgress: "Teenus käib",
+            waitingServiceCompletion: "Teenus ootab lõpetamist",
+            serviceCompleted: "Teenus lõpetatud",
+            clientPayment: "Klient maksub",
+            serviceStarted: "Teenus alustatud"
         },
         productInfo: "Tooteinfo",
         productName: "Toote nimi",
@@ -1134,7 +1166,9 @@ export default {
         role: {
             title: "Tehingu tüüp",
             buyer: "Ostja",
-            seller: "Müüja"
+            seller: "Müüja",
+            client: "Klient",
+            serviceProvider: "Teenuspakkuja"
         },
         waitingForYou: "Ootan teid",
         joinToComplete: "Liitu tehingu lõpuleviimiseks",
@@ -1162,14 +1196,23 @@ export default {
         showingResults: "Näitan {from}-{to} tulemust {total}-st",
         tabs: {
             product: "Toode",
+            service: "Teenus",
             parties: "Osapooled",
-            delivery: "Tarne"
+            delivery: "Tarne",
+            details: "Täpsemad teave"
+        },
+        type: {
+            product: "Toode",
+            service: "Teenus",
+            productDescription: "Osta või müü vahendusega kaitstud füüsilisi esemed",
+            serviceDescription: "Hire töötajaid või pakuta teenuseid etappide alusel maksmisega"
         },
         joinConfirmationText: "Selle tehinguga liitudes nõustute tingimustega. Pärast liitumist saate vestelda teise osapoolega ja tehinguga jätkata.",
         confirm: "Kinnita",
         cancel: "Tühista",
         create: {
             title: "Loo uus tehing",
+            selectType: "Vali tehingu tüüp",
             product: {
                 title: "Pealkiri",
                 titleDescription: "Palun täpsustage toote pealkiri.",
@@ -1183,10 +1226,26 @@ export default {
                 price: "Hind",
                 priceDescription: "Palun täpsustage toote hind."
             },
+            service: {
+                title: "Pealkiri",
+                titleDescription: "Palun täpsustage teenuse pealkiri.",
+                category: "Kategooria",
+                categoryDescription: "Palun täpsustage teenuse kategooria tüüp.",
+                price: "Hind",
+                priceDescription: "Palun täpsustage teenuse hind.",
+                startDate: "Alustamise kuupäev",
+                startDateDescription: "Millal peaks teenus tööle alanema?",
+                deadline: "Tähtaeg",
+                deadlineDescription: "Millal peaks teenus lõpetama?",
+                description: "Teenuse kirjeldus",
+                descriptionDescription: "Kirjelda teenuse nõuded üksikasjalikult (teenuste jaoks)"
+            },
             parties: {
                 myRole: "Minu roll",
                 buyer: "Ostja",
                 seller: "Müüja",
+                client: "Klient",
+                serviceProvider: "Teenuspakkuja",
                 addBuyer: "Lisa ostja",
                 addSeller: "Lisa müüja",
                 selectParty: "Palun valige tehingu jaoks {role}",
@@ -1269,7 +1328,7 @@ export default {
                 chat: "Vestlus"
             }
         },
-        type: "Tüüp",
+        // type: "Tüüp",
         buy: "Osta",
         sell: "Müü",
         createdDate: "Loomise kuupäev",

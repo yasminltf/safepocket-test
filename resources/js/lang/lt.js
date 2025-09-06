@@ -1273,7 +1273,7 @@ export default {
                 chat: "Pokalbiai"
             }
         },
-        type: "Tipas",
+        // type: "Tipas",
         buy: "Pirkti",
         sell: "Parduoti",
         createdDate: "Sukūrimo data",

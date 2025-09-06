@@ -11,6 +11,10 @@ const props = defineProps({
         default: () => ({
             category: null
         })
+    },
+    transactionType: {
+        type: String,
+        default: 'product'
     }
 });
 
@@ -29,12 +33,21 @@ const categories = ref([]);
 
 const fetchCategories = async () => {
     loading.value = true;
-    const response = await axios.get('/api/categories');
+    const response = await axios.get('/api/categories', {
+        params: {
+            type: props.transactionType
+        }
+    });
     categories.value = response.data;
     loading.value = false;
 };
 
 fetchCategories();
+
+// Re-fetch categories when transaction type changes
+watch(() => props.transactionType, () => {
+    fetchCategories();
+});
 
 const filteredCategories = computed(() => {
     if (!searchQuery.value) return categories.value;

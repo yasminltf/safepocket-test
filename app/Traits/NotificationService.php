@@ -609,6 +609,223 @@ trait NotificationService
     }
 
     /**
+     * Create a service completed notification (when service provider marks service as completed)
+     */
+    public function createServiceCompletedNotification(User $client, Transaction $transaction): Notification
+    {
+        $serviceProvider = $transaction->seller;
+        
+        return $this->createNotification($client, [
+            'type' => Notification::TYPE_TRANSACTION_SUCCESS,
+            'title' => 'Service Completed',
+            'message' => "{$serviceProvider->name} has marked the service as completed for transaction #{$transaction->reference_code}. Please review the work and confirm if you're satisfied.",
+            'icon' => 'tick-circle',
+            'action_buttons' => [
+                [
+                    'text' => 'Review & Confirm',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary',
+                    'icon' => 'eye'
+                ]
+            ],
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'service_provider_name' => $serviceProvider->name,
+                'service_provider_id' => $serviceProvider->id,
+                'service_provider_avatar' => $serviceProvider->avatar,
+                'service_title' => $transaction->product->title,
+                'service_deadline' => $transaction->service_deadline
+            ]
+        ]);
+    }
+
+    /**
+     * Create a service delivery confirmed notification (when client confirms service completion)
+     */
+    public function createServiceDeliveryConfirmedNotification(User $serviceProvider, Transaction $transaction): Notification
+    {
+        $client = $transaction->buyer;
+        
+        return $this->createNotification($serviceProvider, [
+            'type' => Notification::TYPE_TRANSACTION_SUCCESS,
+            'title' => 'Service Delivery Confirmed',
+            'message' => "{$client->name} has confirmed the service delivery for transaction #{$transaction->reference_code}. Payment will be released to your wallet.",
+            'icon' => 'tick-circle',
+            'action_buttons' => [
+                [
+                    'text' => 'View Transaction',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary',
+                    'icon' => 'eye'
+                ],
+                [
+                    'text' => 'Leave Review',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'secondary',
+                    'icon' => 'star-3'
+                ]
+            ],
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'client_name' => $client->name,
+                'client_id' => $client->id,
+                'client_avatar' => $client->avatar,
+                'service_title' => $transaction->product->title
+            ]
+        ]);
+    }
+
+    /**
+     * Create a service request notification (when service transaction is created)
+     */
+    public function createServiceRequestNotification(User $recipient, Transaction $transaction, $confirmation_deadline = null): Notification
+    {
+        $creator = $transaction->creator;
+        $deadlineText = $confirmation_deadline ? $confirmation_deadline->diffForHumans() : '48 hours';
+        $creatorRole = $transaction->buyer_id === $creator->id ? 'client' : 'service provider';
+        $recipientRole = $transaction->buyer_id === $recipient->id ? 'client' : 'service provider';
+        
+        $message = $creatorRole === 'client' 
+            ? "{$creator->name} wants to hire you for {$transaction->product->title}. Please confirm within {$deadlineText}."
+            : "{$creator->name} wants to provide {$transaction->product->title} service for you. Please confirm within {$deadlineText}.";
+        
+        return $this->createNotification($recipient, [
+            'type' => Notification::TYPE_TRANSACTION_REQUEST,
+            'title' => 'New Service Request',
+            'message' => $message,
+            'icon' => 'briefcase',
+            'action_buttons' => [
+                [
+                    'text' => 'View Details',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary',
+                    'icon' => 'eye'
+                ]
+            ],
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'creator_name' => $creator->name,
+                'creator_id' => $creator->id,
+                'creator_avatar' => $creator->avatar,
+                'service_title' => $transaction->product->title,
+                'service_price' => $transaction->product->price,
+                'service_start_date' => $transaction->service_start_date,
+                'service_deadline' => $transaction->service_deadline,
+                'confirmation_deadline' => $confirmation_deadline,
+                'creator_role' => $creatorRole,
+                'recipient_role' => $recipientRole
+            ]
+        ]);
+    }
+
+    /**
+     * Create a service payment notification for service transactions
+     */
+    public function createServicePaymentNotification(User $client, Transaction $transaction, $paymentBreakdown = null): Notification
+    {
+        $serviceProvider = $transaction->seller;
+        
+        // Use payment breakdown if provided, otherwise calculate it
+        if (!$paymentBreakdown) {
+            $commissionService = new CommissionService();
+            $paymentBreakdown = $commissionService->calculatePaymentBreakdown($transaction, $client);
+        }
+        
+        $totalAmount = number_format($paymentBreakdown['total'], 2);
+        
+        return $this->createNotification($client, [
+            'type' => Notification::TYPE_PAYMENT_SUCCESS,
+            'title' => 'Service Payment Processed',
+            'message' => "€{$totalAmount} has been deducted from your wallet for service transaction #{$transaction->reference_code}. {$serviceProvider->name} can now start working on your service.",
+            'icon' => 'Wallet',
+            'action_buttons' => [
+                [
+                    'text' => 'View Service',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary',
+                    'icon' => 'eye'
+                ]
+            ],
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'service_provider_name' => $serviceProvider->name,
+                'service_provider_id' => $serviceProvider->id,
+                'service_provider_avatar' => $serviceProvider->avatar,
+                'service_title' => $transaction->product->title,
+                'amount' => $totalAmount,
+                'payment_method' => 'wallet',
+                'payment_breakdown' => $paymentBreakdown,
+                'payment_completed' => true,
+                'service_start_date' => $transaction->service_start_date,
+                'service_deadline' => $transaction->service_deadline
+            ]
+        ]);
+    }
+
+    /**
+     * Create a service payment received notification for service provider
+     */
+    public function createServicePaymentReceivedNotification(User $serviceProvider, Transaction $transaction, $paymentBreakdown = null): Notification
+    {
+        $client = $transaction->buyer;
+        
+        // Use payment breakdown if provided, otherwise calculate it
+        if (!$paymentBreakdown) {
+            $commissionService = new CommissionService();
+            $paymentBreakdown = $commissionService->calculatePaymentBreakdown($transaction, $client);
+        }
+        
+        $totalPaid = number_format($paymentBreakdown['total'], 2);
+        $serviceProviderAmount = number_format($paymentBreakdown['productPrice'] - $paymentBreakdown['sellerCommission'], 2);
+        
+        return $this->createNotification($serviceProvider, [
+            'type' => Notification::TYPE_PAYMENT_SUCCESS,
+            'title' => 'Service Payment Received',
+            'message' => "{$client->name} has paid €{$totalPaid} for service transaction #{$transaction->reference_code}. You can now start working on the service. Payment will be released after client confirmation.",
+            'icon' => 'Wallet',
+            'action_buttons' => [
+                [
+                    'text' => 'Start Service',
+                    'action' => 'navigate',
+                    'route' => 'transaction.show',
+                    'params' => ['referenceCode' => $transaction->reference_code],
+                    'style' => 'primary',
+                    'icon' => 'briefcase'
+                ]
+            ],
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'client_name' => $client->name,
+                'client_id' => $client->id,
+                'client_avatar' => $client->avatar,
+                'service_title' => $transaction->product->title,
+                'amount' => $totalPaid,
+                'service_provider_amount' => $serviceProviderAmount,
+                'payment_method' => 'wallet',
+                'payment_breakdown' => $paymentBreakdown,
+                'payment_completed' => true,
+                'service_start_date' => $transaction->service_start_date,
+                'service_deadline' => $transaction->service_deadline
+            ]
+        ]);
+    }
+
+    /**
      * Base method to create a notification
      */
     protected function createNotification(User $user, array $data): Notification

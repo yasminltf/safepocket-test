@@ -144,73 +144,98 @@ class TransactionController extends Controller
                 $productData = $request->has('product') ? json_decode($request->input('product'), true) : $request->input('product', []);
                 $partiesData = $request->has('parties') ? json_decode($request->input('parties'), true) : $request->input('parties', []);
                 $deliveryData = $request->has('delivery') ? json_decode($request->input('delivery'), true) : $request->input('delivery', []);
+                $serviceData = $request->has('service') ? json_decode($request->input('service'), true) : $request->input('service', []);
 
                 // Merge data back into request for validation
                 $request->merge([
                     'product' => $productData,
                     'parties' => $partiesData,
                     'delivery' => $deliveryData,
+                    'service' => $serviceData,
                 ]);
             }
 
-            // Validate the incoming request
-            $validated = $request->validate([
+            // Determine transaction type from request
+            $transactionType = $request->input('product.transactionType', 'product');
+            
+            // Base validation rules
+            $validationRules = [
+                'product.transactionType' => 'required|in:product,service',
                 'product.categoryId' => 'required|exists:categories,id',
                 'product.title' => 'required|string|max:255',
-                'product.condition' => 'required|in:new,used',
                 'product.price' => 'required|numeric|min:0.01',
-                'product.productLink' => 'nullable|url',
                 'parties.role' => 'required|in:buyer,seller',
                 'parties.isPublic' => 'required|boolean',
                 'parties.buyer.id' => 'nullable|exists:users,id',
                 'parties.seller.id' => 'nullable|exists:users,id',
-                // Address can be either a string or an object with address details
-                'delivery.address' => 'nullable', // Made optional for public transactions created by sellers
-                'delivery.address.id' => 'nullable|exists:addresses,id',
-                'delivery.address.title' => 'nullable|string',
-                'delivery.address.recipient' => 'nullable|string',
-                'delivery.address.phone' => 'nullable|string',
-                'delivery.address.street_line' => 'nullable|string',
-                'delivery.address.city' => 'nullable|string',
-                'delivery.address.state' => 'nullable|string',
-                'delivery.address.zip' => 'nullable|string',
-                'delivery.address.country' => [
-                    'nullable',
-                    'string',
-                    function ($attribute, $value, $fail) {
-                        if ($value && !\App\Models\Country::where('id', $value)->where('is_active', true)->exists()) {
-                            $fail('The selected country is not available for delivery.');
-                        }
-                    },
-                ],
-                'delivery.shipping.provider.id' => 'required|exists:shipping_companies,id',
-                'delivery.shipping.payer' => 'required|in:buyer,seller',
-                'delivery.shipping.timeToPost' => 'required|string',
-                'delivery.timeToConfirm' => 'nullable|string', // Made optional for public transactions
-                'delivery.paymentDeadline' => 'required|string', // Required for both buyer and seller
-                'delivery.description' => 'nullable|string',
+                'delivery.paymentDeadline' => 'required|string', // Required for both transaction types
                 'files.*' => 'nullable|file|max:5120', // 5MB max per file
-            ]);
+            ];
 
-            // Custom validation: timeToConfirm is required for non-public transactions
-            if (!$validated['parties']['isPublic'] && empty($validated['delivery']['timeToConfirm'])) {
-                if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => 'Time to confirm is required for private transactions.'], 422);
-                }
-                return back()->withErrors([
-                    'general' => 'Time to confirm is required for private transactions.'
+            // Add product-specific validation rules
+            if ($transactionType === 'product') {
+                $validationRules = array_merge($validationRules, [
+                    'product.condition' => 'required|in:new,used',
+                    'product.productLink' => 'nullable|url',
+                    // Address can be either a string or an object with address details
+                    'delivery.address' => 'nullable', // Made optional for public transactions created by sellers
+                    'delivery.address.id' => 'nullable|exists:addresses,id',
+                    'delivery.address.title' => 'nullable|string',
+                    'delivery.address.recipient' => 'nullable|string',
+                    'delivery.address.phone' => 'nullable|string',
+                    'delivery.address.street_line' => 'nullable|string',
+                    'delivery.address.city' => 'nullable|string',
+                    'delivery.address.state' => 'nullable|string',
+                    'delivery.address.zip' => 'nullable|string',
+                    'delivery.address.country' => [
+                        'nullable',
+                        'string',
+                        function ($attribute, $value, $fail) {
+                            if ($value && !\App\Models\Country::where('id', $value)->where('is_active', true)->exists()) {
+                                $fail('The selected country is not available for delivery.');
+                            }
+                        },
+                    ],
+                    'delivery.shipping.provider.id' => 'required|exists:shipping_companies,id',
+                    'delivery.shipping.payer' => 'required|in:buyer,seller',
+                    'delivery.shipping.timeToPost' => 'required|string',
+                    'delivery.timeToConfirm' => 'nullable|string', // Made optional for public transactions
+                    'delivery.description' => 'nullable|string',
+                ]);
+            } else {
+                // Service-specific validation rules
+                $validationRules = array_merge($validationRules, [
+                    'service.startDate' => 'required|date|after_or_equal:today',
+                    'service.deadline' => 'required|date|after:service.startDate',
+                    'service.description' => 'required|string|min:10', // Required for services
                 ]);
             }
 
-            // Custom validation: delivery address is required for private transactions and public transactions created by buyers
-            $addressRequired = !$validated['parties']['isPublic'] || $validated['parties']['role'] === 'buyer';
-            if ($addressRequired && empty($validated['delivery']['address'])) {
-                if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => 'Delivery address is required.'], 422);
+            // Validate the incoming request
+            $validated = $request->validate($validationRules);
+
+            // Custom validation for product transactions
+            if ($transactionType === 'product') {
+                // timeToConfirm is required for non-public product transactions
+                if (!$validated['parties']['isPublic'] && empty($validated['delivery']['timeToConfirm'])) {
+                    if ($request->expectsJson()) {
+                        return response()->json(['success' => false, 'message' => 'Time to confirm is required for private transactions.'], 422);
+                    }
+                    return back()->withErrors([
+                        'general' => 'Time to confirm is required for private transactions.'
+                    ]);
                 }
-                return back()->withErrors([
-                    'general' => 'Delivery address is required.'
-                ]);
+
+                // delivery address is required for private transactions and public transactions created by buyers
+                $addressRequired = !$validated['parties']['isPublic'] || $validated['parties']['role'] === 'buyer';
+                if ($addressRequired && empty($validated['delivery']['address'])) {
+                    if ($request->expectsJson()) {
+                        return response()->json(['success' => false, 'message' => 'Delivery address is required.'], 422);
+                    }
+                    return back()->withErrors([
+                        'general' => 'Delivery address is required.'
+                    ]);
+                }
             }
 
             // Payment deadline is required for both buyer and seller
@@ -263,37 +288,57 @@ class TransactionController extends Controller
                 }
             }
 
-            // Create product first (without transaction_id)
-            $product = \App\Models\Product::create([
+            // Create product/service record first (without transaction_id)
+            $productData = [
                 'category_id' => $validated['product']['categoryId'],
                 'title' => $validated['product']['title'],
-                'condition' => $validated['product']['condition'],
                 'price' => $validated['product']['price'],
-                'link' => $validated['product']['productLink'] ?? null,
-                'description' => $validated['delivery']['description'] ?? null,
                 'is_active' => true,
-            ]);
+            ];
 
-            // Convert time strings to hours
-            $timeToPostHours = $this->convertTimeToHours($validated['delivery']['shipping']['timeToPost']);
-
-            // For public transactions, hardcode confirmation deadline to 1 week (168 hours)
-            if ($validated['parties']['isPublic']) {
-                $timeToConfirmHours = 168; // 1 week = 7 days * 24 hours
-                Log::info('Using hardcoded 1 week confirmation deadline for public transaction');
+            // Add transaction type specific fields
+            if ($transactionType === 'product') {
+                $productData['condition'] = $validated['product']['condition'];
+                $productData['link'] = $validated['product']['productLink'] ?? null;
+                $productData['description'] = $validated['delivery']['description'] ?? null;
             } else {
-                $timeToConfirmHours = $this->convertTimeToHours($validated['delivery']['timeToConfirm']);
+                // For services, use the service description
+                $productData['condition'] = 'new'; // Default for services
+                $productData['link'] = null; // Services don't have product links
+                $productData['description'] = $validated['service']['description'] ?? null;
+            }
+
+            $product = \App\Models\Product::create($productData);
+
+            // Convert time strings to hours - different logic for product vs service
+            $timeToPostHours = null;
+            $timeToConfirmHours = null;
+            
+            if ($transactionType === 'product') {
+                $timeToPostHours = $this->convertTimeToHours($validated['delivery']['shipping']['timeToPost']);
+                
+                // For public transactions, hardcode confirmation deadline to 1 week (168 hours)
+                if ($validated['parties']['isPublic']) {
+                    $timeToConfirmHours = 168; // 1 week = 7 days * 24 hours
+                    Log::info('Using hardcoded 1 week confirmation deadline for public transaction');
+                } else {
+                    $timeToConfirmHours = $this->convertTimeToHours($validated['delivery']['timeToConfirm']);
+                }
+            } else {
+                // For services, we don't use shipping times but we do use confirmation time
+                $timeToPostHours = 0; // Not applicable for services
+                $timeToConfirmHours = 168; // Default 1 week for service confirmation
             }
 
             // Convert payment deadline to hours (required for both buyer and seller)
             $paymentDeadlineHours = $this->convertTimeToHours($validated['delivery']['paymentDeadline']);
 
-            // Process address - handle both string and object formats, or null for public transactions created by sellers
-            $deliveryAddress = $validated['delivery']['address'] ?? null;
+            // Process address - only for product transactions
+            $deliveryAddress = ($transactionType === 'product') ? ($validated['delivery']['address'] ?? null) : null;
             $addressData = null;
             $formattedAddress = '';
 
-            if ($deliveryAddress === null) {
+            if ($deliveryAddress === null || $transactionType === 'service') {
                 // No address provided (public transaction created by seller)
                 $formattedAddress = '';
                 Log::info('No delivery address provided for public transaction created by seller');
@@ -357,24 +402,39 @@ class TransactionController extends Controller
             // Get discount percentages for users
             $discountPercentages = CommissionService::getDiscountPercentagesForUsers($buyerId, $sellerId);
 
-            // Create transaction
-            $transaction = \App\Models\Transaction::create([
+            // Create transaction with service-specific fields
+            $transactionData = [
                 'buyer_id' => $buyerId,
                 'seller_id' => $sellerId,
                 'created_by_user_id' => $user->id,
                 'product_id' => $product->id,
                 'type' => $validated['parties']['isPublic'] ? 'public' : 'private',
+                'transaction_type' => $transactionType,
                 'status' => $buyerId && $sellerId ? \App\TransactionStatus::WAITING_CONFIRMATION->value : \App\TransactionStatus::PENDING->value,
                 'delivery_address' => $formattedAddress,
-                'shipping_company_id' => $validated['delivery']['shipping']['provider']['id'],
-                'shipping_cost_on' => $validated['delivery']['shipping']['payer'],
-                'shipping_time' => $timeToPostHours,
                 'offer_deadline' => $timeToConfirmHours,
                 'confirmation_deadline' => $confirmationDeadline,
                 'payment_deadline' => $paymentDeadline,
                 'buyer_discount_percent' => $discountPercentages['buyer'],
                 'seller_discount_percent' => $discountPercentages['seller'],
-            ]);
+            ];
+
+            // Add product-specific fields
+            if ($transactionType === 'product') {
+                $transactionData['shipping_company_id'] = $validated['delivery']['shipping']['provider']['id'];
+                $transactionData['shipping_cost_on'] = $validated['delivery']['shipping']['payer'];
+                $transactionData['shipping_time'] = $timeToPostHours;
+            } else {
+                // Add service-specific fields
+                $transactionData['service_start_date'] = $validated['service']['startDate'];
+                $transactionData['service_deadline'] = $validated['service']['deadline'];
+                $transactionData['service_details'] = $validated['service']['description'];
+                $transactionData['shipping_company_id'] = null;
+                $transactionData['shipping_cost_on'] = 'buyer'; // Default value
+                $transactionData['shipping_time'] = 0;
+            }
+
+            $transaction = \App\Models\Transaction::create($transactionData);
 
             // Create deadlines using the new service
             $deadlineData = [];
@@ -383,14 +443,27 @@ class TransactionController extends Controller
             if ($validated['parties']['isPublic']) {
                 $deadlineData['confirmation'] = '168h'; // 1 week for public transactions
             } else {
-                $deadlineData['confirmation'] = $validated['delivery']['timeToConfirm'];
+                if ($transactionType === 'product') {
+                    $deadlineData['confirmation'] = $validated['delivery']['timeToConfirm'];
+                } else {
+                    $deadlineData['confirmation'] = '168h'; // Default 1 week for services
+                }
             }
 
-            // Add payment deadline (required for both buyer and seller)
+            // Add payment deadline (required for both transaction types)
             $deadlineData['payment'] = $validated['delivery']['paymentDeadline'];
 
-            // Add shipping deadline
-            $deadlineData['shipping'] = $validated['delivery']['shipping']['timeToPost'];
+            // Add type-specific deadlines
+            if ($transactionType === 'product') {
+                // Add shipping deadline for products
+                $deadlineData['shipping'] = $validated['delivery']['shipping']['timeToPost'];
+            } else {
+                // Add service deadline for services (calculated from start date to deadline)
+                $startDate = \Carbon\Carbon::parse($validated['service']['startDate']);
+                $endDate = \Carbon\Carbon::parse($validated['service']['deadline']);
+                $serviceDurationHours = $startDate->diffInHours($endDate);
+                $deadlineData['service'] = $serviceDurationHours . 'h';
+            }
 
             // Create all deadlines
             \App\TransactionDeadlineService::createDeadlines($transaction, $deadlineData);
@@ -406,8 +479,8 @@ class TransactionController extends Controller
             // Record transaction creation in history
             TransactionHistoryService::recordCreated($transaction, $user, $request);
 
-            // Create delivery details if we have address data
-            if ($addressData) {
+            // Create delivery details if we have address data (product transactions only)
+            if ($addressData && $transactionType === 'product') {
                 \App\Models\TransactionDeliveryDetails::create([
                     'transaction_id' => $transaction->id,
                     'recipient_name' => $addressData['recipient_name'],
@@ -430,8 +503,9 @@ class TransactionController extends Controller
             // Store uploaded files metadata (you might want to create a separate files table)
             if (!empty($uploadedFiles)) {
                 // For now, store in product description or create a separate table
+                $currentDescription = $product->description ?? '';
                 $product->update([
-                    'description' => $validated['delivery']['description'] . "\n\nFiles: " . json_encode($uploadedFiles)
+                    'description' => $currentDescription . "\n\nFiles: " . json_encode($uploadedFiles)
                 ]);
             }
 
@@ -3842,6 +3916,134 @@ class TransactionController extends Controller
                 'callback_data' => $request->all()
             ]);
             return response()->json(['success' => false, 'error' => 'Callback processing failed'], 500);
+        }
+    }
+
+    /**
+     * Mark service as completed by service provider
+     */
+    public function markServiceCompleted(Request $request, $id)
+    {
+        try {
+            $transaction = \App\Models\Transaction::findOrFail($id);
+            $user = Auth::user();
+
+            // Check if user is the service provider
+            if ($transaction->seller_id !== $user->id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Only the service provider can mark the service as completed.'
+                ], 403);
+            }
+
+            // Check if transaction is a service transaction
+            if ($transaction->transaction_type !== 'service') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This action is only available for service transactions.'
+                ], 400);
+            }
+
+            // Check if transaction is in correct status
+            if (!in_array($transaction->status, [\App\TransactionStatus::ACCEPTED->value, \App\ServiceTransactionStatus::IN_PROGRESS->value])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Service can only be marked as completed when it is in progress.'
+                ], 400);
+            }
+
+            // Update transaction status
+            $transaction->status = \App\ServiceTransactionStatus::COMPLETED->value;
+            $transaction->save();
+
+            // Record in transaction history
+            \App\Services\TransactionHistoryService::recordServiceCompleted($transaction, $user);
+
+            // Send notification to client
+            $client = $transaction->buyer;
+            if ($client) {
+                // You can add notification logic here
+                // NotificationService::sendServiceCompletedNotification($client, $transaction);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Service marked as completed successfully.',
+                'transaction' => $transaction->fresh()->load(['buyer', 'seller', 'product', 'product.category'])
+            ]);
+
+        } catch (\Exception $e) {
+            \Log::error('Error marking service as completed: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while marking the service as completed.'
+            ], 500);
+        }
+    }
+
+    /**
+     * Confirm service delivery by client
+     */
+    public function confirmServiceDelivery(Request $request, $id)
+    {
+        try {
+            $transaction = \App\Models\Transaction::findOrFail($id);
+            $user = Auth::user();
+
+            // Check if user is the client
+            if ($transaction->buyer_id !== $user->id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Only the client can confirm service delivery.'
+                ], 403);
+            }
+
+            // Check if transaction is a service transaction
+            if ($transaction->transaction_type !== 'service') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This action is only available for service transactions.'
+                ], 400);
+            }
+
+            // Check if transaction is in correct status
+            if ($transaction->status !== \App\ServiceTransactionStatus::COMPLETED->value) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Service delivery can only be confirmed when the service is completed.'
+                ], 400);
+            }
+
+            // Update transaction status to successful
+            $transaction->status = \App\ServiceTransactionStatus::SUCCESSFUL->value;
+            $transaction->save();
+
+            // Process payment to service provider (using existing payment logic)
+            // For now, we'll use the same payment processing as products
+            // This should be handled by the existing commission and fee system
+
+            // Record in transaction history
+            \App\Services\TransactionHistoryService::recordServiceDeliveryConfirmed($transaction, $user);
+
+            // Send notification to service provider
+            $serviceProvider = $transaction->seller;
+            if ($serviceProvider) {
+                // You can add notification logic here
+                // NotificationService::sendServicePaymentReleasedNotification($serviceProvider, $transaction);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Service delivery confirmed successfully.',
+                'transaction' => $transaction->fresh()->load(['buyer', 'seller', 'product', 'product.category'])
+            ]);
+
+        } catch (\Exception $e) {
+            \Log::error('Error confirming service delivery: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while confirming service delivery.'
+            ], 500);
         }
     }
 }

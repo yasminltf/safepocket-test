@@ -7,7 +7,7 @@ use App\TransactionStatus;
 
 class Transaction extends Model
 {
-    protected $fillable = ['buyer_id', 'seller_id', 'created_by_user_id', 'product_id', 'type', 'status', 'delivery_address', 'shipping_company_id', 'shipping_cost_on', 'shipping_time', 'offer_deadline', 'tracking_number', 'buyer_confirmed_at', 'seller_confirmed_at', 'confirmation_deadline', 'payment_deadline', 'payment_completed_at', 'reference_code', 'buyer_discount_percent', 'seller_discount_percent'];
+    protected $fillable = ['buyer_id', 'seller_id', 'created_by_user_id', 'product_id', 'type', 'transaction_type', 'status', 'delivery_address', 'shipping_company_id', 'shipping_cost_on', 'shipping_time', 'offer_deadline', 'tracking_number', 'buyer_confirmed_at', 'seller_confirmed_at', 'confirmation_deadline', 'payment_deadline', 'payment_completed_at', 'reference_code', 'buyer_discount_percent', 'seller_discount_percent', 'service_start_date', 'service_deadline', 'service_details'];
 
     protected $casts = [
         'buyer_confirmed_at' => 'datetime',
@@ -17,6 +17,8 @@ class Transaction extends Model
         'payment_completed_at' => 'datetime',
         'buyer_discount_percent' => 'decimal:2',
         'seller_discount_percent' => 'decimal:2',
+        'service_start_date' => 'date',
+        'service_deadline' => 'date',
     ];
 
     public function product()
@@ -164,6 +166,46 @@ class Transaction extends Model
             return $this->buyer;
         }
         return null;
+    }
+
+    /**
+     * Check if this is a service transaction
+     */
+    public function isServiceTransaction(): bool
+    {
+        return $this->transaction_type === 'service';
+    }
+
+    /**
+     * Check if this is a product transaction
+     */
+    public function isProductTransaction(): bool
+    {
+        return $this->transaction_type === 'product';
+    }
+
+    /**
+     * Get the client (buyer in service transactions)
+     */
+    public function client()
+    {
+        return $this->buyer();
+    }
+
+    /**
+     * Get the service provider (seller in service transactions)
+     */
+    public function serviceProvider()
+    {
+        return $this->seller();
+    }
+
+    /**
+     * Get service deadline for this transaction
+     */
+    public function serviceDeadline()
+    {
+        return $this->deadline('service');
     }
 
     /**

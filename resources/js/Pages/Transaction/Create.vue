@@ -11,6 +11,9 @@ import ShippingPopup from '@/Components/Popups/Transaction/ShippingPopup.vue';
 import TimeToConfirmPopup from '@/Components/Popups/Transaction/TimeToConfirmPopup.vue';
 import PaymentDeadlinePopup from '@/Components/Popups/Transaction/PaymentDeadlinePopup.vue';
 import DescriptionPopup from '@/Components/Popups/Transaction/DescriptionPopup.vue';
+import ServiceStartDatePopup from '@/Components/Popups/Transaction/ServiceStartDatePopup.vue';
+import ServiceDeadlinePopup from '@/Components/Popups/Transaction/ServiceDeadlinePopup.vue';
+import ServiceDescriptionPopup from '@/Components/Popups/Transaction/ServiceDescriptionPopup.vue';
 import OnboardingTour from '@/Components/OnboardingTour.vue';
 import { router } from '@inertiajs/vue3';
 import axios from 'axios';
@@ -26,14 +29,28 @@ const props = defineProps({
     originalTransaction: String
 });
 
-const steps = [
-    { id: 'product', name: t('transaction.tabs.product'), icon: 'box-tick' },
-    { id: 'parties', name: t('transaction.tabs.parties'), icon: 'profile-2user' },
-    { id: 'delivery', name: t('transaction.tabs.delivery'), icon: 'truck-time' }
-];
+// Dynamic steps based on transaction type
+const steps = computed(() => {
+    const transactionType = productData.value.transactionType || 'product';
+    
+    if (transactionType === 'service') {
+        return [
+            { id: 'service', name: t('transaction.tabs.service'), icon: 'briefcase' },
+            { id: 'parties', name: t('transaction.tabs.parties'), icon: 'profile-2user' },
+            { id: 'details', name: t('transaction.tabs.details'), icon: 'document-text' }
+        ];
+    } else {
+        return [
+            { id: 'product', name: t('transaction.tabs.product'), icon: 'box-tick' },
+            { id: 'parties', name: t('transaction.tabs.parties'), icon: 'profile-2user' },
+            { id: 'delivery', name: t('transaction.tabs.delivery'), icon: 'truck-time' }
+        ];
+    }
+});
 
 const currentStep = ref('product');
 const productData = ref({
+    transactionType: props.form_data?.transactionType ?? 'product',
     categoryName: props.form_data?.categoryName ?? '',
     categoryId: props.form_data?.categoryId ?? '',
     title: props.form_data?.name ?? '',
@@ -63,11 +80,21 @@ const deliveryData = ref({
     files: []
 });
 
+// Service-specific data
+const serviceData = ref({
+    startDate: props.form_data?.serviceStartDate ?? null,
+    deadline: props.form_data?.serviceDeadline ?? null,
+    description: props.form_data?.serviceDetails ?? '',
+    files: []
+});
+
 // Add validation state tracking
 const validationErrors = ref({
     product: {},
+    service: {},
     parties: {},
-    delivery: {}
+    delivery: {},
+    details: {}
 });
 
 const isCurrentStep = (step) => currentStep.value === step;
@@ -95,6 +122,24 @@ const validateProductStep = () => {
     }
 
     validationErrors.value.product = errors;
+    return Object.keys(errors).length === 0;
+};
+
+// Service validation
+const validateServiceStep = () => {
+    const errors = {};
+
+    if (!productData.value.categoryId) {
+        errors.category = true;
+    }
+    if (!productData.value.title) {
+        errors.title = true;
+    }
+    if (!productData.value.price) {
+        errors.price = true;
+    }
+
+    validationErrors.value.service = errors;
     return Object.keys(errors).length === 0;
 };
 
@@ -157,9 +202,39 @@ const validateDeliveryStep = () => {
     return Object.keys(errors).length === 0;
 };
 
+// Service details validation (for service transactions)
+const validateDetailsStep = () => {
+    const errors = {};
+
+    if (!serviceData.value.startDate) {
+        errors.startDate = true;
+    }
+
+    if (!serviceData.value.deadline) {
+        errors.deadline = true;
+    }
+
+    // Service description is required for service transactions
+    if (!serviceData.value.description) {
+        errors.description = true;
+    }
+
+    // Payment deadline is still required for service transactions
+    if (!deliveryData.value.paymentDeadline) {
+        errors.paymentDeadline = true;
+    }
+
+    validationErrors.value.details = errors;
+    return Object.keys(errors).length === 0;
+};
+
 const canProceed = computed(() => {
     switch (currentStep.value) {
         case 'product':
+            return productData.value.categoryId &&
+                   productData.value.title &&
+                   productData.value.price;
+        case 'service':
             return productData.value.categoryId &&
                    productData.value.title &&
                    productData.value.price;
@@ -179,6 +254,12 @@ const canProceed = computed(() => {
 
             // Payment deadline is required for both buyer and seller
             return baseRequirements && deliveryData.value.paymentDeadline;
+        case 'details':
+            // Service details validation
+            return serviceData.value.startDate &&
+                   serviceData.value.deadline &&
+                   serviceData.value.description &&
+                   deliveryData.value.paymentDeadline;
         default:
             return false;
     }
@@ -195,17 +276,23 @@ const handleNext = () => {
         case 'product':
             isValid = validateProductStep();
             break;
+        case 'service':
+            isValid = validateServiceStep();
+            break;
         case 'parties':
             isValid = validatePartiesStep();
             break;
         case 'delivery':
             isValid = validateDeliveryStep();
             break;
+        case 'details':
+            isValid = validateDetailsStep();
+            break;
     }
 
     if (!isValid) {
         // Show validation error toast with step name
-        const currentStepName = steps.find(step => step.id === currentStep.value)?.name || '';
+        const currentStepName = steps.value.find(step => step.id === currentStep.value)?.name || '';
         const errorMessage = currentStepName
             ? t('transaction.create.validationErrorWithStep', { step: currentStepName })
             : t('transaction.create.validationError');
@@ -217,11 +304,11 @@ const handleNext = () => {
         return;
     }
 
-    const currentIndex = steps.findIndex(step => step.id === currentStep.value);
-    if (currentIndex < steps.length - 1) {
-        currentStep.value = steps[currentIndex + 1].id;
+    const currentIndex = steps.value.findIndex(step => step.id === currentStep.value);
+    if (currentIndex < steps.value.length - 1) {
+        currentStep.value = steps.value[currentIndex + 1].id;
         // Clear validation errors when moving to next step
-        validationErrors.value = { product: {}, parties: {}, delivery: {} };
+        validationErrors.value = { product: {}, service: {}, parties: {}, delivery: {}, details: {} };
     } else {
         // Submit transaction
         createTransaction();
@@ -229,9 +316,9 @@ const handleNext = () => {
 };
 
 const handlePrevious = () => {
-    const currentIndex = steps.findIndex(step => step.id === currentStep.value);
+    const currentIndex = steps.value.findIndex(step => step.id === currentStep.value);
     if (currentIndex > 0) {
-        currentStep.value = steps[currentIndex - 1].id;
+        currentStep.value = steps.value[currentIndex - 1].id;
     }
 };
 
@@ -244,14 +331,18 @@ const createTransaction = async () => {
         const transactionData = {
             product: productData.value,
             parties: partiesData.value,
-            delivery: deliveryData.value
+            delivery: deliveryData.value,
+            service: serviceData.value
         };
 
         let requestData;
         let headers = {};
 
-        // Check if there are files to upload
-        if (deliveryData.value.files && deliveryData.value.files.length > 0) {
+        // Check if there are files to upload (from either delivery or service data)
+        const hasDeliveryFiles = deliveryData.value.files && deliveryData.value.files.length > 0;
+        const hasServiceFiles = serviceData.value.files && serviceData.value.files.length > 0;
+        
+        if (hasDeliveryFiles || hasServiceFiles) {
             // Use FormData for file uploads
             requestData = new FormData();
 
@@ -262,11 +353,22 @@ const createTransaction = async () => {
                 ...deliveryData.value,
                 files: [] // Remove files from delivery data as they'll be sent separately
             }));
+            requestData.append('service', JSON.stringify({
+                ...serviceData.value,
+                files: [] // Remove files from service data as they'll be sent separately
+            }));
 
-            // Append files
-            deliveryData.value.files.forEach((file, index) => {
-                requestData.append('files[]', file);
-            });
+            // Append files from both delivery and service data
+            if (hasDeliveryFiles) {
+                deliveryData.value.files.forEach((file, index) => {
+                    requestData.append('files[]', file);
+                });
+            }
+            if (hasServiceFiles) {
+                serviceData.value.files.forEach((file, index) => {
+                    requestData.append('files[]', file);
+                });
+            }
 
             // Don't set Content-Type header for FormData, let axios handle it
         } else {
@@ -381,6 +483,11 @@ const showTimeToConfirmPopup = ref(false);
 const showPaymentDeadlinePopup = ref(false);
 const showDescriptionPopup = ref(false);
 
+// Service-specific popup states
+const showServiceStartDatePopup = ref(false);
+const showServiceDeadlinePopup = ref(false);
+const showServiceDescriptionPopup = ref(false);
+
 // Add modal handlers
 const handleCategorySelect = (data) => {
     productData.value.categoryName = data.categoryName;
@@ -414,6 +521,20 @@ const handlePaymentDeadlineSelect = (data) => {
 const handleDescriptionSave = (data) => {
     deliveryData.value.description = data.description;
     deliveryData.value.files = data.files;
+};
+
+// Service-specific handlers
+const handleServiceStartDateSelect = (data) => {
+    serviceData.value.startDate = data.startDate;
+};
+
+const handleServiceDeadlineSelect = (data) => {
+    serviceData.value.deadline = data.deadline;
+};
+
+const handleServiceDescriptionSave = (data) => {
+    serviceData.value.description = data.description;
+    serviceData.value.files = data.files;
 };
 
 const formatPrice = () => {
@@ -548,10 +669,22 @@ if (partiesData.value.role === 'buyer') {
     }
 }
 
+// Watch for transaction type changes to update current step
+watch(() => productData.value.transactionType, (newValue) => {
+    if (newValue === 'service' && (currentStep.value === 'product' || currentStep.value === 'delivery')) {
+        currentStep.value = 'service';
+    } else if (newValue === 'product' && (currentStep.value === 'service' || currentStep.value === 'details')) {
+        currentStep.value = 'product';
+    }
+});
+
 // Watch for changes to clear validation errors
 watch(() => productData.value.categoryId, (newValue) => {
     if (newValue && validationErrors.value.product.category) {
         delete validationErrors.value.product.category;
+    }
+    if (newValue && validationErrors.value.service.category) {
+        delete validationErrors.value.service.category;
     }
 });
 
@@ -559,11 +692,17 @@ watch(() => productData.value.title, (newValue) => {
     if (newValue && validationErrors.value.product.title) {
         delete validationErrors.value.product.title;
     }
+    if (newValue && validationErrors.value.service.title) {
+        delete validationErrors.value.service.title;
+    }
 });
 
 watch(() => productData.value.price, (newValue) => {
     if (newValue && validationErrors.value.product.price) {
         delete validationErrors.value.product.price;
+    }
+    if (newValue && validationErrors.value.service.price) {
+        delete validationErrors.value.service.price;
     }
 });
 
@@ -652,6 +791,25 @@ watch(() => deliveryData.value.description, (newValue) => {
     }
 });
 
+// Service data watchers
+watch(() => serviceData.value.startDate, (newValue) => {
+    if (newValue && validationErrors.value.details.startDate) {
+        delete validationErrors.value.details.startDate;
+    }
+});
+
+watch(() => serviceData.value.deadline, (newValue) => {
+    if (newValue && validationErrors.value.details.deadline) {
+        delete validationErrors.value.details.deadline;
+    }
+});
+
+watch(() => serviceData.value.description, (newValue) => {
+    if (newValue && validationErrors.value.details.description) {
+        delete validationErrors.value.details.description;
+    }
+});
+
 </script>
 
 <template>
@@ -664,6 +822,41 @@ watch(() => deliveryData.value.description, (newValue) => {
         <div class="bg-ex-white dark:bg-dark-ex-gray1 text-ex-black1 dark:text-dark-ex-black1 min-h-screen">
             <!-- Content -->
             <div class="p-4 pb-32 lg:pb-20">
+                <!-- Transaction Type Selection (appears before first step) -->
+                <div v-if="!isReplicating && currentStep === 'product'" class="mb-6">
+                    <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
+                        <h3 class="text-lg font-semibold mb-4 text-ex-black1 dark:text-dark-ex-black1">{{ t('transaction.create.selectType') }}</h3>
+                        <div class="flex gap-4">
+                            <button
+                                class="flex-1 p-4 border-2 rounded-xl transition-all duration-200"
+                                :class="productData.transactionType === 'product' 
+                                    ? 'border-ex-success bg-ex-success/10 text-ex-success' 
+                                    : 'border-ex-gray2 dark:border-dark-ex-gray2 text-ex-gray4 dark:text-dark-ex-gray4 hover:border-ex-success/50'"
+                                @click="productData.transactionType = 'product'"
+                            >
+                                <div class="flex flex-col items-center gap-2">
+                                    <Icon name="box-tick" size="2xl" />
+                                    <span class="font-semibold">{{ t('transaction.type.product') }}</span>
+                                    <span class="text-sm opacity-75">{{ t('transaction.type.productDescription') }}</span>
+                                </div>
+                            </button>
+                            <button
+                                class="flex-1 p-4 border-2 rounded-xl transition-all duration-200"
+                                :class="productData.transactionType === 'service' 
+                                    ? 'border-ex-success bg-ex-success/10 text-ex-success' 
+                                    : 'border-ex-gray2 dark:border-dark-ex-gray2 text-ex-gray4 dark:text-dark-ex-gray4 hover:border-ex-success/50'"
+                                @click="productData.transactionType = 'service'"
+                            >
+                                <div class="flex flex-col items-center gap-2">
+                                    <Icon name="briefcase" size="2xl" />
+                                    <span class="font-semibold">{{ t('transaction.type.service') }}</span>
+                                    <span class="text-sm opacity-75">{{ t('transaction.type.serviceDescription') }}</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Product Step -->
                 <div v-show="isCurrentStep('product')" data-tour="product-section" class="space-y-4 lg:pb-20">
                     <div data-tour="product-title" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
@@ -776,6 +969,69 @@ watch(() => deliveryData.value.description, (newValue) => {
                     </div>
                 </div>
 
+                <!-- Service Step -->
+                <div v-show="isCurrentStep('service')" data-tour="service-section" class="space-y-4 lg:pb-20">
+                    <div data-tour="service-title" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
+                         :class="validationErrors.service.title ? 'border-red-500 dark:border-red-500' : 'border-transparent'">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-4">
+                                <Icon name="Edit-Square-3" size="2xl" class="text-gray-400" />
+                                <div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.service.title') }}</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ t('transaction.create.service.titleDescription') }}</div>
+                                </div>
+                            </div>
+                            <div :class="productData.title ? 'text-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
+                                <Icon name="Tick-Square" size="2xl" />
+                            </div>
+                        </div>
+                        <TextInput
+                            v-model="productData.title"
+                            type="text"
+                            label="Title"
+                            placeholder="Enter service title"
+                        />
+                    </div>
+
+                    <div data-tour="service-category" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border cursor-pointer transition-colors duration-200"
+                         :class="validationErrors.service.category ? 'border-red-500 dark:border-red-500' : 'border-ex-black1 dark:border-dark-ex-gray4'"
+                         @click="showCategoryModal = true">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <Icon name="Category-3" size="2xl" class="text-gray-400" />
+                                <div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.service.category') }}</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ productData.categoryName || t('transaction.create.service.categoryDescription') }}</div>
+                                </div>
+                            </div>
+                            <div :class="productData.categoryId ? 'text-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
+                                <Icon name="Tick-Square" size="2xl" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div data-tour="service-price" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
+                         :class="validationErrors.service.price ? 'border-red-500 dark:border-red-500' : 'border-transparent'">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-4">
+                                <Icon name="money" size="2xl" class="text-gray-400" />
+                                <div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.service.price') }}</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-xs font-semibold">{{ t('transaction.create.service.priceDescription') }}</div>
+                                </div>
+                            </div>
+                            <div :class="productData.price ? 'text-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'">
+                                <Icon name="Tick-Square" size="2xl" />
+                            </div>
+                        </div>
+                        <PriceInput
+                            v-model="productData.price"
+                            label="Price"
+                            placeholder="Enter service price"
+                        />
+                    </div>
+                </div>
+
                 <!-- Parties Step -->
                 <div v-show="isCurrentStep('parties')" data-tour="parties-section" class="space-y-4 lg:pb-20">
                     <div class="space-y-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
@@ -787,14 +1043,14 @@ watch(() => deliveryData.value.description, (newValue) => {
                                 :class="partiesData.role === 'buyer' ? 'bg-ex-black1 dark:bg-dark-ex-white text-white' : ''"
                                 @click="partiesData.role = 'buyer'"
                             >
-                                {{ t('transaction.create.parties.buyer') }}
+                                {{ productData.transactionType === 'service' ? t('transaction.create.parties.client') : t('transaction.create.parties.buyer') }}
                             </button>
                             <button
                                 class="flex-1 py-3 rounded-xl text-center"
                                 :class="partiesData.role === 'seller' ? 'bg-ex-black1 dark:bg-dark-ex-white text-white' : ''"
                                 @click="partiesData.role = 'seller'"
                             >
-                                {{ t('transaction.create.parties.seller') }}
+                                {{ productData.transactionType === 'service' ? t('transaction.create.parties.serviceProvider') : t('transaction.create.parties.seller') }}
                             </button>
                         </div>
 
@@ -815,7 +1071,12 @@ watch(() => deliveryData.value.description, (newValue) => {
                                     </div>
                                     <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">{{ partiesData.role === 'buyer' ? partiesData.buyer?.username : partiesData.seller?.username }}</div>
                                 </div>
-                                <div class="ml-auto text-ex-success">{{ partiesData.role === 'buyer' ? t('transaction.role.buyer') : t('transaction.role.seller') }}</div>
+                                <div class="ml-auto text-ex-success">
+                                    {{ productData.transactionType === 'service' 
+                                        ? (partiesData.role === 'buyer' ? t('transaction.role.client') : t('transaction.role.serviceProvider'))
+                                        : (partiesData.role === 'buyer' ? t('transaction.role.buyer') : t('transaction.role.seller'))
+                                    }}
+                                </div>
                             </div>
                         </div>
 
@@ -1010,12 +1271,92 @@ watch(() => deliveryData.value.description, (newValue) => {
                         </div>
                     </div>
                 </div>
+
+                <!-- Service Details Step (for service transactions) -->
+                <div v-show="isCurrentStep('details')" data-tour="details-section" class="space-y-4 lg:pb-20">
+                    <div data-tour="service-start-date" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                         :class="validationErrors.details.startDate ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
+                         @click="showServiceStartDatePopup = true">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <Icon name="calendar" size="2xl" class="text-gray-400" />
+                                <div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.service.startDate') }}</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
+                                        {{ serviceData.startDate || t('transaction.create.service.startDateDescription') }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div :class="serviceData.startDate ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray3'">
+                                <Icon name="Tick-Square" size="2xl" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div data-tour="service-deadline" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                         :class="validationErrors.details.deadline ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
+                         @click="showServiceDeadlinePopup = true">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <Icon name="stopwatch-fast" size="2xl" class="text-gray-400" />
+                                <div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.service.deadline') }}</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
+                                        {{ serviceData.deadline || t('transaction.create.service.deadlineDescription') }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div :class="serviceData.deadline ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray3'">
+                                <Icon name="Tick-Square" size="2xl" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Deadline - Required for service transactions -->
+                    <div data-tour="service-payment-deadline" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                         :class="validationErrors.details.paymentDeadline ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
+                         @click="showPaymentDeadlinePopup = true">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <Icon name="stopwatch-fast" size="2xl" class="text-gray-400" />
+                                <div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.paymentDeadline') }}</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
+                                        {{ deliveryData.paymentDeadline ? deliveryData.paymentDeadline : t('transaction.create.delivery.paymentDeadlineDescription') }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div :class="deliveryData.paymentDeadline ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray3'">
+                                <Icon name="Tick-Square" size="2xl" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div data-tour="service-description" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                         :class="validationErrors.details.description ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
+                         @click="showServiceDescriptionPopup = true">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <Icon name="Document-3" size="2xl" class="text-gray-400" />
+                                <div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.service.description') }}</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
+                                        {{ serviceData.description ? serviceData.description.substring(0, 50) + '...' : t('transaction.create.service.descriptionDescription') }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div :class="serviceData.description ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray3'">
+                                <Icon name="Tick-Square" size="2xl" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Footer -->
             <div class="fixed lg:w-[40%] mx-auto bottom-0 left-0 right-0 p-4 rounded-t-3xl flex gap-4 bg-ex-gray1 dark:bg-dark-ex-white z-20 shadow-lg">
                 <button
-                    v-if="currentStep !== steps[0].id"
+                    v-if="currentStep !== steps[0]?.id"
                     @click="handlePrevious"
                     class="flex-1 font-bold rounded-xl py-4 flex items-center justify-center gap-2 text-ex-success"
                     :disabled="isLoading"
@@ -1029,8 +1370,8 @@ watch(() => deliveryData.value.description, (newValue) => {
                     :class="isLoading ? 'bg-ex-gray2 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray4' : 'bg-ex-success dark:bg-dark-ex-success text-white hover:bg-ex-success/90 dark:hover:bg-dark-ex-success/90'"
                 >
                     <span v-if="isLoading" class="inline-block w-5 h-5 border-2 border-t-transparent border-white rounded-full animate-spin mr-2"></span>
-                    {{ currentStep === steps[steps.length - 1].id ? t('transaction.create.create') : t('transaction.create.next') }}
-                    <Icon name="arrow-right-1" size="xl" v-if="currentStep !== steps[steps.length - 1].id" />
+                    {{ currentStep === steps[steps.length - 1]?.id ? t('transaction.create.create') : t('transaction.create.next') }}
+                    <Icon name="arrow-right-1" size="xl" v-if="currentStep !== steps[steps.length - 1]?.id" />
                 </button>
             </div>
 
@@ -1057,6 +1398,7 @@ watch(() => deliveryData.value.description, (newValue) => {
     <CategoryModal
         v-model:show="showCategoryModal"
         :initial-data="{ category: productData.category }"
+        :transaction-type="productData.transactionType"
         @save="handleCategorySelect"
     />
 
@@ -1107,5 +1449,28 @@ watch(() => deliveryData.value.description, (newValue) => {
         :initial-data="{ description: deliveryData.description, files: deliveryData.files }"
         @close="showDescriptionPopup = false"
         @save="handleDescriptionSave"
+    />
+
+    <!-- Service-specific popups -->
+    <ServiceStartDatePopup
+        :show="showServiceStartDatePopup"
+        :initial-data="{ startDate: serviceData.startDate }"
+        @close="showServiceStartDatePopup = false"
+        @save="handleServiceStartDateSelect"
+    />
+
+    <ServiceDeadlinePopup
+        :show="showServiceDeadlinePopup"
+        :initial-data="{ deadline: serviceData.deadline }"
+        :start-date="serviceData.startDate"
+        @close="showServiceDeadlinePopup = false"
+        @save="handleServiceDeadlineSelect"
+    />
+
+    <ServiceDescriptionPopup
+        :show="showServiceDescriptionPopup"
+        :initial-data="{ description: serviceData.description, files: serviceData.files }"
+        @close="showServiceDescriptionPopup = false"
+        @save="handleServiceDescriptionSave"
     />
 </template>

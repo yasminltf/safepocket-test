@@ -863,6 +863,32 @@ export default {
             sellerDeliveryInstructions: "Please wait for the buyer to confirm receipt of the package. Once they confirm delivery, the transaction will be completed and your payment will be released.",
             lastChanceToPost: "Last Chance To Post:",
             recipientAddress: "Recipient Address",
+            serviceExecution: {
+                title: "Service Execution",
+                inProgress: "Service work is in progress",
+                waitingClientConfirmation: "Waiting for client confirmation",
+                completed: "Service completed successfully",
+                waitingStart: "Waiting for service to start",
+                servicePeriod: "Service Period",
+                startDate: "Start Date",
+                deadline: "Deadline",
+                timeRemaining: "Time Remaining",
+                serviceDetails: "Service Details",
+                noDetails: "No service details provided",
+                markCompleted: "Mark Service Completed",
+                markCompletedHint: "Click this when you have finished the service work",
+                confirmDelivery: "Confirm Service",
+                reportProblem: "Report Problem",
+                confirmDeliveryHint: "Review the work and confirm if you're satisfied",
+                markedCompleted: "Service marked as completed",
+                deliveryConfirmed: "Service delivery confirmed",
+                markCompletedError: "Failed to mark service as completed",
+                confirmDeliveryError: "Failed to confirm service delivery",
+                overdue: "Overdue",
+                oneDayRemaining: "1 day remaining",
+                daysRemaining: "{days} days remaining",
+                weeksRemaining: "{weeks} weeks remaining"
+            },
             iSent: "I Sent",
             noDeliveryAddress: "No delivery address available",
             shippingCompany: "Shipping Company",
@@ -1138,7 +1164,13 @@ export default {
             waitingConfirmation: "Waiting Confirmation",
             waiting_payment: "Buyer Payment",
             payment_confirmed: "Payment Confirmed",
-            waiting_shipping: "Seller Send"
+            waiting_shipping: "Seller Send",
+            // Service transaction statuses
+            serviceInProgress: "Service In Progress",
+            waitingServiceCompletion: "Waiting Service Completion",
+            serviceCompleted: "Service Completed",
+            clientPayment: "Client Payment",
+            serviceStarted: "Service Started"
         },
         productInfo: "Product Information",
         productName: "Product Name",
@@ -1149,7 +1181,9 @@ export default {
         role: {
             title: "Transaction Type",
             buyer: "Buyer",
-            seller: "Seller"
+            seller: "Seller",
+            client: "Client",
+            serviceProvider: "Service Provider"
         },
         waitingForYou: "Waiting For You",
         joinToComplete: "Join to complete the transaction",
@@ -1177,14 +1211,23 @@ export default {
         showingResults: "Showing {from}-{to} of {total} results",
         tabs: {
             product: "Product",
+            service: "Service",
             parties: "Parties",
-            delivery: "Delivery"
+            delivery: "Delivery",
+            details: "Details"
+        },
+        type: {
+            product: "Product",
+            service: "Service",
+            productDescription: "Buy or sell physical items with secure escrow",
+            serviceDescription: "Hire freelancers or offer services with milestone-based payments"
         },
         joinConfirmationText: "By joining this transaction, you agree to the terms and conditions. Once you join, you will be able to chat with the other party and proceed with the transaction.",
         confirm: "Confirm",
         cancel: "Cancel",
         create: {
             title: "Create New Transaction",
+            selectType: "Select Transaction Type",
             product: {
                 title: "Title",
                 titleDescription: "Please Specify The Product Title.",
@@ -1198,10 +1241,26 @@ export default {
                 price: "Price",
                 priceDescription: "Please Specify The Product Price."
             },
+            service: {
+                title: "Title",
+                titleDescription: "Please Specify The Service Title.",
+                category: "Category",
+                categoryDescription: "Please Specify The Service Category Type.",
+                price: "Price",
+                priceDescription: "Please Specify The Service Price.",
+                startDate: "Start Date",
+                startDateDescription: "When should the service work begin?",
+                deadline: "Deadline",
+                deadlineDescription: "When should the service be completed?",
+                description: "Service Description",
+                descriptionDescription: "Describe the service requirements in detail (required for services)"
+            },
             parties: {
                 myRole: "My Role",
                 buyer: "Buyer",
                 seller: "Seller",
+                client: "Client",
+                serviceProvider: "Service Provider",
                 addBuyer: "Add Buyer",
                 addSeller: "Add Seller",
                 selectParty: "Please select a {role} for transaction",
@@ -1284,7 +1343,7 @@ export default {
                 chat: "Chat"
             }
         },
-        type: "Type",
+        // type: "Type",
         buy: "Buy",
         sell: "Sell",
         createdDate: "Created Date",

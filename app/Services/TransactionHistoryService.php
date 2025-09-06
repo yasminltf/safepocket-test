@@ -295,4 +295,37 @@ class TransactionHistoryService
             $request
         );
     }
+
+    /**
+     * Record service completed by provider
+     */
+    public static function recordServiceCompleted(Transaction $transaction, ?User $user = null, ?Request $request = null): TransactionHistory
+    {
+        return self::record(
+            $transaction,
+            'service_completed',
+            'Service provider marked the service as completed',
+            [
+                'service_start_date' => $transaction->service_start_date,
+                'service_deadline' => $transaction->service_deadline
+            ],
+            $user,
+            $request
+        );
+    }
+
+    /**
+     * Record service delivery confirmed by client
+     */
+    public static function recordServiceDeliveryConfirmed(Transaction $transaction, ?User $user = null, ?Request $request = null): TransactionHistory
+    {
+        return self::record(
+            $transaction,
+            'service_delivery_confirmed',
+            'Client confirmed service delivery and approved payment release',
+            [],
+            $user,
+            $request
+        );
+    }
 } 
