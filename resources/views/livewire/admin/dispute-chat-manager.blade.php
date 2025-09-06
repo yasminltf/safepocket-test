@@ -10,7 +10,7 @@
                     </p>
                 </div>
                 <div class="flex items-center space-x-3">
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium 
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
                         @if($dispute->status === 'open') bg-yellow-100 text-yellow-800
                         @elseif($dispute->status === 'in_progress') bg-blue-100 text-blue-800
                         @elseif($dispute->status === 'resolved') bg-green-100 text-green-800
@@ -63,11 +63,11 @@
                         {{-- Step Icon --}}
                         <div class="flex-shrink-0 relative">
                             <div class="w-8 h-8 rounded-full flex items-center justify-center
-                                @if($step['completed']) 
+                                @if($step['completed'])
                                     bg-green-100 text-green-600
-                                @elseif($step['pending']) 
+                                @elseif($step['pending'])
                                     bg-yellow-100 text-yellow-600
-                                @else 
+                                @else
                                     bg-gray-100 text-gray-400
                                 @endif">
                                 @if($step['completed'])
@@ -84,13 +84,13 @@
                                     </svg>
                                 @endif
                             </div>
-                            
+
                             {{-- Connection Line --}}
                             @if($index < count($transactionSteps) - 1)
                                 <div class="absolute top-8 left-4 w-0.5 h-6 transform -translate-x-0.5
-                                    @if($step['completed']) 
+                                    @if($step['completed'])
                                         bg-green-200
-                                    @else 
+                                    @else
                                         bg-gray-200
                                     @endif"></div>
                             @endif
@@ -99,12 +99,12 @@
                         {{-- Step Content --}}
                         <div class="flex-1 min-w-0 pb-6">
                             <div class="flex items-center space-x-2">
-                                <h3 class="text-sm font-medium 
-                                    @if($step['completed']) 
+                                <h3 class="text-sm font-medium
+                                    @if($step['completed'])
                                         text-green-600
-                                    @elseif($step['pending']) 
+                                    @elseif($step['pending'])
                                         text-yellow-600
-                                    @else 
+                                    @else
                                         text-gray-400
                                     @endif">
                                     {{ $step['name'] }}
@@ -134,7 +134,7 @@
                 <div class="px-6 py-4 border-b border-gray-200">
                     <h2 class="text-lg font-semibold text-gray-900">Dispute Chat</h2>
                 </div>
-                
+
                 {{-- Messages Container --}}
                 <div id="messages-container" class="h-96 overflow-y-auto p-4 space-y-4" wire:poll.5s="refreshMessages">
                     @forelse($messages as $message)
@@ -151,12 +151,12 @@
                                         </span>
                                     @endif
                                 </div>
-                                <div class="rounded-lg px-4 py-3 
-                                    @if($message['type'] === 'system') 
+                                <div class="rounded-lg px-4 py-3
+                                    @if($message['type'] === 'system')
                                         bg-gray-100 text-gray-700 border border-gray-200
-                                    @elseif($message['is_admin_message']) 
+                                    @elseif($message['is_admin_message'])
                                         bg-blue-500 text-white
-                                    @else 
+                                    @else
                                         bg-gray-200 text-gray-900
                                     @endif">
                                     <p class="text-sm whitespace-pre-wrap">{{ $message['content'] }}</p>
@@ -174,19 +174,19 @@
                 <div class="border-t border-gray-200 p-4">
                     <form wire:submit="sendMessage" class="flex space-x-4">
                         <div class="flex-1">
-                            <textarea 
-                                wire:model="newMessage" 
+                            <textarea
+                                wire:model="newMessage"
                                 placeholder="Type your message as admin... (Press Enter to send, Shift+Enter for new line)"
                                 rows="3"
-                                class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 resize-none"
+                                class="text-gray-900 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 resize-none"
                                 onkeydown="handleEnterKey(event, this)"
                                 required></textarea>
-                            @error('newMessage') 
-                                <span class="text-red-500 text-sm">{{ $message }}</span> 
+                            @error('newMessage')
+                                <span class="text-red-500 text-sm">{{ $message }}</span>
                             @enderror
                         </div>
                         <div class="flex-shrink-0">
-                            <button type="submit" 
+                            <button type="submit"
                                 class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
                                 Send
                             </button>
@@ -230,24 +230,24 @@
                         </div>
                     </div>
 
-                    <button wire:click="openCancelModal" 
+                    <button wire:click="openCancelModal"
                         class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
                         Cancel Transaction
                     </button>
-                    
-                    <button wire:click="openRefundModal" 
+
+                    <button wire:click="openRefundModal"
                         {{ !$buyerHasPaid ? 'disabled' : '' }}
                         class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white {{ $buyerHasPaid ? 'bg-yellow-600 hover:bg-yellow-700' : 'bg-gray-400 cursor-not-allowed' }} focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500">
                         Process Refund {{ !$buyerHasPaid ? '(Payment Required)' : '' }}
                     </button>
-                    
-                    <button wire:click="openCompleteModal" 
+
+                    <button wire:click="openCompleteModal"
                         {{ !$buyerHasPaid ? 'disabled' : '' }}
                         class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white {{ $buyerHasPaid ? 'bg-green-600 hover:bg-green-700' : 'bg-gray-400 cursor-not-allowed' }} focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
                         Mark Complete {{ !$buyerHasPaid ? '(Payment Required)' : '' }}
                     </button>
-                    
-                    <button wire:click="openCloseDisputeModal" 
+
+                    <button wire:click="openCloseDisputeModal"
                         class="w-full inline-flex justify-center items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
                         Close Dispute
                     </button>
@@ -260,12 +260,12 @@
                     <h3 class="text-lg font-medium text-gray-900">Admin Notes</h3>
                 </div>
                 <div class="p-6">
-                    <textarea 
-                        wire:model.lazy="adminNotes" 
+                    <textarea
+                        wire:model.lazy="adminNotes"
                         placeholder="Add internal notes about this dispute..."
                         rows="4"
-                        class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
-                    <button wire:click="updateAdminNotes" 
+                        class="text-gray-900 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
+                    <button wire:click="updateAdminNotes"
                         class="mt-3 w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-gray-600 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
                         Update Notes
                     </button>
@@ -298,7 +298,7 @@
     </div>
 
     {{-- Modals --}}
-    
+
     {{-- Cancel Transaction Modal --}}
     @if($showCancelModal)
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity z-50">
@@ -318,13 +318,13 @@
                                         <p class="text-sm text-gray-500">
                                             This will permanently cancel the transaction. Please provide a reason:
                                         </p>
-                                        <textarea 
-                                            wire:model="cancelReason" 
+                                        <textarea
+                                            wire:model="cancelReason"
                                             placeholder="Reason for cancellation..."
                                             rows="3"
-                                            class="mt-3 w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500"></textarea>
-                                        @error('cancelReason') 
-                                            <span class="text-red-500 text-sm">{{ $message }}</span> 
+                                            class="text-gray-900 mt-3 w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500"></textarea>
+                                        @error('cancelReason')
+                                            <span class="text-red-500 text-sm">{{ $message }}</span>
                                         @enderror
                                     </div>
                                 </div>
@@ -365,26 +365,26 @@
                                             @if($buyerHasPaid)
                                                 <p class="text-sm text-gray-500 mt-1">Maximum refund amount: €{{ number_format($buyerPaymentAmount, 2) }}</p>
                                             @endif
-                                            <input 
-                                                type="number" 
-                                                step="0.01" 
+                                            <input
+                                                type="number"
+                                                step="0.01"
                                                 min="0"
                                                 max="{{ $buyerPaymentAmount }}"
-                                                wire:model="refundAmount" 
+                                                wire:model="refundAmount"
                                                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500">
-                                            @error('refundAmount') 
-                                                <span class="text-red-500 text-sm">{{ $message }}</span> 
+                                            @error('refundAmount')
+                                                <span class="text-red-500 text-sm">{{ $message }}</span>
                                             @enderror
                                         </div>
                                         <div>
                                             <label class="block text-sm font-medium text-gray-700">Reason</label>
-                                            <textarea 
-                                                wire:model="refundReason" 
+                                            <textarea
+                                                wire:model="refundReason"
                                                 placeholder="Reason for refund..."
                                                 rows="3"
                                                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500"></textarea>
-                                            @error('refundReason') 
-                                                <span class="text-red-500 text-sm">{{ $message }}</span> 
+                                            @error('refundReason')
+                                                <span class="text-red-500 text-sm">{{ $message }}</span>
                                             @enderror
                                         </div>
                                     </div>
@@ -424,13 +424,13 @@
                                         <p class="text-sm text-gray-500 mb-3">
                                             This will mark the transaction as complete and pay the seller. Add any completion notes:
                                         </p>
-                                        <textarea 
-                                            wire:model="completionNotes" 
+                                        <textarea
+                                            wire:model="completionNotes"
                                             placeholder="Optional completion notes..."
                                             rows="3"
                                             class="w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"></textarea>
-                                        @error('completionNotes') 
-                                            <span class="text-red-500 text-sm">{{ $message }}</span> 
+                                        @error('completionNotes')
+                                            <span class="text-red-500 text-sm">{{ $message }}</span>
                                         @enderror
                                     </div>
                                 </div>
@@ -469,13 +469,13 @@
                                         <p class="text-sm text-gray-500">
                                             This will close the dispute and restore the transaction to its previous status. Please provide a reason:
                                         </p>
-                                        <textarea 
-                                            wire:model="closeDisputeReason" 
+                                        <textarea
+                                            wire:model="closeDisputeReason"
                                             placeholder="Reason for closing the dispute..."
                                             rows="3"
                                             class="mt-3 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
-                                        @error('closeDisputeReason') 
-                                            <span class="text-red-500 text-sm">{{ $message }}</span> 
+                                        @error('closeDisputeReason')
+                                            <span class="text-red-500 text-sm">{{ $message }}</span>
                                         @enderror
                                     </div>
                                 </div>
@@ -517,7 +517,7 @@
             container.scrollTop = container.scrollHeight;
         }
     }
-    
+
     // Handle Enter key for sending messages
     function handleEnterKey(event, textarea) {
         if (event.key === 'Enter' && !event.shiftKey) {
@@ -529,17 +529,17 @@
             }
         }
     }
-    
+
     // Auto-scroll on page load and when new messages arrive
     document.addEventListener('DOMContentLoaded', function() {
         scrollToBottom();
     });
-    
+
     // Auto-scroll after Livewire updates
     document.addEventListener('livewire:updated', function() {
         scrollToBottom();
     });
-    
+
     // Auto-scroll after polling updates
     Livewire.hook('message.processed', (message, component) => {
         if (component.fingerprint.name === 'admin.dispute-chat-manager') {
