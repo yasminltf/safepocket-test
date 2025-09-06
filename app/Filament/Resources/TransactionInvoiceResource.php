@@ -189,8 +189,14 @@ class TransactionInvoiceResource extends Resource
                                 // Process the transaction
                                 $transaction = $record->transaction;
                                 if ($transaction) {
-                                    // Update transaction status to COMPLETED (waiting for shipping)
-                                    $transaction->update(['status' => \App\TransactionStatus::COMPLETED->value]);
+                                    // Update transaction status based on transaction type
+                                    if ($transaction->isServiceTransaction()) {
+                                        // For service transactions, set to ACCEPTED (payment completed, waiting for service start)
+                                        $transaction->update(['status' => \App\ServiceTransactionStatus::ACCEPTED->value]);
+                                    } else {
+                                        // For product transactions, set to COMPLETED (waiting for shipping)
+                                        $transaction->update(['status' => \App\TransactionStatus::COMPLETED->value]);
+                                    }
 
                                     // Create wallet transaction for the seller
                                     $paymentBreakdown = $record->metadata['payment_breakdown'] ?? null;
@@ -311,8 +317,14 @@ class TransactionInvoiceResource extends Resource
                                         // Process the transaction
                                         $transaction = $record->transaction;
                                         if ($transaction) {
-                                            // Update transaction status to COMPLETED (waiting for shipping)
-                                            $transaction->update(['status' => \App\TransactionStatus::COMPLETED->value]);
+                                            // Update transaction status based on transaction type
+                                            if ($transaction->isServiceTransaction()) {
+                                                // For service transactions, set to ACCEPTED (payment completed, waiting for service start)
+                                                $transaction->update(['status' => \App\ServiceTransactionStatus::ACCEPTED->value]);
+                                            } else {
+                                                // For product transactions, set to COMPLETED (waiting for shipping)
+                                                $transaction->update(['status' => \App\TransactionStatus::COMPLETED->value]);
+                                            }
 
                                             // Create wallet transaction for the seller
                                             $paymentBreakdown = $record->metadata['payment_breakdown'] ?? null;

@@ -158,7 +158,7 @@ class TransactionController extends Controller
 
             // Determine transaction type from request
             $transactionType = $request->input('product.transactionType', 'product');
-            
+
             // Base validation rules
             $validationRules = [
                 'product.transactionType' => 'required|in:product,service',
@@ -314,10 +314,10 @@ class TransactionController extends Controller
             // Convert time strings to hours - different logic for product vs service
             $timeToPostHours = null;
             $timeToConfirmHours = null;
-            
+
             if ($transactionType === 'product') {
                 $timeToPostHours = $this->convertTimeToHours($validated['delivery']['shipping']['timeToPost']);
-                
+
                 // For public transactions, hardcode confirmation deadline to 1 week (168 hours)
                 if ($validated['parties']['isPublic']) {
                     $timeToConfirmHours = 168; // 1 week = 7 days * 24 hours
@@ -1287,11 +1287,20 @@ class TransactionController extends Controller
 
                     // Note: Seller will be paid when delivery is confirmed, not during payment
 
-                    // Update transaction status to COMPLETED (payment successful, waiting for seller to ship)
-                    $transaction->update([
-                        'status' => \App\TransactionStatus::COMPLETED->value,
-                        'payment_completed_at' => now(),
-                    ]);
+                    // Update transaction status based on transaction type
+                    if ($transaction->isServiceTransaction()) {
+                        // For service transactions, set to ACCEPTED (payment completed, waiting for service start)
+                        $transaction->update([
+                            'status' => \App\ServiceTransactionStatus::IN_PROGRESS->value,
+                            'payment_completed_at' => now(),
+                        ]);
+                    } else {
+                        // For product transactions, set to COMPLETED (payment successful, waiting for seller to ship)
+                        $transaction->update([
+                            'status' => \App\TransactionStatus::COMPLETED->value,
+                            'payment_completed_at' => now(),
+                        ]);
+                    }
 
                     // Record payment completion in history
                     TransactionHistoryService::recordPaymentCompleted($transaction, $user, $request);
@@ -3831,11 +3840,20 @@ class TransactionController extends Controller
                         ]);
                     }
 
-                    // Update transaction status to COMPLETED (payment successful, waiting for seller to ship)
-                    $transaction->update([
-                        'status' => \App\TransactionStatus::COMPLETED->value,
-                        'payment_completed_at' => now(),
-                    ]);
+                    // Update transaction status based on transaction type
+                    if ($transaction->isServiceTransaction()) {
+                        // For service transactions, set to ACCEPTED (payment completed, waiting for service start)
+                        $transaction->update([
+                            'status' => \App\ServiceTransactionStatus::ACCEPTED->value,
+                            'payment_completed_at' => now(),
+                        ]);
+                    } else {
+                        // For product transactions, set to COMPLETED (payment successful, waiting for seller to ship)
+                        $transaction->update([
+                            'status' => \App\TransactionStatus::COMPLETED->value,
+                            'payment_completed_at' => now(),
+                        ]);
+                    }
 
                     // Record payment completion in history
                     TransactionHistoryService::recordPaymentCompleted($transaction, $user, $request);

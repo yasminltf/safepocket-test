@@ -540,7 +540,7 @@ const getStatusTranslationKey = (status) => {
             case 'waiting_payment':
                 return 'serviceWaitingPayment';
             case 'in_progress':
-                return 'inProgress';
+                return 'serviceInProgress';
             case 'service_completed':
                 return 'serviceCompleted';
             default:

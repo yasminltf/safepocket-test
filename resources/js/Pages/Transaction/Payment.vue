@@ -41,20 +41,20 @@ const shippingCost = computed(() => {
     if (!isCurrentUserPayingShipping.value) {
         return 0;
     }
-    
+
     // Try different possible sources for shipping cost
-    const cost = props.transaction.paymentBreakdown?.shippingCost || 
-                 props.transaction.shipping_cost || 
+    const cost = props.transaction.paymentBreakdown?.shippingCost ||
+                 props.transaction.shipping_cost ||
                  props.transaction.delivery_details?.shipping_cost ||
                  0;
-    
+
     console.log('Payment.vue - Shipping cost:', {
         paymentBreakdown: props.transaction.paymentBreakdown?.shippingCost,
         transactionShippingCost: props.transaction.shipping_cost,
         deliveryDetails: props.transaction.delivery_details?.shipping_cost,
         finalCost: cost
     });
-    
+
     return cost;
 });
 
@@ -87,7 +87,7 @@ const timeLeftToConfirm = computed(() => {
         }
         return deadline.remaining_time;
     }
-    
+
     // Fallback to old system
     return props.transaction.timeLeftToConfirm || props.transaction.paymentBreakdown?.timeLeftToConfirm || '4h';
 });
@@ -101,7 +101,7 @@ const deliveryTimeToPost = computed(() => {
         }
         return deadline.remaining_time;
     }
-    
+
     // Fallback to old system
     return props.transaction.deliveryTimeToPost || props.transaction.paymentBreakdown?.deliveryTimeToPost || '2h';
 });
@@ -121,15 +121,15 @@ const isCurrentUserPayingShipping = computed(() => {
     if (isServiceTransaction.value) {
         return false;
     }
-    
+
     // For public transactions, we need to check if the current user is the buyer
     // For private transactions, check based on transaction type
     const currentUserId = props.transaction.currentUserId;
     const isBuyer = props.transaction.buyer_id === currentUserId;
-    
+
     // If current user is buyer and shipping cost is on buyer, show shipping cost
     const shouldShow = isBuyer && shippingCostPayer.value === 'buyer';
-    
+
     // Debug logging
     console.log('Payment.vue - Shipping cost logic:', {
         currentUserId,
@@ -140,7 +140,7 @@ const isCurrentUserPayingShipping = computed(() => {
         transactionType: props.transaction.type,
         isServiceTransaction: isServiceTransaction.value
     });
-    
+
     return shouldShow;
 });
 
@@ -155,10 +155,10 @@ const closePaymentModal = () => {
 const handlePaymentSuccess = (paymentData) => {
     // Handle successful payment
     console.log('Payment successful:', paymentData);
-    
+
     // Close the modal
     closePaymentModal();
-    
+
     // Redirect to payment success page
     $inertia.visit(route('transaction.payment.success.show'), {
         method: 'get',
@@ -176,9 +176,9 @@ const formatPrice = (price) => {
 </script>
 
 <template>
-    <ProfileLayoutWithTabs 
-        :title="$t('payment.title')" 
-        :active-tab="activeTab" 
+    <ProfileLayoutWithTabs
+        :title="$t('payment.title')"
+        :active-tab="activeTab"
         :back-button-route="route('transaction.show', transaction.reference_code)"
         :clickable-tabs="false"
     >
@@ -218,7 +218,7 @@ const formatPrice = (price) => {
                         <p class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
                             {{ transaction.created_at || 'Yesterday, 16:50' }}
                         </p>
-                        
+
                         <div class="flex items-center gap-4 mb-6">
                             <div class="bg-ex-gray3 dark:bg-dark-ex-gray3 px-2 py-1 rounded text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                                 {{ transaction.product?.category || 'Laptop' }}
@@ -294,7 +294,7 @@ const formatPrice = (price) => {
                                 {{ $t('payment.deliveryAddress') }}
                             </div>
                             <div class="text-ex-gray5 dark:text-dark-ex-black4 text-sm">
-                                {{ transaction.delivery_address }}<br> 
+                                {{ transaction.delivery_address }}<br>
                                 {{ transaction.delivery_city }}
                             </div>
                         </div>
@@ -393,7 +393,7 @@ const formatPrice = (price) => {
                     <!-- Service Start Date -->
                     <div v-if="transaction.service_start_date" class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
-                            <Icon name="calendar" size="lg" />
+                            <Icon name="timer" size="lg" />
                         </div>
                         <div class="flex items-center justify-between flex-1">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
@@ -439,7 +439,7 @@ const formatPrice = (price) => {
 
             <!-- Continue to Pay Button -->
             <div class="mt-6">
-                <button 
+                <button
                     @click="openPaymentModal"
                     class="w-full bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-4 px-6 rounded-xl hover:bg-ex-success/90 transition-all duration-200"
                 >
@@ -448,4 +448,4 @@ const formatPrice = (price) => {
             </div>
         </div>
     </ProfileLayoutWithTabs>
-</template> 
+</template>
