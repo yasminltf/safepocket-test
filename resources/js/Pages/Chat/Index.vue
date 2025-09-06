@@ -217,12 +217,20 @@ const openChat = (chatId) => {
     // Check if this is a dispute chat
     const chat = chats.value.find(c => c.id === chatId);
     
-    if (chat && chat.is_dispute) {
-        // Navigate to dispute conversation
-        router.visit(route('dispute.show', chatId));
+    if (!chat) {
+        showError('Chat not found');
+        return;
+    }
+    
+    // Use transaction_id consistently (chatId and transaction_id should be the same based on ChatController)
+    const transactionId = chat.transaction_id || chatId;
+    
+    if (chat.is_dispute) {
+        // Navigate to dispute conversation using transaction ID
+        router.visit(route('dispute.show', transactionId));
     } else {
-        // Navigate to regular chat conversation
-        router.visit(route('chat.show', chatId));
+        // Navigate to regular chat conversation using transaction ID  
+        router.visit(route('chat.show', transactionId));
     }
 };
 
