@@ -970,16 +970,28 @@ const getSystemMessageTitle = (message) => {
                                 <div class="flex items-center gap-2 mb-2">
                                     <template v-if="!message.is_mine">
                                         <img
+                                            v-if="message.is_admin_message"
+                                            src="/images/logo.svg"
+                                            class="w-8 h-8 rounded-full bg-white p-1"
+                                            alt="Safepocket Agent"
+                                        />
+                                        <img
+                                            v-else
                                             :src="chat.avatar"
                                             class="w-8 h-8 rounded-full"
                                             :alt="chat.name"
                                         />
-                                        <span class="text-sm text-ex-black1 dark:text-dark-ex-black3">
-                                            {{ chat.name }}
+                                        <span class="text-sm font-medium" :class="[
+                                            message.is_admin_message 
+                                                ? 'text-ex-warning dark:text-dark-ex-warning' 
+                                                : 'text-ex-black1 dark:text-dark-ex-black3'
+                                        ]">
+                                            {{ message.is_admin_message ? 'Safepocket Agent' : chat.name }}
                                         </span>
+                                        <Icon v-if="message.is_admin_message" name="Shield-Done" size="sm" class="text-ex-warning dark:text-dark-ex-warning"/>
                                     </template>
                                     <template v-else>
-                                        <span class="text-sm text-ex-black1 dark:text-dark-ex-black3">
+                                        <span class="text-sm font-medium text-ex-black1 dark:text-dark-ex-black3">
                                             {{ $page.props.auth.user.name }}
                                         </span>
                                         <img
@@ -995,18 +1007,22 @@ const getSystemMessageTitle = (message) => {
                                     'max-w-[70%] rounded-2xl p-4',
                                     message.is_mine
                                         ? 'bg-ex-success'
-                                        : 'bg-ex-black1 dark:bg-dark-ex-white'
+                                        : (message.is_admin_message ? 'bg-ex-warning dark:bg-ex-warning' : 'bg-ex-black1 dark:bg-dark-ex-white')
                                 ]">
                                     <!-- Text Message -->
                                     <div v-if="message.type === 'message'" class="flex flex-row items-center gap-2">
                                         <div :class="[
-                                            message.is_mine ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-gray1 dark:text-dark-ex-black3'
+                                            message.is_mine 
+                                                ? 'text-ex-black3 dark:text-dark-ex-black3' 
+                                                : (message.is_admin_message ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-gray1 dark:text-dark-ex-black3')
                                         ]">
                                             {{ message.content }}
                                         </div>
                                         <div :class="[
                                             'text-xs text-right mt-1',
-                                            message.is_mine ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-white dark:text-dark-ex-black3'
+                                            message.is_mine 
+                                                ? 'text-ex-black3 dark:text-dark-ex-black3' 
+                                                : (message.is_admin_message ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-white dark:text-dark-ex-black3')
                                         ]">
                                             {{ formatMessageTime(message.created_at, message.time) }}
                                             <Icon v-if="message.is_mine" name="tick-double" size="sm" class="ml-1" />
@@ -1017,7 +1033,9 @@ const getSystemMessageTitle = (message) => {
                                     <div v-else-if="message.type === 'files'" class="space-y-3">
                                         <div :class="[
                                             'text-sm',
-                                            message.is_mine ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-gray1 dark:text-dark-ex-black3'
+                                            message.is_mine 
+                                                ? 'text-ex-black3 dark:text-dark-ex-black3' 
+                                                : (message.is_admin_message ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-gray1 dark:text-dark-ex-black3')
                                         ]">
                                             {{ message.content }}
                                         </div>
@@ -1042,7 +1060,9 @@ const getSystemMessageTitle = (message) => {
                                                     </div>
                                                     <div v-else :class="[
                                                         'text-lg',
-                                                        message.is_mine ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-gray1 dark:text-dark-ex-black3'
+                                                        message.is_mine 
+                                                            ? 'text-ex-black3 dark:text-dark-ex-black3' 
+                                                            : (message.is_admin_message ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-gray1 dark:text-dark-ex-black3')
                                                     ]">
                                                         <Icon :name="getFileIcon(file.mime_type)" size="lg" />
                                                     </div>
@@ -1052,13 +1072,17 @@ const getSystemMessageTitle = (message) => {
                                                 <div class="flex-1 min-w-0">
                                                     <p :class="[
                                                         'font-medium text-xs truncate',
-                                                        message.is_mine ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-gray1 dark:text-dark-ex-black3'
+                                                        message.is_mine 
+                                                            ? 'text-ex-black3 dark:text-dark-ex-black3' 
+                                                            : (message.is_admin_message ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-gray1 dark:text-dark-ex-black3')
                                                     ]">
                                                         {{ file.name }}
                                                     </p>
                                                     <p :class="[
                                                         'text-xs',
-                                                        message.is_mine ? 'text-ex-black3 dark:text-dark-ex-black3 opacity-80' : 'text-ex-gray1 dark:text-dark-ex-black3 opacity-80'
+                                                        message.is_mine 
+                                                            ? 'text-ex-black3 dark:text-dark-ex-black3 opacity-80' 
+                                                            : (message.is_admin_message ? 'text-ex-black3 dark:text-dark-ex-black3 opacity-80' : 'text-ex-gray1 dark:text-dark-ex-black3 opacity-80')
                                                     ]">
                                                         {{ formatFileSize(file.size) }}
                                                     </p>
@@ -1074,7 +1098,7 @@ const getSystemMessageTitle = (message) => {
                                                             'p-1 rounded transition-colors',
                                                             message.is_mine 
                                                                 ? 'text-ex-black3 dark:text-dark-ex-black3 hover:bg-black hover:bg-opacity-20' 
-                                                                : 'text-ex-gray1 dark:text-dark-ex-black3 hover:bg-white hover:bg-opacity-20'
+                                                                : (message.is_admin_message ? 'text-ex-black3 dark:text-dark-ex-black3 hover:bg-black hover:bg-opacity-20' : 'text-ex-gray1 dark:text-dark-ex-black3 hover:bg-white hover:bg-opacity-20')
                                                         ]"
                                                     >
                                                         <Icon name="eye" size="sm" />
@@ -1087,7 +1111,7 @@ const getSystemMessageTitle = (message) => {
                                                             'p-1 rounded transition-colors',
                                                             message.is_mine 
                                                                 ? 'text-ex-black3 dark:text-dark-ex-black3 hover:bg-black hover:bg-opacity-20' 
-                                                                : 'text-ex-gray1 dark:text-dark-ex-black3 hover:bg-white hover:bg-opacity-20'
+                                                                : (message.is_admin_message ? 'text-ex-black3 dark:text-dark-ex-black3 hover:bg-black hover:bg-opacity-20' : 'text-ex-gray1 dark:text-dark-ex-black3 hover:bg-white hover:bg-opacity-20')
                                                         ]"
                                                     >
                                                         <Icon name="Download" size="sm" />
@@ -1099,7 +1123,9 @@ const getSystemMessageTitle = (message) => {
                                         <!-- Time -->
                                         <div :class="[
                                             'text-xs text-right',
-                                            message.is_mine ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-white dark:text-dark-ex-black3'
+                                            message.is_mine 
+                                                ? 'text-ex-black3 dark:text-dark-ex-black3' 
+                                                : (message.is_admin_message ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-white dark:text-dark-ex-black3')
                                         ]">
                                             {{ formatMessageTime(message.created_at, message.time) }}
                                             <Icon v-if="message.is_mine" name="tick-double" size="sm" class="ml-1" />

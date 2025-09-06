@@ -283,12 +283,15 @@ class ChatController extends Controller
                 'time' => $message->created_at->format('H:i'),
                 'created_at' => $message->created_at->toISOString(),
                 'is_mine' => $message->sender_id == $user->id,
+                'is_admin_message' => $message->is_admin_message ?? false,
             ];
 
-            // Add metadata for file messages
-            if ($message->type === 'files' && $message->metadata) {
+            // Add metadata for file messages or system messages
+            if (($message->type === 'files' || $message->type === 'system') && $message->metadata) {
                 $messageData['metadata'] = $message->metadata;
-                $messageData['files'] = is_string($message->metadata) ? json_decode($message->metadata, true) : $message->metadata;
+                if ($message->type === 'files') {
+                    $messageData['files'] = is_string($message->metadata) ? json_decode($message->metadata, true) : $message->metadata;
+                }
             }
 
             return $messageData;
@@ -434,6 +437,7 @@ class ChatController extends Controller
                 'time' => $message->created_at->format('H:i'),
                 'created_at' => $message->created_at->toISOString(),
                 'is_mine' => true,
+                'is_admin_message' => $message->is_admin_message ?? false,
                 'files' => $uploadedFiles
             ]
         ]);
@@ -492,12 +496,15 @@ class ChatController extends Controller
                 'time' => $message->created_at->format('H:i'),
                 'created_at' => $message->created_at->toISOString(),
                 'is_mine' => $message->sender_id == $user->id,
+                'is_admin_message' => $message->is_admin_message ?? false,
             ];
 
-            // Add metadata for file messages
-            if ($message->type === 'files' && $message->metadata) {
+            // Add metadata for file messages or system messages
+            if (($message->type === 'files' || $message->type === 'system') && $message->metadata) {
                 $messageData['metadata'] = $message->metadata;
-                $messageData['files'] = is_string($message->metadata) ? json_decode($message->metadata, true) : $message->metadata;
+                if ($message->type === 'files') {
+                    $messageData['files'] = is_string($message->metadata) ? json_decode($message->metadata, true) : $message->metadata;
+                }
             }
 
             return $messageData;
