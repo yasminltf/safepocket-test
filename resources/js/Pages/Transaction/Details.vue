@@ -6,6 +6,8 @@ import ConfirmationStep from '@/Components/Transaction/Steps/ConfirmationStep.vu
 import PaymentStep from '@/Components/Transaction/Steps/PaymentStep.vue';
 import ShippingStep from '@/Components/Transaction/Steps/ShippingStep.vue';
 import DeliveryStep from '@/Components/Transaction/Steps/DeliveryStep.vue';
+import ServiceExecutionStep from '@/Components/Transaction/Steps/ServiceExecutionStep.vue';
+import ServiceDeliveryConfirmationStep from '@/Components/Transaction/Steps/ServiceDeliveryConfirmationStep.vue';
 import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
 import UserReviewModal from '@/Components/Modals/UserReviewModal.vue';
 import TransactionFilesPopup from '@/Components/Popups/Transaction/TransactionFilesPopup.vue';
@@ -42,14 +44,24 @@ const { startTemporaryPolling } = useTransactionPolling(
     handleTransactionUpdate
 );
 
-// Define tabs
-const tabs = [
-    {id: 'product', name: t('transaction.tabs.product'), icon: 'box-tick'},
-    {id: 'parties', name: t('transaction.tabs.parties'), icon: 'profile-2user'},
-    {id: 'delivery', name: t('transaction.tabs.delivery'), icon: 'truck-time'}
-];
+// Define tabs based on transaction type
+const tabs = computed(() => {
+    if (isServiceTransaction.value) {
+        return [
+            {id: 'service', name: t('transaction.tabs.service'), icon: 'briefcase'},
+            {id: 'parties', name: t('transaction.tabs.parties'), icon: 'profile-2user'},
+            {id: 'details', name: t('transaction.tabs.details'), icon: 'document-text'}
+        ];
+    } else {
+        return [
+            {id: 'product', name: t('transaction.tabs.product'), icon: 'box-tick'},
+            {id: 'parties', name: t('transaction.tabs.parties'), icon: 'profile-2user'},
+            {id: 'delivery', name: t('transaction.tabs.delivery'), icon: 'truck-time'}
+        ];
+    }
+});
 
-// Active tab
+// Active tab - use the prop from the controller
 const activeTab = ref(props.activeTab);
 
 // Watch for tab changes and update the URL
@@ -64,6 +76,11 @@ watch(activeTab, (newTab) => {
 const handleTabChange = (tabId) => {
     activeTab.value = tabId;
 };
+
+// Check if this is a service transaction
+const isServiceTransaction = computed(() => {
+    return props.transaction.transaction_type === 'service' || props.transaction.product?.type === 'service';
+});
 
 // Computed properties
 const isCreator = computed(() => props.transaction.creator.isMe);
@@ -269,6 +286,31 @@ const getStepStatus = (step) => {
         status = mapEnumStatusToFrontend(props.transaction.dispute.previous_status);
     }
 
+    // Handle service transactions
+    if (isServiceTransaction.value) {
+        switch (step) {
+            case 1: // Confirmation
+                if (['pending_join', 'waiting_confirmation'].includes(status)) return 'pending';
+                if (['waiting_payment', 'in_progress', 'service_completed', 'successful'].includes(status)) return 'completed';
+                return 'inactive';
+            case 2: // Payment
+                if (status === 'waiting_payment') return 'pending';
+                if (['in_progress', 'service_completed', 'successful'].includes(status)) return 'completed';
+                return 'inactive';
+            case 3: // Service Execution
+                if (status === 'in_progress') return 'pending';
+                if (['service_completed', 'successful'].includes(status)) return 'completed';
+                return 'inactive';
+            case 4: // Delivery Confirmation
+                if (status === 'service_completed') return 'pending';
+                if (status === 'successful') return 'completed';
+                return 'inactive';
+            default:
+                return 'inactive';
+        }
+    }
+
+    // Handle product transactions
     switch (step) {
         case 1: // Confirmation
             if (['pending_join', 'waiting_confirmation'].includes(status)) return 'pending';
@@ -301,10 +343,13 @@ const getStatusClass = (status) => {
         case 'pending_join':
         case 'waiting_confirmation':
         case 'shipped':
+        case 'in_progress':
+        case 'service_completed':
             return 'text-ex-warning dark:text-dark-ex-warning';
         case 'canceled':
         case 'expired':
         case 'refunded':
+        case 'reported':
             return 'text-ex-error dark:text-dark-ex-error';
         case 'dispute':
             return 'text-orange-500 dark:text-orange-400';
@@ -324,11 +369,17 @@ const getStatusIcon = (status) => {
             return 'timer';
         case 'shipped':
             return 'truck-time';
+        case 'in_progress':
+            return 'clock';
+        case 'service_completed':
+            return 'briefcase';
         case 'canceled':
         case 'expired':
             return 'close-circle';
         case 'refunded':
             return 'wallet-minus';
+        case 'reported':
+            return 'warning-2';
         case 'dispute':
             return 'warning-2';
         default:
@@ -381,8 +432,12 @@ const handleOpenDispute = async (reason) => {
 // Check if user can open dispute
 const canOpenDispute = computed(() => {
     // Can open dispute after both parties confirm (waiting_payment) until before buyer confirms receipt
-    // Valid statuses: waiting_payment, payment_confirmed, waiting_shipping, shipped, delivered (but not successful/completed)
-    const validStatuses = ['waiting_payment', 'payment_confirmed', 'waiting_shipping', 'shipped', 'delivered'];
+    // Valid statuses for products: waiting_payment, payment_confirmed, waiting_shipping, shipped, delivered (but not successful/completed)
+    // Valid statuses for services: waiting_payment, in_progress, service_completed (but not successful/completed)
+    const productValidStatuses = ['waiting_payment', 'payment_confirmed', 'waiting_shipping', 'shipped', 'delivered'];
+    const serviceValidStatuses = ['waiting_payment', 'in_progress', 'service_completed'];
+    const validStatuses = isServiceTransaction.value ? serviceValidStatuses : productValidStatuses;
+    
     const isPartOfTransaction = isCurrentUserPartOfTransaction.value;
     const noExistingDispute = props.transaction.status !== 'dispute';
 
@@ -598,8 +653,8 @@ const {
                 </div>
             </div>
 
-            <!-- Transaction Status Steps -->
-            <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+            <!-- Transaction Status Steps (only for product transactions) -->
+            <div v-if="!isServiceTransaction" class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="text-ex-black1 dark:text-dark-ex-black4 font-semibold text-lg mb-4">
                     {{ $t('transaction.status.latestTransactionStatus') }}
                 </div>
@@ -711,16 +766,277 @@ const {
             </div>
         </div>
 
+        <!-- Service Tab Content -->
+        <div v-if="activeTab === 'service'" class="space-y-4">
+            <!-- Service Info Block -->
+            <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+                <!-- Transaction ID -->
+                <div class="flex flex-row flex-wrap gap-2 w-full justify-center items-center mb-3">
+                    <div class="text-ex-success dark:text-dark-ex-success text-sm font-medium">
+                        ID: {{ transaction.reference_code || transaction.id }}
+                    </div>
+                    <!-- Chat Button -->
+                    <button
+                        v-if="otherPartyName && canChat"
+                        @click="router.visit(route('chat.show', transaction.id))"
+                        class="flex items-center gap-2 px-3 py-2 rounded-lg bg-ex-info dark:bg-ex-info text-white hover:bg-opacity-90 transition-colors duration-200 text-sm"
+                    >
+                        <div class="flex items-center justify-center">
+                            <Icon name="Chat-3" size="sm"/>
+                        </div>
+                        <span>{{ $t('transaction.tooltips.chatWith') }} {{ otherPartyName }}</span>
+                    </button>
+
+                    <!-- Disabled Chat Button -->
+                    <button
+                        v-if="otherPartyName && !canChat"
+                        disabled
+                        class="flex items-center gap-2 px-3 py-2 rounded-lg bg-ex-gray3 dark:bg-dark-ex-gray3 text-ex-gray5 dark:text-dark-ex-gray5 cursor-not-allowed opacity-50 text-sm"
+                        :title="$t('transaction.tooltips.chatDisabled')"
+                    >
+                        <div class="flex items-center justify-center">
+                            <Icon name="Chat-3" size="sm"/>
+                        </div>
+                        <span>{{ $t('transaction.tooltips.chatWith') }} {{ otherPartyName }}</span>
+                    </button>
+                </div>
+
+                <!-- Service Name -->
+                <div class="text-ex-black1 dark:text-dark-ex-black4 font-bold text-xl mb-3">
+                    {{ transaction.product.name }}
+                </div>
+
+                <!-- Type and Created Date -->
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="text-ex-gray5 dark:text-dark-ex-black4 text-sm">
+                        {{ $t('transaction.type.title') }}: {{ $t('transaction.type.service') }}
+                    </span>
+                    <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">|</span>
+                    <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                        {{ $t('transaction.createdDate') }}: {{ transaction.created_at }}
+                    </span>
+                </div>
+
+                <!-- Category and URL on same line -->
+                <div class="flex flex-row flex-wrap gap-2 w-full items-center mb-4">
+                    <div
+                        class="bg-ex-gray2 dark:bg-dark-ex-gray3 px-2 py-1 rounded text-ex-gray5 dark:text-dark-ex-gray5 text-sm">
+                        {{ transaction.product.category }}
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <!-- <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                            {{ transaction.product.url }}
+                        </div> -->
+                        <!-- Description Button -->
+                        <button
+                            v-if="hasFiles"
+                            @click="showFilesPopup = true"
+                            class="flex items-center gap-1 px-2 py-1 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors text-xs"
+                            :title="$t('transaction.files.viewFiles')"
+                        >
+                            <Icon name="Document" size="xs"/>
+                            <span>{{ $t('transaction.description') }} & {{ $t('transaction.files.title') }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Service Details -->
+                <div v-if="transaction.service_details" class="bg-ex-gray2 dark:bg-dark-ex-gray3 p-3 rounded-lg mb-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <Icon name="document-text" size="lg" class="text-ex-success"/>
+                        <span class="font-medium text-ex-black1 dark:text-dark-ex-black4">
+                            {{ $t('chat.steps.serviceExecution.serviceDetails') }}
+                        </span>
+                    </div>
+                    <p class="text-sm text-ex-black3 dark:text-dark-ex-black3 leading-relaxed">
+                        {{ transaction.service_details }}
+                    </p>
+                </div>
+
+
+                <!-- Price -->
+                <div class="border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
+                            {{ $t('transaction.price') }}:
+                        </span>
+                        <span class="text-ex-gray5 dark:text-dark-ex-black4 font-bold text-xl">
+                            {{ $t('currency.euro') }}{{ transaction.product.price || transaction.price }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Payment Summary (For clients and service providers when applicable) -->
+                <div v-if="paymentBreakdown" class="border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-4 mt-4">
+                    <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm font-semibold mb-3">
+                        {{ isBuyer ? $t('payment.paymentSummary') : $t('payment.receiptSummary') }}
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.servicePrice') }}:</span>
+                            <span class="text-ex-black1 dark:text-dark-ex-black4">€{{ paymentBreakdown.productPrice.toFixed(2) }}</span>
+                        </div>
+                        <div v-if="isBuyer && (paymentBreakdown.originalBuyerCommission > 0 || paymentBreakdown.buyerCommission > 0)" class="flex justify-between text-sm">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.fee') }}:</span>
+                            <span class="text-ex-black1 dark:text-dark-ex-black4">
+                                <span v-if="paymentBreakdown.buyerDiscount > 0" class="line-through text-ex-gray4 dark:text-dark-ex-gray5">€{{ paymentBreakdown.originalBuyerCommission.toFixed(2) }}</span>
+                                <span :class="paymentBreakdown.buyerDiscount > 0 ? 'ml-2' : ''">€{{ paymentBreakdown.buyerCommission.toFixed(2) }}</span>
+                            </span>
+                        </div>
+                        <div v-if="isSeller && (paymentBreakdown.originalSellerCommission > 0 || paymentBreakdown.sellerCommission > 0)" class="flex justify-between text-sm">
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.fee') }}:</span>
+                            <span class="text-ex-black1 dark:text-dark-ex-black4">
+                                <span v-if="paymentBreakdown.sellerDiscount > 0" class="line-through text-ex-gray4 dark:text-dark-ex-gray5">€{{ paymentBreakdown.originalSellerCommission.toFixed(2) }}</span>
+                                <span :class="paymentBreakdown.sellerDiscount > 0 ? 'ml-2' : ''">€{{ paymentBreakdown.sellerCommission.toFixed(2) }}</span>
+                            </span>
+                        </div>
+                        <div class="flex justify-between text-sm font-semibold border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-2 mt-2">
+                            <span class="text-ex-gray4 dark:text-dark-ex-black4">{{ isBuyer ? $t('payment.totalAmount') : $t('payment.totalReceipt') }}:</span>
+                            <span class="text-ex-success dark:text-dark-ex-success">€{{ paymentBreakdown.total.toFixed(2) }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dispute Warning (only shown when transaction is in dispute) -->
+            <div v-if="transaction.status === 'dispute' && transaction.dispute" class="bg-ex-warning bg-opacity-10 dark:bg-ex-warning dark:bg-opacity-10 border-2 border-ex-warning border-opacity-50 p-4 rounded-xl mb-4">
+                <div class="flex items-start gap-3">
+                    <div class="flex items-center justify-center text-ex-warning dark:text-ex-warning mt-1">
+                        <Icon name="warning-2" size="lg"/>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-ex-warning dark:text-ex-warning font-bold text-lg mb-2">
+                            {{ $t('dispute.transactionInDispute.title') }}
+                        </h3>
+                        <p class="text-ex-warning dark:text-ex-warning font-medium mb-3">
+                            {{ $t('dispute.transactionInDispute.message') }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transaction Status Steps (only for service transactions) -->
+            <div v-if="isServiceTransaction" class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+                <div class="text-ex-black1 dark:text-dark-ex-black4 font-semibold text-lg mb-4">
+                    {{ $t('transaction.status.latestTransactionStatus') }}
+                </div>
+
+                <div class="relative">
+                    <!-- Vertical Line -->
+                    <div
+                        class="absolute z-1 left-2 top-0 bottom-0 w-px bg-ex-gray4 dark:bg-dark-ex-gray4 opacity-20"></div>
+
+                    <!-- Steps -->
+                    <div class="space-y-6">
+                        <!-- Step 1: Confirmation -->
+                        <ConfirmationStep
+                            :transaction="transaction"
+                            :step-status="getStepStatus(1)"
+                            :is-expanded="expandedSteps[1]"
+                            :is-in-dispute="isInDispute"
+                            @toggle-expand="() => !isInDispute && toggleStepExpand(1)"
+                            @transaction-updated="handleTransactionUpdated"
+                        />
+
+                        <!-- Step 2: Payment -->
+                        <PaymentStep
+                            :transaction="transaction"
+                            :step-status="getStepStatus(2)"
+                            :is-expanded="expandedSteps[2]"
+                            :is-in-dispute="isInDispute"
+                            @toggle-expand="() => !isInDispute && toggleStepExpand(2)"
+                        />
+
+                        <!-- Step 3: Service Execution -->
+                        <ServiceExecutionStep
+                            :transaction="transaction"
+                            :step-status="getStepStatus(3)"
+                            :is-expanded="expandedSteps[3]"
+                            :is-in-dispute="isInDispute"
+                            @toggle-expand="() => !isInDispute && toggleStepExpand(3)"
+                            @transaction-updated="handleTransactionUpdated"
+                        />
+
+                        <!-- Step 4: Service Delivery Confirmation -->
+                        <ServiceDeliveryConfirmationStep
+                            :transaction="transaction"
+                            :step-status="getStepStatus(4)"
+                            :is-expanded="expandedSteps[4]"
+                            :is-in-dispute="isInDispute"
+                            @toggle-expand="() => !isInDispute && toggleStepExpand(4)"
+                            @transaction-updated="handleTransactionUpdated"
+                        />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Review Button for Completed Transactions -->
+            <div v-if="transaction.status === 'delivered' || transaction.status === 'successful'"
+                 class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+                <div class="text-ex-black1 dark:text-dark-ex-black4 font-semibold text-lg mb-4">
+                    {{ $t('review.title') }}
+                </div>
+
+                <!-- Show button if review not submitted -->
+                <div v-if="!hasSubmittedReview">
+                    <button
+                        @click="checkAndShowReviewModal"
+                        class="w-full bg-ex-success dark:bg-ex-success text-white py-3 px-4 rounded-lg hover:bg-opacity-90 transition-colors duration-200 flex items-center justify-center gap-2"
+                    >
+                        <Icon name="Star-3" size="lg"/>
+                        <span>{{ $t('review.submit') }}</span>
+                    </button>
+                </div>
+
+                <!-- Show message if review already submitted -->
+                <div v-else class="bg-ex-gray2 dark:bg-dark-ex-gray3 p-4 rounded-lg">
+                    <div class="flex items-center justify-center gap-2 text-ex-success dark:text-dark-ex-success">
+                        <Icon name="tick-circle" size="lg"/>
+                        <span class="font-medium">{{ $t('review.alreadySubmitted') }}</span>
+                    </div>
+                    <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm text-center mt-2">
+                        {{ $t('review.alreadySubmittedDesc') }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Open Dispute Button -->
+            <div v-if="canOpenDispute" class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+                <div class="text-ex-black1 dark:text-dark-ex-black4 font-semibold text-lg mb-4">
+                    {{ $t('dispute.title') }}
+                </div>
+
+                <div class="bg-ex-warning bg-opacity-10 dark:bg-ex-warning dark:bg-opacity-10 border border-ex-warning border-opacity-30 rounded-lg p-3 mb-4">
+                    <div class="flex items-start gap-2">
+                        <div class="text-ex-warning dark:text-ex-warning mt-0.5">
+                            <Icon name="warning-2" size="sm"/>
+                        </div>
+                        <p class="text-ex-warning dark:text-ex-warning font-medium text-sm">
+                            {{ $t('dispute.infoMessage') }}
+                        </p>
+                    </div>
+                </div>
+
+                <button
+                    @click="showOpenDisputeModal = true"
+                    class="w-full bg-ex-error text-white py-3 px-4 rounded-lg hover:bg-opacity-90 transition-colors duration-200 flex items-center justify-center gap-2"
+                >
+                    <Icon name="warning" size="lg"/>
+                    <span>{{ $t('dispute.openDispute') }}</span>
+                </button>
+            </div>
+        </div>
+
         <!-- Parties Tab Content -->
         <div v-if="activeTab === 'parties'" class="space-y-4">
-            <!-- Buyer Section -->
+            <!-- Buyer/Client Section -->
             <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
                         <Icon name="Edit-Square-3" size="lg"/>
                     </div>
                     <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
-                        {{ $t('transaction.buyer') }}
+                        {{ isServiceTransaction ? $t('transaction.client') : $t('transaction.buyer') }}
                     </span>
                 </div>
                 <!-- divider -->
@@ -750,7 +1066,7 @@ const {
                         </div>
                         <div>
                             <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-medium text-base">
-                                {{ $t('transaction.waitingForBuyer') }}
+                                {{ isServiceTransaction ? $t('transaction.waitingForClient') : $t('transaction.waitingForBuyer') }}
                             </div>
                             <div class="flex items-center gap-2">
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
@@ -767,14 +1083,14 @@ const {
                 </div>
             </div>
 
-            <!-- Seller Section -->
+            <!-- Seller/Service Provider Section -->
             <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
                         <Icon name="Edit-Square-3" size="lg"/>
                     </div>
                     <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
-                        {{ $t('transaction.seller') }}
+                        {{ isServiceTransaction ? $t('transaction.serviceProvider') : $t('transaction.seller') }}
                     </span>
                 </div>
                 <!-- divider -->
@@ -804,7 +1120,7 @@ const {
                         </div>
                         <div>
                             <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-medium text-base">
-                                {{ $t('transaction.waitingForSeller') }}
+                                {{ isServiceTransaction ? $t('transaction.waitingForServiceProvider') : $t('transaction.waitingForSeller') }}
                             </div>
                             <div class="flex items-center gap-2">
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
@@ -820,6 +1136,76 @@ const {
                     </div>
                 </div>
             </div>
+        </div>
+
+        <!-- Details Tab Content (for service transactions) -->
+        <div v-if="activeTab === 'details'" class="space-y-4">
+            <!-- Service Details -->
+            <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                        <Icon name="document-text" size="lg"/>
+                    </div>
+                    <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
+                        {{ $t('chat.steps.serviceExecution.serviceDetails') }}
+                    </span>
+                </div>
+                <div class="bg-ex-gray2 dark:bg-dark-ex-gray3 p-3 rounded-lg">
+                    <p class="text-sm text-ex-black3 dark:text-dark-ex-black3 leading-relaxed">
+                        {{ transaction.service_details || $t('chat.steps.serviceExecution.noDetails') }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Service Period -->
+            <div v-if="transaction.service_start_date || transaction.service_deadline" class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                        <Icon name="calendar" size="lg"/>
+                    </div>
+                    <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
+                        {{ $t('chat.steps.serviceExecution.servicePeriod') }}
+                    </span>
+                </div>
+                <div class="space-y-3">
+                    <div v-if="transaction.service_start_date" class="flex items-center justify-between border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                        <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                            {{ $t('chat.steps.serviceExecution.startDate') }}:
+                        </span>
+                        <span class="font-medium text-ex-black1 dark:text-dark-ex-black4">
+                            {{ new Date(transaction.service_start_date).toLocaleDateString() }}
+                        </span>
+                    </div>
+                    <div v-if="transaction.service_deadline" class="flex items-center justify-between border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                        <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                            {{ $t('chat.steps.serviceExecution.deadline') }}:
+                        </span>
+                        <span class="font-medium text-ex-black1 dark:text-dark-ex-black4">
+                            {{ new Date(transaction.service_deadline).toLocaleDateString() }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service Status -->
+            <!-- <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                        <Icon name="timer" size="lg"/>
+                    </div>
+                    <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
+                        {{ $t('transaction.status.currentStatus') }}
+                    </span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                        {{ $t('transaction.status.status') }}:
+                    </span>
+                    <span :class="getStatusClass(transaction.status)" class="font-medium">
+                        {{ $t(`transaction.status.${transaction.status}`) }}
+                    </span>
+                </div>
+            </div> -->
         </div>
 
         <!-- Delivery Tab Content -->

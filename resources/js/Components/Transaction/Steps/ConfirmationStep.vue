@@ -313,6 +313,11 @@ const canExpandStep = () => {
     }
     return props.stepStatus === 'pending' || props.stepStatus === 'completed';
 };
+
+// Check if this is a service transaction
+const isServiceTransaction = computed(() => {
+    return props.transaction.transaction_type === 'service' || props.transaction.product?.type === 'service';
+});
 </script>
 
 <template>
@@ -343,12 +348,12 @@ const canExpandStep = () => {
         <!-- Step Content -->
         <div v-if="isExpanded && canExpandStep()" class="ml-8 space-y-4">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
-                    {{ $t('chat.steps.buyerAndSellerMustConfirmTransactionBy') }} <span :class="confirmationCountdownClass" class="font-mono">{{ getUserFriendlyStepDeadline() }}</span>.
+                    {{ isServiceTransaction ? $t('chat.steps.clientAndServiceProviderMustConfirmTransactionBy') : $t('chat.steps.buyerAndSellerMustConfirmTransactionBy') }} <span :class="confirmationCountdownClass" class="font-mono">{{ getUserFriendlyStepDeadline() }}</span>.
                 </div>
 
             <!-- Confirmation Users with Details -->
             <div class="space-y-3">
-                <!-- Buyer -->
+                <!-- Buyer/Client -->
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <div v-if="transaction.buyer" class="flex items-center gap-3">
@@ -370,7 +375,7 @@ const canExpandStep = () => {
                             </div>
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <span class="text-ex-gray5 dark:text-dark-ex-gray5 font-medium">{{ $t('transaction.waitingForBuyer') }}</span>
+                                    <span class="text-ex-gray5 dark:text-dark-ex-gray5 font-medium">{{ isServiceTransaction ? $t('transaction.waitingForClient') : $t('transaction.waitingForBuyer') }}</span>
                                 </div>
                                 <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ $t('transaction.publicTransaction') }}</div>
                             </div>
@@ -386,7 +391,7 @@ const canExpandStep = () => {
                     </div>
                 </div>
 
-                <!-- Buyer Action Buttons -->
+                <!-- Buyer/Client Action Buttons -->
                 <div v-if="transaction.buyer && !shouldShowAsConfirmed(transaction.buyer.id) && shouldShowConfirmationButton() && currentUserId === transaction.buyer.id"
                      class="flex gap-2 ml-13 justify-center">
                     <button @click="transaction.type === 'public' ? joinAsBuyer() : openConfirmationModal()"
@@ -399,16 +404,16 @@ const canExpandStep = () => {
                     </button>
                 </div>
 
-                <!-- Join as Buyer Button for Public Transactions -->
+                <!-- Join as Buyer/Client Button for Public Transactions -->
                 <div v-if="!transaction.buyer && transaction.type === 'public' && shouldShowConfirmationButton()"
                      class="flex gap-2 ml-13 justify-center">
                     <button @click="joinAsBuyer"
                             class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
-                        {{ $t('transaction.joinAsBuyer') }}
+                        {{ isServiceTransaction ? $t('transaction.joinAsClient') : $t('transaction.joinAsBuyer') }}
                     </button>
                 </div>
 
-                <!-- Seller -->
+                <!-- Seller/Service Provider -->
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <div v-if="transaction.seller" class="flex items-center gap-3">
@@ -430,7 +435,7 @@ const canExpandStep = () => {
                             </div>
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <span class="text-ex-gray4 dark:text-dark-ex-gray4 font-medium">{{ $t('transaction.waitingForSeller') }}</span>
+                                    <span class="text-ex-gray4 dark:text-dark-ex-gray4 font-medium">{{ isServiceTransaction ? $t('transaction.waitingForServiceProvider') : $t('transaction.waitingForSeller') }}</span>
                                 </div>
                                 <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">{{ $t('transaction.publicTransaction') }}</div>
                             </div>
@@ -446,7 +451,7 @@ const canExpandStep = () => {
                     </div>
                 </div>
 
-                <!-- Seller Action Buttons -->
+                <!-- Seller/Service Provider Action Buttons -->
                 <div v-if="transaction.seller && !shouldShowAsConfirmed(transaction.seller.id) && shouldShowConfirmationButton() && currentUserId === transaction.seller.id"
                      class="flex gap-2 ml-13 justify-center">
                     <button @click="openConfirmationModal"
@@ -459,12 +464,12 @@ const canExpandStep = () => {
                     </button>
                 </div>
 
-                <!-- Join as Seller Button for Public Transactions -->
+                <!-- Join as Seller/Service Provider Button for Public Transactions -->
                 <div v-if="!transaction.seller && transaction.type === 'public' && shouldShowConfirmationButton()"
                      class="flex gap-2 ml-13 justify-center">
                     <button @click="joinAsSeller"
                             class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
-                        {{ $t('transaction.joinAsSeller') }}
+                        {{ isServiceTransaction ? $t('transaction.joinAsServiceProvider') : $t('transaction.joinAsSeller') }}
                     </button>
                 </div>
             </div>

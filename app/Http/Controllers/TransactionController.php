@@ -27,6 +27,7 @@ use Illuminate\Support\Facades\Mail;
 use App\Services\CommissionService;
 use App\Services\TransactionHistoryService;
 use App\TransactionStatus;
+use App\ServiceTransactionStatus;
 use App\Traits\NotificationService;
 use App\TransactionDeadlineService;
 
@@ -603,8 +604,8 @@ class TransactionController extends Controller
     {
         $user = Auth::user();
 
-        // Get the active tab from the request, default to 'product'
-        $activeTab = $request->input('tab', 'product');
+        // Get the active tab from the request, default based on transaction type
+        $activeTab = $request->input('tab', null);
 
         // Fetch the transaction from the database with all necessary relationships
         $transaction = \App\Models\Transaction::with([
@@ -620,6 +621,11 @@ class TransactionController extends Controller
             'feedbacks.reviewedUser',
             'dispute'
         ])->where('reference_code', $referenceCode)->firstOrFail();
+
+        // Set default active tab based on transaction type if not provided
+        if ($activeTab === null) {
+            $activeTab = ($transaction->transaction_type === 'service' || $transaction->product->type === 'service') ? 'service' : 'product';
+        }
 
         // Check if user is part of this transaction or if it's a public transaction they can potentially join
         $isPartOfTransaction = ($transaction->buyer_id === $user->id || $transaction->seller_id === $user->id);
@@ -2394,6 +2400,7 @@ class TransactionController extends Controller
             'buyer_id' => $transaction->buyer_id,
             'seller_id' => $transaction->seller_id,
             'type' => $transaction->type === 'public' ? 'public' : ($isBuyer ? 'buy' : 'sell'),
+            'transaction_type' => $transaction->transaction_type,
             'status' => $this->mapTransactionStatus($transaction->status),
             'price' => number_format($transaction->product->price, 2),
             'created_at' => $transaction->created_at->format('Y-m-d H:i'),
@@ -2428,8 +2435,12 @@ class TransactionController extends Controller
                 'url' => $transaction->product->link ? $this->shortenUrl($transaction->product->link) : 'N/A',
                 'fullUrl' => $transaction->product->link,
                 'condition' => $transaction->product->condition,
+                'type' => $transaction->product->type,
                 'description' => $transaction->product->description
             ],
+            'service_details' => $transaction->service_details,
+            'service_start_date' => $transaction->service_start_date?->format('Y-m-d'),
+            'service_deadline' => $transaction->service_deadline?->format('Y-m-d'),
             'delivery_address' => $transaction->delivery_address,
             'delivery_details' => $transaction->deliveryDetails ? [
                 'recipient_name' => $transaction->deliveryDetails->recipient_name,
@@ -2510,6 +2521,39 @@ class TransactionController extends Controller
      */
     private function mapTransactionStatus($status)
     {
+        // Handle ServiceTransactionStatus enum values
+        switch ($status) {
+            case \App\ServiceTransactionStatus::PENDING->value:
+                return 'pending_join';
+            case \App\ServiceTransactionStatus::WAITING_CONFIRMATION->value:
+                return 'waiting_confirmation';
+            case \App\ServiceTransactionStatus::ACCEPTED->value:
+                return 'waiting_payment';
+            case \App\ServiceTransactionStatus::IN_PROGRESS->value:
+                return 'in_progress';
+            case \App\ServiceTransactionStatus::COMPLETED->value:
+                return 'service_completed';
+            case \App\ServiceTransactionStatus::SUCCESSFUL->value:
+                return 'successful';
+            case \App\ServiceTransactionStatus::REJECTED->value:
+                return 'canceled';
+            case \App\ServiceTransactionStatus::CANCELLED->value:
+            case \App\ServiceTransactionStatus::CANCELLED_BY_CLIENT->value:
+            case \App\ServiceTransactionStatus::CANCELLED_BY_PROVIDER->value:
+            case \App\ServiceTransactionStatus::CANCELLED_BY_ADMIN->value:
+            case \App\ServiceTransactionStatus::CANCELLED_BY_SYSTEM->value:
+                return 'canceled';
+            case \App\ServiceTransactionStatus::EXPIRED->value:
+                return 'expired';
+            case \App\ServiceTransactionStatus::DISPUTE->value:
+                return 'dispute';
+            case \App\ServiceTransactionStatus::REFUNDED->value:
+                return 'refunded';
+            case \App\ServiceTransactionStatus::REPORTED->value:
+                return 'reported';
+        }
+
+        // Handle regular TransactionStatus enum values
         switch ($status) {
             case \App\TransactionStatus::PENDING->value:
                 return 'pending_join';

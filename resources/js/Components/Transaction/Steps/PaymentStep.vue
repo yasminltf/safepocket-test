@@ -187,6 +187,11 @@ const canExpandStep = () => {
     }
     return props.stepStatus === 'pending' || props.stepStatus === 'completed';
 };
+
+// Check if this is a service transaction
+const isServiceTransaction = computed(() => {
+    return props.transaction.transaction_type === 'service' || props.transaction.product?.type === 'service';
+});
 </script>
 
 <template>
@@ -199,7 +204,7 @@ const canExpandStep = () => {
                 </div>
             </div>
             <div class="flex items-center justify-between flex-1">
-                <span :class="getStepTextClass()" class="font-semibold">{{ $t('chat.steps.buyerPayment') }}</span>
+                <span :class="getStepTextClass()" class="font-semibold">{{ isServiceTransaction ? $t('chat.steps.clientPayment') : $t('chat.steps.buyerPayment') }}</span>
                 <div class="flex items-center gap-2">
                     <span v-if="hasDeadline()" :class="paymentCountdownClass" class="text-sm font-mono">{{ getUserFriendlyStepDeadline() }}</span>
                     <div v-if="hasDeadline()" :class="paymentCountdownClass">
@@ -217,7 +222,7 @@ const canExpandStep = () => {
         <!-- Step Content -->
         <div v-if="isExpanded && canExpandStep()" class="ml-8 space-y-4">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
-                    {{ $t('chat.steps.buyerMustPay') }} {{ $t('currency.euro') }}{{ transaction.price }} {{ $t('chat.steps.by') }} <span :class="paymentCountdownClass" class="font-mono">{{ getUserFriendlyStepDeadline() }}</span>.
+                    {{ isServiceTransaction ? $t('chat.steps.clientMustPay') : $t('chat.steps.buyerMustPay') }} {{ $t('currency.euro') }}{{ transaction.price }} {{ $t('chat.steps.by') }} <span :class="paymentCountdownClass" class="font-mono">{{ getUserFriendlyStepDeadline() }}</span>.
                 </div>
 
             <!-- Payment User -->

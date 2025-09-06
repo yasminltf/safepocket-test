@@ -297,6 +297,15 @@ const isSeller = computed(() => {
     return props.transaction.seller_id === props.transaction.currentUserId;
 });
 
+// For service transactions: client (buyer) and service provider (seller)
+const isClient = computed(() => {
+    return isServiceTransaction.value ? isBuyer.value : isBuyer.value;
+});
+
+const isServiceProvider = computed(() => {
+    return isServiceTransaction.value ? isSeller.value : isSeller.value;
+});
+
 // Check if transaction is in dispute
 const isInDispute = computed(() => {
     return props.transaction.status === 'dispute' && props.transaction.dispute;
@@ -331,17 +340,17 @@ const mapEnumStatusToFrontend = (enumStatus) => {
 
 // Get payment breakdown for display
 const paymentBreakdown = computed(() => {
-    // Show for buyers always
+    // Show for buyers/clients always
     if (isBuyer.value && props.transaction.paymentBreakdown) {
         return props.transaction.paymentBreakdown;
     }
 
-    // Show for sellers only when shipping is paid by buyer
+    // Show for sellers/service providers only when shipping is paid by buyer/client
     if (isSeller.value && props.transaction.paymentBreakdown && props.transaction.paymentBreakdown.shippingPaidBy === 'buyer') {
         return props.transaction.paymentBreakdown;
     }
 
-    // Don't show for sellers when shipping is paid by seller
+    // Don't show for sellers/service providers when shipping is paid by seller/service provider
     return null;
 });
 
@@ -611,7 +620,7 @@ const getStatusIcon = (status) => {
 
 
 
-                    <!-- Payment Summary (For buyers and sellers when shipping is paid by buyer) -->
+                    <!-- Payment Summary (For buyers/clients and sellers/service providers when shipping is paid by buyer/client) -->
                     <div v-if="paymentBreakdown" class="mt-3 p-3 bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-lg">
                         <div class="text-xs font-semibold text-ex-gray4 dark:text-dark-ex-gray5 mb-2">
                             {{ isBuyer ? $t('payment.paymentSummary') : $t('payment.receiptSummary') }}
