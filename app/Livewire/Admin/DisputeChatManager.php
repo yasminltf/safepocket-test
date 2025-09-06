@@ -461,19 +461,30 @@ class DisputeChatManager extends Component
         ]);
             
         foreach ($recipients as $user) {
-            // Create in-app notification
+            // Create in-app notification with action button
             Notification::create([
                 'user_id' => $user->id,
                 'type' => 'dispute_admin_message',
                 'title' => 'New Admin Message in Dispute',
                 'message' => "Admin {$admin->name()} sent a message in dispute #{$this->dispute->id}",
-                'data' => [
+                'icon' => 'warning-2',
+                'action_buttons' => [
+                    [
+                        'text' => 'View Dispute',
+                        'action' => 'navigate',
+                        'route' => 'dispute.show',
+                        'params' => ['transactionId' => $this->transaction->id],
+                        'style' => 'primary'
+                    ]
+                ],
+                'metadata' => [
                     'dispute_id' => $this->dispute->id,
                     'transaction_id' => $this->transaction->id,
                     'admin_name' => $admin->name(),
                     'message_preview' => substr($message->content, 0, 100),
+                    'is_dispute' => true,
                 ],
-                'read' => false,
+                'read_at' => null,
             ]);
         }
     }

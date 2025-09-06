@@ -574,6 +574,15 @@ trait NotificationService
             'title' => "New message from {$senderName}",
             'message' => "{$message} - {$productName}",
             'icon' => 'message-text-1',
+            'action_buttons' => [
+                [
+                    'text' => 'View Chat',
+                    'action' => 'navigate',
+                    'route' => 'chat.show',
+                    'params' => ['transactionId' => $metadata['conversation_id'] ?? null],
+                    'style' => 'primary'
+                ]
+            ],
             'metadata' => $metadata
         ]);
     }

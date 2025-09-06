@@ -186,6 +186,18 @@ const handleAction = async (button) => {
             } else {
                 console.error('Missing reference code for transaction route');
             }
+        } else if (button.route === 'chat.show') {
+            if (button.params && button.params.transactionId) {
+                router.visit(`/chat/${button.params.transactionId}`);
+            } else {
+                console.error('Missing transaction ID for chat route');
+            }
+        } else if (button.route === 'dispute.show') {
+            if (button.params && button.params.transactionId) {
+                router.visit(`/dispute/${button.params.transactionId}`);
+            } else {
+                console.error('Missing transaction ID for dispute route');
+            }
         } else {
             console.error('Unknown navigation route:', button.route);
         }
