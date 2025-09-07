@@ -4082,19 +4082,83 @@ class TransactionController extends Controller
             $transaction->status = \App\ServiceTransactionStatus::SUCCESSFUL->value;
             $transaction->save();
 
-            // Process payment to service provider (using existing payment logic)
-            // For now, we'll use the same payment processing as products
-            // This should be handled by the existing commission and fee system
-
             // Record in transaction history
             \App\Services\TransactionHistoryService::recordServiceDeliveryConfirmed($transaction, $user);
 
-            // Send notification to service provider
+            // Send notifications to both parties
             $serviceProvider = $transaction->seller;
-            if ($serviceProvider) {
-                // You can add notification logic here
-                // NotificationService::sendServicePaymentReleasedNotification($serviceProvider, $transaction);
+            $client = $transaction->buyer;
+
+            // Send review request notifications to both parties
+            $this->createBuyerReviewRequestNotification($client, $transaction);
+            $this->createSellerReviewRequestNotification($serviceProvider, $transaction);
+
+            // Credit service provider's wallet and send notification
+            $sellerPayout = CommissionService::calculateSellerPayout($transaction);
+            $sellerAmount = $sellerPayout['sellerReceives'];
+
+            // Calculate seller commission for display
+            $sellerCommission = CommissionService::calculateSellerCommission($transaction->product->price);
+
+            // Credit service provider's wallet
+            $sellerBalanceBefore = $serviceProvider->balance ?? 0;
+            $serviceProvider->balance = $sellerBalanceBefore + $sellerAmount;
+            $serviceProvider->save();
+
+            // Create wallet transaction record for service provider
+            $sellerWalletTransaction = WalletTransaction::create([
+                'user_id' => $serviceProvider->id,
+                'type' => 'payment_received',
+                'amount' => $sellerAmount, // Positive for service provider (addition)
+                'balance_before' => $sellerBalanceBefore,
+                'balance_after' => $serviceProvider->balance,
+                'status' => 'completed',
+                'description' => 'Payment received for service transaction #' . $transaction->reference_code . ' - ' . $transaction->product->title,
+                'related_transaction_id' => $transaction->id,
+                'metadata' => [
+                    'seller_payout' => $sellerPayout,
+                    'buyer_name' => $client->name(),
+                    'service_provider_name' => $serviceProvider->name(),
+                    'seller_commission_deducted' => $sellerCommission,
+                    'transaction_type' => 'service'
+                ],
+                'processed_at' => now()
+            ]);
+
+            // Generate service provider receipt
+            $sellerReceipt = TransactionReceipt::create([
+                'user_id' => $serviceProvider->id,
+                'transaction_id' => $transaction->id,
+                'wallet_transaction_id' => $sellerWalletTransaction->id,
+                'amount' => $sellerAmount,
+                'receipt_number' => TransactionReceipt::generateReceiptNumber(),
+                'payment_method' => 'service_completion',
+                'generated_at' => now(),
+                'sent_at' => now(),
+                'metadata' => [
+                    'seller_payout' => $sellerPayout,
+                    'buyer_name' => $client->name(),
+                    'seller_name' => $serviceProvider->name(),
+                    'product_title' => $transaction->product->title,
+                    'product_price' => $sellerPayout['productPrice'],
+                    'seller_commission_deducted' => $sellerCommission,
+                    'transaction_type' => 'service_provider_payout'
+                ]
+            ]);
+
+            // Send receipt email to service provider
+            try {
+                Mail::to($serviceProvider->email)->send(new \App\Mail\SellerReceiptMail($sellerReceipt));
+            } catch (\Exception $e) {
+                \Log::error('Failed to send service provider receipt email', [
+                    'user_id' => $serviceProvider->id,
+                    'receipt_number' => $sellerReceipt->receipt_number,
+                    'error' => $e->getMessage()
+                ]);
             }
+
+            // Send wallet credit notification to service provider with commission info
+            $this->createWalletCreditNotification($serviceProvider, $transaction, $sellerAmount, $sellerCommission);
 
             return response()->json([
                 'success' => true,
