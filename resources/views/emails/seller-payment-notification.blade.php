@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payment Received - Please Ship Your Product</title>
+    <title>Payment Received - {{ $transaction->isServiceTransaction() ? 'Please Start Your Service' : 'Please Ship Your Product' }}</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -177,7 +177,7 @@
             <div class="message">
                 Great news! <strong>{{ $buyer->name() }}</strong> has successfully completed the payment for your transaction. 
                 The payment has been processed and is now securely held in escrow. 
-                It's time to ship the product to complete the transaction.
+                It's time to {{ $transaction->isServiceTransaction() ? 'start your service' : 'ship the product' }} to complete the transaction.
             </div>
 
             <div class="transaction-details">
@@ -187,11 +187,11 @@
                     <span class="transaction-value">#{{ $transaction->reference_code }}</span>
                 </div>
                 <div class="transaction-row">
-                    <span class="transaction-label">Product:</span>
+                    <span class="transaction-label">{{ $transaction->isServiceTransaction() ? 'Service' : 'Product' }}:</span>
                     <span class="transaction-value">{{ $transaction->product->title }}</span>
                 </div>
                 <div class="transaction-row">
-                    <span class="transaction-label">Buyer:</span>
+                    <span class="transaction-label">{{ $transaction->isServiceTransaction() ? 'Client' : 'Buyer' }}:</span>
                     <span class="transaction-value">{{ $buyer->name() }}</span>
                 </div>
                 <div class="transaction-row">
@@ -202,9 +202,13 @@
 
             <div class="important-note">
                 <h4>⚠️ Important Next Steps</h4>
+                @if ($transaction->isServiceTransaction())
+                <p><strong>1. Start the Service:</strong> Please start the service to complete the transaction.</p>
+                @else
                 <p><strong>1. Ship the Product:</strong> Please ship the item to the buyer's address within the agreed timeframe.</p>
-                <p><strong>2. Update Tracking:</strong> Once shipped, update the tracking information in your transaction dashboard.</p>
-                <p><strong>3. Payment Release:</strong> Your payment will be released to your wallet once the buyer confirms delivery.</p>
+                @endif
+                <p><strong>2. Update Tracking:</strong> Once {{ $transaction->isServiceTransaction() ? 'finished the service' : 'shipped' }}, update the tracking information in your transaction dashboard.</p>
+                <p><strong>3. Payment Release:</strong> Your payment will be released to your wallet once the {{ $transaction->isServiceTransaction() ? 'client confirms the service' : 'buyer confirms delivery' }}.</p>
             </div>
 
             <div class="action-buttons">
@@ -212,14 +216,16 @@
                     View Transaction
                 </a>
                 <a href="{{ route('chat.show', $transaction->id) }}" class="btn btn-secondary">
-                    Contact Buyer
+                    Contact {{ $transaction->isServiceTransaction() ? 'Client' : 'Buyer' }}
                 </a>
             </div>
 
             <div class="message">
+                @if (!$transaction->isServiceTransaction())
                 <p><strong>Delivery Address:</strong><br>
                 {{ $transaction->delivery_address ?? 'Address will be provided by buyer' }}
                 </p>
+                @endif
                 
                 <p>If you have any questions about shipping or need assistance, please don't hesitate to contact our support team.</p>
             </div>

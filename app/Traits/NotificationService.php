@@ -147,11 +147,14 @@ trait NotificationService
         }
         
         $totalAmount = number_format($paymentBreakdown['total'], 2);
+
+        $message = $transaction->isServiceTransaction() ? "€{$totalAmount} has been deducted from your wallet for transaction #{$transaction->reference_code}. Please wait for the service provider to start the service." : "€{$totalAmount} has been deducted from your wallet for transaction #{$transaction->reference_code}. Please wait for the seller to ship the item.";
+
         
         return $this->createNotification($buyer, [
             'type' => Notification::TYPE_PAYMENT_SUCCESS,
             'title' => 'Wallet Payment',
-            'message' => "€{$totalAmount} has been deducted from your wallet for transaction #{$transaction->reference_code}. Please wait for the seller to ship the item.",
+            'message' => $message,
             'icon' => 'Wallet',
             'metadata' => [
                 'transaction_id' => $transaction->id,
@@ -182,11 +185,13 @@ trait NotificationService
         
         $totalPaid = number_format($paymentBreakdown['total'], 2);
         $sellerAmount = number_format($paymentBreakdown['productPrice'] - $paymentBreakdown['sellerCommission'], 2);
+
+        $message = $transaction->isServiceTransaction() ? "{$buyer->name} has paid €{$totalPaid} for service transaction #{$transaction->reference_code}. You can now start working on the service. Payment will be released after client confirmation." : "{$buyer->name} has paid €{$totalPaid} for transaction #{$transaction->reference_code}. Please ship the item.";
         
         return $this->createNotification($seller, [
             'type' => Notification::TYPE_PAYMENT_SUCCESS,
             'title' => 'Payment Received',
-            'message' => "{$buyer->name} has paid €{$totalPaid} for transaction #{$transaction->reference_code}. Please ship the item.",
+            'message' => $message,
             'icon' => 'Wallet',
             'metadata' => [
                 'transaction_id' => $transaction->id,

@@ -110,7 +110,7 @@
             <h3>Receipt Details</h3>
             <p><strong>Receipt Number:</strong> {{ $receipt->receipt_number }}</p>
             <p><strong>Transaction ID:</strong> #{{ $transaction->reference_code }}</p>
-            <p><strong>Product:</strong> {{ $transaction->product->title ?? 'N/A' }}</p>
+            <p><strong>{{ $transaction->transaction_type === 'service' ? 'Service' : 'Product' }}:</strong> {{ $transaction->product->title ?? 'N/A' }}</p>
             <p><strong>Payment Method:</strong> SafePocket Wallet</p>
             <p><strong>Date:</strong> {{ $receipt->generated_at->format('F j, Y \a\t g:i A') }}</p>
         </div>
@@ -123,11 +123,11 @@
             @endphp
 
             <div class="payment-row">
-                <span class="payment-label">Product Price:</span>
+                <span class="payment-label">{{ $transaction->transaction_type === 'service' ? 'Service Price' : 'Product Price' }}:</span>
                 <span class="payment-value">€{{ number_format($breakdown['productPrice'], 2) }}</span>
             </div>
 
-            @if($breakdown['shippingCost'] > 0)
+            @if($breakdown['shippingCost'] > 0 && $transaction->transaction_type !== 'service')
             <div class="payment-row">
                 <span class="payment-label">
                     Shipping Cost
@@ -166,7 +166,7 @@
         </div>
         @endif
 
-        <p>Your payment has been processed and the seller has been notified. The transaction will now proceed to the shipping phase.</p>
+        <p>Your payment has been processed and the seller has been notified. The transaction will now proceed to the {{ $transaction->transaction_type === 'service' ? 'service start' : 'shipping' }} phase.</p>
 
         <p>You can view the full receipt details in the attached PDF file.</p>
 

@@ -233,7 +233,7 @@
         <div class="section-title">Transaction Parties</div>
         <div class="parties-grid">
             <div class="party-box">
-                <div class="party-title">Buyer</div>
+                <div class="party-title">{{ $transaction->transaction_type === 'service' ? 'Client' : 'Buyer' }}</div>
                 <div class="party-info">
                     <div><strong>Name:</strong> {{ $transaction->buyer->name ?? 'N/A' }}</div>
                     <div><strong>Email:</strong> {{ $transaction->buyer->email ?? 'N/A' }}</div>
@@ -242,7 +242,7 @@
             </div>
 
             <div class="party-box">
-                <div class="party-title">Seller</div>
+                <div class="party-title">{{ $transaction->transaction_type === 'service' ? 'ServiceProvider' : 'Seller' }}</div>
                 <div class="party-info">
                     <div><strong>Name:</strong> {{ $transaction->seller->name ?? 'N/A' }}</div>
                     <div><strong>Email:</strong> {{ $transaction->seller->email ?? 'N/A' }}</div>
@@ -253,7 +253,7 @@
     </div>
 
     <div class="section">
-        <div class="section-title">Product Details</div>
+        <div class="section-title">{{ $transaction->transaction_type === 'service' ? 'Service' : 'Product' }} Details</div>
         <div class="product-details">
             <div class="product-title">{{ $transaction->product->title ?? 'Product' }}</div>
             <div class="product-info">
@@ -263,7 +263,7 @@
                 <div><strong>Payment Date:</strong> {{ $receipt->generated_at->format('F j, Y \a\t g:i A') }}</div>
             </div>
 
-            @if($transaction->delivery_address)
+            @if($transaction->delivery_address && $transaction->transaction_type !== 'service')
             <div style="margin-top: 10px; font-size: 9px;">
                 <strong>Delivery Address:</strong><br>
                 {{ $transaction->delivery_address }}
@@ -283,11 +283,11 @@
 
                 @if($sellerPayout)
                     <div class="payment-row">
-                        <span>Product Price:</span>
+                        <span>{{ $transaction->transaction_type === 'service' ? 'Service Price' : 'Product Price' }}:</span>
                         <span>€{{ number_format($sellerPayout['productPrice'] ?? 0, 2) }}</span>
                     </div>
 
-                    @if(($sellerPayout['shippingCost'] ?? 0) > 0 && ($sellerPayout['shippingPaidBy'] ?? '') === 'seller')
+                    @if(($sellerPayout['shippingCost'] ?? 0) > 0 && ($sellerPayout['shippingPaidBy'] ?? '') === 'seller' && $transaction->transaction_type !== 'service')
                         <div class="payment-row">
                             <span>Shipping Cost (Paid by you):</span>
                             <span>€{{ number_format($sellerPayout['shippingCost'] ?? 0, 2) }}</span>
@@ -326,7 +326,7 @@
                         <span>€{{ number_format($paymentBreakdown['productPrice'] ?? 0, 2) }}</span>
                     </div>
 
-                    @if(($paymentBreakdown['shippingCost'] ?? 0) > 0)
+                    @if(($paymentBreakdown['shippingCost'] ?? 0) > 0 && $transaction->transaction_type !== 'service')
                     <div class="payment-row">
                         <span>Shipping Cost:</span>
                         <span>€{{ number_format($paymentBreakdown['shippingCost'] ?? 0, 2) }}</span>
