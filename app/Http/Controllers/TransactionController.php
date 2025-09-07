@@ -2410,7 +2410,7 @@ class TransactionController extends Controller
             'seller_id' => $transaction->seller_id,
             'type' => $transaction->type === 'public' ? 'public' : ($isBuyer ? 'buy' : 'sell'),
             'transaction_type' => $transaction->transaction_type,
-            'status' => $this->mapTransactionStatus($transaction->status),
+            'status' => $this->mapTransactionStatus($transaction->status, $transaction->transaction_type ?? 'product'),
             'price' => number_format($transaction->product->price, 2),
             'created_at' => $transaction->created_at->format('Y-m-d H:i'),
             'createdBy' => $transaction->created_by_user_id,
@@ -2528,70 +2528,74 @@ class TransactionController extends Controller
     /**
      * Map transaction status from enum to frontend status
      */
-    private function mapTransactionStatus($status)
+    private function mapTransactionStatus($status, $transactionType = 'product')
     {
-        // Handle ServiceTransactionStatus enum values
-        switch ($status) {
-            case \App\ServiceTransactionStatus::PENDING->value:
-                return 'pending_join';
-            case \App\ServiceTransactionStatus::WAITING_CONFIRMATION->value:
-                return 'waiting_confirmation';
-            case \App\ServiceTransactionStatus::ACCEPTED->value:
-                return 'waiting_payment';
-            case \App\ServiceTransactionStatus::IN_PROGRESS->value:
-                return 'in_progress';
-            case \App\ServiceTransactionStatus::COMPLETED->value:
-                return 'service_completed';
-            case \App\ServiceTransactionStatus::SUCCESSFUL->value:
-                return 'successful';
-            case \App\ServiceTransactionStatus::REJECTED->value:
-                return 'canceled';
-            case \App\ServiceTransactionStatus::CANCELLED->value:
-            case \App\ServiceTransactionStatus::CANCELLED_BY_CLIENT->value:
-            case \App\ServiceTransactionStatus::CANCELLED_BY_PROVIDER->value:
-            case \App\ServiceTransactionStatus::CANCELLED_BY_ADMIN->value:
-            case \App\ServiceTransactionStatus::CANCELLED_BY_SYSTEM->value:
-                return 'canceled';
-            case \App\ServiceTransactionStatus::EXPIRED->value:
-                return 'expired';
-            case \App\ServiceTransactionStatus::DISPUTE->value:
-                return 'dispute';
-            case \App\ServiceTransactionStatus::REFUNDED->value:
-                return 'refunded';
-            case \App\ServiceTransactionStatus::REPORTED->value:
-                return 'reported';
-        }
-
-        // Handle regular TransactionStatus enum values
-        switch ($status) {
-            case \App\TransactionStatus::PENDING->value:
-                return 'pending_join';
-            case \App\TransactionStatus::WAITING_CONFIRMATION->value:
-                return 'waiting_confirmation';
-            case \App\TransactionStatus::ACCEPTED->value:
-                return 'waiting_payment';
-            case \App\TransactionStatus::COMPLETED->value:
-                return 'waiting_shipping'; // Payment completed, waiting for seller to ship
-            case \App\TransactionStatus::CANCELLED->value:
-            case \App\TransactionStatus::CANCELLED_BY_BUYER->value:
-            case \App\TransactionStatus::CANCELLED_BY_SELLER->value:
-            case \App\TransactionStatus::CANCELLED_BY_ADMIN->value:
-            case \App\TransactionStatus::CANCELLED_BY_SYSTEM->value:
-                return 'canceled';
-            case \App\TransactionStatus::SHIPPED->value:
-                return 'shipped';
-            case \App\TransactionStatus::DELIVERED->value:
-                return 'delivered';
-            case \App\TransactionStatus::EXPIRED->value:
-                return 'expired';
-            case \App\TransactionStatus::DISPUTE->value:
-                return 'dispute';
-            case \App\TransactionStatus::REFUNDED->value:
-                return 'refunded';
-            case \App\TransactionStatus::REJECTED->value:
-                return 'canceled';
-            default:
-                return 'pending_join';
+        if ($transactionType === 'service') {
+            // Handle ServiceTransactionStatus enum values
+            switch ($status) {
+                case \App\ServiceTransactionStatus::PENDING->value:
+                    return 'pending_join';
+                case \App\ServiceTransactionStatus::WAITING_CONFIRMATION->value:
+                    return 'waiting_confirmation';
+                case \App\ServiceTransactionStatus::ACCEPTED->value:
+                    return 'waiting_payment';
+                case \App\ServiceTransactionStatus::IN_PROGRESS->value:
+                    return 'in_progress';
+                case \App\ServiceTransactionStatus::COMPLETED->value:
+                    return 'service_completed';
+                case \App\ServiceTransactionStatus::SUCCESSFUL->value:
+                    return 'successful';
+                case \App\ServiceTransactionStatus::REJECTED->value:
+                    return 'canceled';
+                case \App\ServiceTransactionStatus::CANCELLED->value:
+                case \App\ServiceTransactionStatus::CANCELLED_BY_CLIENT->value:
+                case \App\ServiceTransactionStatus::CANCELLED_BY_PROVIDER->value:
+                case \App\ServiceTransactionStatus::CANCELLED_BY_ADMIN->value:
+                case \App\ServiceTransactionStatus::CANCELLED_BY_SYSTEM->value:
+                    return 'canceled';
+                case \App\ServiceTransactionStatus::EXPIRED->value:
+                    return 'expired';
+                case \App\ServiceTransactionStatus::DISPUTE->value:
+                    return 'dispute';
+                case \App\ServiceTransactionStatus::REFUNDED->value:
+                    return 'refunded';
+                case \App\ServiceTransactionStatus::REPORTED->value:
+                    return 'reported';
+                default:
+                    return 'pending_join';
+            }
+        } else {
+            // Handle regular TransactionStatus enum values
+            switch ($status) {
+                case \App\TransactionStatus::PENDING->value:
+                    return 'pending_join';
+                case \App\TransactionStatus::WAITING_CONFIRMATION->value:
+                    return 'waiting_confirmation';
+                case \App\TransactionStatus::ACCEPTED->value:
+                    return 'waiting_payment';
+                case \App\TransactionStatus::COMPLETED->value:
+                    return 'waiting_shipping'; // Payment completed, waiting for seller to ship
+                case \App\TransactionStatus::CANCELLED->value:
+                case \App\TransactionStatus::CANCELLED_BY_BUYER->value:
+                case \App\TransactionStatus::CANCELLED_BY_SELLER->value:
+                case \App\TransactionStatus::CANCELLED_BY_ADMIN->value:
+                case \App\TransactionStatus::CANCELLED_BY_SYSTEM->value:
+                    return 'canceled';
+                case \App\TransactionStatus::SHIPPED->value:
+                    return 'shipped';
+                case \App\TransactionStatus::DELIVERED->value:
+                    return 'delivered';
+                case \App\TransactionStatus::EXPIRED->value:
+                    return 'expired';
+                case \App\TransactionStatus::DISPUTE->value:
+                    return 'dispute';
+                case \App\TransactionStatus::REFUNDED->value:
+                    return 'refunded';
+                case \App\TransactionStatus::REJECTED->value:
+                    return 'canceled';
+                default:
+                    return 'pending_join';
+            }
         }
     }
 
