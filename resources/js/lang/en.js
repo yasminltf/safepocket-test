@@ -1284,7 +1284,14 @@ export default {
                 deadline: "Deadline",
                 deadlineDescription: "When should the service be completed?",
                 description: "Service Description",
-                descriptionDescription: "Describe the service requirements in detail (required for services)"
+                descriptionDescription: "Describe the service requirements in detail (required for services)",
+                descriptionRequired: "Please add a description for the service.",
+                descriptionPlaceholder: "Please Add Description & Files.",
+                attachFiles: "Attach Files",
+                attachFilesDescription: "Attach any relevant files to help describe the service.",
+                addMoreFiles: "Add More Files",
+                filesOptional: "Files are optional",
+                chooseFiles: "Choose Files",
             },
             parties: {
                 myRole: "My Role",
@@ -1294,6 +1301,8 @@ export default {
                 serviceProvider: "Service Provider",
                 addBuyer: "Add Buyer",
                 addSeller: "Add Seller",
+                addClient: "Add Client",
+                addServiceProvider: "Add Service Provider",
                 selectParty: "Please select a {role} for transaction",
                 publicAccess: "Public Access Transaction",
                 forPublicJoining: "For Public Joining"

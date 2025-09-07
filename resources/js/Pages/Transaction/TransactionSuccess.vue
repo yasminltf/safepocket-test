@@ -31,12 +31,12 @@ let progressInterval;
 const formatTimeDisplay = (minutes) => {
     if (minutes >= 1440) { // 24 hours = 1440 minutes
         const days = Math.ceil(minutes / 1440);
-        return { value: days, unit: days === 1 ? t('transaction.create.transactionSuccess.day') : t('transaction.create.transactionSuccess.days') };
+        return { value: days, unit: days === 1 ? t('transaction.transactionSuccess.day') : t('transaction.transactionSuccess.days') };
     } else if (minutes >= 60) { // 1 hour = 60 minutes
         const hours = Math.ceil(minutes / 60);
-        return { value: hours, unit: hours === 1 ? t('transaction.create.transactionSuccess.hour') : t('transaction.create.transactionSuccess.hours') };
+        return { value: hours, unit: hours === 1 ? t('transaction.transactionSuccess.hour') : t('transaction.transactionSuccess.hours') };
     } else {
-        return { value: minutes, unit: minutes === 1 ? t('transaction.create.transactionSuccess.minute') : t('transaction.create.transactionSuccess.minutes') };
+        return { value: minutes, unit: minutes === 1 ? t('transaction.transactionSuccess.minute') : t('transaction.transactionSuccess.minutes') };
     }
 };
 
@@ -54,7 +54,7 @@ onMounted(() => {
         const elapsed = Date.now() - startTime;
         const remaining = Math.max(duration - elapsed, 0);
         progress.value = (remaining / duration) * 100;
-        
+
         // Convert remaining time to minutes and format display
         const remainingMinutes = Math.ceil(remaining / (60 * 1000));
         const formattedTime = formatTimeDisplay(remainingMinutes);
@@ -127,7 +127,7 @@ const share = async () => {
     <div class="min-h-screen flex flex-col" style="background: linear-gradient(180deg, #B4A0FB 0%, #DED6FD 37%, #FFF 100%);">
         <!-- Header -->
         <div class="p-4">
-            
+
         </div>
 
         <!-- Title -->
@@ -178,10 +178,10 @@ const share = async () => {
 
             <!-- Success Message -->
             <div class="text-center space-y-4">
-                <h2 class="text-3xl font-bold text-[#1E1E1E]">{{ t('transaction.create.transactionSuccess.successMessage') }}</h2>
+                <h2 class="text-3xl font-bold text-[#1E1E1E]">{{ t('transaction.transactionSuccess.successMessage') }}</h2>
                 <br>
-                <p class="text-xl text-[#1E1E1E] font-bold">{{ t('transaction.create.transactionSuccess.waitingForConfirmation', { buyerName: buyerName }) }}</p>
-                <p class="text-md text-[#1E1E1E]">{{ t('transaction.create.transactionSuccess.transactionNumber') }}</p>
+                <p class="text-xl text-[#1E1E1E] font-bold">{{ t('transaction.transactionSuccess.waitingForConfirmation', { buyerName: buyerName }) }}</p>
+                <p class="text-md text-[#1E1E1E]">{{ t('transaction.transactionSuccess.transactionNumber') }}</p>
                 <p class="text-xl font-bold text-[#1E1E1E]">{{ referenceCode }}</p>
             </div>
         </div>
@@ -193,14 +193,14 @@ const share = async () => {
                 class="w-full py-4 px-6 border border-ex-gray2 rounded-2xl bg-white text-[#1E1E1E] font-bold flex items-center justify-center gap-2"
             >
                 <Icon name="link-1" size="xl" />
-                {{ t('transaction.create.transactionSuccess.copyLink') }}
+                {{ t('transaction.transactionSuccess.copyLink') }}
             </button>
             <button
                 @click="share"
                 class="w-full py-4 px-6 rounded-2xl bg-ex-success text-white font-bold flex items-center justify-center gap-2"
             >
                 <Icon name="share-2" size="xl" />
-                {{ t('transaction.create.transactionSuccess.share') }}
+                {{ t('transaction.transactionSuccess.share') }}
             </button>
         </div>
     </div>
@@ -212,4 +212,4 @@ const share = async () => {
     stroke-linecap: round;
     transform-origin: 50% 50%;
 }
-</style> 
+</style>

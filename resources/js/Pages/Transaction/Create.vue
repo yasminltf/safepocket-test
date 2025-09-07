@@ -1046,10 +1046,16 @@ watch(() => serviceData.value.description, (newValue) => {
                                         </div>
                                         <div class="flex-1 text-left">
                                             <div class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
-                                                {{ partiesData.role === 'buyer' ? t('transaction.create.parties.addSeller') : t('transaction.create.parties.addBuyer') }}
+                                                {{ productData.transactionType === 'service' 
+                                                    ? (partiesData.role === 'buyer' ? t('transaction.create.parties.addServiceProvider') : t('transaction.create.parties.addClient'))
+                                                    : (partiesData.role === 'buyer' ? t('transaction.create.parties.addSeller') : t('transaction.create.parties.addBuyer'))
+                                                }}
                                             </div>
                                             <div class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm font-medium">
-                                                {{ t('transaction.create.parties.selectParty', { role: partiesData.role === 'buyer' ? t('transaction.role.seller').toLowerCase() : t('transaction.role.buyer').toLowerCase() }) }}
+                                                {{ productData.transactionType === 'service'
+                                                    ? t('transaction.create.parties.selectParty', { role: partiesData.role === 'buyer' ? t('transaction.role.serviceProvider').toLowerCase() : t('transaction.role.client').toLowerCase() })
+                                                    : t('transaction.create.parties.selectParty', { role: partiesData.role === 'buyer' ? t('transaction.role.seller').toLowerCase() : t('transaction.role.buyer').toLowerCase() })
+                                                }}
                                             </div>
                                         </div>
                                         <div class="text-ex-success dark:text-dark-ex-success">
@@ -1194,7 +1200,7 @@ watch(() => serviceData.value.description, (newValue) => {
                          @click="showServiceStartDatePopup = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
-                                <Icon name="calendar" size="2xl" class="text-gray-400" />
+                                <Icon name="clock" size="2xl" class="text-gray-400" />
                                 <div>
                                     <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.service.startDate') }}</div>
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
@@ -1319,7 +1325,9 @@ watch(() => serviceData.value.description, (newValue) => {
 
     <AddBuyerModal
         v-model:show="showAddBuyerModal"
-        :role="partiesData.role === 'buyer' ? 'Seller' : 'Buyer'"
+        :role="productData.transactionType === 'service' 
+            ? (partiesData.role === 'buyer' ? 'Service Provider' : 'Client')
+            : (partiesData.role === 'buyer' ? 'Seller' : 'Buyer')"
         :subtitle="$t('transaction.addBuyerModal.subtitle')"
         @save="handleBuyerSelect"
     />

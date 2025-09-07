@@ -25,25 +25,25 @@ const imagePreviewData = ref({
 // Parse files from transaction description
 const files = computed(() => {
     if (!props.transaction?.product?.description) return [];
-    
+
     try {
         const description = props.transaction.product.description;
         const filesMatch = description.match(/Files: (\[.*\])/);
-        
+
         if (filesMatch) {
             return JSON.parse(filesMatch[1]);
         }
     } catch (error) {
         console.error('Error parsing transaction files:', error);
     }
-    
+
     return [];
 });
 
 // Get transaction description without files
 const transactionDescription = computed(() => {
     if (!props.transaction?.product?.description) return '';
-    
+
     try {
         const description = props.transaction.product.description;
         // Remove the Files: [...] part from the description
@@ -89,7 +89,7 @@ const previewImage = (file) => {
             fileName: file.name,
             filePath: file.path
         };
-        
+
         // Add keyboard event listener
         document.addEventListener('keydown', handleImagePreviewKeydown);
     }
@@ -102,7 +102,7 @@ const closeImagePreview = () => {
         fileName: '',
         filePath: ''
     };
-    
+
     // Remove keyboard event listener
     document.removeEventListener('keydown', handleImagePreviewKeydown);
 };
@@ -123,7 +123,7 @@ const downloadFile = async (file) => {
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
             }
         });
-        
+
         if (response.ok) {
             const blob = await response.blob();
             const url = window.URL.createObjectURL(blob);
@@ -144,19 +144,19 @@ const downloadFile = async (file) => {
 </script>
 
 <template>
-    <BaseModal 
-        :show="show" 
-        :title="t('transaction.files.title')" 
+    <BaseModal
+        :show="show"
+        :title="t('transaction.files.title')"
         :subtitle="t('transaction.files.subtitle')"
         @update:show="$emit('close')"
     >
         <div class="space-y-4">
             <!-- Transaction Description -->
-            <div v-if="hasDescription" class="bg-ex-black1 dark:bg-dark-ex-white rounded-3xl p-4 border border-ex-gray2 dark:border-dark-ex-gray2">
+            <div v-if="hasDescription" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-3xl p-4 border border-ex-gray2 dark:border-dark-ex-gray2">
                 <div class="text-sm font-medium text-ex-black3 dark:text-dark-ex-black3 mb-2">
                     {{ t('transaction.description') }}
                 </div>
-                <div class="text-white dark:text-dark-ex-black3">
+                <div class="text-ex-black3 dark:text-dark-ex-black3">
                     {{ transactionDescription }}
                 </div>
             </div>
@@ -166,20 +166,20 @@ const downloadFile = async (file) => {
                 <div class="text-sm font-medium text-ex-black3 dark:text-dark-ex-black3 mb-2">
                     {{ t('transaction.files.attachedFiles') }} ({{ files.length }})
                 </div>
-                
+
                 <div v-for="(file, index) in files" :key="index"
-                    class="bg-ex-black1 dark:bg-dark-ex-white rounded-3xl p-4 border border-ex-gray2 dark:border-dark-ex-gray2">
-                    
+                    class="bg-ex-gray1 dark:bg-dark-ex-white rounded-3xl p-4 border border-ex-gray2 dark:border-dark-ex-gray2">
+
                     <!-- Image Preview -->
                     <div v-if="file.mime_type && file.mime_type.startsWith('image/')" class="space-y-3">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-3">
-                                <div 
-                                    class="w-12 h-12 rounded-xl overflow-hidden bg-ex-black2 dark:bg-dark-ex-gray2 border border-ex-black1 dark:border-dark-ex-gray2 cursor-pointer hover:opacity-80 transition-opacity"
+                                <div
+                                    class="w-12 h-12 rounded-xl overflow-hidden bg-ex-gray1 dark:bg-dark-ex-gray2 border border-ex-black1 dark:border-dark-ex-gray2 cursor-pointer hover:opacity-80 transition-opacity"
                                     @click="previewImage(file)"
                                 >
-                                    <img 
-                                        :src="route('transaction.files.get', encodeURIComponent(file.path.split('/').pop()))" 
+                                    <img
+                                        :src="route('transaction.files.get', encodeURIComponent(file.path.split('/').pop()))"
                                         :alt="file.name"
                                         class="w-full h-full object-cover"
                                         @error="$event.target.style.display = 'none'"
@@ -189,7 +189,7 @@ const downloadFile = async (file) => {
                                     </div>
                                 </div>
                                 <div>
-                                    <div class="font-medium text-white dark:text-dark-ex-black3">{{ file.name }}</div>
+                                    <div class="font-medium text-ex-black3 dark:text-dark-ex-black3">{{ file.name }}</div>
                                     <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">
                                         {{ formatFileSize(file.size) }}
                                     </div>
@@ -211,15 +211,15 @@ const downloadFile = async (file) => {
                             </div>
                         </div>
                     </div>
-                    
+
                     <!-- Document Preview -->
                     <div v-else class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 rounded-xl bg-ex-black2 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray5 border border-ex-black1 dark:border-dark-ex-gray2 flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-xl bg-ex-gray1 dark:bg-dark-ex-gray2 text-ex-black1 dark:text-dark-ex-gray5 border border-ex-black1 dark:border-dark-ex-gray2 flex items-center justify-center">
                                 <Icon :name="getFileIcon(file.mime_type)" size="xl" />
                             </div>
                             <div>
-                                <div class="font-medium text-white dark:text-dark-ex-black3">{{ file.name }}</div>
+                                <div class="font-medium text-ex-black3 dark:text-dark-ex-black3">{{ file.name }}</div>
                                 <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">
                                     {{ formatFileSize(file.size) }}
                                 </div>
@@ -277,7 +277,7 @@ const downloadFile = async (file) => {
                         :alt="imagePreviewData.alt"
                         class="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
                     />
-                    
+
                     <!-- Close Button -->
                     <button
                         @click="closeImagePreview"
@@ -285,7 +285,7 @@ const downloadFile = async (file) => {
                     >
                         <Icon name="Close-Square-3" size="lg" />
                     </button>
-                    
+
                     <!-- Download Button -->
                     <button
                         @click="downloadFile({ name: imagePreviewData.fileName, path: imagePreviewData.filePath })"
@@ -293,7 +293,7 @@ const downloadFile = async (file) => {
                     >
                         <Icon name="Download" size="lg" />
                     </button>
-                    
+
                     <!-- File Name -->
                     <div class="absolute bottom-4 left-4 right-4 text-center">
                         <p class="text-white bg-black bg-opacity-60 px-4 py-2 rounded-lg backdrop-blur-sm">
@@ -304,4 +304,4 @@ const downloadFile = async (file) => {
             </Transition>
         </div>
     </Transition>
-</template> 
+</template>
