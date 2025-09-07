@@ -409,11 +409,13 @@ trait NotificationService
     {
         $creator = $transaction->creator;
         $deadlineText = $confirmation_deadline ? $confirmation_deadline->diffForHumans() : '48 hours';
+
+        $message = $transaction->isServiceTransaction() ? "{$creator->name} wants you to do a service for them. Please confirm within {$deadlineText}." : "{$creator->name} wants to buy {$transaction->product->title} from you. Please confirm within {$deadlineText}.";
         
         return $this->createNotification($recipient, [
             'type' => Notification::TYPE_BUY_REQUEST,
             'title' => 'Buy Request',
-            'message' => "{$creator->name} wants to buy {$transaction->product->title} from you. Please confirm within {$deadlineText}.",
+            'message' => $message,
             'icon' => 'shopping-cart',
             'metadata' => [
                 'transaction_id' => $transaction->id,
@@ -436,11 +438,13 @@ trait NotificationService
     {
         $creator = $transaction->creator;
         $deadlineText = $confirmation_deadline ? $confirmation_deadline->diffForHumans() : '48 hours';
+
+        $message = $transaction->isServiceTransaction() ? "{$creator->name} wants to do a service for you. Please confirm within {$deadlineText}." : "{$creator->name} wants to sell {$transaction->product->title} to you. Please confirm within {$deadlineText}.";
         
         return $this->createNotification($recipient, [
             'type' => Notification::TYPE_TRANSACTION_REQUEST,
             'title' => 'Sell Request', 
-            'message' => "{$creator->name} wants to sell {$transaction->product->title} to you. Please confirm within {$deadlineText}.",
+            'message' => $message,
             'icon' => 'box-tick',
             'metadata' => [
                 'transaction_id' => $transaction->id,
