@@ -1,8 +1,9 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, watch, onMounted } from 'vue';
 import Icon from '@/Components/Icon.vue';
 import BaseModal from '@/Components/Modals/BaseModal.vue';
 import { useI18n } from 'vue-i18n';
+import axios from 'axios';
 
 const { t } = useI18n();
 
@@ -14,6 +15,10 @@ const props = defineProps({
     title: {
         type: String,
         default: ''
+    },
+    transaction: {
+        type: Object,
+        required: true
     }
 });
 
@@ -21,6 +26,8 @@ const emit = defineEmits(['close', 'submit']);
 
 const reason = ref('');
 const isSubmitting = ref(false);
+const disputeMessages = ref([]);
+const isLoading = ref(false);
 
 const resetForm = () => {
     reason.value = '';
@@ -44,7 +51,37 @@ const handleSubmit = async () => {
     }
 };
 
-// Pre-defined dispute reasons
+// Fetch dispute messages from database
+const fetchDisputeMessages = async () => {
+    if (!props.transaction?.reference_code) return;
+    
+    isLoading.value = true;
+    try {
+        const response = await axios.get(route('dispute.templates', props.transaction.reference_code));
+        if (response.data.success) {
+            disputeMessages.value = response.data.messages;
+        }
+    } catch (error) {
+        console.error('Error fetching dispute messages:', error);
+        // Fallback to default reasons if API fails
+        disputeMessages.value = [];
+    } finally {
+        isLoading.value = false;
+    }
+};
+
+// Watch for modal opening to fetch messages
+watch(() => props.show, (newValue) => {
+    if (newValue) {
+        fetchDisputeMessages();
+    }
+});
+
+const selectMessage = (message) => {
+    reason.value = message.content;
+};
+
+// Pre-defined dispute reasons (fallback)
 const disputeReasons = [
     'dispute.reasons.notReceived',
     'dispute.reasons.differentProduct',
@@ -89,7 +126,36 @@ const selectReason = (reasonKey) => {
                 <label class="block text-ex-black1 dark:text-dark-ex-black4 font-medium text-sm mb-3">
                     {{ $t('dispute.selectReason') }}
                 </label>
-                <div class="grid grid-cols-1 gap-2">
+                
+                <!-- Loading State -->
+                <div v-if="isLoading" class="flex items-center justify-center py-8">
+                    <div class="animate-spin">
+                        <Icon name="Loading" size="lg"/>
+                    </div>
+                </div>
+                
+                <!-- Database Messages -->
+                <div v-else-if="disputeMessages.length > 0" class="grid grid-cols-1 gap-2">
+                    <button
+                        v-for="message in disputeMessages"
+                        :key="message.id"
+                        @click="selectMessage(message)"
+                        class="text-left p-3 rounded-lg border border-ex-gray3 dark:border-dark-ex-gray3 hover:border-ex-success dark:hover:border-ex-success hover:bg-ex-success hover:bg-opacity-5 dark:hover:bg-ex-success dark:hover:bg-opacity-5 transition-colors text-sm"
+                        :class="{ 
+                            'border-ex-success dark:border-ex-success bg-ex-success bg-opacity-5 dark:bg-ex-success dark:bg-opacity-5': reason === message.content 
+                        }"
+                    >
+                        <div class="font-medium text-ex-black1 dark:text-dark-ex-black4 mb-1">
+                            {{ message.title }}
+                        </div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 text-xs">
+                            {{ message.content }}
+                        </div>
+                    </button>
+                </div>
+                
+                <!-- Fallback to default reasons if no database messages -->
+                <div v-else class="grid grid-cols-1 gap-2">
                     <button
                         v-for="reasonKey in disputeReasons"
                         :key="reasonKey"

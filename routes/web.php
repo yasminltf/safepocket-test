@@ -172,6 +172,7 @@ Route::middleware(['auth', 'terms.accepted'])->group(function () {
     Route::post('/dispute/{transactionId}/message', [DisputeController::class, 'sendMessage'])->name('dispute.send');
     Route::post('/dispute/{transactionId}/files', [DisputeController::class, 'sendFiles'])->name('dispute.send.files');
     Route::get('/api/dispute/{transactionId}/messages', [DisputeController::class, 'getMessages'])->name('dispute.messages');
+    Route::get('/api/transaction/{referenceCode}/dispute-messages', [DisputeController::class, 'getDisputeMessageTemplates'])->name('dispute.templates');
 
     // Profile routes
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');

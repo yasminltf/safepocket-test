@@ -1448,6 +1448,7 @@ const {
         <!-- Open Dispute Modal -->
         <OpenDisputeModal
             :show="showOpenDisputeModal"
+            :transaction="transaction"
             @close="showOpenDisputeModal = false"
             @submit="handleOpenDispute"
         />

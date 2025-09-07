@@ -6,6 +6,7 @@ use App\Models\Transaction;
 use App\Models\Dispute;
 use App\Models\Message;
 use App\Models\User;
+use App\Models\DisputeMessage;
 use App\TransactionStatus;
 use App\Traits\NotificationService;
 use Illuminate\Http\Request;
@@ -816,5 +817,41 @@ class DisputeController extends Controller
             default:
                 return 'pending_join';
         }
+    }
+
+    /**
+     * Get dispute message templates for a specific transaction type and user role
+     */
+    public function getDisputeMessageTemplates(Request $request, $referenceCode)
+    {
+        $transaction = Transaction::where('reference_code', $referenceCode)->firstOrFail();
+        $user = Auth::user();
+
+        // Check if user is part of this transaction
+        if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You are not authorized to view dispute messages for this transaction.'
+            ], 403);
+        }
+
+        // Determine transaction type
+        $transactionType = $transaction->transaction_type === 'service' || 
+            ($transaction->product && $transaction->product->type === 'service')
+            ? 'service' 
+            : 'product';
+
+        // Determine user role
+        $userRole = $transaction->buyer_id === $user->id 
+            ? ($transactionType === 'service' ? 'client' : 'buyer')
+            : ($transactionType === 'service' ? 'service_provider' : 'seller');
+
+        // Get messages for this transaction type and user role
+        $messages = DisputeMessage::getForTransactionAndRole($transactionType, $userRole)->get();
+
+        return response()->json([
+            'success' => true,
+            'messages' => $messages
+        ]);
     }
 }
