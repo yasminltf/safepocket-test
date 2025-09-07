@@ -14,7 +14,7 @@ import DescriptionPopup from '@/Components/Popups/Transaction/DescriptionPopup.v
 import ServiceStartDatePopup from '@/Components/Popups/Transaction/ServiceStartDatePopup.vue';
 import ServiceDeadlinePopup from '@/Components/Popups/Transaction/ServiceDeadlinePopup.vue';
 import ServiceDescriptionPopup from '@/Components/Popups/Transaction/ServiceDescriptionPopup.vue';
-import OnboardingTour from '@/Components/OnboardingTour.vue';
+// import OnboardingTour from '@/Components/OnboardingTour.vue';
 import { router } from '@inertiajs/vue3';
 import axios from 'axios';
 import { useI18n } from 'vue-i18n';
@@ -551,94 +551,9 @@ const formatPrice = () => {
 // Update the current user data
 const currentUser = ref(props.user);
 
-// Tour configuration - different tours for each step
-const tourSteps = computed(() => {
-    switch (currentStep.value) {
-        case 'product':
-            return [
-                {
-                    key: 'create',
-                    selector: null,
-                    position: 'center'
-                },
-                {
-                    key: 'title',
-                    selector: '[data-tour="product-title"]',
-                    position: 'bottom'
-                },
-                {
-                    key: 'category',
-                    selector: '[data-tour="product-category"]',
-                    position: 'bottom'
-                },
-                {
-                    key: 'link',
-                    selector: '[data-tour="product-link"]',
-                    position: 'bottom'
-                },
-                {
-                    key: 'price',
-                    selector: '[data-tour="product-price"]',
-                    position: 'bottom'
-                }
-            ];
-        case 'parties':
-            return [
-                {
-                    key: 'parties',
-                    selector: '[data-tour="parties-section"]',
-                    position: 'bottom'
-                }
-            ];
-        case 'delivery':
-            const steps = [];
-            
-            // Add delivery address step only if visible
-            if (!(partiesData.value.isPublic && partiesData.value.role === 'seller')) {
-                steps.push({
-                    key: 'address',
-                    selector: '[data-tour="delivery-address"]',
-                    position: 'bottom'
-                });
-            }
-            
-            // Add shipping step (always visible)
-            steps.push({
-                key: 'shipping',
-                selector: '[data-tour="delivery-shipping"]',
-                position: 'bottom'
-            });
-            
-            // Add time to confirm step only if visible (non-public transactions)
-            if (!partiesData.value.isPublic) {
-                steps.push({
-                    key: 'timeToConfirm',
-                    selector: '[data-tour="delivery-time-confirm"]',
-                    position: 'bottom'
-                });
-            }
-            
-            // Add payment deadline step (always visible)
-            steps.push({
-                key: 'paymentDeadline',
-                selector: '[data-tour="delivery-payment-deadline"]',
-                position: 'bottom'
-            });
-            
-            // Add description step (always visible)
-            steps.push({
-                key: 'description',
-                selector: '[data-tour="delivery-description"]',
-                position: 'bottom'
-            });
-            
-            return steps;
-        default:
-            return [];
-    }
-});
-
-const tourName = computed(() => `transaction-${currentStep.value}`);
+// Tour configuration - disabled
+// const tourSteps = computed(() => { ... });
+// const tourName = computed(() => `transaction-${currentStep.value}`);
 
 
 
@@ -823,7 +738,7 @@ watch(() => serviceData.value.description, (newValue) => {
             <!-- Content -->
             <div class="p-4 pb-32 lg:pb-20">
                 <!-- Transaction Type Selection (appears before first step) -->
-                <div v-if="!isReplicating && currentStep === 'product'" class="mb-6">
+                <div v-if="!isReplicating && (currentStep === 'product' || currentStep === 'service')" class="mb-6">
                     <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
                         <h3 class="text-lg font-semibold mb-4 text-ex-black1 dark:text-dark-ex-black1">{{ t('transaction.create.selectType') }}</h3>
                         <div class="flex gap-4">
@@ -1386,12 +1301,12 @@ watch(() => serviceData.value.description, (newValue) => {
             </div>
         </div>
         
-        <!-- Onboarding Tour -->
-        <OnboardingTour
+        <!-- Onboarding Tour - Disabled -->
+        <!-- <OnboardingTour
             :tour-name="tourName"
             :steps="tourSteps"
             :key="tourName"
-        />
+        /> -->
     </ProfileLayoutWithTabs>
 
     <!-- Modals -->
