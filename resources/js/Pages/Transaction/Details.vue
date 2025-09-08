@@ -257,24 +257,48 @@ const handleReviewSubmitted = () => {
 
 // Map enum status to frontend status
 const mapEnumStatusToFrontend = (enumStatus) => {
-    const statusMap = {
-        0: 'pending_join',
-        1: 'waiting_confirmation',
-        2: 'waiting_payment',
-        3: 'rejected',
-        4: 'canceled',
-        5: 'waiting_shipping',
-        6: 'shipped',
-        7: 'delivered',
-        8: 'expired',
-        9: 'dispute',
-        10: 'refunded',
-        11: 'canceled',
-        12: 'canceled',
-        13: 'canceled',
-        14: 'canceled'
-    };
-    return statusMap[enumStatus] || 'pending_join';
+    if (isServiceTransaction.value) {
+        // Service transaction status mapping
+        const serviceStatusMap = {
+            0: 'pending_join',
+            1: 'waiting_confirmation',
+            2: 'waiting_payment',
+            3: 'in_progress',
+            4: 'service_completed',
+            5: 'successful',
+            6: 'rejected',
+            7: 'canceled',
+            8: 'expired',
+            9: 'dispute',
+            10: 'refunded',
+            11: 'canceled',
+            12: 'canceled',
+            13: 'canceled',
+            14: 'canceled',
+            15: 'reported'
+        };
+        return serviceStatusMap[enumStatus] || 'pending_join';
+    } else {
+        // Product transaction status mapping
+        const productStatusMap = {
+            0: 'pending_join',
+            1: 'waiting_confirmation',
+            2: 'waiting_payment',
+            3: 'rejected',
+            4: 'canceled',
+            5: 'waiting_shipping',
+            6: 'shipped',
+            7: 'delivered',
+            8: 'expired',
+            9: 'dispute',
+            10: 'refunded',
+            11: 'canceled',
+            12: 'canceled',
+            13: 'canceled',
+            14: 'canceled'
+        };
+        return productStatusMap[enumStatus] || 'pending_join';
+    }
 };
 
 // Get step status based on transaction status

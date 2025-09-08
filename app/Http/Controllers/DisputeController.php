@@ -129,17 +129,33 @@ class DisputeController extends Controller
         }
 
         // Check if transaction is in a state where disputes can be opened
-        // Can open dispute after both parties confirm (ACCEPTED = waiting_payment) until before buyer confirms receipt
-        // ACCEPTED maps to 'waiting_payment', COMPLETED maps to 'waiting_shipping', SHIPPED maps to 'shipped', DELIVERED maps to 'delivered'
-        if (!in_array($transaction->status, [
-            TransactionStatus::ACCEPTED->value,   // Maps to 'waiting_payment' (after both parties confirm)
-            TransactionStatus::COMPLETED->value,  // Maps to 'waiting_shipping' (after payment confirmed)
-            TransactionStatus::SHIPPED->value,    // Maps to 'shipped' (after shipping)
-            TransactionStatus::DELIVERED->value,  // Maps to 'delivered' (after delivery but before buyer confirms receipt)
-        ])) {
+        $canOpenDispute = false;
+        
+        if ($transaction->transaction_type === 'service') {
+            // For service transactions, can open dispute after both parties confirm until before client confirms service delivery
+            $canOpenDispute = in_array($transaction->status, [
+                \App\ServiceTransactionStatus::ACCEPTED->value,      // Maps to 'waiting_payment' (after both parties confirm)
+                \App\ServiceTransactionStatus::IN_PROGRESS->value,   // Maps to 'in_progress' (service work in progress)
+                \App\ServiceTransactionStatus::COMPLETED->value,     // Maps to 'service_completed' (service completed, waiting client confirmation)
+            ]);
+        } else {
+            // For product transactions, can open dispute after both parties confirm until before buyer confirms receipt
+            $canOpenDispute = in_array($transaction->status, [
+                TransactionStatus::ACCEPTED->value,   // Maps to 'waiting_payment' (after both parties confirm)
+                TransactionStatus::COMPLETED->value,  // Maps to 'waiting_shipping' (after payment confirmed)
+                TransactionStatus::SHIPPED->value,    // Maps to 'shipped' (after shipping)
+                TransactionStatus::DELIVERED->value,  // Maps to 'delivered' (after delivery but before buyer confirms receipt)
+            ]);
+        }
+        
+        if (!$canOpenDispute) {
+            $message = $transaction->transaction_type === 'service' 
+                ? 'Disputes can only be opened after both parties have confirmed the service and before the client confirms service delivery.'
+                : 'Disputes can only be opened after both parties have confirmed the transaction and before the buyer confirms receipt.';
+                
             return response()->json([
                 'success' => false,
-                'message' => 'Disputes can only be opened after both parties have confirmed the transaction and before the buyer confirms receipt.'
+                'message' => $message
             ], 400);
         }
 
@@ -176,7 +192,10 @@ class DisputeController extends Controller
             }
 
             // Update transaction status to dispute
-            $transaction->update(['status' => TransactionStatus::DISPUTE->value]);
+            $disputeStatus = $transaction->transaction_type === 'service' 
+                ? \App\ServiceTransactionStatus::DISPUTE->value 
+                : TransactionStatus::DISPUTE->value;
+            $transaction->update(['status' => $disputeStatus]);
 
             // Record dispute opened in transaction history
             TransactionHistoryService::recordDisputeOpened($transaction, $request->reason, $user, $request);
