@@ -6,6 +6,7 @@ use App\Filament\Resources\LanguageResource\Pages;
 use App\Filament\Resources\LanguageResource\RelationManagers;
 use App\Models\Language;
 use Filament\Forms;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -37,7 +38,7 @@ class LanguageResource extends Resource
                     TextInput::make('name')->label('language name')->placeholder('Estonian')->required(),
                     TextInput::make('key')->label('language key')->placeholder('en')->required(),
                     Toggle::make('active')->label('should be available to users?'),
-                    TextInput::make('order')->numeric()->step(1)->default($languagesCount+1),
+                    TextInput::make('order')->numeric()->step(1)->default($languagesCount + 1),
                 ]),
                 Grid::make(2)->schema([
                     Textarea::make('en_translations')
@@ -49,9 +50,18 @@ class LanguageResource extends Resource
 
                     Textarea::make('newlang_translations')
                         ->label('New lang translations')
-                        ->afterStateHydrated(fn($set, $get, $record) => $record ? $set('newlang_translations', self::getLanguageFileContent($record->key)) : '')
+                        ->afterStateHydrated(function ($set, $get, $record) {
+                            if ($record) {
+                                $content = self::getLanguageFileContent($record->key);
+
+                                $set('newlang_translations', $content);
+                                $set('original_newlang_translations', $content);
+                            }
+                        })
                         ->placeholder('Paste the language translation file content here')
                         ->visibleOn(['create', 'edit']),
+
+                    Hidden::make('original_newlang_translations'),
                 ])
             ]);
     }
