@@ -730,7 +730,7 @@ class ProfileController extends Controller
 
     public function settings()
     {
-        return Inertia::render('Profile/Settings', ['languages' => Language::isActive()->get()]);
+        return Inertia::render('Profile/Settings', ['languages' => Language::isActive()->orderBy('order')->get()]);
     }
 
     public function security()

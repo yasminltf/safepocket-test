@@ -29,13 +29,15 @@ class LanguageResource extends Resource
     public static function form(Form $form): Form
     {
         $englishTranslations = self::getLanguageFileContent('en');
+        $languagesCount = Language::count();
 
         return $form
             ->schema([
-                Grid::make(3)->schema([
+                Grid::make(4)->schema([
                     TextInput::make('name')->label('language name')->placeholder('Estonian')->required(),
                     TextInput::make('key')->label('language key')->placeholder('en')->required(),
-                    Toggle::make('active')->label('should be available to users?')
+                    Toggle::make('active')->label('should be available to users?'),
+                    TextInput::make('order')->numeric()->step(1)->default($languagesCount+1),
                 ]),
                 Grid::make(2)->schema([
                     Textarea::make('en_translations')
@@ -58,6 +60,7 @@ class LanguageResource extends Resource
     {
         return $table
             ->columns([
+                TextColumn::make('order')->sortable(),
                 TextColumn::make('name')->sortable(),
                 TextColumn::make('key')->sortable(),
                 IconColumn::make('active')

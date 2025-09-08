@@ -71,7 +71,7 @@ Route::get('/', function () {
                 return $settingsArray;
             },
             'footerPages' => Page::select('slug', 'label')->where('show_in_footer', true)->orderBy('position')->get()->toArray(),
-            'languages' => Language::isActive()->get()
+            'languages' => Language::isActive()->orderBy('order')->get()
         ]
     );
 });

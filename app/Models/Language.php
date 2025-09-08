@@ -9,7 +9,8 @@ class Language extends Model
     protected $fillable = [
         'name',
         'key',
-        'active'
+        'active',
+        'order'
     ];
 
     protected function casts(): array
