@@ -5,6 +5,7 @@ import PaymentStep from './Steps/PaymentStep.vue';
 import ShippingStep from './Steps/ShippingStep.vue';
 import DeliveryStep from './Steps/DeliveryStep.vue';
 import ServiceExecutionStep from './Steps/ServiceExecutionStep.vue';
+import ServiceDeliveryConfirmationStep from './Steps/ServiceDeliveryConfirmationStep.vue';
 
 import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
 import TransactionFilesPopup from '@/Components/Popups/Transaction/TransactionFilesPopup.vue';
@@ -794,15 +795,13 @@ const getStatusTranslationKey = (status) => {
                         />
 
                         <!-- Step 4: Service Delivery Confirmation -->
-                        <DeliveryStep
+                        <ServiceDeliveryConfirmationStep
                             :transaction="transaction"
                             :step-status="getStepStatus(4)"
                             :is-expanded="expandedSteps[4]"
                             :is-in-dispute="isInDispute"
                             @toggle-expand="() => !isInDispute && toggleStepExpand(4)"
                             @transaction-updated="handleTransactionUpdated"
-                            @show-delivery-confirmation="showDeliveryConfirmation = true"
-                            :is-service="true"
                         />
                     </template>
 
@@ -863,6 +862,7 @@ const getStatusTranslationKey = (status) => {
         <!-- Open Dispute Modal -->
         <OpenDisputeModal
             :show="showOpenDisputeModal"
+            :transaction="transaction"
             @close="showOpenDisputeModal = false"
             @submit="handleOpenDispute"
         />
