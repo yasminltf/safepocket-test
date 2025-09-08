@@ -1167,6 +1167,14 @@ export default {
             maxHoursError: "You cannot enter more than 24 hours. Please use days for longer periods.",
             validationError: "Validation Error"
         },
+        servicePaymentDeadlinePopup: {
+            title: "Service Payment Deadline",
+            subtitle: "Please select the time client has to pay after both parties have confirmed the service.",
+            selectTime: "Select Time",
+            done: "Done",
+            maxHoursError: "You cannot enter more than 24 hours. Please use days for longer periods.",
+            validationError: "Validation Error"
+        },
         timeUnits: {
             hours: "Hours",
             days: "Days"
@@ -1316,6 +1324,8 @@ export default {
                 timeToConfirmDescription: "Please Specify The Time Left To Confirm.",
                 paymentDeadline: "Payment Deadline",
                 paymentDeadlineDescription: "Please Specify The Time Buyer Has To Pay.",
+                servicePaymentDeadline: "Service Payment Deadline",
+                servicePaymentDeadlineDescription: "Please select the time client has to pay after both parties have confirmed the service.",
                 shippingDeadline: "Shipping Deadline",
                 shippingDeadlineDescription: "Please Specify The Time Seller Has To Ship.",
                 deliveryDeadline: "Delivery Deadline",

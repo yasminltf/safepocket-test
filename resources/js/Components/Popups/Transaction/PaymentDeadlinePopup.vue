@@ -6,7 +6,8 @@ import { useI18n } from 'vue-i18n';
 
 const props = defineProps({
     show: Boolean,
-    initialData: Object
+    initialData: Object,
+    isService: Boolean
 });
 
 const emit = defineEmits(['close', 'save']);
@@ -51,8 +52,8 @@ const save = () => {
 <template>
     <BaseModal 
         :show="show" 
-        :title="t('transaction.paymentDeadlinePopup.title')" 
-        :subtitle="t('transaction.paymentDeadlinePopup.subtitle')"
+        :title="t('transaction.' + (isService ? 'servicePaymentDeadlinePopup' : 'paymentDeadlinePopup') + '.title')" 
+        :subtitle="t('transaction.' + (isService ? 'servicePaymentDeadlinePopup' : 'paymentDeadlinePopup') + '.subtitle')"
         @update:show="$emit('close')"
     >
         <div class="space-y-6">

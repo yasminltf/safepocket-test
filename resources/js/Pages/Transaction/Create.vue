@@ -1241,9 +1241,9 @@ watch(() => serviceData.value.description, (newValue) => {
                             <div class="flex items-center gap-4">
                                 <Icon name="stopwatch-fast" size="2xl" class="text-gray-400" />
                                 <div>
-                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.paymentDeadline') }}</div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.servicePaymentDeadline') }}</div>
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
-                                        {{ deliveryData.paymentDeadline ? deliveryData.paymentDeadline : t('transaction.create.delivery.paymentDeadlineDescription') }}
+                                        {{ deliveryData.paymentDeadline ? deliveryData.paymentDeadline : t('transaction.create.delivery.servicePaymentDeadlineDescription') }}
                                     </div>
                                 </div>
                             </div>
@@ -1363,6 +1363,7 @@ watch(() => serviceData.value.description, (newValue) => {
     <PaymentDeadlinePopup
         :show="showPaymentDeadlinePopup"
         :initial-data="{ paymentDeadline: deliveryData.paymentDeadline }"
+        :is-service="productData.transactionType === 'service'"
         @close="showPaymentDeadlinePopup = false"
         @save="handlePaymentDeadlineSelect"
     />
