@@ -660,57 +660,116 @@ class DisputeChatManager extends Component
             $status = $this->transaction->status;
         }
         
-        return [
-            [
-                'name' => 'Transaction Created',
-                'description' => 'Transaction was created and is waiting for confirmation',
-                'completed' => in_array($status, [1, 2, 5, 6, 7, 9]),
-                'pending' => $status == 0,
-                'icon' => 'plus-circle'
-            ],
-            [
-                'name' => 'Both Parties Confirmed',
-                'description' => 'Both buyer and seller have confirmed the transaction',
-                'completed' => in_array($status, [2, 5, 6, 7, 9]),
-                'pending' => $status == 1,
-                'icon' => 'check-circle'
-            ],
-            [
-                'name' => 'Payment Completed',
-                'description' => 'Buyer has made the payment',
-                'completed' => in_array($status, [5, 6, 7, 9]),
-                'pending' => $status == 2,
-                'icon' => 'credit-card'
-            ],
-            [
-                'name' => 'Product Shipped',
-                'description' => 'Seller has shipped the product',
-                'completed' => in_array($status, [6, 7, 9]),
-                'pending' => $status == 5,
-                'icon' => 'truck'
-            ],
-            [
-                'name' => 'Product Delivered',
-                'description' => 'Product has been delivered to buyer',
-                'completed' => in_array($status, [7]),
-                'pending' => $status == 6,
-                'icon' => 'package'
-            ],
-            [
-                'name' => 'Transaction Complete',
-                'description' => 'Buyer confirmed receipt and seller is paid',
-                'completed' => $status == 7,
-                'pending' => false,
-                'icon' => 'flag'
-            ],
-            [
-                'name' => 'Transaction Refunded',
-                'description' => 'Transaction has been refunded to buyer',
-                'completed' => $status == 10,
-                'pending' => false,
-                'icon' => 'arrow-left-circle'
-            ]
-        ];
+        // Check if this is a service transaction
+        $isServiceTransaction = $this->transaction->transaction_type === 'service';
+        
+        if ($isServiceTransaction) {
+            // Service transaction steps
+            return [
+                [
+                    'name' => 'Service Created',
+                    'description' => 'Service transaction was created and is waiting for confirmation',
+                    'completed' => in_array($status, [1, 2, 3, 4, 5, 9]),
+                    'pending' => $status == 0,
+                    'icon' => 'plus-circle'
+                ],
+                [
+                    'name' => 'Both Parties Confirmed',
+                    'description' => 'Both client and service provider have confirmed the service',
+                    'completed' => in_array($status, [2, 3, 4, 5, 9]),
+                    'pending' => $status == 1,
+                    'icon' => 'check-circle'
+                ],
+                [
+                    'name' => 'Payment Completed',
+                    'description' => 'Client has made the payment',
+                    'completed' => in_array($status, [3, 4, 5, 9]),
+                    'pending' => $status == 2,
+                    'icon' => 'credit-card'
+                ],
+                [
+                    'name' => 'Service In Progress',
+                    'description' => 'Service provider is working on the service',
+                    'completed' => in_array($status, [4, 5, 9]),
+                    'pending' => $status == 3,
+                    'icon' => 'cog'
+                ],
+                [
+                    'name' => 'Service Completed',
+                    'description' => 'Service provider has completed the service',
+                    'completed' => in_array($status, [5, 9]),
+                    'pending' => $status == 4,
+                    'icon' => 'check-circle'
+                ],
+                [
+                    'name' => 'Service Delivered',
+                    'description' => 'Client confirmed service delivery and provider is paid',
+                    'completed' => $status == 5,
+                    'pending' => false,
+                    'icon' => 'flag'
+                ],
+                [
+                    'name' => 'Service Refunded',
+                    'description' => 'Service has been refunded to client',
+                    'completed' => $status == 10,
+                    'pending' => false,
+                    'icon' => 'arrow-left-circle'
+                ]
+            ];
+        } else {
+            // Product transaction steps
+            return [
+                [
+                    'name' => 'Transaction Created',
+                    'description' => 'Transaction was created and is waiting for confirmation',
+                    'completed' => in_array($status, [1, 2, 5, 6, 7, 9]),
+                    'pending' => $status == 0,
+                    'icon' => 'plus-circle'
+                ],
+                [
+                    'name' => 'Both Parties Confirmed',
+                    'description' => 'Both buyer and seller have confirmed the transaction',
+                    'completed' => in_array($status, [2, 5, 6, 7, 9]),
+                    'pending' => $status == 1,
+                    'icon' => 'check-circle'
+                ],
+                [
+                    'name' => 'Payment Completed',
+                    'description' => 'Buyer has made the payment',
+                    'completed' => in_array($status, [5, 6, 7, 9]),
+                    'pending' => $status == 2,
+                    'icon' => 'credit-card'
+                ],
+                [
+                    'name' => 'Product Shipped',
+                    'description' => 'Seller has shipped the product',
+                    'completed' => in_array($status, [6, 7, 9]),
+                    'pending' => $status == 5,
+                    'icon' => 'truck'
+                ],
+                [
+                    'name' => 'Product Delivered',
+                    'description' => 'Product has been delivered to buyer',
+                    'completed' => in_array($status, [7]),
+                    'pending' => $status == 6,
+                    'icon' => 'package'
+                ],
+                [
+                    'name' => 'Transaction Complete',
+                    'description' => 'Buyer confirmed receipt and seller is paid',
+                    'completed' => $status == 7,
+                    'pending' => false,
+                    'icon' => 'flag'
+                ],
+                [
+                    'name' => 'Transaction Refunded',
+                    'description' => 'Transaction has been refunded to buyer',
+                    'completed' => $status == 10,
+                    'pending' => false,
+                    'icon' => 'arrow-left-circle'
+                ]
+            ];
+        }
     }
 
     public function closeModal($modalName)

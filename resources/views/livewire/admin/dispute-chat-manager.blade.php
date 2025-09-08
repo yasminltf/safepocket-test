@@ -25,17 +25,17 @@
         <div class="px-6 py-4 bg-gray-50">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div>
-                    <h3 class="text-sm font-medium text-gray-700 mb-2">Product</h3>
+                    <h3 class="text-sm font-medium text-gray-700 mb-2">{{ $transaction->transaction_type === 'service' ? 'Service' : 'Product' }}</h3>
                     <p class="text-sm text-gray-900">{{ $transaction->product?->title ?? 'N/A' }}</p>
                     <p class="text-sm text-gray-600">€{{ number_format($transaction->product?->price ?? 0, 2) }}</p>
                 </div>
                 <div>
                     <h3 class="text-sm font-medium text-gray-700 mb-2">Participants</h3>
                     <p class="text-sm text-gray-900">
-                        <span class="font-medium">Buyer:</span> {{ $transaction->buyer?->name() ?? 'N/A' }}
+                        <span class="font-medium">{{ $transaction->transaction_type === 'service' ? 'Client:' : 'Buyer:' }}</span> {{ $transaction->buyer?->name() ?? 'N/A' }}
                     </p>
                     <p class="text-sm text-gray-900">
-                        <span class="font-medium">Seller:</span> {{ $transaction->seller?->name() ?? 'N/A' }}
+                        <span class="font-medium">{{ $transaction->transaction_type === 'service' ? 'Service Provider:' : 'Seller:' }}</span> {{ $transaction->seller?->name() ?? 'N/A' }}
                     </p>
                 </div>
                 <div>
@@ -221,9 +221,9 @@
                             <div class="ml-3">
                                 <p class="text-sm font-medium {{ $buyerHasPaid ? 'text-green-800' : 'text-red-800' }}">
                                     @if($buyerHasPaid)
-                                        Buyer has paid €{{ number_format($buyerPaymentAmount, 2) }}
+                                        {{ $transaction->transaction_type === 'service' ? 'Client' : 'Buyer' }} has paid €{{ number_format($buyerPaymentAmount, 2) }}
                                     @else
-                                        Buyer has not made payment
+                                        {{ $transaction->transaction_type === 'service' ? 'Client' : 'Buyer' }} has not made payment
                                     @endif
                                 </p>
                             </div>
@@ -232,7 +232,7 @@
 
                     <button wire:click="openCancelModal"
                         class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
-                        Cancel Transaction
+                        Cancel {{ $transaction->transaction_type === 'service' ? 'Service' : 'Transaction' }}
                     </button>
 
                     <button wire:click="openRefundModal"
@@ -244,7 +244,7 @@
                     <button wire:click="openCompleteModal"
                         {{ !$buyerHasPaid ? 'disabled' : '' }}
                         class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white {{ $buyerHasPaid ? 'bg-green-600 hover:bg-green-700' : 'bg-gray-400 cursor-not-allowed' }} focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
-                        Mark Complete {{ !$buyerHasPaid ? '(Payment Required)' : '' }}
+                        Mark {{ $transaction->transaction_type === 'service' ? 'Service' : 'Transaction' }} Complete {{ !$buyerHasPaid ? '(Payment Required)' : '' }}
                     </button>
 
                     <button wire:click="openCloseDisputeModal"
@@ -313,10 +313,10 @@
                                     </svg>
                                 </div>
                                 <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left w-full">
-                                    <h3 class="text-base font-semibold leading-6 text-gray-900">Cancel Transaction</h3>
+                                    <h3 class="text-base font-semibold leading-6 text-gray-900">Cancel {{ $transaction->transaction_type === 'service' ? 'Service' : 'Transaction' }}</h3>
                                     <div class="mt-2">
                                         <p class="text-sm text-gray-500">
-                                            This will permanently cancel the transaction. Please provide a reason:
+                                            This will permanently cancel the {{ $transaction->transaction_type === 'service' ? 'service' : 'transaction' }}. Please provide a reason:
                                         </p>
                                         <textarea
                                             wire:model="cancelReason"
@@ -332,7 +332,7 @@
                         </div>
                         <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
                             <button wire:click="cancelTransaction" type="button" class="inline-flex w-full justify-center rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500 sm:ml-3 sm:w-auto">
-                                Cancel Transaction
+                                Cancel {{ $transaction->transaction_type === 'service' ? 'Service' : 'Transaction' }}
                             </button>
                             <button wire:click="closeModal('showCancelModal')" type="button" class="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto">
                                 Close
@@ -419,10 +419,10 @@
                                     </svg>
                                 </div>
                                 <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left w-full">
-                                    <h3 class="text-base font-semibold leading-6 text-gray-900">Mark Transaction Complete</h3>
+                                    <h3 class="text-base font-semibold leading-6 text-gray-900">Mark {{ $transaction->transaction_type === 'service' ? 'Service' : 'Transaction' }} Complete</h3>
                                     <div class="mt-2">
                                         <p class="text-sm text-gray-500 mb-3">
-                                            This will mark the transaction as complete and pay the seller. Add any completion notes:
+                                            This will mark the {{ $transaction->transaction_type === 'service' ? 'service' : 'transaction' }} as complete and pay the {{ $transaction->transaction_type === 'service' ? 'service provider' : 'seller' }}. Add any completion notes:
                                         </p>
                                         <textarea
                                             wire:model="completionNotes"
@@ -438,7 +438,7 @@
                         </div>
                         <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
                             <button wire:click="markComplete" type="button" class="inline-flex w-full justify-center rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-500 sm:ml-3 sm:w-auto">
-                                Mark Complete
+                                Mark {{ $transaction->transaction_type === 'service' ? 'Service' : 'Transaction' }} Complete
                             </button>
                             <button wire:click="closeModal('showCompleteModal')" type="button" class="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto">
                                 Close
