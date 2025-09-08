@@ -23,7 +23,8 @@ class EditLanguage extends EditRecord
 
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        if ($data['original_newlang_translations'] !== $data['newlang_translations']) {
+        if ($data['original_newlang_translations'] !== $data['newlang_translations'])
+        {
             $data['name'] = Str::ucfirst($data['name']);
             $data['key'] = Str::lower($data['key']);
 
