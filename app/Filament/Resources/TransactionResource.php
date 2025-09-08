@@ -70,24 +70,59 @@ class TransactionResource extends Resource
                             ])
                             ->required(),
 
-                        Forms\Components\Select::make('status')
+                        Forms\Components\Select::make('transaction_type')
+                            ->label('Transaction Type')
                             ->options([
-                                0 => 'Pending',
-                                1 => 'Waiting Confirmation',
-                                2 => 'Accepted',
-                                3 => 'Rejected',
-                                4 => 'Cancelled',
-                                5 => 'Completed',
-                                6 => 'Shipped',
-                                7 => 'Delivered',
-                                8 => 'Expired',
-                                9 => 'Dispute',
-                                10 => 'Refunded',
-                                11 => 'Cancelled by Seller',
-                                12 => 'Cancelled by Buyer',
-                                13 => 'Cancelled by Admin',
-                                14 => 'Cancelled by System',
+                                'product' => 'Product',
+                                'service' => 'Service',
                             ])
+                            ->required()
+                            ->default('product'),
+
+                        Forms\Components\Select::make('status')
+                            ->options(function (Forms\Get $get) {
+                                $transactionType = $get('transaction_type');
+                                
+                                if ($transactionType === 'service') {
+                                    return [
+                                        0 => 'Pending',
+                                        1 => 'Waiting Confirmation',
+                                        2 => 'Accepted',
+                                        3 => 'In Progress',
+                                        4 => 'Service Completed',
+                                        5 => 'Successful',
+                                        6 => 'Rejected',
+                                        7 => 'Cancelled',
+                                        8 => 'Expired',
+                                        9 => 'Dispute',
+                                        10 => 'Refunded',
+                                        11 => 'Cancelled by Client',
+                                        12 => 'Cancelled by Provider',
+                                        13 => 'Cancelled by Admin',
+                                        14 => 'Cancelled by System',
+                                        15 => 'Reported',
+                                    ];
+                                } else {
+                                    return [
+                                        0 => 'Pending',
+                                        1 => 'Waiting Confirmation',
+                                        2 => 'Accepted',
+                                        3 => 'Rejected',
+                                        4 => 'Cancelled',
+                                        5 => 'Completed',
+                                        6 => 'Shipped',
+                                        7 => 'Delivered',
+                                        8 => 'Expired',
+                                        9 => 'Dispute',
+                                        10 => 'Refunded',
+                                        11 => 'Cancelled by Seller',
+                                        12 => 'Cancelled by Buyer',
+                                        13 => 'Cancelled by Admin',
+                                        14 => 'Cancelled by System',
+                                        15 => 'Reported',
+                                    ];
+                                }
+                            })
                             ->required(),
 
                         Forms\Components\TextInput::make('buyer_discount_percent')
@@ -202,39 +237,98 @@ class TransactionResource extends Resource
                         default => 'gray',
                     }),
 
+                Tables\Columns\TextColumn::make('transaction_type')
+                    ->label('Transaction Type')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'product' => 'info',
+                        'service' => 'warning',
+                        default => 'gray',
+                    }),
+
                 Tables\Columns\TextColumn::make('status')
                     ->badge()
-                    ->formatStateUsing(fn ($state) => match ($state) {
-                        0 => 'Pending',
-                        1 => 'Waiting Confirmation',
-                        2 => 'Accepted',
-                        3 => 'Rejected',
-                        4 => 'Cancelled',
-                        5 => 'Completed',
-                        6 => 'Shipped',
-                        7 => 'Delivered',
-                        8 => 'Expired',
-                        9 => 'Dispute',
-                        10 => 'Refunded',
-                        11 => 'Cancelled by Seller',
-                        12 => 'Cancelled by Buyer',
-                        13 => 'Cancelled by Admin',
-                        14 => 'Cancelled by System',
-                        default => 'Unknown',
+                    ->formatStateUsing(function ($state, $record) {
+                        $transactionType = $record->transaction_type ?? 'product';
+                        
+                        if ($transactionType === 'service') {
+                            return match ($state) {
+                                0 => 'Pending',
+                                1 => 'Waiting Confirmation',
+                                2 => 'Accepted',
+                                3 => 'In Progress',
+                                4 => 'Service Completed',
+                                5 => 'Successful',
+                                6 => 'Rejected',
+                                7 => 'Cancelled',
+                                8 => 'Expired',
+                                9 => 'Dispute',
+                                10 => 'Refunded',
+                                11 => 'Cancelled by Client',
+                                12 => 'Cancelled by Provider',
+                                13 => 'Cancelled by Admin',
+                                14 => 'Cancelled by System',
+                                15 => 'Reported',
+                                default => 'Unknown',
+                            };
+                        } else {
+                            return match ($state) {
+                                0 => 'Pending',
+                                1 => 'Waiting Confirmation',
+                                2 => 'Accepted',
+                                3 => 'Rejected',
+                                4 => 'Cancelled',
+                                5 => 'Completed',
+                                6 => 'Shipped',
+                                7 => 'Delivered',
+                                8 => 'Expired',
+                                9 => 'Dispute',
+                                10 => 'Refunded',
+                                11 => 'Cancelled by Seller',
+                                12 => 'Cancelled by Buyer',
+                                13 => 'Cancelled by Admin',
+                                14 => 'Cancelled by System',
+                                15 => 'Reported',
+                                default => 'Unknown',
+                            };
+                        }
                     })
-                    ->color(fn ($state) => match ($state) {
-                        0 => 'gray', // Pending
-                        1 => 'warning', // Waiting Confirmation
-                        2 => 'success', // Accepted
-                        3 => 'danger', // Rejected
-                        4, 11, 12, 13, 14 => 'danger', // All cancellations
-                        5 => 'success', // Completed
-                        6 => 'info', // Shipped
-                        7 => 'success', // Delivered
-                        8 => 'danger', // Expired
-                        9 => 'warning', // Dispute
-                        10 => 'warning', // Refunded
-                        default => 'gray',
+                    ->color(function ($state, $record) {
+                        $transactionType = $record->transaction_type ?? 'product';
+                        
+                        if ($transactionType === 'service') {
+                            return match ($state) {
+                                0 => 'gray', // Pending
+                                1 => 'warning', // Waiting Confirmation
+                                2 => 'success', // Accepted
+                                3 => 'info', // In Progress
+                                4 => 'warning', // Service Completed
+                                5 => 'success', // Successful
+                                6 => 'danger', // Rejected
+                                7, 11, 12, 13, 14 => 'danger', // All cancellations
+                                8 => 'danger', // Expired
+                                9 => 'warning', // Dispute
+                                10 => 'warning', // Refunded
+                                15 => 'danger', // Reported
+                                default => 'gray',
+                            };
+                        } else {
+                            return match ($state) {
+                                0 => 'gray', // Pending
+                                1 => 'warning', // Waiting Confirmation
+                                2 => 'success', // Accepted
+                                3 => 'danger', // Rejected
+                                4, 11, 12, 13, 14 => 'danger', // All cancellations
+                                5 => 'success', // Completed
+                                6 => 'info', // Shipped
+                                7 => 'success', // Delivered
+                                8 => 'danger', // Expired
+                                9 => 'warning', // Dispute
+                                10 => 'warning', // Refunded
+                                15 => 'danger', // Reported
+                                default => 'gray',
+                            };
+                        }
                     }),
 
                 Tables\Columns\TextColumn::make('buyer_discount_percent')
@@ -366,24 +460,57 @@ class TransactionResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                SelectFilter::make('status')
+                SelectFilter::make('transaction_type')
+                    ->label('Transaction Type')
                     ->options([
-                        0 => 'Pending',
-                        1 => 'Waiting Confirmation',
-                        2 => 'Accepted',
-                        3 => 'Rejected',
-                        4 => 'Cancelled',
-                        5 => 'Completed',
-                        6 => 'Shipped',
-                        7 => 'Delivered',
-                        8 => 'Expired',
-                        9 => 'Dispute',
-                        10 => 'Refunded',
-                        11 => 'Cancelled by Seller',
-                        12 => 'Cancelled by Buyer',
-                        13 => 'Cancelled by Admin',
-                        14 => 'Cancelled by System',
+                        'product' => 'Product',
+                        'service' => 'Service',
                     ]),
+
+                SelectFilter::make('status')
+                    ->options(function () {
+                        // Get all unique transaction types to determine which status options to show
+                        $productStatuses = [
+                            0 => 'Pending',
+                            1 => 'Waiting Confirmation',
+                            2 => 'Accepted',
+                            3 => 'Rejected',
+                            4 => 'Cancelled',
+                            5 => 'Completed',
+                            6 => 'Shipped',
+                            7 => 'Delivered',
+                            8 => 'Expired',
+                            9 => 'Dispute',
+                            10 => 'Refunded',
+                            11 => 'Cancelled by Seller',
+                            12 => 'Cancelled by Buyer',
+                            13 => 'Cancelled by Admin',
+                            14 => 'Cancelled by System',
+                            15 => 'Reported',
+                        ];
+
+                        $serviceStatuses = [
+                            0 => 'Pending',
+                            1 => 'Waiting Confirmation',
+                            2 => 'Accepted',
+                            3 => 'In Progress',
+                            4 => 'Service Completed',
+                            5 => 'Successful',
+                            6 => 'Rejected',
+                            7 => 'Cancelled',
+                            8 => 'Expired',
+                            9 => 'Dispute',
+                            10 => 'Refunded',
+                            11 => 'Cancelled by Client',
+                            12 => 'Cancelled by Provider',
+                            13 => 'Cancelled by Admin',
+                            14 => 'Cancelled by System',
+                            15 => 'Reported',
+                        ];
+
+                        // Return combined unique statuses
+                        return array_unique(array_merge($productStatuses, $serviceStatuses), SORT_REGULAR);
+                    }),
 
                 SelectFilter::make('type')
                     ->options([
@@ -476,43 +603,101 @@ class TransactionResource extends Resource
                                         Infolists\Components\TextEntry::make('type')
                                             ->badge()
                                             ->color(fn (string $state): string => match ($state) {
-                                                'public' => 'success',
-                                                'private' => 'warning',
+                                                'buy' => 'success',
+                                                'sell' => 'warning',
+                                                default => 'gray',
+                                            }),
+                                        Infolists\Components\TextEntry::make('transaction_type')
+                                            ->label('Transaction Type')
+                                            ->badge()
+                                            ->color(fn (string $state): string => match ($state) {
+                                                'product' => 'info',
+                                                'service' => 'warning',
                                                 default => 'gray',
                                             }),
                                         Infolists\Components\TextEntry::make('status')
                                             ->badge()
-                                            ->formatStateUsing(fn ($state) => match ($state) {
-                                                0 => 'Pending',
-                                                1 => 'Waiting Confirmation',
-                                                2 => 'Accepted',
-                                                3 => 'Rejected',
-                                                4 => 'Cancelled',
-                                                5 => 'Completed',
-                                                6 => 'Shipped',
-                                                7 => 'Delivered',
-                                                8 => 'Expired',
-                                                9 => 'Dispute',
-                                                10 => 'Refunded',
-                                                11 => 'Cancelled by Seller',
-                                                12 => 'Cancelled by Buyer',
-                                                13 => 'Cancelled by Admin',
-                                                14 => 'Cancelled by System',
-                                                default => 'Unknown',
+                                            ->formatStateUsing(function ($state, $record) {
+                                                $transactionType = $record->transaction_type ?? 'product';
+                                                
+                                                if ($transactionType === 'service') {
+                                                    return match ($state) {
+                                                        0 => 'Pending',
+                                                        1 => 'Waiting Confirmation',
+                                                        2 => 'Accepted',
+                                                        3 => 'In Progress',
+                                                        4 => 'Service Completed',
+                                                        5 => 'Successful',
+                                                        6 => 'Rejected',
+                                                        7 => 'Cancelled',
+                                                        8 => 'Expired',
+                                                        9 => 'Dispute',
+                                                        10 => 'Refunded',
+                                                        11 => 'Cancelled by Client',
+                                                        12 => 'Cancelled by Provider',
+                                                        13 => 'Cancelled by Admin',
+                                                        14 => 'Cancelled by System',
+                                                        15 => 'Reported',
+                                                        default => 'Unknown',
+                                                    };
+                                                } else {
+                                                    return match ($state) {
+                                                        0 => 'Pending',
+                                                        1 => 'Waiting Confirmation',
+                                                        2 => 'Accepted',
+                                                        3 => 'Rejected',
+                                                        4 => 'Cancelled',
+                                                        5 => 'Completed',
+                                                        6 => 'Shipped',
+                                                        7 => 'Delivered',
+                                                        8 => 'Expired',
+                                                        9 => 'Dispute',
+                                                        10 => 'Refunded',
+                                                        11 => 'Cancelled by Seller',
+                                                        12 => 'Cancelled by Buyer',
+                                                        13 => 'Cancelled by Admin',
+                                                        14 => 'Cancelled by System',
+                                                        15 => 'Reported',
+                                                        default => 'Unknown',
+                                                    };
+                                                }
                                             })
-                                            ->color(fn ($state) => match ($state) {
-                                                0 => 'gray',
-                                                1 => 'warning',
-                                                2 => 'success',
-                                                3 => 'danger',
-                                                4, 11, 12, 13, 14 => 'danger',
-                                                5 => 'success',
-                                                6 => 'info',
-                                                7 => 'success',
-                                                8 => 'danger',
-                                                9 => 'warning',
-                                                10 => 'warning',
-                                                default => 'gray',
+                                            ->color(function ($state, $record) {
+                                                $transactionType = $record->transaction_type ?? 'product';
+                                                
+                                                if ($transactionType === 'service') {
+                                                    return match ($state) {
+                                                        0 => 'gray', // Pending
+                                                        1 => 'warning', // Waiting Confirmation
+                                                        2 => 'success', // Accepted
+                                                        3 => 'info', // In Progress
+                                                        4 => 'warning', // Service Completed
+                                                        5 => 'success', // Successful
+                                                        6 => 'danger', // Rejected
+                                                        7, 11, 12, 13, 14 => 'danger', // All cancellations
+                                                        8 => 'danger', // Expired
+                                                        9 => 'warning', // Dispute
+                                                        10 => 'warning', // Refunded
+                                                        15 => 'danger', // Reported
+                                                        default => 'gray',
+                                                    };
+                                                } else {
+                                                    return match ($state) {
+                                                        0 => 'gray', // Pending
+                                                        1 => 'warning', // Waiting Confirmation
+                                                        2 => 'success', // Accepted
+                                                        3 => 'danger', // Rejected
+                                                        4, 11, 12, 13, 14 => 'danger', // All cancellations
+                                                        5 => 'success', // Completed
+                                                        6 => 'info', // Shipped
+                                                        7 => 'success', // Delivered
+                                                        8 => 'danger', // Expired
+                                                        9 => 'warning', // Dispute
+                                                        10 => 'warning', // Refunded
+                                                        15 => 'danger', // Reported
+                                                        default => 'gray',
+                                                    };
+                                                }
                                             }),
                                         Infolists\Components\TextEntry::make('created_at')
                                             ->dateTime(),
@@ -547,10 +732,10 @@ class TransactionResource extends Resource
                         Infolists\Components\Grid::make(3)
                             ->schema([
                                 Infolists\Components\TextEntry::make('buyer.name')
-                                    ->label('Buyer')
+                                    ->label(fn($record) => $record->transaction_type === 'service' ? 'Client' : 'Buyer')
                                     ->getStateUsing(fn($record) => $record->buyer?->name()),
                                 Infolists\Components\TextEntry::make('seller.name')
-                                    ->label('Seller')
+                                    ->label(fn($record) => $record->transaction_type === 'service' ? 'Service Provider' : 'Seller')
                                     ->getStateUsing(fn($record) => $record->seller?->name()),
                                 Infolists\Components\TextEntry::make('creator.name')
                                     ->label('Created By')
@@ -559,15 +744,33 @@ class TransactionResource extends Resource
                         Infolists\Components\Grid::make(2)
                             ->schema([
                                 Infolists\Components\TextEntry::make('buyer_discount_percent')
-                                    ->label('Buyer Discount %')
+                                    ->label(fn($record) => $record->transaction_type === 'service' ? 'Client Discount %' : 'Buyer Discount %')
                                     ->suffix('%')
                                     ->color('info'),
                                 Infolists\Components\TextEntry::make('seller_discount_percent')
-                                    ->label('Seller Discount %')
+                                    ->label(fn($record) => $record->transaction_type === 'service' ? 'Provider Discount %' : 'Seller Discount %')
                                     ->suffix('%')
                                     ->color('info'),
                             ]),
                     ]),
+
+                Infolists\Components\Section::make('Service Details')
+                    ->schema([
+                        Infolists\Components\TextEntry::make('service_details')
+                            ->label('Service Description')
+                            ->columnSpanFull(),
+                        Infolists\Components\Grid::make(2)
+                            ->schema([
+                                Infolists\Components\TextEntry::make('service_start_date')
+                                    ->label('Service Start Date')
+                                    ->date(),
+                                Infolists\Components\TextEntry::make('service_deadline')
+                                    ->label('Service Deadline')
+                                    ->date(),
+                            ]),
+                    ])
+                    ->visible(fn ($record) => $record->transaction_type === 'service')
+                    ->collapsible(),
 
                 Infolists\Components\Section::make('Shipping Details')
                     ->schema([
@@ -589,6 +792,7 @@ class TransactionResource extends Resource
                             ->label('Delivery Address')
                             ->columnSpanFull(),
                     ])
+                    ->visible(fn ($record) => $record->transaction_type === 'product')
                     ->collapsible(),
 
                 Infolists\Components\Section::make('Shipping Record')
