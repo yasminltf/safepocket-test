@@ -14,6 +14,10 @@ const props = defineProps({
     subtitle: {
         type: String,
         required: false
+    },
+    scrollable: {
+        type: Boolean,
+        default: true
     }
 });
 
@@ -60,7 +64,7 @@ const close = () => {
                     </div>
 
                     <!-- Content -->
-                    <div class="max-h-[70vh] overflow-y-auto">
+                    <div :class="scrollable ? 'max-h-[70vh] overflow-y-auto' : ''">
                         <slot></slot>
                     </div>
                 </div>

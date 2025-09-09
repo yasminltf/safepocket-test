@@ -63,17 +63,18 @@ const save = () => {
 </script>
 
 <template>
-    <BaseModal :show="show" :title="`Add ${role} User`" @update:show="$emit('update:show', $event)">
-        <div class="space-y-4">
-            <div class="relative">
-                <div class="absolute left-4 top-1/2 -translate-y-1/2">
-                    <Icon name="Search" class="text-gray-400" size="xl" />
+    <BaseModal :show="show" :title="`Add ${role} User`" :scrollable="false" @update:show="$emit('update:show', $event)">
+        <div class="flex flex-col h-full max-h-[80vh]">
+            <!-- Fixed Search Section -->
+            <div class="flex-shrink-0 space-y-4">
+                <div class="relative">
+                    <div class="absolute left-4 top-1/2 -translate-y-1/2">
+                        <Icon name="Search" class="text-gray-400" size="xl" />
+                    </div>
+                    <TextInput v-model="searchQuery" placeholder="Email, Username Or Phone Number"
+                        label="Search by Email, Username Or Phone Number" icon="Search-3" class="w-full mt-1" />
                 </div>
-                <TextInput v-model="searchQuery" placeholder="Email, Username Or Phone Number"
-                    label="Search by Email, Username Or Phone Number" icon="Search-3" class="w-full mt-1" />
-            </div>
 
-            <div class="mt-6">
                 <!-- Header section with refresh icon -->
                 <div v-if="searchQuery.length === 0" class="flex items-center gap-2 mb-6 text-ex-black1 dark:text-dark-ex-black1">
                     <div class="text-ex-black1 dark:text-dark-ex-black1">
@@ -89,7 +90,10 @@ const save = () => {
                     </div>
                     <span class="text-ex-black1 dark:text-dark-ex-black1">{{ $t('transaction.searchResults') }}</span>
                 </div>
+            </div>
 
+            <!-- Scrollable Users List -->
+            <div class="flex-1 overflow-y-auto min-h-0 mt-2">
                 <div class="space-y-3">
                     <div v-if="loading" class="flex justify-center items-center h-full">
                         <div
@@ -127,13 +131,16 @@ const save = () => {
                     </div>
                 </div>
             </div>
-        </div>
 
-        <button @click="save"
-            class="w-full bg-ex-success dark:bg-dark-ex-success text-white font-bold rounded-2xl py-4 mt-8 flex items-center justify-center text-lg"
-            :disabled="!selectedUser">
-            Done
-        </button>
+            <!-- Fixed Footer -->
+            <div class="flex-shrink-0 mt-6">
+                <button @click="save"
+                    class="w-full bg-ex-success dark:bg-dark-ex-success text-white font-bold rounded-2xl py-4 flex items-center justify-center text-lg"
+                    :disabled="!selectedUser">
+                    Done
+                </button>
+            </div>
+        </div>
     </BaseModal>
 </template>
 
