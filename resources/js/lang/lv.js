@@ -1182,7 +1182,7 @@ export default {
                 titleDescription: "Lūdzu, norādiet produkta nosaukumu.",
                 category: "Kategorija",
                 categoryDescription: "Lūdzu, norādiet produkta kategorijas veidu.",
-                condition: "Veids",
+                condition: "Sąlyga",
                 new: "Jauns",
                 used: "Lietots",
                 link: "Produkta saite",

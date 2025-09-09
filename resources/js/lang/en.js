@@ -1275,7 +1275,7 @@ export default {
                 titleDescription: "Please Specify The Product Title.",
                 category: "Category",
                 categoryDescription: "Please Specify The Product Category Type.",
-                condition: "Type",
+                condition: "Condition",
                 new: "New",
                 used: "Used",
                 link: "Product Link",

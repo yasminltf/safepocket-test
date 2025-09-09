@@ -1221,7 +1221,7 @@ export default {
                 titleDescription: "Palun täpsustage toote pealkiri.",
                 category: "Kategooria",
                 categoryDescription: "Palun täpsustage toote kategooria tüüp.",
-                condition: "Tüüp",
+                condition: "Tingimus",
                 new: "Uus",
                 used: "Kasutatud",
                 link: "Toote link",

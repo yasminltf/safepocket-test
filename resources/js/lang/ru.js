@@ -1172,7 +1172,7 @@ export default {
                 titleDescription: 'Пожалуйста, укажите название товара.',
                 category: 'Категория',
                 categoryDescription: 'Пожалуйста, укажите категорию товара.',
-                condition: 'Состояние',
+                condition: 'Cостояние',
                 new: 'Новый',
                 used: 'Б/у',
                 link: 'Ссылка на товар',

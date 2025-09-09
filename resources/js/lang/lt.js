@@ -1182,7 +1182,7 @@ export default {
                 titleDescription: "Prašome nurodyti prekės pavadinimą.",
                 category: "Kategorija",
                 categoryDescription: "Prašome nurodyti prekės kategorijos tipą.",
-                condition: "Tipas",
+                condition: "Sąlyga",
                 new: "Nauja",
                 used: "Naudota",
                 link: "Prekės nuoroda",
