@@ -243,23 +243,27 @@ const handleFacebookAuth = () => {
                 <div class="gradient-circle green" style="left: 70%; height: 50%; width: 50%;"></div>
                 <div class="gradient-circle red" style="left: 45%; height: 50%; width: 50%;"></div>
             </div>
-            <!-- Back Button -->
-            <div class="p-3 sm:p-4 relative z-10">
+            <!-- Header with Back Button and Logo in a row -->
+            <div class="flex items-center justify-between p-14 relative z-10">
+                <!-- Back Button -->
                 <Link href="/" class="text-3xl text-ex-black1 dark:text-ex-gray0">
                     <div class="w-10 h-10 flex items-center justify-center">
                         <Icon name="Arrow---Left-3" size="2xl" />
                     </div>
                 </Link>
-            </div>
 
-            <!-- Logo -->
-            <div class="flex items-center flex-col mb-2 sm:mb-4 relative z-10">
-                <div class="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
-                    <img src="/logo.svg" alt="SafePocket" class="w-full h-full" />
+                <!-- Logo - centered -->
+                <div class="flex items-center flex-col absolute left-1/2 transform -translate-x-1/2">
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+                        <img src="/logo.svg" alt="SafePocket" class="w-full h-full" />
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-bold mt-1">
+                        <span class="text-ex-success">Safe</span>Pocket
+                    </h1>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-bold mt-1">
-                    <span class="text-ex-success">Safe</span>Pocket
-                </h1>
+
+                <!-- Spacer for symmetry -->
+                <div class="w-10 h-10"></div>
             </div>
         </div>
 
