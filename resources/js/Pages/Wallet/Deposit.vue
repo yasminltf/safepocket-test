@@ -165,7 +165,7 @@ const handleNext = async () => {
                             </div>
                             <div class="flex items-center space-x-2">
                                 <span :class="{
-                                    'text-ex-gray5 dark:text-dark-ex-gray5': !method.disabled,
+                                    'text-ex-gray5 dark:text-dark-ex-black3': !method.disabled,
                                     'text-ex-gray4 dark:text-dark-ex-gray4': method.disabled
                                 }" class="mr-2">{{ $t('wallet.deposit.fee') }} {{ $t('currency.euro') }}{{ method.fee }}</span>
                                 <div
