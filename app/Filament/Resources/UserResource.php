@@ -200,6 +200,19 @@ class UserResource extends Resource
                     ->searchable(['first_name', 'last_name'])
                     ->toggleable(),
 
+                Tables\Columns\TextColumn::make('status')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'active' => 'success',
+                        'suspended' => 'danger',
+                        default => 'gray',
+                    })
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'active' => 'Active',
+                        'suspended' => 'Suspended',
+                        default => 'Unknown',
+                    }),
+
                 Tables\Columns\TextColumn::make('user_level')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
@@ -273,6 +286,12 @@ class UserResource extends Resource
                     ->toggleable(),
             ])
             ->filters([
+                SelectFilter::make('status')
+                    ->options([
+                        'active' => 'Active',
+                        'suspended' => 'Suspended',
+                    ]),
+
                 SelectFilter::make('user_level')
                     ->options([
                         'starter' => 'Starter',
@@ -427,6 +446,51 @@ class UserResource extends Resource
                                 ->{$type}()
                                 ->send();
                         }),
+
+                    Action::make('suspend')
+                        ->label('Suspend User')
+                        ->icon('heroicon-o-no-symbol')
+                        ->color('danger')
+                        ->requiresConfirmation()
+                        ->modalHeading('Suspend User')
+                        ->modalDescription('Are you sure you want to suspend this user? They will not be able to log in and will receive a notification email.')
+                        ->modalSubmitActionLabel('Suspend')
+                        ->form([
+                            Forms\Components\Textarea::make('reason')
+                                ->label('Suspension Reason')
+                                ->placeholder('Enter the reason for suspension...')
+                                ->rows(3)
+                                ->required(),
+                        ])
+                        ->visible(fn ($record) => $record->isActive())
+                        ->action(function ($record, array $data) {
+                            $record->suspend($data['reason']);
+
+                            \Filament\Notifications\Notification::make()
+                                ->title('User Suspended')
+                                ->body('User has been suspended and notification email sent.')
+                                ->success()
+                                ->send();
+                        }),
+
+                    Action::make('unsuspend')
+                        ->label('Unsuspend User')
+                        ->icon('heroicon-o-check-circle')
+                        ->color('success')
+                        ->requiresConfirmation()
+                        ->modalHeading('Unsuspend User')
+                        ->modalDescription('Are you sure you want to unsuspend this user? They will be able to log in again.')
+                        ->modalSubmitActionLabel('Unsuspend')
+                        ->visible(fn ($record) => $record->isSuspended())
+                        ->action(function ($record) {
+                            $record->unsuspend();
+
+                            \Filament\Notifications\Notification::make()
+                                ->title('User Unsuspended')
+                                ->body('User has been unsuspended and can now log in again.')
+                                ->success()
+                                ->send();
+                        }),
                 ])
             ])
             ->bulkActions([
@@ -498,6 +562,18 @@ class UserResource extends Resource
                                         Infolists\Components\TextEntry::make('username'),
                                         Infolists\Components\TextEntry::make('full_name')
                                             ->getStateUsing(fn($record) => $record->getFullNameAttribute() ?: 'Not provided'),
+                                        Infolists\Components\TextEntry::make('status')
+                                            ->badge()
+                                            ->color(fn (string $state): string => match ($state) {
+                                                'active' => 'success',
+                                                'suspended' => 'danger',
+                                                default => 'gray',
+                                            })
+                                            ->formatStateUsing(fn (string $state): string => match ($state) {
+                                                'active' => 'Active',
+                                                'suspended' => 'Suspended',
+                                                default => 'Unknown',
+                                            }),
                                     ]),
                                     Infolists\Components\Group::make([
                                         Infolists\Components\TextEntry::make('user_level')
@@ -597,6 +673,35 @@ class UserResource extends Resource
                             ]),
                     ])
                     ->collapsible(),
+
+                Infolists\Components\Section::make('Account Status')
+                    ->schema([
+                        Infolists\Components\Grid::make(2)
+                            ->schema([
+                                Infolists\Components\TextEntry::make('status')
+                                    ->badge()
+                                    ->color(fn (string $state): string => match ($state) {
+                                        'active' => 'success',
+                                        'suspended' => 'danger',
+                                        default => 'gray',
+                                    })
+                                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                                        'active' => 'Active',
+                                        'suspended' => 'Suspended',
+                                        default => 'Unknown',
+                                    }),
+                                Infolists\Components\TextEntry::make('suspended_at')
+                                    ->label('Suspended At')
+                                    ->dateTime()
+                                    ->visible(fn ($record) => $record->isSuspended()),
+                            ]),
+                        Infolists\Components\TextEntry::make('suspension_reason')
+                            ->label('Suspension Reason')
+                            ->visible(fn ($record) => $record->isSuspended() && $record->suspension_reason)
+                            ->columnSpanFull(),
+                    ])
+                    ->collapsible()
+                    ->visible(fn ($record) => $record->isSuspended()),
 
                 Infolists\Components\Section::make('Statistics')
                     ->schema([

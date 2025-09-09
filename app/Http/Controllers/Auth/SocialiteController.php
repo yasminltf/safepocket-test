@@ -117,6 +117,15 @@ class SocialiteController extends Controller
                 $isFirstLogin = false;
             }
 
+            // Check if user is suspended
+            if ($user->isSuspended()) {
+                Log::warning('Suspended user attempted Google login', [
+                    'user_id' => $user->id,
+                    'email' => $user->email
+                ]);
+                return redirect()->route('login')->with('status', 'account-suspended');
+            }
+
             // Login the user
             Auth::login($user);
             Log::info('User logged in successfully', ['user_id' => $user->id]);
@@ -230,6 +239,15 @@ class SocialiteController extends Controller
                 $user->update($facebookData);
                 // This is a returning Facebook user, not a first login
                 $isFirstLoginFacebook = false;
+            }
+
+            // Check if user is suspended
+            if ($user->isSuspended()) {
+                Log::warning('Suspended user attempted Facebook login', [
+                    'user_id' => $user->id,
+                    'email' => $user->email
+                ]);
+                return redirect()->route('login')->with('status', 'account-suspended');
             }
 
             Auth::login($user);

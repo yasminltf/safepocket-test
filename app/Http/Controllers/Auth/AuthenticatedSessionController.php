@@ -52,6 +52,16 @@ class AuthenticatedSessionController extends Controller
         if(
             $foundUser = User::where('email', $request->email)->first()
         ) {
+            // Check if user is suspended
+            if ($foundUser->isSuspended()) {
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'errors' => ['email' => ['Your account has been suspended. Please contact support for assistance.']]
+                    ], 422);
+                }
+                return redirect()->route('login')->with('status', 'account-suspended');
+            }
+
             if (!\Hash::check($request->password, $foundUser->password)) {
                 if ($request->expectsJson()) {
                     return response()->json([
@@ -282,6 +292,22 @@ class AuthenticatedSessionController extends Controller
             return redirect()->route('login')->withErrors([
                 'email' => 'User not found. Please login again.',
             ]);
+        }
+
+        // Check if user is suspended
+        if ($user->isSuspended()) {
+            \Log::warning('Suspended user attempted 2FA login', [
+                'user_id' => $user->id,
+                'email' => $user->email
+            ]);
+            
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Your account has been suspended. Please contact support for assistance.'
+                ], 422);
+            }
+            
+            return redirect()->route('login')->with('status', 'account-suspended');
         }
 
         // Login the user

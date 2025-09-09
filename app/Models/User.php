@@ -8,6 +8,7 @@ use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Mail;
 use Spatie\Permission\Traits\HasRoles;
 use App\Models\Address;
 class User extends Authenticatable implements FilamentUser, MustVerifyEmail
@@ -41,6 +42,9 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'pin_enabled',
         'balance',
         'email_verified_at',
+        'status',
+        'suspended_at',
+        'suspension_reason',
         'terms_accepted_at',
         'terms_version',
         'is_trusted_merchant',
@@ -80,6 +84,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'two_factor_enabled' => 'boolean',
             'pin_enabled' => 'boolean',
             'balance' => 'float',
+            'suspended_at' => 'datetime',
             'terms_accepted_at' => 'datetime',
             'is_trusted_merchant' => 'boolean',
             'success_rate' => 'decimal:2',
@@ -699,5 +704,48 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         $totalFeedbacks = $feedbacks->count();
 
         return round($totalRating / $totalFeedbacks, 1);
+    }
+
+    /**
+     * Check if user is suspended
+     */
+    public function isSuspended(): bool
+    {
+        return $this->status === 'suspended';
+    }
+
+    /**
+     * Check if user is active
+     */
+    public function isActive(): bool
+    {
+        return $this->status === 'active';
+    }
+
+    /**
+     * Suspend the user
+     */
+    public function suspend(string $reason = null): void
+    {
+        $this->update([
+            'status' => 'suspended',
+            'suspended_at' => now(),
+            'suspension_reason' => $reason,
+        ]);
+
+        // Send suspension notification email
+        // Mail::to($this->email)->send(new \App\Mail\UserSuspendedMail($this, $reason));
+    }
+
+    /**
+     * Unsuspend the user
+     */
+    public function unsuspend(): void
+    {
+        $this->update([
+            'status' => 'active',
+            'suspended_at' => null,
+            'suspension_reason' => null,
+        ]);
     }
 }

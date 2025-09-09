@@ -26,6 +26,7 @@ const props = defineProps({
 
 const activeTabState = ref(props.activeTab);
 const showVerificationMessage = ref(false);
+const showSuspendedMessage = ref(false);
 const verificationEmail = ref(props.email || '');
 
 // Language related refs
@@ -81,7 +82,7 @@ onMounted(() => {
         activeTabState.value = 'signup';
     }
     
-    // If we have a status from the server, show the verification message
+    // If we have a status from the server, show the appropriate message
     if (props.status === 'verification-link-sent') {
         showVerificationMessage.value = true;
         activeTabState.value = 'signup';
@@ -93,6 +94,9 @@ onMounted(() => {
         
         // Reset the signup form
         signupForm.reset();
+    } else if (props.status === 'account-suspended') {
+        showSuspendedMessage.value = true;
+        activeTabState.value = 'login';
     }
     
     console.log('Props on mount:', props);
@@ -102,6 +106,8 @@ onMounted(() => {
 watch(() => props.status, (newStatus) => {
     if (newStatus === 'verification-link-sent') {
         showVerificationMessage.value = true;
+    } else if (newStatus === 'account-suspended') {
+        showSuspendedMessage.value = true;
     }
 });
 
@@ -275,7 +281,27 @@ const handleFacebookAuth = () => {
 
             <!-- Login Form -->
             <div v-if="activeTabState === 'login'">
-                <form @submit.prevent="loginSubmit" class="space-y-4 sm:space-y-6">
+                <!-- Account Suspended Message -->
+                <div v-if="showSuspendedMessage" class="py-4 min-h-[10vh]">
+                    <div class="text-center py-6 sm:py-8">
+                        <div class="mb-4">
+                            <div class="text-ex-error mx-auto w-16 h-16 mb-4">
+                                <Icon name="tag-user" size="5xl" />
+                            </div>
+                        </div>
+                        <h2 class="text-lg sm:text-xl font-semibold text-ex-black3 dark:text-ex-white mb-3 sm:mb-4">Account Suspended</h2>
+                        <p class="text-ex-black1 dark:text-ex-white mb-6 sm:mb-8">
+                            Your account has been suspended. Please contact support for assistance.
+                        </p>
+                        <div class="mt-6 sm:mt-8">
+                            <button @click="showSuspendedMessage = false" class="text-ex-info">
+                                Back to Login
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <form v-else @submit.prevent="loginSubmit" class="space-y-4 sm:space-y-6">
                     <h2 class="text-xl sm:text-2xl font-bold text-center mb-6 sm:mb-8">{{ lang.auth.welcomeBack }}</h2>
 
                     <div class="space-y-4 sm:space-y-6">
@@ -398,6 +424,26 @@ const handleFacebookAuth = () => {
                         <div class="mt-6 sm:mt-8">
                             <button @click="backToSignup" class="text-ex-info">
                                 {{ lang.auth.didntReceiveEmail }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Suspended Message -->
+                <div v-else-if="showSuspendedMessage" class="py-4 min-h-[10vh]">
+                    <div class="text-center py-6 sm:py-8">
+                        <div class="mb-4">
+                            <div class="text-ex-error mx-auto w-16 h-16 mb-4">
+                                <Icon name="tag-user" size="5xl" />
+                            </div>
+                        </div>
+                        <h2 class="text-lg sm:text-xl font-semibold text-ex-black3 dark:text-ex-white mb-3 sm:mb-4">Account Suspended</h2>
+                        <p class="text-ex-black1 dark:text-ex-white mb-6 sm:mb-8">
+                            Your account has been suspended. Please contact support for assistance.
+                        </p>
+                        <div class="mt-6 sm:mt-8">
+                            <button @click="showSuspendedMessage = false" class="text-ex-info">
+                                Back to Login
                             </button>
                         </div>
                     </div>
