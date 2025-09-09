@@ -165,6 +165,11 @@ Route::middleware(['auth', 'terms.accepted'])->group(function () {
         ->name('admin.disputes.manage-chat')
         ->middleware('admin');
 
+    // Admin transaction chat management route
+    Route::get('/admin/transactions/{transactionId}/manage-chat', [\App\Http\Controllers\Admin\TransactionChatController::class, 'show'])
+        ->name('admin.transactions.manage-chat')
+        ->middleware('admin');
+
     // Dispute routes
     Route::post('/transaction/{referenceCode}/dispute/open', [DisputeController::class, 'open'])->name('dispute.open');
     Route::post('/transaction/{transactionId}/dispute/cancel', [DisputeController::class, 'cancel'])->name('dispute.cancel');
