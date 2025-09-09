@@ -228,6 +228,25 @@ Route::middleware(['auth', 'terms.accepted'])->group(function () {
         return Inertia::render('ToastDemo');
     })->name('toast.demo');
 
+    // Temporary route to view EveryPaySuccess page
+    Route::get('/temp-everypay-success', function () {
+        // Mock payment data for testing
+        $mockPayment = (object) [
+            'type' => 'transaction_payment',
+            'amount' => '150.00',
+            'reference' => 'longtext string here with 100 characters longtext string here with 100 characters',
+            'created_at' => now(),
+            'transaction' => (object) [
+                'reference_code' => 'longtext string here with 100 characters longtext string here with 100 characters',
+                'product_title' => 'Test Product'
+            ]
+        ];
+
+        return Inertia::render('Wallet/EveryPaySuccess', [
+            'payment' => $mockPayment
+        ]);
+    })->name('temp.everypay.success');
+
     // Verification routes
     Route::get('/user-level', [UserVerificationController::class, 'showUserLevel'])
         ->name('user.level');

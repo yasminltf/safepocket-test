@@ -101,11 +101,13 @@ const goToTransaction = () => {
                     
                     <div class="space-y-3">
                         <!-- Transaction details for transaction payments -->
-                        <div v-if="isTransactionPayment && payment.transaction" class="flex justify-between items-center py-2 border-b border-ex-gray2 dark:border-ex-black2">
-                            <span class="text-ex-gray5 dark:text-ex-gray5">{{ $t('payment.everypaySuccess.transactionCode') }}</span>
-                            <span class="text-ex-black1 dark:text-ex-white font-mono text-sm">
-                                {{ payment.transaction.reference_code }}
-                            </span>
+                        <div v-if="isTransactionPayment && payment.transaction" class="py-2 border-b border-ex-gray2 dark:border-ex-black2">
+                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center space-y-1 sm:space-y-0">
+                                <span class="text-ex-gray5 dark:text-ex-gray5">{{ $t('payment.everypaySuccess.transactionCode') }}</span>
+                                <span class="text-ex-black1 dark:text-ex-white font-mono text-sm break-all sm:text-right sm:max-w-xs lg:max-w-md">
+                                    {{ payment.transaction.reference_code }}
+                                </span>
+                            </div>
                         </div>
                         
                         <div v-if="isTransactionPayment && payment.transaction" class="flex justify-between items-center py-2 border-b border-ex-gray2 dark:border-ex-black2">
