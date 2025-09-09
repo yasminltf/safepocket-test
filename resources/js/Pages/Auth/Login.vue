@@ -289,13 +289,13 @@ const handleFacebookAuth = () => {
                                 <Icon name="tag-user" size="5xl" />
                             </div>
                         </div>
-                        <h2 class="text-lg sm:text-xl font-semibold text-ex-black3 dark:text-ex-white mb-3 sm:mb-4">Account Suspended</h2>
+                        <h2 class="text-lg sm:text-xl font-semibold text-ex-black3 dark:text-ex-white mb-3 sm:mb-4">{{ lang.auth.accountSuspended }}</h2>
                         <p class="text-ex-black1 dark:text-ex-white mb-6 sm:mb-8">
-                            Your account has been suspended. Please contact support for assistance.
+                            {{ lang.auth.accountSuspendedMessage }}
                         </p>
                         <div class="mt-6 sm:mt-8">
                             <button @click="showSuspendedMessage = false" class="text-ex-info">
-                                Back to Login
+                                {{ lang.auth.backToLogin }}
                             </button>
                         </div>
                     </div>
@@ -437,13 +437,13 @@ const handleFacebookAuth = () => {
                                 <Icon name="tag-user" size="5xl" />
                             </div>
                         </div>
-                        <h2 class="text-lg sm:text-xl font-semibold text-ex-black3 dark:text-ex-white mb-3 sm:mb-4">Account Suspended</h2>
+                        <h2 class="text-lg sm:text-xl font-semibold text-ex-black3 dark:text-ex-white mb-3 sm:mb-4">{{ lang.auth.accountSuspended }}</h2>
                         <p class="text-ex-black1 dark:text-ex-white mb-6 sm:mb-8">
-                            Your account has been suspended. Please contact support for assistance.
+                            {{ lang.auth.accountSuspendedMessage }}
                         </p>
                         <div class="mt-6 sm:mt-8">
                             <button @click="showSuspendedMessage = false" class="text-ex-info">
-                                Back to Login
+                                {{ lang.auth.backToLogin }}
                             </button>
                         </div>
                     </div>

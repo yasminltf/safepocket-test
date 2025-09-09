@@ -615,7 +615,10 @@ export default {
         twoFactorVerification: "2 žingsnių patvirtinimas",
         enterCodeSentTo: "Įveskite 6 skaitmenų kodą, išsiųstą į",
         codeExpiresIn: "Kodas galioja iki",
-        resendCodeIn: "Pakartotinai siųsti kodą po"
+        resendCodeIn: "Pakartotinai siųsti kodą po",
+        accountSuspended: "Paskyra sustabdyta",
+        accountSuspendedMessage: "Jūsų paskyra buvo sustabdyta. Prašome kreiptis į palaikymo tarnybą pagalbai.",
+        backToLogin: "Atgal į prisijungimą"
     },
     verification: {
         title: "Patvirtinimas",

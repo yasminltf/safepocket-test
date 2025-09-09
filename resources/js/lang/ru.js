@@ -599,7 +599,10 @@ export default {
         emailVerificationError: 'Неверная ссылка для подтверждения.',
         emailAlreadyVerified: 'Ваша электронная почта уже подтверждена.',
         goToLogin: 'Перейти к входу',
-        backToHome: 'Вернуться на главную'
+        backToHome: 'Вернуться на главную',
+        accountSuspended: 'Аккаунт заблокирован',
+        accountSuspendedMessage: 'Ваш аккаунт был заблокирован. Пожалуйста, обратитесь в службу поддержки за помощью.',
+        backToLogin: 'Назад ко входу'
     },
     verification: {
         title: 'Верификация',

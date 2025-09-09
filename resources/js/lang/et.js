@@ -605,7 +605,10 @@ export default {
         emailVerificationError: "Kehtetu kinnituslink.",
         emailAlreadyVerified: "Teie e-post on juba kinnitatud.",
         goToLogin: "Mine sisse logimise juurde",
-        backToHome: "Tagasi avalehele"
+        backToHome: "Tagasi avalehele",
+        accountSuspended: "Konto peatatud",
+        accountSuspendedMessage: "Teie konto on peatatud. Palun võtke ühendust tugiteenusega abi saamiseks.",
+        backToLogin: "Tagasi sisselogimise juurde"
     },
     verification: {
         title: "Kinnitamine",

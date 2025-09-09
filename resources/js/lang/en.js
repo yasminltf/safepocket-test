@@ -625,7 +625,10 @@ export default {
         twoFactorVerification: "2-Step Verification",
         enterCodeSentTo: "Enter the 6-digit code sent to",
         codeExpiresIn: "Code expires in",
-        resendCodeIn: "Resend code in"
+        resendCodeIn: "Resend code in",
+        accountSuspended: "Account Suspended",
+        accountSuspendedMessage: "Your account has been suspended. Please contact support for assistance.",
+        backToLogin: "Back to Login"
     },
     verification: {
         title: "Verification",

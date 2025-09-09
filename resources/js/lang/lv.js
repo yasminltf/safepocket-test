@@ -615,7 +615,10 @@ export default {
         twoFactorVerification: "Divu soļu verifikācija",
         enterCodeSentTo: "Ievadiet 6 ciparu kodu, kas nosūtīts uz",
         codeExpiresIn: "Kods beigsies pēc",
-        resendCodeIn: "Sūtīt kodu vēlreiz pēc"
+        resendCodeIn: "Sūtīt kodu vēlreiz pēc",
+        accountSuspended: "Konts apturēts",
+        accountSuspendedMessage: "Jūsu konts ir apturēts. Lūdzu, sazinieties ar atbalsta dienestu palīdzībai.",
+        backToLogin: "Atpakaļ uz pieslēgšanos"
     },
     verification: {
         title: "Verifikācija",
