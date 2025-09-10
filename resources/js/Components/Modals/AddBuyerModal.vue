@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, watch, computed } from 'vue';
 import BaseModal from './BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import TextInput from '@/Components/TextInput.vue';
@@ -17,6 +17,12 @@ const selectedUser = ref(null);
 
 const recentUsers = ref([]);
 const loading = ref(false);
+
+const isValidEmail = computed(() => {
+    const email = (searchQuery.value || '').trim();
+    // Simple email regex; backend will validate strictly
+    return /[^@\s]+@[^@\s]+\.[^@\s]+/.test(email);
+});
 
 watch(searchQuery, () => {
     if (searchQuery.value.length > 0) {
@@ -55,6 +61,25 @@ const save = () => {
             user: {
                 ...selectedUser.value,
                 role: props.role.toLowerCase()
+            }
+        });
+        emit('update:show', false);
+        return;
+    }
+
+    // Allow inviting by email when no user selected
+    if (isValidEmail.value) {
+        const email = searchQuery.value.trim();
+        emit('save', {
+            user: {
+                id: null,
+                name: email,
+                username: email,
+                email,
+                avatar: null,
+                verified: false,
+                role: props.role.toLowerCase(),
+                is_external: true,
             }
         });
         emit('update:show', false);
@@ -135,8 +160,8 @@ const save = () => {
             <!-- Fixed Footer -->
             <div class="flex-shrink-0 mt-6">
                 <button @click="save"
-                    class="w-full bg-ex-success dark:bg-dark-ex-success text-white font-bold rounded-2xl py-4 flex items-center justify-center text-lg"
-                    :disabled="!selectedUser">
+                    class="w-full bg-ex-success dark:bg-dark-ex-success text-white font-bold rounded-2xl py-4 flex items-center justify-center text-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                    :disabled="!selectedUser && !isValidEmail">
                     Done
                 </button>
             </div>

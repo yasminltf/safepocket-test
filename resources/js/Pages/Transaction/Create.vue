@@ -1012,10 +1012,11 @@ watch(() => serviceData.value.description, (newValue) => {
                                     >
                                         <div class="flex items-center justify-between">
                                             <div class="flex items-center gap-4">
-                                                <img :src="(partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).avatar"
+                                                <img v-if="(partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).avatar" :src="(partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).avatar"
                                                     :alt="(partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).name"
                                                     class="w-12 h-12 rounded-full border border-ex-black1 dark:border-dark-ex-gray2 p-0.5"
                                                 />
+                                                <icon v-else name="Profile" size="2xl" />
                                                 <div>
                                                     <div class="flex items-center gap-2">
                                                         <span class="font-medium text-ex-black1 dark:text-dark-ex-black1">{{ (partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer).name }}</span>

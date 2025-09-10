@@ -266,13 +266,21 @@ class TransactionController extends Controller
             // Determine buyer and seller based on role
             $buyerId = null;
             $sellerId = null;
+            $invitedBuyerEmail = null;
+            $invitedSellerEmail = null;
 
             if ($validated['parties']['role'] === 'buyer') {
                 $buyerId = $user->id;
                 $sellerId = $validated['parties']['seller']['id'] ?? null;
+                if (!$sellerId) {
+                    $invitedSellerEmail = $validated['parties']['seller']['email'] ?? null;
+                }
             } else {
                 $sellerId = $user->id;
                 $buyerId = $validated['parties']['buyer']['id'] ?? null;
+                if (!$buyerId) {
+                    $invitedBuyerEmail = $validated['parties']['buyer']['email'] ?? null;
+                }
             }
 
             // Handle file uploads
@@ -474,6 +482,25 @@ class TransactionController extends Controller
                 $transaction->seller_confirmed_at = now();
             }
             $transaction->save();
+
+            // If we have invited emails for buyer or seller, send invite emails
+            try {
+                if ($invitedBuyerEmail) {
+                    $inviteUrl = route('register', ['email' => $invitedBuyerEmail]);
+                    \Mail::to($invitedBuyerEmail)->send(new \App\Mail\TransactionInviteMail($transaction, $invitedBuyerEmail, $inviteUrl));
+                }
+                if ($invitedSellerEmail) {
+                    $inviteUrl = route('register', ['email' => $invitedSellerEmail]);
+                    \Mail::to($invitedSellerEmail)->send(new \App\Mail\TransactionInviteMail($transaction, $invitedSellerEmail, $inviteUrl));
+                }
+            } catch (\Throwable $e) {
+                \Log::warning('Failed sending transaction invite email', [
+                    'transaction_id' => $transaction->id,
+                    'buyer_email' => $invitedBuyerEmail,
+                    'seller_email' => $invitedSellerEmail,
+                    'error' => $e->getMessage(),
+                ]);
+            }
 
             // Record transaction creation in history
             TransactionHistoryService::recordCreated($transaction, $user, $request);
