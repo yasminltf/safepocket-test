@@ -35,7 +35,8 @@ export default {
         transactionCancelled: "Transaction cancelled successfully",
         transactionClosed: "Transaction closed successfully",
         withdrawalRequestSubmitted: "Withdrawal request submitted successfully! Check your email for confirmation.",
-        withdrawalRequestEmailSent: "Confirmation email sent to your registered email address."
+        withdrawalRequestEmailSent: "Confirmation email sent to your registered email address.",
+        allowNotification: "You’ll now receive important notifications from us.",
     },
     withdrawal: {
         requirements: {

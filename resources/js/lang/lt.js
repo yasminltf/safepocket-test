@@ -35,7 +35,8 @@ export default {
         transactionCancelled: "Sandoris atšauktas",
         transactionClosed: "Sandoris uždarytas",
         withdrawalRequestSubmitted: "Išėmimo prašymas sėkmingai pateiktas! Patikrinkite savo el. paštą dėl patvirtinimo.",
-        withdrawalRequestEmailSent: "Patvirtinimo el. laiškas išsiųstas jūsų registruotu el. pašto adresu."
+        withdrawalRequestEmailSent: "Patvirtinimo el. laiškas išsiųstas jūsų registruotu el. pašto adresu.",
+        allowNotification: "Nuo šiol gausite svarbius pranešimus iš mūsų.",
     },
     withdrawal: {
         requirements: {
@@ -597,7 +598,6 @@ export default {
         forgotPassword: "Pamiršote slaptažodį?",
         forgotPasswordDescription: "Jokių problemų. Tiesiog praneškite mums savo el. pašto adresą ir mes atsiųsime jums slaptažodžio nustatymo iš naujo nuorodą, kuri leis jums pasirinkti naują.",
         sendResetLink: "Siųsti slaptažodžio nustatymo iš naujo nuorodą",
-        backToLogin: "Atgal į prisijungimą",
         resetPassword: "Nustatyti slaptažodį iš naujo",
         resetPasswordDescription: "Įveskite naują slaptažodį žemiau, kad užbaigtumėte slaptažodžio nustatymo iš naujo procesą.",
         acceptTerms: "Aš sutinku su naudojimosi sąlygomis ir privatumo politika",

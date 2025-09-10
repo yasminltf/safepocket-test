@@ -35,7 +35,8 @@ export default {
         transactionCancelled: "Darījums atcelts",
         transactionClosed: "Darījums slēgts",
         withdrawalRequestSubmitted: "Izmaksas pieprasījums veiksmīgi iesniegts! Pārbaudiet savu e-pastu, lai saņemtu apstiprinājumu.",
-        withdrawalRequestEmailSent: "Apstiprinājuma e-pasts nosūtīts uz jūsu reģistrēto e-pasta adresi."
+        withdrawalRequestEmailSent: "Apstiprinājuma e-pasts nosūtīts uz jūsu reģistrēto e-pasta adresi.",
+        allowNotification: "Turpmāk jūs saņemsiet svarīgus paziņojumus no mums.",
     },
     withdrawal: {
         requirements: {
@@ -597,7 +598,6 @@ export default {
         forgotPassword: "Aizmirsāt paroli?",
         forgotPasswordDescription: "Nekādu problēmu. Vienkārši paziņojiet mums savu e-pasta adresi, un mēs nosūtīsim jums paroles atiestatīšanas saiti, kas ļaus jums izvēlēties jaunu.",
         sendResetLink: "Sūtīt paroles atiestatīšanas saiti",
-        backToLogin: "Atpakaļ uz pieslēgšanos",
         resetPassword: "Atiestatīt paroli",
         resetPasswordDescription: "Ievadiet savu jauno paroli zemāk, lai pabeigtu paroles atiestatīšanas procesu.",
         acceptTerms: "Es piekrītu lietošanas noteikumiem un privātuma politikai",
