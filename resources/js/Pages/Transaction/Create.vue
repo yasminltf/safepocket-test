@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, defineProps } from 'vue';
+import { ref, computed, watch, defineProps, nextTick } from 'vue';
 import Icon from '@/Components/Icon.vue';
 import CategoryModal from '@/Components/Modals/CategoryModal.vue';
 import AddBuyerModal from '@/Components/Modals/AddBuyerModal.vue';
@@ -21,6 +21,7 @@ import { useI18n } from 'vue-i18n';
 import ToastService from '@/Services/ToastService';
 
 const { t } = useI18n();
+const topAnchor = ref(null);
 const props = defineProps({
     user: Object,
     countries: Array,
@@ -101,6 +102,20 @@ const isCurrentStep = (step) => currentStep.value === step;
 
 const goToStep = (step) => {
     currentStep.value = step;
+};
+
+const scrollToTop = () => {
+    nextTick(() => {
+        if (topAnchor.value && typeof topAnchor.value.scrollIntoView === 'function') {
+            topAnchor.value.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+            try {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (_) {
+                window.scrollTo(0, 0);
+            }
+        }
+    });
 };
 
 // Validation functions for each step
@@ -309,6 +324,7 @@ const handleNext = () => {
         currentStep.value = steps.value[currentIndex + 1].id;
         // Clear validation errors when moving to next step
         validationErrors.value = { product: {}, service: {}, parties: {}, delivery: {}, details: {} };
+        scrollToTop();
     } else {
         // Submit transaction
         createTransaction();
@@ -319,8 +335,14 @@ const handlePrevious = () => {
     const currentIndex = steps.value.findIndex(step => step.id === currentStep.value);
     if (currentIndex > 0) {
         currentStep.value = steps.value[currentIndex - 1].id;
+        scrollToTop();
     }
 };
+
+// Also scroll to top when the step changes via any other mechanism
+watch(currentStep, () => {
+    scrollToTop();
+});
 
 const createTransaction = async () => {
     try {
@@ -735,6 +757,7 @@ watch(() => serviceData.value.description, (newValue) => {
         :backButtonRoute="$page.props.prevUrl || route('dashboard')"
     >
         <div class="bg-ex-white dark:bg-dark-ex-gray1 text-ex-black1 dark:text-dark-ex-black1 min-h-screen">
+            <div ref="topAnchor"></div>
             <!-- Content -->
             <div class="p-4 pb-32 lg:pb-20">
                 <!-- Transaction Type Selection (appears before first step) -->
