@@ -78,6 +78,13 @@ class AuthenticatedSessionController extends Controller
 
         $user = Auth::user();
 
+        // Update user's language preference if provided
+        if ($request->has('language') && in_array($request->language, ['en', 'et', 'ru', 'lv', 'lt'])) {
+            $user->update(['locale' => $request->language]);
+            app()->setLocale($request->language);
+            session()->put('locale', $request->language);
+        }
+
         // Check if user has 2FA enabled
         if ($user->two_factor_enabled) {
             // Generate verification code
@@ -218,6 +225,7 @@ class AuthenticatedSessionController extends Controller
     {
         $request->validate([
             'code' => ['required', 'string', 'size:6'],
+            'language' => ['sometimes', 'string', 'in:en,et,ru,lv,lt'],
         ]);
 
         // Debug logging
@@ -312,6 +320,13 @@ class AuthenticatedSessionController extends Controller
 
         // Login the user
         Auth::login($user);
+
+        // Update user's language preference if provided (for 2FA flow)
+        if ($request->has('language') && in_array($request->language, ['en', 'et', 'ru', 'lv', 'lt'])) {
+            $user->update(['locale' => $request->language]);
+            app()->setLocale($request->language);
+            session()->put('locale', $request->language);
+        }
 
         // Clear the 2FA session data
         session()->forget(['login_2fa_code', 'login_2fa_expires', 'login_2fa_user_id', 'login_2fa_email']);

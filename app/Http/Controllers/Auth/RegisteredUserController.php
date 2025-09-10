@@ -37,6 +37,7 @@ class RegisteredUserController extends Controller
             'email' => 'required|string|lowercase|email|max:255|unique:' . User::class,
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'accept_terms' => 'required|accepted',
+            'language' => 'sometimes|string|in:en,et,ru,lv,lt',
         ]);
 
         // Generate a unique username from the email
@@ -56,6 +57,7 @@ class RegisteredUserController extends Controller
             'user_level' => 'starter', // Set default user level
             'terms_accepted_at' => now(),
             'terms_version' => User::getCurrentTermsVersion(),
+            'locale' => $request->language ?? 'en', // Set user's preferred language
         ]);
 
         // Generate verification URL

@@ -159,6 +159,7 @@ const loginSubmit = async () => {
         formData.append('email', loginForm.email);
         formData.append('password', loginForm.password);
         formData.append('remember', loginForm.remember ? '1' : '0');
+        formData.append('language', currentLanguage.value);
         formData.append('_token', csrfToken);
 
         // Make AJAX request
@@ -197,6 +198,10 @@ const loginSubmit = async () => {
 
 const signupSubmit = () => {
     signupForm.post(route('register'), {
+        data: {
+            ...signupForm.data(),
+            language: currentLanguage.value
+        },
         preserveScroll: true,
         onSuccess: () => {
             showVerificationMessage.value = true;
@@ -220,7 +225,13 @@ const togglePasswordVisibility = () => {
 const handleGoogleAuth = () => {
     // If there's an intended URL, pass it as a query parameter
     const intendedUrl = props.intended;
-    const redirectUrl = intendedUrl ? `${route('auth.google')}?intended=${encodeURIComponent(intendedUrl)}` : route('auth.google');
+    const language = currentLanguage.value;
+    let redirectUrl = intendedUrl ? `${route('auth.google')}?intended=${encodeURIComponent(intendedUrl)}` : route('auth.google');
+    
+    // Add language parameter
+    const separator = redirectUrl.includes('?') ? '&' : '?';
+    redirectUrl += `${separator}language=${language}`;
+    
     window.location.href = redirectUrl;
 };
 
@@ -228,7 +239,13 @@ const handleGoogleAuth = () => {
 const handleFacebookAuth = () => {
     // If there's an intended URL, pass it as a query parameter
     const intendedUrl = props.intended;
-    const redirectUrl = intendedUrl ? `${route('auth.facebook')}?intended=${encodeURIComponent(intendedUrl)}` : route('auth.facebook');
+    const language = currentLanguage.value;
+    let redirectUrl = intendedUrl ? `${route('auth.facebook')}?intended=${encodeURIComponent(intendedUrl)}` : route('auth.facebook');
+    
+    // Add language parameter
+    const separator = redirectUrl.includes('?') ? '&' : '?';
+    redirectUrl += `${separator}language=${language}`;
+    
     window.location.href = redirectUrl;
 };
 </script>

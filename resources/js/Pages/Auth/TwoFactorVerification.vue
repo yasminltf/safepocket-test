@@ -8,6 +8,8 @@ import axios from 'axios';
 import enLang from '@/lang/en.js';
 import etLang from '@/lang/et.js';
 import ruLang from '@/lang/ru.js';
+import lvLang from '@/lang/lv.js';
+import ltLang from '@/lang/lt.js';
 
 const props = defineProps({
     email: {
@@ -28,7 +30,9 @@ const showLanguageSelector = ref(false);
 const languages = [
     { code: 'en', name: 'English', flag: '/images/flags/us-flag.svg' },
     { code: 'et', name: 'Estonian', flag: '/images/flags/et-flag.svg' },
-    { code: 'ru', name: 'Russian', flag: '/images/flags/ru-flag.svg' }
+    { code: 'ru', name: 'Russian', flag: '/images/flags/ru-flag.svg' },
+    { code: 'lv', name: 'Latvian', flag: '/images/flags/lv-flag.svg' },
+    { code: 'lt', name: 'Lithuanian', flag: '/images/flags/lt-flag.svg' }
 ];
 
 // Get the current language object
@@ -36,6 +40,8 @@ const getLang = () => {
     switch (currentLanguage.value) {
         case 'et': return etLang;
         case 'ru': return ruLang;
+        case 'lv': return lvLang;
+        case 'lt': return ltLang;
         default: return enLang;
     }
 };
@@ -74,7 +80,8 @@ const verifyCode = async () => {
     
     try {
         const response = await axios.post(route('login.2fa.verify'), {
-            code: verificationCode.value
+            code: verificationCode.value,
+            language: currentLanguage.value
         });
         
         if (response.data.redirect) {

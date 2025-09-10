@@ -30,6 +30,11 @@ class SocialiteController extends Controller
                 session()->put('url.intended', request('intended'));
             }
 
+            // Store language preference if provided
+            if (request()->has('language') && in_array(request('language'), ['en', 'et', 'ru', 'lv', 'lt'])) {
+                session()->put('social_login_language', request('language'));
+            }
+
             return Socialite::driver('google')->redirect();
         } catch (\Exception $e) {
             Log::error('Error redirecting to Google: ' . $e->getMessage());
@@ -144,6 +149,16 @@ class SocialiteController extends Controller
                 }
             }
 
+            // Apply language preference if stored during redirect
+            $storedLanguage = session('social_login_language');
+            if ($storedLanguage && in_array($storedLanguage, ['en', 'et', 'ru', 'lv', 'lt'])) {
+                $user->update(['locale' => $storedLanguage]);
+                app()->setLocale($storedLanguage);
+                session()->put('locale', $storedLanguage);
+                session()->forget('social_login_language'); // Clear after use
+                Log::info('Applied stored language preference for Google login', ['user_id' => $user->id, 'language' => $storedLanguage]);
+            }
+
             // Track user device after successful login
             $deviceService->trackUserDevice($user, request());
 
@@ -172,6 +187,11 @@ class SocialiteController extends Controller
     {
         Log::info('Redirecting to Facebook OAuth');
         try {
+            // Store language preference if provided
+            if (request()->has('language') && in_array(request('language'), ['en', 'et', 'ru', 'lv', 'lt'])) {
+                session()->put('social_login_language', request('language'));
+            }
+
             return Socialite::driver('facebook')->redirect();
         } catch (\Exception $e) {
             Log::error('Error redirecting to Facebook: ' . $e->getMessage());
@@ -265,6 +285,16 @@ class SocialiteController extends Controller
                         'error' => $e->getMessage()
                     ]);
                 }
+            }
+
+            // Apply language preference if stored during redirect
+            $storedLanguage = session('social_login_language');
+            if ($storedLanguage && in_array($storedLanguage, ['en', 'et', 'ru', 'lv', 'lt'])) {
+                $user->update(['locale' => $storedLanguage]);
+                app()->setLocale($storedLanguage);
+                session()->put('locale', $storedLanguage);
+                session()->forget('social_login_language'); // Clear after use
+                Log::info('Applied stored language preference for Facebook login', ['user_id' => $user->id, 'language' => $storedLanguage]);
             }
 
             $deviceService->trackUserDevice($user, request());
