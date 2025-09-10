@@ -366,13 +366,14 @@ class TransactionChatManager extends Component
                 'icon' => 'warning-2',
                 'action_buttons' => [
                     [
-                        'text' => 'View Transaction',
+                        'text' => 'View Chat',
                         'action' => 'navigate',
-                        'route' => 'transaction.show',
-                        'params' => ['referenceCode' => $this->transaction->reference_code],
+                        'route' => 'chat.show',
+                        'params' => ['transactionId' => $this->transaction->id],
                         'style' => 'primary'
                     ]
                 ],
+                'target_link' => route('chat.show', ['transactionId' => $this->transaction->id]),
                 'metadata' => [
                     'transaction_id' => $this->transaction->id,
                     'admin_name' => $admin->name(),
