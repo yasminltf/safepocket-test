@@ -214,7 +214,9 @@
                     <p><strong>Category:</strong> {{ $transaction->product->category->name }}</p>
                     <p><strong>Created by:</strong> {{ $creator->name() }}</p>
                     <p><strong>Created at:</strong> {{ $transaction->created_at ? $transaction->created_at->format('F j, Y \a\t g:i A') : 'N/A' }}</p>
-                    
+                    <p><strong>Client:</strong> {{ $transaction->buyer->name() }}</p>
+                    <p><strong>Service Provider:</strong> {{ $transaction->seller->name() }}</p>
+
                     @if($transaction->service_start_date)
                         <p><strong>Start Date:</strong> {{ \Carbon\Carbon::parse($transaction->service_start_date)->format('F j, Y') }}</p>
                     @endif
@@ -228,6 +230,8 @@
                     <p><strong>Condition:</strong> {{ ucfirst($transaction->product->condition) }}</p>
                     <p><strong>Created by:</strong> {{ $creator->name() }}</p>
                     <p><strong>Created at:</strong> {{ $transaction->created_at ? $transaction->created_at->format('F j, Y \a\t g:i A') : 'N/A' }}</p>
+                    <p><strong>Buyer:</strong> {{ $transaction->buyer->name() }}</p>
+                    <p><strong>Seller:</strong> {{ $transaction->seller->name() }}</p>
                 @endif
                 
                 <div class="amount">
