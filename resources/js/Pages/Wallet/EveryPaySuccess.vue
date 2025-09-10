@@ -74,12 +74,12 @@ const goToTransaction = () => {
 <template>
     <AppLayout :hideBottomNav="true">
         <ProfileLayout :title="pageTitle">
-            <div class="p-2 space-y-6 pb-24">
+            <div class="p-1 space-y-2 pb-24">
                 <!-- Success Message Section -->
-                <div class="bg-white dark:bg-dark-ex-white rounded-2xl p-6 space-y-4">
+                <div class="bg-white dark:bg-dark-ex-white rounded-2xl p-6 space-y-2">
                     <div class="flex items-center justify-center">
-                        <div class="w-20 h-20 bg-ex-success dark:bg-dark-ex-success rounded-full flex items-center justify-center">
-                            <Icon name="check" size="3xl" class="text-white" />
+                        <div class="">
+                            <Icon name="check" size="2xl" class="text-white" />
                         </div>
                     </div>
                     
@@ -90,62 +90,6 @@ const goToTransaction = () => {
                         <p class="text-ex-gray5 dark:text-ex-gray5 text-lg">
                             {{ thankYouMessage }}
                         </p>
-                    </div>
-                </div>
-
-                <!-- Payment Details Section -->
-                <div class="bg-white dark:bg-dark-ex-white rounded-2xl p-6 space-y-4">
-                    <h2 class="text-ex-black1 dark:text-ex-white text-lg font-medium">
-                        {{ isTransactionPayment ? $t('payment.everypaySuccess.paymentDetails') : $t('wallet.deposit.everypaySuccess.paymentDetails') }}
-                    </h2>
-                    
-                    <div class="space-y-3">
-                        <!-- Transaction details for transaction payments -->
-                        <div v-if="isTransactionPayment && payment.transaction" class="py-2 border-b border-ex-gray2 dark:border-ex-black2">
-                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center space-y-1 sm:space-y-0">
-                                <span class="text-ex-gray5 dark:text-ex-gray5">{{ $t('payment.everypaySuccess.transactionCode') }}</span>
-                                <span class="text-ex-black1 dark:text-ex-white font-mono text-sm break-all sm:text-right sm:max-w-xs lg:max-w-md">
-                                    {{ payment.transaction.reference_code }}
-                                </span>
-                            </div>
-                        </div>
-                        
-                        <div v-if="isTransactionPayment && payment.transaction" class="flex justify-between items-center py-2 border-b border-ex-gray2 dark:border-ex-black2">
-                            <span class="text-ex-gray5 dark:text-ex-gray5">{{ $t('payment.everypaySuccess.product') }}</span>
-                            <span class="text-ex-black1 dark:text-ex-white">
-                                {{ payment.transaction.product_title }}
-                            </span>
-                        </div>
-                        
-                        <div class="flex justify-between items-center py-2 border-b border-ex-gray2 dark:border-ex-black2">
-                            <span class="text-ex-gray5 dark:text-ex-gray5">{{ isTransactionPayment ? $t('payment.everypaySuccess.amount') : $t('wallet.deposit.everypaySuccess.amount') }}</span>
-                            <span class="text-ex-black1 dark:text-ex-white font-medium">
-                                {{ $t('currency.euro') }}{{ payment.amount }}
-                            </span>
-                        </div>
-                        
-                        <div class="py-2 border-b border-ex-gray2 dark:border-ex-black2">
-                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center space-y-1 sm:space-y-0">
-                                <span class="text-ex-gray5 dark:text-ex-gray5">{{ isTransactionPayment ? $t('payment.everypaySuccess.reference') : $t('wallet.deposit.everypaySuccess.reference') }}</span>
-                                <span class="text-ex-black1 dark:text-ex-white font-mono text-sm break-all sm:text-right sm:max-w-xs lg:max-w-md">
-                                    {{ payment.reference }}
-                                </span>
-                            </div>
-                        </div>
-                        
-                        <div class="flex justify-between items-center py-2 border-b border-ex-gray2 dark:border-ex-black2">
-                            <span class="text-ex-gray5 dark:text-ex-gray5">{{ isTransactionPayment ? $t('payment.everypaySuccess.status') : $t('wallet.deposit.everypaySuccess.status') }}</span>
-                            <span class="text-ex-success dark:text-dark-ex-success font-medium">
-                                {{ isTransactionPayment ? $t('payment.everypaySuccess.completed') : $t('wallet.deposit.everypaySuccess.completed') }}
-                            </span>
-                        </div>
-                        
-                        <div class="flex justify-between items-center py-2">
-                            <span class="text-ex-gray5 dark:text-ex-gray5">{{ isTransactionPayment ? $t('payment.everypaySuccess.date') : $t('wallet.deposit.everypaySuccess.date') }}</span>
-                            <span class="text-ex-black1 dark:text-ex-white">
-                                {{ new Date(payment.created_at).toLocaleDateString() }}
-                            </span>
-                        </div>
                     </div>
                 </div>
 
@@ -202,6 +146,64 @@ const goToTransaction = () => {
                         </Link>
                     </template>
                 </div>
+
+                <!-- Payment Details Section -->
+                <div class="bg-white dark:bg-dark-ex-white rounded-2xl p-6 space-y-4">
+                    <h2 class="text-ex-black1 dark:text-ex-white text-lg font-medium">
+                        {{ isTransactionPayment ? $t('payment.everypaySuccess.paymentDetails') : $t('wallet.deposit.everypaySuccess.paymentDetails') }}
+                    </h2>
+                    
+                    <div class="space-y-3">
+                        <!-- Transaction details for transaction payments -->
+                        <div v-if="isTransactionPayment && payment.transaction" class="py-2 border-b border-ex-gray2 dark:border-ex-black2">
+                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center space-y-1 sm:space-y-0">
+                                <span class="text-ex-gray5 dark:text-ex-gray5">{{ $t('payment.everypaySuccess.transactionCode') }}</span>
+                                <span class="text-ex-black1 dark:text-ex-white font-mono text-sm break-all sm:text-right sm:max-w-xs lg:max-w-md">
+                                    {{ payment.transaction.reference_code }}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div v-if="isTransactionPayment && payment.transaction" class="flex justify-between items-center py-2 border-b border-ex-gray2 dark:border-ex-black2">
+                            <span class="text-ex-gray5 dark:text-ex-gray5">{{ $t('payment.everypaySuccess.product') }}</span>
+                            <span class="text-ex-black1 dark:text-ex-white">
+                                {{ payment.transaction.product_title }}
+                            </span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center py-2 border-b border-ex-gray2 dark:border-ex-black2">
+                            <span class="text-ex-gray5 dark:text-ex-gray5">{{ isTransactionPayment ? $t('payment.everypaySuccess.amount') : $t('wallet.deposit.everypaySuccess.amount') }}</span>
+                            <span class="text-ex-black1 dark:text-ex-white font-medium">
+                                {{ $t('currency.euro') }}{{ payment.amount }}
+                            </span>
+                        </div>
+                        
+                        <div class="py-2 border-b border-ex-gray2 dark:border-ex-black2">
+                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center space-y-1 sm:space-y-0">
+                                <span class="text-ex-gray5 dark:text-ex-gray5">{{ isTransactionPayment ? $t('payment.everypaySuccess.reference') : $t('wallet.deposit.everypaySuccess.reference') }}</span>
+                                <span class="text-ex-black1 dark:text-ex-white font-mono text-sm break-all sm:text-right sm:max-w-xs lg:max-w-md">
+                                    {{ payment.reference }}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center py-2 border-b border-ex-gray2 dark:border-ex-black2">
+                            <span class="text-ex-gray5 dark:text-ex-gray5">{{ isTransactionPayment ? $t('payment.everypaySuccess.status') : $t('wallet.deposit.everypaySuccess.status') }}</span>
+                            <span class="text-ex-success dark:text-dark-ex-success font-medium">
+                                {{ isTransactionPayment ? $t('payment.everypaySuccess.completed') : $t('wallet.deposit.everypaySuccess.completed') }}
+                            </span>
+                        </div>
+                        
+                        <!-- <div class="flex justify-between items-center py-2">
+                            <span class="text-ex-gray5 dark:text-ex-gray5">{{ isTransactionPayment ? $t('payment.everypaySuccess.date') : $t('wallet.deposit.everypaySuccess.date') }}</span>
+                            <span class="text-ex-black1 dark:text-ex-white">
+                                {{ new Date(payment.created_at).toLocaleDateString() }}
+                            </span>
+                        </div> -->
+                    </div>
+                </div>
+
+                
             </div>
         </ProfileLayout>
     </AppLayout>

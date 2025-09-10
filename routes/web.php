@@ -234,10 +234,10 @@ Route::middleware(['auth', 'terms.accepted'])->group(function () {
         $mockPayment = (object) [
             'type' => 'transaction_payment',
             'amount' => '150.00',
-            'reference' => 'longtext string here with 100 characters longtext string here with 100 characters',
+            'reference' => 'longtext string here with 100 characters',
             'created_at' => now(),
             'transaction' => (object) [
-                'reference_code' => 'longtext string here with 100 characters longtext string here with 100 characters',
+                'reference_code' => 'longtext string here with 100 characters',
                 'product_title' => 'Test Product'
             ]
         ];
