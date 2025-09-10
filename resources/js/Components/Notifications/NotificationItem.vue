@@ -18,6 +18,12 @@ const transactionDetails = ref(null);
 const dynamicActionButtons = ref([]);
 const showConfirmationPopup = ref(false);
 
+const hasActionButtons = computed(() => {
+    const dynamicHas = Array.isArray(dynamicActionButtons.value) && dynamicActionButtons.value.length > 0;
+    const staticHas = Array.isArray(props.notification.action_buttons) && props.notification.action_buttons.length > 0;
+    return dynamicHas || staticHas;
+});
+
 const isTransactionNotification = computed(() => {
     return props.notification.metadata?.transaction_id && 
            ['transaction_request', 'buy_request', 'payment_success', 'transaction_success', 'shipping', 'delivery_confirmation', 'review_request'].includes(props.notification.type);
@@ -263,6 +269,11 @@ const markAsRead = async () => {
         if (response.ok) {
             // Emit event to parent to update the notification
             emit('markAsRead', props.notification.id);
+
+            // If there are no action buttons, navigate to target_link if available
+            if (!hasActionButtons.value && props.notification.target_link) {
+                router.visit(props.notification.target_link);
+            }
         }
     } catch (error) {
         console.error('Error marking notification as read:', error);
