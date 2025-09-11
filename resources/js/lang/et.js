@@ -35,7 +35,8 @@ export default {
         transactionCancelled: "Tehing tühistati edukalt",
         transactionClosed: "Tehing suleti edukalt",
         withdrawalRequestSubmitted: "Väljamakse taotlus esitati edukalt! Kontrollige oma e-posti kinnituse saamiseks.",
-        withdrawalRequestEmailSent: "Kinnitusmeil saadeti teie registreeritud e-posti aadressile."
+        withdrawalRequestEmailSent: "Kinnitusmeil saadeti teie registreeritud e-posti aadressile.",
+        allowNotification: "Nüüdsest saate meilt olulisi teateid.",
     },
     withdrawal: {
         requirements: {
@@ -591,7 +592,6 @@ export default {
         forgotPassword: "Unustasid parooli?",
         forgotPasswordDescription: "Pole probleemi. Andke meile lihtsalt oma e-posti aadress teada ja me saadame teile parooli lähtestamise lingi, mis võimaldab teil valida uue.",
         sendResetLink: "Saada parooli lähtestamise link",
-        backToLogin: "Tagasi sisselogimise juurde",
         resetPassword: "Lähtesta parool",
         resetPasswordDescription: "Parooli lähtestamise protsessi lõpuleviimiseks sisestage allpool oma uus parool.",
         acceptTerms: "Nõustun kasutustingimuste ja privaatsuspoliitikaga",

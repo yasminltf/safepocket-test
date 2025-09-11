@@ -35,7 +35,8 @@ export default {
         transactionCancelled: "Transaction cancelled successfully",
         transactionClosed: "Transaction closed successfully",
         withdrawalRequestSubmitted: "Withdrawal request submitted successfully! Check your email for confirmation.",
-        withdrawalRequestEmailSent: "Confirmation email sent to your registered email address."
+        withdrawalRequestEmailSent: "Confirmation email sent to your registered email address.",
+        allowNotification: "You’ll now receive important notifications from us.",
     },
     withdrawal: {
         requirements: {
@@ -607,7 +608,6 @@ export default {
         forgotPassword: "Forgot Password?",
         forgotPasswordDescription: "No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.",
         sendResetLink: "Send Password Reset Link",
-        backToLogin: "Back to Login",
         resetPassword: "Reset Password",
         resetPasswordDescription: "Enter your new password below to complete the password reset process.",
         acceptTerms: "I Accept Terms Of Use & Privacy Policy",

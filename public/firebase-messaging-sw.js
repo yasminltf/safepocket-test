@@ -12,76 +12,103 @@ const firebaseConfig = {
     appId: "1:229991452742:web:22d0c09e8a3abdd4ffba47",
     measurementId: "G-537RBQDQBT"
 };
-
 // Initialize Firebase
 firebase.initializeApp(firebaseConfig);
 
 // Initialize Firebase Cloud Messaging
 const messaging = firebase.messaging();
 
-// Handle background messages
+// Make the new service worker take control asap
+self.addEventListener('install', (event) => {
+    self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+    event.waitUntil(self.clients.claim());
+});
+
 messaging.onBackgroundMessage((payload) => {
-    console.log('Received background message:', payload);
+    try {
+        const notificationTitle = payload.notification?.title || 'SafePocket';
+        const data = payload.data || {};
+        let actions = [];
 
-    const notificationTitle = payload.notification?.title || 'SafePocket';
-    const notificationOptions = {
-        body: payload.notification?.body || 'You have a new notification',
-        icon: '/images/icons/icon-192x192.png',
-        badge: '/images/icons/icon-72x72.png',
-        tag: 'safepocket-notification',
-        data: payload.data || {},
-        actions: payload.data?.actions ? JSON.parse(payload.data.actions) : [],
-        requireInteraction: true,
-        silent: false
-    };
+        if (data.actions) {
+            try {
+                actions = JSON.parse(data.actions);
+            } catch (e) {
+                actions = [];
+            }
+        }
 
-    // Show notification
-    return self.registration.showNotification(notificationTitle, notificationOptions);
+        const notificationOptions = {
+            body: payload.notification?.body || 'You have a new notification',
+            icon: '/images/icons/icon-192x192.png',
+            badge: '/images/icons/icon-72x72.png',
+            tag: data.tag || 'safepocket-notification',
+            data: data,
+            actions,
+            requireInteraction: !!(data.requireInteraction),
+            silent: false
+        };
+
+        // Show notification
+        return self.registration.showNotification(notificationTitle, notificationOptions);
+    } catch (err) {
+        console.error('Error showing background notification', err);
+    }
 });
 
 // Handle notification click
 self.addEventListener('notificationclick', (event) => {
-    console.log('Notification clicked:', event);
-
     event.notification.close();
+    const data = event.notification.data || {};
 
-    // Handle notification actions
-    if (event.action) {
-        const data = event.notification.data;
-        const action = event.action;
-        
-        // Handle different actions
-        if (action === 'view') {
-            const url = data.url || '/notifications';
-            event.waitUntil(
-                clients.openWindow(url)
-            );
-        } else if (action === 'dismiss') {
-            // Just close the notification
-            return;
+    event.waitUntil((async () => {
+        // If there is an action (button) pressed
+        if (event.action) {
+            if (event.action === 'view') {
+                const url = data.link || '/';
+                const finalUrl = url.startsWith('http://') || url.startsWith('https://')
+                    ? url
+                    : new URL(url, self.location.origin).href;
+                return clients.openWindow(finalUrl);
+            } else if (event.action === 'dismiss') {
+                return;
+            }
         }
-    } else {
-        // Default click behavior - open the app
-        event.waitUntil(
-            clients.openWindow('/')
-        );
-    }
+
+        // Default behaviour: focus/open app root or provided URL
+        const url = data.link || '/';
+        const finalUrl = url.startsWith('http://') || url.startsWith('https://')
+            ? url
+            : new URL(url, self.location.origin).href;
+
+        const allClients = await clients.matchAll({type: 'window', includeUncontrolled: true});
+        for (const client of allClients) {
+            // try to focus an already-open tab
+            if (client.url.includes(self.location.origin)) {
+                client.focus();
+                return client.navigate(finalUrl);
+            }
+        }
+        return clients.openWindow(finalUrl);
+    })());
 });
 
-// Handle notification close
 self.addEventListener('notificationclose', (event) => {
-    console.log('Notification closed:', event);
-    
-    // You can send analytics or update server here
-    const data = event.notification.data;
+    const data = event.notification.data || {};
+    // optional: inform server that notification was closed
     if (data.notificationId) {
-        // Mark notification as clicked/closed on server
-        fetch('/api/notifications/' + data.notificationId + '/click', {
+        // If you included a CSRF token in the push payload, use it; otherwise create an unauthenticated endpoint
+        fetch('/api/notifications/' + data.notificationId + '/close', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': data.csrfToken || ''
-            }
-        }).catch(console.error);
+            },
+            body: JSON.stringify({closedAt: Date.now()}),
+            credentials: 'include'
+        }).catch(err => console.error('Failed to notify server about close', err));
     }
-}); 
+});
