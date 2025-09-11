@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import { Link } from '@inertiajs/vue3';
@@ -13,23 +13,49 @@ const { showSuccess, showError } = useToast();
 const depositAmount = ref('');
 const selectedPaymentMethod = ref(null);
 const isLoading = ref(false);
+const financialSettings = ref(null);
 
-const paymentMethods = [
+const paymentMethods = ref([
     { id: 'onlineBanking', name: 'wallet.deposit.onlineBanking', subtitle: 'wallet.deposit.onlineBankingSubtitle', icon: 'bank', fee: 1, disabled: false, comingSoon: false },
     { id: 'card', name: 'wallet.deposit.card', subtitle: 'wallet.deposit.cardSubtitle', icon: 'card', fee: 1, disabled: false, comingSoon: true },
     { id: 'invoice', name: 'wallet.deposit.invoice', subtitle: 'wallet.deposit.invoiceSubtitle', icon: 'document-text', fee: 0, disabled: false, comingSoon: false }
-];
+]);
+
+// Fetch financial settings on component mount
+onMounted(async () => {
+    try {
+        const response = await fetch('/api/financial-settings', {
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        });
+        
+        if (response.ok) {
+            const settings = await response.json();
+            financialSettings.value = settings;
+            
+            // Update payment methods with database fees
+            paymentMethods.value = paymentMethods.value.map(method => ({
+                ...method,
+                fee: settings[`${method.id}_fee`] || method.fee
+            }));
+        }
+    } catch (error) {
+        console.error('Failed to fetch financial settings:', error);
+        // Keep default fees if API call fails
+    }
+});
 
 const buttonText = computed(() => {
     if (!depositAmount.value) return t('wallet.deposit.next');
 
-    const selectedMethod = paymentMethods.find(m => m.id === selectedPaymentMethod.value);
+    const selectedMethod = paymentMethods.value.find(m => m.id === selectedPaymentMethod.value);
     if (selectedMethod?.comingSoon) {
         return t('wallet.deposit.comingSoon') || 'Coming Soon';
     }
 
     const amount = Number(depositAmount.value);
-    const fee = selectedMethod?.fee || 0;
+    const fee = Number(selectedMethod?.fee || 0);
     return `${t('wallet.deposit.totalPay')} ${t('currency.euro')}${(amount + fee).toLocaleString()}`;
 });
 
@@ -39,7 +65,7 @@ const handleNext = async () => {
     }
 
     // Check if selected method is coming soon
-    const selectedMethod = paymentMethods.find(m => m.id === selectedPaymentMethod.value);
+    const selectedMethod = paymentMethods.value.find(m => m.id === selectedPaymentMethod.value);
     if (selectedMethod?.comingSoon) {
         showError(t('wallet.deposit.comingSoonMessage') || 'This payment method will be available soon!');
         return;

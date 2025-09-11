@@ -1,0 +1,147 @@
+<?php
+
+namespace App\Filament\Resources;
+
+use App\Filament\Resources\FinancialSettingsResource\Pages;
+use App\Filament\Resources\FinancialSettingsResource\RelationManagers;
+use App\Models\FinancialSettings;
+use Filament\Forms;
+use Filament\Forms\Form;
+use Filament\Resources\Resource;
+use Filament\Tables;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
+
+class FinancialSettingsResource extends Resource
+{
+    protected static ?string $model = FinancialSettings::class;
+
+    protected static ?string $navigationIcon = 'heroicon-o-currency-euro';
+
+    protected static ?string $navigationGroup = 'Financial';
+
+    protected static ?string $navigationLabel = 'Fee Settings';
+
+    protected static ?string $modelLabel = 'Financial Setting';
+
+    protected static ?string $pluralModelLabel = 'Financial Settings';
+
+    public static function form(Form $form): Form
+    {
+        return $form
+            ->schema([
+                Forms\Components\Section::make('Deposit Fee Settings')
+                    ->description('Configure fees for different deposit methods')
+                    ->schema([
+                        Forms\Components\TextInput::make('online_banking_fee')
+                            ->label('Online Banking Fee (€)')
+                            ->numeric()
+                            ->prefix('€')
+                            ->step(0.01)
+                            ->minValue(0)
+                            ->maxValue(999.99)
+                            ->required()
+                            ->default(1.00),
+                        
+                        Forms\Components\TextInput::make('card_fee')
+                            ->label('Card Payment Fee (€)')
+                            ->numeric()
+                            ->prefix('€')
+                            ->step(0.01)
+                            ->minValue(0)
+                            ->maxValue(999.99)
+                            ->required()
+                            ->default(1.00),
+                        
+                        Forms\Components\TextInput::make('invoice_fee')
+                            ->label('Invoice Payment Fee (€)')
+                            ->numeric()
+                            ->prefix('€')
+                            ->step(0.01)
+                            ->minValue(0)
+                            ->maxValue(999.99)
+                            ->required()
+                            ->default(0.00),
+                    ])
+                    ->columns(3),
+                
+                Forms\Components\Toggle::make('is_active')
+                    ->label('Active')
+                    ->default(true)
+                    ->helperText('Only active settings will be used by the application'),
+            ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                Tables\Columns\TextColumn::make('online_banking_fee')
+                    ->label('Online Banking Fee')
+                    ->money('EUR')
+                    ->sortable(),
+                
+                Tables\Columns\TextColumn::make('card_fee')
+                    ->label('Card Payment Fee')
+                    ->money('EUR')
+                    ->sortable(),
+                
+                Tables\Columns\TextColumn::make('invoice_fee')
+                    ->label('Invoice Payment Fee')
+                    ->money('EUR')
+                    ->sortable(),
+                
+                Tables\Columns\IconColumn::make('is_active')
+                    ->label('Active')
+                    ->boolean()
+                    ->sortable(),
+                
+                Tables\Columns\TextColumn::make('created_at')
+                    ->label('Created')
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                
+                Tables\Columns\TextColumn::make('updated_at')
+                    ->label('Updated')
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->filters([
+                Tables\Filters\TernaryFilter::make('is_active')
+                    ->label('Active Status')
+                    ->boolean()
+                    ->trueLabel('Active only')
+                    ->falseLabel('Inactive only')
+                    ->native(false),
+            ])
+            ->actions([
+                Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make(),
+                ]),
+            ])
+            ->defaultSort('created_at', 'desc');
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            //
+        ];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ListFinancialSettings::route('/'),
+            'create' => Pages\CreateFinancialSettings::route('/create'),
+            'edit' => Pages\EditFinancialSettings::route('/{record}/edit'),
+        ];
+    }
+}

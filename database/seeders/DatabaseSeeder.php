@@ -30,7 +30,8 @@ class DatabaseSeeder extends Seeder
             NotificationSeeder::class,
             ReviewSubjectSeeder::class,
             ShippingCompanySeeder::class,
-            VerificationConfigSeeder::class
+            VerificationConfigSeeder::class,
+            FinancialSettingsSeeder::class
         ]);
     }
 }
