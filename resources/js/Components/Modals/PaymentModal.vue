@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import BaseModal from './BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import PaymentPinModal from './PaymentPinModal.vue';
@@ -40,6 +40,45 @@ const showSuccessModal = ref(false);
 const showPinRequiredModal = ref(false);
 const selectedBankMethod = ref('invoice'); // Default to invoice
 const successData = ref({});
+const financialSettings = ref(null);
+const feesLoaded = ref(false);
+
+// Payment method fees
+const paymentMethodFees = ref({
+    onlineBanking: 3.00,
+    card: 3.00,
+    invoice: 0.00
+});
+
+// Fetch financial settings on component mount
+onMounted(async () => {
+    try {
+        const response = await fetch('/api/financial-settings', {
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        });
+        
+        if (response.ok) {
+            const settings = await response.json();
+            financialSettings.value = settings;
+            
+            // Update payment method fees with database values
+            paymentMethodFees.value = {
+                onlineBanking: settings.onlineBanking_fee || 3.00,
+                card: settings.card_fee || 3.00,
+                invoice: settings.invoice_fee || 0.00
+            };
+        }
+        
+        // Mark fees as loaded regardless of success/failure
+        feesLoaded.value = true;
+    } catch (error) {
+        console.error('Failed to fetch financial settings:', error);
+        // Keep default fees if API call fails
+        feesLoaded.value = true;
+    }
+});
 
 const totalAmount = computed(() => {
     return props.transaction.paymentBreakdown?.total || parseFloat(props.transaction.price || 0);
@@ -55,6 +94,45 @@ const formattedTotalAmount = computed(() => {
 
 const canPayByWallet = computed(() => {
     return props.userWalletBalance >= totalAmount.value;
+});
+
+// Computed properties for fees
+const onlineBankingFee = computed(() => {
+    return Number(paymentMethodFees.value.onlineBanking) || 0;
+});
+
+const cardFee = computed(() => {
+    return Number(paymentMethodFees.value.card) || 0;
+});
+
+const invoiceFee = computed(() => {
+    return Number(paymentMethodFees.value.invoice) || 0;
+});
+
+// Computed properties for total amounts with fees
+const totalWithOnlineBankingFee = computed(() => {
+    return totalAmount.value + onlineBankingFee.value;
+});
+
+const totalWithCardFee = computed(() => {
+    return totalAmount.value + cardFee.value;
+});
+
+const totalWithInvoiceFee = computed(() => {
+    return totalAmount.value + invoiceFee.value;
+});
+
+// Formatted total amounts with fees
+const formattedTotalWithOnlineBankingFee = computed(() => {
+    return `€${totalWithOnlineBankingFee.value.toFixed(2)}`;
+});
+
+const formattedTotalWithCardFee = computed(() => {
+    return `€${totalWithCardFee.value.toFixed(2)}`;
+});
+
+const formattedTotalWithInvoiceFee = computed(() => {
+    return `€${totalWithInvoiceFee.value.toFixed(2)}`;
 });
 
 const handlePayByWallet = async () => {
@@ -320,6 +398,14 @@ const goToDeposit = () => {
 
             <!-- Bank Tab Content -->
             <div v-if="activeTab === 'bank'" class="space-y-6">
+                <!-- Loading State -->
+                <div v-if="!feesLoaded" class="flex items-center justify-center py-8">
+                    <div class="animate-spin w-6 h-6 border-2 border-ex-success border-t-transparent rounded-full"></div>
+                    <span class="ml-2 text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('common.loading') }}</span>
+                </div>
+                
+                <!-- Payment Methods -->
+                <div v-else class="space-y-6">
                 <!-- Online Banking -->
                 <div
                     class="border border-ex-gray2 dark:border-dark-ex-gray2 rounded-3xl p-6 cursor-pointer transition-all duration-200"
@@ -344,7 +430,7 @@ const goToDeposit = () => {
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€3</span>
+                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€{{ onlineBankingFee.toFixed(2) }}</span>
                             <div
                                 class="w-6 h-6 rounded-full border-2 flex items-center justify-center"
                                 :class="{
@@ -385,7 +471,7 @@ const goToDeposit = () => {
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€3</span>
+                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€{{ cardFee.toFixed(2) }}</span>
                             <div
                                 class="w-6 h-6 rounded-full border-2 flex items-center justify-center"
                                 :class="{
@@ -426,7 +512,7 @@ const goToDeposit = () => {
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€0</span>
+                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€{{ invoiceFee.toFixed(2) }}</span>
                             <div
                                 class="w-6 h-6 rounded-full border-2 flex items-center justify-center"
                                 :class="{
@@ -445,12 +531,12 @@ const goToDeposit = () => {
 
                 <button
                     @click="handlePayByBank()"
-                    :disabled="isProcessing"
+                    :disabled="isProcessing || !feesLoaded"
                     :class="[
                         'w-full py-4 px-6 rounded-xl font-semibold text-lg transition-all duration-200',
-                        selectedBankMethod === 'card' && !isProcessing
+                        selectedBankMethod === 'card' && !isProcessing && feesLoaded
                             ? 'bg-ex-warning dark:bg-dark-ex-warning text-white hover:bg-ex-warning/90'
-                            : selectedBankMethod !== 'card' && !isProcessing
+                            : selectedBankMethod !== 'card' && !isProcessing && feesLoaded
                             ? 'bg-ex-success dark:bg-dark-ex-success text-white hover:bg-ex-success/90'
                             : 'bg-ex-gray3 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray4 cursor-not-allowed'
                     ]"
@@ -459,10 +545,15 @@ const goToDeposit = () => {
                         <div class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                         {{ $t('payment.processing') }}
                     </div>
+                    <div v-else-if="!feesLoaded" class="flex items-center justify-center gap-2">
+                        <div class="w-5 h-5 border-2 border-ex-gray4 border-t-transparent rounded-full animate-spin"></div>
+                        {{ $t('common.loading') }}
+                    </div>
                     <div v-else>
-                        {{ selectedBankMethod === 'card' ? $t('wallet.deposit.comingSoon') : `${$t('payment.totalAmount')} ${formattedTotalAmount}` }}
+                        {{ selectedBankMethod === 'card' ? $t('wallet.deposit.comingSoon') : selectedBankMethod === 'onlineBanking' ? `${$t('payment.totalAmount')} ${formattedTotalWithOnlineBankingFee}` : selectedBankMethod === 'invoice' ? `${$t('payment.totalAmount')} ${formattedTotalWithInvoiceFee}` : `${$t('payment.totalAmount')} ${formattedTotalAmount}` }}
                     </div>
                 </button>
+                </div>
             </div>
         </div>
 

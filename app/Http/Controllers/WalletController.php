@@ -481,7 +481,7 @@ class WalletController extends Controller
             try {
                 Mail::to($user->email)->send(new WithdrawalRequestMail($walletTransaction));
             } catch (\Exception $e) {
-                \Log::error('Failed to send withdrawal request email', [
+                Log::error('Failed to send withdrawal request email', [
                     'user_id' => $user->id,
                     'withdrawal_id' => $walletTransaction->id,
                     'error' => $e->getMessage()
@@ -542,10 +542,15 @@ class WalletController extends Controller
                 'payment_method' => 'required|string|in:invoice'
             ]);
 
+            // Get financial settings for fee calculation
+            $financialSettings = \App\Models\FinancialSettings::getActive();
+            $fee = $financialSettings ? $financialSettings->invoice_fee : 0.00;
+            $totalAmount = $validated['amount'] + $fee;
+
             // Create the invoice
             $invoice = WalletInvoice::create([
                 'user_id' => $user->id,
-                'amount' => $validated['amount'],
+                'amount' => $totalAmount, // Include fee in total amount
                 'invoice_number' => WalletInvoice::generateInvoiceNumber(),
                 'status' => 'pending',
                 'payment_method' => $validated['payment_method'],
@@ -554,7 +559,10 @@ class WalletController extends Controller
                 'metadata' => [
                     'user_email' => $user->email,
                     'user_name' => $user->name(),
-                    'created_via' => 'web_interface'
+                    'created_via' => 'web_interface',
+                    'base_amount' => $validated['amount'],
+                    'fee' => $fee,
+                    'total_amount' => $totalAmount
                 ]
             ]);
 
@@ -563,7 +571,7 @@ class WalletController extends Controller
                 Mail::to($user->email)->send(new WalletInvoiceMail($invoice));
                 $emailSent = true;
             } catch (\Exception $e) {
-                \Log::error('Failed to send wallet invoice email', [
+                Log::error('Failed to send wallet invoice email', [
                     'user_id' => $user->id,
                     'invoice_number' => $invoice->invoice_number,
                     'error' => $e->getMessage()
@@ -607,14 +615,18 @@ class WalletController extends Controller
                 'payment_method' => 'required|string|in:onlineBanking'
             ]);
 
+            // Get financial settings for fee calculation
+            $financialSettings = \App\Models\FinancialSettings::getActive();
+            $fee = $financialSettings ? $financialSettings->online_banking_fee : 1.00;
+            $totalAmount = $validated['amount'] + $fee;
+
             $everyPayService = new EveryPayService();
 
 //            $result = $everyPayService->initiateCITPayment([
 //                'amount' => $validated['amount'],
 //                'order_reference' => 'SP-DEP-' . time() . '-' . Str::random(8)
 //            ]);
-            // todo: get the fee from the config later
-            $result = $everyPayService->initiateOneOffPayment($validated['amount'] + 1);
+            $result = $everyPayService->initiateOneOffPayment($totalAmount);
 
             if (!$result['success']) {
                 return response()->json([
@@ -693,22 +705,26 @@ class WalletController extends Controller
                 if ($result['payment_state'] === 'completed' || $result['payment_state'] === 'settled')
                 {
                     $user = $payment->user;
-                    $user->balance += $payment->amount;
+                    $baseAmount = $payment->amount; // This is the base amount without fee
+                    $user->balance += $baseAmount;
                     $user->save();
 
                     // Create wallet transaction record
                     WalletTransaction::create([
                         'user_id' => $user->id,
                         'type' => 'deposit',
-                        'amount' => $payment->amount,
-                        'balance_before' => $user->balance - $payment->amount,
+                        'amount' => $baseAmount,
+                        'balance_before' => $user->balance - $baseAmount,
                         'balance_after' => $user->balance,
                         'status' => 'completed',
                         'description' => 'Deposit via EveryPay - ' . $payment->payment_reference,
                         'metadata' => [
                             'payment_reference' => $payment->payment_reference,
                             'order_reference' => $payment->order_reference,
-                            'payment_method' => 'everypay'
+                            'payment_method' => 'everypay',
+                            'base_amount' => $baseAmount,
+                            'fee' => $payment->metadata['fee'] ?? 0,
+                            'total_paid' => $payment->metadata['total_amount'] ?? $baseAmount
                         ]
                     ]);
                 }

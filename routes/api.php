@@ -95,6 +95,21 @@ Route::middleware(['web', 'auth'])->group(function () {
         
         return response()->json($config);
     })->name('api.verification-configs.show');
+
+    // Financial settings routes
+    Route::get('/financial-settings', function () {
+        $settings = \App\Models\FinancialSettings::getActive();
+        
+        if (!$settings) {
+            return response()->json(['error' => 'No active financial settings found'], 404);
+        }
+        
+        return response()->json([
+            'onlineBanking_fee' => $settings->online_banking_fee,
+            'card_fee' => $settings->card_fee,
+            'invoice_fee' => $settings->invoice_fee,
+        ]);
+    })->name('api.financial-settings');
 });
 
 
