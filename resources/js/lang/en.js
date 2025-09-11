@@ -2071,5 +2071,13 @@ export default {
         usageFor: "Usage for",
         noUsageForCode: "No usage found for this code",
         transaction: "Transaction"
+    },
+    invite: {
+        title: "Invite a Friend",
+        subtitle: "Send an invite to join SafePocket",
+        emailLabel: "Friend's email",
+        emailPlaceholder: "friend@example.com",
+        send: "Send Invite",
+        sending: "Sending..."
     }
 };

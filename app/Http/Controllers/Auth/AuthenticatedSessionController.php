@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Models\Invitation;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -77,6 +78,20 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
 
         $user = Auth::user();
+
+        // Apply referral if a valid session token exists and user has no referrer yet
+        if (!$user->referred_by_user_id && session()->has('referral_token')) {
+            $token = session('referral_token');
+            $invitation = Invitation::where('token', $token)->first();
+            if ($invitation && (!$invitation->expires_at || $invitation->expires_at->isFuture())) {
+                $user->referred_by_user_id = $invitation->inviter_user_id;
+                $user->save();
+                $invitation->accepted_at = now();
+                $invitation->accepted_user_id = $user->id;
+                $invitation->save();
+            }
+            session()->forget('referral_token');
+        }
 
         // Update user's language preference if provided
         if ($request->has('language') && in_array($request->language, ['en', 'et', 'ru', 'lv', 'lt'])) {
