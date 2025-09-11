@@ -16,6 +16,24 @@ services:
     networks:
       - safepocket
 
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: safepocket_worker_prod
+    working_dir: /var/www
+    command: php artisan queue:work --sleep=3 --tries=3 --timeout=90
+    volumes:
+      - app_public:/var/www/public
+      - app_storage:/var/www/storage
+    env_file:
+      - .env
+    depends_on:
+      - redis
+      - mysql
+    networks:
+      - safepocket
+
   nginx:
     image: nginx:alpine
     container_name: safepocket_nginx_prod
