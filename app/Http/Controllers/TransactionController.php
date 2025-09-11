@@ -1388,9 +1388,14 @@ class TransactionController extends Controller
                     // Cancel any pending invoices for this transaction
                     $this->cancelPendingInvoices($transaction->id, $user->id);
 
+                    // Get financial settings for fee calculation
+                    $financialSettings = \App\Models\FinancialSettings::getActive();
+                    $fee = $financialSettings ? $financialSettings->online_banking_fee : 1.00;
+                    $totalAmountWithFee = $expectedAmount + $fee;
+
                     $everyPayService = new EveryPayService();
                     $callbackUrl = route('transaction.payment.everypay.callback');
-                    $result = $everyPayService->initiateOneOffPayment($expectedAmount, $callbackUrl);
+                    $result = $everyPayService->initiateOneOffPayment($totalAmountWithFee, $callbackUrl);
 
                     if (!$result['success']) {
                         return response()->json([
@@ -1475,13 +1480,18 @@ class TransactionController extends Controller
 
             // Calculate payment breakdown
             $paymentBreakdown = CommissionService::calculatePaymentBreakdown($transaction, $user);
-            $totalAmount = $paymentBreakdown['total'];
+            $baseAmount = $paymentBreakdown['total'];
+            
+            // Get financial settings for fee calculation
+            $financialSettings = \App\Models\FinancialSettings::getActive();
+            $fee = $financialSettings ? $financialSettings->invoice_fee : 0.00;
+            $totalAmount = $baseAmount + $fee;
 
             // Create transaction invoice
             $invoice = TransactionInvoice::create([
                 'user_id' => $user->id,
                 'transaction_id' => $transaction->id,
-                'amount' => $totalAmount,
+                'amount' => $baseAmount,
                 'invoice_number' => TransactionInvoice::generateInvoiceNumber(),
                 'status' => 'pending',
                 'payment_method' => $validated['payment_method'],
@@ -1493,7 +1503,10 @@ class TransactionController extends Controller
                     'transaction_id' => $transaction->id,
                     'product_title' => $transaction->product->title,
                     'payment_breakdown' => $paymentBreakdown,
-                    'created_via' => 'payment_modal'
+                    'created_via' => 'payment_modal',
+                    'base_amount' => $baseAmount,
+                    'fee' => $fee,
+                    'total_amount' => $totalAmount
                 ]
             ]);
 
@@ -3806,12 +3819,13 @@ class TransactionController extends Controller
                     $commission = $paymentBreakdown['buyerCommission'];
 
                     // Create buyer's wallet transaction record
+                    $baseAmount = $payment->amount; // This is the base amount without fee
                     $buyerWalletTransaction = WalletTransaction::create([
                         'user_id' => $user->id,
                         'type' => 'transaction_payment',
-                        'amount' => -$payment->amount, // Negative for buyer (deduction)
+                        'amount' => -$baseAmount, // Negative for buyer (deduction)
                         'balance_before' => $user->balance ?? 0,
-                        'balance_after' => ($user->balance ?? 0) - $payment->amount,
+                        'balance_after' => ($user->balance ?? 0) - $baseAmount,
                         'status' => 'completed',
                         'description' => 'Payment for transaction #' . $transaction->reference_code . ' - ' . $transaction->product->title,
                         'related_transaction_id' => $transaction->id,
@@ -3819,7 +3833,10 @@ class TransactionController extends Controller
                             'payment_breakdown' => $paymentBreakdown,
                             'payment_method' => 'Online Banking',
                             'commission_deducted' => $commission,
-                            'payment_reference' => $payment->payment_reference
+                            'payment_reference' => $payment->payment_reference,
+                            'base_amount' => $baseAmount,
+                            'fee' => $payment->metadata['fee'] ?? 0,
+                            'total_paid' => $payment->metadata['total_amount'] ?? $baseAmount
                         ],
                         'processed_at' => now()
                     ]);
@@ -3829,7 +3846,7 @@ class TransactionController extends Controller
                         'user_id' => $user->id,
                         'transaction_id' => $transaction->id,
                         'wallet_transaction_id' => $buyerWalletTransaction->id,
-                        'amount' => $payment->amount,
+                        'amount' => $baseAmount,
                         'receipt_number' => TransactionReceipt::generateReceiptNumber(),
                         'payment_method' => 'Online Banking',
                         'generated_at' => now(),
@@ -3840,7 +3857,10 @@ class TransactionController extends Controller
                             'seller_name' => $seller->name(),
                             'product_title' => $transaction->product->title,
                             'commission_deducted' => $commission,
-                            'payment_reference' => $payment->payment_reference
+                            'payment_reference' => $payment->payment_reference,
+                            'base_amount' => $baseAmount,
+                            'fee' => $payment->metadata['fee'] ?? 0,
+                            'total_paid' => $payment->metadata['total_amount'] ?? $baseAmount
                         ]
                     ]);
 
