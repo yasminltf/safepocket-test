@@ -34,7 +34,11 @@ messaging.onBackgroundMessage((payload) => {
         let actions = [];
 
         if (data.actions) {
-            try { actions = JSON.parse(data.actions); } catch (e) { actions = []; }
+            try {
+                actions = JSON.parse(data.actions);
+            } catch (e) {
+                actions = [];
+            }
         }
 
         const notificationOptions = {
@@ -64,24 +68,31 @@ self.addEventListener('notificationclick', (event) => {
         // If there is an action (button) pressed
         if (event.action) {
             if (event.action === 'view') {
-                const url = data.url || '/';
-                return clients.openWindow(new URL(url, self.location.origin).href);
+                const url = data.link || '/';
+                const finalUrl = url.startsWith('http://') || url.startsWith('https://')
+                    ? url
+                    : new URL(url, self.location.origin).href;
+                return clients.openWindow(finalUrl);
             } else if (event.action === 'dismiss') {
                 return;
             }
         }
 
         // Default behaviour: focus/open app root or provided URL
-        const url = data.url || '/';
-        const allClients = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+        const url = data.link || '/';
+        const finalUrl = url.startsWith('http://') || url.startsWith('https://')
+            ? url
+            : new URL(url, self.location.origin).href;
+
+        const allClients = await clients.matchAll({type: 'window', includeUncontrolled: true});
         for (const client of allClients) {
             // try to focus an already-open tab
             if (client.url.includes(self.location.origin)) {
                 client.focus();
-                return client.navigate(new URL(url, self.location.origin).href);
+                return client.navigate(finalUrl);
             }
         }
-        return clients.openWindow(new URL(url, self.location.origin).href);
+        return clients.openWindow(finalUrl);
     })());
 });
 
@@ -96,7 +107,7 @@ self.addEventListener('notificationclose', (event) => {
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': data.csrfToken || ''
             },
-            body: JSON.stringify({ closedAt: Date.now() }),
+            body: JSON.stringify({closedAt: Date.now()}),
             credentials: 'include'
         }).catch(err => console.error('Failed to notify server about close', err));
     }

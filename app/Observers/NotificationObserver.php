@@ -21,7 +21,9 @@ class NotificationObserver
             $notification->user_id,
             $notification->title,
             $notification->message,
-            $notification->data ?? []
+            [
+                'link' => $notification->target_link ?? null,
+            ]
         );
     }
 
