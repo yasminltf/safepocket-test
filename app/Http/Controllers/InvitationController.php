@@ -20,6 +20,12 @@ class InvitationController extends Controller
 
         $token = Str::uuid()->toString();
 
+        // check for existing invitation
+        $existingInvitation = Invitation::where('email', $request->validated('email'))->first();
+        if ($existingInvitation) {
+            return back()->with('status', 'invitation-already-sent');
+        }
+
         $invitation = Invitation::create([
             'inviter_user_id' => $user->id,
             'email' => $request->validated('email'),
