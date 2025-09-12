@@ -2010,6 +2010,7 @@ export default {
         subtitle: "Saada kutse liituda SafePocketiga",
         emailLabel: "Sõbra e-post",
         send: "Saada kutse",
-        sending: "Saatmine..."
+        sending: "Saatmine...",
+        success: "Kutse saadetud edukalt"
     }
 };

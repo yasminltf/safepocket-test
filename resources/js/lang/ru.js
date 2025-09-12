@@ -1975,6 +1975,7 @@ export default {
         subtitle: "Отправьте приглашение присоединиться к SafePocket",
         emailLabel: "Email друга",
         send: "Отправить приглашение",
-        sending: "Отправка..."
+        sending: "Отправка...",
+        success: "Приглашение успешно отправлено"
     }
 };

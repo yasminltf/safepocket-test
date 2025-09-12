@@ -1951,6 +1951,7 @@ export default {
         subtitle: "Nosūtiet uzaicinājumu pievienoties SafePocket",
         emailLabel: "Drauga e-pasts",
         send: "Sūtīt uzaicinājumu",
-        sending: "Sūtīšana..."
+        sending: "Sūtīšana...",
+        success: "Uzaicinājums veiksmīgi nosūtīts"
     }
 };

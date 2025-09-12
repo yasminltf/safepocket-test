@@ -1951,6 +1951,7 @@ export default {
         subtitle: "Siųskite kvietimą prisijungti prie SafePocket",
         emailLabel: "Draugo el. paštas",
         send: "Siųsti kvietimą",
-        sending: "Siunčiama..."
+        sending: "Siunčiama...",
+        success: "Kvietimas sėkmingai išsiųstas"
     }
 };

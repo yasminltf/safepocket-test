@@ -2077,6 +2077,7 @@ export default {
         subtitle: "Send an invite to join SafePocket",
         emailLabel: "Friend's email",
         send: "Send Invite",
-        sending: "Sending..."
+        sending: "Sending...",
+        success: "Invite sent successfully",
     }
 };

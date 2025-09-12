@@ -16,7 +16,7 @@ const showLanguageModal = ref(false);
 const showInviteModal = ref(false);
 const inviteEmail = ref('');
 const inviteLoading = ref(false);
-const { showError } = useToast();
+const { showError, showSuccess } = useToast();
 
 const props = defineProps(
     {
@@ -71,12 +71,14 @@ const goToDeleteAccount = () => {
 const sendInvite = async () => {
     if (!inviteEmail.value) return;
     inviteLoading.value = true;
-    
+
     try {
         await axios.post(route('profile.invite'), { email: inviteEmail.value });
         inviteEmail.value = '';
         showInviteModal.value = false;
-    } catch (error) {
+        showSuccess(t('invite.success'));
+    }
+    catch (error) {
         showError(error.response.data.message);
         console.error('Failed to send invite:', error);
     } finally {
