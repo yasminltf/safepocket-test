@@ -1969,5 +1969,13 @@ export default {
             unlimitedTransactions: "Неограниченное количество открытых транзакций",
             noAmountLimit: "Нет ограничения на сумму транзакции"
         }
+    },
+    invite: {
+        title: "Пригласить друга",
+        subtitle: "Отправьте приглашение присоединиться к SafePocket",
+        emailLabel: "Email друга",
+        send: "Отправить приглашение",
+        sending: "Отправка...",
+        success: "Приглашение успешно отправлено"
     }
 };

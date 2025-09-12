@@ -1945,5 +1945,13 @@ export default {
         usageFor: "Lietošana kodam",
         noUsageForCode: "Šim kodam nav atrasta lietošana",
         transaction: "Darījums"
+    },
+    invite: {
+        title: "Uzaicināt draugu",
+        subtitle: "Nosūtiet uzaicinājumu pievienoties SafePocket",
+        emailLabel: "Drauga e-pasts",
+        send: "Sūtīt uzaicinājumu",
+        sending: "Sūtīšana...",
+        success: "Uzaicinājums veiksmīgi nosūtīts"
     }
 };

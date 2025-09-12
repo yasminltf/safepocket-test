@@ -2004,5 +2004,13 @@ export default {
     twoFactorVerification: "Kaheastmeline kinnitamine",
     enterCodeSentTo: "Sisesta 6-kohaline kood, mis saadeti aadressile",
     codeExpiresIn: "Kood aegub",
-    resendCodeIn: "Saada kood uuesti"
+    resendCodeIn: "Saada kood uuesti",
+    invite: {
+        title: "Kutsu sõber",
+        subtitle: "Saada kutse liituda SafePocketiga",
+        emailLabel: "Sõbra e-post",
+        send: "Saada kutse",
+        sending: "Saatmine...",
+        success: "Kutse saadetud edukalt"
+    }
 };

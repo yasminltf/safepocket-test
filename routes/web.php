@@ -26,6 +26,7 @@ use App\Http\Controllers\Admin\PrivateFileController;
 use App\Models\LandingPageSetting;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use App\Http\Controllers\InvitationController;
 
 Route::get('/', function () {
     // return Inertia::render('Welcome', [
@@ -311,6 +312,7 @@ Route::middleware(['auth', 'terms.accepted'])->group(function () {
     // Transaction Actions from Chat
     Route::post('/transaction/{referenceCode}/ship', [TransactionController::class, 'ship'])->name('transaction.ship');
     Route::post('/transaction/{referenceCode}/confirm-delivery', [TransactionController::class, 'confirmDelivery'])->name('transaction.confirm-delivery');
+    Route::post('/profile/invite', [InvitationController::class, 'store'])->name('profile.invite');
 });
 
 
@@ -319,6 +321,8 @@ Route::middleware('guest')->group(function () {
     // Signup routes are defined in auth.php
     // Remove duplicate routes to avoid conflicts
 });
+
+Route::get('/invite/{token}', [InvitationController::class, 'accept'])->name('invitation.accept');
 
 // Admin-only route for serving private verification files
 Route::get('/verification-files/{filename}', [\App\Http\Controllers\AdminVerificationFileController::class, 'serve'])

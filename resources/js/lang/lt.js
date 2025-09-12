@@ -1945,5 +1945,13 @@ export default {
         usageFor: "Naudojimas kodui",
         noUsageForCode: "Nerasta šio kodo naudojimo",
         transaction: "Sandoris"
+    },
+    invite: {
+        title: "Pakviesti draugą",
+        subtitle: "Siųskite kvietimą prisijungti prie SafePocket",
+        emailLabel: "Draugo el. paštas",
+        send: "Siųsti kvietimą",
+        sending: "Siunčiama...",
+        success: "Kvietimas sėkmingai išsiųstas"
     }
 };
