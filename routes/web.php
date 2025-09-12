@@ -140,6 +140,7 @@ Route::middleware(['auth', 'terms.accepted'])->group(function () {
     Route::get('/transaction/api/recent-users', [TransactionController::class, 'recentUsers'])->name('transaction.api.recent-users');
     Route::get('/transaction/api/addresses/{role}/{partiesId}', [TransactionController::class, 'getAddresses'])->name('transaction.api.addresses');
     Route::get('/transaction/api/shipping-providers', [TransactionController::class, 'getShippingProviders'])->name('transaction.api.shipping-providers');
+    Route::get('/transaction/api/package-sizes/{providerId}', [TransactionController::class, 'getPackageSizes'])->name('transaction.api.package-sizes');
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     Route::get('/chat/{transactionId}', [ChatController::class, 'show'])->name('chat.show');
     Route::post('/chat/{transactionId}/message', [ChatController::class, 'sendMessage'])->name('chat.send');

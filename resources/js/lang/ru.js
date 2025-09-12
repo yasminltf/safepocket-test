@@ -1469,7 +1469,26 @@ export default {
         done: 'Готово',
         fileTooLarge: 'Размер файла слишком большой. Максимально допустимый размер 5 МБ.',
         shippingDetailsSubmitted: 'Детали доставки успешно отправлены!',
-        errorSubmittingShipping: 'Ошибка при отправке деталей доставки. Пожалуйста, попробуйте снова.'
+        errorSubmittingShipping: 'Ошибка при отправке деталей доставки. Пожалуйста, попробуйте снова.',
+        packageSize: 'Размер посылки',
+        selectPackageSize: 'Выберите размер посылки',
+        dimensions: 'Размеры',
+        price: 'Цена',
+        active: 'Активный',
+        sortOrder: 'Порядок сортировки',
+        addPackageSize: 'Добавить размер посылки',
+        editPackageSize: 'Редактировать размер посылки',
+        deletePackageSize: 'Удалить размер посылки',
+        packageSizeName: 'Название размера',
+        packageSizeDimensions: 'Размеры',
+        packageSizePrice: 'Цена (€)',
+        packageSizeActive: 'Активный',
+        packageSizeSortOrder: 'Порядок сортировки',
+        noPackageSizes: 'Нет доступных размеров посылок',
+        selectPackageSizeFirst: 'Пожалуйста, сначала выберите размер посылки',
+        packageSizeRequired: 'Размер посылки обязателен',
+        basePrice: 'Базовая цена',
+        basePriceDescription: 'Базовая цена, когда не выбран размер посылки'
     },
     shippingStep: {
         status: {

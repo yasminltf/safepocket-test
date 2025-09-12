@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\ShippingCompanyResource\Pages;
 use App\Filament\Resources\ShippingCompanyResource\RelationManagers;
 use App\Models\ShippingCompany;
+use App\Models\ShippingPackageSize;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -33,7 +34,10 @@ class ShippingCompanyResource extends Resource
                     ->directory('shipping-logos')
                     ->disk('public')
                     ->preserveFilenames(),
-                Forms\Components\TextInput::make('price')->numeric()->required(),
+                Forms\Components\TextInput::make('price')
+                    ->numeric()
+                    ->label('Base Price (€)')
+                    ->helperText('Base price when no package size is selected'),
                 Forms\Components\TextInput::make('phone'),
                 Forms\Components\TextInput::make('email'),
                 Forms\Components\TextInput::make('website'),
@@ -72,7 +76,7 @@ class ShippingCompanyResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            RelationManagers\PackageSizesRelationManager::class,
         ];
     }
 
