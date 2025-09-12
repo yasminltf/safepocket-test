@@ -74,6 +74,8 @@ class ImportTranslations extends Command
             }
         }
 
+        Translation::clearAllCache();
+
         $this->info("Total translations imported: {$importedCount}");
         return 0;
     }
