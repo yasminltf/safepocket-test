@@ -2009,7 +2009,6 @@ export default {
         title: "Kutsu sõber",
         subtitle: "Saada kutse liituda SafePocketiga",
         emailLabel: "Sõbra e-post",
-        emailPlaceholder: "friend@example.com",
         send: "Saada kutse",
         sending: "Saatmine..."
     }

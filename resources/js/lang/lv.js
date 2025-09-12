@@ -1950,7 +1950,6 @@ export default {
         title: "Uzaicināt draugu",
         subtitle: "Nosūtiet uzaicinājumu pievienoties SafePocket",
         emailLabel: "Drauga e-pasts",
-        emailPlaceholder: "friend@example.com",
         send: "Sūtīt uzaicinājumu",
         sending: "Sūtīšana..."
     }

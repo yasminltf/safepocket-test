@@ -1974,7 +1974,6 @@ export default {
         title: "Пригласить друга",
         subtitle: "Отправьте приглашение присоединиться к SafePocket",
         emailLabel: "Email друга",
-        emailPlaceholder: "friend@example.com",
         send: "Отправить приглашение",
         sending: "Отправка..."
     }

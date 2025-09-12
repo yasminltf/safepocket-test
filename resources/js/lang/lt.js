@@ -1950,7 +1950,6 @@ export default {
         title: "Pakviesti draugą",
         subtitle: "Siųskite kvietimą prisijungti prie SafePocket",
         emailLabel: "Draugo el. paštas",
-        emailPlaceholder: "friend@example.com",
         send: "Siųsti kvietimą",
         sending: "Siunčiama..."
     }

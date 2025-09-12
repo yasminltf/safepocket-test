@@ -8,12 +8,15 @@ import { useDarkMode } from '@/composables/useDarkMode';
 import { usePage } from '@inertiajs/vue3';
 import { router } from '@inertiajs/vue3';
 import BaseModal from '@/Components/Modals/BaseModal.vue';
+import { useToast } from '@/composables/useToast';
+import axios from 'axios';
 
 const { isDark, toggleDarkMode } = useDarkMode();
 const showLanguageModal = ref(false);
 const showInviteModal = ref(false);
 const inviteEmail = ref('');
 const inviteLoading = ref(false);
+const { showError } = useToast();
 
 const props = defineProps(
     {
@@ -65,20 +68,20 @@ const goToDeleteAccount = () => {
     router.visit(route('profile.delete-account'));
 };
 
-const sendInvite = () => {
+const sendInvite = async () => {
     if (!inviteEmail.value) return;
     inviteLoading.value = true;
-    router.post(route('profile.invite'), { email: inviteEmail.value }, {
-        preserveScroll: true,
-        preserveState: true,
-        onFinish: () => {
-            inviteLoading.value = false;
-        },
-        onSuccess: () => {
-            inviteEmail.value = '';
-            showInviteModal.value = false;
-        }
-    });
+    
+    try {
+        await axios.post(route('profile.invite'), { email: inviteEmail.value });
+        inviteEmail.value = '';
+        showInviteModal.value = false;
+    } catch (error) {
+        showError(error.response.data.message);
+        console.error('Failed to send invite:', error);
+    } finally {
+        inviteLoading.value = false;
+    }
 };
 </script>
 
@@ -214,7 +217,7 @@ const sendInvite = () => {
                             v-model="inviteEmail"
                             type="email"
                             class="w-full rounded-xl border border-ex-gray5 dark:bg-dark-ex-white bg-white px-4 py-3 focus:outline-none focus:ring-2 focus:ring-ex-success"
-                            :placeholder="$t('invite.emailPlaceholder')"
+                            placeholder="friend@example.com"
                         />
                     </div>
                     <div class="flex justify-end gap-3">
