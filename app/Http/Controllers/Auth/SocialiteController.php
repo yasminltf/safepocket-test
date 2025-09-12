@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\SocialLoginNotificationMail;
+use App\Models\Invitation;
 
 class SocialiteController extends Controller
 {
@@ -134,6 +135,25 @@ class SocialiteController extends Controller
             // Login the user
             Auth::login($user);
             Log::info('User logged in successfully', ['user_id' => $user->id]);
+
+            // Apply referral if a valid session token exists and user has no referrer yet
+            if (!$user->referred_by_user_id && session()->has('referral_token')) {
+                $token = session('referral_token');
+                $invitation = Invitation::where('token', $token)->first();
+                if ($invitation && (!$invitation->expires_at || $invitation->expires_at->isFuture())) {
+                    $user->referred_by_user_id = $invitation->inviter_user_id;
+                    $user->save();
+                    $invitation->accepted_at = now();
+                    $invitation->accepted_user_id = $user->id;
+                    $invitation->save();
+                    Log::info('Referral applied for Google login', [
+                        'user_id' => $user->id,
+                        'referrer_id' => $invitation->inviter_user_id,
+                        'invitation_id' => $invitation->id
+                    ]);
+                }
+                session()->forget('referral_token');
+            }
 
             // Send email notification for first-time Google login
             if ($isFirstLogin) {
@@ -272,6 +292,25 @@ class SocialiteController extends Controller
 
             Auth::login($user);
             Log::info('User logged in successfully via Facebook', ['user_id' => $user->id]);
+
+            // Apply referral if a valid session token exists and user has no referrer yet
+            if (!$user->referred_by_user_id && session()->has('referral_token')) {
+                $token = session('referral_token');
+                $invitation = Invitation::where('token', $token)->first();
+                if ($invitation && (!$invitation->expires_at || $invitation->expires_at->isFuture())) {
+                    $user->referred_by_user_id = $invitation->inviter_user_id;
+                    $user->save();
+                    $invitation->accepted_at = now();
+                    $invitation->accepted_user_id = $user->id;
+                    $invitation->save();
+                    Log::info('Referral applied for Facebook login', [
+                        'user_id' => $user->id,
+                        'referrer_id' => $invitation->inviter_user_id,
+                        'invitation_id' => $invitation->id
+                    ]);
+                }
+                session()->forget('referral_token');
+            }
 
             // Send email notification for first-time Facebook login
             if ($isFirstLoginFacebook) {

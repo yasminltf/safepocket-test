@@ -34,11 +34,11 @@ class InvitationResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('email')->label('Email')->searchable(),
-                Tables\Columns\TextColumn::make('inviter.name')->label('Inviter')->sortable()->toggleable(),
+                Tables\Columns\TextColumn::make('inviter.email')->label('Inviter')->sortable()->toggleable(),
                 Tables\Columns\TextColumn::make('token')->label('Token')->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('sent_at')->dateTime()->label('Sent At')->sortable(),
                 Tables\Columns\TextColumn::make('accepted_at')->dateTime()->label('Accepted At')->sortable(),
-                Tables\Columns\TextColumn::make('acceptedUser.name')->label('Accepted By')->toggleable(),
+//                Tables\Columns\TextColumn::make('acceptedUser.name')->label('Accepted By')->toggleable(),
                 Tables\Columns\TextColumn::make('expires_at')->dateTime()->label('Expires At')->sortable(),
                 Tables\Columns\TextColumn::make('created_at')->dateTime()->since()->label('Created'),
             ])
