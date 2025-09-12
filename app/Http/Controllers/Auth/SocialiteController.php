@@ -230,7 +230,7 @@ class SocialiteController extends Controller
                 ->fields(['name', 'email', 'picture'])
                 ->user();
 
-            Log::info('Facebook user retrieved', ['email' => $facebookUser->getEmail()]);
+            Log::info('Facebook user retrieved', ['data' => $facebookUser]);
 
             $user = User::where('facebook_id', $facebookUser->getId())->first();
             $isFirstLoginFacebook = false;

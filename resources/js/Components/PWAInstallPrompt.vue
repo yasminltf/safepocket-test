@@ -75,4 +75,4 @@ const hidePrompt = () => {
     showInstallPrompt.value = false;
     localStorage.setItem('pwaPromptInteracted', 'true');
 };
-</script> 
+</script>
