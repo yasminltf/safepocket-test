@@ -44,16 +44,19 @@ class FirebaseChannel
                     ],
                 ],
             ];
-            Log::info(json_encode($message));
+
             try {
 
                 $messaging->send($message);
+
+                Log::info('send message success : ' . json_encode($message));
             } catch (\Kreait\Firebase\Exception\Messaging\NotFound $e) {
 //
 //                // DeActive Invalid Token's
                 FcmToken::query()->where('token', $token)->first()->update([
                     'is_active' => false
                 ]);
+                Log::info('deActive token : ' . $token);
             } catch (\Throwable $e) {
                 Log::error("Error During Send FCM Notification : " . $e->getMessage());
             }
