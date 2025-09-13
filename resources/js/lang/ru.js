@@ -119,6 +119,7 @@ export default {
         set: 'Установлено',
         personalInformation: 'Личная информация / Информация о компании',
         starter: 'Начальный',
+        company: 'Компания',
         intermediate: 'Средний',
         advanced: 'Продвинутый',
         trustedMerchant: 'Проверенный продавец',

@@ -119,6 +119,7 @@ export default {
         set: "Nustatyta",
         personalInformation: "Asmeninė informacija / Įmonės informacija",
         starter: "Pradedantysis",
+        company: "Įmonė",
         intermediate: "Vidutinis",
         advanced: "Pažengęs",
         trustedMerchant: "Patikimas prekybininkas",

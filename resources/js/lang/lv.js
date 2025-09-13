@@ -119,6 +119,7 @@ export default {
         set: "Iestatīts",
         personalInformation: "Personiskā informācija / Uzņēmuma informācija",
         starter: "Iesācējs",
+        company: "Uzņēmums",
         intermediate: "Vidējs",
         advanced: "Pieredzējis",
         trustedMerchant: "Uzticams tirgotājs",

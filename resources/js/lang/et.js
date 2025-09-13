@@ -119,6 +119,7 @@ export default {
         set: "Määratud",
         personalInformation: "Isiklik informatsioon / Ettevõtte andmed",
         starter: "Algaja",
+        company: "Ettevõte",
         intermediate: "Kesktase",
         advanced: "Edasijõudnud",
         trustedMerchant: "Usaldusväärne kaupmees",

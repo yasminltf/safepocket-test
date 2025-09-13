@@ -14,6 +14,10 @@ const props = defineProps({
     userLevel: {
         type: String,
         default: 'starter'
+    },
+    userType: {
+        type: String,
+        default: 'personal'
     }
 });
 
@@ -30,6 +34,12 @@ const error = ref(null);
 
 // Fetch verification config data
 const fetchVerificationConfig = async () => {
+    // Skip fetching config for companies as they have unlimited capabilities
+    if (props.userType === 'company') {
+        loading.value = false;
+        return;
+    }
+    
     if (!props.userLevel) return;
     
     loading.value = true;
@@ -51,6 +61,10 @@ const fetchVerificationConfig = async () => {
 
 // Get user level text
 const userLevelText = computed(() => {
+    if (props.userType === 'company') {
+        return t('profile.company');
+    }
+    
     switch(props.userLevel) {
         case 'starter': return t('profile.starter');
         case 'intermediate': return t('profile.intermediate');
@@ -62,6 +76,17 @@ const userLevelText = computed(() => {
 
 // Get user level capabilities based on config
 const getUserLevelCapabilities = computed(() => {
+    // For companies, show unlimited capabilities
+    if (props.userType === 'company') {
+        return [
+            t('profile.verificationSuccess.capabilitiesList.canCreateTransactions'),
+            t('profile.verificationSuccess.capabilitiesList.canJoinTransactions'),
+            t('profile.verificationSuccess.capabilitiesList.canWithdrawFunds'),
+            t('profile.verificationSuccess.capabilitiesList.unlimitedTransactions'),
+            t('profile.verificationSuccess.capabilitiesList.noAmountLimit')
+        ];
+    }
+    
     if (!verificationConfig.value) return [];
     
     const capabilities = [];
@@ -138,19 +163,19 @@ watch(() => props.userLevel, () => {
                 </p>
             </div>
 
-            <!-- Loading State -->
-            <div v-if="loading" class="text-center">
+            <!-- Loading State (only for personal accounts) -->
+            <div v-if="loading && userType !== 'company'" class="text-center">
                 <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-ex-success mx-auto"></div>
                 <p class="text-ex-gray4 dark:text-dark-ex-gray4 mt-2">Loading capabilities...</p>
             </div>
 
-            <!-- Error State -->
-            <div v-else-if="error" class="text-center">
+            <!-- Error State (only for personal accounts) -->
+            <div v-else-if="error && userType !== 'company'" class="text-center">
                 <p class="text-ex-error dark:text-dark-ex-error text-sm">{{ error }}</p>
             </div>
 
             <!-- User Level Capabilities -->
-            <div v-else-if="verificationConfig" class="text-left space-y-3">
+            <div v-else-if="verificationConfig || userType === 'company'" class="text-left space-y-3">
                 <p class="text-ex-black1 dark:text-dark-ex-black1 text-base font-semibold">{{ t('profile.verificationSuccess.capabilities') }}</p>
                 <ul class="space-y-2">
                     <li v-for="capability in getUserLevelCapabilities" :key="capability" class="flex items-start gap-2">

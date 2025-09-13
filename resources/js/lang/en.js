@@ -119,6 +119,7 @@ export default {
         set: "Set",
         personalInformation: "Personal Information / Company Information",
         starter: "Starter",
+        company: "Company",
         intermediate: "Intermediate",
         advanced: "Advanced",
         trustedMerchant: "Trusted Merchant",

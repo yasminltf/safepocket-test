@@ -191,13 +191,16 @@ class ProfileController extends Controller
                 ])->count(),
             ];
 
+        $name = $user->user_type === 'company' ? $user->company_name : $user->first_name . ' ' . $user->middle_name . ' ' . $user->last_name;
+
         return Inertia::render('Profile/Index', [
             'user' => [
                 'id' => $user->id,
-                'name' => $user->first_name ? $user->first_name . ' ' . $user->middle_name . ' ' . $user->last_name : $user->name,
+                'name' => $name,
                 'email' => $user->email,
                 'avatar' => $user->profile_image ? '/storage/' . $user->profile_image : $user->avatar,
                 'user_level' => $user->calculateUserLevel(),
+                'user_type' => $user->user_type,
                 'phone_verified' => $phoneVerification,
                 'address_status' => $addressStatus,
                 'bank_status' => $bankStatus,
