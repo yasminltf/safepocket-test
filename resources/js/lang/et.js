@@ -651,6 +651,10 @@ export default {
     verification: {
         title: "Kinnitamine",
         description: "Kõigi funktsioonide avamiseks viige kinnitamine lõpule",
+        companyNotice: {
+            title: "Ettevõtte kinnitamine",
+            description: "Ettevõtte kontona saate kinnitada ainult oma ID-kaardiga. Teised kinnitamise meetodid ei ole ärikontodele saadaval."
+        },
         methods: {
             passport: "Pass",
             nationalId: "ID-kaart",
@@ -699,10 +703,13 @@ export default {
             description: "Teie kinnitust töödeldakse. See võtab tavaliselt 24-48 tundi. Teavitame teid, kui see on valmis."
         },
         personalInfoRequired: "Isikliku teabe täitmine on nõutav",
+        companyInfoRequired: "Ettevõtte teabe täitmine on nõutav",
         cannotAccess: "Te ei saa juurdepääsu kinnitamisele",
         personalInfoMessage: "Kinnitamise funktsioonidele juurdepääsuks peate esmalt täitma oma isikliku teabe.",
-        pleaseCompleteFirst: "Palun täitke esmalt oma isiklik teave.",
-        completePersonalInfo: "Täitke isiklik teave"
+        companyInfoMessage: "Kinnitamise funktsioonidele juurdepääsuks peate esmalt täitma oma ettevõtte teabe.",
+        pleaseCompleteFirst: "Palun täitke esmalt oma teave.",
+        completePersonalInfo: "Täitke isiklik teave",
+        completeCompanyInfo: "Täitke ettevõtte teave"
     },
     bank: {
         title: "Pank",

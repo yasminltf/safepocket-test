@@ -661,6 +661,10 @@ export default {
     verification: {
         title: "Patvirtinimas",
         description: "Užbaikite patvirtinimą, kad atrakintumėte visas funkcijas",
+        companyNotice: {
+            title: "Įmonės patvirtinimas",
+            description: "Kaip įmonės paskyra, galite patvirtinti tik su savo asmens tapatybės kortele. Kiti patvirtinimo metodai nėra prieinami verslo paskyrų."
+        },
         methods: {
             passport: "Pasas",
             nationalId: "Asmens tapatybės kortelė",
@@ -709,10 +713,13 @@ export default {
             description: "Jūsų patvirtinimas yra apdorojamas. Tai paprastai trunka 24-48 valandas. Mes jus informuosime, kai bus baigta."
         },
         personalInfoRequired: "Reikalinga asmeninė informacija",
+        companyInfoRequired: "Reikalinga įmonės informacija",
         cannotAccess: "Jūs negalite pasiekti patvirtinimo",
         personalInfoMessage: "Norėdami pasiekti patvirtinimo funkcijas, pirmiausia turite užpildyti savo asmeninę informaciją.",
-        pleaseCompleteFirst: "Pirmiausia užpildykite savo asmeninę informaciją.",
-        completePersonalInfo: "Užpildyti asmeninę informaciją"
+        companyInfoMessage: "Norėdami pasiekti patvirtinimo funkcijas, pirmiausia turite užpildyti savo įmonės informaciją.",
+        pleaseCompleteFirst: "Pirmiausia užpildykite savo informaciją.",
+        completePersonalInfo: "Užpildyti asmeninę informaciją",
+        completeCompanyInfo: "Užpildyti įmonės informaciją"
     },
     bank: {
         title: "Bankas",

@@ -661,6 +661,10 @@ export default {
     verification: {
         title: "Verifikācija",
         description: "Pabeidziet verifikāciju, lai atbloķētu visas funkcijas",
+        companyNotice: {
+            title: "Uzņēmuma verifikācija",
+            description: "Kā uzņēmuma konts, jūs varat verificēt tikai ar savu nacionālo ID karti. Citas verifikācijas metodes nav pieejamas biznesa kontiem."
+        },
         methods: {
             passport: "Pase",
             nationalId: "Nacionālā ID karte",
@@ -709,10 +713,13 @@ export default {
             description: "Jūsu verifikācija tiek apstrādāta. Tas parasti aizņem 24-48 stundas. Mēs jūs informēsim, kad tas būs pabeigts."
         },
         personalInfoRequired: "Nepieciešama personiskā informācija",
+        companyInfoRequired: "Nepieciešama uzņēmuma informācija",
         cannotAccess: "Jūs nevarat piekļūt verifikācijai",
         personalInfoMessage: "Lai piekļūtu verifikācijas funkcijām, jums vispirms jāaizpilda sava personiskā informācija.",
-        pleaseCompleteFirst: "Lūdzu, vispirms aizpildiet savu personisko informāciju.",
-        completePersonalInfo: "Aizpildīt personisko informāciju"
+        companyInfoMessage: "Lai piekļūtu verifikācijas funkcijām, jums vispirms jāaizpilda sava uzņēmuma informācija.",
+        pleaseCompleteFirst: "Lūdzu, vispirms aizpildiet savu informāciju.",
+        completePersonalInfo: "Aizpildīt personisko informāciju",
+        completeCompanyInfo: "Aizpildīt uzņēmuma informāciju"
     },
     bank: {
         title: "Banka",

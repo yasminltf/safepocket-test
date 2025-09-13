@@ -25,6 +25,16 @@ const props = defineProps({
         type: Object,
         required: false,
         default: () => ({})
+    },
+    userType: {
+        type: String,
+        required: false,
+        default: 'personal'
+    },
+    availableVerificationMethods: {
+        type: Array,
+        required: false,
+        default: () => ['passport', 'national_id', 'driving_license']
     }
 });
 
@@ -33,7 +43,8 @@ const showIntro = ref(true); // Always show intro animation
 const showPersonalInfoModal = ref(false);
 const personalInfoCheckLoading = ref(true);
 
-const verificationMethods = ref([
+// All possible verification methods
+const allVerificationMethods = [
     {
         id: 'passport',
         name: t('verification.methods.passport'),
@@ -55,27 +66,39 @@ const verificationMethods = ref([
         status: null,
         route: 'profile.driver-license-verification'
     }
-]);
+];
 
-// Check personal information completion
+// Filter verification methods based on user type and available methods
+const verificationMethods = ref(
+    allVerificationMethods.filter(method => 
+        props.availableVerificationMethods.includes(method.id)
+    )
+);
+
+// Check personal/company information completion
 const checkPersonalInfoCompletion = async () => {
     try {
         const response = await axios.get('/api/user/transaction-limits');
         const data = response.data;
 
-        // If personal info is not complete, show the modal
-        if (!data.verification_status.personal_info || !data.verification_status.email || !data.verification_status.phone) {
+        // Check if required information is complete based on user type
+        const isInfoComplete = props.userType === 'company' 
+            ? data.verification_status.company_info 
+            : data.verification_status.personal_info;
+
+        // If required info is not complete, show the modal
+        if (!isInfoComplete || !data.verification_status.email || !data.verification_status.phone) {
             showPersonalInfoModal.value = true;
         }
     } catch (error) {
-        console.error('Error checking personal info completion:', error);
+        console.error('Error checking information completion:', error);
     } finally {
         personalInfoCheckLoading.value = false;
     }
 };
 
 onMounted(async () => {
-    // Check personal information completion first
+    // Check personal/company information completion first
     await checkPersonalInfoCompletion();
 
     // Update verification statuses from user data if available
@@ -176,6 +199,23 @@ const getStatusText = (status) => {
                         </button>
                     </div>
 
+                    <!-- Company User Notice -->
+                    <div v-if="!showIntro && userType === 'company'" class="bg-ex-warning/10 dark:bg-ex-warning/10 border border-ex-warning/20 dark:border-ex-warning/20 rounded-xl p-4 mb-6">
+                        <div class="flex items-start gap-3">
+                            <div class="text-ex-warning dark:text-ex-warning">
+                                <Icon name="info-circle" size="lg" />
+                            </div>
+                            <div>
+                                <h3 class="text-ex-warning dark:text-ex-warning font-semibold text-sm mb-1">
+                                    {{ t('verification.companyNotice.title') }}
+                                </h3>
+                                <p class="text-ex-warning dark:text-ex-warning text-xs">
+                                    {{ t('verification.companyNotice.description') }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Verification Methods -->
                     <div v-if="!showIntro" class="space-y-4">
                         <div v-for="method in verificationMethods"
@@ -226,10 +266,11 @@ const getStatusText = (status) => {
                 v-model:show="showWaitingConfirmation"
             />
 
-            <!-- Personal Info Required Modal -->
+            <!-- Personal/Company Info Required Modal -->
             <PersonalInfoRequiredModal
                 v-if="showPersonalInfoModal"
                 v-model:show="showPersonalInfoModal"
+                :user-type="userType"
             />
         </div>
     </AppLayout>

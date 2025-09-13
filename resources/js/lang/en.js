@@ -671,6 +671,10 @@ export default {
     verification: {
         title: "Verification",
         description: "Complete verification to unlock all features",
+        companyNotice: {
+            title: "Company Verification",
+            description: "As a company account, you can only verify using your National ID card. Other verification methods are not available for business accounts."
+        },
         methods: {
             passport: "Passport",
             nationalId: "National ID",
@@ -719,10 +723,13 @@ export default {
             description: "Your verification is being processed. This usually takes 24-48 hours. We will notify you once it's complete."
         },
         personalInfoRequired: "Personal Information Required",
+        companyInfoRequired: "Company Information Required",
         cannotAccess: "You Cannot Access Verification",
         personalInfoMessage: "To access verification features, you must first complete your personal information.",
-        pleaseCompleteFirst: "Please complete your personal information first.",
-        completePersonalInfo: "Complete Personal Information"
+        companyInfoMessage: "To access verification features, you must first complete your company information.",
+        pleaseCompleteFirst: "Please complete your information first.",
+        completePersonalInfo: "Complete Personal Information",
+        completeCompanyInfo: "Complete Company Information"
     },
     bank: {
         title: "Bank",

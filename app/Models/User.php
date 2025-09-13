@@ -418,6 +418,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
                 'email' => $this->email_verified_at !== null,
                 'phone' => $this->phoneVerification && $this->phoneVerification->verified,
                 'personal_info' => $this->isPersonalInfoComplete(),
+                'company_info' => $this->user_type === 'company' ? $this->isCompanyInfoComplete() : true,
             ]
         ];
 
@@ -440,6 +441,9 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             }
             if (!$requirements['verification_status']['personal_info']) {
                 $requirements['missing_requirements'][] = 'personal_info';
+            }
+            if (!$requirements['verification_status']['company_info']) {
+                $requirements['missing_requirements'][] = 'company_info';
             }
         }
 
@@ -571,6 +575,32 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function hasCompanyInfo()
     {
         return !empty($this->company_name);
+    }
+
+    /**
+     * Check if user can use a specific verification method based on user type
+     */
+    public function canUseVerificationMethod($method)
+    {
+        // Company users can only use national_id (ID card) verification
+        if ($this->user_type === 'company') {
+            return $method === 'national_id';
+        }
+        
+        // Personal users can use all verification methods
+        return in_array($method, ['passport', 'national_id', 'driving_license']);
+    }
+
+    /**
+     * Get available verification methods for the user based on their type
+     */
+    public function getAvailableVerificationMethods()
+    {
+        if ($this->user_type === 'company') {
+            return ['national_id'];
+        }
+        
+        return ['passport', 'national_id', 'driving_license'];
     }
 
     public function name() {

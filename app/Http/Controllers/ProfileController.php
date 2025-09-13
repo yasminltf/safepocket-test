@@ -514,6 +514,8 @@ class ProfileController extends Controller
             'status' => $status,
             'verificationMethods' => $verificationData,
             'biometricVerified' => $verification->biometric_verified,
+            'userType' => $user->user_type,
+            'availableVerificationMethods' => $user->getAvailableVerificationMethods(),
         ]);
     }
 
