@@ -100,7 +100,7 @@ export default {
     },
     profile: {
         title: "Profilis",
-        personalinformation: "Asmeninė informacija",
+        personalinformation: "Asmeninė informacija / Įmonės informacija",
         personalInformationVerified: "Patvirtinta",
         personalInformationNotVerified: "Nepatvirtinta",
         personalInformationSet: "Nustatyta",
@@ -117,7 +117,7 @@ export default {
         notVerified: "Nepatvirtinta",
         notSet: "Nenustatyta",
         set: "Nustatyta",
-        personalInformation: "Asmeninė informacija",
+        personalInformation: "Asmeninė informacija / Įmonės informacija",
         starter: "Pradedantysis",
         intermediate: "Vidutinis",
         advanced: "Pažengęs",
@@ -1938,7 +1938,7 @@ export default {
         },
         profile: {
             personal: {
-                title: "Asmeninė informacija",
+                title: "Asmeninė informacija / Įmonės informacija",
                 description: "Užpildykite savo profilį asmeniniais duomenimis. Patvirtinta informacija padidina jūsų sandorių limitus."
             },
             verification: {

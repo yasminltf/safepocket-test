@@ -100,7 +100,7 @@ export default {
     },
     profile: {
         title: "Profiil",
-        personalinformation: "Isiklik informatsioon",
+        personalinformation: "Isiklik informatsioon / Ettevõtte andmed",
         personalInformationVerified: "Kinnitatud",
         personalInformationNotVerified: "Kinnitamata",
         personalInformationSet: "Määratud",
@@ -117,7 +117,7 @@ export default {
         notVerified: "Kinnitamata",
         notSet: "Määramata",
         set: "Määratud",
-        personalInformation: "Isiklik informatsioon",
+        personalInformation: "Isiklik informatsioon / Ettevõtte andmed",
         starter: "Algaja",
         intermediate: "Kesktase",
         advanced: "Edasijõudnud",
@@ -1993,7 +1993,7 @@ export default {
         },
         profile: {
             personal: {
-                title: "Isiklik informatsioon",
+                title: "Isiklik informatsioon / Ettevõtte andmed",
                 description: "Täitke oma profiil isiklike andmetega. Kinnitatud teave suurendab teie tehingupiiranguid."
             },
             verification: {
