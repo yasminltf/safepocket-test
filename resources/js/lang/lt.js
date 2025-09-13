@@ -141,7 +141,7 @@ export default {
         countryOfIncorporation: "Registracijos šalis",
         officialEmail: "Oficialus el. paštas",
         contactPhone: "Kontaktinis telefonas",
-        websiteUrl: "Svetainės URL",
+        websiteUrl: "Svetainės URL (jei yra)",
         companyLogo: "Įmonės logotipas",
         addressDetails: {
             recipient: "Gavėjo vardas",

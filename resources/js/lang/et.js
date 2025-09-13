@@ -231,7 +231,7 @@ export default {
             officialEmailDescription: "Peamine e-posti aadress ettevõtte suhtluseks",
             contactPhone: "Kontakttelefon",
             contactPhoneDescription: "Peamine äritelefon",
-            websiteUrl: "Veebilehe URL",
+            websiteUrl: "Veebilehe URL (kui on)",
             websiteUrlDescription: "Ettevõtte veebileht (valikuline, kuid soovitatav)",
             companyLogo: "Ettevõtte logo",
             companyLogoDescription: "Laadige üles oma ettevõtte logo (valikuline)",

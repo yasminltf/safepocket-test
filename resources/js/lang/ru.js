@@ -141,7 +141,7 @@ export default {
         countryOfIncorporation: 'Страна регистрации',
         officialEmail: 'Официальный email',
         contactPhone: 'Контактный телефон',
-        websiteUrl: 'URL веб-сайта',
+        websiteUrl: 'URL веб-сайта (если есть)',
         companyLogo: 'Логотип компании',
         addressDetails: {
             recipient: "Имя получателя",

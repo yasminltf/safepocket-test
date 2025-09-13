@@ -141,7 +141,7 @@ export default {
         countryOfIncorporation: "Country of Incorporation",
         officialEmail: "Official Email Address",
         contactPhone: "Contact Phone Number",
-        websiteUrl: "Website URL",
+        websiteUrl: "Website URL (If any)",
         companyLogo: "Company Logo",
         addressDetails: {
             recipient: "Recipient's Name",
