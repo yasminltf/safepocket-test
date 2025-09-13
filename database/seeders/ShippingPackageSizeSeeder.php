@@ -48,7 +48,7 @@ class ShippingPackageSizeSeeder extends Seeder
                 ['name' => 'S', 'dimensions' => '9cm x 38cm x 64cm', 'price' => 2.89, 'sort_order' => 2],
                 ['name' => 'M', 'dimensions' => '19cm x 38cm x 64cm', 'price' => 3.91, 'sort_order' => 3],
                 ['name' => 'L', 'dimensions' => '39cm x 38cm x 64cm', 'price' => 4.87, 'sort_order' => 4],
-                ['name' => '?', 'dimensions' => 'Custom size', 'price' => 5.65, 'sort_order' => 5],
+//                ['name' => '?', 'dimensions' => 'Custom size', 'price' => 5.65, 'sort_order' => 5],
             ];
 
             foreach ($omnivaSizes as $size) {
