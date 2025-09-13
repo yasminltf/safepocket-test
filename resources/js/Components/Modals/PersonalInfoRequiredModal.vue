@@ -10,6 +10,10 @@ const props = defineProps({
     show: {
         type: Boolean,
         default: false
+    },
+    userType: {
+        type: String,
+        default: 'personal'
     }
 });
 
@@ -25,7 +29,9 @@ const emit = defineEmits(['close']);
         <div class="relative w-full max-w-md bg-ex-white dark:bg-ex-black3 rounded-[32px] p-6 shadow-xl">
             <!-- Content -->
             <div class="text-center">
-                <h2 class="text-2xl font-bold text-ex-black1 dark:text-white mb-16">{{ t('verification.personalInfoRequired') }}</h2>
+                <h2 class="text-2xl font-bold text-ex-black1 dark:text-white mb-16">
+                    {{ userType === 'company' ? t('verification.companyInfoRequired') : t('verification.personalInfoRequired') }}
+                </h2>
 
                 <!-- Lock Icon -->
                 <div class="w-32 h-32 mx-auto mb-8">
@@ -36,7 +42,7 @@ const emit = defineEmits(['close']);
                 <div class="space-y-4 mb-8">
                     <h3 class="text-ex-error dark:text-ex-error text-2xl font-bold">{{ t('verification.cannotAccess') }}</h3>
                     <div class="text-ex-black1 dark:text-white text-lg space-y-2">
-                        <p>{{ t('verification.personalInfoMessage') }}</p>
+                        <p>{{ userType === 'company' ? t('verification.companyInfoMessage') : t('verification.personalInfoMessage') }}</p>
                         <p class="text-ex-gray5 dark:text-ex-gray5">{{ t('verification.pleaseCompleteFirst') }}</p>
                     </div>
                 </div>
@@ -46,7 +52,7 @@ const emit = defineEmits(['close']);
                     href="/profile/personal-information"
                     class="block w-full py-4 px-6 bg-ex-success hover:bg-[#1ea34d] dark:bg-ex-success dark:hover:bg-[#1ea34d] text-white text-xl font-bold rounded-2xl transition-colors duration-200"
                 >
-                    {{ t('verification.completePersonalInfo') }}
+                    {{ userType === 'company' ? t('verification.completeCompanyInfo') : t('verification.completePersonalInfo') }}
                 </Link>
             </div>
         </div>

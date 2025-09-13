@@ -27,6 +27,8 @@ export default {
         nationalityUpdateSuccess: "Nationality updated successfully",
         residencyUpdateSuccess: "Residency country updated successfully",
         profileImageUpdateSuccess: "Profile image updated successfully",
+        companyInfoUpdateSuccess: "Company information updated successfully",
+        companyLogoUpdateSuccess: "Company logo updated successfully",
         genericError: "An error occurred. Please try again.",
         sessionTerminated: "Session terminated successfully",
         passwordChanged: "Password changed successfully",
@@ -128,6 +130,17 @@ export default {
         nationality: "Nationality",
         residencyCountry: "Residency Country",
         profileImage: "Profile Image",
+        companyInformation: "Company Information",
+        companyName: "Company Name",
+        registrationNumber: "Registration Number",
+        vatNumber: "VAT Number",
+        legalAddress: "Legal Address",
+        operationalAddress: "Operational Address",
+        countryOfIncorporation: "Country of Incorporation",
+        officialEmail: "Official Email Address",
+        contactPhone: "Contact Phone Number",
+        websiteUrl: "Website URL",
+        companyLogo: "Company Logo",
         addressDetails: {
             recipient: "Recipient's Name",
             phone: "Recipient's Phone",
@@ -197,6 +210,31 @@ export default {
         residencyModal: {
             title: "Residency Country",
             description: "Please choose your residency country."
+        },
+        companyModal: {
+            title: "Company Information",
+            companyName: "Company Name",
+            companyNameDescription: "Enter the legal name as registered in your country",
+            registrationNumber: "Registration Number",
+            registrationNumberDescription: "Company registry code or business registration number",
+            vatNumber: "VAT Number",
+            vatNumberDescription: "Value Added Tax number (if applicable)",
+            legalAddress: "Legal Address",
+            legalAddressDescription: "Registered office address",
+            operationalAddress: "Operational Address",
+            operationalAddressDescription: "Business operating address (if different from legal address)",
+            countryOfIncorporation: "Country of Incorporation",
+            countryOfIncorporationDescription: "Country where the company was registered",
+            officialEmail: "Official Email Address",
+            officialEmailDescription: "Primary email for company communication",
+            contactPhone: "Contact Phone Number",
+            contactPhoneDescription: "Primary business phone number",
+            websiteUrl: "Website URL",
+            websiteUrlDescription: "Company website (optional but recommended)",
+            companyLogo: "Company Logo",
+            companyLogoDescription: "Upload your company logo (optional)",
+            save: "Save Company Information",
+            cancel: "Cancel"
         },
         support: "Support",
         verificationSuccess: {
@@ -633,6 +671,10 @@ export default {
     verification: {
         title: "Verification",
         description: "Complete verification to unlock all features",
+        companyNotice: {
+            title: "Company Verification",
+            description: "As a company account, you can only verify using your National ID card. Other verification methods are not available for business accounts."
+        },
         methods: {
             passport: "Passport",
             nationalId: "National ID",
@@ -681,10 +723,13 @@ export default {
             description: "Your verification is being processed. This usually takes 24-48 hours. We will notify you once it's complete."
         },
         personalInfoRequired: "Personal Information Required",
+        companyInfoRequired: "Company Information Required",
         cannotAccess: "You Cannot Access Verification",
         personalInfoMessage: "To access verification features, you must first complete your personal information.",
-        pleaseCompleteFirst: "Please complete your personal information first.",
-        completePersonalInfo: "Complete Personal Information"
+        companyInfoMessage: "To access verification features, you must first complete your company information.",
+        pleaseCompleteFirst: "Please complete your information first.",
+        completePersonalInfo: "Complete Personal Information",
+        completeCompanyInfo: "Complete Company Information"
     },
     bank: {
         title: "Bank",
@@ -697,6 +742,10 @@ export default {
         additionalInfo: "Additional Information",
         country: "Country",
         logo: "Logo",
+        companyBankAccount: "Company Bank Account Name",
+        companyBankName: "Company Bank Name",
+        companyCountry: "Country of Bank Account",
+        companyIBAN: "Company IBAN",
         withdrawalNote: "We will only withdraw money to accounts that belong to you and not to somebody else.",
         loading: "Loading bank accounts...",
         noAccounts: "No bank accounts added yet.",

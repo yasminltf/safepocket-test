@@ -75,16 +75,30 @@ class UserResource extends Resource
                     ])
                     ->columns(2),
 
+                Forms\Components\Section::make('Account Type')
+                    ->schema([
+                        Forms\Components\Select::make('user_type')
+                            ->options([
+                                'personal' => 'Personal',
+                                'company' => 'Company',
+                            ])
+                            ->default('personal')
+                            ->required()
+                            ->live()
+                            ->afterStateUpdated(fn ($state, callable $set) => $set('show_company_fields', $state === 'company')),
+                    ])
+                    ->columns(1),
+
                 Forms\Components\Section::make('Personal Information')
                     ->schema([
                         Forms\Components\TextInput::make('first_name')
                             ->maxLength(255)
-                            ->required(),
+                            ->required(fn ($get) => $get('user_type') === 'personal'),
                         Forms\Components\TextInput::make('middle_name')
                             ->maxLength(255),
                         Forms\Components\TextInput::make('last_name')
                             ->maxLength(255)
-                            ->required(),
+                            ->required(fn ($get) => $get('user_type') === 'personal'),
                         Forms\Components\DatePicker::make('date_of_birth'),
                         Forms\Components\Select::make('gender')
                             ->options([
@@ -101,7 +115,56 @@ class UserResource extends Resource
                             ->default('en')
                             ->required(),
                     ])
-                    ->columns(3),
+                    ->columns(3)
+                    ->visible(fn ($get) => $get('user_type') !== 'company'),
+
+                Forms\Components\Section::make('Company Information')
+                    ->schema([
+                        Forms\Components\TextInput::make('company_name')
+                            ->label('Company Name')
+                            ->maxLength(255)
+                            ->required(fn ($get) => $get('user_type') === 'company'),
+                        Forms\Components\TextInput::make('registration_number')
+                            ->label('Registration Number')
+                            ->maxLength(255)
+                            ->required(fn ($get) => $get('user_type') === 'company'),
+                        Forms\Components\TextInput::make('vat_number')
+                            ->label('VAT Number')
+                            ->maxLength(255),
+                        Forms\Components\Textarea::make('legal_address')
+                            ->label('Legal Address')
+                            ->maxLength(1000)
+                            ->rows(3)
+                            ->required(fn ($get) => $get('user_type') === 'company'),
+                        Forms\Components\Textarea::make('operational_address')
+                            ->label('Operational Address')
+                            ->maxLength(1000)
+                            ->rows(3),
+                        Forms\Components\TextInput::make('country_of_incorporation')
+                            ->label('Country of Incorporation')
+                            ->maxLength(255)
+                            ->required(fn ($get) => $get('user_type') === 'company'),
+                        Forms\Components\TextInput::make('official_email')
+                            ->label('Official Email')
+                            ->email()
+                            ->maxLength(255)
+                            ->required(fn ($get) => $get('user_type') === 'company'),
+                        Forms\Components\TextInput::make('contact_phone')
+                            ->label('Contact Phone')
+                            ->tel()
+                            ->maxLength(20)
+                            ->required(fn ($get) => $get('user_type') === 'company'),
+                        Forms\Components\TextInput::make('website_url')
+                            ->label('Website URL')
+                            ->url()
+                            ->maxLength(500),
+                        Forms\Components\TextInput::make('company_logo')
+                            ->label('Company Logo URL')
+                            ->url()
+                            ->maxLength(500),
+                    ])
+                    ->columns(2)
+                    ->visible(fn ($get) => $get('user_type') === 'company'),
 
                 Forms\Components\Section::make('Security & Settings')
                     ->schema([
@@ -200,6 +263,26 @@ class UserResource extends Resource
                     ->searchable(['first_name', 'last_name'])
                     ->toggleable(),
 
+                Tables\Columns\TextColumn::make('user_type')
+                    ->label('Account Type')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'personal' => 'info',
+                        'company' => 'warning',
+                        default => 'gray',
+                    })
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'personal' => 'Personal',
+                        'company' => 'Company',
+                        default => 'Unknown',
+                    }),
+
+                Tables\Columns\TextColumn::make('company_name')
+                    ->label('Company Name')
+                    ->searchable()
+                    ->toggleable()
+                    ->visible(fn ($record) => $record && $record->user_type === 'company'),
+
                 Tables\Columns\TextColumn::make('status')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
@@ -290,6 +373,13 @@ class UserResource extends Resource
                     ->options([
                         'active' => 'Active',
                         'suspended' => 'Suspended',
+                    ]),
+
+                SelectFilter::make('user_type')
+                    ->label('Account Type')
+                    ->options([
+                        'personal' => 'Personal',
+                        'company' => 'Company',
                     ]),
 
                 SelectFilter::make('user_level')
@@ -638,6 +728,23 @@ class UserResource extends Resource
                             ]),
                     ]),
 
+                Infolists\Components\Section::make('Account Information')
+                    ->schema([
+                        Infolists\Components\TextEntry::make('user_type')
+                            ->label('Account Type')
+                            ->badge()
+                            ->color(fn (string $state): string => match ($state) {
+                                'personal' => 'info',
+                                'company' => 'warning',
+                                default => 'gray',
+                            })
+                            ->formatStateUsing(fn (string $state): string => match ($state) {
+                                'personal' => 'Personal',
+                                'company' => 'Company',
+                                default => 'Unknown',
+                            }),
+                    ]),
+
                 Infolists\Components\Section::make('Personal Information')
                     ->schema([
                         Infolists\Components\Grid::make(3)
@@ -658,7 +765,42 @@ class UserResource extends Resource
                                     }),
                             ]),
                     ])
-                    ->collapsible(),
+                    ->collapsible()
+                    ->visible(fn ($record) => $record && $record->user_type !== 'company'),
+
+                Infolists\Components\Section::make('Company Information')
+                    ->schema([
+                        Infolists\Components\Grid::make(2)
+                            ->schema([
+                                Infolists\Components\TextEntry::make('company_name')
+                                    ->label('Company Name'),
+                                Infolists\Components\TextEntry::make('registration_number')
+                                    ->label('Registration Number'),
+                                Infolists\Components\TextEntry::make('vat_number')
+                                    ->label('VAT Number'),
+                                Infolists\Components\TextEntry::make('country_of_incorporation')
+                                    ->label('Country of Incorporation'),
+                                Infolists\Components\TextEntry::make('official_email')
+                                    ->label('Official Email')
+                                    ->copyable(),
+                                Infolists\Components\TextEntry::make('contact_phone')
+                                    ->label('Contact Phone'),
+                                Infolists\Components\TextEntry::make('website_url')
+                                    ->label('Website URL')
+                                    ->url(fn ($state) => $state),
+                                Infolists\Components\TextEntry::make('company_logo')
+                                    ->label('Company Logo URL')
+                                    ->url(fn ($state) => $state),
+                            ]),
+                        Infolists\Components\TextEntry::make('legal_address')
+                            ->label('Legal Address')
+                            ->columnSpanFull(),
+                        Infolists\Components\TextEntry::make('operational_address')
+                            ->label('Operational Address')
+                            ->columnSpanFull(),
+                    ])
+                    ->collapsible()
+                    ->visible(fn ($record) => $record && $record->user_type === 'company'),
 
                 Infolists\Components\Section::make('Security Settings')
                     ->schema([

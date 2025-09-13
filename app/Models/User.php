@@ -37,6 +37,17 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'gender',
         'profile_image',
         'user_level',
+        'user_type',
+        'company_name',
+        'registration_number',
+        'vat_number',
+        'legal_address',
+        'operational_address',
+        'country_of_incorporation',
+        'official_email',
+        'contact_phone',
+        'website_url',
+        'company_logo',
         'two_factor_enabled',
         'pin',
         'pin_enabled',
@@ -160,8 +171,14 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
     public function canCreateTransaction()
     {
-        if ($this->id == 19)
-            return true;
+        // Companies can create unlimited transactions
+        if ($this->user_type === 'company') {
+//            $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
+            $emailVerified = $this->email_verified_at !== null;
+            $companyInfoComplete = $this->isCompanyInfoComplete();
+
+            return $emailVerified && $companyInfoComplete;
+        }
 
         $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
         $emailVerified = $this->email_verified_at !== null;
@@ -282,6 +299,12 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
     public function getMaxTransactionAmount()
     {
+        // Companies have no transaction amount limits
+        if ($this->user_type === 'company') {
+            return PHP_FLOAT_MAX; // Unlimited
+        }
+
+        // Personal users or users with null user_type
         $userLevel = $this->user_level ?? 'starter';
         $config = \App\Models\VerificationConfig::getByLevel($userLevel);
         return $config ? $config->max_transaction_amount : 0;
@@ -289,6 +312,12 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
     public function getMaxOpenTransactions()
     {
+        // Companies have no open transaction limits
+        if ($this->user_type === 'company') {
+            return PHP_INT_MAX; // Unlimited
+        }
+
+        // Personal users or users with null user_type
         $userLevel = $this->user_level ?? 'starter';
         $config = \App\Models\VerificationConfig::getByLevel($userLevel);
         return $config ? $config->max_open_transactions : 1;
@@ -334,6 +363,12 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
     public function hasReachedTransactionLimit()
     {
+        // Companies have no transaction limits
+        if ($this->user_type === 'company') {
+            return false;
+        }
+
+        // Personal users or users with null user_type
         $currentCount = $this->getCurrentOpenTransactionsCount();
         $maxAllowed = $this->getMaxOpenTransactions();
 
@@ -381,8 +416,9 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'missing_requirements' => [],
             'verification_status' => [
                 'email' => $this->email_verified_at !== null,
-                'phone' => $this->phoneVerification && $this->phoneVerification->verified,
-                'personal_info' => $this->isPersonalInfoComplete(),
+                'phone' => $this->user_type === 'company' ? true : $this->phoneVerification && $this->phoneVerification->verified,
+                'personal_info' => $this->user_type === 'company' ? true : $this->isPersonalInfoComplete(),
+                'company_info' => $this->user_type === 'company' ? $this->isCompanyInfoComplete() : true,
             ]
         ];
 
@@ -405,6 +441,9 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             }
             if (!$requirements['verification_status']['personal_info']) {
                 $requirements['missing_requirements'][] = 'personal_info';
+            }
+            if (!$requirements['verification_status']['company_info']) {
+                $requirements['missing_requirements'][] = 'company_info';
             }
         }
 
@@ -484,7 +523,84 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
     public function isPersonalInfoComplete()
     {
+        if ($this->user_type == 'company'){
+            return $this->isCompanyInfoComplete();
+        }
         return $this->first_name !== null && $this->last_name !== null && $this->date_of_birth !== null && $this->gender !== null && $this->nationality_id !== null;
+    }
+
+    public function isCompanyInfoComplete()
+    {
+        return $this->company_name !== null &&
+               $this->registration_number !== null &&
+               $this->legal_address !== null &&
+               $this->country_of_incorporation !== null &&
+               $this->official_email !== null &&
+               $this->contact_phone !== null;
+    }
+
+    /**
+     * Automatically detect and set user type based on provided data
+     */
+    public function detectAndSetUserType($data = [])
+    {
+        // If company_name is provided, set user_type to company
+        if (isset($data['company_name']) && !empty($data['company_name'])) {
+            $this->user_type = 'company';
+            return 'company';
+        }
+
+        // If first_name or last_name is provided, set user_type to personal
+        if ((isset($data['first_name']) && !empty($data['first_name'])) ||
+            (isset($data['last_name']) && !empty($data['last_name']))) {
+            $this->user_type = 'personal';
+            return 'personal';
+        }
+
+        // If no clear indicator, don't change user_type
+        return $this->user_type;
+    }
+
+    /**
+     * Check if user has personal information filled
+     */
+    public function hasPersonalInfo()
+    {
+        return !empty($this->first_name) || !empty($this->last_name);
+    }
+
+    /**
+     * Check if user has company information filled
+     */
+    public function hasCompanyInfo()
+    {
+        return !empty($this->company_name);
+    }
+
+    /**
+     * Check if user can use a specific verification method based on user type
+     */
+    public function canUseVerificationMethod($method)
+    {
+        // Company users can only use national_id (ID card) verification
+        if ($this->user_type === 'company') {
+            return $method === 'national_id';
+        }
+
+        // Personal users can use all verification methods
+        return in_array($method, ['passport', 'national_id', 'driving_license']);
+    }
+
+    /**
+     * Get available verification methods for the user based on their type
+     */
+    public function getAvailableVerificationMethods()
+    {
+        if ($this->user_type === 'company') {
+            return ['national_id'];
+        }
+
+        return ['passport', 'national_id', 'driving_license'];
     }
 
     public function name() {

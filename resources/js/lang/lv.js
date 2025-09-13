@@ -27,6 +27,8 @@ export default {
         nationalityUpdateSuccess: "Valstspiederība veiksmīgi atjaunināta",
         residencyUpdateSuccess: "Dzīvesvietas valsts veiksmīgi atjaunināta",
         profileImageUpdateSuccess: "Profila attēls veiksmīgi atjaunināts",
+        companyInfoUpdateSuccess: "Uzņēmuma informācija veiksmīgi atjaunināta",
+        companyLogoUpdateSuccess: "Uzņēmuma logo veiksmīgi atjaunināts",
         genericError: "Radās kļūda. Lūdzu, mēģiniet vēlreiz.",
         sessionTerminated: "Sesija veiksmīgi pārtraukta",
         passwordChanged: "Parole veiksmīgi nomainīta",
@@ -128,6 +130,17 @@ export default {
         nationality: "Valstspiederība",
         residencyCountry: "Dzīvesvietas valsts",
         profileImage: "Profila attēls",
+        companyInformation: "Uzņēmuma informācija",
+        companyName: "Uzņēmuma nosaukums",
+        registrationNumber: "Reģistrācijas numurs",
+        vatNumber: "PVN numurs",
+        legalAddress: "Juridiskā adrese",
+        operationalAddress: "Darbības adrese",
+        countryOfIncorporation: "Reģistrācijas valsts",
+        officialEmail: "Oficiālais e-pasts",
+        contactPhone: "Kontakttālrunis",
+        websiteUrl: "Tīmekļa vietnes URL",
+        companyLogo: "Uzņēmuma logo",
         addressDetails: {
             recipient: "Saņēmēja vārds",
             phone: "Saņēmēja tālrunis",
@@ -197,6 +210,31 @@ export default {
         residencyModal: {
             title: "Dzīvesvietas valsts",
             description: "Lūdzu, izvēlieties savu dzīvesvietas valsti."
+        },
+        companyModal: {
+            title: "Uzņēmuma informācija",
+            companyName: "Uzņēmuma nosaukums",
+            companyNameDescription: "Ievadiet juridisko nosaukumu, kā tas ir reģistrēts jūsu valstī",
+            registrationNumber: "Reģistrācijas numurs",
+            registrationNumberDescription: "Uzņēmuma reģistrācijas kods vai biznesa reģistrācijas numurs",
+            vatNumber: "PVN numurs",
+            vatNumberDescription: "Pievienotās vērtības nodokļa numurs (ja attiecas)",
+            legalAddress: "Juridiskā adrese",
+            legalAddressDescription: "Reģistrētā biroja adrese",
+            operationalAddress: "Darbības adrese",
+            operationalAddressDescription: "Biznesa darbības adrese (ja atšķiras no juridiskās adreses)",
+            countryOfIncorporation: "Reģistrācijas valsts",
+            countryOfIncorporationDescription: "Valsts, kurā uzņēmums ir reģistrēts",
+            officialEmail: "Oficiālais e-pasts",
+            officialEmailDescription: "Galvenais e-pasts uzņēmuma saziņai",
+            contactPhone: "Kontakttālrunis",
+            contactPhoneDescription: "Galvenais biznesa tālrunis",
+            websiteUrl: "Tīmekļa vietnes URL",
+            websiteUrlDescription: "Uzņēmuma tīmekļa vietne (neobligāti, bet ieteicams)",
+            companyLogo: "Uzņēmuma logo",
+            companyLogoDescription: "Augšupielādējiet savu uzņēmuma logotipu (neobligāti)",
+            save: "Saglabāt uzņēmuma informāciju",
+            cancel: "Atcelt"
         },
         support: "Atbalsts",
         verificationSuccess: {
@@ -623,6 +661,10 @@ export default {
     verification: {
         title: "Verifikācija",
         description: "Pabeidziet verifikāciju, lai atbloķētu visas funkcijas",
+        companyNotice: {
+            title: "Uzņēmuma verifikācija",
+            description: "Kā uzņēmuma konts, jūs varat verificēt tikai ar savu nacionālo ID karti. Citas verifikācijas metodes nav pieejamas biznesa kontiem."
+        },
         methods: {
             passport: "Pase",
             nationalId: "Nacionālā ID karte",
@@ -671,10 +713,13 @@ export default {
             description: "Jūsu verifikācija tiek apstrādāta. Tas parasti aizņem 24-48 stundas. Mēs jūs informēsim, kad tas būs pabeigts."
         },
         personalInfoRequired: "Nepieciešama personiskā informācija",
+        companyInfoRequired: "Nepieciešama uzņēmuma informācija",
         cannotAccess: "Jūs nevarat piekļūt verifikācijai",
         personalInfoMessage: "Lai piekļūtu verifikācijas funkcijām, jums vispirms jāaizpilda sava personiskā informācija.",
-        pleaseCompleteFirst: "Lūdzu, vispirms aizpildiet savu personisko informāciju.",
-        completePersonalInfo: "Aizpildīt personisko informāciju"
+        companyInfoMessage: "Lai piekļūtu verifikācijas funkcijām, jums vispirms jāaizpilda sava uzņēmuma informācija.",
+        pleaseCompleteFirst: "Lūdzu, vispirms aizpildiet savu informāciju.",
+        completePersonalInfo: "Aizpildīt personisko informāciju",
+        completeCompanyInfo: "Aizpildīt uzņēmuma informāciju"
     },
     bank: {
         title: "Banka",
@@ -687,6 +732,9 @@ export default {
         additionalInfo: "Papildu informācija",
         country: "Valsts",
         logo: "Logotips",
+        companyBankAccount: "Uzņēmuma bankas konts (IBAN)",
+        companyBankName: "Bankas nosaukums",
+        companyCountry: "Bankas konta valsts",
         withdrawalNote: "Mēs izņemsim naudu tikai uz kontiem, kas pieder jums, nevis kādam citam.",
         loading: "Ielādē bankas kontus...",
         noAccounts: "Vēl nav pievienots neviens bankas konts.",

@@ -169,7 +169,9 @@ onMounted(() => {
                             {{ account.bank_name.substring(0, 3).toLowerCase() }}
                         </div>
                         <div class="flex flex-col">
-                            <span class="text-ex-gray5 dark:text-dark-ex-gray5 text-lg">{{ account.account_name }}</span>
+                            <span class="text-ex-gray5 dark:text-dark-ex-gray5 text-lg">
+                                {{ user.user_type === 'company' ? t('bank.companyBankAccount') : account.account_name }}
+                            </span>
                             <div class="flex items-center gap-2">
                                 <span class="text-ex-black1 dark:text-dark-ex-black1 font-medium">{{ account.bank_name }}</span>
                                 <span class="text-ex-black1 dark:text-dark-ex-black1 font-medium">{{ account.iban }}</span>
@@ -192,6 +194,7 @@ onMounted(() => {
         <NewBankAccountModal
             v-model:show="showNewBankModal"
             :user-full-name="getUserFullName()"
+            :user-type="user.user_type"
             @save="handleSaveBankAccount($event)"
         />
     </AppLayout>
