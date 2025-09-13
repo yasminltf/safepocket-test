@@ -171,15 +171,12 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
     public function canCreateTransaction()
     {
-        if ($this->id == 19)
-            return true;
-
         // Companies can create unlimited transactions
         if ($this->user_type === 'company') {
             $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
             $emailVerified = $this->email_verified_at !== null;
             $companyInfoComplete = $this->isCompanyInfoComplete();
-            
+
             return $emailVerified && $phoneVerified && $companyInfoComplete;
         }
 
@@ -527,11 +524,11 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
     public function isCompanyInfoComplete()
     {
-        return $this->company_name !== null && 
-               $this->registration_number !== null && 
-               $this->legal_address !== null && 
-               $this->country_of_incorporation !== null && 
-               $this->official_email !== null && 
+        return $this->company_name !== null &&
+               $this->registration_number !== null &&
+               $this->legal_address !== null &&
+               $this->country_of_incorporation !== null &&
+               $this->official_email !== null &&
                $this->contact_phone !== null;
     }
 
@@ -545,14 +542,14 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             $this->user_type = 'company';
             return 'company';
         }
-        
+
         // If first_name or last_name is provided, set user_type to personal
-        if ((isset($data['first_name']) && !empty($data['first_name'])) || 
+        if ((isset($data['first_name']) && !empty($data['first_name'])) ||
             (isset($data['last_name']) && !empty($data['last_name']))) {
             $this->user_type = 'personal';
             return 'personal';
         }
-        
+
         // If no clear indicator, don't change user_type
         return $this->user_type;
     }
