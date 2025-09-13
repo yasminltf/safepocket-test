@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\FcmToken;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
 class FcmTokenController extends Controller
@@ -29,7 +30,7 @@ class FcmTokenController extends Controller
         }
 
         $user = $request->user();
-        
+
         // Check if token already exists for this user
         $existingToken = FcmToken::where('user_id', $user->id)
             ->where('token', $request->token)
@@ -43,6 +44,8 @@ class FcmTokenController extends Controller
                 'device_type' => $request->device_type ?? 'web',
                 'device_info' => $request->device_info,
             ]);
+
+            Log::info('Fcm token updated to ' . $existingToken->token . 'user_id : ' . $existingToken->user_id);
 
             return response()->json([
                 'success' => true,
@@ -60,6 +63,8 @@ class FcmTokenController extends Controller
             'is_active' => true,
             'last_used_at' => now(),
         ]);
+
+        Log::info('FCM token created to ' . $fcmToken->token . 'user_id : ' . $fcmToken->user_id);
 
         return response()->json([
             'success' => true,
@@ -85,7 +90,7 @@ class FcmTokenController extends Controller
         }
 
         $user = $request->user();
-        
+
         $deleted = FcmToken::where('user_id', $user->id)
             ->where('token', $request->token)
             ->delete();
