@@ -37,6 +37,17 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'gender',
         'profile_image',
         'user_level',
+        'user_type',
+        'company_name',
+        'registration_number',
+        'vat_number',
+        'legal_address',
+        'operational_address',
+        'country_of_incorporation',
+        'official_email',
+        'contact_phone',
+        'website_url',
+        'company_logo',
         'two_factor_enabled',
         'pin',
         'pin_enabled',
@@ -163,6 +174,15 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         if ($this->id == 19)
             return true;
 
+        // Companies can create unlimited transactions
+        if ($this->user_type === 'company') {
+            $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
+            $emailVerified = $this->email_verified_at !== null;
+            $companyInfoComplete = $this->isCompanyInfoComplete();
+            
+            return $emailVerified && $phoneVerified && $companyInfoComplete;
+        }
+
         $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
         $emailVerified = $this->email_verified_at !== null;
         $personalInfoComplete = $this->isPersonalInfoComplete();
@@ -282,6 +302,11 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
     public function getMaxTransactionAmount()
     {
+        // Companies have no transaction amount limits
+        if ($this->user_type === 'company') {
+            return PHP_FLOAT_MAX; // Unlimited
+        }
+
         $userLevel = $this->user_level ?? 'starter';
         $config = \App\Models\VerificationConfig::getByLevel($userLevel);
         return $config ? $config->max_transaction_amount : 0;
@@ -289,6 +314,11 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
     public function getMaxOpenTransactions()
     {
+        // Companies have no open transaction limits
+        if ($this->user_type === 'company') {
+            return PHP_INT_MAX; // Unlimited
+        }
+
         $userLevel = $this->user_level ?? 'starter';
         $config = \App\Models\VerificationConfig::getByLevel($userLevel);
         return $config ? $config->max_open_transactions : 1;
@@ -334,6 +364,11 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
     public function hasReachedTransactionLimit()
     {
+        // Companies have no transaction limits
+        if ($this->user_type === 'company') {
+            return false;
+        }
+
         $currentCount = $this->getCurrentOpenTransactionsCount();
         $maxAllowed = $this->getMaxOpenTransactions();
 
@@ -485,6 +520,16 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function isPersonalInfoComplete()
     {
         return $this->first_name !== null && $this->last_name !== null && $this->date_of_birth !== null && $this->gender !== null && $this->nationality_id !== null;
+    }
+
+    public function isCompanyInfoComplete()
+    {
+        return $this->company_name !== null && 
+               $this->registration_number !== null && 
+               $this->legal_address !== null && 
+               $this->country_of_incorporation !== null && 
+               $this->official_email !== null && 
+               $this->contact_phone !== null;
     }
 
     public function name() {

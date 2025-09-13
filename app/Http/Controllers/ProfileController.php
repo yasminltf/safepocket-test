@@ -233,6 +233,18 @@ class ProfileController extends Controller
                 'residencyCountry' => $user->residencyCountry,
                 'biometricVerification' => $user->verification && in_array($user->verification->verification_status, ['pending', 'rejected', 'approved']),
                 'profileImage' => $user->profile_image ? '/storage/' . $user->profile_image : $user->avatar ?? 'https://ui-avatars.com/api/?name=' . $user->name . '&background=22D15E',
+                // Company data
+                'userType' => $user->user_type ?? 'personal',
+                'companyName' => $user->company_name,
+                'registrationNumber' => $user->registration_number,
+                'vatNumber' => $user->vat_number,
+                'legalAddress' => $user->legal_address,
+                'operationalAddress' => $user->operational_address,
+                'countryOfIncorporation' => $user->country_of_incorporation,
+                'officialEmail' => $user->official_email,
+                'contactPhone' => $user->contact_phone,
+                'websiteUrl' => $user->website_url,
+                'companyLogo' => $user->company_logo ? '/storage/' . $user->company_logo : null,
             ],
             'nationalities' => \App\Models\Nationality::all(),
             'countries' => \App\Models\Country::active()->get(['id', 'name', 'country_code', 'flag_path']),
@@ -263,6 +275,18 @@ class ProfileController extends Controller
                     }
                 },
             ],
+            // Company fields
+            'user_type' => 'nullable|in:personal,company',
+            'company_name' => 'nullable|string|max:255',
+            'registration_number' => 'nullable|string|max:255',
+            'vat_number' => 'nullable|string|max:255',
+            'legal_address' => 'nullable|string|max:1000',
+            'operational_address' => 'nullable|string|max:1000',
+            'country_of_incorporation' => 'nullable|string|max:255',
+            'official_email' => 'nullable|email|max:255',
+            'contact_phone' => 'nullable|string|max:20',
+            'website_url' => 'nullable|url|max:500',
+            'company_logo' => 'nullable|string|max:500',
         ]);
 
         $updateData = [
@@ -273,6 +297,18 @@ class ProfileController extends Controller
             'gender' => $validated['gender'] ?? $user->gender,
             'nationality_id' => $validated['nationality_id'] ?? $user->nationality_id,
             'residency_country_id' => $validated['residency_country_id'] ?? $user->residency_country_id,
+            // Company fields
+            'user_type' => $validated['user_type'] ?? $user->user_type,
+            'company_name' => $validated['company_name'] ?? $user->company_name,
+            'registration_number' => $validated['registration_number'] ?? $user->registration_number,
+            'vat_number' => $validated['vat_number'] ?? $user->vat_number,
+            'legal_address' => $validated['legal_address'] ?? $user->legal_address,
+            'operational_address' => $validated['operational_address'] ?? $user->operational_address,
+            'country_of_incorporation' => $validated['country_of_incorporation'] ?? $user->country_of_incorporation,
+            'official_email' => $validated['official_email'] ?? $user->official_email,
+            'contact_phone' => $validated['contact_phone'] ?? $user->contact_phone,
+            'website_url' => $validated['website_url'] ?? $user->website_url,
+            'company_logo' => $validated['company_logo'] ?? $user->company_logo,
         ];
 
         // Format date of birth if provided
