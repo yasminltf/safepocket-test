@@ -276,7 +276,6 @@ class ProfileController extends Controller
                 },
             ],
             // Company fields
-            'user_type' => 'nullable|in:personal,company',
             'company_name' => 'nullable|string|max:255',
             'registration_number' => 'nullable|string|max:255',
             'vat_number' => 'nullable|string|max:255',
@@ -298,7 +297,6 @@ class ProfileController extends Controller
             'nationality_id' => $validated['nationality_id'] ?? $user->nationality_id,
             'residency_country_id' => $validated['residency_country_id'] ?? $user->residency_country_id,
             // Company fields
-            'user_type' => $validated['user_type'] ?? $user->user_type,
             'company_name' => $validated['company_name'] ?? $user->company_name,
             'registration_number' => $validated['registration_number'] ?? $user->registration_number,
             'vat_number' => $validated['vat_number'] ?? $user->vat_number,
@@ -310,6 +308,12 @@ class ProfileController extends Controller
             'website_url' => $validated['website_url'] ?? $user->website_url,
             'company_logo' => $validated['company_logo'] ?? $user->company_logo,
         ];
+
+        // Automatically detect and set user type based on provided data
+        $detectedUserType = $user->detectAndSetUserType($updateData);
+        if ($detectedUserType) {
+            $updateData['user_type'] = $detectedUserType;
+        }
 
         // Format date of birth if provided
         if (isset($validated['dateOfBirth'])) {

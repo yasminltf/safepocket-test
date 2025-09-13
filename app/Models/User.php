@@ -307,6 +307,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             return PHP_FLOAT_MAX; // Unlimited
         }
 
+        // Personal users or users with null user_type
         $userLevel = $this->user_level ?? 'starter';
         $config = \App\Models\VerificationConfig::getByLevel($userLevel);
         return $config ? $config->max_transaction_amount : 0;
@@ -319,6 +320,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             return PHP_INT_MAX; // Unlimited
         }
 
+        // Personal users or users with null user_type
         $userLevel = $this->user_level ?? 'starter';
         $config = \App\Models\VerificationConfig::getByLevel($userLevel);
         return $config ? $config->max_open_transactions : 1;
@@ -369,6 +371,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             return false;
         }
 
+        // Personal users or users with null user_type
         $currentCount = $this->getCurrentOpenTransactionsCount();
         $maxAllowed = $this->getMaxOpenTransactions();
 
@@ -530,6 +533,44 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
                $this->country_of_incorporation !== null && 
                $this->official_email !== null && 
                $this->contact_phone !== null;
+    }
+
+    /**
+     * Automatically detect and set user type based on provided data
+     */
+    public function detectAndSetUserType($data = [])
+    {
+        // If company_name is provided, set user_type to company
+        if (isset($data['company_name']) && !empty($data['company_name'])) {
+            $this->user_type = 'company';
+            return 'company';
+        }
+        
+        // If first_name or last_name is provided, set user_type to personal
+        if ((isset($data['first_name']) && !empty($data['first_name'])) || 
+            (isset($data['last_name']) && !empty($data['last_name']))) {
+            $this->user_type = 'personal';
+            return 'personal';
+        }
+        
+        // If no clear indicator, don't change user_type
+        return $this->user_type;
+    }
+
+    /**
+     * Check if user has personal information filled
+     */
+    public function hasPersonalInfo()
+    {
+        return !empty($this->first_name) || !empty($this->last_name);
+    }
+
+    /**
+     * Check if user has company information filled
+     */
+    public function hasCompanyInfo()
+    {
+        return !empty($this->company_name);
     }
 
     public function name() {

@@ -61,6 +61,16 @@ const showContactPhoneModal = ref(false);
 const showWebsiteUrlModal = ref(false);
 const activeTab = ref('personal');
 
+// Auto-select tab based on user type
+onMounted(() => {
+    if (props.userData.userType === 'company') {
+        activeTab.value = 'company';
+    } else if (props.userData.userType === 'personal') {
+        activeTab.value = 'personal';
+    }
+    // If userType is null, keep default 'personal' tab
+});
+
 const userData = ref({
     email: props.userData.email || '',
     firstName: props.userData.firstName || '',
@@ -110,6 +120,8 @@ const saveName = (data) => {
             userData.value.firstName = data.firstName;
             userData.value.middleName = data.middleName;
             userData.value.lastName = data.lastName;
+            userData.value.userType = 'personal';
+            activeTab.value = 'personal'; // Switch to personal tab
             showSuccess(t('toast.nameUpdateSuccess'));
             isLoading.value = false;
             showNameModal.value = false;
@@ -164,6 +176,8 @@ const verifyPhoneNumber = (otp) => {
     }).then((response) => {
         userData.value.phoneNumber = pendingPhoneData.value.phoneNumber;
         userData.value.countryCode = pendingPhoneData.value.countryCode;
+        userData.value.userType = 'personal';
+        activeTab.value = 'personal'; // Switch to personal tab
         pendingPhoneData.value = null;
         isLoading.value = false;
         showOtpModal.value = false;
@@ -274,6 +288,8 @@ const saveDateOfBirth = (data) => {
         preserveScroll: true,
         onSuccess: () => {
             userData.value.dateOfBirth = data;
+            userData.value.userType = 'personal';
+            activeTab.value = 'personal'; // Switch to personal tab
             isLoading.value = false;
             showDateOfBirthModal.value = false;
             showSuccess(t('toast.dobUpdateSuccess'));
@@ -295,6 +311,8 @@ const saveGender = (data) => {
         preserveScroll: true,
         onSuccess: () => {
             userData.value.gender = data.gender;
+            userData.value.userType = 'personal';
+            activeTab.value = 'personal'; // Switch to personal tab
             isLoading.value = false;
             showGenderModal.value = false;
             showSuccess(t('toast.genderUpdateSuccess'));
@@ -321,8 +339,10 @@ const saveNationality = (data) => {
             // Update userData with new nationality
             userData.value = {
                 ...userData.value,
-                nationality: nationality
+                nationality: nationality,
+                userType: 'personal'
             };
+            activeTab.value = 'personal'; // Switch to personal tab
             
             // Use nextTick to ensure DOM updates
             nextTick(() => {
@@ -353,8 +373,10 @@ const saveResidency = (data) => {
             // Update userData with new residency country
             userData.value = {
                 ...userData.value,
-                residencyCountry: country
+                residencyCountry: country,
+                userType: 'personal'
             };
+            activeTab.value = 'personal'; // Switch to personal tab
             
             isLoading.value = false;
             showResidencyModal.value = false;
@@ -412,13 +434,13 @@ const saveCompanyName = (data) => {
     isLoading.value = true;
 
     router.post(route('profile.update-personal-info'), {
-        user_type: 'company',
         company_name: data.companyName
     }, {
         preserveScroll: true,
         onSuccess: () => {
             userData.value.companyName = data.companyName;
             userData.value.userType = 'company';
+            activeTab.value = 'company'; // Switch to company tab
             isLoading.value = false;
             showCompanyNameModal.value = false;
             showSuccess(t('toast.companyInfoUpdateSuccess'));
@@ -435,7 +457,6 @@ const saveRegistrationNumber = (data) => {
     isLoading.value = true;
 
     router.post(route('profile.update-personal-info'), {
-        user_type: 'company',
         registration_number: data.registrationNumber
     }, {
         preserveScroll: true,
@@ -458,7 +479,6 @@ const saveVatNumber = (data) => {
     isLoading.value = true;
 
     router.post(route('profile.update-personal-info'), {
-        user_type: 'company',
         vat_number: data.vatNumber
     }, {
         preserveScroll: true,
@@ -481,7 +501,6 @@ const saveLegalAddress = (data) => {
     isLoading.value = true;
 
     router.post(route('profile.update-personal-info'), {
-        user_type: 'company',
         legal_address: data.legalAddress
     }, {
         preserveScroll: true,
@@ -504,7 +523,6 @@ const saveOperationalAddress = (data) => {
     isLoading.value = true;
 
     router.post(route('profile.update-personal-info'), {
-        user_type: 'company',
         operational_address: data.operationalAddress
     }, {
         preserveScroll: true,
@@ -527,7 +545,6 @@ const saveCountryOfIncorporation = (data) => {
     isLoading.value = true;
 
     router.post(route('profile.update-personal-info'), {
-        user_type: 'company',
         country_of_incorporation: data.countryOfIncorporation
     }, {
         preserveScroll: true,
@@ -550,7 +567,6 @@ const saveOfficialEmail = (data) => {
     isLoading.value = true;
 
     router.post(route('profile.update-personal-info'), {
-        user_type: 'company',
         official_email: data.officialEmail
     }, {
         preserveScroll: true,
@@ -573,7 +589,6 @@ const saveContactPhone = (data) => {
     isLoading.value = true;
 
     router.post(route('profile.update-personal-info'), {
-        user_type: 'company',
         contact_phone: data.contactPhone
     }, {
         preserveScroll: true,
@@ -596,7 +611,6 @@ const saveWebsiteUrl = (data) => {
     isLoading.value = true;
 
     router.post(route('profile.update-personal-info'), {
-        user_type: 'company',
         website_url: data.websiteUrl
     }, {
         preserveScroll: true,

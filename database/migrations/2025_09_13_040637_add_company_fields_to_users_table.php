@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->enum('user_type', ['personal', 'company'])->default('personal')->after('user_level');
+            $table->enum('user_type', ['personal', 'company'])->nullable()->after('user_level');
             
             // Company Information
             $table->string('company_name')->nullable()->after('user_type');
