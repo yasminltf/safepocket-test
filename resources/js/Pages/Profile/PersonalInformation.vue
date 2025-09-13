@@ -335,7 +335,7 @@ const saveNationality = (data) => {
         onSuccess: (page) => {
             // Find the nationality object and update userData immediately
             const nationality = props.nationalities.find(n => n.id === data.nationality_id);
-            
+
             // Update userData with new nationality
             userData.value = {
                 ...userData.value,
@@ -343,7 +343,7 @@ const saveNationality = (data) => {
                 userType: 'personal'
             };
             activeTab.value = 'personal'; // Switch to personal tab
-            
+
             // Use nextTick to ensure DOM updates
             nextTick(() => {
                 isLoading.value = false;
@@ -369,7 +369,7 @@ const saveResidency = (data) => {
         onSuccess: () => {
             // Find the country object and update userData
             const country = props.countries.find(c => c.id === data.residency_country_id);
-            
+
             // Update userData with new residency country
             userData.value = {
                 ...userData.value,
@@ -377,7 +377,7 @@ const saveResidency = (data) => {
                 userType: 'personal'
             };
             activeTab.value = 'personal'; // Switch to personal tab
-            
+
             isLoading.value = false;
             showResidencyModal.value = false;
             showSuccess(t('toast.residencyUpdateSuccess'));
@@ -710,23 +710,23 @@ const getFormattedWebsiteUrl = () => {
         <ProfileLayout :title="t('profile.personalinformation')">
             <!-- Tab Navigation -->
             <div class="flex bg-ex-gray2 dark:bg-dark-ex-gray2 rounded-xl p-1 mb-6">
-                <button 
+                <button
                     @click="activeTab = 'personal'"
                     :class="[
                         'flex-1 py-3 px-4 rounded-lg text-sm font-bold transition-all',
-                        activeTab === 'personal' 
-                            ? 'bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1' 
+                        activeTab === 'personal'
+                            ? 'bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1'
                             : 'text-ex-gray4 dark:text-dark-ex-gray4'
                     ]"
                 >
-                    {{ t('profile.personalinformation') }}
+                    {{ t('profile.personalInformationTab') }}
                 </button>
-                <button 
+                <button
                     @click="activeTab = 'company'"
                     :class="[
                         'flex-1 py-3 px-4 rounded-lg text-sm font-bold transition-all',
-                        activeTab === 'company' 
-                            ? 'bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1' 
+                        activeTab === 'company'
+                            ? 'bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1'
                             : 'text-ex-gray4 dark:text-dark-ex-gray4'
                     ]"
                 >

@@ -100,6 +100,7 @@ export default {
     },
     profile: {
         title: "Profile",
+        personalInformationTab: "Personal Information",
         personalinformation: "Personal Information / Company Information",
         personalInformationVerified: "Verified",
         personalInformationNotVerified: "Not Verified",

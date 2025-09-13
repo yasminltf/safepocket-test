@@ -100,6 +100,7 @@ export default {
     },
     profile: {
         title: 'Профиль',
+        personalInformationTab: 'Личная информация',
         personalinformation: 'Личная информация / Информация о компании',
         personalInformationVerified: 'Подтверждено',
         personalInformationNotVerified: 'Не подтверждено',

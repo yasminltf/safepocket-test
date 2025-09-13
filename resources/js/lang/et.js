@@ -100,6 +100,7 @@ export default {
     },
     profile: {
         title: "Profiil",
+        personalInformationTab: "Isiklik informatsioon",
         personalinformation: "Isiklik informatsioon / Ettevõtte andmed",
         personalInformationVerified: "Kinnitatud",
         personalInformationNotVerified: "Kinnitamata",

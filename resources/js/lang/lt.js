@@ -100,6 +100,7 @@ export default {
     },
     profile: {
         title: "Profilis",
+        personalInformationTab: "Asmeninė informacija",
         personalinformation: "Asmeninė informacija / Įmonės informacija",
         personalInformationVerified: "Patvirtinta",
         personalInformationNotVerified: "Nepatvirtinta",
