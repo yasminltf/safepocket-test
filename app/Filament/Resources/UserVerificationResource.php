@@ -43,7 +43,8 @@ class UserVerificationResource extends Resource
                 Select::make('user_id')
                     ->relationship('user', 'name')
                     ->required()
-                    ->searchable(),
+                    ->searchable()
+                    ->getOptionLabelFromRecordUsing(fn ($record) => $record->name . ' (' . $record->email . ')' . ($record->user_type === 'company' ? ' [Company]' : '')),
 
                 TextInput::make('phone_number')
                     ->tel()
@@ -69,7 +70,13 @@ class UserVerificationResource extends Resource
                         'drivers_license' => 'Driver\'s License',
                         'national_id' => 'National ID Card',
                     ])
-                    ->disabled(),
+                    ->disabled()
+                    ->helperText(function ($record) {
+                        if ($record && $record->user && $record->user->user_type === 'company') {
+                            return 'Company accounts can only use National ID Card verification.';
+                        }
+                        return 'ID document type used for verification.';
+                    }),
 
                 TextInput::make('id_front_path')
                     ->label('ID Front Document')
@@ -131,6 +138,41 @@ class UserVerificationResource extends Resource
                     ->default(3)
                     ->required()
                     ->disabled(),
+
+                // Company Information Section
+                Section::make('Company Information')
+                    ->description('Company account details (only visible for company accounts)')
+                    ->schema([
+                        Placeholder::make('company_info')
+                            ->label('Company Details')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user || $record->user->user_type !== 'company') {
+                                    return 'This is not a company account.';
+                                }
+
+                                $user = $record->user;
+                                $info = [];
+                                if ($user->company_name) $info[] = "Company: {$user->company_name}";
+                                if ($user->registration_number) $info[] = "Registration: {$user->registration_number}";
+                                if ($user->country_of_incorporation) $info[] = "Country: {$user->country_of_incorporation}";
+                                if ($user->official_email) $info[] = "Email: {$user->official_email}";
+                                if ($user->contact_phone) $info[] = "Phone: {$user->contact_phone}";
+
+                                return empty($info) ? 'No company information available' : implode("\n", $info);
+                            }),
+                        
+                        Placeholder::make('company_verification_restrictions')
+                            ->label('Verification Restrictions')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user || $record->user->user_type !== 'company') {
+                                    return 'N/A';
+                                }
+
+                                return '⚠️ Company accounts are restricted to National ID Card verification only. Other verification methods (Passport, Driver\'s License) are not available for business accounts.';
+                            }),
+                    ])
+                    ->visible(fn ($record) => $record && $record->user && $record->user->user_type === 'company')
+                    ->collapsible(),
 
                 // Custom file viewer section
                 Section::make('Verification Files')
@@ -582,6 +624,27 @@ class UserVerificationResource extends Resource
                     ->searchable()
                     ->toggleable(),
 
+                Tables\Columns\TextColumn::make('user.user_type')
+                    ->label('Account Type')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'personal' => 'info',
+                        'company' => 'warning',
+                        default => 'gray',
+                    })
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'personal' => 'Personal',
+                        'company' => 'Company',
+                        default => 'Unknown',
+                    })
+                    ->toggleable(),
+
+                Tables\Columns\TextColumn::make('user.company_name')
+                    ->label('Company Name')
+                    ->searchable()
+                    ->toggleable()
+                    ->visible(fn ($record) => $record->user && $record->user->user_type === 'company'),
+
                 Tables\Columns\TextColumn::make('user.user_level')
                     ->label('Current Level')
                     ->badge()
@@ -664,24 +727,28 @@ class UserVerificationResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('created_at', 'desc')
-            // ->filters([
-            //     Tables\Filters\SelectFilter::make('user_level')
-            //         ->options([
-            //             'starter' => 'Starter',
-            //             'intermediate' => 'Intermediate',
-            //             'advanced' => 'Advanced',
-            //             'trusted_merchant' => 'Trusted Merchant',
-            //         ]),
-            //     Tables\Filters\TernaryFilter::make('phone_verified'),
-            //     // Tables\Filters\TernaryFilter::make('address_verified'),
-            //     // Tables\Filters\TernaryFilter::make('biometric_verified'),
-            //     Tables\Filters\SelectFilter::make('verification_status')
-            //         ->options([
-            //             'pending' => 'Pending',
-            //             'approved' => 'Approved',
-            //             'rejected' => 'Rejected',
-            //         ]),
-            // ])
+            ->filters([
+                Tables\Filters\SelectFilter::make('user_type')
+                    ->label('Account Type')
+                    ->relationship('user', 'user_type')
+                    ->options([
+                        'personal' => 'Personal',
+                        'company' => 'Company',
+                    ]),
+                Tables\Filters\SelectFilter::make('verification_status')
+                    ->options([
+                        'pending' => 'Pending',
+                        'approved' => 'Approved',
+                        'rejected' => 'Rejected',
+                    ]),
+                Tables\Filters\SelectFilter::make('id_type')
+                    ->label('ID Type')
+                    ->options([
+                        'passport' => 'Passport',
+                        'national_id' => 'National ID Card',
+                        'drivers_license' => 'Driver\'s License',
+                    ]),
+            ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
                 // Tables\Actions\Action::make('approve_verification')
