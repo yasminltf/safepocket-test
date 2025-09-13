@@ -100,7 +100,8 @@ export default {
     },
     profile: {
         title: 'Профиль',
-        personalinformation: 'Личная информация',
+        personalInformationTab: 'Личная информация',
+        personalinformation: 'Личная информация / Информация о компании',
         personalInformationVerified: 'Подтверждено',
         personalInformationNotVerified: 'Не подтверждено',
         personalInformationSet: 'Установлено',
@@ -117,8 +118,9 @@ export default {
         notVerified: 'Не подтверждено',
         notSet: 'Не установлено',
         set: 'Установлено',
-        personalInformation: 'Личная информация',
+        personalInformation: 'Личная информация / Информация о компании',
         starter: 'Начальный',
+        company: 'Компания',
         intermediate: 'Средний',
         advanced: 'Продвинутый',
         trustedMerchant: 'Проверенный продавец',
@@ -139,7 +141,7 @@ export default {
         countryOfIncorporation: 'Страна регистрации',
         officialEmail: 'Официальный email',
         contactPhone: 'Контактный телефон',
-        websiteUrl: 'URL веб-сайта',
+        websiteUrl: 'URL веб-сайта (если есть)',
         companyLogo: 'Логотип компании',
         addressDetails: {
             recipient: "Имя получателя",
@@ -1943,7 +1945,7 @@ export default {
         },
         profile: {
             personal: {
-                title: "Личная информация",
+                title: "Личная информация / Информация о компании",
                 description: "Заполните ваш профиль личными данными. Подтвержденная информация увеличивает ваши лимиты транзакций."
             },
             verification: {

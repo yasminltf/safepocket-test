@@ -40,6 +40,26 @@ class UserVerificationResource extends Resource
     {
         return $form
             ->schema([
+                // Company Warning Section
+                Section::make('Company Account Warning')
+                    ->description('This user has a company account type')
+                    ->schema([
+                        Placeholder::make('company_warning')
+                            ->label('⚠️ Company Account Detected')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user) return 'No user record';
+                                
+                                if ($record->user->user_type === 'company') {
+                                    return 'This is a COMPANY account. If verification is approved, this company will have FULL ACCESS with unlimited transaction limits and no restrictions. Please verify all company information and documents carefully before approval.';
+                                }
+                                
+                                return 'This is a personal account.';
+                            })
+                    ])
+                    ->visible(fn ($record) => $record && $record->user && $record->user->user_type === 'company')
+                    ->collapsible()
+                    ->collapsed(false),
+
                 Select::make('user_id')
                     ->relationship('user', 'name')
                     ->required()
@@ -116,6 +136,70 @@ class UserVerificationResource extends Resource
                     ->maxLength(1000)
                     ->rows(3)
                     ->helperText('Admin comment for verification status'),
+
+                // Company Information Section
+                Section::make('Company Information')
+                    ->description('Company details for verification review')
+                    ->schema([
+                        Placeholder::make('company_name')
+                            ->label('Company Name')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user) return 'No user record';
+                                return $record->user->company_name ?? 'Not provided';
+                            }),
+                        
+                        Placeholder::make('registration_number')
+                            ->label('Registration Number')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user) return 'No user record';
+                                return $record->user->registration_number ?? 'Not provided';
+                            }),
+                        
+                        Placeholder::make('vat_number')
+                            ->label('VAT Number')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user) return 'No user record';
+                                return $record->user->vat_number ?? 'Not provided';
+                            }),
+                        
+                        Placeholder::make('legal_address')
+                            ->label('Legal Address')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user) return 'No user record';
+                                return $record->user->legal_address ?? 'Not provided';
+                            }),
+                        
+                        Placeholder::make('country_of_incorporation')
+                            ->label('Country of Incorporation')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user) return 'No user record';
+                                return $record->user->country_of_incorporation ?? 'Not provided';
+                            }),
+                        
+                        Placeholder::make('official_email')
+                            ->label('Official Email')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user) return 'No user record';
+                                return $record->user->official_email ?? 'Not provided';
+                            }),
+                        
+                        Placeholder::make('contact_phone')
+                            ->label('Contact Phone')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user) return 'No user record';
+                                return $record->user->contact_phone ?? 'Not provided';
+                            }),
+                        
+                        Placeholder::make('website_url')
+                            ->label('Website URL')
+                            ->content(function ($record) {
+                                if (!$record || !$record->user) return 'No user record';
+                                return $record->user->website_url ?? 'Not provided';
+                            }),
+                    ])
+                    ->visible(fn ($record) => $record && $record->user && $record->user->user_type === 'company')
+                    ->collapsible()
+                    ->collapsed(true),
 
                 // Select::make('stage')
                 //     ->options([
@@ -826,7 +910,15 @@ class UserVerificationResource extends Resource
             ->color('success')
             ->requiresConfirmation()
             ->modalHeading('Approve Verification')
-            ->modalDescription('Are you sure you want to approve this verification? This will upgrade the user\'s level and send them a notification.')
+            ->modalDescription(function ($record) {
+                $baseDescription = 'Are you sure you want to approve this verification? This will upgrade the user\'s level and send them a notification.';
+                
+                if ($record && $record->user && $record->user->user_type === 'company') {
+                    $baseDescription .= "\n\n⚠️ WARNING: This is a COMPANY account. Approval will grant FULL ACCESS with unlimited transaction limits and no restrictions. Please ensure all company information and documents have been thoroughly verified before proceeding.";
+                }
+                
+                return $baseDescription;
+            })
             ->modalSubmitActionLabel('Yes, Approve')
             ->visible(fn ($record) => $record->verification_status !== 'approved')
             ->action(function ($record) {

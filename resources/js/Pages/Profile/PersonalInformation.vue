@@ -335,7 +335,7 @@ const saveNationality = (data) => {
         onSuccess: (page) => {
             // Find the nationality object and update userData immediately
             const nationality = props.nationalities.find(n => n.id === data.nationality_id);
-            
+
             // Update userData with new nationality
             userData.value = {
                 ...userData.value,
@@ -343,7 +343,7 @@ const saveNationality = (data) => {
                 userType: 'personal'
             };
             activeTab.value = 'personal'; // Switch to personal tab
-            
+
             // Use nextTick to ensure DOM updates
             nextTick(() => {
                 isLoading.value = false;
@@ -369,7 +369,7 @@ const saveResidency = (data) => {
         onSuccess: () => {
             // Find the country object and update userData
             const country = props.countries.find(c => c.id === data.residency_country_id);
-            
+
             // Update userData with new residency country
             userData.value = {
                 ...userData.value,
@@ -377,7 +377,7 @@ const saveResidency = (data) => {
                 userType: 'personal'
             };
             activeTab.value = 'personal'; // Switch to personal tab
-            
+
             isLoading.value = false;
             showResidencyModal.value = false;
             showSuccess(t('toast.residencyUpdateSuccess'));
@@ -710,23 +710,23 @@ const getFormattedWebsiteUrl = () => {
         <ProfileLayout :title="t('profile.personalinformation')">
             <!-- Tab Navigation -->
             <div class="flex bg-ex-gray2 dark:bg-dark-ex-gray2 rounded-xl p-1 mb-6">
-                <button 
+                <button
                     @click="activeTab = 'personal'"
                     :class="[
                         'flex-1 py-3 px-4 rounded-lg text-sm font-bold transition-all',
-                        activeTab === 'personal' 
-                            ? 'bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1' 
+                        activeTab === 'personal'
+                            ? 'bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1'
                             : 'text-ex-gray4 dark:text-dark-ex-gray4'
                     ]"
                 >
-                    {{ t('profile.personalinformation') }}
+                    {{ t('profile.personalInformationTab') }}
                 </button>
-                <button 
+                <button
                     @click="activeTab = 'company'"
                     :class="[
                         'flex-1 py-3 px-4 rounded-lg text-sm font-bold transition-all',
-                        activeTab === 'company' 
-                            ? 'bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1' 
+                        activeTab === 'company'
+                            ? 'bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1'
                             : 'text-ex-gray4 dark:text-dark-ex-gray4'
                     ]"
                 >
@@ -738,11 +738,11 @@ const getFormattedWebsiteUrl = () => {
             <div class="space-y-4" v-if="activeTab === 'personal'">
                 <!-- Email -->
                 <div class="bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="Message-3" size="2xl" />
                     </div>
                     <div>
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.email') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.email') }}</div>
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ userData.email }}</div>
                     </div>
                 </div>
@@ -751,11 +751,11 @@ const getFormattedWebsiteUrl = () => {
             <button @click="showNameModal = true" :disabled="userData.biometricVerification"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="Profile-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.fullName') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.fullName') }}</div>
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFullName() }}</div>
                     </div>
                 </div>
@@ -768,11 +768,11 @@ const getFormattedWebsiteUrl = () => {
             <button @click="showPhoneModal = true"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="Calling-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.phoneNumber') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.phoneNumber') }}</div>
                         <div v-if="userData.phoneNumber" class="text-ex-black1 dark:text-dark-ex-black1">
                             +{{ userData.countryCode }} {{ userData.phoneNumber }}
                         </div>
@@ -790,11 +790,11 @@ const getFormattedWebsiteUrl = () => {
             <div v-if="userData.dateOfBirth.day && userData.dateOfBirth.month && userData.dateOfBirth.year"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="Calendar-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.dateOfBirth') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.dateOfBirth') }}</div>
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedDateOfBirth() }}</div>
                     </div>
                 </div>
@@ -806,11 +806,11 @@ const getFormattedWebsiteUrl = () => {
             <button v-else @click="showDateOfBirthModal = true"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="Calendar-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.dateOfBirth') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.dateOfBirth') }}</div>
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedDateOfBirth() }}</div>
                     </div>
                 </div>
@@ -823,11 +823,11 @@ const getFormattedWebsiteUrl = () => {
             <button @click="showGenderModal = true"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="users-01" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.gender') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.gender') }}</div>
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedGender() }}</div>
                     </div>
                 </div>
@@ -840,11 +840,11 @@ const getFormattedWebsiteUrl = () => {
             <div v-if="userData.nationality"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="flag-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.nationality') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.nationality') }}</div>
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedNationality() }}</div>
                     </div>
                 </div>
@@ -856,11 +856,11 @@ const getFormattedWebsiteUrl = () => {
             <button v-else @click="showNationalityModal = true"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="flag-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.nationality') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.nationality') }}</div>
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedNationality() }}</div>
                     </div>
                 </div>
@@ -873,11 +873,11 @@ const getFormattedWebsiteUrl = () => {
             <button @click="showResidencyModal = true"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="Location" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.residencyCountry') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.residencyCountry') }}</div>
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedResidencyCountry() }}</div>
                     </div>
                 </div>
@@ -890,12 +890,12 @@ const getFormattedWebsiteUrl = () => {
             <button @click="showProfileImageModal = true"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <img :src="userData.profileImage || 'https://ui-avatars.com/api/?name=' + userData.name + '&background=22D15E'" alt="Profile"
                             class="w-8 h-8 rounded-full object-cover" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.profileImage') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.profileImage') }}</div>
                         <div class="text-ex-black1 dark:text-dark-ex-black1">
                             {{ userData.profileImage ? t('profile.profileImageModal.changeImage') : t('profile.profileImageModal.addImage') }}
                         </div>
@@ -913,15 +913,15 @@ const getFormattedWebsiteUrl = () => {
                 <button @click="showCompanyNameModal = true"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                     <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="building-4" size="2xl" />
                         </div>
                         <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.companyName') }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.companyName') }}</div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedCompanyName() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
                         <Icon :name="userData.companyName ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
                     </div>
                 </button>
@@ -930,15 +930,15 @@ const getFormattedWebsiteUrl = () => {
                 <div v-if="userData.registrationNumber"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                     <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="hashtag" size="2xl" />
                         </div>
                         <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.registrationNumber') }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.registrationNumber') }}</div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedRegistrationNumber() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
                         <Icon name="Check-3" size="2xl" />
                     </div>
                 </div>
@@ -946,15 +946,15 @@ const getFormattedWebsiteUrl = () => {
                 <button v-else @click="showRegistrationNumberModal = true"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                     <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="hashtag" size="2xl" />
                         </div>
                         <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.registrationNumber') }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.registrationNumber') }}</div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedRegistrationNumber() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
                         <Icon name="Plus-3" size="2xl" />
                     </div>
                 </button>
@@ -963,15 +963,15 @@ const getFormattedWebsiteUrl = () => {
                 <div v-if="userData.vatNumber"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                     <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="hashtag" size="2xl" />
                         </div>
                         <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.vatNumber') }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.vatNumber') }}</div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedVatNumber() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
                         <Icon name="Check-3" size="2xl" />
                     </div>
                 </div>
@@ -979,15 +979,15 @@ const getFormattedWebsiteUrl = () => {
                 <button v-else @click="showVatNumberModal = true"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                     <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="hashtag" size="2xl" />
                         </div>
                         <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.vatNumber') }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.vatNumber') }}</div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedVatNumber() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
                         <Icon name="Plus-3" size="2xl" />
                     </div>
                 </button>
@@ -996,15 +996,15 @@ const getFormattedWebsiteUrl = () => {
                 <div v-if="userData.legalAddress"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                     <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="Location" size="2xl" />
                         </div>
                         <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.legalAddress') }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.legalAddress') }}</div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedLegalAddress() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
                         <Icon name="Check-3" size="2xl" />
                     </div>
                 </div>
@@ -1012,15 +1012,15 @@ const getFormattedWebsiteUrl = () => {
                 <button v-else @click="showLegalAddressModal = true"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                     <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="Location" size="2xl" />
                         </div>
                         <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.legalAddress') }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.legalAddress') }}</div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedLegalAddress() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
                         <Icon name="Plus-3" size="2xl" />
                     </div>
                 </button>
@@ -1029,15 +1029,15 @@ const getFormattedWebsiteUrl = () => {
                 <div v-if="userData.operationalAddress"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                     <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="Location" size="2xl" />
                         </div>
                         <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.operationalAddress') }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.operationalAddress') }}</div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedOperationalAddress() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
                         <Icon name="Check-3" size="2xl" />
                     </div>
                 </div>
@@ -1045,15 +1045,15 @@ const getFormattedWebsiteUrl = () => {
                 <button v-else @click="showOperationalAddressModal = true"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                     <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="Location" size="2xl" />
                         </div>
                         <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.operationalAddress') }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.operationalAddress') }}</div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedOperationalAddress() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
                         <Icon name="Plus-3" size="2xl" />
                     </div>
                 </button>
@@ -1062,15 +1062,15 @@ const getFormattedWebsiteUrl = () => {
                 <div v-if="userData.countryOfIncorporation"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                     <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="flag-3" size="2xl" />
                         </div>
                         <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.countryOfIncorporation') }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.countryOfIncorporation') }}</div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedCountryOfIncorporation() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
                         <Icon name="Check-3" size="2xl" />
                     </div>
                 </div>
@@ -1078,15 +1078,15 @@ const getFormattedWebsiteUrl = () => {
                 <button v-else @click="showCountryOfIncorporationModal = true"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                     <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="flag-3" size="2xl" />
                         </div>
                         <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.countryOfIncorporation') }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.countryOfIncorporation') }}</div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedCountryOfIncorporation() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
                         <Icon name="Plus-3" size="2xl" />
                     </div>
                 </button>
@@ -1095,15 +1095,15 @@ const getFormattedWebsiteUrl = () => {
                 <div v-if="userData.officialEmail"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                     <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="Message-3" size="2xl" />
                         </div>
                         <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.officialEmail') }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.officialEmail') }}</div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedOfficialEmail() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
                         <Icon name="Check-3" size="2xl" />
                     </div>
                 </div>
@@ -1111,15 +1111,15 @@ const getFormattedWebsiteUrl = () => {
                 <button v-else @click="showOfficialEmailModal = true"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                     <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="Message-3" size="2xl" />
                         </div>
                         <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.officialEmail') }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.officialEmail') }}</div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedOfficialEmail() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
                         <Icon name="Plus-3" size="2xl" />
                     </div>
                 </button>
@@ -1128,15 +1128,15 @@ const getFormattedWebsiteUrl = () => {
                 <div v-if="userData.contactPhone"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                     <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="Calling-3" size="2xl" />
                         </div>
                         <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.contactPhone') }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.contactPhone') }}</div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedContactPhone() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
                         <Icon name="Check-3" size="2xl" />
                     </div>
                 </div>
@@ -1144,15 +1144,15 @@ const getFormattedWebsiteUrl = () => {
                 <button v-else @click="showContactPhoneModal = true"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                     <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="Calling-3" size="2xl" />
                         </div>
                         <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.contactPhone') }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.contactPhone') }}</div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedContactPhone() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
                         <Icon name="Plus-3" size="2xl" />
                     </div>
                 </button>
@@ -1161,15 +1161,15 @@ const getFormattedWebsiteUrl = () => {
                 <div v-if="userData.websiteUrl"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                     <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="link" size="2xl" />
                         </div>
                         <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.websiteUrl') }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.websiteUrl') }}</div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedWebsiteUrl() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
                         <Icon name="Check-3" size="2xl" />
                     </div>
                 </div>
@@ -1177,15 +1177,15 @@ const getFormattedWebsiteUrl = () => {
                 <button v-else @click="showWebsiteUrlModal = true"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                     <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="link" size="2xl" />
                         </div>
                         <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.websiteUrl') }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.websiteUrl') }}</div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedWebsiteUrl() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
                         <Icon name="Plus-3" size="2xl" />
                     </div>
                 </button>

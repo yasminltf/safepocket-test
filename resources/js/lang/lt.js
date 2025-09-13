@@ -100,7 +100,8 @@ export default {
     },
     profile: {
         title: "Profilis",
-        personalinformation: "Asmeninė informacija",
+        personalInformationTab: "Asmeninė informacija",
+        personalinformation: "Asmeninė informacija / Įmonės informacija",
         personalInformationVerified: "Patvirtinta",
         personalInformationNotVerified: "Nepatvirtinta",
         personalInformationSet: "Nustatyta",
@@ -117,8 +118,9 @@ export default {
         notVerified: "Nepatvirtinta",
         notSet: "Nenustatyta",
         set: "Nustatyta",
-        personalInformation: "Asmeninė informacija",
+        personalInformation: "Asmeninė informacija / Įmonės informacija",
         starter: "Pradedantysis",
+        company: "Įmonė",
         intermediate: "Vidutinis",
         advanced: "Pažengęs",
         trustedMerchant: "Patikimas prekybininkas",
@@ -139,7 +141,7 @@ export default {
         countryOfIncorporation: "Registracijos šalis",
         officialEmail: "Oficialus el. paštas",
         contactPhone: "Kontaktinis telefonas",
-        websiteUrl: "Svetainės URL",
+        websiteUrl: "Svetainės URL (jei yra)",
         companyLogo: "Įmonės logotipas",
         addressDetails: {
             recipient: "Gavėjo vardas",
@@ -1938,7 +1940,7 @@ export default {
         },
         profile: {
             personal: {
-                title: "Asmeninė informacija",
+                title: "Asmeninė informacija / Įmonės informacija",
                 description: "Užpildykite savo profilį asmeniniais duomenimis. Patvirtinta informacija padidina jūsų sandorių limitus."
             },
             verification: {

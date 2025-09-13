@@ -100,7 +100,8 @@ export default {
     },
     profile: {
         title: "Profils",
-        personalinformation: "Personiskā informācija",
+        personalInformationTab: "Personiskā informācija",
+        personalinformation: "Personiskā informācija / Uzņēmuma informācija",
         personalInformationVerified: "Verificēts",
         personalInformationNotVerified: "Nav verificēts",
         personalInformationSet: "Iestatīts",
@@ -117,8 +118,9 @@ export default {
         notVerified: "Nav verificēts",
         notSet: "Nav iestatīts",
         set: "Iestatīts",
-        personalInformation: "Personiskā informācija",
+        personalInformation: "Personiskā informācija / Uzņēmuma informācija",
         starter: "Iesācējs",
+        company: "Uzņēmums",
         intermediate: "Vidējs",
         advanced: "Pieredzējis",
         trustedMerchant: "Uzticams tirgotājs",
@@ -139,7 +141,7 @@ export default {
         countryOfIncorporation: "Reģistrācijas valsts",
         officialEmail: "Oficiālais e-pasts",
         contactPhone: "Kontakttālrunis",
-        websiteUrl: "Tīmekļa vietnes URL",
+        websiteUrl: "Tīmekļa vietnes URL (ja ir)",
         companyLogo: "Uzņēmuma logo",
         addressDetails: {
             recipient: "Saņēmēja vārds",
@@ -1937,7 +1939,7 @@ export default {
         },
         profile: {
             personal: {
-                title: "Personiskā informācija",
+                title: "Personiskā informācija / Uzņēmuma informācija",
                 description: "Aizpildiet savu profilu ar personiskajām detaļām. Verificēta informācija palielina jūsu darījumu limitus."
             },
             verification: {
