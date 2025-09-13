@@ -35,7 +35,7 @@ const save = () => {
 
 <template>
     <BaseModal :show="show" :title="t('profile.companyModal.companyName')" @update:show="$emit('update:show', $event)">
-        <div class="text-ex-gray0 dark:text-ex-gray1 mb-4">{{ t('profile.companyModal.companyNameDescription') }}</div>
+        <div class="text-ex-black1 dark:text-ex-gray1 mb-4">{{ t('profile.companyModal.companyNameDescription') }}</div>
 
         <div class="space-y-4">
             <TextInput 
