@@ -7,9 +7,16 @@ import LanguageModal from '@/Components/Modals/LanguageModal.vue';
 import { useDarkMode } from '@/composables/useDarkMode';
 import { usePage } from '@inertiajs/vue3';
 import { router } from '@inertiajs/vue3';
+import BaseModal from '@/Components/Modals/BaseModal.vue';
+import { useToast } from '@/composables/useToast';
+import axios from 'axios';
 
 const { isDark, toggleDarkMode } = useDarkMode();
 const showLanguageModal = ref(false);
+const showInviteModal = ref(false);
+const inviteEmail = ref('');
+const inviteLoading = ref(false);
+const { showError, showSuccess } = useToast();
 
 const props = defineProps(
     {
@@ -59,6 +66,24 @@ const goToDiscountCodes = () => {
 
 const goToDeleteAccount = () => {
     router.visit(route('profile.delete-account'));
+};
+
+const sendInvite = async () => {
+    if (!inviteEmail.value) return;
+    inviteLoading.value = true;
+
+    try {
+        await axios.post(route('profile.invite'), { email: inviteEmail.value });
+        inviteEmail.value = '';
+        showInviteModal.value = false;
+        showSuccess(t('invite.success'));
+    }
+    catch (error) {
+        showError(error.response.data.message);
+        console.error('Failed to send invite:', error);
+    } finally {
+        inviteLoading.value = false;
+    }
 };
 </script>
 
@@ -145,6 +170,20 @@ const goToDeleteAccount = () => {
                         </div>
                     </div>
 
+                    <!-- Invite a Friend -->
+                    <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
+                        @click="showInviteModal = true">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div class="text-ex-success">
+                                    <Icon name="send-2" size="2xl" />
+                                </div>
+                                <span class="dark:text-dark-ex-black3 text-ex-black3 text-lg">{{ $t('invite.title') }}</span>
+                            </div>
+                            <Icon name="arrow-right-3" class="text-ex-gray4" size="xl" />
+                        </div>
+                    </div>
+
                     <!-- Delete Account -->
                     <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
                         @click="goToDeleteAccount">
@@ -161,6 +200,47 @@ const goToDeleteAccount = () => {
                 </div>
 
             </ProfileLayout>
+
+            <!-- Invite User Modal -->
+            <BaseModal
+                :title="$t('invite.title')"
+                v-model:show="showInviteModal"
+            >
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="text-ex-gray4">
+                            <Icon name="send-2" size="2xl" />
+                        </div>
+                        <div class="dark:text-dark-ex-black3 text-ex-black3 text-lg">{{ $t('invite.subtitle') }}</div>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-ex-gray3 mb-2">{{ $t('invite.emailLabel') }}</label>
+                        <input
+                            v-model="inviteEmail"
+                            type="email"
+                            class="w-full rounded-xl border border-ex-gray5 dark:bg-dark-ex-white bg-white px-4 py-3 focus:outline-none focus:ring-2 focus:ring-ex-success"
+                            placeholder="friend@example.com"
+                        />
+                    </div>
+                    <div class="flex justify-end gap-3">
+                        <button
+                            type="button"
+                            class="px-4 py-2 rounded-xl border border-ex-gray5 text-ex-gray3"
+                            @click="showInviteModal = false"
+                        >
+                            {{ $t('common.cancel') }}
+                        </button>
+                        <button
+                            type="button"
+                            class="px-4 py-2 rounded-xl bg-ex-success text-white disabled:opacity-60"
+                            :disabled="inviteLoading || !inviteEmail"
+                            @click="sendInvite"
+                        >
+                            {{ inviteLoading ? $t('invite.sending') : $t('invite.send') }}
+                        </button>
+                    </div>
+                </div>
+            </BaseModal>
 
             <!-- Language Modal -->
             <LanguageModal

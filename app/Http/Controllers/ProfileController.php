@@ -191,13 +191,16 @@ class ProfileController extends Controller
                 ])->count(),
             ];
 
+        $name = $user->user_type === 'company' ? $user->company_name : $user->first_name . ' ' . $user->middle_name . ' ' . $user->last_name;
+
         return Inertia::render('Profile/Index', [
             'user' => [
                 'id' => $user->id,
-                'name' => $user->first_name ? $user->first_name . ' ' . $user->middle_name . ' ' . $user->last_name : $user->name,
+                'name' => $name,
                 'email' => $user->email,
                 'avatar' => $user->profile_image ? '/storage/' . $user->profile_image : $user->avatar,
                 'user_level' => $user->calculateUserLevel(),
+                'user_type' => $user->user_type,
                 'phone_verified' => $phoneVerification,
                 'address_status' => $addressStatus,
                 'bank_status' => $bankStatus,
@@ -233,6 +236,18 @@ class ProfileController extends Controller
                 'residencyCountry' => $user->residencyCountry,
                 'biometricVerification' => $user->verification && in_array($user->verification->verification_status, ['pending', 'rejected', 'approved']),
                 'profileImage' => $user->profile_image ? '/storage/' . $user->profile_image : $user->avatar ?? 'https://ui-avatars.com/api/?name=' . $user->name . '&background=22D15E',
+                // Company data
+                'userType' => $user->user_type ?? 'personal',
+                'companyName' => $user->company_name,
+                'registrationNumber' => $user->registration_number,
+                'vatNumber' => $user->vat_number,
+                'legalAddress' => $user->legal_address,
+                'operationalAddress' => $user->operational_address,
+                'countryOfIncorporation' => $user->country_of_incorporation,
+                'officialEmail' => $user->official_email,
+                'contactPhone' => $user->contact_phone,
+                'websiteUrl' => $user->website_url,
+                'companyLogo' => $user->company_logo ? '/storage/' . $user->company_logo : null,
             ],
             'nationalities' => \App\Models\Nationality::all(),
             'countries' => \App\Models\Country::active()->get(['id', 'name', 'country_code', 'flag_path']),
@@ -263,6 +278,17 @@ class ProfileController extends Controller
                     }
                 },
             ],
+            // Company fields
+            'company_name' => 'nullable|string|max:255',
+            'registration_number' => 'nullable|string|max:255',
+            'vat_number' => 'nullable|string|max:255',
+            'legal_address' => 'nullable|string|max:1000',
+            'operational_address' => 'nullable|string|max:1000',
+            'country_of_incorporation' => 'nullable|string|max:255',
+            'official_email' => 'nullable|email|max:255',
+            'contact_phone' => 'nullable|string|max:20',
+            'website_url' => 'nullable|url|max:500',
+            'company_logo' => 'nullable|string|max:500',
         ]);
 
         $updateData = [
@@ -273,7 +299,24 @@ class ProfileController extends Controller
             'gender' => $validated['gender'] ?? $user->gender,
             'nationality_id' => $validated['nationality_id'] ?? $user->nationality_id,
             'residency_country_id' => $validated['residency_country_id'] ?? $user->residency_country_id,
+            // Company fields
+            'company_name' => $validated['company_name'] ?? $user->company_name,
+            'registration_number' => $validated['registration_number'] ?? $user->registration_number,
+            'vat_number' => $validated['vat_number'] ?? $user->vat_number,
+            'legal_address' => $validated['legal_address'] ?? $user->legal_address,
+            'operational_address' => $validated['operational_address'] ?? $user->operational_address,
+            'country_of_incorporation' => $validated['country_of_incorporation'] ?? $user->country_of_incorporation,
+            'official_email' => $validated['official_email'] ?? $user->official_email,
+            'contact_phone' => $validated['contact_phone'] ?? $user->contact_phone,
+            'website_url' => $validated['website_url'] ?? $user->website_url,
+            'company_logo' => $validated['company_logo'] ?? $user->company_logo,
         ];
+
+        // Automatically detect and set user type based on provided data
+        $detectedUserType = $user->detectAndSetUserType($updateData);
+        if ($detectedUserType) {
+            $updateData['user_type'] = $detectedUserType;
+        }
 
         // Format date of birth if provided
         if (isset($validated['dateOfBirth'])) {
@@ -474,6 +517,8 @@ class ProfileController extends Controller
             'status' => $status,
             'verificationMethods' => $verificationData,
             'biometricVerified' => $verification->biometric_verified,
+            'userType' => $user->user_type,
+            'availableVerificationMethods' => $user->getAvailableVerificationMethods(),
         ]);
     }
 

@@ -27,6 +27,8 @@ export default {
         nationalityUpdateSuccess: "Rahvus on edukalt uuendatud",
         residencyUpdateSuccess: "Elukohamaa on edukalt uuendatud",
         profileImageUpdateSuccess: "Profiilipilt on edukalt uuendatud",
+        companyInfoUpdateSuccess: "Ettevõtte andmed on edukalt uuendatud",
+        companyLogoUpdateSuccess: "Ettevõtte logo on edukalt uuendatud",
         genericError: "Tekkis viga. Palun proovige uuesti.",
         sessionTerminated: "Sessioon lõpetati edukalt",
         passwordChanged: "Parool on edukalt muudetud",
@@ -98,7 +100,8 @@ export default {
     },
     profile: {
         title: "Profiil",
-        personalinformation: "Isiklik informatsioon",
+        personalInformationTab: "Isiklik informatsioon",
+        personalinformation: "Isiklik informatsioon / Ettevõtte andmed",
         personalInformationVerified: "Kinnitatud",
         personalInformationNotVerified: "Kinnitamata",
         personalInformationSet: "Määratud",
@@ -115,8 +118,9 @@ export default {
         notVerified: "Kinnitamata",
         notSet: "Määramata",
         set: "Määratud",
-        personalInformation: "Isiklik informatsioon",
+        personalInformation: "Isiklik informatsioon / Ettevõtte andmed",
         starter: "Algaja",
+        company: "Ettevõte",
         intermediate: "Kesktase",
         advanced: "Edasijõudnud",
         trustedMerchant: "Usaldusväärne kaupmees",
@@ -128,6 +132,17 @@ export default {
         nationality: "Rahvus",
         residencyCountry: "Elukohamaa",
         profileImage: "Profiilipilt",
+        companyInformation: "Ettevõtte andmed",
+        companyName: "Ettevõtte nimi",
+        registrationNumber: "Registreerimisnumber",
+        vatNumber: "KM number",
+        legalAddress: "Juriidiline aadress",
+        operationalAddress: "Tegevusaadress",
+        countryOfIncorporation: "Registreerimise riik",
+        officialEmail: "Ametlik e-posti aadress",
+        contactPhone: "Kontakttelefon",
+        websiteUrl: "Veebilehe URL",
+        companyLogo: "Ettevõtte logo",
         addressDetails: {
             recipient: "Saaja nimi",
             phone: "Saaja telefon",
@@ -197,6 +212,31 @@ export default {
         residencyModal: {
             title: "Elukohamaa",
             description: "Sisesta oma elukohamaa."
+        },
+        companyModal: {
+            title: "Ettevõtte andmed",
+            companyName: "Ettevõtte nimi",
+            companyNameDescription: "Sisestage juriidiline nimi nagu see on registreeritud teie riigis",
+            registrationNumber: "Registreerimisnumber",
+            registrationNumberDescription: "Ettevõtte registrikood või äriregistreerimise number",
+            vatNumber: "KM number",
+            vatNumberDescription: "Käibemaksu number (kui kohaldub)",
+            legalAddress: "Juriidiline aadress",
+            legalAddressDescription: "Registreeritud kontori aadress",
+            operationalAddress: "Tegevusaadress",
+            operationalAddressDescription: "Äritegevuse aadress (kui erineb juriidilisest aadressist)",
+            countryOfIncorporation: "Registreerimise riik",
+            countryOfIncorporationDescription: "Riik, kus ettevõte on registreeritud",
+            officialEmail: "Ametlik e-posti aadress",
+            officialEmailDescription: "Peamine e-posti aadress ettevõtte suhtluseks",
+            contactPhone: "Kontakttelefon",
+            contactPhoneDescription: "Peamine äritelefon",
+            websiteUrl: "Veebilehe URL (kui on)",
+            websiteUrlDescription: "Ettevõtte veebileht (valikuline, kuid soovitatav)",
+            companyLogo: "Ettevõtte logo",
+            companyLogoDescription: "Laadige üles oma ettevõtte logo (valikuline)",
+            save: "Salvesta ettevõtte andmed",
+            cancel: "Tühista"
         },
         support: "Tugi",
         verificationSuccess: {
@@ -613,6 +653,10 @@ export default {
     verification: {
         title: "Kinnitamine",
         description: "Kõigi funktsioonide avamiseks viige kinnitamine lõpule",
+        companyNotice: {
+            title: "Ettevõtte kinnitamine",
+            description: "Ettevõtte kontona saate kinnitada ainult oma ID-kaardiga. Teised kinnitamise meetodid ei ole ärikontodele saadaval."
+        },
         methods: {
             passport: "Pass",
             nationalId: "ID-kaart",
@@ -661,10 +705,13 @@ export default {
             description: "Teie kinnitust töödeldakse. See võtab tavaliselt 24-48 tundi. Teavitame teid, kui see on valmis."
         },
         personalInfoRequired: "Isikliku teabe täitmine on nõutav",
+        companyInfoRequired: "Ettevõtte teabe täitmine on nõutav",
         cannotAccess: "Te ei saa juurdepääsu kinnitamisele",
         personalInfoMessage: "Kinnitamise funktsioonidele juurdepääsuks peate esmalt täitma oma isikliku teabe.",
-        pleaseCompleteFirst: "Palun täitke esmalt oma isiklik teave.",
-        completePersonalInfo: "Täitke isiklik teave"
+        companyInfoMessage: "Kinnitamise funktsioonidele juurdepääsuks peate esmalt täitma oma ettevõtte teabe.",
+        pleaseCompleteFirst: "Palun täitke esmalt oma teave.",
+        completePersonalInfo: "Täitke isiklik teave",
+        completeCompanyInfo: "Täitke ettevõtte teave"
     },
     bank: {
         title: "Pank",
@@ -677,6 +724,10 @@ export default {
         additionalInfo: "Lisainformatsioon",
         country: "Riik",
         logo: "Logo",
+        companyBankAccount: "Ettevõtte pangakonto nimi",
+        companyBankName: "Panga nimi",
+        companyCountry: "Pangakonto riik",
+        companyIBAN: "Ettevõtte IBAN",
         withdrawalNote: "Võtame raha välja ainult kontodele, mis kuuluvad teile, mitte kellelegi teisele.",
         loading: "Pangakontode laadimine...",
         noAccounts: "Pangakontosid pole veel lisatud.",
@@ -1944,7 +1995,7 @@ export default {
         },
         profile: {
             personal: {
-                title: "Isiklik informatsioon",
+                title: "Isiklik informatsioon / Ettevõtte andmed",
                 description: "Täitke oma profiil isiklike andmetega. Kinnitatud teave suurendab teie tehingupiiranguid."
             },
             verification: {
@@ -2004,5 +2055,13 @@ export default {
     twoFactorVerification: "Kaheastmeline kinnitamine",
     enterCodeSentTo: "Sisesta 6-kohaline kood, mis saadeti aadressile",
     codeExpiresIn: "Kood aegub",
-    resendCodeIn: "Saada kood uuesti"
+    resendCodeIn: "Saada kood uuesti",
+    invite: {
+        title: "Kutsu sõber",
+        subtitle: "Saada kutse liituda SafePocketiga",
+        emailLabel: "Sõbra e-post",
+        send: "Saada kutse",
+        sending: "Saatmine...",
+        success: "Kutse saadetud edukalt"
+    }
 };

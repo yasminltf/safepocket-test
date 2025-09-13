@@ -27,6 +27,8 @@ export default {
         nationalityUpdateSuccess: "Pilietybė sėkmingai atnaujinta",
         residencyUpdateSuccess: "Gyvenamosios vietos šalis sėkmingai atnaujinta",
         profileImageUpdateSuccess: "Profilio nuotrauka sėkmingai atnaujinta",
+        companyInfoUpdateSuccess: "Įmonės informacija sėkmingai atnaujinta",
+        companyLogoUpdateSuccess: "Įmonės logotipas sėkmingai atnaujintas",
         genericError: "Įvyko klaida. Prašome pabandyti dar kartą.",
         sessionTerminated: "Sesija sėkmingai nutraukta",
         passwordChanged: "Slaptažodis sėkmingai pakeistas",
@@ -98,7 +100,8 @@ export default {
     },
     profile: {
         title: "Profilis",
-        personalinformation: "Asmeninė informacija",
+        personalInformationTab: "Asmeninė informacija",
+        personalinformation: "Asmeninė informacija / Įmonės informacija",
         personalInformationVerified: "Patvirtinta",
         personalInformationNotVerified: "Nepatvirtinta",
         personalInformationSet: "Nustatyta",
@@ -115,8 +118,9 @@ export default {
         notVerified: "Nepatvirtinta",
         notSet: "Nenustatyta",
         set: "Nustatyta",
-        personalInformation: "Asmeninė informacija",
+        personalInformation: "Asmeninė informacija / Įmonės informacija",
         starter: "Pradedantysis",
+        company: "Įmonė",
         intermediate: "Vidutinis",
         advanced: "Pažengęs",
         trustedMerchant: "Patikimas prekybininkas",
@@ -128,6 +132,17 @@ export default {
         nationality: "Pilietybė",
         residencyCountry: "Gyvenamosios vietos šalis",
         profileImage: "Profilio nuotrauka",
+        companyInformation: "Įmonės informacija",
+        companyName: "Įmonės pavadinimas",
+        registrationNumber: "Registracijos numeris",
+        vatNumber: "PVM numeris",
+        legalAddress: "Juridinis adresas",
+        operationalAddress: "Veiklos adresas",
+        countryOfIncorporation: "Registracijos šalis",
+        officialEmail: "Oficialus el. paštas",
+        contactPhone: "Kontaktinis telefonas",
+        websiteUrl: "Svetainės URL (jei yra)",
+        companyLogo: "Įmonės logotipas",
         addressDetails: {
             recipient: "Gavėjo vardas",
             phone: "Gavėjo telefonas",
@@ -197,6 +212,31 @@ export default {
         residencyModal: {
             title: "Gyvenamosios vietos šalis",
             description: "Prašome pasirinkti savo gyvenamosios vietos šalį."
+        },
+        companyModal: {
+            title: "Įmonės informacija",
+            companyName: "Įmonės pavadinimas",
+            companyNameDescription: "Įveskite juridinį pavadinimą, kaip jis užregistruotas jūsų šalyje",
+            registrationNumber: "Registracijos numeris",
+            registrationNumberDescription: "Įmonės registracijos kodas arba verslo registracijos numeris",
+            vatNumber: "PVM numeris",
+            vatNumberDescription: "Pridėtinės vertės mokesčio numeris (jei taikomas)",
+            legalAddress: "Juridinis adresas",
+            legalAddressDescription: "Registruoto biuro adresas",
+            operationalAddress: "Veiklos adresas",
+            operationalAddressDescription: "Verslo veiklos adresas (jei skiriasi nuo juridinio adreso)",
+            countryOfIncorporation: "Registracijos šalis",
+            countryOfIncorporationDescription: "Šalis, kurioje įmonė užregistruota",
+            officialEmail: "Oficialus el. paštas",
+            officialEmailDescription: "Pagrindinis el. paštas įmonės bendravimui",
+            contactPhone: "Kontaktinis telefonas",
+            contactPhoneDescription: "Pagrindinis verslo telefonas",
+            websiteUrl: "Svetainės URL",
+            websiteUrlDescription: "Įmonės svetainė (neprivaloma, bet rekomenduojama)",
+            companyLogo: "Įmonės logotipas",
+            companyLogoDescription: "Įkelkite savo įmonės logotipą (neprivaloma)",
+            save: "Išsaugoti įmonės informaciją",
+            cancel: "Atšaukti"
         },
         support: "Pagalba",
         verificationSuccess: {
@@ -623,6 +663,10 @@ export default {
     verification: {
         title: "Patvirtinimas",
         description: "Užbaikite patvirtinimą, kad atrakintumėte visas funkcijas",
+        companyNotice: {
+            title: "Įmonės patvirtinimas",
+            description: "Kaip įmonės paskyra, galite patvirtinti tik su savo asmens tapatybės kortele. Kiti patvirtinimo metodai nėra prieinami verslo paskyrų."
+        },
         methods: {
             passport: "Pasas",
             nationalId: "Asmens tapatybės kortelė",
@@ -671,10 +715,13 @@ export default {
             description: "Jūsų patvirtinimas yra apdorojamas. Tai paprastai trunka 24-48 valandas. Mes jus informuosime, kai bus baigta."
         },
         personalInfoRequired: "Reikalinga asmeninė informacija",
+        companyInfoRequired: "Reikalinga įmonės informacija",
         cannotAccess: "Jūs negalite pasiekti patvirtinimo",
         personalInfoMessage: "Norėdami pasiekti patvirtinimo funkcijas, pirmiausia turite užpildyti savo asmeninę informaciją.",
-        pleaseCompleteFirst: "Pirmiausia užpildykite savo asmeninę informaciją.",
-        completePersonalInfo: "Užpildyti asmeninę informaciją"
+        companyInfoMessage: "Norėdami pasiekti patvirtinimo funkcijas, pirmiausia turite užpildyti savo įmonės informaciją.",
+        pleaseCompleteFirst: "Pirmiausia užpildykite savo informaciją.",
+        completePersonalInfo: "Užpildyti asmeninę informaciją",
+        completeCompanyInfo: "Užpildyti įmonės informaciją"
     },
     bank: {
         title: "Bankas",
@@ -687,6 +734,10 @@ export default {
         additionalInfo: "Papildoma informacija",
         country: "Šalis",
         logo: "Logotipas",
+        companyBankAccount: "Įmonės banko sąskaitos pavadinimas",
+        companyBankName: "Banko pavadinimas",
+        companyCountry: "Banko sąskaitos šalis",
+        companyIBAN: "Įmonės IBAN",
         withdrawalNote: "Mes išimsime pinigus tik į sąskaitas, kurios priklauso jums, o ne kam nors kitam.",
         loading: "Kraunamos banko sąskaitos...",
         noAccounts: "Dar nepridėta jokių banko sąskaitų.",
@@ -1889,7 +1940,7 @@ export default {
         },
         profile: {
             personal: {
-                title: "Asmeninė informacija",
+                title: "Asmeninė informacija / Įmonės informacija",
                 description: "Užpildykite savo profilį asmeniniais duomenimis. Patvirtinta informacija padidina jūsų sandorių limitus."
             },
             verification: {
@@ -1945,5 +1996,13 @@ export default {
         usageFor: "Naudojimas kodui",
         noUsageForCode: "Nerasta šio kodo naudojimo",
         transaction: "Sandoris"
+    },
+    invite: {
+        title: "Pakviesti draugą",
+        subtitle: "Siųskite kvietimą prisijungti prie SafePocket",
+        emailLabel: "Draugo el. paštas",
+        send: "Siųsti kvietimą",
+        sending: "Siunčiama...",
+        success: "Kvietimas sėkmingai išsiųstas"
     }
 };

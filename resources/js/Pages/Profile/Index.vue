@@ -341,6 +341,7 @@ const handleVerificationClick = () => {
         <VerificationSuccess
             v-model:show="showVerificationSuccess"
             :user-level="user.user_level"
+            :user-type="user.user_type"
         />
     </AppLayout>
 </template>

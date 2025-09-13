@@ -27,6 +27,8 @@ export default {
         nationalityUpdateSuccess: 'Национальность успешно обновлена',
         residencyUpdateSuccess: 'Страна проживания успешно обновлена',
         profileImageUpdateSuccess: 'Изображение профиля успешно обновлено',
+        companyInfoUpdateSuccess: 'Информация о компании успешно обновлена',
+        companyLogoUpdateSuccess: 'Логотип компании успешно обновлен',
         genericError: 'Произошла ошибка. Пожалуйста, попробуйте еще раз.',
         sessionTerminated: 'Сессия успешно завершена',
         passwordChanged: 'Пароль успешно изменен',
@@ -98,7 +100,8 @@ export default {
     },
     profile: {
         title: 'Профиль',
-        personalinformation: 'Личная информация',
+        personalInformationTab: 'Личная информация',
+        personalinformation: 'Личная информация / Информация о компании',
         personalInformationVerified: 'Подтверждено',
         personalInformationNotVerified: 'Не подтверждено',
         personalInformationSet: 'Установлено',
@@ -115,8 +118,9 @@ export default {
         notVerified: 'Не подтверждено',
         notSet: 'Не установлено',
         set: 'Установлено',
-        personalInformation: 'Личная информация',
+        personalInformation: 'Личная информация / Информация о компании',
         starter: 'Начальный',
+        company: 'Компания',
         intermediate: 'Средний',
         advanced: 'Продвинутый',
         trustedMerchant: 'Проверенный продавец',
@@ -128,6 +132,17 @@ export default {
         nationality: 'Национальность',
         residencyCountry: 'Страна проживания',
         profileImage: 'Изображение профиля',
+        companyInformation: 'Информация о компании',
+        companyName: 'Название компании',
+        registrationNumber: 'Регистрационный номер',
+        vatNumber: 'НДС номер',
+        legalAddress: 'Юридический адрес',
+        operationalAddress: 'Операционный адрес',
+        countryOfIncorporation: 'Страна регистрации',
+        officialEmail: 'Официальный email',
+        contactPhone: 'Контактный телефон',
+        websiteUrl: 'URL веб-сайта (если есть)',
+        companyLogo: 'Логотип компании',
         addressDetails: {
             recipient: "Имя получателя",
             phone: "Телефон получателя",
@@ -197,6 +212,31 @@ export default {
         residencyModal: {
             title: 'Страна проживания',
             description: 'Пожалуйста, выберите вашу страну проживания.'
+        },
+        companyModal: {
+            title: 'Информация о компании',
+            companyName: 'Название компании',
+            companyNameDescription: 'Введите юридическое название, зарегистрированное в вашей стране',
+            registrationNumber: 'Регистрационный номер',
+            registrationNumberDescription: 'Код регистрации компании или номер регистрации бизнеса',
+            vatNumber: 'НДС номер',
+            vatNumberDescription: 'Номер налога на добавленную стоимость (если применимо)',
+            legalAddress: 'Юридический адрес',
+            legalAddressDescription: 'Адрес зарегистрированного офиса',
+            operationalAddress: 'Операционный адрес',
+            operationalAddressDescription: 'Адрес ведения бизнеса (если отличается от юридического адреса)',
+            countryOfIncorporation: 'Страна регистрации',
+            countryOfIncorporationDescription: 'Страна, где зарегистрирована компания',
+            officialEmail: 'Официальный email',
+            officialEmailDescription: 'Основной email для корпоративной связи',
+            contactPhone: 'Контактный телефон',
+            contactPhoneDescription: 'Основной бизнес-телефон',
+            websiteUrl: 'URL веб-сайта',
+            websiteUrlDescription: 'Веб-сайт компании (необязательно, но рекомендуется)',
+            companyLogo: 'Логотип компании',
+            companyLogoDescription: 'Загрузите логотип вашей компании (необязательно)',
+            save: 'Сохранить информацию о компании',
+            cancel: 'Отмена'
         },
         support: 'Поддержка',
     },
@@ -607,6 +647,10 @@ export default {
     verification: {
         title: 'Верификация',
         description: 'Завершите верификацию, чтобы разблокировать все функции',
+        companyNotice: {
+            title: 'Верификация компании',
+            description: 'Как корпоративный аккаунт, вы можете верифицироваться только с помощью национального удостоверения личности. Другие методы верификации недоступны для бизнес-аккаунтов.'
+        },
         methods: {
             passport: 'Паспорт',
             nationalId: 'Национальное удостоверение личности',
@@ -655,10 +699,13 @@ export default {
             description: 'Ваша верификация обрабатывается. Обычно это занимает 24-48 часов. Мы уведомим вас, как только она будет завершена.'
         },
         personalInfoRequired: 'Требуется личная информация',
+        companyInfoRequired: 'Требуется информация о компании',
         cannotAccess: 'Вы не можете получить доступ к верификации',
         personalInfoMessage: 'Для доступа к функциям верификации вы должны сначала заполнить свою личную информацию.',
-        pleaseCompleteFirst: 'Пожалуйста, сначала заполните свою личную информацию.',
-        completePersonalInfo: 'Заполнить личную информацию'
+        companyInfoMessage: 'Для доступа к функциям верификации вы должны сначала заполнить информацию о своей компании.',
+        pleaseCompleteFirst: 'Пожалуйста, сначала заполните свою информацию.',
+        completePersonalInfo: 'Заполнить личную информацию',
+        completeCompanyInfo: 'Заполнить информацию о компании'
     },
     bank: {
         title: 'Банк',
@@ -671,6 +718,9 @@ export default {
         additionalInfo: 'Дополнительная информация',
         country: 'Страна',
         logo: 'Логотип',
+        companyBankAccount: 'Банковский счет компании (IBAN)',
+        companyBankName: 'Название банка',
+        companyCountry: 'Страна банковского счета',
         withdrawalNote: 'Мы будем выводить деньги только на счета, принадлежащие вам, а не кому-то другому.',
         loading: 'Загрузка банковских счетов...',
         noAccounts: 'Банковские счета еще не добавлены.',
@@ -1895,7 +1945,7 @@ export default {
         },
         profile: {
             personal: {
-                title: "Личная информация",
+                title: "Личная информация / Информация о компании",
                 description: "Заполните ваш профиль личными данными. Подтвержденная информация увеличивает ваши лимиты транзакций."
             },
             verification: {
@@ -1969,5 +2019,13 @@ export default {
             unlimitedTransactions: "Неограниченное количество открытых транзакций",
             noAmountLimit: "Нет ограничения на сумму транзакции"
         }
+    },
+    invite: {
+        title: "Пригласить друга",
+        subtitle: "Отправьте приглашение присоединиться к SafePocket",
+        emailLabel: "Email друга",
+        send: "Отправить приглашение",
+        sending: "Отправка...",
+        success: "Приглашение успешно отправлено"
     }
 };

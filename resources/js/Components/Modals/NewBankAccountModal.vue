@@ -9,6 +9,10 @@ const props = defineProps({
     userFullName: {
         type: String,
         default: ''
+    },
+    userType: {
+        type: String,
+        default: 'personal'
     }
 });
 
@@ -58,22 +62,22 @@ const save = () => {
             <Dropdown
                 v-model="formData.country"
                 :options="countries"
-                :label="$t('bank.country')"
-                :placeholder="$t('bank.country')"
+                :label="userType === 'company' ? $t('bank.companyCountry') : $t('bank.country')"
+                :placeholder="userType === 'company' ? $t('bank.companyCountry') : $t('bank.country')"
                 icon="global"
             />
 
             <TextInput
                 v-model="formData.bankName"
-                :label="$t('bank.bank')"
-                :placeholder="$t('bank.bank')"
+                :label="userType === 'company' ? $t('bank.companyBankName') : $t('bank.bank')"
+                :placeholder="userType === 'company' ? $t('bank.companyBankName') : $t('bank.bank')"
                 icon="bank"
             />
 
             <TextInput
                 v-model="formData.accountName"
-                :label="$t('bank.name')"
-                :placeholder="$t('bank.name')"
+                :label="userType === 'company' ? $t('bank.companyBankAccount') : $t('bank.name')"
+                :placeholder="userType === 'company' ? $t('bank.companyBankAccount') : $t('bank.name')"
                 icon="Profile-3"
                 :disabled="true"
             />
@@ -87,8 +91,8 @@ const save = () => {
 
             <TextInput
                 v-model="formData.iban"
-                :label="$t('bank.iban')"
-                :placeholder="$t('bank.iban')"
+                :label="userType === 'company' ? $t('bank.companyIBAN') : $t('bank.iban')"
+                :placeholder="userType === 'company' ? $t('bank.companyIBAN') : $t('bank.iban')"
                 icon="code"
             />
 

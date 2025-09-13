@@ -16,6 +16,7 @@ class Notification extends Model
         'title',
         'message',
         'icon',
+        'target_link',
         'action_buttons',
         'metadata',
         'read_at',

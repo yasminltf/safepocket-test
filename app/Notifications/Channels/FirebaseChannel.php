@@ -2,6 +2,7 @@
 
 namespace App\Notifications\Channels;
 
+use App\Models\FcmToken;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Log;
 use Kreait\Firebase\Factory;
@@ -31,15 +32,29 @@ class FirebaseChannel
             $message = [
                 'notification' => [
                     'title' => $payload['title'],
-                    'body'  => $payload['body']
+                    'body'  => $payload['body'],
                 ],
                 'token'        => $token,
+                'data'         => [
+                    'link' => $payload['data']['link'] ?? null,
+                ],
+                'webpush'      => [
+                    'fcm_options' => [
+                        'link' => $payload['data']['link'] ?? null,
+                    ],
+                ],
             ];
+            Log::info(json_encode($message));
             try {
 
                 $messaging->send($message);
+            } catch (\Kreait\Firebase\Exception\Messaging\NotFound $e) {
+//
+//                // DeActive Invalid Token's
+                FcmToken::query()->where('token', $token)->first()->update([
+                    'is_active' => false
+                ]);
             } catch (\Throwable $e) {
-
                 Log::error("Error During Send FCM Notification : " . $e->getMessage());
             }
         }

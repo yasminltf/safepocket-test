@@ -12,6 +12,15 @@ import NationalityModal from '@/Components/Modals/NationalityModal.vue';
 import ResidencyModal from '@/Components/Modals/ResidencyModal.vue';
 import OtpVerificationModal from '@/Components/Modals/OtpVerificationModal.vue';
 import ProfileImageModal from '@/Components/Modals/ProfileImageModal.vue';
+import CompanyNameModal from '@/Components/Modals/CompanyNameModal.vue';
+import RegistrationNumberModal from '@/Components/Modals/RegistrationNumberModal.vue';
+import VatNumberModal from '@/Components/Modals/VatNumberModal.vue';
+import LegalAddressModal from '@/Components/Modals/LegalAddressModal.vue';
+import OperationalAddressModal from '@/Components/Modals/OperationalAddressModal.vue';
+import CountryOfIncorporationModal from '@/Components/Modals/CountryOfIncorporationModal.vue';
+import OfficialEmailModal from '@/Components/Modals/OfficialEmailModal.vue';
+import ContactPhoneModal from '@/Components/Modals/ContactPhoneModal.vue';
+import WebsiteUrlModal from '@/Components/Modals/WebsiteUrlModal.vue';
 import { useI18n } from 'vue-i18n';
 import { useToast } from '@/composables/useToast';
 import axios from 'axios';
@@ -41,6 +50,26 @@ const showNationalityModal = ref(false);
 const showResidencyModal = ref(false);
 const showOtpModal = ref(false);
 const showProfileImageModal = ref(false);
+const showCompanyNameModal = ref(false);
+const showRegistrationNumberModal = ref(false);
+const showVatNumberModal = ref(false);
+const showLegalAddressModal = ref(false);
+const showOperationalAddressModal = ref(false);
+const showCountryOfIncorporationModal = ref(false);
+const showOfficialEmailModal = ref(false);
+const showContactPhoneModal = ref(false);
+const showWebsiteUrlModal = ref(false);
+const activeTab = ref('personal');
+
+// Auto-select tab based on user type
+onMounted(() => {
+    if (props.userData.userType === 'company') {
+        activeTab.value = 'company';
+    } else if (props.userData.userType === 'personal') {
+        activeTab.value = 'personal';
+    }
+    // If userType is null, keep default 'personal' tab
+});
 
 const userData = ref({
     email: props.userData.email || '',
@@ -58,7 +87,18 @@ const userData = ref({
     nationality: props.userData.nationality || null,
     residencyCountry: props.userData.residencyCountry || null,
     profileImage: props.userData.profileImage || '',
-    biometricVerification: props.userData.biometricVerification || false
+    biometricVerification: props.userData.biometricVerification || false,
+    userType: props.userData.userType || 'personal',
+    companyName: props.userData.companyName || '',
+    registrationNumber: props.userData.registrationNumber || '',
+    vatNumber: props.userData.vatNumber || '',
+    legalAddress: props.userData.legalAddress || '',
+    operationalAddress: props.userData.operationalAddress || '',
+    countryOfIncorporation: props.userData.countryOfIncorporation || '',
+    officialEmail: props.userData.officialEmail || '',
+    contactPhone: props.userData.contactPhone || '',
+    websiteUrl: props.userData.websiteUrl || '',
+    companyLogo: props.userData.companyLogo || ''
 });
 
 // Loading and error states
@@ -80,6 +120,8 @@ const saveName = (data) => {
             userData.value.firstName = data.firstName;
             userData.value.middleName = data.middleName;
             userData.value.lastName = data.lastName;
+            userData.value.userType = 'personal';
+            activeTab.value = 'personal'; // Switch to personal tab
             showSuccess(t('toast.nameUpdateSuccess'));
             isLoading.value = false;
             showNameModal.value = false;
@@ -134,6 +176,8 @@ const verifyPhoneNumber = (otp) => {
     }).then((response) => {
         userData.value.phoneNumber = pendingPhoneData.value.phoneNumber;
         userData.value.countryCode = pendingPhoneData.value.countryCode;
+        userData.value.userType = 'personal';
+        activeTab.value = 'personal'; // Switch to personal tab
         pendingPhoneData.value = null;
         isLoading.value = false;
         showOtpModal.value = false;
@@ -244,6 +288,8 @@ const saveDateOfBirth = (data) => {
         preserveScroll: true,
         onSuccess: () => {
             userData.value.dateOfBirth = data;
+            userData.value.userType = 'personal';
+            activeTab.value = 'personal'; // Switch to personal tab
             isLoading.value = false;
             showDateOfBirthModal.value = false;
             showSuccess(t('toast.dobUpdateSuccess'));
@@ -265,6 +311,8 @@ const saveGender = (data) => {
         preserveScroll: true,
         onSuccess: () => {
             userData.value.gender = data.gender;
+            userData.value.userType = 'personal';
+            activeTab.value = 'personal'; // Switch to personal tab
             isLoading.value = false;
             showGenderModal.value = false;
             showSuccess(t('toast.genderUpdateSuccess'));
@@ -287,13 +335,15 @@ const saveNationality = (data) => {
         onSuccess: (page) => {
             // Find the nationality object and update userData immediately
             const nationality = props.nationalities.find(n => n.id === data.nationality_id);
-            
+
             // Update userData with new nationality
             userData.value = {
                 ...userData.value,
-                nationality: nationality
+                nationality: nationality,
+                userType: 'personal'
             };
-            
+            activeTab.value = 'personal'; // Switch to personal tab
+
             // Use nextTick to ensure DOM updates
             nextTick(() => {
                 isLoading.value = false;
@@ -319,13 +369,15 @@ const saveResidency = (data) => {
         onSuccess: () => {
             // Find the country object and update userData
             const country = props.countries.find(c => c.id === data.residency_country_id);
-            
+
             // Update userData with new residency country
             userData.value = {
                 ...userData.value,
-                residencyCountry: country
+                residencyCountry: country,
+                userType: 'personal'
             };
-            
+            activeTab.value = 'personal'; // Switch to personal tab
+
             isLoading.value = false;
             showResidencyModal.value = false;
             showSuccess(t('toast.residencyUpdateSuccess'));
@@ -378,6 +430,205 @@ const updateProfileImage = (file) => {
     });
 };
 
+const saveCompanyName = (data) => {
+    isLoading.value = true;
+
+    router.post(route('profile.update-personal-info'), {
+        company_name: data.companyName
+    }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            userData.value.companyName = data.companyName;
+            userData.value.userType = 'company';
+            activeTab.value = 'company'; // Switch to company tab
+            isLoading.value = false;
+            showCompanyNameModal.value = false;
+            showSuccess(t('toast.companyInfoUpdateSuccess'));
+        },
+        onError: (errors) => {
+            console.error('Error updating company name:', errors);
+            isLoading.value = false;
+            showError(t('toast.genericError'));
+        }
+    });
+};
+
+const saveRegistrationNumber = (data) => {
+    isLoading.value = true;
+
+    router.post(route('profile.update-personal-info'), {
+        registration_number: data.registrationNumber
+    }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            userData.value.registrationNumber = data.registrationNumber;
+            userData.value.userType = 'company';
+            isLoading.value = false;
+            showRegistrationNumberModal.value = false;
+            showSuccess(t('toast.companyInfoUpdateSuccess'));
+        },
+        onError: (errors) => {
+            console.error('Error updating registration number:', errors);
+            isLoading.value = false;
+            showError(t('toast.genericError'));
+        }
+    });
+};
+
+const saveVatNumber = (data) => {
+    isLoading.value = true;
+
+    router.post(route('profile.update-personal-info'), {
+        vat_number: data.vatNumber
+    }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            userData.value.vatNumber = data.vatNumber;
+            userData.value.userType = 'company';
+            isLoading.value = false;
+            showVatNumberModal.value = false;
+            showSuccess(t('toast.companyInfoUpdateSuccess'));
+        },
+        onError: (errors) => {
+            console.error('Error updating VAT number:', errors);
+            isLoading.value = false;
+            showError(t('toast.genericError'));
+        }
+    });
+};
+
+const saveLegalAddress = (data) => {
+    isLoading.value = true;
+
+    router.post(route('profile.update-personal-info'), {
+        legal_address: data.legalAddress
+    }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            userData.value.legalAddress = data.legalAddress;
+            userData.value.userType = 'company';
+            isLoading.value = false;
+            showLegalAddressModal.value = false;
+            showSuccess(t('toast.companyInfoUpdateSuccess'));
+        },
+        onError: (errors) => {
+            console.error('Error updating legal address:', errors);
+            isLoading.value = false;
+            showError(t('toast.genericError'));
+        }
+    });
+};
+
+const saveOperationalAddress = (data) => {
+    isLoading.value = true;
+
+    router.post(route('profile.update-personal-info'), {
+        operational_address: data.operationalAddress
+    }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            userData.value.operationalAddress = data.operationalAddress;
+            userData.value.userType = 'company';
+            isLoading.value = false;
+            showOperationalAddressModal.value = false;
+            showSuccess(t('toast.companyInfoUpdateSuccess'));
+        },
+        onError: (errors) => {
+            console.error('Error updating operational address:', errors);
+            isLoading.value = false;
+            showError(t('toast.genericError'));
+        }
+    });
+};
+
+const saveCountryOfIncorporation = (data) => {
+    isLoading.value = true;
+
+    router.post(route('profile.update-personal-info'), {
+        country_of_incorporation: data.countryOfIncorporation
+    }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            userData.value.countryOfIncorporation = data.countryOfIncorporation;
+            userData.value.userType = 'company';
+            isLoading.value = false;
+            showCountryOfIncorporationModal.value = false;
+            showSuccess(t('toast.companyInfoUpdateSuccess'));
+        },
+        onError: (errors) => {
+            console.error('Error updating country of incorporation:', errors);
+            isLoading.value = false;
+            showError(t('toast.genericError'));
+        }
+    });
+};
+
+const saveOfficialEmail = (data) => {
+    isLoading.value = true;
+
+    router.post(route('profile.update-personal-info'), {
+        official_email: data.officialEmail
+    }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            userData.value.officialEmail = data.officialEmail;
+            userData.value.userType = 'company';
+            isLoading.value = false;
+            showOfficialEmailModal.value = false;
+            showSuccess(t('toast.companyInfoUpdateSuccess'));
+        },
+        onError: (errors) => {
+            console.error('Error updating official email:', errors);
+            isLoading.value = false;
+            showError(t('toast.genericError'));
+        }
+    });
+};
+
+const saveContactPhone = (data) => {
+    isLoading.value = true;
+
+    router.post(route('profile.update-personal-info'), {
+        contact_phone: data.contactPhone
+    }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            userData.value.contactPhone = data.contactPhone;
+            userData.value.userType = 'company';
+            isLoading.value = false;
+            showContactPhoneModal.value = false;
+            showSuccess(t('toast.companyInfoUpdateSuccess'));
+        },
+        onError: (errors) => {
+            console.error('Error updating contact phone:', errors);
+            isLoading.value = false;
+            showError(t('toast.genericError'));
+        }
+    });
+};
+
+const saveWebsiteUrl = (data) => {
+    isLoading.value = true;
+
+    router.post(route('profile.update-personal-info'), {
+        website_url: data.websiteUrl
+    }, {
+        preserveScroll: true,
+        onSuccess: () => {
+            userData.value.websiteUrl = data.websiteUrl;
+            userData.value.userType = 'company';
+            isLoading.value = false;
+            showWebsiteUrlModal.value = false;
+            showSuccess(t('toast.companyInfoUpdateSuccess'));
+        },
+        onError: (errors) => {
+            console.error('Error updating website URL:', errors);
+            isLoading.value = false;
+            showError(t('toast.genericError'));
+        }
+    });
+};
+
 const getFullName = () => {
     if (!userData.value.firstName && !userData.value.middleName && !userData.value.lastName) {
         return t('profile.notSet');
@@ -407,31 +658,104 @@ const getFormattedResidencyCountry = () => {
     if (!userData.value.residencyCountry) return t('profile.notSet');
     return userData.value.residencyCountry.name;
 };
+
+const getFormattedCompanyName = () => {
+    if (!userData.value.companyName) return t('profile.notSet');
+    return userData.value.companyName;
+};
+
+const getFormattedRegistrationNumber = () => {
+    if (!userData.value.registrationNumber) return t('profile.notSet');
+    return userData.value.registrationNumber;
+};
+
+const getFormattedVatNumber = () => {
+    if (!userData.value.vatNumber) return t('profile.notSet');
+    return userData.value.vatNumber;
+};
+
+const getFormattedLegalAddress = () => {
+    if (!userData.value.legalAddress) return t('profile.notSet');
+    return userData.value.legalAddress;
+};
+
+const getFormattedOperationalAddress = () => {
+    if (!userData.value.operationalAddress) return t('profile.notSet');
+    return userData.value.operationalAddress;
+};
+
+const getFormattedCountryOfIncorporation = () => {
+    if (!userData.value.countryOfIncorporation) return t('profile.notSet');
+    return userData.value.countryOfIncorporation;
+};
+
+const getFormattedOfficialEmail = () => {
+    if (!userData.value.officialEmail) return t('profile.notSet');
+    return userData.value.officialEmail;
+};
+
+const getFormattedContactPhone = () => {
+    if (!userData.value.contactPhone) return t('profile.notSet');
+    return userData.value.contactPhone;
+};
+
+const getFormattedWebsiteUrl = () => {
+    if (!userData.value.websiteUrl) return t('profile.notSet');
+    return userData.value.websiteUrl;
+};
 </script>
 
 <template>
     <AppLayout :hide-bottom-nav="true">
         <ProfileLayout :title="t('profile.personalinformation')">
-            <!-- Email -->
-            <div class="bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center">
-                <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
-                    <Icon name="Message-3" size="2xl" />
-                </div>
-                <div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.email') }}</div>
-                    <div class="text-ex-black1 dark:text-dark-ex-black1">{{ userData.email }}</div>
-                </div>
+            <!-- Tab Navigation -->
+            <div class="flex bg-ex-gray2 dark:bg-dark-ex-gray2 rounded-xl p-1 mb-6">
+                <button
+                    @click="activeTab = 'personal'"
+                    :class="[
+                        'flex-1 py-3 px-4 rounded-lg text-sm font-bold transition-all',
+                        activeTab === 'personal'
+                            ? 'bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1'
+                            : 'text-ex-gray4 dark:text-dark-ex-gray4'
+                    ]"
+                >
+                    {{ t('profile.personalInformationTab') }}
+                </button>
+                <button
+                    @click="activeTab = 'company'"
+                    :class="[
+                        'flex-1 py-3 px-4 rounded-lg text-sm font-bold transition-all',
+                        activeTab === 'company'
+                            ? 'bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1'
+                            : 'text-ex-gray4 dark:text-dark-ex-gray4'
+                    ]"
+                >
+                    {{ t('profile.companyInformation') }}
+                </button>
             </div>
+
+            <!-- Personal Information Tab -->
+            <div class="space-y-4" v-if="activeTab === 'personal'">
+                <!-- Email -->
+                <div class="bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
+                        <Icon name="Message-3" size="2xl" />
+                    </div>
+                    <div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.email') }}</div>
+                        <div class="text-ex-black1 dark:text-dark-ex-black1">{{ userData.email }}</div>
+                    </div>
+                </div>
 
             <!-- Full Name -->
             <button @click="showNameModal = true" :disabled="userData.biometricVerification"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="Profile-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.fullName') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.fullName') }}</div>
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFullName() }}</div>
                     </div>
                 </div>
@@ -444,11 +768,11 @@ const getFormattedResidencyCountry = () => {
             <button @click="showPhoneModal = true"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="Calling-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.phoneNumber') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.phoneNumber') }}</div>
                         <div v-if="userData.phoneNumber" class="text-ex-black1 dark:text-dark-ex-black1">
                             +{{ userData.countryCode }} {{ userData.phoneNumber }}
                         </div>
@@ -466,11 +790,11 @@ const getFormattedResidencyCountry = () => {
             <div v-if="userData.dateOfBirth.day && userData.dateOfBirth.month && userData.dateOfBirth.year"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="Calendar-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.dateOfBirth') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.dateOfBirth') }}</div>
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedDateOfBirth() }}</div>
                     </div>
                 </div>
@@ -482,11 +806,11 @@ const getFormattedResidencyCountry = () => {
             <button v-else @click="showDateOfBirthModal = true"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="Calendar-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.dateOfBirth') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.dateOfBirth') }}</div>
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedDateOfBirth() }}</div>
                     </div>
                 </div>
@@ -499,11 +823,11 @@ const getFormattedResidencyCountry = () => {
             <button @click="showGenderModal = true"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="users-01" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.gender') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.gender') }}</div>
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedGender() }}</div>
                     </div>
                 </div>
@@ -516,11 +840,11 @@ const getFormattedResidencyCountry = () => {
             <div v-if="userData.nationality"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="flag-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.nationality') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.nationality') }}</div>
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedNationality() }}</div>
                     </div>
                 </div>
@@ -532,11 +856,11 @@ const getFormattedResidencyCountry = () => {
             <button v-else @click="showNationalityModal = true"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="flag-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.nationality') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.nationality') }}</div>
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedNationality() }}</div>
                     </div>
                 </div>
@@ -549,11 +873,11 @@ const getFormattedResidencyCountry = () => {
             <button @click="showResidencyModal = true"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="Location" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.residencyCountry') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.residencyCountry') }}</div>
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedResidencyCountry() }}</div>
                     </div>
                 </div>
@@ -566,12 +890,12 @@ const getFormattedResidencyCountry = () => {
             <button @click="showProfileImageModal = true"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                 <div class="flex items-center">
-                    <div class="text-ex-gray4 dark:text-dark-ex-gray4 mr-3">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <img :src="userData.profileImage || 'https://ui-avatars.com/api/?name=' + userData.name + '&background=22D15E'" alt="Profile"
                             class="w-8 h-8 rounded-full object-cover" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-gray4 font-bold text-sm">{{ t('profile.profileImage') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.profileImage') }}</div>
                         <div class="text-ex-black1 dark:text-dark-ex-black1">
                             {{ userData.profileImage ? t('profile.profileImageModal.changeImage') : t('profile.profileImageModal.addImage') }}
                         </div>
@@ -581,6 +905,291 @@ const getFormattedResidencyCountry = () => {
                     <Icon :name="userData.profileImage ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
                 </div>
             </button>
+            </div>
+
+            <!-- Company Information Tab -->
+            <div class="space-y-4" v-if="activeTab === 'company'">
+                <!-- Company Name -->
+                <button @click="showCompanyNameModal = true"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
+                            <Icon name="building-4" size="2xl" />
+                        </div>
+                        <div class="flex flex-col items-start">
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.companyName') }}</div>
+                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedCompanyName() }}</div>
+                        </div>
+                    </div>
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon :name="userData.companyName ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
+                    </div>
+                </button>
+
+                <!-- Registration Number -->
+                <div v-if="userData.registrationNumber"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
+                            <Icon name="hashtag" size="2xl" />
+                        </div>
+                        <div class="flex flex-col items-start">
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.registrationNumber') }}</div>
+                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedRegistrationNumber() }}</div>
+                        </div>
+                    </div>
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon name="Check-3" size="2xl" />
+                    </div>
+                </div>
+
+                <button v-else @click="showRegistrationNumberModal = true"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
+                            <Icon name="hashtag" size="2xl" />
+                        </div>
+                        <div class="flex flex-col items-start">
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.registrationNumber') }}</div>
+                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedRegistrationNumber() }}</div>
+                        </div>
+                    </div>
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon name="Plus-3" size="2xl" />
+                    </div>
+                </button>
+
+                <!-- VAT Number -->
+                <div v-if="userData.vatNumber"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
+                            <Icon name="hashtag" size="2xl" />
+                        </div>
+                        <div class="flex flex-col items-start">
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.vatNumber') }}</div>
+                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedVatNumber() }}</div>
+                        </div>
+                    </div>
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon name="Check-3" size="2xl" />
+                    </div>
+                </div>
+
+                <button v-else @click="showVatNumberModal = true"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
+                            <Icon name="hashtag" size="2xl" />
+                        </div>
+                        <div class="flex flex-col items-start">
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.vatNumber') }}</div>
+                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedVatNumber() }}</div>
+                        </div>
+                    </div>
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon name="Plus-3" size="2xl" />
+                    </div>
+                </button>
+
+                <!-- Legal Address -->
+                <div v-if="userData.legalAddress"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
+                            <Icon name="Location" size="2xl" />
+                        </div>
+                        <div class="flex flex-col items-start">
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.legalAddress') }}</div>
+                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedLegalAddress() }}</div>
+                        </div>
+                    </div>
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon name="Check-3" size="2xl" />
+                    </div>
+                </div>
+
+                <button v-else @click="showLegalAddressModal = true"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
+                            <Icon name="Location" size="2xl" />
+                        </div>
+                        <div class="flex flex-col items-start">
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.legalAddress') }}</div>
+                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedLegalAddress() }}</div>
+                        </div>
+                    </div>
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon name="Plus-3" size="2xl" />
+                    </div>
+                </button>
+
+                <!-- Operational Address -->
+                <div v-if="userData.operationalAddress"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
+                            <Icon name="Location" size="2xl" />
+                        </div>
+                        <div class="flex flex-col items-start">
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.operationalAddress') }}</div>
+                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedOperationalAddress() }}</div>
+                        </div>
+                    </div>
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon name="Check-3" size="2xl" />
+                    </div>
+                </div>
+
+                <button v-else @click="showOperationalAddressModal = true"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
+                            <Icon name="Location" size="2xl" />
+                        </div>
+                        <div class="flex flex-col items-start">
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.operationalAddress') }}</div>
+                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedOperationalAddress() }}</div>
+                        </div>
+                    </div>
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon name="Plus-3" size="2xl" />
+                    </div>
+                </button>
+
+                <!-- Country of Incorporation -->
+                <div v-if="userData.countryOfIncorporation"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
+                            <Icon name="flag-3" size="2xl" />
+                        </div>
+                        <div class="flex flex-col items-start">
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.countryOfIncorporation') }}</div>
+                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedCountryOfIncorporation() }}</div>
+                        </div>
+                    </div>
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon name="Check-3" size="2xl" />
+                    </div>
+                </div>
+
+                <button v-else @click="showCountryOfIncorporationModal = true"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
+                            <Icon name="flag-3" size="2xl" />
+                        </div>
+                        <div class="flex flex-col items-start">
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.countryOfIncorporation') }}</div>
+                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedCountryOfIncorporation() }}</div>
+                        </div>
+                    </div>
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon name="Plus-3" size="2xl" />
+                    </div>
+                </button>
+
+                <!-- Official Email -->
+                <div v-if="userData.officialEmail"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
+                            <Icon name="Message-3" size="2xl" />
+                        </div>
+                        <div class="flex flex-col items-start">
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.officialEmail') }}</div>
+                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedOfficialEmail() }}</div>
+                        </div>
+                    </div>
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon name="Check-3" size="2xl" />
+                    </div>
+                </div>
+
+                <button v-else @click="showOfficialEmailModal = true"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
+                            <Icon name="Message-3" size="2xl" />
+                        </div>
+                        <div class="flex flex-col items-start">
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.officialEmail') }}</div>
+                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedOfficialEmail() }}</div>
+                        </div>
+                    </div>
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon name="Plus-3" size="2xl" />
+                    </div>
+                </button>
+
+                <!-- Contact Phone -->
+                <div v-if="userData.contactPhone"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
+                            <Icon name="Calling-3" size="2xl" />
+                        </div>
+                        <div class="flex flex-col items-start">
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.contactPhone') }}</div>
+                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedContactPhone() }}</div>
+                        </div>
+                    </div>
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon name="Check-3" size="2xl" />
+                    </div>
+                </div>
+
+                <button v-else @click="showContactPhoneModal = true"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
+                            <Icon name="Calling-3" size="2xl" />
+                        </div>
+                        <div class="flex flex-col items-start">
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.contactPhone') }}</div>
+                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedContactPhone() }}</div>
+                        </div>
+                    </div>
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon name="Plus-3" size="2xl" />
+                    </div>
+                </button>
+
+                <!-- Website URL -->
+                <div v-if="userData.websiteUrl"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
+                            <Icon name="link" size="2xl" />
+                        </div>
+                        <div class="flex flex-col items-start">
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.websiteUrl') }}</div>
+                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedWebsiteUrl() }}</div>
+                        </div>
+                    </div>
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon name="Check-3" size="2xl" />
+                    </div>
+                </div>
+
+                <button v-else @click="showWebsiteUrlModal = true"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
+                            <Icon name="link" size="2xl" />
+                        </div>
+                        <div class="flex flex-col items-start">
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.websiteUrl') }}</div>
+                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedWebsiteUrl() }}</div>
+                        </div>
+                    </div>
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon name="Plus-3" size="2xl" />
+                    </div>
+                </button>
+            </div>
         </ProfileLayout>
 
         <!-- Modals -->
@@ -652,6 +1261,61 @@ const getFormattedResidencyCountry = () => {
             :initial-image="userData.profileImage"
             :is-loading="isLoading"
             @upload="updateProfileImage"
+        />
+
+        <CompanyNameModal
+            v-model:show="showCompanyNameModal"
+            :initial-data="{ companyName: userData.companyName }"
+            @save="saveCompanyName"
+        />
+
+        <RegistrationNumberModal
+            v-model:show="showRegistrationNumberModal"
+            :initial-data="{ registrationNumber: userData.registrationNumber }"
+            @save="saveRegistrationNumber"
+        />
+
+        <VatNumberModal
+            v-model:show="showVatNumberModal"
+            :initial-data="{ vatNumber: userData.vatNumber }"
+            @save="saveVatNumber"
+        />
+
+        <LegalAddressModal
+            v-model:show="showLegalAddressModal"
+            :initial-data="{ legalAddress: userData.legalAddress }"
+            @save="saveLegalAddress"
+        />
+
+        <OperationalAddressModal
+            v-model:show="showOperationalAddressModal"
+            :initial-data="{ operationalAddress: userData.operationalAddress }"
+            @save="saveOperationalAddress"
+        />
+
+        <CountryOfIncorporationModal
+            v-model:show="showCountryOfIncorporationModal"
+            :initial-data="{ countryOfIncorporation: userData.countryOfIncorporation }"
+            :countries="countries"
+            @save="saveCountryOfIncorporation"
+        />
+
+        <OfficialEmailModal
+            v-model:show="showOfficialEmailModal"
+            :initial-data="{ officialEmail: userData.officialEmail }"
+            @save="saveOfficialEmail"
+        />
+
+        <ContactPhoneModal
+            v-model:show="showContactPhoneModal"
+            :initial-data="{ contactPhone: userData.contactPhone }"
+            @save="saveContactPhone"
+        />
+
+        <WebsiteUrlModal
+            v-model:show="showWebsiteUrlModal"
+            :initial-data="{ websiteUrl: userData.websiteUrl }"
+            @save="saveWebsiteUrl"
         />
     </AppLayout>
 </template>

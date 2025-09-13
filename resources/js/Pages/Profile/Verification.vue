@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
@@ -25,6 +25,16 @@ const props = defineProps({
         type: Object,
         required: false,
         default: () => ({})
+    },
+    userType: {
+        type: String,
+        required: false,
+        default: 'personal'
+    },
+    availableVerificationMethods: {
+        type: Array,
+        required: false,
+        default: () => []
     }
 });
 
@@ -33,7 +43,8 @@ const showIntro = ref(true); // Always show intro animation
 const showPersonalInfoModal = ref(false);
 const personalInfoCheckLoading = ref(true);
 
-const verificationMethods = ref([
+// All available verification methods
+const allVerificationMethods = [
     {
         id: 'passport',
         name: t('verification.methods.passport'),
@@ -55,7 +66,15 @@ const verificationMethods = ref([
         status: null,
         route: 'profile.driver-license-verification'
     }
-]);
+];
+
+// Filter verification methods based on available methods
+const verificationMethods = ref(
+    allVerificationMethods.filter(method => 
+        props.availableVerificationMethods.length === 0 || 
+        props.availableVerificationMethods.includes(method.id)
+    )
+);
 
 // Check personal information completion
 const checkPersonalInfoCompletion = async () => {
@@ -63,9 +82,16 @@ const checkPersonalInfoCompletion = async () => {
         const response = await axios.get('/api/user/transaction-limits');
         const data = response.data;
 
-        // If personal info is not complete, show the modal
-        if (!data.verification_status.personal_info || !data.verification_status.email || !data.verification_status.phone) {
-            showPersonalInfoModal.value = true;
+        // For companies, check company_info instead of personal_info
+        if (props.userType === 'company') {
+            if (!data.verification_status.company_info || !data.verification_status.email) {
+                showPersonalInfoModal.value = true;
+            }
+        } else {
+            // For personal accounts, check personal_info, email, and phone
+            if (!data.verification_status.personal_info || !data.verification_status.email || !data.verification_status.phone) {
+                showPersonalInfoModal.value = true;
+            }
         }
     } catch (error) {
         console.error('Error checking personal info completion:', error);
@@ -147,6 +173,14 @@ const getStatusText = (status) => {
     if (!status) return '';
     return t(`verification.status.${status}`);
 };
+
+// Get user level text for display
+const userLevelText = computed(() => {
+    if (props.userType === 'company') {
+        return t('profile.trustedMerchant');
+    }
+    return t('profile.starter'); // Default for personal accounts
+});
 </script>
 
 <template>
@@ -174,6 +208,25 @@ const getStatusText = (status) => {
                         <button @click="showIntro = false" class="w-full bg-ex-success text-white rounded-xl py-4 font-semibold">
                             {{ t('common.continue') }}
                         </button>
+                    </div>
+
+                    <!-- User Level Display -->
+                    <div v-if="!showIntro" class="p-4 bg-ex-success/10 dark:bg-dark-ex-success/10 rounded-xl">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1">
+                                    {{ t('profile.level') }}
+                                </h3>
+                                <p class="text-ex-black1 dark:text-dark-ex-black1 text-sm">
+                                    {{ userLevelText }}
+                                </p>
+                            </div>
+                            <div class="w-12 h-12 rounded-full bg-ex-success/20 flex items-center justify-center">
+                                <div class="text-ex-success">
+                                    <Icon name="crown" size="xl" />
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Verification Methods -->
@@ -230,6 +283,7 @@ const getStatusText = (status) => {
             <PersonalInfoRequiredModal
                 v-if="showPersonalInfoModal"
                 v-model:show="showPersonalInfoModal"
+                :user-type="userType"
             />
         </div>
     </AppLayout>
