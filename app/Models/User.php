@@ -416,8 +416,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'missing_requirements' => [],
             'verification_status' => [
                 'email' => $this->email_verified_at !== null,
-                'phone' => $this->phoneVerification && $this->phoneVerification->verified,
-                'personal_info' => $this->isPersonalInfoComplete(),
+                'phone' => $this->user_type === 'company' ? true : $this->phoneVerification && $this->phoneVerification->verified,
+                'personal_info' => $this->user_type === 'company' ? true : $this->isPersonalInfoComplete(),
                 'company_info' => $this->user_type === 'company' ? $this->isCompanyInfoComplete() : true,
             ]
         ];
