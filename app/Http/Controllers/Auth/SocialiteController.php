@@ -226,9 +226,12 @@ class SocialiteController extends Controller
     {
         Log::info('Handling Facebook callback');
         try {
-            $facebookUser = Socialite::driver('facebook')
-                ->fields(['name', 'email', 'picture'])
-                ->user();
+            $facebookUser = Socialite::driver('facebook');
+            Log::info('Facebook user retrieved', ['data' => $facebookUser]);
+            Log::info('Facebook user retrieved', ['data' => $facebookUser->user()]);
+            Log::info('Facebook user retrieved', ['data' => $facebookUser->fields(['name', 'email', 'picture'])]);
+//                ->fields(['name', 'email', 'picture'])
+//                ->user();
 
             Log::info('Facebook user retrieved', ['data' => $facebookUser]);
 
