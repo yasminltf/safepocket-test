@@ -519,6 +519,9 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
     public function isPersonalInfoComplete()
     {
+        if ($this->user_type == 'company'){
+            return $this->isCompanyInfoComplete();
+        }
         return $this->first_name !== null && $this->last_name !== null && $this->date_of_birth !== null && $this->gender !== null && $this->nationality_id !== null;
     }
 
