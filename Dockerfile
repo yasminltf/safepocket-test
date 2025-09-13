@@ -109,6 +109,7 @@ COPY --from=builder --chown=www-data:www-data /var/www/public /var/www/public
 COPY --from=builder --chown=www-data:www-data /var/www/resources /var/www/resources
 COPY --from=builder --chown=www-data:www-data /var/www/routes /var/www/routes
 COPY --from=builder --chown=www-data:www-data /var/www/storage /var/www/storage
+COPY --from=builder --chown=www-data:www-data /var/www/storage/app/private/safepocket-95a03-f8a090099210.json /var/www/storage/app/private
 COPY --from=builder --chown=www-data:www-data /var/www/vendor /var/www/vendor
 COPY --from=builder --chown=www-data:www-data /var/www/artisan /var/www/artisan
 COPY --from=builder --chown=www-data:www-data /var/www/composer.json /var/www/composer.json
