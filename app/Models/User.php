@@ -173,11 +173,11 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     {
         // Companies can create unlimited transactions
         if ($this->user_type === 'company') {
-            $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
+//            $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
             $emailVerified = $this->email_verified_at !== null;
             $companyInfoComplete = $this->isCompanyInfoComplete();
 
-            return $emailVerified && $phoneVerified && $companyInfoComplete;
+            return $emailVerified && $companyInfoComplete;
         }
 
         $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
@@ -586,7 +586,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         if ($this->user_type === 'company') {
             return $method === 'national_id';
         }
-        
+
         // Personal users can use all verification methods
         return in_array($method, ['passport', 'national_id', 'driving_license']);
     }
@@ -599,7 +599,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         if ($this->user_type === 'company') {
             return ['national_id'];
         }
-        
+
         return ['passport', 'national_id', 'driving_license'];
     }
 
