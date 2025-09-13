@@ -171,9 +171,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
     public function canCreateTransaction()
     {
-        // Companies can create unlimited transactions
+        // Companies can create unlimited transactions if email verified and company info complete
         if ($this->user_type === 'company') {
-//            $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
             $emailVerified = $this->email_verified_at !== null;
             $companyInfoComplete = $this->isCompanyInfoComplete();
 
@@ -416,7 +415,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'missing_requirements' => [],
             'verification_status' => [
                 'email' => $this->email_verified_at !== null,
-                'phone' => $this->user_type === 'company' ? true : $this->phoneVerification && $this->phoneVerification->verified,
+                'phone' => $this->user_type === 'company' ? true : ($this->phoneVerification && $this->phoneVerification->verified),
                 'personal_info' => $this->user_type === 'company' ? true : $this->isPersonalInfoComplete(),
                 'company_info' => $this->user_type === 'company' ? $this->isCompanyInfoComplete() : true,
             ]
@@ -582,12 +581,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
      */
     public function canUseVerificationMethod($method)
     {
-        // Company users can only use national_id (ID card) verification
-        if ($this->user_type === 'company') {
-            return $method === 'national_id';
-        }
-
-        // Personal users can use all verification methods
+        // All users (personal and company) can use all verification methods
         return in_array($method, ['passport', 'national_id', 'driving_license']);
     }
 
@@ -596,10 +590,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
      */
     public function getAvailableVerificationMethods()
     {
-        if ($this->user_type === 'company') {
-            return ['national_id'];
-        }
-
+        // All users (personal and company) can use all verification methods
         return ['passport', 'national_id', 'driving_license'];
     }
 

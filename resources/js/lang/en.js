@@ -100,7 +100,7 @@ export default {
     },
     profile: {
         title: "Profile",
-        personalinformation: "Personal Information",
+        personalinformation: "Personal Information / Company Information",
         personalInformationVerified: "Verified",
         personalInformationNotVerified: "Not Verified",
         personalInformationSet: "Set",
@@ -117,8 +117,9 @@ export default {
         notVerified: "Not Verified",
         notSet: "Not Set",
         set: "Set",
-        personalInformation: "Personal Information",
+        personalInformation: "Personal Information / Company Information",
         starter: "Starter",
+        company: "Company",
         intermediate: "Intermediate",
         advanced: "Advanced",
         trustedMerchant: "Trusted Merchant",
@@ -2064,8 +2065,8 @@ export default {
         },
         profile: {
             personal: {
-                title: "Personal Information",
-                description: "Complete your profile with personal details. Verified information increases your transaction limits."
+                title: "Personal Information / Company Information",
+                description: "Complete your profile with personal or company details. Verified information increases your transaction limits."
             },
             verification: {
                 title: "Identity Verification",
