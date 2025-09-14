@@ -1481,7 +1481,7 @@ class TransactionController extends Controller
             // Calculate payment breakdown
             $paymentBreakdown = CommissionService::calculatePaymentBreakdown($transaction, $user);
             $baseAmount = $paymentBreakdown['total'];
-            
+
             // Get financial settings for fee calculation
             $financialSettings = \App\Models\FinancialSettings::getActive();
             $fee = $financialSettings ? $financialSettings->invoice_fee : 0.00;
@@ -2736,6 +2736,7 @@ class TransactionController extends Controller
                 $query = User::where('id', '!=', $currentUser->id)
                     ->where(function($q) use ($search) {
                         $q->where('name', 'like', '%' . $search . '%')
+                          ->orWhere('company_name', 'like', '%' . $search . '%')
                           ->orWhere('username', 'like', '%' . $search . '%')
                           ->orWhere('email', 'like', '%' . $search . '%');
                     });
