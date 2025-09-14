@@ -59,17 +59,6 @@ const showCountryOfIncorporationModal = ref(false);
 const showOfficialEmailModal = ref(false);
 const showContactPhoneModal = ref(false);
 const showWebsiteUrlModal = ref(false);
-const activeTab = ref('personal');
-
-// Auto-select tab based on user type
-onMounted(() => {
-    if (props.userData.userType === 'company') {
-        activeTab.value = 'company';
-    } else if (props.userData.userType === 'personal') {
-        activeTab.value = 'personal';
-    }
-    // If userType is null, keep default 'personal' tab
-});
 
 const userData = ref({
     email: props.userData.email || '',
@@ -121,7 +110,6 @@ const saveName = (data) => {
             userData.value.middleName = data.middleName;
             userData.value.lastName = data.lastName;
             userData.value.userType = 'personal';
-            activeTab.value = 'personal'; // Switch to personal tab
             showSuccess(t('toast.nameUpdateSuccess'));
             isLoading.value = false;
             showNameModal.value = false;
@@ -177,7 +165,6 @@ const verifyPhoneNumber = (otp) => {
         userData.value.phoneNumber = pendingPhoneData.value.phoneNumber;
         userData.value.countryCode = pendingPhoneData.value.countryCode;
         userData.value.userType = 'personal';
-        activeTab.value = 'personal'; // Switch to personal tab
         pendingPhoneData.value = null;
         isLoading.value = false;
         showOtpModal.value = false;
@@ -289,7 +276,6 @@ const saveDateOfBirth = (data) => {
         onSuccess: () => {
             userData.value.dateOfBirth = data;
             userData.value.userType = 'personal';
-            activeTab.value = 'personal'; // Switch to personal tab
             isLoading.value = false;
             showDateOfBirthModal.value = false;
             showSuccess(t('toast.dobUpdateSuccess'));
@@ -312,7 +298,6 @@ const saveGender = (data) => {
         onSuccess: () => {
             userData.value.gender = data.gender;
             userData.value.userType = 'personal';
-            activeTab.value = 'personal'; // Switch to personal tab
             isLoading.value = false;
             showGenderModal.value = false;
             showSuccess(t('toast.genderUpdateSuccess'));
@@ -335,15 +320,14 @@ const saveNationality = (data) => {
         onSuccess: (page) => {
             // Find the nationality object and update userData immediately
             const nationality = props.nationalities.find(n => n.id === data.nationality_id);
-            
+
             // Update userData with new nationality
             userData.value = {
                 ...userData.value,
                 nationality: nationality,
                 userType: 'personal'
             };
-            activeTab.value = 'personal'; // Switch to personal tab
-            
+
             // Use nextTick to ensure DOM updates
             nextTick(() => {
                 isLoading.value = false;
@@ -369,15 +353,14 @@ const saveResidency = (data) => {
         onSuccess: () => {
             // Find the country object and update userData
             const country = props.countries.find(c => c.id === data.residency_country_id);
-            
+
             // Update userData with new residency country
             userData.value = {
                 ...userData.value,
                 residencyCountry: country,
                 userType: 'personal'
             };
-            activeTab.value = 'personal'; // Switch to personal tab
-            
+
             isLoading.value = false;
             showResidencyModal.value = false;
             showSuccess(t('toast.residencyUpdateSuccess'));
@@ -440,7 +423,6 @@ const saveCompanyName = (data) => {
         onSuccess: () => {
             userData.value.companyName = data.companyName;
             userData.value.userType = 'company';
-            activeTab.value = 'company'; // Switch to company tab
             isLoading.value = false;
             showCompanyNameModal.value = false;
             showSuccess(t('toast.companyInfoUpdateSuccess'));
@@ -703,39 +685,45 @@ const getFormattedWebsiteUrl = () => {
     if (!userData.value.websiteUrl) return t('profile.notSet');
     return userData.value.websiteUrl;
 };
+
+const switchToBusinessAccount = () => {
+    isLoading.value = true;
+
+    router.post(route('profile.switch-user-type'), null, {
+        preserveScroll: true,
+        onSuccess: () => {
+            userData.value.userType = 'company';
+            isLoading.value = false;
+            showSuccess(t('toast.switchedToBusinessAccount'));
+        },
+        onError: (errors) => {
+            console.error('Error switching to business account:', errors);
+            isLoading.value = false;
+            showError(t('toast.genericError'));
+        }
+    });
+};
 </script>
 
 <template>
     <AppLayout :hide-bottom-nav="true">
         <ProfileLayout :title="t('profile.personalinformation')">
-            <!-- Tab Navigation -->
-            <div class="flex bg-ex-gray2 dark:bg-dark-ex-gray2 rounded-xl p-1 mb-6">
-                <button 
-                    @click="activeTab = 'personal'"
-                    :class="[
-                        'flex-1 py-3 px-4 rounded-lg text-sm font-bold transition-all',
-                        activeTab === 'personal' 
-                            ? 'bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1' 
-                            : 'text-ex-gray4 dark:text-dark-ex-gray4'
-                    ]"
-                >
-                    {{ t('profile.personalinformation') }}
-                </button>
-                <button 
-                    @click="activeTab = 'company'"
-                    :class="[
-                        'flex-1 py-3 px-4 rounded-lg text-sm font-bold transition-all',
-                        activeTab === 'company' 
-                            ? 'bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1' 
-                            : 'text-ex-gray4 dark:text-dark-ex-gray4'
-                    ]"
-                >
-                    {{ t('profile.companyInformation') }}
-                </button>
-            </div>
 
             <!-- Personal Information Tab -->
-            <div class="space-y-4" v-if="activeTab === 'personal'">
+            <div class="space-y-4" v-if="userData.userType === 'personal'">
+                <!-- Switch to Business Account Button -->
+                <button @click="switchToBusinessAccount" :disabled="isLoading"
+                    class="w-full bg-ex-success dark:bg-dark-ex-success text-ex-white dark:text-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-center">
+                    <div class="flex items-center">
+                        <div class="mr-3">
+                            <Icon name="building-4" size="2xl" />
+                        </div>
+                        <div class="font-bold text-sm">
+                            {{ isLoading ? t('profile.switching') : t('profile.switchToBusinessAccount') }}
+                        </div>
+                    </div>
+                </button>
+
                 <!-- Email -->
                 <div class="bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center">
                     <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
@@ -908,7 +896,7 @@ const getFormattedWebsiteUrl = () => {
             </div>
 
             <!-- Company Information Tab -->
-            <div class="space-y-4" v-if="activeTab === 'company'">
+            <div class="space-y-4" v-if="userData.userType === 'company'">
                 <!-- Company Name -->
                 <button @click="showCompanyNameModal = true"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">

@@ -213,6 +213,15 @@ class ProfileController extends Controller
         ]);
     }
 
+    public function switchUserType(Request $request)
+    {
+        $user = Auth::user();
+        $user->user_type = 'company';
+        $user->save();
+
+        return redirect()->route('profile.personal-information');
+    }
+
     public function personalInformation()
     {
         $user = Auth::user();

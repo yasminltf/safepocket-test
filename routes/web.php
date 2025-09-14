@@ -184,6 +184,7 @@ Route::middleware(['auth', 'terms.accepted'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::get('/profile/personal-information', [ProfileController::class, 'personalInformation'])->name('profile.personal-information');
     Route::post('/profile/personal-information', [ProfileController::class, 'updatePersonalInfo'])->name('profile.update-personal-info');
+    Route::post('/profile/switch-user-type', [ProfileController::class, 'switchUserType'])->name('profile.switch-user-type');
     Route::post('/profile/profile-image', [ProfileController::class, 'updateProfileImage'])->name('profile.update-profile-image');
     Route::get('/profile/level', [ProfileController::class, 'level'])->name('profile.level');
     Route::get('/profile/verification', [ProfileController::class, 'verification'])->name('profile.verification');
