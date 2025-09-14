@@ -175,8 +175,9 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         if ($this->user_type === 'company') {
             $emailVerified = $this->email_verified_at !== null;
             $companyInfoComplete = $this->isCompanyInfoComplete();
+            $verification = $this->verification && $this->verification->verification_status === 'approved';
 
-            return $emailVerified && $companyInfoComplete;
+            return $emailVerified && $companyInfoComplete && $verification;
         }
 
         $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
@@ -197,9 +198,14 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function calculateUserLevel()
     {
         $emailVerified = $this->email_verified_at !== null;
-        $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
         $addressVerified = $this->verificationAddress && $this->verificationAddress->isApproved();
         $biometricVerified = $this->verification && $this->verification->verification_status === 'approved';
+
+        if ($this->user_type === 'company' && $this->isCompanyInfoComplete() && $biometricVerified) {
+            return 'company';
+        }
+
+        $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
 
         $finalLevel = 'starter';
 
@@ -229,6 +235,13 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         $personalInfoBool = $this->first_name !== null && $this->last_name !== null && $this->date_of_birth !== null && $this->gender !== null && $this->nationality_id !== null;
         $personalInfoVerified = $this->phoneVerification && $this->phoneVerification->verified;
         return $personalInfoBool && $personalInfoVerified;
+    }
+
+    public function companyInfoStatus()
+    {
+        $companyInfoBool = $this->isCompanyInfoComplete();
+        $companyInfoVerified = $this->verification && $this->verification->verification_status === 'approved';
+        return $companyInfoBool && $companyInfoVerified;
     }
 
     public function canJoinTransaction()
@@ -605,7 +618,10 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
      */
     public function getFullNameAttribute()
     {
-        if ($this->first_name && $this->last_name) {
+        if ($this->user_type == 'company') {
+            return trim($this->company_name);
+        }
+        else if ($this->first_name && $this->last_name) {
             return trim(implode(' ', array_filter([$this->first_name, $this->middle_name, $this->last_name])));
         }
         return null;

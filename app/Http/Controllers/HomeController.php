@@ -16,18 +16,18 @@ class HomeController extends Controller
          * @var \App\Models\User $user
          */
         $user = Auth::user();
-        
+
         if ($user->level !== 'starter') {
             // Get user's transactions
             $allTransactions = $user->transactions()
                 ->with(['product.category', 'buyer', 'seller', 'creator', 'deliveryDetails.shippingCompany', 'dispute'])
                 ->orderBy('created_at', 'desc')
                 ->get();
-            
+
             // Calculate transaction stats - separate by transaction type to avoid conflicts
             $productTransactions = $allTransactions->where('transaction_type', '!=', 'service');
             $serviceTransactions = $allTransactions->where('transaction_type', 'service');
-            
+
             $transactionStats = [
                 'total' => $allTransactions->count(),
                 'successful' => $productTransactions->whereIn('status', [
@@ -68,7 +68,7 @@ class HomeController extends Controller
                     \App\ServiceTransactionStatus::REFUNDED->value
                 ])->count(),
             ];
-            
+
             // Get latest 5 active/open transactions for display
             // Active transactions are those that are not completed, delivered, cancelled, rejected, expired, or refunded
             $activeProductTransactions = $productTransactions->whereIn('status', [
@@ -80,7 +80,7 @@ class HomeController extends Controller
                 \App\TransactionStatus::DISPUTE->value,
                 \App\TransactionStatus::REPORTED->value
             ]);
-            
+
             $activeServiceTransactions = $serviceTransactions->whereIn('status', [
                 \App\ServiceTransactionStatus::PENDING->value,
                 \App\ServiceTransactionStatus::WAITING_CONFIRMATION->value,
@@ -90,13 +90,13 @@ class HomeController extends Controller
                 \App\ServiceTransactionStatus::DISPUTE->value,
                 \App\ServiceTransactionStatus::REPORTED->value
             ]);
-            
+
             $activeTransactions = $activeProductTransactions->concat($activeServiceTransactions);
-            
+
             $latestTransactions = $activeTransactions->map(function($transaction) use ($user) {
                 return $this->formatTransactionForFrontend($transaction, $user);
             });
-            
+
             return Inertia::render('Dashboard', [
                 'canCreateTransaction' => $user->canCreateTransaction(),
                 'balance' => $user->balance,
@@ -104,7 +104,7 @@ class HomeController extends Controller
                 'transactionStats' => $transactionStats,
             ]);
         }
-        
+
         return Inertia::render('Dashboard', [
             'canCreateTransaction' => $user->canCreateTransaction(),
             'balance' => $user->balance,
@@ -117,7 +117,7 @@ class HomeController extends Controller
             ],
         ]);
     }
-    
+
     /**
      * Map transaction status to frontend format based on transaction type
      */
@@ -196,7 +196,7 @@ class HomeController extends Controller
     private function formatTransactionForFrontend($transaction, $user)
     {
         $isBuyer = $transaction->buyer_id === $user->id;
-        
+
         return [
             'id' => $transaction->id,
             'reference_code' => $transaction->reference_code,
@@ -218,7 +218,7 @@ class HomeController extends Controller
             ]),
             'buyer' => $transaction->buyer ? [
                 'id' => $transaction->buyer_id,
-                'name' => $transaction->buyer->name,
+                'name' => $transaction->buyer->name(),
                 'phone' => $transaction->buyer->phone_number ?? 'N/A',
                 'avatar' => $transaction->buyer->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->buyer->id % 10),
                 'verified' => $transaction->buyer->verified ?? false,
@@ -226,7 +226,7 @@ class HomeController extends Controller
             ] : null,
             'seller' => $transaction->seller ? [
                 'id' => $transaction->seller_id,
-                'name' => $transaction->seller->name,
+                'name' => $transaction->seller->name(),
                 'phone' => $transaction->seller->phone_number ?? 'N/A',
                 'avatar' => $transaction->seller->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->seller->id % 10),
                 'verified' => $transaction->seller->verified ?? false,
@@ -290,28 +290,28 @@ class HomeController extends Controller
         if (strlen($url) <= $maxLength) {
             return $url;
         }
-        
+
         $parsed = parse_url($url);
         $domain = $parsed['host'] ?? '';
         $path = $parsed['path'] ?? '';
-        
+
         // Remove www. prefix for cleaner display
         $domain = preg_replace('/^www\./', '', $domain);
-        
+
         // If domain alone is too long, truncate it
         if (strlen($domain) > $maxLength) {
             return substr($domain, 0, $maxLength - 3) . '...';
         }
-        
+
         // Try to include some path if there's room
         $availableSpace = $maxLength - strlen($domain);
         if ($availableSpace > 5 && !empty($path)) { // Need at least 5 chars for meaningful path
-            $shortenedPath = strlen($path) > $availableSpace - 3 
-                ? substr($path, 0, $availableSpace - 3) . '...' 
+            $shortenedPath = strlen($path) > $availableSpace - 3
+                ? substr($path, 0, $availableSpace - 3) . '...'
                 : $path;
             return $domain . $shortenedPath;
         }
-        
+
         return $domain;
     }
-} 
+}

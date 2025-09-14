@@ -31,11 +31,17 @@ const props = defineProps({
 });
 
 const personalInfoStatus = computed(() => {
+    if (props.user.user_type === 'company') {
+        return props.user.companyInfoStatus;
+    }
     return props.user.personalInfoStatus;
 });
 
 // Compute user level text based on user_level property
 const userLevelText = computed(() => {
+    if (props.user.user_type === 'company') {
+        return t('profile.company');
+    }
     switch(props.user.user_level) {
         case 'starter': return t('profile.starter');
         case 'intermediate': return t('profile.intermediate');
@@ -249,6 +255,7 @@ const handleVerificationClick = () => {
                 </div>
                 <div class="flex items-center gap-2">
                     <span v-if="personalInfoStatus" class="text-ex-success dark:text-ex-success">{{ t('profile.personalInformationSet') }}</span>
+                    <span v-else class="text-ex-error dark:text-dark-ex-error">{{ t('profile.personalInformationNotSet') }}</span>
                     <div class="text-ex-black3 dark:text-dark-ex-black3 ml-2 mt-2">
                         <Icon name="arrow-right-1" size="xl" />
                     </div>
