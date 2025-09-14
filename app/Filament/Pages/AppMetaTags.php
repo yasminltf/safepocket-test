@@ -23,7 +23,6 @@ class AppMetaTags extends Page
                 Textarea::make('content')
                     ->label('Head Content (Meta Tags)')
                     ->helperText('Paste any meta tags. what you put here will be directly pasted in the head tag of document.')
-                    ->required()
                     ->live(onBlur: true)
             ]
         )->statePath('data');
@@ -41,9 +40,6 @@ class AppMetaTags extends Page
 
     public function save(): void
     {
-        if (!isset($this->data['content']))
-            return;
-
         $this->getTags()->update(['content' => $this->data['content']]);
 
         Notification::make()->title('Settings Saved')->success()->send();
