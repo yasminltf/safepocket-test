@@ -208,9 +208,19 @@ class ProfileController extends Controller
                 'average_rating' => $user->average_rating,
                 'verificationMethods' => $verificationData,
                 'personalInfoStatus' => $user->personalInfoStatus(),
+                'companyInfoStatus' => $user->companyInfoStatus(),
             ],
             'transactionStats' => $transactionStats
         ]);
+    }
+
+    public function switchUserType(Request $request)
+    {
+        $user = Auth::user();
+        $user->user_type = 'company';
+        $user->save();
+
+        return redirect()->route('profile.personal-information');
     }
 
     public function personalInformation()
