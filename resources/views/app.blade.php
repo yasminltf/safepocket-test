@@ -21,6 +21,7 @@
         <meta name="twitter:title" content="{{ config('app.name', 'SafePocket') }}">
         <meta name="twitter:description" content="SafePocket is a secure and easy-to-use digital wallet">
         <meta name="twitter:image" content="{{ url('/images/icons/icon-512x512.png') }}">
+        {!! \App\Models\HeadTag::first('content')['content'] !!}
 
         <title inertia>{{ config('app.name', 'SafePocket') }}</title>
 
