@@ -1177,6 +1177,26 @@ const switchToBusinessAccount = () => {
                         <Icon name="Plus-3" size="2xl" />
                     </div>
                 </button>
+
+                <!-- Profile Image -->
+                <button @click="showProfileImageModal = true"
+                        class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
+                            <img :src="userData.profileImage || 'https://ui-avatars.com/api/?name=' + userData.name + '&background=22D15E'" alt="Profile"
+                                 class="w-8 h-8 rounded-full object-cover" />
+                        </div>
+                        <div class="flex flex-col items-start">
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.profileImageModal.companyTitle') }}</div>
+                            <div class="text-ex-black1 dark:text-dark-ex-black1">
+                                {{ userData.profileImage ? t('profile.profileImageModal.changeImage') : t('profile.profileImageModal.companyDescription') }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                        <Icon :name="userData.profileImage ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
+                    </div>
+                </button>
             </div>
         </ProfileLayout>
 

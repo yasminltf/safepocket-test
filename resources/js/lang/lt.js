@@ -158,6 +158,8 @@ export default {
         },
         profileImageModal: {
             title: "Profilio nuotrauka",
+            companyTitle: "Įmonės logotipas",
+            companyDescription: "Įkelkite įmonės logotipą, kad suasmenintumėte savo įmonės paskyrą. Ši nuotrauka bus matoma kitiems vartotojams.",
             description: "Įkelkite profilio nuotrauką, kad suasmenintumėte savo paskyrą. Ši nuotrauka bus matoma kitiems vartotojams.",
             dragAndDrop: "Nuvilkite savo nuotrauką čia, arba",
             browseFiles: "Naršyti failus",

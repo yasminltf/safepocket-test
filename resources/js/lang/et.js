@@ -158,6 +158,8 @@ export default {
         },
         profileImageModal: {
             title: "Profiilipilt",
+            companyTitle: "Ettevõtte logo",
+            companyDescription: "Laadige üles ettevõtte logo oma konto isikupärastamiseks. See pilt on nähtav teistele kasutajatele.",
             description: "Laadige üles profiilipilt oma konto isikupärastamiseks. See pilt on nähtav teistele kasutajatele.",
             dragAndDrop: "Lohistage oma pilt siia või",
             browseFiles: "Sirvi faile",

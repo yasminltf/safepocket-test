@@ -158,6 +158,8 @@ export default {
         },
         profileImageModal: {
             title: "Profila attēls",
+            companyTitle: "Uzņēmuma logo",
+            companyDescription: "Augšupielādējiet uzņēmuma logo, lai personalizētu savu uzņēmuma kontu. Šis attēls būs redzams citiem lietotājiem.",
             description: "Augšupielādējiet profila attēlu, lai personalizētu savu kontu. Šis attēls būs redzams citiem lietotājiem.",
             dragAndDrop: "Velciet un nometiet savu attēlu šeit, vai",
             browseFiles: "Pārlūkot failus",

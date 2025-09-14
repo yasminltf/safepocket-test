@@ -158,6 +158,8 @@ export default {
         },
         profileImageModal: {
             title: "Profile Image",
+            companyTitle: "Company Logo",
+            companyDescription: "Upload a company logo to personalize your company account. This image will be visible to other users.",
             description: "Upload a profile image to personalize your account. This image will be visible to other users.",
             dragAndDrop: "Drag and drop your image here, or",
             browseFiles: "Browse Files",
