@@ -96,3 +96,8 @@
         transform: translateY(-50%) rotate(360deg) translateX(50px) rotate(-360deg);
     }
 }
+
+.woot-widget-holder.woot-elements--right
+{
+    z-index: 99999999999999999999999999999 !important
+}
