@@ -21,7 +21,7 @@ const props = defineProps({
 const verificationCode = ref('');
 const isLoading = ref(false);
 const errorMessage = ref('');
-const timeLeft = ref(600); // 10 minutes in seconds
+const timeLeft = ref(300); // 10 minutes in seconds
 const canResend = ref(false);
 
 // Language related refs
@@ -74,16 +74,16 @@ const verifyCode = async () => {
         errorMessage.value = 'Please enter a valid 6-digit code';
         return;
     }
-    
+
     isLoading.value = true;
     errorMessage.value = '';
-    
+
     try {
         const response = await axios.post(route('login.2fa.verify'), {
             code: verificationCode.value,
             language: currentLanguage.value
         });
-        
+
         if (response.data.redirect) {
             window.location.href = response.data.redirect;
         }
@@ -101,7 +101,7 @@ const verifyCode = async () => {
 const resendCode = async () => {
     isLoading.value = true;
     errorMessage.value = '';
-    
+
     try {
         // Redirect back to login page to restart the process
         window.location.href = route('login');
@@ -179,7 +179,7 @@ onMounted(() => {
             <!-- Timer -->
             <div class="text-center mb-6">
                 <div class="text-ex-gray4 text-sm">
-                    {{ lang.auth.codeExpiresIn }}: 
+                    {{ lang.auth.codeExpiresIn }}:
                     <span class="font-mono text-ex-black3 dark:text-dark-ex-black3">
                         {{ formatTime(timeLeft) }}
                     </span>
@@ -213,7 +213,7 @@ onMounted(() => {
                     </div>
                 </div>
 
-                <button 
+                <button
                     type="submit"
                     class="w-full bg-ex-success text-ex-white rounded-2xl py-4 font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                     :disabled="isLoading || verificationCode.length !== 6"
@@ -227,7 +227,7 @@ onMounted(() => {
 
                 <!-- Resend Code -->
                 <div class="text-center">
-                    <button 
+                    <button
                         v-if="canResend"
                         type="button"
                         class="text-ex-info hover:text-ex-black1 dark:hover:text-ex-white text-sm"
@@ -243,7 +243,7 @@ onMounted(() => {
 
                 <!-- Back to Login -->
                 <div class="text-center pt-4 border-t border-ex-gray2 dark:border-dark-ex-gray2">
-                    <Link 
+                    <Link
                         :href="route('login')"
                         class="text-ex-gray4 hover:text-ex-black1 dark:hover:text-ex-white text-sm"
                     >
@@ -255,21 +255,21 @@ onMounted(() => {
             <!-- Language Selector -->
             <div class="flex justify-center items-center gap-1 mt-8 pb-4 relative">
                 <span class="text-ex-black1 dark:text-ex-white">{{ lang.language.title }}</span>
-                <div 
-                    @click="showLanguageSelector = !showLanguageSelector" 
+                <div
+                    @click="showLanguageSelector = !showLanguageSelector"
                     class="flex items-center gap-1 text-ex-black1 dark:text-ex-white cursor-pointer"
                 >
                     <Icon name="arrow-down" />
                     <img :src="getCurrentLanguageFlag()" :alt="currentLanguage.toUpperCase()" class="w-6 h-4" />
                 </div>
-                
+
                 <!-- Language Dropdown -->
-                <div 
-                    v-if="showLanguageSelector" 
+                <div
+                    v-if="showLanguageSelector"
                     class="absolute bottom-full mb-2 bg-ex-white dark:bg-dark-ex-white rounded-xl shadow-lg p-2 w-40 z-50"
                 >
-                    <div 
-                        v-for="language in languages" 
+                    <div
+                        v-for="language in languages"
                         :key="language.code"
                         @click="selectLanguage(language.code)"
                         class="flex items-center justify-between p-2 hover:bg-ex-gray1 dark:hover:bg-dark-ex-gray1 rounded-lg cursor-pointer"
@@ -331,4 +331,4 @@ onMounted(() => {
         transform: translateY(10px) rotate(240deg);
     }
 }
-</style> 
+</style>
