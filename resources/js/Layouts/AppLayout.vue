@@ -136,11 +136,11 @@ const menuItems = [
     },
     {
         name: t('common.transaction'),
-        icon: 'Swap-3',
+        icon: 'arrange-square-2',
         badge: $page.props.badges?.transactions || 0,
         route: route('transaction.index'),
         url: '/transactions',
-        activeIcon: 'Swap',
+        activeIcon: 'arrange-square-2',
         showOnMobile: true,
         showOnDesktop: true
     },
@@ -220,6 +220,7 @@ const handleLogout = async () => {
     }
 };
 
+const svgColor = ref(localStorage.getItem('theme') === 'light' ? '#717375' : '#ffffff');
 </script>
 
 <template>
@@ -242,7 +243,10 @@ const handleLogout = async () => {
                             <Link :href="item.route"
                                   class="flex items-center justify-between px-4 py-3 rounded-xl hover:bg-ex-gray1 dark:hover:bg-ex-black2 text-ex-gray5 dark:text-ex-gray0 hover:text-ex-black1 dark:hover:text-ex-white group">
                                 <div class="flex items-center">
-                                    <Icon :name="$page.url.startsWith(item.url) ? item.activeIcon : item.icon"
+                                    <svg v-if="$page.url.startsWith('/transaction') && item.url === '/transactions'" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M16.19 2H7.81C4.17 2 2 4.17 2 7.81V16.18C2 19.83 4.17 22 7.81 22H16.18C19.82 22 21.99 19.83 21.99 16.19V7.81C22 4.17 19.83 2 16.19 2ZM10.93 17.15C10.93 17.25 10.91 17.34 10.87 17.44C10.79 17.62 10.65 17.77 10.46 17.85C10.37 17.89 10.27 17.91 10.17 17.91C10.07 17.91 9.98 17.89 9.88 17.85C9.79 17.81 9.71 17.76 9.64 17.69L6.6 14.65C6.31 14.36 6.31 13.88 6.6 13.59C6.89 13.3 7.37 13.3 7.66 13.59L9.42 15.35V6.85C9.42 6.44 9.76 6.1 10.17 6.1C10.58 6.1 10.92 6.44 10.92 6.85V17.15H10.93ZM17.39 10.42C17.24 10.57 17.05 10.64 16.86 10.64C16.67 10.64 16.48 10.57 16.33 10.42L14.57 8.66V17.16C14.57 17.57 14.23 17.91 13.82 17.91C13.41 17.91 13.07 17.57 13.07 17.16V6.85C13.07 6.75 13.09 6.66 13.13 6.56C13.21 6.38 13.35 6.23 13.54 6.15C13.72 6.07 13.93 6.07 14.11 6.15C14.2 6.19 14.28 6.24 14.35 6.31L17.39 9.35C17.68 9.65 17.68 10.12 17.39 10.42Z" :fill="svgColor"/>
+                                    </svg>
+                                    <Icon v-else :name="$page.url.startsWith(item.url) ? item.activeIcon : item.icon"
                                           size="2xl"/>
                                     <span v-if="!isCollapsed" class="ml-3">{{ item.name }}</span>
                                 </div>
@@ -290,7 +294,10 @@ const handleLogout = async () => {
                 <Link v-for="item in MobileMenuItems" :key="item.name" :href="item.route"
                       class="flex flex-col items-center justify-center flex-1 h-full text-ex-gray5 dark:text-ex-gray0"
                       :class="{ 'text-ex-black2 dark:text-ex-white': $page.url.startsWith(item.url) }">
-                    <Icon :name="$page.url.startsWith(item.url) ? item.activeIcon : item.icon" size="2xl"/>
+                    <svg v-if="$page.url.startsWith('/transaction') && item.url === '/transactions'" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M16.19 2H7.81C4.17 2 2 4.17 2 7.81V16.18C2 19.83 4.17 22 7.81 22H16.18C19.82 22 21.99 19.83 21.99 16.19V7.81C22 4.17 19.83 2 16.19 2ZM10.93 17.15C10.93 17.25 10.91 17.34 10.87 17.44C10.79 17.62 10.65 17.77 10.46 17.85C10.37 17.89 10.27 17.91 10.17 17.91C10.07 17.91 9.98 17.89 9.88 17.85C9.79 17.81 9.71 17.76 9.64 17.69L6.6 14.65C6.31 14.36 6.31 13.88 6.6 13.59C6.89 13.3 7.37 13.3 7.66 13.59L9.42 15.35V6.85C9.42 6.44 9.76 6.1 10.17 6.1C10.58 6.1 10.92 6.44 10.92 6.85V17.15H10.93ZM17.39 10.42C17.24 10.57 17.05 10.64 16.86 10.64C16.67 10.64 16.48 10.57 16.33 10.42L14.57 8.66V17.16C14.57 17.57 14.23 17.91 13.82 17.91C13.41 17.91 13.07 17.57 13.07 17.16V6.85C13.07 6.75 13.09 6.66 13.13 6.56C13.21 6.38 13.35 6.23 13.54 6.15C13.72 6.07 13.93 6.07 14.11 6.15C14.2 6.19 14.28 6.24 14.35 6.31L17.39 9.35C17.68 9.65 17.68 10.12 17.39 10.42Z" :fill="svgColor"/>
+                    </svg>
+                    <Icon v-else :name="$page.url.startsWith(item.url) ? item.activeIcon : item.icon" size="2xl"/>
                     <span class="text-xs mt-1 font-semibold">{{ item.name }}</span>
                 </Link>
             </div>
