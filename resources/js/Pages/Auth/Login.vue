@@ -35,9 +35,9 @@ const showLanguageSelector = ref(false);
 const languages = [
     { code: 'en', name: 'English', flag: '/images/flags/us-flag.svg' },
     { code: 'et', name: 'Estonian', flag: '/images/flags/et-flag.svg' },
-    { code: 'ru', name: 'Russian', flag: '/images/flags/ru-flag.svg' },
     { code: 'lv', name: 'Latvian', flag: '/images/flags/lv-flag.svg' },
-    { code: 'lt', name: 'Lithuanian', flag: '/images/flags/lt-flag.svg' }
+    { code: 'lt', name: 'Lithuanian', flag: '/images/flags/lt-flag.svg' },
+    { code: 'ru', name: 'Russian', flag: '/images/flags/ru-flag.svg' },
 ];
 
 // Get the current language object
@@ -81,24 +81,24 @@ onMounted(() => {
     if (tabParam === 'register' || tabParam === 'signup') {
         activeTabState.value = 'signup';
     }
-    
+
     // If we have a status from the server, show the appropriate message
     if (props.status === 'verification-link-sent') {
         showVerificationMessage.value = true;
         activeTabState.value = 'signup';
-        
+
         // Update email if provided
         if (props.email) {
             verificationEmail.value = props.email;
         }
-        
+
         // Reset the signup form
         signupForm.reset();
     } else if (props.status === 'account-suspended') {
         showSuspendedMessage.value = true;
         activeTabState.value = 'login';
     }
-    
+
     console.log('Props on mount:', props);
 });
 
@@ -227,11 +227,11 @@ const handleGoogleAuth = () => {
     const intendedUrl = props.intended;
     const language = currentLanguage.value;
     let redirectUrl = intendedUrl ? `${route('auth.google')}?intended=${encodeURIComponent(intendedUrl)}` : route('auth.google');
-    
+
     // Add language parameter
     const separator = redirectUrl.includes('?') ? '&' : '?';
     redirectUrl += `${separator}language=${language}`;
-    
+
     window.location.href = redirectUrl;
 };
 
@@ -241,11 +241,11 @@ const handleFacebookAuth = () => {
     const intendedUrl = props.intended;
     const language = currentLanguage.value;
     let redirectUrl = intendedUrl ? `${route('auth.facebook')}?intended=${encodeURIComponent(intendedUrl)}` : route('auth.facebook');
-    
+
     // Add language parameter
     const separator = redirectUrl.includes('?') ? '&' : '?';
     redirectUrl += `${separator}language=${language}`;
-    
+
     window.location.href = redirectUrl;
 };
 </script>
@@ -335,10 +335,10 @@ const handleFacebookAuth = () => {
                                         <Icon name="Message-3" size="2xl" />
                                     </div>
                                 </div>
-                                <input 
-                                    v-model="loginForm.email" 
-                                    type="email" 
-                                    :placeholder="lang.auth.enterEmail" 
+                                <input
+                                    v-model="loginForm.email"
+                                    type="email"
+                                    :placeholder="lang.auth.enterEmail"
                                     class="w-full bg-ex-gray0 dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-4 py-3 sm:py-4 placeholder-ex-gray5 border border-ex-gray3 dark:border-ex-black1 focus:outline-none focus:border-ex-info"
                                     required
                                 />
@@ -357,15 +357,15 @@ const handleFacebookAuth = () => {
                                         <Icon name="lock-7" size="2xl" />
                                     </div>
                                 </div>
-                                <input 
-                                    v-model="loginForm.password" 
-                                    :type="showPassword ? 'text' : 'password'" 
-                                    :placeholder="lang.auth.enterPassword" 
+                                <input
+                                    v-model="loginForm.password"
+                                    :type="showPassword ? 'text' : 'password'"
+                                    :placeholder="lang.auth.enterPassword"
                                     class="w-full bg-ex-gray0 dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-12 py-3 sm:py-4 placeholder-ex-gray5 border border-ex-gray3 dark:border-ex-black1 focus:outline-none focus:border-ex-info"
                                     required
                                 />
                                 <!-- Password visibility toggle button -->
-                                <button 
+                                <button
                                     type="button"
                                     @click="togglePasswordVisibility"
                                     class="absolute right-4 top-1/2 -translate-y-1/2 text-ex-gray5 hover:text-ex-black1 dark:hover:text-ex-white transition-colors"
@@ -439,7 +439,7 @@ const handleFacebookAuth = () => {
                         <h2 class="text-lg sm:text-xl font-semibold text-ex-black3 dark:text-ex-white mb-3 sm:mb-4">{{ lang.auth.verificationLinkSent }}</h2>
                         <p class="text-ex-black1 dark:text-ex-white mb-6 sm:mb-8">
                             {{ lang.auth.verificationEmailSent }}
-                            <span class="text-ex-info">{{ verificationEmail || signupForm.email }}</span>. 
+                            <span class="text-ex-info">{{ verificationEmail || signupForm.email }}</span>.
                             {{ lang.auth.checkEmailAndClick }}
                         </p>
                         <div class="mt-6 sm:mt-8">
@@ -482,10 +482,10 @@ const handleFacebookAuth = () => {
                                         <Icon name="Message-3" size="2xl" />
                                     </div>
                                 </div>
-                                <input 
-                                    v-model="signupForm.email" 
-                                    type="email" 
-                                    placeholder="Enter your email" 
+                                <input
+                                    v-model="signupForm.email"
+                                    type="email"
+                                    placeholder="Enter your email"
                                     class="w-full bg-ex-gray0 dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-4 py-3 sm:py-4 placeholder-ex-gray5 border border-ex-gray3 dark:border-ex-black1 focus:outline-none focus:border-ex-info"
                                     required
                                 />
@@ -503,15 +503,15 @@ const handleFacebookAuth = () => {
                                         <Icon name="lock-7" size="2xl" />
                                     </div>
                                 </div>
-                                <input 
-                                    v-model="signupForm.password" 
-                                    :type="showSignupPassword ? 'text' : 'password'" 
-                                    placeholder="Enter your password" 
+                                <input
+                                    v-model="signupForm.password"
+                                    :type="showSignupPassword ? 'text' : 'password'"
+                                    placeholder="Enter your password"
                                     class="w-full bg-ex-gray0 dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-12 py-3 sm:py-4 placeholder-ex-gray5 border border-ex-gray3 dark:border-ex-black1 focus:outline-none focus:border-ex-info"
                                     required
                                 />
                                 <!-- Password visibility toggle button -->
-                                <button 
+                                <button
                                     type="button"
                                     @click="showSignupPassword = !showSignupPassword"
                                     class="absolute right-4 top-1/2 -translate-y-1/2 text-ex-gray5 hover:text-ex-black1 dark:hover:text-ex-white transition-colors"
@@ -533,15 +533,15 @@ const handleFacebookAuth = () => {
                                         <Icon name="lock-7" size="2xl" />
                                     </div>
                                 </div>
-                                <input 
-                                    v-model="signupForm.password_confirmation" 
-                                    :type="showSignupPasswordConfirmation ? 'text' : 'password'" 
-                                    placeholder="Confirm your password" 
+                                <input
+                                    v-model="signupForm.password_confirmation"
+                                    :type="showSignupPasswordConfirmation ? 'text' : 'password'"
+                                    placeholder="Confirm your password"
                                     class="w-full bg-ex-gray0 dark:bg-dark-ex-white text-ex-black1 dark:text-ex-white rounded-2xl pl-12 pr-12 py-3 sm:py-4 placeholder-ex-gray5 border border-ex-gray3 dark:border-ex-black1 focus:outline-none focus:border-ex-info"
                                     required
                                 />
                                 <!-- Password visibility toggle button -->
-                                <button 
+                                <button
                                     type="button"
                                     @click="showSignupPasswordConfirmation = !showSignupPasswordConfirmation"
                                     class="absolute right-4 top-1/2 -translate-y-1/2 text-ex-gray5 hover:text-ex-black1 dark:hover:text-ex-white transition-colors"
@@ -558,10 +558,10 @@ const handleFacebookAuth = () => {
                         <div class="space-y-1 sm:space-y-2">
                             <label class="flex items-start gap-3 cursor-pointer">
                                 <div class="relative w-5 h-5 flex-shrink-0">
-                                    <input 
-                                        type="checkbox" 
+                                    <input
+                                        type="checkbox"
                                         v-model="signupForm.accept_terms"
-                                        class="peer absolute opacity-0 w-5 h-5" 
+                                        class="peer absolute opacity-0 w-5 h-5"
                                         required
                                     />
                                     <div class="w-5 h-5 border-2 border-ex-gray5 rounded-md peer-checked:bg-ex-success peer-checked:border-ex-success transition-all">
@@ -571,7 +571,7 @@ const handleFacebookAuth = () => {
                                         size="sm" />
                                 </div>
                                 <div class="text-sm text-ex-black1 dark:text-ex-white">
-                                    I agree to the 
+                                    I agree to the
                                     <a href="https://safepocket.eu/page/terms-and-condition" target="_blank" class="text-ex-info hover:underline">
                                         Terms and Conditions
                                     </a>
@@ -623,21 +623,21 @@ const handleFacebookAuth = () => {
             <!-- Language Selector - Always visible -->
             <div class="flex justify-center items-center gap-1 mt-6 sm:mt-8 pb-4 relative">
                 <span class="text-ex-black1 dark:text-ex-white">{{ lang.language.title }}</span>
-                <div 
-                    @click="showLanguageSelector = !showLanguageSelector" 
+                <div
+                    @click="showLanguageSelector = !showLanguageSelector"
                     class="flex items-center gap-1 text-ex-black1 dark:text-ex-white cursor-pointer"
                 >
                     <Icon name="arrow-down" />
                     <img :src="getCurrentLanguageFlag()" :alt="currentLanguage.toUpperCase()" class="w-6 h-4" />
                 </div>
-                
+
                 <!-- Language Dropdown -->
-                <div 
-                    v-if="showLanguageSelector" 
+                <div
+                    v-if="showLanguageSelector"
                     class="absolute bottom-full mb-2 bg-ex-white dark:bg-dark-ex-white rounded-xl shadow-lg p-2 w-40 z-50"
                 >
-                    <div 
-                        v-for="language in languages" 
+                    <div
+                        v-for="language in languages"
                         :key="language.code"
                         @click="selectLanguage(language.code)"
                         class="flex items-center justify-between p-2 hover:bg-ex-gray1 dark:hover:bg-dark-ex-gray1 rounded-lg cursor-pointer"
