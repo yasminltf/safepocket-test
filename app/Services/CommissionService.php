@@ -92,7 +92,17 @@ class CommissionService
     {
         $productPrice = (float) $transaction->product->price;
         $shippingCompany = $transaction->shippingCompany ?? $transaction->deliveryDetails?->shippingCompany;
-        $shippingPrice = $shippingCompany ? (float) $shippingCompany->price : 0;
+        $shippingPrice = 0;
+
+        $shippingPackageSize = $transaction->shippingPackageSize ?? $transaction->deliveryDetails?->shippingCompany?->price;
+        $shippingPackageSizePrice = $shippingPackageSize ? (float) $shippingPackageSize->price : 0;
+
+        if ($shippingPackageSizePrice) {
+            $shippingPrice = $shippingPackageSizePrice;
+        } else if ($shippingCompany) {
+            $shippingPrice = (float) $shippingCompany->price;
+        }
+
         $transactionDate = $transaction->created_at;
         
         // Get buyer and seller for discount calculation
@@ -320,7 +330,15 @@ class CommissionService
     {
         $productPrice = (float) $transaction->product->price;
         $shippingCompany = $transaction->shippingCompany ?? $transaction->deliveryDetails?->shippingCompany;
-        $shippingPrice = $shippingCompany ? (float) $shippingCompany->price : 0;
+        $shippingPrice = 0;
+        $shippingPackageSize = $transaction->shippingPackageSize ?? $transaction->deliveryDetails?->shippingCompany?->price;
+        $shippingPackageSizePrice = $shippingPackageSize ? (float) $shippingPackageSize->price : 0;
+
+        if ($shippingPackageSizePrice) {
+            $shippingPrice = $shippingPackageSizePrice;
+        } else if ($shippingCompany) {
+            $shippingPrice = (float) $shippingCompany->price;
+        }
         $transactionDate = $transaction->created_at;
         
         // Use stored seller discount percentage
