@@ -4,7 +4,7 @@ import Icon from '@/Components/Icon.vue';
 import {Link, router, usePage} from '@inertiajs/vue3';
 import {useDarkMode} from '@/composables/useDarkMode';
 import {useI18n} from 'vue-i18n';
-import {usePushNotifications} from '@/composables/usePushNotifications';
+// import {usePushNotifications} from '@/composables/usePushNotifications';
 import {useNotificationPolling} from '@/composables/useNotificationPolling';
 import {useCsrfToken} from '@/composables/useCsrfToken';
 import UpdatePrompt from '@/Components/UpdatePrompt.vue';
@@ -33,7 +33,7 @@ const toggleCollapse = () => {
 const {isDark} = useDarkMode();
 
 // Initialize push notifications
-const {isSupported, isPermissionGranted, initialize} = usePushNotifications();
+// const {isSupported, isPermissionGranted, initialize} = usePushNotifications();
 
 const staticPages = ref([]);
 
