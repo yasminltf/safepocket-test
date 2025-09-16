@@ -95,7 +95,7 @@ const exitAnimations = () => {
             scale: 2,
             x: '14vw',
             y: '-13vh',
-            duration: 2
+            duration: 1
         },
         '<'
     );
@@ -110,7 +110,7 @@ const exitAnimations = () => {
             scale: 2,
             x: '-14vw',
             y: '-13vh',
-            duration: 2
+            duration: 1
         },
         '<'
     );
@@ -130,7 +130,7 @@ const exitAnimations = () => {
             duration: 1,
             delay: 1
         },
-        '>1'
+        '>0.5'
     );
     exitTimeline.fromTo(
             '.right-hand',
