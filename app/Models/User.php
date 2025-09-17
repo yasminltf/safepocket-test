@@ -317,7 +317,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         }
 
         // Personal users or users with null user_type
-        $userLevel = $this->user_level ?? 'starter';
+        $userLevel = $this->calculateUserLevel() ?? 'starter';
         $config = \App\Models\VerificationConfig::getByLevel($userLevel);
         return $config ? $config->max_transaction_amount : 0;
     }
