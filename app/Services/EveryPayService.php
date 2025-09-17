@@ -413,7 +413,7 @@ class EveryPayService
             'preferred_country'     => $preferredCountry,
             'locale'                => app()->getLocale(),
             'customer_url'          => $customerUrl ?? route('wallet.deposit.everypay.callback'),
-            'api_username'          => '09972fe9ef24502f'
+            'api_username'          => $this->username
         ];
 
         try {
