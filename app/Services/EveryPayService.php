@@ -418,6 +418,7 @@ class EveryPayService
 
         try {
             Log::info('initializing one-off payment for order['.$orderReference.'] with request body : ', $body);
+            Log::info('auth credentials : ', ['username' => $this->username, 'password' => $this->password]);
             $response = Http::withBasicAuth($this->username, $this->password)
                 ->post($this->baseUrl.'/payments/oneoff', $body);
 
