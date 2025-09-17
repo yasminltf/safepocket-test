@@ -20,6 +20,7 @@ const props = defineProps({
 
 const verificationCode = ref('');
 const isLoading = ref(false);
+const isResending = ref(false);
 const errorMessage = ref('');
 const timeLeft = ref(300); // 10 minutes in seconds
 const canResend = ref(false);
@@ -98,17 +99,51 @@ const verifyCode = async () => {
     }
 };
 
+let resendTimer = null;
+
 const resendCode = async () => {
-    isLoading.value = true;
+
+    if (!canResend.value || isResending)
+    {
+        errorMessage.value = "can't resend right now!";
+        return;
+    }
+
+    isResending.value = true;
     errorMessage.value = '';
 
     try {
         // Redirect back to login page to restart the process
-        window.location.href = route('login');
+        const response = await axios.post(route('login.2fa.regenerate'));
+
+        if (response.status === 404)
+        {
+            errorMessage.value = 'Failed to resend code. Please try logging in again.';
+            window.location.href = route('login');
+        }
+
+        else
+        {
+            timeLeft.value = 300;
+            canResend.value = false;
+
+            if (resendTimer) clearInterval(resendTimer); // clear old timer
+
+            resendTimer = setInterval(() => {
+                if (timeLeft.value > 0) {
+                    timeLeft.value--;
+                } else {
+                    canResend.value = true;
+                    clearInterval(resendTimer);
+                    resendTimer = null;
+                }
+            }, 1000);
+        }
+
     } catch (error) {
         errorMessage.value = 'Failed to resend code. Please try logging in again.';
     } finally {
-        isLoading.value = false;
+        isResending.value = false;
     }
 };
 
@@ -221,6 +256,10 @@ onMounted(() => {
                     <span v-if="isLoading" class="flex items-center justify-center gap-2">
                         <div class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                         {{ lang.common.verifying }}
+                    </span>
+                    <span v-else-if="isResending" class="flex items-center justify-center gap-2">
+                        <div class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        {{ lang.common.sending }}
                     </span>
                     <span v-else>{{ lang.common.verify }}</span>
                 </button>

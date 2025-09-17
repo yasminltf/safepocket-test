@@ -266,6 +266,85 @@ class AuthenticatedSessionController extends Controller
         ]);
     }
 
+    public function regenerate2FA(Request $request)
+    {
+        if (!session('login_2fa_user_id'))
+        {
+            \Log::error('user id does not exist in session while regenerating 2fa code');
+
+            return \response()->json(status: 404);
+        }
+
+        \Log::info('regenerating 2fa code');
+
+        // Generate verification code
+        $code = (string) mt_rand(100000, 999999);
+        $user = User::find(session('login_2fa_user_id'));
+
+        \Log::info('regenerating 2fa code for user id '.$user->id);
+
+        // Store code in session with expiration (10 minutes)
+        if (session('login_2fa_code') &&
+            session('login_2fa_expires') &&
+            now()->isBefore(session('login_2fa_expires')))
+        {
+            session([
+                'login_2fa_code_2' => $code,
+                'login_2fa_expires_2' => now()->addMinutes(10),
+                'login_2fa_user_id_2' => $user->id,
+                'login_2fa_email_2' => $user->email
+            ]);
+
+            // Debug logging
+            \Log::info('User had a 2fa code and a new Login 2FA Code generated', [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'new_code' => $code,
+                'old_code' => session('login_2fa_code'),
+                'code_type' => gettype($code),
+                'new_expires_at' => now()->addMinutes(10),
+                'old_expires_at' => session('login_2fa_expires')
+            ]);
+        }
+
+        else
+        {
+            session([
+                'login_2fa_code' => $code,
+                'login_2fa_expires' => now()->addMinutes(10),
+                'login_2fa_user_id' => $user->id,
+                'login_2fa_email' => $user->email
+            ]);
+
+            // Debug logging
+            \Log::info('Login 2FA Code generated', [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'code' => $code,
+                'code_type' => gettype($code),
+                'expires_at' => now()->addMinutes(10)
+            ]);
+        }
+
+        // Send verification code via email
+        try {
+            Mail::raw("Your login verification code is: {$code}\n\nThis code will expire in 10 minutes.", function($message) use ($user) {
+                $message->to($user->email)
+                    ->subject('Login Verification Code - SafePocket');
+            });
+
+            \Log::info('Login 2FA verification email sent', [
+                'user_id' => $user->id,
+                'email' => $user->email
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Failed to send login 2FA verification email: ' . $e->getMessage());
+            // Continue with login even if email fails
+        }
+
+        return response()->json();
+    }
+
     /**
      * Handle 2FA verification during login.
      */
