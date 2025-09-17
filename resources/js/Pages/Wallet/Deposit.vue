@@ -29,11 +29,11 @@ onMounted(async () => {
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
             }
         });
-        
+
         if (response.ok) {
             const settings = await response.json();
             financialSettings.value = settings;
-            
+
             // Update payment methods with database fees
             paymentMethods.value = paymentMethods.value.map(method => ({
                 ...method,
@@ -239,3 +239,11 @@ const handleNext = async () => {
         </ProfileLayout>
     </AppLayout>
 </template>
+
+<style>
+.profile-layout-header
+{
+    margin-top: 10px;
+    padding-bottom: 30px;
+}
+</style>
