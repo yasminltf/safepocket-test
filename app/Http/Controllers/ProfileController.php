@@ -217,7 +217,16 @@ class ProfileController extends Controller
     public function switchUserType(Request $request)
     {
         $user = Auth::user();
-        $user->user_type = 'company';
+
+        if ($user->verification && $user->verification->verification_status === 'approved') {
+            return back()->with('error', 'You cannot switch user type while your account is verified');
+        }
+
+        if ($user->user_type === 'company') {
+            $user->user_type = 'personal';
+        } else {
+            $user->user_type = 'company';
+        }
         $user->save();
 
         return redirect()->route('profile.personal-information');
@@ -227,6 +236,8 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
         $phoneVerification = $user->phoneVerification()->where('verified', true)->first();
+
+        $isVerified = $user->verification && $user->verification->verification_status === 'approved';
 
         return Inertia::render('Profile/PersonalInformation', [
             'userData' => [
@@ -261,6 +272,7 @@ class ProfileController extends Controller
             ],
             'nationalities' => \App\Models\Nationality::all(),
             'countries' => \App\Models\Country::active()->get(['id', 'name', 'country_code', 'flag_path']),
+            'isVerified' => $isVerified,
         ]);
     }
 

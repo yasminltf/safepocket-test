@@ -133,7 +133,7 @@ const handleNext = async () => {
 
 <template>
     <AppLayout :hideBottomNav="true">
-        <ProfileLayout :title="$t('wallet.deposit.title')">
+        <ProfileLayout :title="$t('wallet.deposit.title')" backRoute="wallet.index">
             <div class="p-2 space-y-6 pb-24">
                 <!-- Deposit Amount Section -->
                 <div class="bg-white dark:bg-dark-ex-white rounded-2xl p-6 space-y-4">

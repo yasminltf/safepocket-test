@@ -421,7 +421,7 @@ trait NotificationService
         $creator = $transaction->creator;
         $deadlineText = $confirmation_deadline ? $confirmation_deadline->diffForHumans() : '48 hours';
 
-        $message = $transaction->isServiceTransaction() ? "{$creator->name} wants you to do a service for them. Please confirm within {$deadlineText}." : "{$creator->name} wants to buy {$transaction->product->title} from you. Please confirm within {$deadlineText}.";
+        $message = $transaction->isServiceTransaction() ? "{$creator->name} wants you to do {$transaction->product->title} for them. Please confirm within {$deadlineText}." : "{$creator->name} wants to buy {$transaction->product->title} from you. Please confirm within {$deadlineText}.";
 
         return $this->createNotification($recipient, [
             'type' => Notification::TYPE_BUY_REQUEST,
@@ -451,7 +451,7 @@ trait NotificationService
         $creator = $transaction->creator;
         $deadlineText = $confirmation_deadline ? $confirmation_deadline->diffForHumans() : '48 hours';
 
-        $message = $transaction->isServiceTransaction() ? "{$creator->name} wants to do a service for you. Please confirm within {$deadlineText}." : "{$creator->name} wants to sell {$transaction->product->title} to you. Please confirm within {$deadlineText}.";
+        $message = $transaction->isServiceTransaction() ? "{$creator->name} wants to do {$transaction->product->title} for you. Please confirm within {$deadlineText}." : "{$creator->name} wants to sell {$transaction->product->title} to you. Please confirm within {$deadlineText}.";
 
         return $this->createNotification($recipient, [
             'type' => Notification::TYPE_TRANSACTION_REQUEST,

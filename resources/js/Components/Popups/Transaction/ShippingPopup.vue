@@ -21,7 +21,9 @@ const payer = ref('buyer');
 const timeToPostUnit = ref('h');
 const timeToPostValue = ref(2);
 const selectedProvider = ref(null);
+const selectedPackageSize = ref(null);
 const providers = ref([]);
+const packageSizes = ref([]);
 const isLoading = ref(false);
 const error = ref(null);
 
@@ -55,13 +57,24 @@ const fetchShippingProviders = async () => {
             id: provider.id,
             name: provider.name,
             logo: provider.logo_url,
-            cost: `${provider.price} EUR(S)`
+            cost: `${provider.price} EUR(S)`,
+            packageSizes: provider.package_sizes || []
         }));
     } catch (err) {
         console.error('Error fetching shipping providers:', err);
         error.value = 'Failed to load shipping providers';
     } finally {
         isLoading.value = false;
+    }
+};
+
+const fetchPackageSizes = async (providerId) => {
+    try {
+        const response = await axios.get(route('transaction.api.package-sizes', { providerId }));
+        packageSizes.value = response.data.packageSizes;
+    } catch (err) {
+        console.error('Error fetching package sizes:', err);
+        packageSizes.value = [];
     }
 };
 
@@ -84,8 +97,14 @@ onMounted(() => {
             setTimeout(() => {
                 if (providers.value.length > 0) {
                     selectedProvider.value = providers.value.find(p => p.id === providerId) || null;
+                    if (selectedProvider.value) {
+                        fetchPackageSizes(selectedProvider.value.id);
+                    }
                 }
             }, 100);
+        }
+        if (props.initialData.packageSize) {
+            selectedPackageSize.value = props.initialData.packageSize;
         }
     }
 });
@@ -104,6 +123,23 @@ const validateShippingProvider = () => {
     return true;
 };
 
+const validatePackageSize = () => {
+    if (packageSizes.value.length > 0 && !selectedPackageSize.value) {
+        return false;
+    }
+    return true;
+};
+
+const selectProvider = (provider) => {
+    selectedProvider.value = provider;
+    selectedPackageSize.value = null; // Reset package size selection
+    if (provider.packageSizes && provider.packageSizes.length > 0) {
+        packageSizes.value = provider.packageSizes;
+    } else {
+        fetchPackageSizes(provider.id);
+    }
+};
+
 const save = () => {
     if (!validateTimeInput()) {
         return;
@@ -113,13 +149,20 @@ const save = () => {
         return;
     }
     
+    if (!validatePackageSize()) {
+        return;
+    }
+    
     if (selectedProvider.value) {
         const timeToPost = `${timeToPostValue.value}${timeToPostUnit.value}`;
+        const cost = selectedPackageSize.value ? selectedPackageSize.value.price : parseFloat(selectedProvider.value.cost);
+        
         emit('save', {
             payer: payer.value,
             timeToPost: timeToPost,
             provider: selectedProvider.value,
-            cost: parseFloat(selectedProvider.value.cost)
+            packageSize: selectedPackageSize.value,
+            cost: cost
         });
         emit('close');
     }
@@ -217,7 +260,7 @@ const save = () => {
                             'border-ex-success dark:border-dark-ex-success': selectedProvider?.id === provider.id,
                             'border-red-500 dark:border-red-500': !selectedProvider && providers.length > 0
                         }"
-                        @click="selectedProvider = provider"
+                        @click="selectProvider(provider)"
                     >
                         <div class="flex items-center gap-4">
                             <div class="w-12 h-12 rounded-full bg-ex-black2 dark:bg-dark-ex-gray2 p-0.5 border border-ex-black1 dark:border-dark-ex-gray2 flex items-center justify-center overflow-hidden">
@@ -245,6 +288,49 @@ const save = () => {
                 <!-- Validation message for shipping provider -->
                 <div v-if="!selectedProvider && providers.length > 0" class="text-sm text-red-500 mt-2 text-center">
                     {{ t('transaction.shippingPopup.selectProvider') }}
+                </div>
+            </div>
+
+            <!-- Package Size Selection -->
+            <div v-if="selectedProvider && packageSizes.length > 0" class="w-full h-[1px] bg-ex-gray2 dark:bg-dark-ex-gray2"></div>
+
+            <div v-if="selectedProvider && packageSizes.length > 0">
+                <h3 class="text-xl font-bold mb-4" :class="{ 'text-red-500 dark:text-red-500': !selectedPackageSize }">
+                    {{ t('shipping.selectPackageSize') }}
+                </h3>
+
+                <div class="space-y-3">
+                    <div v-for="packageSize in packageSizes" :key="packageSize.id"
+                        class="bg-ex-gray1 dark:bg-dark-ex-white rounded-3xl p-4 flex items-center justify-between cursor-pointer border border-ex-gray2 dark:border-dark-ex-gray2"
+                        :class="{ 
+                            'border-ex-success dark:border-dark-ex-success': selectedPackageSize?.id === packageSize.id,
+                            'border-red-500 dark:border-red-500': !selectedPackageSize && packageSizes.length > 0
+                        }"
+                        @click="selectedPackageSize = packageSize"
+                    >
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full bg-ex-black2 dark:bg-dark-ex-gray2 p-0.5 border border-ex-black1 dark:border-dark-ex-gray2 flex items-center justify-center">
+                                <div class="text-ex-black1 dark:text-dark-ex-black1 font-bold text-sm">
+                                    {{ packageSize.name }}
+                                </div>
+                            </div>
+                            <div>
+                                <div class="font-medium text-ex-black1 dark:text-dark-ex-black1">{{ packageSize.name }}</div>
+                                <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">{{ packageSize.dimensions }}</div>
+                                <div class="text-sm font-bold text-ex-success dark:text-dark-ex-success">{{ packageSize.price }}€</div>
+                            </div>
+                        </div>
+                        <div class="w-6 h-6 flex items-center justify-center"
+                            :class="selectedPackageSize?.id === packageSize.id ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray3 dark:text-dark-ex-gray3'"
+                        >
+                            <Icon name="Tick-Square" size="2xl" />
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Validation message for package size -->
+                <div v-if="!selectedPackageSize && packageSizes.length > 0" class="text-sm text-red-500 mt-2 text-center">
+                    {{ t('shipping.selectPackageSizeFirst') }}
                 </div>
             </div>
         </div>

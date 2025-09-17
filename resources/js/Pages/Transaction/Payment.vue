@@ -241,7 +241,12 @@ const formatPrice = (price) => {
 
                         <!-- Shipping Cost (Only show if buyer is paying) -->
                         <div v-if="isCurrentUserPayingShipping" class="flex items-center justify-between">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.shippingCost') }}:</span>
+                            <span class="text-ex-gray4 dark:text-dark-ex-gray5">
+                                {{ $t('payment.shippingCost') }}
+                                <span v-if="transaction.shipping_package_size?.name" class="text-ex-info dark:text-dark-ex-info">
+                                    ({{ transaction.shipping_package_size.name }})
+                                </span>:
+                            </span>
                             <span class="text-ex-gray5 dark:text-dark-ex-black4 font-bold text-xl">
                                 {{ formatPrice(shippingCost) }}
                             </span>

@@ -7,7 +7,7 @@ use App\TransactionStatus;
 
 class Transaction extends Model
 {
-    protected $fillable = ['buyer_id', 'seller_id', 'created_by_user_id', 'product_id', 'type', 'transaction_type', 'status', 'delivery_address', 'shipping_company_id', 'shipping_cost_on', 'shipping_time', 'offer_deadline', 'tracking_number', 'buyer_confirmed_at', 'seller_confirmed_at', 'confirmation_deadline', 'payment_deadline', 'payment_completed_at', 'reference_code', 'buyer_discount_percent', 'seller_discount_percent', 'service_start_date', 'service_deadline', 'service_details'];
+    protected $fillable = ['buyer_id', 'seller_id', 'created_by_user_id', 'product_id', 'type', 'transaction_type', 'status', 'delivery_address', 'shipping_company_id', 'shipping_package_size_id', 'shipping_cost_on', 'shipping_time', 'offer_deadline', 'tracking_number', 'buyer_confirmed_at', 'seller_confirmed_at', 'confirmation_deadline', 'payment_deadline', 'payment_completed_at', 'reference_code', 'buyer_discount_percent', 'seller_discount_percent', 'service_start_date', 'service_deadline', 'service_details'];
 
     protected $casts = [
         'buyer_confirmed_at' => 'datetime',
@@ -31,6 +31,11 @@ class Transaction extends Model
         return $this->belongsTo(ShippingCompany::class);
     }
 
+    public function shippingPackageSize()
+    {
+        return $this->belongsTo(ShippingPackageSize::class);
+    }
+
     public function buyer()
     {
         return $this->belongsTo(User::class, 'buyer_id');
@@ -50,7 +55,12 @@ class Transaction extends Model
 
     public function getShippingCostAttribute()
     {
-        return $this->shippingCompany->price;
+        // If package size is selected, use its price, otherwise fall back to company's base price
+        if ($this->shippingPackageSize) {
+            return $this->shippingPackageSize->price;
+        }
+        
+        return $this->shippingCompany->price ?? 0;
     }
 
     public function paymentDetails()

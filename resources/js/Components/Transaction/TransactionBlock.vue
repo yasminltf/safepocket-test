@@ -713,6 +713,9 @@ const getStatusTranslationKey = (status) => {
                             <div v-if="paymentBreakdown.shippingCost > 0" class="flex justify-between text-xs">
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray5">
                                     {{ $t('payment.shippingCost') }}
+                                    <span v-if="transaction.shipping_package_size?.name" class="text-ex-info dark:text-dark-ex-info">
+                                        ({{ transaction.shipping_package_size.name }})
+                                    </span>
                                     <span v-if="isBuyer">
                                         <span v-if="paymentBreakdown.shippingPaidBy === 'buyer'" class="text-ex-success dark:text-dark-ex-success">({{ $t('payment.me') }})</span>
                                         <span v-else class="text-ex-error dark:text-dark-ex-error">({{ $t('payment.seller') }})</span>
