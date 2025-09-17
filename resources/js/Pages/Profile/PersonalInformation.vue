@@ -39,6 +39,10 @@ const props = defineProps({
     countries: {
         type: Array,
         default: () => []
+    },
+    isVerified: {
+        type: Boolean,
+        default: false
     }
 });
 
@@ -703,6 +707,24 @@ const switchToBusinessAccount = () => {
         }
     });
 };
+
+const switchToPersonalAccount = () => {
+    isLoading.value = true;
+
+    router.post(route('profile.switch-user-type'), null, {
+        preserveScroll: true,
+        onSuccess: () => {
+            userData.value.userType = 'personal';
+            isLoading.value = false;
+            showSuccess(t('toast.switchedToPersonalAccount'));
+        },
+        onError: (errors) => {
+            console.error('Error switching to personal account:', errors);
+            isLoading.value = false;
+            showError(t('toast.genericError'));
+        }
+    });
+};
 </script>
 
 <template>
@@ -712,8 +734,10 @@ const switchToBusinessAccount = () => {
             <!-- Personal Information Tab -->
             <div class="space-y-4" v-if="userData.userType === 'personal'">
                 <!-- Switch to Business Account Button -->
-                <button @click="switchToBusinessAccount" :disabled="isLoading"
-                    class="w-full bg-ex-success dark:bg-dark-ex-success text-ex-white dark:text-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-center">
+                <button @click="switchToBusinessAccount" :disabled="isLoading || isVerified"
+                    class="w-full bg-ex-success dark:bg-dark-ex-success text-ex-white dark:text-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-center"
+                    :class="{ 'opacity-50 cursor-not-allowed': isVerified }"
+                    >
                     <div class="flex items-center">
                         <div class="mr-3">
                             <Icon name="building-4" size="2xl" />
@@ -897,6 +921,20 @@ const switchToBusinessAccount = () => {
 
             <!-- Company Information Tab -->
             <div class="space-y-4" v-if="userData.userType === 'company'">
+                <!-- Switch to Personal Account Button -->
+                <button @click="switchToPersonalAccount" :disabled="isLoading || isVerified"
+                    class="w-full bg-ex-success dark:bg-dark-ex-success text-ex-white dark:text-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-center"
+                    :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
+                    <div class="flex items-center">
+                        <div class="mr-3">
+                            <Icon name="Profile-3" size="2xl" />
+                        </div>
+                        <div class="font-bold text-sm">
+                            {{ isLoading ? t('profile.switching') : t('profile.switchToPersonalAccount') }}
+                        </div>
+                    </div>
+                </button>
+
                 <!-- Company Name -->
                 <button @click="showCompanyNameModal = true"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
