@@ -2549,6 +2549,7 @@ class TransactionController extends Controller
                 'is_active' => $transaction->shippingPackageSize->is_active,
                 'sort_order' => $transaction->shippingPackageSize->sort_order,
             ] : null,
+            'shipping_cost' => $transaction->shipping_cost,
             'shipping' => $transaction->shipping ? [
                 'tracking_code' => $transaction->shipping->tracking_code,
                 'website' => $transaction->shipping->website,
