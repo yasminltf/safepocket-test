@@ -14,6 +14,16 @@ class ShippingCompany extends Model
         return $this->hasMany(Transaction::class);
     }
 
+    public function packageSizes()
+    {
+        return $this->hasMany(ShippingPackageSize::class)->active()->ordered();
+    }
+
+    public function allPackageSizes()
+    {
+        return $this->hasMany(ShippingPackageSize::class)->ordered();
+    }
+
     public function getShippingCostAttribute()
     {
         return $this->price;

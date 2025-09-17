@@ -45,6 +45,7 @@ class TransactionController extends Controller
             'seller.phoneVerification',
             'creator.phoneVerification',
             'shippingCompany',
+            'shippingPackageSize',
             'shipping',
             'deliveryDetails.shippingCompany',
             'dispute'
@@ -198,6 +199,7 @@ class TransactionController extends Controller
                         },
                     ],
                     'delivery.shipping.provider.id' => 'required|exists:shipping_companies,id',
+                    'delivery.shipping.packageSize.id' => 'nullable|exists:shipping_package_sizes,id',
                     'delivery.shipping.payer' => 'required|in:buyer,seller',
                     'delivery.shipping.timeToPost' => 'required|string',
                     'delivery.timeToConfirm' => 'nullable|string', // Made optional for public transactions
@@ -431,6 +433,7 @@ class TransactionController extends Controller
             // Add product-specific fields
             if ($transactionType === 'product') {
                 $transactionData['shipping_company_id'] = $validated['delivery']['shipping']['provider']['id'];
+                $transactionData['shipping_package_size_id'] = $validated['delivery']['shipping']['packageSize']['id'] ?? null;
                 $transactionData['shipping_cost_on'] = $validated['delivery']['shipping']['payer'];
                 $transactionData['shipping_time'] = $timeToPostHours;
             } else {
@@ -641,6 +644,7 @@ class TransactionController extends Controller
             'seller.phoneVerification',
             'creator.phoneVerification',
             'shippingCompany',
+            'shippingPackageSize',
             'shipping',
             'deliveryDetails.shippingCompany',
             'feedbacks.reviewSubject',
@@ -698,7 +702,13 @@ class TransactionController extends Controller
                     'payer' => $transaction->shipping_cost_on,
                     'timeToPost' => $this->formatTimeFromHours($transaction->shipping_time),
                     'provider' => $transaction->shippingCompany?->name ?? 'N/A',
-                    'cost' => number_format($transaction->shippingCompany?->price ?? 0, 2)
+                    'cost' => number_format($transaction->shipping_cost, 2),
+                    'packageSize' => $transaction->shippingPackageSize ? [
+                        'id' => $transaction->shippingPackageSize->id,
+                        'name' => $transaction->shippingPackageSize->name,
+                        'dimensions' => $transaction->shippingPackageSize->dimensions,
+                        'price' => $transaction->shippingPackageSize->price,
+                    ] : null
                 ],
                 'timeToConfirm' => $this->formatTimeFromHours($transaction->offer_deadline)
             ];
@@ -710,7 +720,13 @@ class TransactionController extends Controller
                     'payer' => $transaction->shipping_cost_on ?? 'buyer',
                     'timeToPost' => $this->formatTimeFromHours($transaction->shipping_time ?? 24),
                     'provider' => $transaction->shippingCompany?->name ?? 'N/A',
-                    'cost' => number_format($transaction->shippingCompany?->price ?? 0, 2)
+                    'cost' => number_format($transaction->shipping_cost, 2),
+                    'packageSize' => $transaction->shippingPackageSize ? [
+                        'id' => $transaction->shippingPackageSize->id,
+                        'name' => $transaction->shippingPackageSize->name,
+                        'dimensions' => $transaction->shippingPackageSize->dimensions,
+                        'price' => $transaction->shippingPackageSize->price,
+                    ] : null
                 ],
                 'timeToConfirm' => $this->formatTimeFromHours($transaction->offer_deadline ?? 24)
             ];
@@ -730,6 +746,7 @@ class TransactionController extends Controller
             'buyer.phoneVerification',
             'seller.phoneVerification',
             'shippingCompany',
+            'shippingPackageSize',
             'deliveryDetails.shippingCompany',
             'feedbacks.reviewSubject',
             'feedbacks.reviewer',
@@ -783,6 +800,7 @@ class TransactionController extends Controller
             'buyer',
             'seller',
             'shippingCompany',
+            'shippingPackageSize',
             'deliveryDetails.shippingCompany'
         ])->where('reference_code', $referenceCode)->firstOrFail();
 
@@ -1134,6 +1152,7 @@ class TransactionController extends Controller
             'seller',
             'creator',
             'shippingCompany',
+            'shippingPackageSize',
             'shipping',
             'deliveryDetails.shippingCompany'
         ])->where('reference_code', $referenceCode)->firstOrFail();
@@ -2522,6 +2541,15 @@ class TransactionController extends Controller
                 'email' => $transaction->shippingCompany->email,
                 'website' => $transaction->shippingCompany->website,
             ] : null,
+            'shipping_package_size' => $transaction->shippingPackageSize ? [
+                'id' => $transaction->shippingPackageSize->id,
+                'name' => $transaction->shippingPackageSize->name,
+                'dimensions' => $transaction->shippingPackageSize->dimensions,
+                'price' => $transaction->shippingPackageSize->price,
+                'is_active' => $transaction->shippingPackageSize->is_active,
+                'sort_order' => $transaction->shippingPackageSize->sort_order,
+            ] : null,
+            'shipping_cost' => $transaction->shipping_cost,
             'shipping' => $transaction->shipping ? [
                 'tracking_code' => $transaction->shipping->tracking_code,
                 'website' => $transaction->shipping->website,
@@ -2787,7 +2815,7 @@ class TransactionController extends Controller
      */
     public function getShippingProviders()
     {
-        $shippingProviders = ShippingCompany::where('is_active', true)->get()->map(function($provider) {
+        $shippingProviders = ShippingCompany::where('is_active', true)->with('packageSizes')->get()->map(function($provider) {
             return [
                 'id' => $provider->id,
                 'name' => $provider->name,
@@ -2797,11 +2825,47 @@ class TransactionController extends Controller
                 'email' => $provider->email,
                 'website' => $provider->website,
                 'description' => $provider->description,
+                'package_sizes' => $provider->packageSizes->map(function($size) {
+                    return [
+                        'id' => $size->id,
+                        'name' => $size->name,
+                        'dimensions' => $size->dimensions,
+                        'price' => $size->price,
+                        'is_active' => $size->is_active,
+                        'sort_order' => $size->sort_order,
+                    ];
+                }),
             ];
         });
 
         return response()->json([
             'shippingProviders' => $shippingProviders
+        ]);
+    }
+
+    /**
+     * Get package sizes for a specific shipping provider
+     */
+    public function getPackageSizes($providerId)
+    {
+        $packageSizes = \App\Models\ShippingPackageSize::where('shipping_company_id', $providerId)
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get()
+            ->map(function($size) {
+                return [
+                    'id' => $size->id,
+                    'name' => $size->name,
+                    'dimensions' => $size->dimensions,
+                    'price' => $size->price,
+                    'is_active' => $size->is_active,
+                    'sort_order' => $size->sort_order,
+                ];
+            });
+
+        return response()->json([
+            'packageSizes' => $packageSizes
         ]);
     }
 
@@ -3078,6 +3142,7 @@ class TransactionController extends Controller
             'seller.phoneVerification',
             'creator.phoneVerification',
             'shippingCompany',
+            'shippingPackageSize',
             'shipping',
             'deliveryDetails.shippingCompany',
             'dispute'
@@ -3169,6 +3234,7 @@ class TransactionController extends Controller
             'seller.phoneVerification',
             'creator.phoneVerification',
             'shippingCompany',
+            'shippingPackageSize',
             'shipping',
             'deliveryDetails.shippingCompany',
             'dispute'

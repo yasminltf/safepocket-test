@@ -478,9 +478,14 @@ const canExpandStep = () => {
                             </div>
 
                             <div class="flex justify-between items-center">
-                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('chat.steps.shippingCost') }}:</span>
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">
+                                    {{ $t('chat.steps.shippingCost') }}
+                                    <span v-if="transaction.shipping_package_size?.name" class="text-ex-info dark:text-dark-ex-info">
+                                        ({{ transaction.shipping_package_size.name }})
+                                    </span>:
+                                </span>
                                 <span class="text-ex-black1 dark:text-dark-ex-black1">
-                                    €{{ transaction.delivery_details.shipping_company.price }}
+                                    €{{ transaction.shipping_cost || transaction.delivery_details?.shipping_company?.price || 0 }}
                                 </span>
                             </div>
 
