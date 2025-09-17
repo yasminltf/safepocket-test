@@ -45,6 +45,7 @@ class TransactionController extends Controller
             'seller.phoneVerification',
             'creator.phoneVerification',
             'shippingCompany',
+            'shippingPackageSize',
             'shipping',
             'deliveryDetails.shippingCompany',
             'dispute'
@@ -745,6 +746,7 @@ class TransactionController extends Controller
             'buyer.phoneVerification',
             'seller.phoneVerification',
             'shippingCompany',
+            'shippingPackageSize',
             'deliveryDetails.shippingCompany',
             'feedbacks.reviewSubject',
             'feedbacks.reviewer',
@@ -798,6 +800,7 @@ class TransactionController extends Controller
             'buyer',
             'seller',
             'shippingCompany',
+            'shippingPackageSize',
             'deliveryDetails.shippingCompany'
         ])->where('reference_code', $referenceCode)->firstOrFail();
 
@@ -2538,6 +2541,14 @@ class TransactionController extends Controller
                 'email' => $transaction->shippingCompany->email,
                 'website' => $transaction->shippingCompany->website,
             ] : null,
+            'shipping_package_size' => $transaction->shippingPackageSize ? [
+                'id' => $transaction->shippingPackageSize->id,
+                'name' => $transaction->shippingPackageSize->name,
+                'dimensions' => $transaction->shippingPackageSize->dimensions,
+                'price' => $transaction->shippingPackageSize->price,
+                'is_active' => $transaction->shippingPackageSize->is_active,
+                'sort_order' => $transaction->shippingPackageSize->sort_order,
+            ] : null,
             'shipping' => $transaction->shipping ? [
                 'tracking_code' => $transaction->shipping->tracking_code,
                 'website' => $transaction->shipping->website,
@@ -3129,6 +3140,7 @@ class TransactionController extends Controller
             'seller.phoneVerification',
             'creator.phoneVerification',
             'shippingCompany',
+            'shippingPackageSize',
             'shipping',
             'deliveryDetails.shippingCompany',
             'dispute'
@@ -3220,6 +3232,7 @@ class TransactionController extends Controller
             'seller.phoneVerification',
             'creator.phoneVerification',
             'shippingCompany',
+            'shippingPackageSize',
             'shipping',
             'deliveryDetails.shippingCompany',
             'dispute'
