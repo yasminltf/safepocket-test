@@ -173,7 +173,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             </div>
 
                             <!-- Social Media -->
-                            <div class="flex justify-between items-center gap-6 bg-[#F8F8F8] rounded-2xl px-6 py-4">
+                            <div class="flex items-center gap-6 bg-[#F8F8F8] rounded-2xl px-6 py-4">
                                 <a v-for="(social, index) in settings.socials" :key="index" :href="social.link" class="w-6 h-6 flex text-black items-center justify-center hover:text-[#22D15E] transition-colors">
                                     <img :src="social.icon" alt="Social Icon" class="w-6 h-6" />
                                 </a>
