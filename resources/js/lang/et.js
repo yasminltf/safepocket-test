@@ -183,6 +183,16 @@ export default {
             verificationInfo: "Praegu toetatakse ainult Eesti mobiiltelefoninumbreid. Kinnituskood saadetakse SMS-i teel.",
             verificationInfoDev: "Testrežiim on aktiivne. Tegelikku SMS-i ei saadeta, kuid kood logitakse teie serveri logidesse."
         },
+        companyPhoneModal: {
+            title: "Ettevõtte kontakti telefoni kinnitamine",
+            phoneDescription: "Palun sisestage oma ettevõtte kontakti telefoninumber. Saadame sellele numbrile kinnituskoodi.",
+            phoneNumber: "Kontakti telefoninumber",
+            sendCode: "Saada kood",
+            invalidEstonianNumber: "Palun sisestage kehtiv Eesti mobiilinumber, mis algab numbriga 5",
+            invalidNumberDev: "Palun sisestage vähemalt 5 numbrit",
+            verificationInfo: "Praegu toetatakse ainult Eesti mobiiltelefoninumbreid. Kinnituskood saadetakse SMS-i teel.",
+            verificationInfoDev: "Testrežiim on aktiivne. Tegelikku SMS-i ei saadeta, kuid kood logitakse teie serveri logidesse."
+        },
         otpModal: {
             title: "Kinnita kood",
             enterVerificationCode: "Sisestage kinnituskood, mis saadeti aadressile",

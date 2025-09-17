@@ -183,6 +183,16 @@ export default {
             verificationInfo: "Šiuo metu palaikomi tik estiški mobiliojo telefono numeriai. Patvirtinimo kodas bus išsiųstas SMS žinute.",
             verificationInfoDev: "Testavimo režimas aktyvus. Tikroji SMS žinutė nebus siunčiama, bet kodas bus įrašytas jūsų serverio žurnaluose."
         },
+        companyPhoneModal: {
+            title: "Įmonės kontakto telefono patvirtinimas",
+            phoneDescription: "Prašome įvesti savo įmonės kontakto telefono numerį. Mes išsiųsime patvirtinimo kodą šiuo numeriu.",
+            phoneNumber: "Kontakto telefono numeris",
+            sendCode: "Siųsti kodą",
+            invalidEstonianNumber: "Prašome įvesti galiojantį estišką mobiliojo telefono numerį, prasidedantį 5",
+            invalidNumberDev: "Prašome įvesti bent 5 skaitmenis",
+            verificationInfo: "Šiuo metu palaikomi tik estiški mobiliojo telefono numeriai. Patvirtinimo kodas bus išsiųstas SMS žinute.",
+            verificationInfoDev: "Testavimo režimas aktyvus. Tikroji SMS žinutė nebus siunčiama, bet kodas bus įrašytas jūsų serverio žurnaluose."
+        },
         otpModal: {
             title: "Patvirtinti kodą",
             enterVerificationCode: "Įveskite patvirtinimo kodą, išsiųstą į",

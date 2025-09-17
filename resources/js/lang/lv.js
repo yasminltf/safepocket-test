@@ -183,6 +183,16 @@ export default {
             verificationInfo: "Pašlaik tiek atbalstīti tikai Igaunijas mobilā tālruņa numuri. Verifikācijas kods tiks nosūtīts ar SMS.",
             verificationInfoDev: "Testa režīms ir aktīvs. Faktiska SMS netiks nosūtīta, bet kods tiks reģistrēts jūsu servera žurnālos."
         },
+        companyPhoneModal: {
+            title: "Uzņēmuma kontakta tālruņa verifikācija",
+            phoneDescription: "Lūdzu, ievadiet savas uzņēmuma kontakta tālruņa numuru. Mēs nosūtīsim verifikācijas kodu uz šo numuru.",
+            phoneNumber: "Kontakta tālruņa numurs",
+            sendCode: "Sūtīt kodu",
+            invalidEstonianNumber: "Lūdzu, ievadiet derīgu Igaunijas mobilā tālruņa numuru, sākot ar 5",
+            invalidNumberDev: "Lūdzu, ievadiet vismaz 5 ciparus",
+            verificationInfo: "Pašlaik tiek atbalstīti tikai Igaunijas mobilā tālruņa numuri. Verifikācijas kods tiks nosūtīts ar SMS.",
+            verificationInfoDev: "Testa režīms ir aktīvs. Faktiska SMS netiks nosūtīta, bet kods tiks reģistrēts jūsu servera žurnālos."
+        },
         otpModal: {
             title: "Verificēt kodu",
             enterVerificationCode: "Ievadiet verifikācijas kodu, kas nosūtīts uz",

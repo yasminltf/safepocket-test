@@ -20,6 +20,7 @@ import OperationalAddressModal from '@/Components/Modals/OperationalAddressModal
 import CountryOfIncorporationModal from '@/Components/Modals/CountryOfIncorporationModal.vue';
 import OfficialEmailModal from '@/Components/Modals/OfficialEmailModal.vue';
 import ContactPhoneModal from '@/Components/Modals/ContactPhoneModal.vue';
+import CompanyPhoneModal from '@/Components/Modals/CompanyPhoneModal.vue';
 import WebsiteUrlModal from '@/Components/Modals/WebsiteUrlModal.vue';
 import { useI18n } from 'vue-i18n';
 import { useToast } from '@/composables/useToast';
@@ -62,6 +63,7 @@ const showOperationalAddressModal = ref(false);
 const showCountryOfIncorporationModal = ref(false);
 const showOfficialEmailModal = ref(false);
 const showContactPhoneModal = ref(false);
+const showCompanyPhoneModal = ref(false);
 const showWebsiteUrlModal = ref(false);
 
 const userData = ref({
@@ -90,6 +92,7 @@ const userData = ref({
     countryOfIncorporation: props.userData.countryOfIncorporation || '',
     officialEmail: props.userData.officialEmail || '',
     contactPhone: props.userData.contactPhone || '',
+    contactPhoneCountryCode: props.userData.contactPhoneCountryCode || 'EE',
     websiteUrl: props.userData.websiteUrl || '',
     companyLogo: props.userData.companyLogo || ''
 });
@@ -97,8 +100,10 @@ const userData = ref({
 // Loading and error states
 const isLoading = ref(false);
 const phoneError = ref('');
+const companyPhoneError = ref('');
 const otpError = ref('');
 const pendingPhoneData = ref(null);
+const pendingCompanyPhoneData = ref(null);
 
 const saveName = (data) => {
     isLoading.value = true;
@@ -232,6 +237,150 @@ const resendVerificationCode = () => {
     axios.post(route('verification.phone.send-code'), {
         phoneNumber: pendingPhoneData.value.phoneNumber,
         countryCode: pendingPhoneData.value.countryCode
+    }).then(() => {
+        isLoading.value = false;
+        showSuccess(t('toast.phoneVerificationSent'));
+    }).catch((error) => {
+        console.error('Error resending verification code:', error);
+        isLoading.value = false;
+        // Better error handling for network errors
+        if (error.response) {
+            // Server responded with a status code outside of 2xx range
+            if (typeof error.response.data === 'string') {
+                // Handle plain string error response
+                otpError.value = error.response.data;
+                showError(otpError.value);
+            } else if (error.response.data.message) {
+                // Handle error format: { message: "Error message" }
+                otpError.value = error.response.data.message;
+                showError(otpError.value);
+            } else if (error.response.data.errors && error.response.data.errors.phoneNumber) {
+                // Handle error format: { errors: { phoneNumber: "Error message" } }
+                otpError.value = error.response.data.errors.phoneNumber;
+                showError(otpError.value);
+            } else {
+                // Fallback to translation
+                otpError.value = t('profile.sendCodeFailed');
+                showError(t('profile.sendCodeFailed'));
+            }
+        } else if (error.request) {
+            // The request was made but no response was received
+            otpError.value = t('profile.networkError');
+            showError(t('profile.networkError'));
+        } else {
+            // Something happened in setting up the request
+            otpError.value = t('profile.sendCodeFailed');
+            showError(t('profile.sendCodeFailed'));
+        }
+    });
+};
+
+const sendCompanyPhoneVerificationCode = (data) => {
+    isLoading.value = true;
+    companyPhoneError.value = '';
+
+    // Store the pending company phone data for later use
+    pendingCompanyPhoneData.value = data;
+
+    // Send request to backend to send verification code
+    axios.post(route('verification.phone.send-code'), {
+        phoneNumber: data.phoneNumber,
+        countryCode: data.countryCode
+    }).then(() => {
+        isLoading.value = false;
+        showCompanyPhoneModal.value = false;
+        showOtpModal.value = true;
+        showSuccess(t('toast.phoneVerificationSent'));
+    }).catch((error) => {
+        console.error('Error sending verification code:', error);
+        isLoading.value = false;
+        companyPhoneError.value = error.response.data.errors.phoneNumber || t('profile.sendCodeFailed');
+        showError(error.response.data.errors.phoneNumber || t('toast.genericError'));
+    });
+};
+
+const verifyCompanyPhoneNumber = (otp) => {
+    if (!pendingCompanyPhoneData.value) {
+        otpError.value = t('profile.invalidPhoneData');
+        showError(t('profile.invalidPhoneData'));
+        return;
+    }
+
+    isLoading.value = true;
+    otpError.value = '';
+
+    // Use axios consistently instead of router to match the sendCompanyPhoneVerificationCode function
+    axios.post(route('verification.phone.verify'), {
+        phoneNumber: pendingCompanyPhoneData.value.phoneNumber,
+        countryCode: pendingCompanyPhoneData.value.countryCode,
+        otp: otp
+    }).then((response) => {
+        userData.value.contactPhone = pendingCompanyPhoneData.value.phoneNumber;
+        userData.value.contactPhoneCountryCode = pendingCompanyPhoneData.value.countryCode;
+        userData.value.userType = 'company';
+        pendingCompanyPhoneData.value = null;
+        isLoading.value = false;
+        showOtpModal.value = false;
+        showSuccess(t('toast.phoneVerificationSuccess'));
+    }).catch((error) => {
+        console.error('Error verifying company phone number:', error);
+        isLoading.value = false;
+        // Better error handling for network errors
+        if (error.response) {
+            // Server responded with a status code outside of 2xx range
+            if (typeof error.response.data === 'string') {
+                // Handle plain string error response
+                otpError.value = error.response.data;
+                showError(otpError.value);
+            } else if (error.response.data.message) {
+                // Handle error format: { message: "Invalid verification code." }
+                const errorMessage = error.response.data.message;
+                if (errorMessage.includes('Invalid verification code')) {
+                    otpError.value = t('profile.invalidVerificationCode');
+                } else {
+                    otpError.value = errorMessage;
+                }
+                showError(otpError.value);
+            } else if (error.response.data.errors && error.response.data.errors.otp) {
+                // Handle error format: { errors: { otp: "Error message" } }
+                const errorMessage = error.response.data.errors.otp;
+                if (errorMessage.includes('Invalid verification code')) {
+                    otpError.value = t('profile.invalidVerificationCode');
+                } else {
+                    otpError.value = errorMessage;
+                }
+                showError(otpError.value);
+            } else {
+                // Fallback to translation
+                otpError.value = t('profile.verificationFailed');
+                showError(t('profile.verificationFailed'));
+            }
+        } else if (error.request) {
+            // The request was made but no response was received
+            otpError.value = t('profile.networkError');
+            showError(t('profile.networkError'));
+        } else {
+            // Something happened in setting up the request
+            otpError.value = t('profile.verificationFailed');
+            showError(t('profile.verificationFailed'));
+        }
+    });
+};
+
+const resendCompanyPhoneVerificationCode = () => {
+    if (!pendingCompanyPhoneData.value) {
+        otpError.value = t('profile.invalidPhoneData');
+        showError(t('profile.invalidPhoneData'));
+        return;
+    }
+
+    isLoading.value = true;
+    otpError.value = '';
+
+    // Use axios consistently instead of router
+    axios.post(route('verification.phone.send-code'), {
+        phoneNumber: pendingCompanyPhoneData.value.phoneNumber,
+        countryCode: pendingCompanyPhoneData.value.countryCode
     }).then(() => {
         isLoading.value = false;
         showSuccess(t('toast.phoneVerificationSent'));
@@ -682,7 +831,7 @@ const getFormattedOfficialEmail = () => {
 
 const getFormattedContactPhone = () => {
     if (!userData.value.contactPhone) return t('profile.notSet');
-    return userData.value.contactPhone;
+    return `+${userData.value.contactPhoneCountryCode} ${userData.value.contactPhone}`;
 };
 
 const getFormattedWebsiteUrl = () => {
@@ -1151,7 +1300,7 @@ const switchToPersonalAccount = () => {
                 </button>
 
                 <!-- Contact Phone -->
-                <div v-if="userData.contactPhone"
+                <button v-if="userData.contactPhone" @click="showCompanyPhoneModal = true"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                     <div class="flex items-center">
                         <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
@@ -1163,11 +1312,11 @@ const switchToPersonalAccount = () => {
                         </div>
                     </div>
                     <div class="text-ex-gray4 dark:text-dark-ex-black1">
-                        <Icon name="Check-3" size="2xl" />
+                        <Icon name="Edit-Square-3" size="2xl" />
                     </div>
-                </div>
+                </button>
 
-                <button v-else @click="showContactPhoneModal = true"
+                <button v-else @click="showCompanyPhoneModal = true"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                     <div class="flex items-center">
                         <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
@@ -1268,12 +1417,12 @@ const switchToPersonalAccount = () => {
 
         <OtpVerificationModal
             v-model:show="showOtpModal"
-            :phone-number="pendingPhoneData?.phoneNumber"
-            :country-code="pendingPhoneData?.countryCode"
+            :phone-number="pendingPhoneData?.phoneNumber || pendingCompanyPhoneData?.phoneNumber"
+            :country-code="pendingPhoneData?.countryCode || pendingCompanyPhoneData?.countryCode"
             :is-loading="isLoading"
             :error="otpError"
-            @verify="verifyPhoneNumber"
-            @resend="resendVerificationCode"
+            @verify="pendingPhoneData ? verifyPhoneNumber : verifyCompanyPhoneNumber"
+            @resend="pendingPhoneData ? resendVerificationCode : resendCompanyPhoneVerificationCode"
         />
 
         <DateOfBirthModal
@@ -1356,6 +1505,23 @@ const switchToPersonalAccount = () => {
             v-model:show="showContactPhoneModal"
             :initial-data="{ contactPhone: userData.contactPhone }"
             @save="saveContactPhone"
+        />
+
+        <CompanyPhoneModal
+            v-model:show="showCompanyPhoneModal"
+            :initial-data="{
+                countryCode: userData.contactPhoneCountryCode,
+                phoneNumber: userData.contactPhone
+            }"
+            :is-loading="isLoading"
+            :error="companyPhoneError"
+            :countries="countries.map(c => ({
+                id: c.id,
+                name: c.name,
+                country_code: c.country_code || (c.name === 'Estonia' ? '+372' : c.name === 'Lithuania' ? '+370' : '+371'),
+                flag: c.flag_path ? `/storage/${c.flag_path}` : '/images/flags/et-flag.svg'
+            }))"
+            @sendCode="sendCompanyPhoneVerificationCode"
         />
 
         <WebsiteUrlModal

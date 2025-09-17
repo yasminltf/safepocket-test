@@ -183,6 +183,16 @@ export default {
             verificationInfo: "Only Estonian mobile numbers are supported at this time. A verification code will be sent via SMS.",
             verificationInfoDev: "Test mode is active. No actual SMS will be sent, but the code will be logged in your server logs."
         },
+        companyPhoneModal: {
+            title: "Company Contact Phone Verification",
+            phoneDescription: "Please enter your company contact phone number. We will send a verification code to this number.",
+            phoneNumber: "Contact Phone Number",
+            sendCode: "Send Code",
+            invalidEstonianNumber: "Please enter a valid Estonian mobile number starting with 5",
+            invalidNumberDev: "Please enter at least 5 digits",
+            verificationInfo: "Only Estonian mobile numbers are supported at this time. A verification code will be sent via SMS.",
+            verificationInfoDev: "Test mode is active. No actual SMS will be sent, but the code will be logged in your server logs."
+        },
         otpModal: {
             title: "Verify Code",
             enterVerificationCode: "Enter the verification code sent to",
