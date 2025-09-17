@@ -20,7 +20,7 @@ class EveryPayService
 
     public function __construct()
     {
-        $this->baseUrl = config('services.everypay.base_url', 'https://pay.every-pay.eu/api');
+        $this->baseUrl = config('services.everypay.base_url', 'https://pay.every-pay.eu/api/v4');
         $this->username = config('services.everypay.username');
         $this->password = config('services.everypay.password');
         $this->accountName = config('services.everypay.account_name', 'EUR3D1');
