@@ -94,7 +94,7 @@ const handleAddBankAccount = () => {
 
 <template>
     <AppLayout :hideBottomNav="true">
-        <ProfileLayout :title="$t('wallet.withdraw.title')">
+        <ProfileLayout :title="$t('wallet.withdraw.title')" :backRoute="'wallet.index'">
             <div class="p-2 space-y-6 pb-24">
                 <!-- Withdraw Amount Section -->
                 <div class="bg-white dark:bg-dark-ex-white rounded-2xl p-4 space-y-4">
