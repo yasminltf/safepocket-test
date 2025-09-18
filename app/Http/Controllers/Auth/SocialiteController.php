@@ -212,7 +212,15 @@ class SocialiteController extends Controller
                 session()->put('social_login_language', request('language'));
             }
 
-            return Socialite::driver('facebook')->redirect();
+            return Socialite::driver('facebook')->fields([
+                'name',
+                'first_name',
+                'last_name',
+                'email',
+                'gender',
+                'verified'
+            ])->scopes(['email'])->redirect();
+
         } catch (\Exception $e) {
             Log::error('Error redirecting to Facebook: ' . $e->getMessage());
             return redirect()->route('login')->with('error', 'Error redirecting to Facebook: ' . $e->getMessage());
