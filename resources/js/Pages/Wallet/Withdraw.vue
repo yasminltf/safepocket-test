@@ -21,7 +21,8 @@ const { showToast } = useToast();
 const withdrawAmount = ref('');
 const selectedBankAccount = ref(null);
 const showVerificationModal = ref(false);
-const fee = 3;
+const financialSettings = ref(null);
+const feesLoaded = ref(false);
 
 const yourBalance = ref(props.balance);
 const bankAccounts = ref([]);
@@ -51,14 +52,51 @@ const fetchBankAccounts = async () => {
     }
 };
 
-// Load bank accounts on component mount
+// Fetch financial settings on component mount
+const fetchFinancialSettings = async () => {
+    try {
+        const response = await fetch('/api/financial-settings', {
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        });
+        
+        if (response.ok) {
+            financialSettings.value = await response.json();
+        } else {
+            showToast('error', 'Failed to load fee settings');
+        }
+    } catch (error) {
+        console.error('Error fetching financial settings:', error);
+        showToast('error', 'Failed to load fee settings');
+    } finally {
+        feesLoaded.value = true;
+    }
+};
+
+// Load bank accounts and financial settings on component mount
 onMounted(() => {
     fetchBankAccounts();
+    fetchFinancialSettings();
+});
+
+// Computed properties for fees
+const withdrawFeeBefore = computed(() => {
+    return financialSettings.value?.withdraw_fee_before || 3.00;
+});
+
+const withdrawFeeAfter = computed(() => {
+    return financialSettings.value?.withdraw_fee_after || 0.00;
+});
+
+// Determine which fee to use (for now using after fee as the current fee)
+const currentFee = computed(() => {
+    return withdrawFeeAfter.value;
 });
 
 const theAmountYouReceive = computed(() => {
     if (!withdrawAmount.value) return 0;
-    return Number(withdrawAmount.value) - fee;
+    return Number(withdrawAmount.value) - currentFee.value;
 });
 
 const handleContinue = () => {
@@ -81,7 +119,7 @@ const handleVerification = () => {
         bankName: selectedBank.bank_name,
         iban: selectedBank.iban,
         fullName: selectedBank.account_name,
-        fee: fee,
+        fee: currentFee.value,
         amountToReceive: theAmountYouReceive.value
     });
 };
@@ -132,12 +170,28 @@ const handleAddBankAccount = () => {
                         <span :class="withdrawAmount <= yourBalance ? 'text-ex-black1 dark:text-dark-ex-black4' : 'text-ex-error'">{{ $t('currency.euro') }}{{ withdrawAmount }}</span>
                     </div>
                     <!-- Fee -->
-                    <div v-if="withdrawAmount" class="flex items-center justify-between text-sm">
+                    <div v-if="withdrawAmount && feesLoaded" class="flex items-center justify-between text-sm">
                         <div class="flex items-center space-x-4 text-ex-gray5 dark:text-ex-gray5">
                             <Icon name="money" size="xl" />
                             <span>{{ $t('wallet.withdraw.fee') }}</span>
                         </div>
-                        <span class="text-ex-black1 dark:text-dark-ex-black4">{{ $t('currency.euro') }}{{ fee }}</span>
+                        <div class="flex items-center space-x-2">
+                            <!-- Before fee with strikethrough -->
+                            <span class="text-ex-gray5 dark:text-ex-gray5 line-through">{{ $t('currency.euro') }}{{ withdrawFeeBefore }}</span>
+                            <!-- After fee (current) -->
+                            <span class="text-ex-black1 dark:text-dark-ex-black4">{{ $t('currency.euro') }}{{ withdrawFeeAfter }}</span>
+                        </div>
+                    </div>
+                    <!-- Loading state for fees -->
+                    <div v-else-if="withdrawAmount && !feesLoaded" class="flex items-center justify-between text-sm">
+                        <div class="flex items-center space-x-4 text-ex-gray5 dark:text-ex-gray5">
+                            <Icon name="money" size="xl" />
+                            <span>{{ $t('wallet.withdraw.fee') }}</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <Icon name="Loader-2" size="sm" class="animate-spin" />
+                            <span class="text-ex-gray5 dark:text-ex-gray5">Loading...</span>
+                        </div>
                     </div>
                     <!-- The Amount You Receive -->
                     <div v-if="withdrawAmount" class="flex items-center justify-between text-sm">

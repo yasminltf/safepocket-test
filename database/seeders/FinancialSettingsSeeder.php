@@ -14,10 +14,14 @@ class FinancialSettingsSeeder extends Seeder
     public function run(): void
     {
         // Create default financial settings
-        FinancialSettings::create([
+        FinancialSettings::updateOrCreate([
+            'id' => 1,
+        ], [
             'online_banking_fee' => 1.00,
             'card_fee' => 1.00,
             'invoice_fee' => 0.00,
+            'withdraw_fee_before' => 3.00,
+            'withdraw_fee_after' => 0.00,
             'is_active' => true,
         ]);
     }
