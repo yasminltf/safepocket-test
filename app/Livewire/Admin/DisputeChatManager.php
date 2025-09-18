@@ -13,6 +13,7 @@ use App\TransactionStatus;
 use App\Services\TransactionHistoryService;
 use App\Services\CommissionService;
 use App\Mail\AdminJoinedDisputeMail;
+use App\Mail\DisputeClosedMail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -25,10 +26,10 @@ class DisputeChatManager extends Component
     public Dispute $dispute;
     public Transaction $transaction;
     public $messages = [];
-    
+
     #[Validate('required|string|max:1000')]
     public $newMessage = '';
-    
+
     public $showTransactionActions = false;
     public $adminNotes = '';
 
@@ -59,7 +60,7 @@ class DisputeChatManager extends Component
             'initiatedBy',
             'assignedAdmin'
         ])->findOrFail($disputeId);
-        
+
         $this->transaction = $this->dispute->transaction;
         $this->adminNotes = $this->dispute->admin_notes ?? '';
         $this->checkBuyerPaymentStatus();
@@ -71,7 +72,7 @@ class DisputeChatManager extends Component
     {
         // Check if the transaction has been paid by checking payment_completed_at or wallet transactions
         $this->buyerHasPaid = $this->transaction->payment_completed_at !== null;
-        
+
         if ($this->buyerHasPaid) {
             // Get the payment amount from wallet transactions
             $buyerPayment = WalletTransaction::where('related_transaction_id', $this->transaction->id)
@@ -79,7 +80,7 @@ class DisputeChatManager extends Component
                 ->where('type', 'transaction_payment')
                 ->where('status', 'completed')
                 ->first();
-            
+
             $this->buyerPaymentAmount = $buyerPayment ? abs($buyerPayment->amount) : 0;
         } else {
             $this->buyerPaymentAmount = 0;
@@ -114,13 +115,13 @@ class DisputeChatManager extends Component
         if (!$this->dispute->assigned_admin_id) {
             $this->dispute->update(['assigned_admin_id' => $admin->id]);
             $this->dispute->refresh();
-            
+
             // Send system message
             $this->createSystemMessage("SafePocket Agent has joined the chat to assist with dispute resolution.");
-            
+
             // Send email notifications to both parties
             $this->sendAdminJoinedEmails($admin);
-            
+
             // Send app notifications to both parties
             $this->sendAdminJoinedNotifications($admin);
         }
@@ -138,7 +139,7 @@ class DisputeChatManager extends Component
 
         try {
             $admin = Auth::user();
-            
+
             $message = Message::create([
                 'transaction_id' => $this->transaction->id,
                 'dispute_id' => $this->dispute->id,
@@ -312,11 +313,11 @@ class DisputeChatManager extends Component
         try {
             DB::transaction(function () {
                 $seller = $this->transaction->seller;
-                
+
                 // Calculate seller payout using the same service as normal completion
                 $sellerPayout = CommissionService::calculateSellerPayout($this->transaction);
                 $sellerAmount = $sellerPayout['sellerReceives'];
-                
+
                 // Credit seller's wallet
                 $sellerBalanceBefore = $seller->balance ?? 0;
                 $sellerBalanceAfter = $sellerBalanceBefore + $sellerAmount;
@@ -448,18 +449,18 @@ class DisputeChatManager extends Component
     protected function notifyUsers($message)
     {
         $admin = Auth::user();
-        
+
         // Send notifications to both buyer and seller
         $recipients = collect([$this->transaction->buyer, $this->transaction->seller])
             ->filter() // Remove null values
             ->unique('id'); // Ensure no duplicates
-            
+
         // Debug: Log recipient count to ensure both parties are included
         Log::info("Sending admin message notifications to {$recipients->count()} recipients", [
             'dispute_id' => $this->dispute->id,
             'recipients' => $recipients->pluck('id')->toArray()
         ]);
-            
+
         foreach ($recipients as $user) {
             // Create in-app notification with action button
             Notification::create([
@@ -488,13 +489,13 @@ class DisputeChatManager extends Component
             ]);
         }
     }
-    
+
     protected function sendAdminJoinedEmails($admin)
     {
         $recipients = collect([$this->transaction->buyer, $this->transaction->seller])
             ->filter() // Remove null values
             ->unique('id'); // Ensure no duplicates
-            
+
         foreach ($recipients as $user) {
             try {
                 Mail::to($user->email)->send(new AdminJoinedDisputeMail(
@@ -508,19 +509,19 @@ class DisputeChatManager extends Component
             }
         }
     }
-    
+
     protected function sendAdminJoinedNotifications($admin)
     {
         $recipients = collect([$this->transaction->buyer, $this->transaction->seller])
             ->filter() // Remove null values
             ->unique('id'); // Ensure no duplicates
-            
+
         // Debug: Log recipient count to ensure both parties are included for admin joined notifications
         Log::info("Sending admin joined notifications to {$recipients->count()} recipients", [
             'dispute_id' => $this->dispute->id,
             'recipients' => $recipients->pluck('id')->toArray()
         ]);
-            
+
         foreach ($recipients as $user) {
             // Create in-app notification
             Notification::create([
@@ -544,13 +545,13 @@ class DisputeChatManager extends Component
         $recipients = collect([$this->transaction->buyer, $this->transaction->seller])
             ->filter() // Remove null values
             ->unique('id'); // Ensure no duplicates
-            
+
         // Debug: Log recipient count to ensure both parties are included for dispute closed notifications
         Log::info("Sending dispute closed notifications to {$recipients->count()} recipients", [
             'dispute_id' => $this->dispute->id,
             'recipients' => $recipients->pluck('id')->toArray()
         ]);
-            
+
         foreach ($recipients as $user) {
             // Create in-app notification
             Notification::create([
@@ -566,6 +567,29 @@ class DisputeChatManager extends Component
                 ],
                 'read' => false,
             ]);
+
+            // Send email notification
+            try {
+                Mail::to($user->email)->send(new DisputeClosedMail(
+                    $user,
+                    $this->dispute,
+                    $this->transaction,
+                    $admin,
+                    $this->closeDisputeReason
+                ));
+                Log::info('Dispute closed email sent successfully', [
+                    'recipient_id' => $user->id,
+                    'dispute_id' => $this->dispute->id,
+                    'transaction_id' => $this->transaction->id
+                ]);
+            } catch (\Exception $e) {
+                Log::error('Failed to send dispute closed email', [
+                    'recipient_id' => $user->id,
+                    'dispute_id' => $this->dispute->id,
+                    'transaction_id' => $this->transaction->id,
+                    'error' => $e->getMessage()
+                ]);
+            }
         }
     }
 
@@ -574,7 +598,7 @@ class DisputeChatManager extends Component
         $admin = Auth::user();
         $buyer = $this->transaction->buyer;
         $refundAmount = (float) $this->refundAmount;
-        
+
         // Create in-app notification for buyer
         Notification::create([
             'user_id' => $buyer->id,
@@ -615,7 +639,7 @@ class DisputeChatManager extends Component
         $seller = $this->transaction->seller;
         $sellerPayout = CommissionService::calculateSellerPayout($this->transaction);
         $sellerAmount = $sellerPayout['sellerReceives'];
-        
+
         // Create in-app notification for seller
         Notification::create([
             'user_id' => $seller->id,
@@ -659,10 +683,10 @@ class DisputeChatManager extends Component
         } else {
             $status = $this->transaction->status;
         }
-        
+
         // Check if this is a service transaction
         $isServiceTransaction = $this->transaction->transaction_type === 'service';
-        
+
         if ($isServiceTransaction) {
             // Service transaction steps
             return [

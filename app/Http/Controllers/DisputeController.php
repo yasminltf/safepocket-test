@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use App\Models\Notification;
 use App\Services\TransactionHistoryService;
+use App\Mail\DisputeOpenedMail;
+use Illuminate\Support\Facades\Mail;
 
 class DisputeController extends Controller
 {
@@ -130,7 +132,7 @@ class DisputeController extends Controller
 
         // Check if transaction is in a state where disputes can be opened
         $canOpenDispute = false;
-        
+
         if ($transaction->transaction_type === 'service') {
             // For service transactions, can open dispute after both parties confirm until before client confirms service delivery
             $canOpenDispute = in_array($transaction->status, [
@@ -147,12 +149,12 @@ class DisputeController extends Controller
                 TransactionStatus::DELIVERED->value,  // Maps to 'delivered' (after delivery but before buyer confirms receipt)
             ]);
         }
-        
+
         if (!$canOpenDispute) {
-            $message = $transaction->transaction_type === 'service' 
+            $message = $transaction->transaction_type === 'service'
                 ? 'Disputes can only be opened after both parties have confirmed the service and before the client confirms service delivery.'
                 : 'Disputes can only be opened after both parties have confirmed the transaction and before the buyer confirms receipt.';
-                
+
             return response()->json([
                 'success' => false,
                 'message' => $message
@@ -192,8 +194,8 @@ class DisputeController extends Controller
             }
 
             // Update transaction status to dispute
-            $disputeStatus = $transaction->transaction_type === 'service' 
-                ? \App\ServiceTransactionStatus::DISPUTE->value 
+            $disputeStatus = $transaction->transaction_type === 'service'
+                ? \App\ServiceTransactionStatus::DISPUTE->value
                 : TransactionStatus::DISPUTE->value;
             $transaction->update(['status' => $disputeStatus]);
 
@@ -640,8 +642,25 @@ class DisputeController extends Controller
             'is_dispute' => true,
         ];
 
-        // Create and send the notification
+        // Create and send the in-app notification
         $this->createDisputeOpenedNotification($recipient, $metadata);
+
+        // Send email notification
+        try {
+            Mail::to($recipient->email)->send(new DisputeOpenedMail($recipient, $dispute, $transaction, $sender));
+            Log::info('Dispute opened email sent successfully', [
+                'recipient_id' => $recipient->id,
+                'dispute_id' => $dispute->id,
+                'transaction_id' => $transaction->id
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Failed to send dispute opened email', [
+                'recipient_id' => $recipient->id,
+                'dispute_id' => $dispute->id,
+                'transaction_id' => $transaction->id,
+                'error' => $e->getMessage()
+            ]);
+        }
     }
 
     /**
@@ -855,13 +874,13 @@ class DisputeController extends Controller
         }
 
         // Determine transaction type
-        $transactionType = $transaction->transaction_type === 'service' || 
+        $transactionType = $transaction->transaction_type === 'service' ||
             ($transaction->product && $transaction->product->type === 'service')
-            ? 'service' 
+            ? 'service'
             : 'product';
 
         // Determine user role
-        $userRole = $transaction->buyer_id === $user->id 
+        $userRole = $transaction->buyer_id === $user->id
             ? ($transactionType === 'service' ? 'client' : 'buyer')
             : ($transactionType === 'service' ? 'service_provider' : 'seller');
 
