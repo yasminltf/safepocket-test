@@ -103,7 +103,7 @@ let resendTimer = null;
 
 const resendCode = async () => {
 
-    if (!canResend.value || isResending)
+    if (!canResend.value || isResending.value)
     {
         errorMessage.value = "can't resend right now!";
         return;
