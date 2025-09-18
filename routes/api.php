@@ -108,6 +108,8 @@ Route::middleware(['web', 'auth'])->group(function () {
             'onlineBanking_fee' => $settings->online_banking_fee,
             'card_fee' => $settings->card_fee,
             'invoice_fee' => $settings->invoice_fee,
+            'withdraw_fee_before' => $settings->withdraw_fee_before,
+            'withdraw_fee_after' => $settings->withdraw_fee_after,
         ]);
     })->name('api.financial-settings');
 });

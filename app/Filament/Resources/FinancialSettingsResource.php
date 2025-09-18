@@ -65,6 +65,33 @@ class FinancialSettingsResource extends Resource
                             ->default(0.00),
                     ])
                     ->columns(3),
+
+                Forms\Components\Section::make('Withdraw Fee Settings')
+                    ->description('Configure fees for withdraw operations')
+                    ->schema([
+                        Forms\Components\TextInput::make('withdraw_fee_before')
+                            ->label('Withdraw Fee Before (€)')
+                            ->numeric()
+                            ->prefix('€')
+                            ->step(0.01)
+                            ->minValue(0)
+                            ->maxValue(999.99)
+                            ->required()
+                            ->default(3.00)
+                            ->helperText('Fee applied before the threshold amount'),
+                        
+                        Forms\Components\TextInput::make('withdraw_fee_after')
+                            ->label('Withdraw Fee After (€)')
+                            ->numeric()
+                            ->prefix('€')
+                            ->step(0.01)
+                            ->minValue(0)
+                            ->maxValue(999.99)
+                            ->required()
+                            ->default(0.00)
+                            ->helperText('Fee applied after the threshold amount'),
+                    ])
+                    ->columns(2),
                 
                 Forms\Components\Toggle::make('is_active')
                     ->label('Active')
@@ -89,6 +116,16 @@ class FinancialSettingsResource extends Resource
                 
                 Tables\Columns\TextColumn::make('invoice_fee')
                     ->label('Invoice Payment Fee')
+                    ->money('EUR')
+                    ->sortable(),
+                
+                Tables\Columns\TextColumn::make('withdraw_fee_before')
+                    ->label('Withdraw Fee Before')
+                    ->money('EUR')
+                    ->sortable(),
+                
+                Tables\Columns\TextColumn::make('withdraw_fee_after')
+                    ->label('Withdraw Fee After')
                     ->money('EUR')
                     ->sortable(),
                 

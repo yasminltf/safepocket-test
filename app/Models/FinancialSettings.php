@@ -10,6 +10,8 @@ class FinancialSettings extends Model
         'online_banking_fee',
         'card_fee',
         'invoice_fee',
+        'withdraw_fee_before',
+        'withdraw_fee_after',
         'is_active',
     ];
 
@@ -17,6 +19,8 @@ class FinancialSettings extends Model
         'online_banking_fee' => 'decimal:2',
         'card_fee' => 'decimal:2',
         'invoice_fee' => 'decimal:2',
+        'withdraw_fee_before' => 'decimal:2',
+        'withdraw_fee_after' => 'decimal:2',
         'is_active' => 'boolean',
     ];
 
@@ -37,6 +41,8 @@ class FinancialSettings extends Model
             'onlineBanking' => $this->online_banking_fee,
             'card' => $this->card_fee,
             'invoice' => $this->invoice_fee,
+            'withdrawBefore' => $this->withdraw_fee_before,
+            'withdrawAfter' => $this->withdraw_fee_after,
             default => 0.00,
         };
     }
