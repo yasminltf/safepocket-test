@@ -4,17 +4,20 @@ import { useForm, usePage } from '@inertiajs/vue3'
 import TextInput from "@/Components/TextInput.vue";
 import { useI18n } from 'vue-i18n';
 
+const props = defineProps(
+    {
+        show: {
+            type: Boolean,
+            default: false
+        },
+    }
+);
+
 const { t } = useI18n();
-const page = usePage();
-const missingEmail = ref(false);
 
 const step = ref('enterEmail');
 const actionButtonText = ref(t('verification.sendCode'));
 const processing = ref(false);
-
-onMounted(() => {
-    missingEmail.value = Boolean(page.props.auth?.missing_email);
-});
 
 const form = useForm({
   email: '',
@@ -54,7 +57,7 @@ const verifyCode = () => {
 </script>
 
 <template>
-  <div v-if="missingEmail" class="fixed inset-0 z-50 flex items-center justify-center px-4">
+  <div v-if="show" class="fixed inset-0 z-50 flex items-center justify-center px-4">
     <!-- Backdrop -->
     <div class="absolute inset-0 bg-black/50 backdrop-blur"></div>
 

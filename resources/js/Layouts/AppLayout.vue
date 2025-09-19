@@ -243,6 +243,8 @@ const handleLogout = async () => {
 };
 
 const svgColor = ref(localStorage.getItem('theme') === 'light' ? '#717375' : '#ffffff');
+
+
 </script>
 
 <template>
@@ -346,6 +348,6 @@ const svgColor = ref(localStorage.getItem('theme') === 'light' ? '#717375' : '#f
             @close="closePopup"
         />
 
-        <EmailRequiredModal />
+        <EmailRequiredModal :show="$page.props.auth?.missing_email" />
     </div>
 </template>
