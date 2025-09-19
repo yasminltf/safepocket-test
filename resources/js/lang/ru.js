@@ -286,7 +286,7 @@ export default {
         title: 'Устройства',
         thisDevice: 'Это устройство',
         otherDevices: 'Другие устройства:',
-        androidVersion: 'Версия Android',
+        androidVersion: 'Версия OS',
         location: 'Местоположение',
         lastActive: 'Последняя активность',
         terminateSession: 'Завершить сессию',

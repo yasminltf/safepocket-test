@@ -27,6 +27,7 @@ const props = defineProps({
 const activeTabState = ref(props.activeTab);
 const showVerificationMessage = ref(false);
 const showSuspendedMessage = ref(false);
+const showDeviceTerminatedMessage = ref(false);
 const verificationEmail = ref(props.email || '');
 
 // Language related refs
@@ -97,6 +98,9 @@ onMounted(() => {
     } else if (props.status === 'account-suspended') {
         showSuspendedMessage.value = true;
         activeTabState.value = 'login';
+    } else if (props.status === 'device-terminated') {
+        showDeviceTerminatedMessage.value = true;
+        activeTabState.value = 'login';
     }
 
     console.log('Props on mount:', props);
@@ -108,6 +112,8 @@ watch(() => props.status, (newStatus) => {
         showVerificationMessage.value = true;
     } else if (newStatus === 'account-suspended') {
         showSuspendedMessage.value = true;
+    } else if (newStatus === 'device-terminated') {
+        showDeviceTerminatedMessage.value = true;
     }
 });
 
@@ -317,6 +323,26 @@ const handleFacebookAuth = () => {
                         <div class="mt-6 sm:mt-8">
                             <button @click="showSuspendedMessage = false" class="text-ex-info">
                                 {{ lang.auth.backToLogin }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Device Terminated Message -->
+                <div v-else-if="showDeviceTerminatedMessage" class="py-4 min-h-[10vh]">
+                    <div class="text-center py-6 sm:py-8">
+                        <div class="mb-4">
+                            <div class="text-ex-warning mx-auto w-16 h-16 mb-4">
+                                <Icon name="mobile-2" size="5xl" />
+                            </div>
+                        </div>
+                        <h2 class="text-lg sm:text-xl font-semibold text-ex-black3 dark:text-ex-white mb-3 sm:mb-4">Device Session Terminated</h2>
+                        <p class="text-ex-black1 dark:text-ex-white mb-6 sm:mb-8">
+                            Your device session has been terminated for security reasons. Please log in again to continue.
+                        </p>
+                        <div class="mt-6 sm:mt-8">
+                            <button @click="showDeviceTerminatedMessage = false" class="text-ex-info">
+                                Continue to Login
                             </button>
                         </div>
                     </div>

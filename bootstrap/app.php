@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\AddNotificationCount::class,
             \App\Http\Middleware\CaptureIntendedUrl::class,
+            \App\Http\Middleware\CheckDeviceStatus::class,
         ]);
 
         // Register custom middleware aliases

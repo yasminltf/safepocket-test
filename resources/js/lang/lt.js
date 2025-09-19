@@ -300,7 +300,7 @@ export default {
         title: "Įrenginiai",
         thisDevice: "Šis įrenginys",
         otherDevices: "Kiti įrenginiai:",
-        androidVersion: "Android versija",
+        androidVersion: "OS versija",
         location: "Vieta",
         lastActive: "Paskutinį kartą aktyvus",
         terminateSession: "Nutraukti sesiją",

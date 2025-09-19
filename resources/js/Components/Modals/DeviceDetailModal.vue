@@ -28,7 +28,7 @@ const emit = defineEmits(['update:show', 'terminate']);
                 <!-- OS Version -->
                 <div class="flex items-center gap-4 border-b border-ex-gray2 dark:border-dark-ex-black2 pb-6">
                     <div class="text-ex-gray4 dark:text-dark-ex-gray4">
-                        <Icon name="Devices-3" size="xl" />
+                        <Icon name="devices-2" size="xl" />
                     </div>
                     <div>
                         <div class="text-ex-black3 dark:text-dark-ex-black3 font-medium">{{ $t('devices.androidVersion') }}</div>
@@ -39,7 +39,7 @@ const emit = defineEmits(['update:show', 'terminate']);
                 <!-- Browser -->
                 <div v-if="device.details.browser" class="flex items-center gap-4 border-b border-ex-gray2 dark:border-dark-ex-black2 pb-6">
                     <div class="text-ex-gray4 dark:text-dark-ex-gray4">
-                        <Icon name="Global-3" size="xl" />
+                        <Icon name="browser-2" size="xl" />
                     </div>
                     <div>
                         <div class="text-ex-black3 dark:text-dark-ex-black3 font-medium">Browser</div>
@@ -61,7 +61,7 @@ const emit = defineEmits(['update:show', 'terminate']);
                 <!-- IP Address -->
                 <div v-if="device.details.ipAddress" class="flex items-center gap-4 border-b border-ex-gray2 dark:border-dark-ex-black2 pb-6">
                     <div class="text-ex-gray4 dark:text-dark-ex-gray4">
-                        <Icon name="Network-3" size="xl" />
+                        <Icon name="globe-01" size="xl" />
                     </div>
                     <div>
                         <div class="text-ex-black3 dark:text-dark-ex-black3 font-medium">IP Address</div>
@@ -72,7 +72,7 @@ const emit = defineEmits(['update:show', 'terminate']);
                 <!-- Last Active -->
                 <div class="flex items-center gap-4 pb-6">
                     <div class="text-ex-gray4 dark:text-dark-ex-gray4">
-                        <Icon name="Clock-3" size="xl" />
+                        <Icon name="clock" size="xl" />
                     </div>
                     <div>
                         <div class="text-ex-black3 dark:text-dark-ex-black3 font-medium">{{ $t('devices.lastActive') }}</div>
