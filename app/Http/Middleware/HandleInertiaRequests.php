@@ -38,7 +38,7 @@ class HandleInertiaRequests extends Middleware
         return array_merge(parent::share($request), [
             'auth' => [
                 'user' => $user,
-                'missing_email' => $user->hasMissingEmail()
+                'missing_email' => $user ? $user->hasMissingEmail() : null
             ],
             'ziggy' => fn () => [
                 ...config('ziggy', []),
