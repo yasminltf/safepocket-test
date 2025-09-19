@@ -73,6 +73,9 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
         'nationality_id',
         'residency_country_id',
         'completed_tours',
+        'facebook_id',
+        'facebook_token',
+        'facebook_refresh_token',
     ];
 
     /**

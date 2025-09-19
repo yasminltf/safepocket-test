@@ -242,7 +242,7 @@ class SocialiteController extends Controller
 
             $email = $facebookUser->getEmail();
 
-// Case 1: Existing Facebook user by ID
+            // Case 1: Existing Facebook user by ID
             $user = User::where('facebook_id', $facebookUser->getId())->first();
             $isFirstLoginFacebook = false;
 
@@ -250,7 +250,6 @@ class SocialiteController extends Controller
                 'facebook_id' => $facebookUser->getId(),
                 'avatar' => $facebookUser->getAvatar(),
                 'social_provider' => 'facebook',
-                'email_verified_at' => now(),
                 'name' => $facebookUser->getName(),
                 'facebook_token' => $facebookUser->token,
                 'facebook_refresh_token' => $facebookUser->refreshToken ?? null,

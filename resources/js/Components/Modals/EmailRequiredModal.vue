@@ -6,11 +6,15 @@ import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
 const page = usePage();
-const missingEmail = computed(() => Boolean(page.props.auth?.missing_email));
+const missingEmail = ref(false);
 
 const step = ref('enterEmail');
 const actionButtonText = ref(t('verification.sendCode'));
 const processing = ref(false);
+
+onMounted(() => {
+    missingEmail.value = Boolean(page.props.auth?.missing_email);
+});
 
 const form = useForm({
   email: '',
