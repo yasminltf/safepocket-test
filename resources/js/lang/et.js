@@ -300,7 +300,7 @@ export default {
         title: "Seadmed",
         thisDevice: "See seade",
         otherDevices: "Teised seadmed:",
-        androidVersion: "Androidi versioon",
+        androidVersion: "OS versioon",
         location: "Asukoht",
         lastActive: "Viimati aktiivne",
         terminateSession: "Lõpeta sessioon",

@@ -300,7 +300,7 @@ export default {
         title: "Ierīces",
         thisDevice: "Šī ierīce",
         otherDevices: "Citas ierīces:",
-        androidVersion: "Android versija",
+        androidVersion: "OS versija",
         location: "Atrašanās vieta",
         lastActive: "Pēdējo reizi aktīvs",
         terminateSession: "Pārtraukt sesiju",
