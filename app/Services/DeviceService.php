@@ -4,8 +4,14 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Models\UserDevice;
+use App\Mail\NewDeviceLoginMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Jenssegers\Agent\Agent;
 
@@ -23,17 +29,19 @@ class DeviceService
      */
     public function trackUserDevice(User $user, Request $request): UserDevice
     {
-        $sessionId = Session::getId();
+        $deviceId = $this->getOrCreateDeviceId($request, $user->id);
+        
         
         // Use database transaction to prevent race conditions
-        return \DB::transaction(function () use ($user, $request, $sessionId) {
-            // First, mark all other devices as not current
+        return DB::transaction(function () use ($user, $request, $deviceId) {
+            // First, mark all other devices as not current (but keep them active)
             UserDevice::where('user_id', $user->id)
+                ->where('is_active', true)
                 ->update(['is_current_device' => false]);
 
-            // Check if this device already exists by session_id
+            // Check if this device already exists by device_id
             $existingDevice = UserDevice::where('user_id', $user->id)
-                ->where('session_id', $sessionId)
+                ->where('device_id', $deviceId)
                 ->first();
 
             if ($existingDevice) {
@@ -47,29 +55,13 @@ class DeviceService
                 return $existingDevice;
             }
 
-            // Check if there's a device with the same user agent and IP (same device, different session)
-            $sameDevice = UserDevice::where('user_id', $user->id)
-                ->where('user_agent', $request->userAgent())
-                ->where('ip_address', $request->ip())
-                ->where('is_active', true)
-                ->first();
-
-            if ($sameDevice) {
-                // Update the existing device with new session ID
-                $sameDevice->update([
-                    'session_id' => $sessionId,
-                    'is_current_device' => true,
-                    'last_activity' => now(),
-                    'is_active' => true,
-                    'ip_address' => $request->ip(),
-                ]);
-                return $sameDevice;
-            }
+            // This is a new device - send email notification
+            $this->sendNewDeviceNotification($user, $request);
 
             // Create new device record
             return UserDevice::create([
                 'user_id' => $user->id,
-                'session_id' => $sessionId,
+                'device_id' => $deviceId,
                 'device_name' => $this->getDeviceName($request),
                 'device_type' => $this->getDeviceType(),
                 'operating_system' => $this->getOperatingSystem(),
@@ -87,25 +79,63 @@ class DeviceService
     /**
      * Update device activity
      */
-    public function updateActivity(User $user): void
+    public function updateActivity(User $user, Request $request): void
     {
-        $sessionId = Session::getId();
+        $deviceId = $this->getOrCreateDeviceId($request, $user->id);
         
         UserDevice::where('user_id', $user->id)
-            ->where('session_id', $sessionId)
+            ->where('device_id', $deviceId)
             ->where('is_active', true)
             ->update(['last_activity' => now()]);
     }
 
     /**
-     * Handle session regeneration by updating the session ID for the current device
+     * Get or create a unique device ID for the current browser/device
      */
-    public function handleSessionRegeneration(User $user, string $oldSessionId, string $newSessionId): void
+    protected function getOrCreateDeviceId(Request $request, int $userId): string
     {
-        UserDevice::where('user_id', $user->id)
-            ->where('session_id', $oldSessionId)
-            ->where('is_active', true)
-            ->update(['session_id' => $newSessionId]);
+        // Create a unique device ID that includes user ID to prevent sharing between users
+        $cookieName = "device_id_{$userId}";
+        $deviceId = $request->cookie($cookieName);
+        
+        if (!$deviceId) {
+            $deviceId = Str::uuid()->toString();
+            // Set cookie for 1 year
+            Cookie::queue($cookieName, $deviceId, 525600);
+        }
+        
+        return $deviceId;
+    }
+
+    /**
+     * Send email notification for new device login
+     */
+    protected function sendNewDeviceNotification(User $user, Request $request): void
+    {
+        try {
+            $deviceInfo = [
+                'device_name' => $this->getDeviceName($request),
+                'device_type' => $this->getDeviceType(),
+                'operating_system' => $this->getOperatingSystem(),
+                'browser' => $this->getBrowser(),
+                'ip_address' => $request->ip(),
+                'location' => $this->getLocation($request->ip()),
+                'login_time' => now(),
+            ];
+
+            Mail::to($user->email)->send(new NewDeviceLoginMail($user, $deviceInfo));
+            
+            Log::info('New device login notification sent', [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'device_info' => $deviceInfo
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Failed to send new device login notification: ' . $e->getMessage(), [
+                'user_id' => $user->id,
+                'email' => $user->email
+            ]);
+        }
     }
 
     /**
@@ -121,6 +151,7 @@ class DeviceService
             ->orderBy('is_current_device', 'desc')
             ->orderBy('last_activity', 'desc')
             ->get();
+
 
         return $devices->map(function ($device) {
             return [
@@ -159,8 +190,25 @@ class DeviceService
             return false;
         }
 
+        // Terminate the device
         $device->terminate();
+        
+        // The middleware will handle logging out the user on the terminated device
+        // when they make their next request
         return true;
+    }
+
+    /**
+     * Terminate all other devices except current one
+     */
+    public function terminateAllOtherDevices(User $user, Request $request): int
+    {
+        $currentDeviceId = $this->getOrCreateDeviceId($request, $user->id);
+        
+        return UserDevice::where('user_id', $user->id)
+            ->where('device_id', '!=', $currentDeviceId)
+            ->where('is_active', true)
+            ->update(['is_active' => false]);
     }
 
     /**
@@ -184,30 +232,14 @@ class DeviceService
             ->active()
             ->get();
 
-        // Group devices by user agent and IP address
-        $deviceGroups = $devices->groupBy(function ($device) {
-            return $device->user_agent . '|' . $device->ip_address;
-        });
+        // Group devices by device_id (the unique cookie identifier)
+        $deviceGroups = $devices->groupBy('device_id');
 
-        foreach ($deviceGroups as $groupKey => $groupDevices) {
+        foreach ($deviceGroups as $deviceId => $groupDevices) {
             if ($groupDevices->count() > 1) {
                 // Keep the most recent device and mark others as inactive
                 $latestDevice = $groupDevices->sortByDesc('last_activity')->first();
                 $duplicates = $groupDevices->where('id', '!=', $latestDevice->id);
-                
-                foreach ($duplicates as $duplicate) {
-                    $duplicate->update(['is_active' => false]);
-                }
-            }
-        }
-
-        // Also clean up devices with duplicate session IDs (shouldn't happen with unique constraint, but just in case)
-        $sessionGroups = $devices->groupBy('session_id');
-        foreach ($sessionGroups as $sessionId => $sessionDevices) {
-            if ($sessionDevices->count() > 1) {
-                // Keep the most recent device and mark others as inactive
-                $latestDevice = $sessionDevices->sortByDesc('last_activity')->first();
-                $duplicates = $sessionDevices->where('id', '!=', $latestDevice->id);
                 
                 foreach ($duplicates as $duplicate) {
                     $duplicate->update(['is_active' => false]);

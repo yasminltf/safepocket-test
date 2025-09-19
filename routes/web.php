@@ -217,6 +217,7 @@ Route::middleware(['auth', 'terms.accepted'])->group(function () {
     Route::get('/profile/devices', [ProfileController::class, 'devices'])->name('profile.devices');
     Route::post('/profile/update-language', [ProfileController::class, 'updateLanguage'])->name('profile.update-language');
     Route::post('/profile/devices/{deviceId}/terminate', [ProfileController::class, 'terminateSession'])->name('profile.devices.terminate');
+    Route::post('/profile/devices/terminate-all-other', [ProfileController::class, 'terminateAllOtherDevices'])->name('profile.devices.terminate-all-other');
     Route::get('/profile/discount-codes', [ProfileController::class, 'discountCodes'])->name('profile.discount-codes');
 
     // Account deletion routes

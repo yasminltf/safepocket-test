@@ -300,7 +300,7 @@ export default {
         title: "Devices",
         thisDevice: "This Device",
         otherDevices: "Other Devices:",
-        androidVersion: "Android Version",
+        androidVersion: "OS Version",
         location: "Location",
         lastActive: "Last Active",
         terminateSession: "Terminate Session",

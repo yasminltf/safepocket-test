@@ -13,6 +13,7 @@ class UserDevice extends Model
 
     protected $fillable = [
         'user_id',
+        'device_id',
         'session_id',
         'device_name',
         'device_type',

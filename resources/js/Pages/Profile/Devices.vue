@@ -34,19 +34,22 @@ const terminateSession = async (deviceId) => {
         const response = await axios.post(route('profile.devices.terminate', { deviceId }));
         
         if (response.data.success) {
-            showSuccess('Session terminated successfully');
+            showSuccess('Device session terminated successfully');
             showDeviceDetail.value = false;
             
             // Remove the device from the local devices list
-            props.devices.splice(props.devices.findIndex(d => d.id === deviceId), 1);
+            const deviceIndex = props.devices.findIndex(d => d.id === deviceId);
+            if (deviceIndex !== -1) {
+                props.devices.splice(deviceIndex, 1);
+            }
             
             // Refresh the page data to get updated device list
             router.reload({ only: ['devices'] });
         } else {
-            showError(response.data.message || 'Failed to terminate session');
+            showError(response.data.message || 'Failed to terminate device session');
         }
     } catch (error) {
-        console.error('Error terminating session:', error);
+        console.error('Error terminating device session:', error);
         
         if (error.response?.data?.message) {
             showError(error.response.data.message);
@@ -55,7 +58,40 @@ const terminateSession = async (deviceId) => {
         } else if (error.response?.status === 403) {
             showError('You cannot terminate your current device session.');
         } else {
-            showError('Failed to terminate session. Please try again.');
+            showError('Failed to terminate device session. Please try again.');
+        }
+    } finally {
+        processing.value = false;
+    }
+};
+
+const terminateAllOtherDevices = async () => {
+    if (processing.value) return;
+    
+    if (!confirm('Are you sure you want to terminate all other device sessions? This will log out all other devices.')) {
+        return;
+    }
+    
+    processing.value = true;
+    
+    try {
+        const response = await axios.post(route('profile.devices.terminate-all-other'));
+        
+        if (response.data.success) {
+            showSuccess('All other device sessions terminated successfully');
+            
+            // Refresh the page data to get updated device list
+            router.reload({ only: ['devices'] });
+        } else {
+            showError(response.data.message || 'Failed to terminate other device sessions');
+        }
+    } catch (error) {
+        console.error('Error terminating other device sessions:', error);
+        
+        if (error.response?.data?.message) {
+            showError(error.response.data.message);
+        } else {
+            showError('Failed to terminate other device sessions. Please try again.');
         }
     } finally {
         processing.value = false;
@@ -94,7 +130,17 @@ const terminateSession = async (deviceId) => {
 
                     <!-- Other Devices Section -->
                     <div>
-                        <h2 class="text-ex-gray4 mb-4">{{ $t('settings.otherDevices') }}</h2>
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-ex-gray4">{{ $t('settings.otherDevices') }}</h2>
+                            <button 
+                                v-if="devices.filter(d => !d.isCurrentDevice).length > 0"
+                                @click="terminateAllOtherDevices"
+                                :disabled="processing"
+                                class="bg-ex-red text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                {{ processing ? 'Processing...' : 'Terminate All Others' }}
+                            </button>
+                        </div>
                         <div v-for="device in devices.filter(d => !d.isCurrentDevice)" 
                              :key="device.id"
                              class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer mb-4"
@@ -113,6 +159,10 @@ const terminateSession = async (deviceId) => {
                                     {{ device.location }}
                                 </div>
                             </div>
+                        </div>
+                        <div v-if="devices.filter(d => !d.isCurrentDevice).length === 0" 
+                             class="text-center py-8 text-ex-gray4">
+                            No other devices found
                         </div>
                     </div>
                 </div>
