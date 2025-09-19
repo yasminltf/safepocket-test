@@ -19,6 +19,7 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Stephenjude\FilamentTwoFactorAuthentication\TwoFactorAuthenticationPlugin;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -59,6 +60,10 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->plugins([
                 FilamentShieldPlugin::make(),
+                TwoFactorAuthenticationPlugin::make()
+                    ->enableTwoFactorAuthentication() // Enable Google 2FA
+                    ->addTwoFactorMenuItem() // Add 2FA menu item
+//                    ->forceTwoFactorSetup() // Force 2FA setup
             ])
             ->authMiddleware([
                 Authenticate::class,
