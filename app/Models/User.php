@@ -57,6 +57,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
         'balance',
         'email_verified_at',
         'status',
+        'is_admin',
         'suspended_at',
         'suspension_reason',
         'terms_accepted_at',
@@ -99,6 +100,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
             'pin_enabled' => 'boolean',
             'balance' => 'float',
             'suspended_at' => 'datetime',
+            'is_admin' => 'boolean',
             'terms_accepted_at' => 'datetime',
             'is_trusted_merchant' => 'boolean',
             'success_rate' => 'decimal:2',
@@ -151,10 +153,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return in_array($this->email, [
-            'skhammari@safepocket.eu',
-            'admin@safepocket.eu'
-        ]);
+        return $this->is_admin;
     }
 
     public function verification()
