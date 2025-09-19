@@ -11,6 +11,7 @@ import UpdatePrompt from '@/Components/UpdatePrompt.vue';
 import ToastContainer from '@/Components/ToastContainer.vue';
 import PushNotificationPrompt from '@/Components/PushNotificationPrompt.vue';
 import NotificationPopup from '@/Components/NotificationPopup.vue';
+import EmailRequiredModal from "@/Components/Modals/EmailRequiredModal.vue";
 
 const {t} = useI18n();
 const $page = usePage();
@@ -323,5 +324,7 @@ const svgColor = ref(localStorage.getItem('theme') === 'light' ? '#717375' : '#f
             :notification="currentNotification"
             @close="closePopup"
         />
+
+        <EmailRequiredModal />
     </div>
 </template>

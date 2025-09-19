@@ -93,6 +93,9 @@ Route::middleware('auth')->group(function () {
     Route::post('confirm-password', [ConfirmablePasswordController::class, 'store']);
 
     Route::put('password', [PasswordController::class, 'update'])->name('password.update');
+
+    Route::post('/email/send-code', [EmailVerificationController::class, 'sendCode']);
+    Route::post('/email/verify-code', [EmailVerificationController::class, 'verifyCode']);
 });
 
 // Logout route - no auth middleware to prevent redirect loops

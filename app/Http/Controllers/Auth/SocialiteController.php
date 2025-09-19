@@ -234,15 +234,15 @@ class SocialiteController extends Controller
     {
         Log::info('Handling Facebook callback');
         try {
-            $facebookUser = Socialite::driver('facebook');
-            Log::info('Facebook user retrieved', ['data' => $facebookUser]);
-            Log::info('Facebook user retrieved', ['data' => $facebookUser->user()]);
-            Log::info('Facebook user retrieved', ['data' => $facebookUser->fields(['name', 'email', 'picture'])->user()]);
-//                ->fields(['name', 'email', 'picture'])
-//                ->user();
+            $facebookUser = Socialite::driver('facebook')
+                ->fields(['name', 'email', 'picture'])
+                ->user();
 
             Log::info('Facebook user retrieved', ['data' => $facebookUser]);
 
+            $email = $facebookUser->getEmail();
+
+// Case 1: Existing Facebook user by ID
             $user = User::where('facebook_id', $facebookUser->getId())->first();
             $isFirstLoginFacebook = false;
 
@@ -257,17 +257,25 @@ class SocialiteController extends Controller
             ];
 
             if (!$user) {
-                $user = User::where('email', $facebookUser->getEmail())->first();
-
-                if ($user) {
-                    Log::info('Updating existing user with Facebook info', ['user_id' => $user->id]);
-                    $user->update($facebookData);
-                    // This is a first-time Facebook login for existing email user
+                // Case 2: User exists by email already
+                if ($email && $existingUser = User::where('email', $email)->first()) {
+                    Log::info('Updating existing user with Facebook info', ['user_id' => $existingUser->id]);
+                    $existingUser->update($facebookData);
+                    $user = $existingUser;
                     $isFirstLoginFacebook = true;
-                } else {
-                    Log::info('Creating new user from Facebook info', ['email' => $facebookUser->getEmail()]);
 
-                    $username = explode('@', $facebookUser->getEmail())[0];
+                } else {
+                    // Case 3: No existing user → register
+                    if (!$email) {
+                        // No email from Facebook → generate temporary placeholder
+                        $email = $facebookUser->getId() . '@facebook.local';
+                    }
+
+                    Log::info('User registered via facebook without providing email',
+                        ['email' => $email, 'facebook_id' => $facebookUser->getId()]);
+                    Log::info('Creating new user from Facebook info', ['email' => $email]);
+
+                    $username = $email ? explode('@', $email)[0] : 'fbuser' . $facebookUser->getId();
                     $baseUsername = $username;
                     $i = 1;
                     while (User::where('username', $username)->exists()) {
@@ -277,18 +285,21 @@ class SocialiteController extends Controller
 
                     $user = User::create(array_merge($facebookData, [
                         'username' => $username,
-                        'email' => $facebookUser->getEmail(),
+                        'email' => $email,
                         'password' => Hash::make(Str::random(24)),
                         'level' => 'starter',
                     ]));
 
-                    // This is a brand new user created via Facebook
                     $isFirstLoginFacebook = true;
+
+                    // If email is placeholder, mark flag so frontend can notify user
+                    if (str_ends_with($email, '@facebook.local')) {
+                        session()->flash('missing_email', true);
+                    }
                 }
             } else {
                 Log::info('Found existing user with Facebook ID', ['user_id' => $user->id]);
                 $user->update($facebookData);
-                // This is a returning Facebook user, not a first login
                 $isFirstLoginFacebook = false;
             }
 

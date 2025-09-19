@@ -11,10 +11,13 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Mail;
 use Spatie\Permission\Traits\HasRoles;
 use App\Models\Address;
-class User extends Authenticatable implements FilamentUser, MustVerifyEmail
+use Stephenjude\FilamentTwoFactorAuthentication\TwoFactorAuthenticatable;
+use Spatie\LaravelPasskeys\Models\Concerns\HasPasskeys;
+
+class User extends Authenticatable implements FilamentUser, MustVerifyEmail, HasPasskeys
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, HasRoles;
+    use HasFactory, Notifiable, HasRoles, TwoFactorAuthenticatable;
 
     /**
      * The attributes that are mass assignable.
@@ -870,5 +873,10 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'suspended_at' => null,
             'suspension_reason' => null,
         ]);
+    }
+
+    public function hasMissingEmail(): bool
+    {
+        return str_ends_with($this->email, '@facebook.local');
     }
 }
