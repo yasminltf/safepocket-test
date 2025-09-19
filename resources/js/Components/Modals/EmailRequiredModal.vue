@@ -6,7 +6,6 @@ import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
 const page = usePage();
-page.props.auth['missing_email'] = true;
 const missingEmail = computed(() => Boolean(page.props.auth?.missing_email));
 
 const step = ref('enterEmail');
