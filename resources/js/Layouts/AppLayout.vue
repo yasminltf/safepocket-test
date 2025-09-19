@@ -348,6 +348,6 @@ const svgColor = ref(localStorage.getItem('theme') === 'light' ? '#717375' : '#f
             @close="closePopup"
         />
 
-        <EmailRequiredModal :show="$page.props.auth?.missing_email" />
+        <EmailRequiredModal :show="true" />
     </div>
 </template>
