@@ -11,6 +11,7 @@ import UpdatePrompt from '@/Components/UpdatePrompt.vue';
 import ToastContainer from '@/Components/ToastContainer.vue';
 import PushNotificationPrompt from '@/Components/PushNotificationPrompt.vue';
 import NotificationPopup from '@/Components/NotificationPopup.vue';
+import axios from 'axios';
 
 const {t} = useI18n();
 const $page = usePage();
@@ -49,6 +50,23 @@ const {getValidCsrfToken} = useCsrfToken();
 
 const currentLanguage = ref(localStorage.getItem('language') || 'en');
 
+// Set up axios interceptors to handle device termination
+const setupAxiosInterceptors = () => {
+    // Response interceptor to handle device termination
+    axios.interceptors.response.use(
+        (response) => response,
+        (error) => {
+            if (error.response?.status === 401 && error.response?.data?.logout) {
+                // Device has been terminated, redirect to login
+                console.log('Device session terminated, redirecting to login');
+                window.location.href = route('login');
+                return Promise.reject(error);
+            }
+            return Promise.reject(error);
+        }
+    );
+};
+
 // Start polling when component mounts (only if user is authenticated)
 onMounted(async () => {
     if ($page.props.auth?.user) {
@@ -57,6 +75,9 @@ onMounted(async () => {
             await startPolling();
         }, 1000);
     }
+
+    // Set up global axios interceptor to handle device termination
+    setupAxiosInterceptors();
 
     // Fetch static pages immediately
     try {

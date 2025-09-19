@@ -17,6 +17,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Services\DeviceService;
@@ -838,14 +840,25 @@ class ProfileController extends Controller
         if ($success) {
             return response()->json([
                 'success' => true,
-                'message' => 'Session terminated successfully'
+                'message' => 'Device session terminated successfully'
             ]);
         } else {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to terminate session. Device not found or is current device.'
+                'message' => 'Failed to terminate device session. Device not found or is current device.'
             ], 400);
         }
+    }
+
+    public function terminateAllOtherDevices(Request $request, DeviceService $deviceService)
+    {
+        $user = Auth::user();
+        $terminatedCount = $deviceService->terminateAllOtherDevices($user, $request);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Terminated {$terminatedCount} device session(s) successfully"
+        ]);
     }
 
     public function updateLanguage(Request $request)
@@ -949,9 +962,9 @@ class ProfileController extends Controller
 
         // Send email with verification code
         try {
-            \Mail::to($user->email)->send(new \App\Mail\AccountDeletionVerificationMail($user, $code));
+            Mail::to($user->email)->send(new \App\Mail\AccountDeletionVerificationMail($user, $code));
         } catch (\Exception $e) {
-            \Log::error('Failed to send account deletion verification email', [
+            Log::error('Failed to send account deletion verification email', [
                 'user_id' => $user->id,
                 'email' => $user->email,
                 'error' => $e->getMessage()
