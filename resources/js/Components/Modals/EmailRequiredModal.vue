@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
 const page = usePage();
+page.props.auth['missing_email'] = true;
 const missingEmail = computed(() => Boolean(page.props.auth?.missing_email));
 
 const step = ref('enterEmail');
@@ -47,19 +48,6 @@ const verifyCode = () => {
     },
   })
 };
-
-// See the value when the component is first created
-console.log('Component setup:', page.props.auth?.missing_email);
-
-// See the value when the component is mounted to the page
-onMounted(() => {
-  console.log('Component mounted:', page.props.auth?.missing_email);
-});
-
-// Watch for the value to change from false to true
-watch(() => page.props.auth?.missing_email, (newValue, oldValue) => {
-  console.log(`missing_email changed from ${oldValue} to ${newValue}`);
-});
 </script>
 
 <template>
