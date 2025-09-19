@@ -7,6 +7,7 @@ import { useI18n } from 'vue-i18n';
 const { t } = useI18n();
 const page = usePage();
 const missingEmail = page.props.auth.missing_email;
+console.log(page.props.auth);
 
 const step = ref('enterEmail');
 const actionButtonText = ref(t('verification.sendCode'));
