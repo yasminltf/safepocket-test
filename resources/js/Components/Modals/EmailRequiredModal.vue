@@ -1,6 +1,6 @@
 <script setup>
-import {computed, onMounted, ref, watch} from 'vue';
-import { useForm, usePage } from '@inertiajs/vue3'
+import {ref} from 'vue';
+import { useForm, Link } from '@inertiajs/vue3'
 import TextInput from "@/Components/TextInput.vue";
 import { useI18n } from 'vue-i18n';
 
@@ -112,6 +112,15 @@ const verifyCode = () => {
         >
           {{ actionButtonText }}
         </button>
+
+          <Link
+                  :href="route('logout')"
+                  method="post"
+                  as="button"
+                  class="block w-full mt-4 py-3 px-6 bg-red-600 hover:bg-red-700 text-white text-lg font-bold rounded-2xl"
+          >
+              {{ t('signOut.signOut') }}
+          </Link>
 
         <div v-if="formCode.errors.code" class="text-red-500 mt-2 text-sm">
           {{ formCode.errors.code }}
