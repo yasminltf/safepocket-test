@@ -40,6 +40,9 @@ const sendCode = () => {
     onError: () => {
       actionButtonText.value = t('verification.sendCode');
     },
+    onFinish: () => {
+      processing.value = false;
+    }
   })
 };
 
@@ -58,6 +61,9 @@ const verifyCode = () => {
     onError: () => {
         actionButtonText.value = t('verification.verifyCode');
     },
+    onFinish: () => {
+      processing.value = false;
+    }
   })
 };
 </script>
