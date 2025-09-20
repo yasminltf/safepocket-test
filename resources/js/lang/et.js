@@ -551,6 +551,24 @@ export default {
             nextStepsDescription: "Müüja on teavitatud ja saadab nüüd teie eseme. Saate jälgida edenemist oma tehingu üksikasjades.",
             goToTransaction: "Vaata tehingut",
             goToTransactions: "Minu tehingud"
+        },
+        everypayFailure: {
+            title: "Tehingu makse ebaõnnestus",
+            paymentFailed: "Makse ebaõnnestus",
+            tryAgain: "Teie makset ei saanud töödelda. Palun proovige uuesti.",
+            paymentDetails: "Makse üksikasjad",
+            transactionCode: "Tehingu kood",
+            product: "Toode",
+            amount: "Summa",
+            reference: "Viide",
+            status: "Olek",
+            failed: "Ebaõnnestus",
+            date: "Kuupäev",
+            whatHappened: "Mis juhtus?",
+            failureDescription: "Teie makse ei lõppenud edukalt. See võib olla tingitud ebapiisavatest vahenditest, kaardi probleemidest või makse tühistamisest.",
+            retryPayment: "Proovi makset uuesti",
+            goToTransaction: "Vaata tehingut",
+            goToTransactions: "Minu tehingud"
         }
     },
     shipping: {
@@ -805,6 +823,22 @@ export default {
                 date: "Kuupäev",
                 whatHappensNext: "Mis juhtub edasi?",
                 nextStepsDescription: "Sinu rahad lisatakse kohe sinu rahakoti saldole. Saad neid rahasid nüüd kasutada tehingute jaoks.",
+                goToWallet: "Mine rahakotti",
+                goToDashboard: "Mine juhtpaneeli"
+            },
+            everypayFailure: {
+                title: "Makse ebaõnnestus",
+                paymentFailed: "Makse ebaõnnestus",
+                tryAgain: "Teie sissemakset ei saanud töödelda. Palun proovige uuesti.",
+                paymentDetails: "Makse andmed",
+                amount: "Summa",
+                reference: "Viide",
+                status: "Staatus",
+                failed: "Ebaõnnestus",
+                date: "Kuupäev",
+                whatHappened: "Mis juhtus?",
+                failureDescription: "Teie makse ei lõppenud edukalt. See võib olla tingitud ebapiisavatest vahenditest, kaardi probleemidest või makse tühistamisest.",
+                retryPayment: "Proovi makset uuesti",
                 goToWallet: "Mine rahakotti",
                 goToDashboard: "Mine juhtpaneeli"
             }

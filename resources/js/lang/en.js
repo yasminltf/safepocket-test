@@ -566,6 +566,24 @@ export default {
             nextStepsDescription: "The seller has been notified and will now ship your item. You can track the progress in your transaction details.",
             goToTransaction: "View Transaction",
             goToTransactions: "My Transactions"
+        },
+        everypayFailure: {
+            title: "Transaction Payment Failed",
+            paymentFailed: "Payment Failed",
+            tryAgain: "Your payment could not be processed. Please try again.",
+            paymentDetails: "Payment Details",
+            transactionCode: "Transaction Code",
+            product: "Product",
+            amount: "Amount",
+            reference: "Reference",
+            status: "Status",
+            failed: "Failed",
+            date: "Date",
+            whatHappened: "What happened?",
+            failureDescription: "Your payment was not completed. This could be due to insufficient funds, card issues, or payment cancellation.",
+            retryPayment: "Retry Payment",
+            goToTransaction: "View Transaction",
+            goToTransactions: "My Transactions"
         }
     },
     shipping: {
@@ -844,6 +862,22 @@ export default {
                 date: "Date",
                 whatHappensNext: "What happens next?",
                 nextStepsDescription: "Your funds will be added to your wallet balance immediately. You can now use these funds for transactions.",
+                goToWallet: "Go to Wallet",
+                goToDashboard: "Go to Dashboard"
+            },
+            everypayFailure: {
+                title: "Payment Failed",
+                paymentFailed: "Payment Failed",
+                tryAgain: "Your deposit could not be processed. Please try again.",
+                paymentDetails: "Payment Details",
+                amount: "Amount",
+                reference: "Reference",
+                status: "Status",
+                failed: "Failed",
+                date: "Date",
+                whatHappened: "What happened?",
+                failureDescription: "Your payment was not completed. This could be due to insufficient funds, card issues, or payment cancellation.",
+                retryPayment: "Retry Payment",
                 goToWallet: "Go to Wallet",
                 goToDashboard: "Go to Dashboard"
             }
