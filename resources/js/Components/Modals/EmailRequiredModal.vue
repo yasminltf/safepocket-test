@@ -37,6 +37,9 @@ const sendCode = () => {
       actionButtonText.value = t('verification.verifyCode');
       processing.value = false;
     },
+    onError: () => {
+      actionButtonText.value = t('verification.sendCode');
+    },
   })
 };
 
@@ -51,6 +54,9 @@ const verifyCode = () => {
       setTimeout(() => {
           window.location.href = '/profile';
       }, 5000);
+    },
+    onError: () => {
+        actionButtonText.value = t('verification.verifyCode');
     },
   })
 };
