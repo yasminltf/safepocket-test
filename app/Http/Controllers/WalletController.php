@@ -730,15 +730,27 @@ class WalletController extends Controller
                 }
             }
 
-//            return response()->json(['success' => true]);
-            return Inertia::render('Wallet/EveryPaySuccess', [
-                'payment' => [
-                    'reference' => $payment->payment_reference,
-                    'amount' => $payment->amount,
-                    'status' => $payment->payment_state,
-                    'created_at' => $payment->created_at
-                ]
-            ]);
+            // Redirect based on payment status
+            if ($result['payment_state'] === 'completed' || $result['payment_state'] === 'settled') {
+                return Inertia::render('Wallet/EveryPaySuccess', [
+                    'payment' => [
+                        'reference' => $payment->payment_reference,
+                        'amount' => $payment->amount,
+                        'status' => $payment->payment_state,
+                        'created_at' => $payment->created_at
+                    ]
+                ]);
+            } else {
+                // Payment failed, cancelled, or other non-success status
+                return Inertia::render('Wallet/EveryPayFailure', [
+                    'payment' => [
+                        'reference' => $payment->payment_reference,
+                        'amount' => $payment->amount,
+                        'status' => $payment->payment_state,
+                        'created_at' => $payment->created_at
+                    ]
+                ]);
+            }
 
         } catch (\Exception $e) {
             Log::error('EveryPay callback exception', [
@@ -778,6 +790,42 @@ class WalletController extends Controller
 
         } catch (\Exception $e) {
             Log::error('EveryPay success page error', [
+                'payment_reference' => $payment_reference,
+                'error' => $e->getMessage()
+            ]);
+            return redirect()->route('wallet.index')->withErrors(['error' => 'An error occurred']);
+        }
+    }
+
+    /**
+     * Handle EveryPay payment failure redirect
+     */
+    public function everyPayFailure(Request $request, $payment_reference)
+    {
+        try {
+            $payment = EveryPayPayment::where('payment_reference', $payment_reference)->first();
+
+            if (!$payment) {
+                return redirect()->route('wallet.index')->withErrors(['error' => 'Payment not found']);
+            }
+
+            $user = Auth::user();
+
+            if ($payment->user_id !== $user->id) {
+                return redirect()->route('wallet.index')->withErrors(['error' => 'Unauthorized access']);
+            }
+
+            return Inertia::render('Wallet/EveryPayFailure', [
+                'payment' => [
+                    'reference' => $payment->payment_reference,
+                    'amount' => $payment->amount,
+                    'status' => $payment->payment_state,
+                    'created_at' => $payment->created_at
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('EveryPay failure page error', [
                 'payment_reference' => $payment_reference,
                 'error' => $e->getMessage()
             ]);

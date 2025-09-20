@@ -556,6 +556,24 @@ export default {
             nextStepsDescription: "Pardavėjas buvo informuotas ir dabar išsiųs jūsų prekę. Jūs galite sekti eigą savo sandorio informacijoje.",
             goToTransaction: "Peržiūrėti sandorį",
             goToTransactions: "Mano sandoriai"
+        },
+        everypayFailure: {
+            title: "Sandorio mokėjimas nepavyko",
+            paymentFailed: "Mokėjimas nepavyko",
+            tryAgain: "Jūsų mokėjimas negalėjo būti apdorotas. Bandykite dar kartą.",
+            paymentDetails: "Mokėjimo informacija",
+            transactionCode: "Sandorio kodas",
+            product: "Prekė",
+            amount: "Suma",
+            reference: "Nuoroda",
+            status: "Būsena",
+            failed: "Nepavyko",
+            date: "Data",
+            whatHappened: "Kas nutiko?",
+            failureDescription: "Jūsų mokėjimas nebuvo užbaigtas. Tai gali būti dėl nepakankamų lėšų, kortelės problemų ar mokėjimo atšaukimo.",
+            retryPayment: "Bandyti mokėjimą dar kartą",
+            goToTransaction: "Peržiūrėti sandorį",
+            goToTransactions: "Mano sandoriai"
         }
     },
     shipping: {
@@ -828,6 +846,22 @@ export default {
                 date: "Data",
                 whatHappensNext: "Kas toliau?",
                 nextStepsDescription: "Jūsų lėšos bus nedelsiant pridėtos prie jūsų piniginės likučio. Dabar galite naudoti šias lėšas sandoriams.",
+                goToWallet: "Eiti į piniginę",
+                goToDashboard: "Eiti į prietaisų skydelį"
+            },
+            everypayFailure: {
+                title: "Mokėjimas nepavyko",
+                paymentFailed: "Mokėjimas nepavyko",
+                tryAgain: "Jūsų papildymas negalėjo būti apdorotas. Bandykite dar kartą.",
+                paymentDetails: "Mokėjimo informacija",
+                amount: "Suma",
+                reference: "Nuoroda",
+                status: "Būsena",
+                failed: "Nepavyko",
+                date: "Data",
+                whatHappened: "Kas nutiko?",
+                failureDescription: "Jūsų mokėjimas nebuvo užbaigtas. Tai gali būti dėl nepakankamų lėšų, kortelės problemų ar mokėjimo atšaukimo.",
+                retryPayment: "Bandyti mokėjimą dar kartą",
                 goToWallet: "Eiti į piniginę",
                 goToDashboard: "Eiti į prietaisų skydelį"
             }

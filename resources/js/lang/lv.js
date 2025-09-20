@@ -556,6 +556,24 @@ export default {
             nextStepsDescription: "Pārdevējs ir informēts un tagad nosūtīs jūsu preci. Jūs varat sekot līdzi progresam savā darījuma informācijā.",
             goToTransaction: "Skatīt darījumu",
             goToTransactions: "Mani darījumi"
+        },
+        everypayFailure: {
+            title: "Darījuma maksājums neizdevās",
+            paymentFailed: "Maksājums neizdevās",
+            tryAgain: "Jūsu maksājums nevarēja tikt apstrādāts. Lūdzu, mēģiniet vēlreiz.",
+            paymentDetails: "Maksājuma informācija",
+            transactionCode: "Darījuma kods",
+            product: "Produkts",
+            amount: "Summa",
+            reference: "Atsauce",
+            status: "Statuss",
+            failed: "Neizdevās",
+            date: "Datums",
+            whatHappened: "Kas notika?",
+            failureDescription: "Jūsu maksājums netika pabeigts. Tas var būt saistīts ar nepietiekamiem līdzekļiem, kartes problēmām vai maksājuma atcelšanu.",
+            retryPayment: "Mēģināt maksājumu vēlreiz",
+            goToTransaction: "Skatīt darījumu",
+            goToTransactions: "Mani darījumi"
         }
     },
     shipping: {
@@ -827,6 +845,22 @@ export default {
                 date: "Datums",
                 whatHappensNext: "Kas notiks tālāk?",
                 nextStepsDescription: "Jūsu līdzekļi nekavējoties tiks pievienoti jūsu maka atlikumam. Tagad varat izmantot šos līdzekļus darījumiem.",
+                goToWallet: "Doties uz maku",
+                goToDashboard: "Doties uz informācijas paneli"
+            },
+            everypayFailure: {
+                title: "Maksājums neizdevās",
+                paymentFailed: "Maksājums neizdevās",
+                tryAgain: "Jūsu iemaksa nevarēja tikt apstrādāta. Lūdzu, mēģiniet vēlreiz.",
+                paymentDetails: "Maksājuma informācija",
+                amount: "Summa",
+                reference: "Atsauce",
+                status: "Statuss",
+                failed: "Neizdevās",
+                date: "Datums",
+                whatHappened: "Kas notika?",
+                failureDescription: "Jūsu maksājums netika pabeigts. Tas var būt saistīts ar nepietiekamiem līdzekļiem, kartes problēmām vai maksājuma atcelšanu.",
+                retryPayment: "Mēģināt maksājumu vēlreiz",
                 goToWallet: "Doties uz maku",
                 goToDashboard: "Doties uz informācijas paneli"
             }

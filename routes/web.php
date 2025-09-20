@@ -113,6 +113,7 @@ Route::middleware(['auth', 'terms.accepted'])->group(function () {
     Route::post('/wallet/deposit/everypay', [WalletController::class, 'initiateEveryPayPayment'])->name('wallet.deposit.everypay');
     Route::get('/wallet/deposit/everypay/callback', [WalletController::class, 'everyPayCallback'])->name('wallet.deposit.everypay.callback');
     Route::get('/wallet/deposit/everypay/success/{payment_reference}', [WalletController::class, 'everyPaySuccess'])->name('wallet.deposit.everypay.success');
+    Route::get('/wallet/deposit/everypay/failure/{payment_reference}', [WalletController::class, 'everyPayFailure'])->name('wallet.deposit.everypay.failure');
     Route::get('/wallet/withdraw', [WalletController::class, 'withdraw'])->name('wallet.withdraw');
     Route::get('/wallet/withdraw/preview', [WalletController::class, 'preWithdraw'])->name('wallet.withdraw.preview');
     Route::post('/wallet/withdraw/process', [WalletController::class, 'processWithdrawal'])->name('wallet.withdraw.process');
@@ -128,6 +129,8 @@ Route::middleware(['auth', 'terms.accepted'])->group(function () {
     Route::post('/transaction/pay/online-banking', [TransactionController::class, 'initiatePayment'])->name('transaction.pay.online-banking');
     Route::post('/transaction/pay/online-banking/callback', [TransactionController::class, 'onlineBankingPaymentCallback'])->name('transaction.pay.online-banking.callback');
     Route::get('/transaction/payment/everypay/callback', [TransactionController::class, 'transactionPaymentCallback'])->name('transaction.payment.everypay.callback');
+    Route::get('/transaction/payment/everypay/success/{payment_reference}', [TransactionController::class, 'transactionPaymentSuccess'])->name('transaction.payment.everypay.success');
+    Route::get('/transaction/payment/everypay/failure/{payment_reference}', [TransactionController::class, 'transactionPaymentFailure'])->name('transaction.payment.everypay.failure');
     Route::get('/transaction/receipt/{receiptNumber}/download', [TransactionController::class, 'downloadReceipt'])->name('transaction.receipt.download');
     Route::get('/transaction/invoice/{invoiceNumber}/download', [TransactionController::class, 'downloadInvoice'])->name('transaction.invoice.download');
     Route::get('/transaction/payment/success', [TransactionController::class, 'paymentSuccess'])->name('transaction.payment.success.show');

@@ -22,19 +22,39 @@ const isTransactionPayment = computed(() => {
     return props.payment.type === 'transaction_payment' && props.payment.transaction;
 });
 
+// Check if payment is actually successful
+const isPaymentSuccessful = computed(() => {
+    return props.payment.status === 'completed' || props.payment.status === 'settled';
+});
+
 const pageTitle = computed(() => {
+    if (!isPaymentSuccessful.value) {
+        return isTransactionPayment.value 
+            ? t('payment.everypayFailure.title')
+            : t('wallet.deposit.everypayFailure.title');
+    }
     return isTransactionPayment.value 
         ? t('payment.everypaySuccess.title')
         : t('wallet.deposit.everypaySuccess.title');
 });
 
 const successMessage = computed(() => {
+    if (!isPaymentSuccessful.value) {
+        return isTransactionPayment.value 
+            ? t('payment.everypayFailure.paymentFailed')
+            : t('wallet.deposit.everypayFailure.paymentFailed');
+    }
     return isTransactionPayment.value 
         ? t('payment.everypaySuccess.paymentReceived')
         : t('wallet.deposit.everypaySuccess.paymentReceived');
 });
 
 const thankYouMessage = computed(() => {
+    if (!isPaymentSuccessful.value) {
+        return isTransactionPayment.value 
+            ? t('payment.everypayFailure.tryAgain')
+            : t('wallet.deposit.everypayFailure.tryAgain');
+    }
     return isTransactionPayment.value 
         ? t('payment.everypaySuccess.thankYou')
         : t('wallet.deposit.everypaySuccess.thankYou');
@@ -69,17 +89,28 @@ const goToTransaction = () => {
         window.location.href = route('transaction.show', props.payment.transaction.reference_code);
     }
 };
+
+const retryPayment = () => {
+    if (isTransactionPayment.value) {
+        window.location.href = route('transaction.payment', props.payment.transaction.reference_code);
+    } else {
+        window.location.href = route('wallet.deposit');
+    }
+};
 </script>
 
 <template>
     <AppLayout :hideBottomNav="true">
         <ProfileLayout :title="pageTitle">
             <div class="p-1 space-y-2 pb-24">
-                <!-- Success Message Section -->
+                <!-- Success/Failure Message Section -->
                 <div class="bg-white dark:bg-dark-ex-white rounded-2xl p-6 space-y-2">
                     <div class="flex items-center justify-center">
-                        <div class="">
+                        <div v-if="isPaymentSuccessful" class="bg-ex-success dark:bg-dark-ex-success rounded-full p-4">
                             <Icon name="check" size="2xl" class="text-white" />
+                        </div>
+                        <div v-else class="bg-ex-error dark:bg-dark-ex-error rounded-full p-4">
+                            <Icon name="times" size="2xl" class="text-white" />
                         </div>
                     </div>
                     
@@ -101,10 +132,20 @@ const goToTransaction = () => {
                         </div>
                         <div>
                             <h3 class="text-ex-black1 dark:text-ex-white font-medium">
-                                {{ isTransactionPayment ? $t('payment.everypaySuccess.whatHappensNext') : $t('wallet.deposit.everypaySuccess.whatHappensNext') }}
+                                <template v-if="isPaymentSuccessful">
+                                    {{ isTransactionPayment ? $t('payment.everypaySuccess.whatHappensNext') : $t('wallet.deposit.everypaySuccess.whatHappensNext') }}
+                                </template>
+                                <template v-else>
+                                    {{ isTransactionPayment ? $t('payment.everypayFailure.whatHappened') : $t('wallet.deposit.everypayFailure.whatHappened') }}
+                                </template>
                             </h3>
                             <p class="text-ex-gray5 dark:text-ex-gray5 text-sm">
-                                {{ isTransactionPayment ? $t('payment.everypaySuccess.nextStepsDescription') : $t('wallet.deposit.everypaySuccess.nextStepsDescription') }}
+                                <template v-if="isPaymentSuccessful">
+                                    {{ isTransactionPayment ? $t('payment.everypaySuccess.nextStepsDescription') : $t('wallet.deposit.everypaySuccess.nextStepsDescription') }}
+                                </template>
+                                <template v-else>
+                                    {{ isTransactionPayment ? $t('payment.everypayFailure.failureDescription') : $t('wallet.deposit.everypayFailure.failureDescription') }}
+                                </template>
                             </p>
                         </div>
                     </div>
@@ -114,36 +155,84 @@ const goToTransaction = () => {
                 <div class="p-4 bg-white dark:bg-dark-ex-white space-y-3">
                     <!-- Transaction Payment Actions -->
                     <template v-if="isTransactionPayment">
-                        <button
-                            @click="goToTransaction"
-                            class="w-full py-4 bg-ex-success dark:bg-dark-ex-success text-white rounded-xl font-medium text-lg transition-all duration-200 hover:bg-opacity-90"
-                        >
-                            {{ $t('payment.everypaySuccess.goToTransaction') }}
-                        </button>
-                        
-                        <Link
-                            :href="route('transaction.index')"
-                            class="block w-full py-4 bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray5 dark:text-ex-gray0 rounded-xl font-medium text-lg text-center transition-all duration-200 hover:bg-opacity-90"
-                        >
-                            {{ $t('payment.everypaySuccess.goToTransactions') }}
-                        </Link>
+                        <template v-if="isPaymentSuccessful">
+                            <button
+                                @click="goToTransaction"
+                                class="w-full py-4 bg-ex-success dark:bg-dark-ex-success text-white rounded-xl font-medium text-lg transition-all duration-200 hover:bg-opacity-90"
+                            >
+                                {{ $t('payment.everypaySuccess.goToTransaction') }}
+                            </button>
+                            
+                            <Link
+                                :href="route('transaction.index')"
+                                class="block w-full py-4 bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray5 dark:text-ex-gray0 rounded-xl font-medium text-lg text-center transition-all duration-200 hover:bg-opacity-90"
+                            >
+                                {{ $t('payment.everypaySuccess.goToTransactions') }}
+                            </Link>
+                        </template>
+                        <template v-else>
+                            <button
+                                @click="retryPayment"
+                                class="w-full py-4 bg-ex-primary dark:bg-dark-ex-primary text-white rounded-xl font-medium text-lg transition-all duration-200 hover:bg-opacity-90"
+                            >
+                                {{ $t('payment.everypayFailure.retryPayment') }}
+                            </button>
+                            
+                            <button
+                                @click="goToTransaction"
+                                class="w-full py-4 bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray5 dark:text-ex-gray0 rounded-xl font-medium text-lg transition-all duration-200 hover:bg-opacity-90"
+                            >
+                                {{ $t('payment.everypayFailure.goToTransaction') }}
+                            </button>
+                            
+                            <Link
+                                :href="route('transaction.index')"
+                                class="block w-full py-4 bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray5 dark:text-ex-gray0 rounded-xl font-medium text-lg text-center transition-all duration-200 hover:bg-opacity-90"
+                            >
+                                {{ $t('payment.everypayFailure.goToTransactions') }}
+                            </Link>
+                        </template>
                     </template>
                     
                     <!-- Wallet Deposit Actions -->
                     <template v-else>
-                        <button
-                            @click="goToWallet"
-                            class="w-full py-4 bg-ex-success dark:bg-dark-ex-success text-white rounded-xl font-medium text-lg transition-all duration-200 hover:bg-opacity-90"
-                        >
-                            {{ $t('wallet.deposit.everypaySuccess.goToWallet') }}
-                        </button>
-                        
-                        <Link
-                            :href="route('dashboard')"
-                            class="block w-full py-4 bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray5 dark:text-ex-gray0 rounded-xl font-medium text-lg text-center transition-all duration-200 hover:bg-opacity-90"
-                        >
-                            {{ $t('wallet.deposit.everypaySuccess.goToDashboard') }}
-                        </Link>
+                        <template v-if="isPaymentSuccessful">
+                            <button
+                                @click="goToWallet"
+                                class="w-full py-4 bg-ex-success dark:bg-dark-ex-success text-white rounded-xl font-medium text-lg transition-all duration-200 hover:bg-opacity-90"
+                            >
+                                {{ $t('wallet.deposit.everypaySuccess.goToWallet') }}
+                            </button>
+                            
+                            <Link
+                                :href="route('dashboard')"
+                                class="block w-full py-4 bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray5 dark:text-ex-gray0 rounded-xl font-medium text-lg text-center transition-all duration-200 hover:bg-opacity-90"
+                            >
+                                {{ $t('wallet.deposit.everypaySuccess.goToDashboard') }}
+                            </Link>
+                        </template>
+                        <template v-else>
+                            <button
+                                @click="retryPayment"
+                                class="w-full py-4 bg-ex-primary dark:bg-dark-ex-primary text-white rounded-xl font-medium text-lg transition-all duration-200 hover:bg-opacity-90"
+                            >
+                                {{ $t('wallet.deposit.everypayFailure.retryPayment') }}
+                            </button>
+                            
+                            <button
+                                @click="goToWallet"
+                                class="w-full py-4 bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray5 dark:text-ex-gray0 rounded-xl font-medium text-lg transition-all duration-200 hover:bg-opacity-90"
+                            >
+                                {{ $t('wallet.deposit.everypayFailure.goToWallet') }}
+                            </button>
+                            
+                            <Link
+                                :href="route('dashboard')"
+                                class="block w-full py-4 bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray5 dark:text-ex-gray0 rounded-xl font-medium text-lg text-center transition-all duration-200 hover:bg-opacity-90"
+                            >
+                                {{ $t('wallet.deposit.everypayFailure.goToDashboard') }}
+                            </Link>
+                        </template>
                     </template>
                 </div>
 
@@ -189,8 +278,11 @@ const goToTransaction = () => {
                         
                         <div class="flex justify-between items-center py-2 border-b border-ex-gray2 dark:border-ex-black2">
                             <span class="text-ex-gray5 dark:text-ex-gray5">{{ isTransactionPayment ? $t('payment.everypaySuccess.status') : $t('wallet.deposit.everypaySuccess.status') }}</span>
-                            <span class="text-ex-success dark:text-dark-ex-success font-medium">
+                            <span v-if="isPaymentSuccessful" class="text-ex-success dark:text-dark-ex-success font-medium">
                                 {{ isTransactionPayment ? $t('payment.everypaySuccess.completed') : $t('wallet.deposit.everypaySuccess.completed') }}
+                            </span>
+                            <span v-else class="text-ex-error dark:text-dark-ex-error font-medium">
+                                {{ isTransactionPayment ? $t('payment.everypayFailure.failed') : $t('wallet.deposit.everypayFailure.failed') }}
                             </span>
                         </div>
                         
