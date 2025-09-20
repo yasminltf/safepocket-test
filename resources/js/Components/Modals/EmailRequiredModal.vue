@@ -119,6 +119,8 @@ const verifyCode = () => {
           {{ actionButtonText }}
         </button>
 
+          <span class="my-2 text-lg">OR</span>
+
           <Link
                   :href="route('logout')"
                   method="post"
