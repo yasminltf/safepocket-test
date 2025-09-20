@@ -789,7 +789,7 @@ export default {
         verifyCode: "Verify code",
         verifyingCode: "Verifying...",
         verified: "verified. redirecting...",
-        enterEmail: "youremail@domain.com",
+        enterEmail: "youremail",
         enterEmailCode: "******",
         enterEmailCodeLabel: "Enter verification code",
         enterEmailLabel: "Enter your email",

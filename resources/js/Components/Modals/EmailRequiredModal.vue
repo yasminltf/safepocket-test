@@ -71,8 +71,15 @@ const verifyCode = () => {
         <img src="/images/lock.png" alt="Lock" class="w-24 h-24 mx-auto mb-6">
 
         <p class="text-ex-error font-bold mb-4">
-          {{ t('verification.emailNotAccessible') }}
+
         </p>
+
+      <div class="space-y-4 mb-8">
+          <h3 class="text-ex-error dark:text-ex-error text-2xl font-bold">{{ t('verification.emailNotAccessible') }}</h3>
+          <div class="text-ex-black1 dark:text-white text-lg space-y-2">
+              <p>{{ t('verification.emailNotAccessibleFor') }}</p>
+          </div>
+      </div>
 
         <TextInput
             v-if="step === 'enterEmail'"

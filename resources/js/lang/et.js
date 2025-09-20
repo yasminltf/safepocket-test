@@ -750,7 +750,7 @@ export default {
         verifyCode: "Kinnita kood",
         verifyingCode: "Kontrollimine...",
         verified: "kinnitatud. suunamine...",
-        enterEmail: "sinumeil@domeen.ee",
+        enterEmail: "sinumeil",
         enterEmailCode: "******",
         enterEmailCodeLabel: "Sisesta kinnituskood",
         enterEmailLabel: "Sisesta oma e-post",

@@ -779,7 +779,7 @@ export default {
         verifyCode: "Patvirtinti kodą",
         verifyingCode: "Tikrinama...",
         verified: "patvirtinta. nukreipiama...",
-        enterEmail: "jusupastas@domenas.lt",
+        enterEmail: "jusupastas",
         enterEmailCode: "******",
         enterEmailCodeLabel: "Įveskite patvirtinimo kodą",
         enterEmailLabel: "Įveskite savo el. paštą",

@@ -779,7 +779,7 @@ export default {
         verifyCode: "Apstiprināt kodu",
         verifyingCode: "Pārbauda...",
         verified: "apstiprināts. pāradresācija...",
-        enterEmail: "jusupasts@domens.lv",
+        enterEmail: "jusupasts",
         enterEmailCode: "******",
         enterEmailCodeLabel: "Ievadiet apstiprinājuma kodu",
         enterEmailLabel: "Ievadiet savu e-pastu",

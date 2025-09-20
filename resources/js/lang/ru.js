@@ -744,7 +744,7 @@ export default {
         verifyCode: "Подтвердить код",
         verifyingCode: "Проверка...",
         verified: "подтверждено. перенаправление...",
-        enterEmail: "вашemail@домен.com",
+        enterEmail: "вашemail",
         enterEmailCode: "******",
         enterEmailCodeLabel: "Введите код подтверждения",
         enterEmailLabel: "Введите ваш email",
