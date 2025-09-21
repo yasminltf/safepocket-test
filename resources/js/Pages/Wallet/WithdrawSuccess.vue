@@ -27,7 +27,7 @@ const props = defineProps({
             <div class="relative z-10 mt-10">
                 <!-- Header -->
                 <div class="lg:hidden sm:flex md:flex justify-between items-center p-4 px-8">
-                    <Link href="/" class="text-ex-black1 dark:text-white">
+                    <Link href="/wallet" class="text-ex-black1 dark:text-white">
                     <Icon name="Arrow---Left-3" size="2xl" />
                     </Link>
                 </div>
