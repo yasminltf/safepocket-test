@@ -191,7 +191,7 @@ const handleVerificationClick = () => {
             <div class="relative z-10 mt-10">
                 <!-- Header -->
                 <div class="flex justify-between items-center p-4">
-                    <Link href="/" class="lg:hidden text-ex-black1 dark:text-white bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-full p-3">
+                    <Link href="/dashboard" class="lg:hidden text-ex-black1 dark:text-white bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-full p-3">
                         <Icon name="Arrow---Left-3" size="2xl" />
                     </Link>
                     <div class="text-ex-success dark:text-ex-success">

@@ -754,7 +754,7 @@ watch(() => serviceData.value.description, (newValue) => {
         :title="isReplicating ? t('transaction.replicate.title') : t('transaction.create.title')"
         :tabs="steps"
         :activeTab="currentStep"
-        :backButtonRoute="$page.props.prevUrl || route('dashboard')"
+        :backButtonRoute="$page.props.prevUrl || route('transaction.index')"
     >
         <div class="bg-ex-white dark:bg-dark-ex-gray1 text-ex-black1 dark:text-dark-ex-black1 min-h-screen">
             <div ref="topAnchor"></div>
