@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Withdrawal Request Submitted</title>
+    <title>@trans('emails.withdrawalRequest.subject')</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -94,60 +94,60 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>SafePocket</h1>
-            <h2>Withdrawal Request Submitted</h2>
+            <h1>@trans('emails.common.safePocket')</h1>
+            <h2>@trans('emails.withdrawalRequest.title')</h2>
         </div>
         
         <div class="content">
-            <p>Dear {{ $user->name() }},</p>
+            <p>@trans('emails.withdrawalRequest.greeting', ['name' => $user->name()])</p>
             
-            <p>Your withdrawal request has been successfully submitted and is now under review.</p>
+            <p>@trans('emails.withdrawalRequest.message')</p>
             
             <div class="status-pending">
-                Status: Pending Review
+                @trans('emails.withdrawalRequest.status'): @trans('emails.withdrawalRequest.pendingReview')
             </div>
             
             <div class="withdrawal-details">
-                <h3>Withdrawal Details</h3>
+                <h3>@trans('emails.withdrawalRequest.withdrawalDetails')</h3>
                 <div class="amount">
-                    Amount: €{{ number_format($withdrawal->amount, 2) }}
+                    @trans('emails.withdrawalRequest.amount'): €{{ number_format($withdrawal->amount, 2) }}
                 </div>
-                <p><strong>Request Date:</strong> {{ $withdrawal->created_at->format('Y-m-d H:i:s') }}</p>
-                <p><strong>Transaction ID:</strong> #{{ $withdrawal->id }}</p>
+                <p><strong>@trans('emails.withdrawalRequest.requestDate'):</strong> {{ $withdrawal->created_at->format('Y-m-d H:i:s') }}</p>
+                <p><strong>@trans('emails.withdrawalRequest.transactionId'):</strong> #{{ $withdrawal->id }}</p>
                 @if(isset($withdrawal->metadata['net_amount']))
-                    <p><strong>Net Amount:</strong> €{{ number_format($withdrawal->metadata['net_amount'], 2) }}</p>
+                    <p><strong>@trans('emails.withdrawalRequest.netAmount'):</strong> €{{ number_format($withdrawal->metadata['net_amount'], 2) }}</p>
                 @endif
                 @if(isset($withdrawal->metadata['fee']) && $withdrawal->metadata['fee'] > 0)
-                    <p><strong>Fee:</strong> €{{ number_format($withdrawal->metadata['fee'], 2) }}</p>
+                    <p><strong>@trans('emails.withdrawalRequest.fee'):</strong> €{{ number_format($withdrawal->metadata['fee'], 2) }}</p>
                 @endif
             </div>
             
             <div class="bank-details">
-                <h3>Bank Transfer Details</h3>
-                <p><strong>Bank:</strong> {{ $withdrawal->metadata['bank_name'] ?? 'N/A' }}</p>
-                <p><strong>IBAN:</strong> {{ $withdrawal->metadata['iban'] ?? 'N/A' }}</p>
-                <p><strong>Account Holder:</strong> {{ $withdrawal->metadata['full_name'] ?? 'N/A' }}</p>
+                <h3>@trans('emails.withdrawalRequest.bankTransferDetails')</h3>
+                <p><strong>@trans('emails.withdrawalRequest.bank'):</strong> {{ $withdrawal->metadata['bank_name'] ?? 'N/A' }}</p>
+                <p><strong>@trans('emails.withdrawalRequest.iban'):</strong> {{ $withdrawal->metadata['iban'] ?? 'N/A' }}</p>
+                <p><strong>@trans('emails.withdrawalRequest.accountHolder'):</strong> {{ $withdrawal->metadata['full_name'] ?? 'N/A' }}</p>
             </div>
             
-            <p><strong>What happens next?</strong></p>
+            <p><strong>@trans('emails.withdrawalRequest.whatHappensNext')</strong></p>
             <ul>
-                <li>Our team will review your withdrawal request</li>
-                <li>You will receive an email notification once the review is complete</li>
-                <li>If approved, funds will be transferred to your bank account within 1-3 business days</li>
-                <li>If rejected, the amount will be refunded to your wallet</li>
+                <li>@trans('emails.withdrawalRequest.step1')</li>
+                <li>@trans('emails.withdrawalRequest.step2')</li>
+                <li>@trans('emails.withdrawalRequest.step3')</li>
+                <li>@trans('emails.withdrawalRequest.step4')</li>
             </ul>
             
-            <p>You can track the status of your withdrawal in your wallet dashboard.</p>
+            <p>@trans('emails.withdrawalRequest.trackStatus')</p>
             
-            <p>If you have any questions about this withdrawal request, please contact our support team.</p>
+            <p>@trans('emails.withdrawalRequest.contactSupport')</p>
             
             <p>Best regards,<br>
-            The SafePocket Team</p>
+            @trans('emails.common.safePocket') Team</p>
         </div>
         
         <div class="footer">
-            <p>This is an automated email. Please do not reply to this email.</p>
-            <p>© {{ date('Y') }} SafePocket. All rights reserved.</p>
+            <p>@trans('emails.common.automatedMessage')</p>
+            <p>@trans('emails.common.copyright', ['year' => date('Y')])</p>
         </div>
     </div>
 </body>

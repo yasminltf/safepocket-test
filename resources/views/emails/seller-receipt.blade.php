@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payment Received Receipt</title>
+    <title>@trans('emails.sellerReceipt.subject')</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -69,41 +69,41 @@
 </head>
 <body>
     <div class="header">
-        <img src="https://safepocket.eu/images/logo.svg" alt="SafePocket Logo" style="width: 56px; height: 65px;">
+        <img src="https://safepocket.eu/images/logo.svg" alt="@trans('emails.common.logoAlt')" style="width: 56px; height: 65px;">
 
-        <h1>💰 Payment Received!</h1>
-        <p>Congratulations! You have received payment for your transaction.</p>
+        <h1>💰 @trans('emails.sellerReceipt.title')</h1>
+        <p>@trans('emails.sellerReceipt.subtitle')</p>
     </div>
 
     <div class="content">
         <div class="success-icon">✅</div>
         
-        <p>Dear {{ $user->name }},</p>
+        <p>@trans('emails.sellerReceipt.greeting', ['name' => $user->name])</p>
         
-        <p>Great news! You have successfully received payment for your transaction. The funds have been credited to your SafePocket wallet.</p>
+        <p>@trans('emails.sellerReceipt.message')</p>
 
         <div class="receipt-box">
-            <h3 style="margin-top: 0; color: #2ecc71;">💳 Payment Received Details</h3>
+            <h3 style="margin-top: 0; color: #2ecc71;">💳 @trans('emails.sellerReceipt.paymentDetails')</h3>
             
             <div class="amount">€{{ number_format($receipt->amount, 2) }}</div>
             
             <div class="detail-row">
-                <span class="detail-label">Receipt Number:</span>
+                <span class="detail-label">@trans('emails.sellerReceipt.receiptNumber'):</span>
                 <span class="detail-value">{{ $receipt->receipt_number }}</span>
             </div>
             
             <div class="detail-row">
-                <span class="detail-label">Transaction:</span>
+                <span class="detail-label">@trans('emails.sellerReceipt.transaction'):</span>
                 <span class="detail-value">#{{ $transaction->reference_code }}</span>
             </div>
             
             <div class="detail-row">
-                <span class="detail-label">Product:</span>
+                <span class="detail-label">@trans('emails.sellerReceipt.product'):</span>
                 <span class="detail-value">{{ $transaction->product->title }}</span>
             </div>
             
             <div class="detail-row">
-                <span class="detail-label">Buyer:</span>
+                <span class="detail-label">@trans('emails.sellerReceipt.buyer'):</span>
                 <span class="detail-value">{{ $receipt->metadata['buyer_name'] ?? 'N/A' }}</span>
             </div>
             
@@ -113,19 +113,19 @@
                 @endphp
                 
                 <div class="detail-row">
-                    <span class="detail-label">Product Price:</span>
+                    <span class="detail-label">@trans('emails.sellerReceipt.productPrice'):</span>
                     <span class="detail-value">€{{ number_format($payout['productPrice'], 2) }}</span>
                 </div>
                 
                 @if($payout['shippingCost'] > 0)
                     <div class="detail-row">
-                        <span class="detail-label">Shipping Cost:</span>
+                        <span class="detail-label">@trans('emails.sellerReceipt.shippingCost'):</span>
                         <span class="detail-value">
                             €{{ number_format($payout['shippingCost'], 2) }}
                             @if($payout['shippingPaidBy'] === 'buyer')
-                                <small style="color: #2ecc71;">(Reimbursed by buyer)</small>
+                                <small style="color: #2ecc71;">(@trans('emails.sellerReceipt.reimbursedByBuyer'))</small>
                             @else
-                                <small style="color: #e74c3c;">(Paid by you)</small>
+                                <small style="color: #e74c3c;">(@trans('emails.sellerReceipt.paidByYou'))</small>
                             @endif
                         </span>
                     </div>
@@ -133,35 +133,35 @@
                 
                 @if(isset($receipt->metadata['seller_commission_deducted']) && $receipt->metadata['seller_commission_deducted'] > 0)
                     <div class="detail-row">
-                        <span class="detail-label">Platform Fee:</span>
+                        <span class="detail-label">@trans('emails.sellerReceipt.platformFee'):</span>
                         <span class="detail-value" style="color: #e74c3c;">
                             -€{{ number_format($receipt->metadata['seller_commission_deducted'], 2) }}
-                            <small style="color: #e74c3c;">(Deducted from your payment)</small>
+                            <small style="color: #e74c3c;">(@trans('emails.sellerReceipt.deductedFromPayment'))</small>
                         </span>
                     </div>
                 @endif
             @endif
             
             <div class="detail-row">
-                <span class="detail-label">Payment Date:</span>
+                <span class="detail-label">@trans('emails.sellerReceipt.paymentDate'):</span>
                 <span class="detail-value">{{ $receipt->generated_at->format('F j, Y \a\t g:i A') }}</span>
             </div>
         </div>
 
-        <p>The payment has been automatically added to your SafePocket wallet. You can view your wallet balance and transaction history by logging into your account.</p>
+        <p>@trans('emails.sellerReceipt.walletMessage')</p>
 
         <p style="background-color: #e8f5e8; padding: 15px; border-radius: 8px; border-left: 4px solid #2ecc71;">
-            <strong>📋 Next Steps:</strong><br>
-            • Check your wallet balance in your SafePocket account<br>
-            • You can withdraw funds to your bank account at any time<br>
-            • Consider leaving a review for the buyer<br>
-            • Keep this receipt for your records
+            <strong>📋 @trans('emails.sellerReceipt.nextSteps'):</strong><br>
+            • @trans('emails.sellerReceipt.step1')<br>
+            • @trans('emails.sellerReceipt.step2')<br>
+            • @trans('emails.sellerReceipt.step3')<br>
+            • @trans('emails.sellerReceipt.step4')
         </p>
 
         <div class="footer">
-            <p>Thank you for using SafePocket!</p>
-            <p>This is an automated email. Please do not reply to this message.</p>
-            <p>If you have any questions, please contact our support team.</p>
+            <p>@trans('emails.sellerReceipt.thankYou')</p>
+            <p>@trans('emails.common.automatedMessage')</p>
+            <p>@trans('emails.common.contactSupport')</p>
         </div>
     </div>
 </body>

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Transaction Payment Receipt - SafePocket</title>
+    <title>@trans('emails.transactionReceipt.subject')</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -93,48 +93,48 @@
 <body>
     <div class="header">
         <div class="logo">
-            <img src="https://safepocket.eu/images/logo.svg" alt="SafePocket Logo" style="width: 56px; height: 65px;">
+            <img src="https://safepocket.eu/images/logo.svg" alt="@trans('emails.common.logoAlt')" style="width: 56px; height: 65px;">
 
-            <span class="safe">Safe</span>Pocket
+            <span class="safe">Safe</span>@trans('emails.common.safePocket')
         </div>
     </div>
 
     <div class="content">
-        <h2>Payment Receipt</h2>
+        <h2>@trans('emails.transactionReceipt.title')</h2>
 
-        <p>Hi {{ $user->name }},</p>
+        <p>@trans('emails.transactionReceipt.greeting', ['name' => $user->name])</p>
 
-        <p>Thank you for your payment! Your transaction has been successfully processed using your SafePocket wallet.</p>
+        <p>@trans('emails.transactionReceipt.message')</p>
 
         <div class="receipt-details">
-            <h3>Receipt Details</h3>
-            <p><strong>Receipt Number:</strong> {{ $receipt->receipt_number }}</p>
-            <p><strong>Transaction ID:</strong> #{{ $transaction->reference_code }}</p>
-            <p><strong>{{ $transaction->transaction_type === 'service' ? 'Service' : 'Product' }}:</strong> {{ $transaction->product->title ?? 'N/A' }}</p>
-            <p><strong>Payment Method:</strong> SafePocket Wallet</p>
-            <p><strong>Date:</strong> {{ $receipt->generated_at->format('F j, Y \a\t g:i A') }}</p>
+            <h3>@trans('emails.transactionReceipt.receiptDetails')</h3>
+            <p><strong>@trans('emails.transactionReceipt.receiptNumber'):</strong> {{ $receipt->receipt_number }}</p>
+            <p><strong>@trans('emails.transactionReceipt.transactionId'):</strong> #{{ $transaction->reference_code }}</p>
+            <p><strong>@trans($transaction->transaction_type === 'service' ? 'emails.transactionReceipt.service' : 'emails.transactionReceipt.product'):</strong> {{ $transaction->product->title ?? 'N/A' }}</p>
+            <p><strong>@trans('emails.transactionReceipt.paymentMethod'):</strong> @trans('emails.transactionReceipt.safePocketWallet')</p>
+            <p><strong>@trans('emails.transactionReceipt.date'):</strong> {{ $receipt->generated_at->format('F j, Y \a\t g:i A') }}</p>
         </div>
 
         @if(isset($receipt->metadata['payment_breakdown']))
-        <div class="payment-summary">
-            <h3>Payment Summary</h3>
+        <div class='payment-summary'>
+            <h3>@trans('emails.transactionReceipt.paymentSummary')</h3>
             @php
                 $breakdown = $receipt->metadata['payment_breakdown'];
             @endphp
 
             <div class="payment-row">
-                <span class="payment-label">{{ $transaction->transaction_type === 'service' ? 'Service Price' : 'Product Price' }}:</span>
+                <span class="payment-label">@trans($transaction->transaction_type === 'service' ? 'emails.transactionReceipt.servicePrice' : 'emails.transactionReceipt.productPrice'):</span>
                 <span class="payment-value">€{{ number_format($breakdown['productPrice'], 2) }}</span>
             </div>
 
             @if($breakdown['shippingCost'] > 0 && $transaction->transaction_type !== 'service')
             <div class="payment-row">
                 <span class="payment-label">
-                    Shipping Cost
+                    @trans('emails.transactionReceipt.shippingCost')
                     @if($breakdown['shippingPaidBy'] === 'buyer')
-                        <small style="color: #10b981;">(Paid by you)</small>
+                        <small style="color: #10b981;">(@trans('emails.transactionReceipt.paidByYou'))</small>
                     @else
-                        <small style="color: #e74c3c;">(Paid by seller)</small>
+                        <small style="color: #e74c3c;">(@trans('emails.transactionReceipt.paidBySeller'))</small>
                     @endif
                 </span>
                 <span class="payment-value">€{{ number_format($breakdown['shippingCost'], 2) }}</span>
@@ -143,7 +143,7 @@
 
             @if(isset($breakdown['originalBuyerCommission']) && $breakdown['originalBuyerCommission'] > 0 || $breakdown['buyerCommission'] > 0)
             <div class="payment-row">
-                <span class="payment-label">Service Fee:</span>
+                <span class="payment-label">@trans('emails.transactionReceipt.serviceFee'):</span>
                 <span class="payment-value">
                     @if(isset($breakdown['buyerDiscount']) && $breakdown['buyerDiscount'] > 0)
                         <span style="text-decoration: line-through; color: #9ca3af;">€{{ number_format($breakdown['originalBuyerCommission'], 2) }}</span>
@@ -156,28 +156,28 @@
             @endif
 
             <div class="payment-row">
-                <span class="payment-label">Total Amount:</span>
+                <span class="payment-label">@trans('emails.transactionReceipt.totalAmount'):</span>
                 <span class="payment-value">€{{ number_format($breakdown['total'], 2) }}</span>
             </div>
         </div>
         @else
         <div class="amount">
-            Total Paid: €{{ number_format($receipt->amount, 2) }}
+            @trans('emails.transactionReceipt.totalPaid'): €{{ number_format($receipt->amount, 2) }}
         </div>
         @endif
 
-        <p>Your payment has been processed and the seller has been notified. The transaction will now proceed to the {{ $transaction->transaction_type === 'service' ? 'service start' : 'shipping' }} phase.</p>
+        <p>@trans('emails.transactionReceipt.processingMessage', ['phase' => $transaction->transaction_type === 'service' ? trans('emails.transactionReceipt.serviceStart') : trans('emails.transactionReceipt.shipping')])</p>
 
-        <p>You can view the full receipt details in the attached PDF file.</p>
+        <p>@trans('emails.transactionReceipt.pdfMessage')</p>
 
-        <div style="text-align: center;">
-            <a href="{{ route('transaction.show', $transaction->reference_code) }}" class="button">View Transaction</a>
+        <div style='text-align: center;'>
+            <a href='{{ route('transaction.show', $transaction->reference_code) }}' class='button'>@trans('emails.transactionReceipt.viewTransaction')</a>
         </div>
     </div>
 
     <div class="footer">
-        <p>This receipt was sent to {{ $user->email }}</p>
-        <p>&copy; {{ date('Y') }} SafePocket. All rights reserved.</p>
+        <p>@trans('emails.common.sentTo', ['email' => $user->email])</p>
+        <p>@trans('emails.common.copyright', ['year' => date('Y')])</p>
     </div>
 </body>
 </html>

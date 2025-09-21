@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Transaction Payment Invoice</title>
+    <title>@trans('emails.transactionInvoice.subject')</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -115,44 +115,44 @@
     <div class="container">
         <div class="header">
             <h1>
-                <img src="https://safepocket.eu/images/logo.svg" alt="SafePocket Logo" style="width: 56px; height: 65px;">
+                <img src="https://safepocket.eu/images/logo.svg" alt="@trans('emails.common.logoAlt')" style="width: 56px; height: 65px;">
             </h1>
-            <h1>SafePocket</h1>
-            <h2>Transaction Payment Invoice</h2>
+            <h1>@trans('emails.common.safePocket')</h1>
+            <h2>@trans('emails.transactionInvoice.title')</h2>
         </div>
 
         <div class="content">
-            <p>Dear {{ $user->name() }},</p>
+            <p>@trans('emails.transactionInvoice.greeting', ['name' => $user->name()])</p>
 
-            <p>Thank you for choosing to pay via invoice for your transaction. Please find your payment invoice details below:</p>
+            <p>@trans('emails.transactionInvoice.message')</p>
 
             <div class="invoice-details">
-                <h3>Invoice Details</h3>
-                <p><strong>Invoice Number:</strong> {{ $invoice->invoice_number }}</p>
-                <p><strong>Date:</strong> {{ $invoice->created_at->format('Y-m-d H:i:s') }}</p>
-                <p><strong>Customer:</strong> {{ $user->name() }}</p>
-                <p><strong>Email:</strong> {{ $user->email }}</p>
+                <h3>@trans('emails.transactionInvoice.invoiceDetails')</h3>
+                <p><strong>@trans('emails.transactionInvoice.invoiceNumber'):</strong> {{ $invoice->invoice_number }}</p>
+                <p><strong>@trans('emails.transactionInvoice.date'):</strong> {{ $invoice->created_at->format('Y-m-d H:i:s') }}</p>
+                <p><strong>@trans('emails.transactionInvoice.customer'):</strong> {{ $user->name() }}</p>
+                <p><strong>@trans('emails.transactionInvoice.email'):</strong> {{ $user->email }}</p>
 
                 <div class="amount">
-                    Total Amount: €{{ number_format($invoice->amount, 2) }}
+                    @trans('emails.transactionInvoice.totalAmount'): €{{ number_format($invoice->amount, 2) }}
                 </div>
 
-                <p><strong>Description:</strong> Payment for transaction #{{ $transaction->reference_code }}</p>
-                <p><strong>Status:</strong> {{ ucfirst($invoice->status) }}</p>
+                <p><strong>@trans('emails.transactionInvoice.description'):</strong> @trans('emails.transactionInvoice.paymentFor', ['reference' => $transaction->reference_code])</p>
+                <p><strong>@trans('emails.transactionInvoice.status'):</strong> {{ ucfirst($invoice->status) }}</p>
                 @if($invoice->expires_at)
-                    <p><strong>Expires:</strong> {{ $invoice->expires_at->format('Y-m-d H:i:s') }}</p>
+                    <p><strong>@trans('emails.transactionInvoice.expires'):</strong> {{ $invoice->expires_at->format('Y-m-d H:i:s') }}</p>
                 @endif
             </div>
 
             <div class="transaction-details">
-                <h3>Transaction Details</h3>
-                <p><strong>Transaction ID:</strong> #{{ $transaction->reference_code }}</p>
-                <p><strong>Product:</strong> {{ $transaction->product->title }}</p>
-                <p><strong>Seller:</strong> {{ $transaction->seller->name() }}</p>
+                <h3>@trans('emails.transactionNotification.transactionDetails')</h3>
+                <p><strong>@trans('emails.transactionNotification.transactionDetails') ID:</strong> #{{ $transaction->reference_code }}</p>
+                <p><strong>@trans('emails.transactionNotification.product'):</strong> {{ $transaction->product->title }}</p>
+                <p><strong>@trans('emails.transactionNotification.seller'):</strong> {{ $transaction->seller->name() }}</p>
             </div>
 
-            <div class="payment-summary">
-                <h3>Payment Summary</h3>
+            <div class='payment-summary'>
+                <h3>@trans('emails.transactionInvoice.paymentSummary')</h3>
                 @if(isset($invoice->metadata['payment_breakdown']))
                     @php
                         $breakdown = $invoice->metadata['payment_breakdown'];
@@ -163,13 +163,13 @@
                     @endphp
 
                     <div class="payment-row">
-                        <span class="payment-label">Product Price:</span>
+                        <span class="payment-label">@trans('emails.transactionInvoice.productPrice'):</span>
                         <span class="payment-value">€{{ number_format($productPrice, 2) }}</span>
                     </div>
 
                     @if($commission > 0 || (isset($breakdown['originalBuyerCommission']) && $breakdown['originalBuyerCommission'] > 0))
                         <div class="payment-row">
-                            <span class="payment-label">Platform Fee:</span>
+                            <span class="payment-label">@trans('emails.transactionInvoice.platformFee'):</span>
                             <span class="payment-value">
                                 @if(isset($breakdown['buyerDiscount']) && $breakdown['buyerDiscount'] > 0)
                                     <span style="text-decoration: line-through; color: #9ca3af;">€{{ number_format($breakdown['originalBuyerCommission'], 2) }}</span>
@@ -183,36 +183,36 @@
 
                     @if($shippingCost > 0)
                         <div class="payment-row">
-                            <span class="payment-label">Shipping Cost:</span>
+                            <span class="payment-label">@trans('emails.transactionInvoice.shippingCost'):</span>
                             <span class="payment-value">€{{ number_format($shippingCost, 2) }}</span>
                         </div>
                     @endif
 
                     <div class="payment-row total">
-                        <span class="payment-label">Total Amount:</span>
+                        <span class="payment-label">@trans('emails.transactionInvoice.totalAmount'):</span>
                         <span class="payment-value">€{{ number_format($total, 2) }}</span>
                     </div>
                 @else
                     <div class="payment-row total">
-                        <span class="payment-label">Total Amount:</span>
+                        <span class="payment-label">@trans('emails.transactionInvoice.totalAmount'):</span>
                         <span class="payment-value">€{{ number_format($invoice->amount, 2) }}</span>
                     </div>
                 @endif
             </div>
 
-            <p>To complete your transaction payment, please transfer the amount of <strong>€{{ number_format($invoice->amount, 2) }}</strong> to our bank account using the invoice number <strong>{{ $invoice->invoice_number }}</strong> as the reference.</p>
+            <p>@trans('emails.transactionInvoice.paymentInstructions', ['amount' => number_format($invoice->amount, 2), 'invoiceNumber' => $invoice->invoice_number])</p>
 
-            <p>Once we receive your payment, the transaction will be automatically processed and the seller will be notified to ship the item.</p>
+            <p>@trans('emails.transactionInvoice.processingMessage')</p>
 
-            <p>If you have any questions about this invoice or the transaction, please contact our support team.</p>
+            <p>@trans('emails.transactionInvoice.contactSupport')</p>
 
             <p>Best regards,<br>
-            The SafePocket Team</p>
+            @trans('emails.common.safePocket') Team</p>
         </div>
 
         <div class="footer">
-            <p>This is an automated email. Please do not reply to this email.</p>
-            <p>© {{ date('Y') }} SafePocket. All rights reserved.</p>
+            <p>@trans('emails.common.automatedMessage')</p>
+            <p>@trans('emails.common.copyright', ['year' => date('Y')])</p>
         </div>
     </div>
 </body>

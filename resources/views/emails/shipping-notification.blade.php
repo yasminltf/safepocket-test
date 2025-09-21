@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Item Shipped - SafePocket</title>
+    <title>@trans('emails.shippingNotification.subject')</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -142,55 +142,55 @@
 <body>
     <div class="container">
         <div class="header">
-            <img src="https://safepocket.eu/images/logo.svg" alt="SafePocket Logo" style="width: 56px; height: 65px;">
+            <img src="https://safepocket.eu/images/logo.svg" alt="@trans('emails.common.logoAlt')" style="width: 56px; height: 65px;">
 
-            <h1>🚚 Your Item Has Been Shipped!</h1>
-            <p>Great news! The seller has shipped your item and provided tracking information.</p>
+            <h1>🚚 @trans('emails.shippingNotification.title')</h1>
+            <p>@trans('emails.shippingNotification.subtitle')</p>
         </div>
 
         <div class="content">
             <div class="shipping-icon">📦</div>
 
-            <p>Dear {{ $buyer->name }},</p>
+            <p>@trans('emails.shippingNotification.greeting', ['name' => $buyer->name])</p>
 
-            <p>We're excited to let you know that <strong>{{ $seller->name }}</strong> has successfully shipped your item for transaction <strong>#{{ $transaction->reference_code }}</strong>.</p>
+            <p>@trans('emails.shippingNotification.message', ['seller' => $seller->name, 'reference' => $transaction->reference_code])</p>
 
             <div class="transaction-details">
-                <h3>📋 Transaction Details</h3>
+                <h3>📋 @trans('emails.shippingNotification.transactionDetails')</h3>
 
                 <div class="detail-row">
-                    <span class="detail-label">Transaction ID:</span>
+                    <span class="detail-label">@trans('emails.shippingNotification.transactionId'):</span>
                     <span class="detail-value">#{{ $transaction->reference_code }}</span>
                 </div>
 
                 <div class="detail-row">
-                    <span class="detail-label">Product:</span>
+                    <span class="detail-label">@trans('emails.shippingNotification.product'):</span>
                     <span class="detail-value">{{ $transaction->product->title }}</span>
                 </div>
 
                 <div class="detail-row">
-                    <span class="detail-label">Seller:</span>
+                    <span class="detail-label">@trans('emails.shippingNotification.seller'):</span>
                     <span class="detail-value">{{ $seller->name }}</span>
                 </div>
 
                 <div class="detail-row">
-                    <span class="detail-label">Shipped Date:</span>
+                    <span class="detail-label">@trans('emails.shippingNotification.shippedDate'):</span>
                     <span class="detail-value">{{ $shipping->shipped_at->format('F j, Y \a\t g:i A') }}</span>
                 </div>
             </div>
 
             @if($shipping->tracking_code)
             <div class="tracking-info">
-                <h3>📮 Tracking Information</h3>
+                <h3>📮 @trans('emails.shippingNotification.trackingInformation')</h3>
 
                 <div class="detail-row">
-                    <span class="detail-label">Tracking Code:</span>
+                    <span class="detail-label">@trans('emails.shippingNotification.trackingCode'):</span>
                     <span class="detail-value"><strong>{{ $shipping->tracking_code }}</strong></span>
                 </div>
 
                 @if($shipping->website)
                 <div class="detail-row">
-                    <span class="detail-label">Tracking Website:</span>
+                    <span class="detail-label">@trans('emails.shippingNotification.trackingWebsite'):</span>
                     <span class="detail-value">
                         <a href="{{ $shipping->website }}" target="_blank" style="color: #22D15E;">{{ $shipping->website }}</a>
                     </span>
@@ -199,7 +199,7 @@
 
                 @if($shipping->description)
                 <div class="detail-row">
-                    <span class="detail-label">Additional Notes:</span>
+                    <span class="detail-label">@trans('emails.shippingNotification.additionalNotes'):</span>
                     <span class="detail-value">{{ $shipping->description }}</span>
                 </div>
                 @endif
@@ -208,45 +208,45 @@
 
             @if($shipping->receipt_path)
             <div class="receipt-info">
-                <h3>🧾 Shipping Receipt</h3>
-                <p>The shipping receipt has been attached to this email. This document confirms that your item has been properly shipped and can be used for tracking purposes.</p>
+                <h3>🧾 @trans('emails.shippingNotification.shippingReceipt')</h3>
+                <p>@trans('emails.shippingNotification.receiptMessage')</p>
             </div>
             @endif
 
             <div class="important-note">
-                <h4>⚠️ Important Safety Instructions</h4>
-                <p><strong>Please make sure to carefully inspect the package before accepting it from the courier. If the package appears damaged or shows signs of impact, do not accept it.</strong></p>
+                <h4>⚠️ @trans('emails.shippingNotification.safetyInstructions')</h4>
+                <p><strong>@trans('emails.shippingNotification.inspectionNotice')</strong></p>
 
-                <p><strong>When receiving the package, we strongly recommend recording a video that clearly shows:</strong></p>
+                <p><strong>@trans('emails.shippingNotification.videoRecommendation')</strong></p>
                 <ul style="margin: 10px 0; padding-left: 20px;">
-                    <li>The shipping label and package condition</li>
-                    <li>The time of delivery</li>
-                    <li>The complete unpacking process</li>
+                    <li>@trans('emails.shippingNotification.videoPoint1')</li>
+                    <li>@trans('emails.shippingNotification.videoPoint2')</li>
+                    <li>@trans('emails.shippingNotification.videoPoint3')</li>
                 </ul>
 
-                <p><strong>This documentation will serve as essential evidence in case of any dispute. If no video is provided, SafePocket may not be able to assist, and the risk will lie with the buyer.</strong></p>
+                <p><strong>@trans('emails.shippingNotification.documentationNotice')</strong></p>
 
-                <p>After recording the video and verifying the item matches the description, please confirm receipt in your SafePocket account within the specified timeframe.</p>
+                <p>@trans('emails.shippingNotification.confirmationInstructions')</p>
             </div>
 
             <div class="action-buttons">
                 <a href="{{ route('transaction.show', $transaction->reference_code) }}" class="btn">
-                    View Transaction
+                    @trans('emails.shippingNotification.viewTransaction')
                 </a>
                 <a href="{{ route('chat.index') }}" class="btn btn-secondary">
-                    Contact Seller
+                    @trans('emails.shippingNotification.contactSeller')
                 </a>
             </div>
 
-            <p>You can track your package using the tracking information provided above. If you have any questions or concerns, please don't hesitate to contact the seller through the SafePocket chat system.</p>
+            <p>@trans('emails.shippingNotification.trackingInstructions')</p>
 
-            <p>Thank you for using SafePocket!</p>
+            <p>@trans('emails.shippingNotification.thankYou')</p>
         </div>
 
         <div class="footer">
-            <p>This is an automated email from SafePocket. Please do not reply to this message.</p>
-            <p>If you have any questions, please contact our support team.</p>
-            <p>&copy; {{ date('Y') }} SafePocket. All rights reserved.</p>
+            <p>@trans('emails.common.automatedMessage')</p>
+            <p>@trans('emails.common.contactSupport')</p>
+            <p>@trans('emails.common.copyright', ['year' => date('Y')])</p>
         </div>
     </div>
 </body>

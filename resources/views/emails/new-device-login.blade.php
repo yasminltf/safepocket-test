@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>New Device Login Detected - SafePocket</title>
+    <title>@trans('emails.newDeviceLogin.subject')</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -158,61 +158,61 @@
             </div>
             
             <div class="message">
-                <h2>New Device Login Detected</h2>
-                <p>Hello {{ $user->name }},</p>
-                <p>We detected a login to your SafePocket account from a new device or browser.</p>
+                <h2>@trans('emails.newDeviceLogin.title')</h2>
+                <p>@trans('emails.newDeviceLogin.greeting', ['name' => $user->name])</p>
+                <p>@trans('emails.newDeviceLogin.message')</p>
             </div>
             
             <div class="device-details">
-                <h3>📱 Device Information</h3>
+                <h3>@trans('emails.newDeviceLogin.deviceInformation')</h3>
                 <div class="device-info">
                     <div class="device-info-item">
-                        <div class="device-info-label">Device Name</div>
+                        <div class="device-info-label">@trans('emails.newDeviceLogin.deviceName')</div>
                         <div class="device-info-value">{{ $deviceInfo['device_name'] }}</div>
                     </div>
                     <div class="device-info-item">
-                        <div class="device-info-label">Device Type</div>
+                        <div class="device-info-label">@trans('emails.newDeviceLogin.deviceType')</div>
                         <div class="device-info-value">{{ ucfirst($deviceInfo['device_type']) }}</div>
                     </div>
                     <div class="device-info-item">
-                        <div class="device-info-label">Operating System</div>
+                        <div class="device-info-label">@trans('emails.newDeviceLogin.operatingSystem')</div>
                         <div class="device-info-value">{{ $deviceInfo['operating_system'] }}</div>
                     </div>
                     <div class="device-info-item">
-                        <div class="device-info-label">Browser</div>
+                        <div class="device-info-label">@trans('emails.newDeviceLogin.browser')</div>
                         <div class="device-info-value">{{ $deviceInfo['browser'] }}</div>
                     </div>
                     <div class="device-info-item">
-                        <div class="device-info-label">IP Address</div>
+                        <div class="device-info-label">@trans('emails.newDeviceLogin.ipAddress')</div>
                         <div class="device-info-value">{{ $deviceInfo['ip_address'] }}</div>
                     </div>
                     <div class="device-info-item">
-                        <div class="device-info-label">Location</div>
+                        <div class="device-info-label">@trans('emails.newDeviceLogin.location')</div>
                         <div class="device-info-value">{{ $deviceInfo['location'] }}</div>
                     </div>
                 </div>
-                <p><strong>Login Time:</strong> {{ $loginTime }}</p>
+                <p><strong>@trans('emails.newDeviceLogin.loginTime'):</strong> {{ $loginTime }}</p>
             </div>
             
             <div class="security-notice">
-                <h3>🛡️ Security Notice</h3>
-                <p>If you recognize this login, no action is needed. If you did not authorize this login, please:</p>
+                <h3>@trans('emails.newDeviceLogin.securityNotice')</h3>
+                <p>@trans('emails.newDeviceLogin.securityMessage')</p>
                 <ul style="margin: 10px 0; padding-left: 20px;">
-                    <li>Change your password immediately</li>
-                    <li>Review your account activity</li>
-                    <li>Contact our support team if you have concerns</li>
+                    <li>@trans('emails.newDeviceLogin.action1')</li>
+                    <li>@trans('emails.newDeviceLogin.action2')</li>
+                    <li>@trans('emails.newDeviceLogin.action3')</li>
                 </ul>
             </div>
             
             <div class="action-buttons">
-                <a href="{{ route('profile.security') }}" class="btn btn-primary">Review Security Settings</a>
-                <a href="{{ route('profile.devices') }}" class="btn btn-secondary">Manage Devices</a>
+                <a href="{{ route('profile.security') }}" class="btn btn-primary">@trans('emails.newDeviceLogin.reviewSecuritySettings')</a>
+                <a href="{{ route('profile.devices') }}" class="btn btn-secondary">@trans('emails.newDeviceLogin.manageDevices')</a>
             </div>
         </div>
         
         <div class="footer">
-            <p>This is an automated security notification from SafePocket. Please do not reply to this email.</p>
-            <p>&copy; {{ date('Y') }} SafePocket. All rights reserved.</p>
+            <p>@trans('emails.newDeviceLogin.footer')</p>
+            <p>@trans('emails.newDeviceLogin.copyright', ['year' => date('Y')])</p>
         </div>
     </div>
 </body>

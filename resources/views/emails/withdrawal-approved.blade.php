@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Withdrawal Approved</title>
+    <title>@trans('emails.withdrawalApproved.subject')</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -85,47 +85,47 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>SafePocket</h1>
-            <h2>Withdrawal Approved</h2>
+            <h1>@trans('emails.common.safePocket')</h1>
+            <h2>@trans('emails.withdrawalApproved.title')</h2>
         </div>
         
         <div class="content">
-            <p>Dear {{ $user->name() }},</p>
+            <p>@trans('emails.withdrawalApproved.greeting', ['name' => $user->name()])</p>
             
-            <p>Great news! Your withdrawal request has been approved and is being processed.</p>
+            <p>@trans('emails.withdrawalApproved.message')</p>
             
             <div class="withdrawal-details">
-                <h3>Withdrawal Details</h3>
+                <h3>@trans('emails.withdrawalApproved.title')</h3>
                 <div class="amount">
-                    Amount: €{{ number_format($withdrawal->amount, 2) }}
+                    @trans('emails.withdrawalApproved.amount'): €{{ number_format($withdrawal->amount, 2) }}
                 </div>
-                <p><strong>Status:</strong> Approved</p>
-                <p><strong>Request Date:</strong> {{ $withdrawal->created_at->format('Y-m-d H:i:s') }}</p>
-                <p><strong>Processed Date:</strong> {{ $withdrawal->processed_at->format('Y-m-d H:i:s') }}</p>
+                <p><strong>@trans('emails.withdrawalApproved.status'):</strong> @trans('emails.withdrawalApproved.approved')</p>
+                <p><strong>@trans('emails.withdrawalApproved.requestDate'):</strong> {{ $withdrawal->created_at->format('Y-m-d H:i:s') }}</p>
+                <p><strong>@trans('emails.withdrawalApproved.processedAt'):</strong> {{ $withdrawal->processed_at->format('Y-m-d H:i:s') }}</p>
             </div>
             
             <div class="bank-details">
-                <h3>Bank Transfer Details</h3>
-                <p><strong>Bank:</strong> {{ $withdrawal->metadata['bank_name'] ?? 'N/A' }}</p>
-                <p><strong>IBAN:</strong> {{ $withdrawal->metadata['iban'] ?? 'N/A' }}</p>
-                <p><strong>Account Holder:</strong> {{ $withdrawal->metadata['full_name'] ?? 'N/A' }}</p>
-                <p><strong>Net Amount:</strong> €{{ number_format($withdrawal->metadata['net_amount'] ?? $withdrawal->amount, 2) }}</p>
+                <h3>@trans('emails.withdrawalApproved.bankTransferDetails')</h3>
+                <p><strong>@trans('emails.withdrawalApproved.bank'):</strong> {{ $withdrawal->metadata['bank_name'] ?? 'N/A' }}</p>
+                <p><strong>@trans('emails.withdrawalApproved.iban'):</strong> {{ $withdrawal->metadata['iban'] ?? 'N/A' }}</p>
+                <p><strong>@trans('emails.withdrawalApproved.accountHolder'):</strong> {{ $withdrawal->metadata['full_name'] ?? 'N/A' }}</p>
+                <p><strong>@trans('emails.withdrawalApproved.netAmount'):</strong> €{{ number_format($withdrawal->metadata['net_amount'] ?? $withdrawal->amount, 2) }}</p>
                 @if(isset($withdrawal->metadata['fee']) && $withdrawal->metadata['fee'] > 0)
-                    <p><strong>Fee:</strong> €{{ number_format($withdrawal->metadata['fee'], 2) }}</p>
+                    <p><strong>@trans('emails.withdrawalApproved.fee'):</strong> €{{ number_format($withdrawal->metadata['fee'], 2) }}</p>
                 @endif
             </div>
             
-            <p><strong>Processing Time:</strong> Your funds will be transferred to your bank account within 1-3 business days.</p>
+            <p><strong>@trans('emails.withdrawalApproved.processingTime'):</strong> @trans('emails.withdrawalApproved.processingTimeMessage')</p>
             
-            <p>If you have any questions about this withdrawal, please contact our support team.</p>
+            <p>@trans('emails.withdrawalApproved.contactSupport')</p>
             
             <p>Best regards,<br>
-            The SafePocket Team</p>
+            @trans('emails.common.safePocket') Team</p>
         </div>
         
         <div class="footer">
-            <p>This is an automated email. Please do not reply to this email.</p>
-            <p>© {{ date('Y') }} SafePocket. All rights reserved.</p>
+            <p>@trans('emails.common.automatedMessage')</p>
+            <p>@trans('emails.common.copyright', ['year' => date('Y')])</p>
         </div>
     </div>
 </body>

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Account Suspended - SafePocket</title>
+    <title>@trans('emails.userSuspended.subject')</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -56,48 +56,48 @@
 <body>
     <div class="header">
         <div class="logo">
-            <img src="https://safepocket.eu/images/logo.svg" alt="SafePocket Logo" style="width: 56px; height: 65px;">
-            <span class="safe">Safe</span>Pocket
+            <img src="https://safepocket.eu/images/logo.svg" alt="@trans('emails.common.logoAlt')" style="width: 56px; height: 65px;">
+            <span class="safe">Safe</span>@trans('emails.common.safePocket')
         </div>
     </div>
 
     <div class="content">
-        <h2>Account Suspended</h2>
+        <h2>@trans('emails.userSuspended.title')</h2>
         
-        <p>Hi {{ $user->name }},</p>
+        <p>@trans('emails.userSuspended.greeting', ['name' => $user->name])</p>
         
         <div class="warning">
-            <strong>Important Notice:</strong> Your SafePocket account has been suspended and you will not be able to access the platform until further notice.
+            <strong>@trans('emails.userSuspended.importantNotice'):</strong> @trans('emails.userSuspended.suspensionNotice')
         </div>
         
-        <p>We regret to inform you that your SafePocket account has been suspended due to a violation of our terms of service or community guidelines.</p>
+        <p>@trans('emails.userSuspended.message')</p>
         
         @if($reason)
         <div class="reason-box">
-            <strong>Reason for suspension:</strong><br>
+            <strong>@trans('emails.userSuspended.reasonForSuspension'):</strong><br>
             {{ $reason }}
         </div>
         @endif
         
-        <p><strong>What this means:</strong></p>
+        <p><strong>@trans('emails.userSuspended.whatThisMeans'):</strong></p>
         <ul>
-            <li>You will not be able to log in to your account</li>
-            <li>You cannot create or participate in transactions</li>
-            <li>Your account balance remains secure</li>
-            <li>You will not receive platform notifications</li>
+            <li>@trans('emails.userSuspended.cannotLogin')</li>
+            <li>@trans('emails.userSuspended.cannotTransact')</li>
+            <li>@trans('emails.userSuspended.balanceSecure')</li>
+            <li>@trans('emails.userSuspended.noNotifications')</li>
         </ul>
         
-        <p>If you believe this suspension was made in error, or if you would like to appeal this decision, please contact our support team immediately.</p>
+        <p>@trans('emails.userSuspended.appealInstructions')</p>
         
-        <p>We take account security and platform integrity seriously, and we appreciate your understanding.</p>
+        <p>@trans('emails.userSuspended.appreciation')</p>
         
         <p>Best regards,<br>
-        The SafePocket Team</p>
+        @trans('emails.common.safePocket') Team</p>
     </div>
 
     <div class="footer">
-        <p>This email was sent to {{ $user->email }}</p>
-        <p>&copy; {{ date('Y') }} SafePocket. All rights reserved.</p>
+        <p>@trans('emails.common.sentTo', ['email' => $user->email])</p>
+        <p>@trans('emails.common.copyright', ['year' => date('Y')])</p>
     </div>
 </body>
 </html>

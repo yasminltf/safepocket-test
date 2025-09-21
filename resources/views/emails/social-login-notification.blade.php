@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $providerName }} Login Notification</title>
+    <title>@trans('emails.socialLoginNotification.subject', ['provider' => $providerName])</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -134,7 +134,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>SafePocket</h1>
+            <h1>@trans('emails.common.safePocket')</h1>
         </div>
         
         <div class="content">
@@ -144,42 +144,42 @@
             
             <div class="message">
                 @if($isFirstLogin)
-                    <h2>Welcome to SafePocket!</h2>
-                    <p>Hello {{ $user->name }},</p>
-                    <p>Your SafePocket account has been successfully created and you've logged in using your {{ $providerName }} account.</p>
+                    <h2>@trans('emails.socialLoginNotification.welcomeTitle')</h2>
+                    <p>@trans('emails.socialLoginNotification.greeting', ['name' => $user->name])</p>
+                    <p>@trans('emails.socialLoginNotification.firstLoginMessage', ['provider' => $providerName])</p>
                 @else
-                    <h2>{{ $providerName }} Login Detected</h2>
-                    <p>Hello {{ $user->name }},</p>
-                    <p>You have successfully logged in to SafePocket using your {{ $providerName }} account.</p>
+                    <h2>@trans('emails.socialLoginNotification.loginDetectedTitle', ['provider' => $providerName])</h2>
+                    <p>@trans('emails.socialLoginNotification.greeting', ['name' => $user->name])</p>
+                    <p>@trans('emails.socialLoginNotification.loginMessage', ['provider' => $providerName])</p>
                 @endif
             </div>
 
             @if($isFirstLogin)
                 <div class="welcome-section">
-                    <h3>🎉 Account Created Successfully!</h3>
-                    <p>Your account has been set up with your {{ $providerName }} credentials. You can now enjoy all SafePocket features!</p>
+                    <h3>🎉 @trans('emails.socialLoginNotification.accountCreatedTitle')</h3>
+                    <p>@trans('emails.socialLoginNotification.accountCreatedMessage', ['provider' => $providerName])</p>
                 </div>
             @endif
             
             <div class="login-details">
-                <h3>📋 Login Details</h3>
-                <p><strong>Account:</strong> {{ $user->email }}</p>
-                <p><strong>Login Method:</strong> {{ $providerName }} OAuth</p>
-                <p><strong>Login Time:</strong> {{ $loginTime }}</p>
+                <h3>📋 @trans('emails.socialLoginNotification.loginDetails')</h3>
+                <p><strong>@trans('emails.socialLoginNotification.account'):</strong> {{ $user->email }}</p>
+                <p><strong>@trans('emails.socialLoginNotification.loginMethod'):</strong> {{ $providerName }} OAuth</p>
+                <p><strong>@trans('emails.socialLoginNotification.loginTime'):</strong> {{ $loginTime }}</p>
                 @if($isFirstLogin)
-                    <p><strong>Account Status:</strong> Newly Created</p>
+                    <p><strong>@trans('emails.socialLoginNotification.accountStatus'):</strong> @trans('emails.socialLoginNotification.newlyCreated')</p>
                 @endif
             </div>
             
             <div class="security-notice">
-                <h3>🛡️ Security Notice</h3>
-                <p>If you did not authorize this login, please contact our support team immediately to secure your account. Your account security is our top priority.</p>
+                <h3>🛡️ @trans('emails.socialLoginNotification.securityNotice')</h3>
+                <p>@trans('emails.socialLoginNotification.securityMessage')</p>
             </div>
         </div>
         
         <div class="footer">
-            <p>This is an automated security notification from SafePocket. Please do not reply to this email.</p>
-            <p>&copy; {{ date('Y') }} SafePocket. All rights reserved.</p>
+            <p>@trans('emails.socialLoginNotification.automatedMessage')</p>
+            <p>@trans('emails.common.copyright', ['year' => date('Y')])</p>
         </div>
     </div>
 </body>

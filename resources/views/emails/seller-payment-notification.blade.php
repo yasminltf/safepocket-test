@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payment Received - {{ $transaction->isServiceTransaction() ? 'Please Start Your Service' : 'Please Ship Your Product' }}</title>
+    <title>@trans('emails.sellerPaymentNotification.subject')</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -165,81 +165,82 @@
     <div class="container">
         <div class="header">
             <img src="https://safepocket.eu/images/logo.svg" alt="SafePocket Logo" style="width: 56px; height: 65px; margin-bottom: 15px;">
-            <div class="title">Payment Received!</div>
-            <div class="subtitle">Your buyer has completed the payment</div>
+            <div class="title">@trans('emails.sellerPaymentNotification.title')</div>
+            <div class="subtitle">@trans('emails.sellerPaymentNotification.subtitle')</div>
         </div>
 
         <div class="content">
             <div class="greeting">
-                Hello {{ $seller->name() }},
+                @trans('emails.sellerPaymentNotification.greeting', ['name' => $seller->name()])
             </div>
 
             <div class="message">
-                Great news! <strong>{{ $buyer->name() }}</strong> has successfully completed the payment for your transaction. 
-                The payment has been processed and is now securely held in escrow. 
-                It's time to {{ $transaction->isServiceTransaction() ? 'start your service' : 'ship the product' }} to complete the transaction.
+                @trans('emails.sellerPaymentNotification.message', [
+                    'buyer' => '<strong>' . $buyer->name() . '</strong>',
+                    'action' => $transaction->isServiceTransaction() ? 'start your service' : 'ship the product'
+                ])
             </div>
 
             <div class="transaction-details">
-                <h3 style="margin-top: 0; color: #22D15E;">Transaction Details</h3>
+                <h3 style="margin-top: 0; color: #22D15E;">@trans('emails.sellerPaymentNotification.transactionDetails')</h3>
                 <div class="transaction-row">
-                    <span class="transaction-label">Transaction ID:</span>
+                    <span class="transaction-label">@trans('emails.sellerPaymentNotification.transactionId'):</span>
                     <span class="transaction-value">#{{ $transaction->reference_code }}</span>
                 </div>
                 <div class="transaction-row">
-                    <span class="transaction-label">{{ $transaction->isServiceTransaction() ? 'Service' : 'Product' }}:</span>
+                    <span class="transaction-label">@trans($transaction->isServiceTransaction() ? 'emails.sellerPaymentNotification.service' : 'emails.sellerPaymentNotification.product'):</span>
                     <span class="transaction-value">{{ $transaction->product->title }}</span>
                 </div>
                 <div class="transaction-row">
-                    <span class="transaction-label">{{ $transaction->isServiceTransaction() ? 'Client' : 'Buyer' }}:</span>
+                    <span class="transaction-label">@trans($transaction->isServiceTransaction() ? 'emails.sellerPaymentNotification.client' : 'emails.sellerPaymentNotification.buyer'):</span>
                     <span class="transaction-value">{{ $buyer->name() }}</span>
                 </div>
                 <div class="transaction-row">
-                    <span class="transaction-label">Payment Date:</span>
+                    <span class="transaction-label">@trans('emails.sellerPaymentNotification.paymentDate'):</span>
                     <span class="transaction-value">{{ now()->format('F j, Y \a\t g:i A') }}</span>
                 </div>
             </div>
 
             <div class="important-note">
-                <h4>⚠️ Important Next Steps</h4>
+                <h4>@trans('emails.sellerPaymentNotification.importantNextSteps')</h4>
                 @if ($transaction->isServiceTransaction())
-                <p><strong>1. Start the Service:</strong> Please start the service to complete the transaction.</p>
+                <p><strong>1. @trans('emails.sellerPaymentNotification.startService')</strong> @trans('emails.sellerPaymentNotification.startServiceText')</p>
                 @else
-                <p><strong>1. Ship the Product:</strong> Please ship the item to the buyer's address within the agreed timeframe.</p>
+                <p><strong>1. @trans('emails.sellerPaymentNotification.shipProduct')</strong> @trans('emails.sellerPaymentNotification.shipProductText')</p>
                 @endif
-                <p><strong>2. Update Tracking:</strong> Once {{ $transaction->isServiceTransaction() ? 'finished the service' : 'shipped' }}, update the tracking information in your transaction dashboard.</p>
-                <p><strong>3. Payment Release:</strong> Your payment will be released to your wallet once the {{ $transaction->isServiceTransaction() ? 'client confirms the service' : 'buyer confirms delivery' }}.</p>
+                <p><strong>2. @trans('emails.sellerPaymentNotification.updateTracking')</strong> @trans('emails.sellerPaymentNotification.updateTrackingText', ['action' => $transaction->isServiceTransaction() ? 'finished the service' : 'shipped'])</p>
+                <p><strong>3. @trans('emails.sellerPaymentNotification.paymentRelease')</strong> @trans('emails.sellerPaymentNotification.paymentReleaseText', ['confirmation' => $transaction->isServiceTransaction() ? 'client confirms the service' : 'buyer confirms delivery'])</p>
             </div>
 
             <div class="action-buttons">
                 <a href="{{ route('transaction.show', $transaction->reference_code) }}" class="btn">
-                    View Transaction
+                    @trans('emails.sellerPaymentNotification.viewTransaction')
                 </a>
                 <a href="{{ route('chat.show', $transaction->id) }}" class="btn btn-secondary">
-                    Contact {{ $transaction->isServiceTransaction() ? 'Client' : 'Buyer' }}
+                    @trans($transaction->isServiceTransaction() ? 'emails.sellerPaymentNotification.contactClient' : 'emails.sellerPaymentNotification.contactBuyer')
                 </a>
             </div>
 
             <div class="message">
                 @if (!$transaction->isServiceTransaction())
-                <p><strong>Delivery Address:</strong><br>
-                {{ $transaction->delivery_address ?? 'Address will be provided by buyer' }}
+                <p><strong>@trans('emails.sellerPaymentNotification.deliveryAddress'):</strong><br>
+                {{ $transaction->delivery_address ?? trans('emails.sellerPaymentNotification.deliveryAddressText') }}
                 </p>
                 @endif
                 
-                <p>If you have any questions about shipping or need assistance, please don't hesitate to contact our support team.</p>
+                <p>@trans('emails.sellerPaymentNotification.supportMessage')</p>
             </div>
         </div>
 
         <div class="contact-info">
-            <p><strong>Need Help?</strong></p>
-            <p>Contact our support team at support@safepocket.com</p>
-            <p>Or visit our help center for shipping guidelines</p>
+            <p><strong>@trans('emails.sellerPaymentNotification.needHelp')</strong></p>
+            <p>@trans('emails.sellerPaymentNotification.supportEmail')</p>
+            <p>@trans('emails.sellerPaymentNotification.helpCenter')</p>
         </div>
 
         <div class="footer">
-            <p>This is an automated email from SafePocket. Please do not reply to this email.</p>
-            <p>© {{ date('Y') }} SafePocket. All rights reserved.</p>
+            <p>@trans('emails.sellerPaymentNotification.footer')</p>
+            <p>@trans('emails.sellerPaymentNotification.copyright', ['year' => date('Y')])</p>
         </div>
     </div>
 </body>
