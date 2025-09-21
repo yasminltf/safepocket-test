@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Verify Your SafePocket Account</title>
+    <title>@trans('emails.signupVerification.subject')</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -62,29 +62,29 @@
 <body>
     <div class="container">
         <div class="header">
-            <img src="{{ asset('logo.png') }}" alt="SafePocket Logo" class="logo">
-            <h1>Verify Your Email Address</h1>
+            <img src="{{ asset('logo.png') }}" alt="@trans('emails.common.logoAlt')" class="logo">
+            <h1>@trans('emails.signupVerification.title')</h1>
         </div>
         
         <div class="content">
-            <p>Hello,</p>
+            <p>@trans('emails.signupVerification.greeting')</p>
             
-            <p>Thank you for signing up for SafePocket! To complete your registration and start using your secure wallet, please verify your email address by clicking the button below:</p>
+            <p>@trans('emails.signupVerification.message')</p>
             
             <p style="text-align: center;">
-                <a href="{{ $verificationUrl }}" class="button">Verify Email Address</a>
+                <a href="{{ $verificationUrl }}" class="button">@trans('emails.signupVerification.verifyButton')</a>
             </p>
             
-            <p>This verification link will expire in 60 minutes.</p>
+            <p>@trans('emails.signupVerification.expiration')</p>
             
-            <p>If you did not create an account, no further action is required.</p>
+            <p>@trans('emails.signupVerification.ignoreMessage')</p>
             
-            <p>Best regards,<br>The SafePocket Team</p>
+            <p>Best regards,<br>@trans('emails.common.safePocket') Team</p>
         </div>
         
         <div class="footer">
-            <p>&copy; {{ date('Y') }} SafePocket. All rights reserved.</p>
-            <p>If you're having trouble clicking the "Verify Email Address" button, copy and paste the URL below into your web browser:</p>
+            <p>@trans('emails.common.copyright', ['year' => date('Y')])</p>
+            <p>@trans('emails.signupVerification.linkFallback')</p>
             <p style="word-break: break-all;">{{ $verificationUrl }}</p>
         </div>
     </div>

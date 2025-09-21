@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dispute Closed - SafePocket</title>
+    <title>@trans('emails.disputeClosed.subject')</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -235,103 +235,103 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>✅ Dispute Closed</h1>
+            <h1>@trans('emails.disputeClosed.title')</h1>
         </div>
         
         <div class="content">
             <div class="greeting">
-                Hello {{ $user->name() }},
+                @trans('emails.disputeClosed.greeting', ['name' => $user->name()])
             </div>
             
-            <p>Your dispute has been closed by a SafePocket administrator. The transaction can now continue normally.</p>
+            <p>@trans('emails.disputeClosed.message')</p>
             
             <div class="success">
-                <strong>Good News:</strong> Your dispute has been resolved and the transaction status has been restored to its previous state.
+                <strong>@trans('emails.disputeClosed.goodNews')</strong> @trans('emails.disputeClosed.goodNewsMessage')
             </div>
             
             <div class="dispute-info">
-                <h3>📋 Transaction Details</h3>
+                <h3>@trans('emails.disputeClosed.transactionDetails')</h3>
                 <div class="info-row">
-                    <span class="info-label">Transaction ID:</span>
+                    <span class="info-label">@trans('emails.disputeClosed.transactionId'):</span>
                     <span class="info-value">#{{ $transaction->reference_code }}</span>
                 </div>
                 <div class="info-row">
-                    <span class="info-label">Product/Service:</span>
+                    <span class="info-label">@trans('emails.disputeClosed.productService'):</span>
                     <span class="info-value">{{ $transaction->product?->title ?? 'N/A' }}</span>
                 </div>
                 <div class="info-row">
-                    <span class="info-label">Amount:</span>
+                    <span class="info-label">@trans('emails.disputeClosed.amount'):</span>
                     <span class="info-value">${{ number_format($transaction->product?->price ?? $transaction->price ?? 0, 2) }}</span>
                 </div>
                 <div class="info-row">
-                    <span class="info-label">Dispute ID:</span>
+                    <span class="info-label">@trans('emails.disputeClosed.disputeId'):</span>
                     <span class="info-value">#{{ $dispute->id }}</span>
                 </div>
                 <div class="info-row">
-                    <span class="info-label">Closed:</span>
+                    <span class="info-label">@trans('emails.disputeClosed.closed'):</span>
                     <span class="info-value">{{ $dispute->updated_at->format('M d, Y \a\t g:i A') }}</span>
                 </div>
             </div>
             
             <div class="admin-section">
-                <h3>👨‍💼 Closed By SafePocket Agent</h3>
+                <h3>@trans('emails.disputeClosed.closedByAgent')</h3>
                 <div class="admin-info">
                     <div class="admin-avatar">
                         {{ strtoupper(substr($admin->name(), 0, 1)) }}
                     </div>
                     <div class="admin-details">
                         <h4>{{ $admin->name() }}</h4>
-                        <p>SafePocket Support Agent</p>
+                        <p>@trans('emails.disputeClosed.supportAgent')</p>
                     </div>
                 </div>
             </div>
             
             <div class="reason-section">
-                <h3>📝 Reason for Closing</h3>
+                <h3>@trans('emails.disputeClosed.reasonForClosing')</h3>
                 <div class="reason-text">
                     "{{ $reason }}"
                 </div>
             </div>
             
             <div class="status-section">
-                <h3>📊 Current Status</h3>
+                <h3>@trans('emails.disputeClosed.currentStatus')</h3>
                 <div class="status-info">
                     <span class="status-icon">✅</span>
-                    <span class="status-text">Dispute Closed - Transaction Resumed</span>
+                    <span class="status-text">@trans('emails.disputeClosed.disputeClosedStatus')</span>
                 </div>
                 <p style="margin: 10px 0 0 0; color: #6c757d;">
-                    The transaction has been restored to its previous status and can now continue normally.
+                    @trans('emails.disputeClosed.statusMessage')
                 </p>
             </div>
             
             <div class="next-steps">
-                <h3>🎯 What Happens Next?</h3>
+                <h3>@trans('emails.disputeClosed.whatHappensNext')</h3>
                 <ul>
-                    <li><strong>Transaction continues</strong> from where it was before the dispute</li>
-                    <li><strong>Both parties</strong> can continue with normal transaction activities</li>
-                    <li><strong>No further action</strong> is required regarding this dispute</li>
-                    <li><strong>If you have questions</strong>, you can still contact our support team</li>
-                    <li><strong>Future disputes</strong> can still be opened if needed</li>
+                    <li><strong>@trans('emails.disputeClosed.step1')</strong></li>
+                    <li><strong>@trans('emails.disputeClosed.step2')</strong></li>
+                    <li><strong>@trans('emails.disputeClosed.step3')</strong></li>
+                    <li><strong>@trans('emails.disputeClosed.step4')</strong></li>
+                    <li><strong>@trans('emails.disputeClosed.step5')</strong></li>
                 </ul>
             </div>
             
             <div class="button-container">
                 <a href="{{ $disputeUrl }}" class="button">
-                    📋 View Transaction Details
+                    @trans('emails.disputeClosed.viewTransactionDetails')
                 </a>
             </div>
             
-            <p><strong>Thank you for your patience</strong> during the dispute resolution process. We appreciate your understanding and cooperation.</p>
+            <p><strong>@trans('emails.disputeClosed.thankYou')</strong> @trans('emails.disputeClosed.thankYouMessage')</p>
         </div>
         
         <div class="footer">
             <p>
-                This email was sent regarding dispute #{{ $dispute->id }} for transaction #{{ $transaction->reference_code }}<br>
-                <a href="{{ config('app.url') }}">Visit SafePocket</a> |
-                <a href="{{ config('app.url') }}/support">Contact Support</a>
+                @trans('emails.disputeClosed.footerMessage', ['disputeId' => $dispute->id, 'transactionId' => $transaction->reference_code])<br>
+                <a href="{{ config('app.url') }}">@trans('emails.disputeClosed.visitSafePocket')</a> |
+                <a href="{{ config('app.url') }}/support">@trans('emails.disputeClosed.contactSupport')</a>
             </p>
             <p>
-                <small>© {{ date('Y') }} SafePocket. All rights reserved.</small>
+                <small>@trans('emails.disputeClosed.copyright', ['year' => date('Y')])</small>
             </p>
         </div>
     </div>

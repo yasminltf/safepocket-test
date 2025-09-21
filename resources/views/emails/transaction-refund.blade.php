@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Refund Processed - SafePocket</title>
+    <title>@trans('emails.transactionRefund.subject')</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -61,43 +61,43 @@
 </head>
 <body>
     <div class="header">
-        <h1>Refund Processed</h1>
-        <p>Your refund has been successfully processed</p>
+        <h1>@trans('emails.transactionRefund.title')</h1>
+        <p>@trans('emails.transactionRefund.subtitle')</p>
     </div>
 
     <div class="content">
-        <p>Hello {{ $buyer->name() }},</p>
+        <p>@trans('emails.transactionRefund.greeting', ['name' => $buyer->name()])</p>
 
-        <p>We're writing to inform you that your refund request for transaction <strong>#{{ $transaction->reference_code }}</strong> has been processed by our admin team.</p>
+        <p>@trans('emails.transactionRefund.message', ['reference' => $transaction->reference_code])</p>
 
         <div class="refund-amount">
-            Refund Amount: €{{ number_format($refundAmount, 2) }}
+            @trans('emails.transactionRefund.refundAmount'): €{{ number_format($refundAmount, 2) }}
         </div>
 
         <div class="transaction-details">
-            <h3>Transaction Details</h3>
-            <p><strong>Product:</strong> {{ $transaction->product->title }}</p>
-            <p><strong>Transaction ID:</strong> #{{ $transaction->reference_code }}</p>
-            <p><strong>Original Amount:</strong> €{{ number_format($transaction->product->price, 2) }}</p>
-            <p><strong>Processed by:</strong> {{ $admin->name() }}</p>
+            <h3>@trans('emails.transactionRefund.transactionDetails')</h3>
+            <p><strong>@trans('emails.transactionRefund.product'):</strong> {{ $transaction->product->title }}</p>
+            <p><strong>@trans('emails.transactionRefund.transactionId'):</strong> #{{ $transaction->reference_code }}</p>
+            <p><strong>@trans('emails.transactionRefund.originalAmount'):</strong> €{{ number_format($transaction->product->price, 2) }}</p>
+            <p><strong>@trans('emails.transactionRefund.processedBy'):</strong> {{ $admin->name() }}</p>
             @if($refundReason)
-            <p><strong>Reason:</strong> {{ $refundReason }}</p>
+            <p><strong>@trans('emails.transactionRefund.reason'):</strong> {{ $refundReason }}</p>
             @endif
         </div>
 
-        <p>The refund amount has been credited to your SafePocket wallet and is available for immediate use.</p>
+        <p>@trans('emails.transactionRefund.walletCredit')</p>
 
-        <p>If you have any questions about this refund, please don't hesitate to contact our support team.</p>
+        <p>@trans('emails.transactionRefund.contactSupport')</p>
 
-        <p>Thank you for using SafePocket!</p>
+        <p>@trans('emails.transactionRefund.thankYou')</p>
 
         <p>Best regards,<br>
-        The SafePocket Team</p>
+        @trans('emails.common.safePocket') Team</p>
     </div>
 
     <div class="footer">
-        <p>This is an automated email from SafePocket. Please do not reply to this email.</p>
-        <p>If you need assistance, please contact our support team.</p>
+        <p>@trans('emails.common.automatedMessage')</p>
+        <p>@trans('emails.common.contactSupport')</p>
     </div>
 </body>
 </html>

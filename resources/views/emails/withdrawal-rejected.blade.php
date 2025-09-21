@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Withdrawal Rejected</title>
+    <title>@trans('emails.withdrawalRejected.subject')</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -96,45 +96,45 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>SafePocket</h1>
-            <h2>Withdrawal Rejected</h2>
+            <h1>@trans('emails.common.safePocket')</h1>
+            <h2>@trans('emails.withdrawalRejected.title')</h2>
         </div>
         
         <div class="content">
-            <p>Dear {{ $user->name() }},</p>
+            <p>@trans('emails.withdrawalRejected.greeting', ['name' => $user->name()])</p>
             
-            <p>We regret to inform you that your withdrawal request has been rejected.</p>
+            <p>@trans('emails.withdrawalRejected.message')</p>
             
             <div class="withdrawal-details">
-                <h3>Withdrawal Details</h3>
+                <h3>@trans('emails.withdrawalRejected.withdrawalDetails')</h3>
                 <div class="amount">
-                    Amount: €{{ number_format($withdrawal->amount, 2) }}
+                    @trans('emails.withdrawalRejected.amount'): €{{ number_format($withdrawal->amount, 2) }}
                 </div>
-                <p><strong>Status:</strong> Rejected</p>
-                <p><strong>Request Date:</strong> {{ $withdrawal->created_at->format('Y-m-d H:i:s') }}</p>
-                <p><strong>Processed Date:</strong> {{ $withdrawal->processed_at->format('Y-m-d H:i:s') }}</p>
+                <p><strong>@trans('emails.withdrawalRejected.status'):</strong> @trans('emails.withdrawalRejected.rejected')</p>
+                <p><strong>@trans('emails.withdrawalRejected.requestDate'):</strong> {{ $withdrawal->created_at->format('Y-m-d H:i:s') }}</p>
+                <p><strong>@trans('emails.withdrawalRejected.processedAt'):</strong> {{ $withdrawal->processed_at->format('Y-m-d H:i:s') }}</p>
             </div>
             
             <div class="rejection-reason">
-                <h3>Rejection Reason</h3>
+                <h3>@trans('emails.withdrawalRejected.rejectionReason')</h3>
                 <p>{{ $rejectionReason }}</p>
             </div>
             
             <div class="refund-notice">
-                <h3>Refund Information</h3>
-                <p><strong>Good News:</strong> The amount of €{{ number_format($withdrawal->amount, 2) }} has been refunded to your wallet balance.</p>
-                <p>You can use these funds for future transactions or submit a new withdrawal request after addressing the issue mentioned above.</p>
+                <h3>@trans('emails.withdrawalRejected.refundInformation')</h3>
+                <p><strong>@trans('emails.withdrawalRejected.goodNews'):</strong> @trans('emails.withdrawalRejected.refundMessage', ['amount' => number_format($withdrawal->amount, 2)])</p>
+                <p>@trans('emails.withdrawalRejected.refundInstructions')</p>
             </div>
             
-            <p>If you believe this rejection was made in error or if you have any questions, please contact our support team.</p>
+            <p>@trans('emails.withdrawalRejected.contactSupport')</p>
             
             <p>Best regards,<br>
-            The SafePocket Team</p>
+            @trans('emails.common.safePocket') Team</p>
         </div>
         
         <div class="footer">
-            <p>This is an automated email. Please do not reply to this email.</p>
-            <p>© {{ date('Y') }} SafePocket. All rights reserved.</p>
+            <p>@trans('emails.common.automatedMessage')</p>
+            <p>@trans('emails.common.copyright', ['year' => date('Y')])</p>
         </div>
     </div>
 </body>

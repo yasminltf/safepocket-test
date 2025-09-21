@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Support Ticket Reply</title>
+    <title>@trans('emails.supportTicketReply.subject')</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -84,48 +84,48 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>💬 Support Ticket Reply</h1>
-            <p>Your support ticket has received a new reply</p>
+            <h1>💬 @trans('emails.supportTicketReply.title')</h1>
+            <p>@trans('emails.supportTicketReply.subtitle')</p>
         </div>
         
         <div class="content">
-            <p>Hello {{ $supportTicket->user->name }},</p>
+            <p>@trans('emails.supportTicketReply.greeting', ['name' => $supportTicket->user->name])</p>
             
-            <p>You have received a new reply to your support ticket. Here are the details:</p>
+            <p>@trans('emails.supportTicketReply.message')</p>
             
             <div class="ticket-info">
-                <h3>📋 Ticket Information</h3>
-                <p><strong>Ticket #:</strong> {{ $supportTicket->id }}</p>
-                <p><strong>Subject:</strong> {{ $supportTicket->title }}</p>
-                <p><strong>Status:</strong> <span class="status-badge">{{ ucfirst($supportTicket->status) }}</span></p>
-                <p><strong>Category:</strong> {{ $supportTicket->category?->name ?? 'General' }}</p>
-                <p><strong>Priority:</strong> {{ $supportTicket->priority?->name ?? 'Normal' }}</p>
+                <h3>📋 @trans('emails.supportTicketReply.ticketInformation')</h3>
+                <p><strong>@trans('emails.supportTicketReply.ticketNumber'):</strong> {{ $supportTicket->id }}</p>
+                <p><strong>@trans('emails.supportTicketReply.subject'):</strong> {{ $supportTicket->title }}</p>
+                <p><strong>@trans('emails.supportTicketReply.status'):</strong> <span class="status-badge">{{ ucfirst($supportTicket->status) }}</span></p>
+                <p><strong>@trans('emails.supportTicketReply.category'):</strong> {{ $supportTicket->category?->name ?? trans('emails.supportTicketReply.general') }}</p>
+                <p><strong>@trans('emails.supportTicketReply.priority'):</strong> {{ $supportTicket->priority?->name ?? trans('emails.supportTicketReply.normal') }}</p>
             </div>
             
-            <h3>💭 Latest Reply:</h3>
-            <div class="message-content">
-                <p><strong>From:</strong> {{ $supportMessage->user?->name ?? 'Support Team' }} (Support Team)</p>
-                <p><strong>Date:</strong> {{ $supportMessage->created_at ? $supportMessage->created_at->format('M j, Y \a\t g:i A') : 'Just now' }}</p>
+            <h3>💭 @trans('emails.supportTicketReply.latestReply'):</h3>
+            <div class='message-content'>
+                <p><strong>@trans('emails.supportTicketReply.from'):</strong> {{ $supportMessage->user?->name ?? trans('emails.supportTicketReply.supportTeam') }} (@trans('emails.supportTicketReply.supportTeam'))</p>
+                <p><strong>@trans('emails.supportTicketReply.date'):</strong> {{ $supportMessage->created_at ? $supportMessage->created_at->format('M j, Y \a\t g:i A') : trans('emails.supportTicketReply.justNow') }}</p>
                 <hr style="margin: 15px 0; border: none; border-top: 1px solid #eee;">
                 <div style="white-space: pre-wrap;">{{ $supportMessage->content }}</div>
             </div>
             
             <div style="text-align: center;">
                 <a href="{{ config('app.url') }}/support/{{ $supportTicket->id }}" class="button">
-                    View Full Ticket & Reply
+                    @trans('emails.supportTicketReply.viewFullTicket')
                 </a>
             </div>
             
             <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 6px; padding: 15px; margin: 20px 0;">
-                <p style="margin: 0; color: #856404;"><strong>💡 Need More Help?</strong></p>
-                <p style="margin: 5px 0 0 0; color: #856404;">You can reply to this ticket by logging into your account and visiting the support section.</p>
+                <p style="margin: 0; color: #856404;"><strong>💡 @trans('emails.supportTicketReply.needMoreHelp')</strong></p>
+                <p style="margin: 5px 0 0 0; color: #856404;">@trans('emails.supportTicketReply.replyInstructions')</p>
             </div>
         </div>
         
         <div class="footer">
-            <p><strong>SafePocket Support Team</strong></p>
-            <p>This is an automated email. Please do not reply directly to this email.</p>
-            <p>© {{ date('Y') }} SafePocket. All rights reserved.</p>
+            <p><strong>@trans('emails.common.safePocket') @trans('emails.supportTicketReply.supportTeam')</strong></p>
+            <p>@trans('emails.common.automatedMessage')</p>
+            <p>@trans('emails.common.copyright', ['year' => date('Y')])</p>
         </div>
     </div>
 </body>
