@@ -2127,5 +2127,172 @@ export default {
         send: "Saada kutse",
         sending: "Saatmine...",
         success: "Kutse saadetud edukalt"
+    },
+    emails: {
+        common: {
+            safePocket: "SafePocket",
+            logoAlt: "SafePocket logo",
+            allRightsReserved: "Kõik õigused kaitstud",
+            automatedMessage: "See on automaatne teade SafePocketist. Palun ärge vastake sellele e-kirjale.",
+            contactSupport: "Kui teil on küsimusi, palun võtke ühendust meie tugimeeskonnaga.",
+            sentTo: "See e-kiri saadeti aadressile :email",
+            copyright: "© :year SafePocket. Kõik õigused kaitstud."
+        },
+        emailVerification: {
+            subject: "Kinnitage oma e-post - SafePocket",
+            title: "Tere tulemast SafePocketi!",
+            greeting: "Tere, :name,",
+            message: "Täname SafePocketi registreerumise eest! Registreerumise lõpetamiseks ja turvalise rahakoti teenuse kasutamise alustamiseks palun kinnitage oma e-posti aadress, klõpsates alloleval nupul:",
+            verifyButton: "Kinnita e-post",
+            linkFallback: "Kui nupp ei tööta, saate kopeerida ja kleepida selle lingi brauserisse:",
+            expiration: "See kinnitamise link aegub 60 minuti pärast turvakaalutlustel.",
+            ignoreMessage: "Kui te ei loonud SafePocketi kontot, võite selle e-kirja ohutult ignoreerida."
+        },
+        transactionNotification: {
+            subject: "Tehingu teatis - SafePocket",
+            title: "Tehingu teatis",
+            greeting: "Lugupeetud :name,",
+            transactionDetails: "Tehingu üksikasjad",
+            product: "Toode",
+            category: "Kategooria",
+            condition: "Seisund",
+            createdBy: "Loodud",
+            createdAt: "Loodud",
+            buyer: "Ostja",
+            seller: "Müüja",
+            amount: "Summa",
+            servicePrice: "Teenuse hind",
+            serviceDescription: "Teenuse kirjeldus",
+            transactionDescription: "Tehingu kirjeldus"
+        },
+        transactionInvoice: {
+            subject: "Tehingu makse arve - SafePocket",
+            title: "Tehingu makse arve",
+            greeting: "Lugupeetud :name,",
+            message: "Täname, et valisite oma tehingu eest arvega maksmise. Allpool leiate oma makse arve üksikasjad:",
+            invoiceDetails: "Arve üksikasjad",
+            invoiceNumber: "Arve number",
+            date: "Kuupäev",
+            customer: "Klient",
+            email: "E-post",
+            totalAmount: "Kogusumma",
+            description: "Kirjeldus",
+            status: "Olek",
+            expires: "Aegub",
+            paymentFor: "Makse tehingu eest #:reference"
+        },
+        discountCode: {
+            subject: "Eritoode allahindluse kood - SafePocket",
+            title: "Eritoode allahindluse kood!",
+            greeting: "Tere, :name, teil on eripakkumine!",
+            discountPercentage: "% ALLAHINDLUS",
+            useCode: "Kasutage seda koodi allahindluse saamiseks!",
+            limitedTime: "Piiratud aja pakkumine!",
+            validUntil: "See kood kehtib kuni :date",
+            limitedUsage: "Piiratud kasutamine!",
+            maxUsage: "Seda koodi saab kasutada kuni :count korda",
+            howToUse: "Kuidas kasutada:",
+            step1: "Minge Profiil → Seaded → Allahindluse koodid",
+            step2: "Sisestage kood: :code",
+            step3: "Klõpsake \"Kinnita\", et saada allahindlus",
+            step4: "Kasutage seda järgmises tehingus!",
+            claimButton: "Hankige allahindlus kohe!"
+        },
+        withdrawalRequest: {
+            subject: "Raha väljamise taotlus - SafePocket",
+            title: "Raha väljamise taotlus",
+            greeting: "Lugupeetud :name,",
+            message: "Teie raha väljamise taotlus on edukalt esitatud.",
+            amount: "Summa",
+            method: "Meetod",
+            status: "Olek",
+            reference: "Viide",
+            submittedAt: "Esitatud",
+            processingTime: "Töötlemise aeg",
+            note: "Märkus"
+        },
+        withdrawalApproved: {
+            subject: "Raha väljamine kinnitatud - SafePocket",
+            title: "Raha väljamine kinnitatud",
+            greeting: "Lugupeetud :name,",
+            message: "Teie raha väljamise taotlus on kinnitatud ja töödeldud.",
+            amount: "Summa",
+            method: "Meetod",
+            reference: "Viide",
+            processedAt: "Töödeldud"
+        },
+        withdrawalRejected: {
+            subject: "Raha väljamine tagasi lükatud - SafePocket",
+            title: "Raha väljamine tagasi lükatud",
+            greeting: "Lugupeetud :name,",
+            message: "Teie raha väljamise taotlus on tagasi lükatud.",
+            reason: "Põhjus",
+            amount: "Summa",
+            method: "Meetod",
+            reference: "Viide",
+            rejectedAt: "Tagasi lükatud"
+        },
+        disputeOpened: {
+            subject: "Vaidlus avatud - SafePocket",
+            title: "Vaidlus avatud",
+            greeting: "Lugupeetud :name,",
+            message: "Vaidlus on avatud tehingu #:reference jaoks.",
+            disputeId: "Vaidluse ID",
+            reason: "Põhjus",
+            description: "Kirjeldus",
+            openedBy: "Avatud",
+            openedAt: "Avatud"
+        },
+        disputeClosed: {
+            subject: "Vaidlus suletud - SafePocket",
+            title: "Vaidlus suletud",
+            greeting: "Lugupeetud :name,",
+            message: "Vaidlus tehingu #:reference jaoks on suletud.",
+            disputeId: "Vaidluse ID",
+            resolution: "Lahendus",
+            closedBy: "Suletud",
+            closedAt: "Suletud"
+        },
+        supportTicketReply: {
+            subject: "Tugi taotluse vastus - SafePocket",
+            title: "Tugi taotluse vastus",
+            greeting: "Lugupeetud :name,",
+            message: "Olete saanud vastuse oma tugi taotlusele.",
+            ticketId: "Taotluse ID",
+            subject: "Teema",
+            reply: "Vastus",
+            repliedBy: "Vastas",
+            repliedAt: "Vastatud"
+        },
+        passwordChanged: {
+            subject: "Parool muudetud - SafePocket",
+            title: "Parool muudetud",
+            greeting: "Lugupeetud :name,",
+            message: "Teie parool on edukalt muudetud.",
+            changedAt: "Muudetud",
+            device: "Seade",
+            location: "Asukoht",
+            securityNote: "Kui te ei teinud seda muudatust, võtke kohe ühendust meie tugimeeskonnaga."
+        },
+        newDeviceLogin: {
+            subject: "Sisselogimine uuest seadmest - SafePocket",
+            title: "Sisselogimine uuest seadmest",
+            greeting: "Lugupeetud :name,",
+            message: "Tuvastasime sisselogimise uuest seadmest.",
+            device: "Seade",
+            location: "Asukoht",
+            ipAddress: "IP aadress",
+            loginTime: "Sisselogimise aeg",
+            securityNote: "Kui see polnud teie, kaitstke kohe oma kontot."
+        },
+        userSuspended: {
+            subject: "Konto peatatud - SafePocket",
+            title: "Konto peatatud",
+            greeting: "Lugupeetud :name,",
+            message: "Teie konto on peatatud.",
+            reason: "Põhjus",
+            suspendedAt: "Peatatud",
+            contactSupport: "Palun võtke ühendust meie tugimeeskonnaga täiendava teabe saamiseks."
+        }
     }
 };

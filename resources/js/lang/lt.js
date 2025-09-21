@@ -2087,5 +2087,172 @@ export default {
         send: "Siųsti kvietimą",
         sending: "Siunčiama...",
         success: "Kvietimas sėkmingai išsiųstas"
+    },
+    emails: {
+        common: {
+            safePocket: "SafePocket",
+            logoAlt: "SafePocket logotipas",
+            allRightsReserved: "Visos teisės saugomos",
+            automatedMessage: "Tai automatinis pranešimas iš SafePocket. Prašome neatsakyti į šį el. laišką.",
+            contactSupport: "Jei turite klausimų, prašome susisiekti su mūsų palaikymo komanda.",
+            sentTo: "Šis el. laiškas išsiųstas adresu :email",
+            copyright: "© :year SafePocket. Visos teisės saugomos."
+        },
+        emailVerification: {
+            subject: "Patvirtinkite savo el. paštą - SafePocket",
+            title: "Sveiki atvykę į SafePocket!",
+            greeting: "Sveiki, :name,",
+            message: "Ačiū už registraciją SafePocket! Norėdami užbaigti registraciją ir pradėti naudoti mūsų saugų piniginės paslaugą, prašome patvirtinti savo el. pašto adresą paspaudę mygtuką žemiau:",
+            verifyButton: "Patvirtinti el. paštą",
+            linkFallback: "Jei mygtukas neveikia, galite nukopijuoti ir įklijuoti šią nuorodą į naršyklę:",
+            expiration: "Šis patvirtinimo nuoroda galios 60 minučių saugumo sumetimais.",
+            ignoreMessage: "Jei nesukūrėte paskyros SafePocket, galite saugiai ignoruoti šį el. laišką."
+        },
+        transactionNotification: {
+            subject: "Sandorio pranešimas - SafePocket",
+            title: "Sandorio pranešimas",
+            greeting: "Gerbiamas :name,",
+            transactionDetails: "Sandorio detalės",
+            product: "Produktas",
+            category: "Kategorija",
+            condition: "Būklė",
+            createdBy: "Sukurta",
+            createdAt: "Sukurta",
+            buyer: "Pirkėjas",
+            seller: "Pardavėjas",
+            amount: "Suma",
+            servicePrice: "Paslaugos kaina",
+            serviceDescription: "Paslaugos aprašymas",
+            transactionDescription: "Sandorio aprašymas"
+        },
+        transactionInvoice: {
+            subject: "Sandorio mokėjimo sąskaita - SafePocket",
+            title: "Sandorio mokėjimo sąskaita",
+            greeting: "Gerbiamas :name,",
+            message: "Ačiū, kad pasirinkote mokėti sąskaita už savo sandorį. Žemiau rasite savo mokėjimo sąskaitos detales:",
+            invoiceDetails: "Sąskaitos detalės",
+            invoiceNumber: "Sąskaitos numeris",
+            date: "Data",
+            customer: "Klientas",
+            email: "El. paštas",
+            totalAmount: "Bendra suma",
+            description: "Aprašymas",
+            status: "Būsena",
+            expires: "Galioja iki",
+            paymentFor: "Mokėjimas už sandorį #:reference"
+        },
+        discountCode: {
+            subject: "Specialus nuolaidos kodas - SafePocket",
+            title: "Specialus nuolaidos kodas!",
+            greeting: "Sveiki, :name, jūsų laukia specialus pasiūlymas!",
+            discountPercentage: "% NUOLAIDA",
+            useCode: "Naudokite šį kodą, kad gautumėte nuolaidą!",
+            limitedTime: "Ribotas laiko pasiūlymas!",
+            validUntil: "Šis kodas galioja iki :date",
+            limitedUsage: "Ribotas naudojimas!",
+            maxUsage: "Šis kodas gali būti naudojamas iki :count kartų",
+            howToUse: "Kaip naudoti:",
+            step1: "Eikite į Profilis → Nustatymai → Nuolaidų kodai",
+            step2: "Įveskite kodą: :code",
+            step3: "Spustelėkite \"Patvirtinti\", kad gautumėte nuolaidą",
+            step4: "Naudokite jį kitame sandoryje!",
+            claimButton: "Gauti nuolaidą dabar!"
+        },
+        withdrawalRequest: {
+            subject: "Pinigų išėmimo užklausa - SafePocket",
+            title: "Pinigų išėmimo užklausa",
+            greeting: "Gerbiamas :name,",
+            message: "Jūsų pinigų išėmimo užklausa sėkmingai pateikta.",
+            amount: "Suma",
+            method: "Metodas",
+            status: "Būsena",
+            reference: "Nuoroda",
+            submittedAt: "Pateikta",
+            processingTime: "Apdorojimo laikas",
+            note: "Pastaba"
+        },
+        withdrawalApproved: {
+            subject: "Pinigų išėmimas patvirtintas - SafePocket",
+            title: "Pinigų išėmimas patvirtintas",
+            greeting: "Gerbiamas :name,",
+            message: "Jūsų pinigų išėmimo užklausa patvirtinta ir apdorota.",
+            amount: "Suma",
+            method: "Metodas",
+            reference: "Nuoroda",
+            processedAt: "Apdorota"
+        },
+        withdrawalRejected: {
+            subject: "Pinigų išėmimas atmestas - SafePocket",
+            title: "Pinigų išėmimas atmestas",
+            greeting: "Gerbiamas :name,",
+            message: "Jūsų pinigų išėmimo užklausa atmesta.",
+            reason: "Priežastis",
+            amount: "Suma",
+            method: "Metodas",
+            reference: "Nuoroda",
+            rejectedAt: "Atmesta"
+        },
+        disputeOpened: {
+            subject: "Atidarytas ginčas - SafePocket",
+            title: "Atidarytas ginčas",
+            greeting: "Gerbiamas :name,",
+            message: "Ginčas atidarytas sandoriui #:reference.",
+            disputeId: "Ginčo ID",
+            reason: "Priežastis",
+            description: "Aprašymas",
+            openedBy: "Atidarytas",
+            openedAt: "Atidarytas"
+        },
+        disputeClosed: {
+            subject: "Ginčas uždarytas - SafePocket",
+            title: "Ginčas uždarytas",
+            greeting: "Gerbiamas :name,",
+            message: "Ginčas sandoriui #:reference uždarytas.",
+            disputeId: "Ginčo ID",
+            resolution: "Sprendimas",
+            closedBy: "Uždarytas",
+            closedAt: "Uždarytas"
+        },
+        supportTicketReply: {
+            subject: "Palaikymo užklausos atsakymas - SafePocket",
+            title: "Palaikymo užklausos atsakymas",
+            greeting: "Gerbiamas :name,",
+            message: "Gavote atsakymą į savo palaikymo užklausą.",
+            ticketId: "Užklausos ID",
+            subject: "Tema",
+            reply: "Atsakymas",
+            repliedBy: "Atsakė",
+            repliedAt: "Atsakyta"
+        },
+        passwordChanged: {
+            subject: "Slaptažodis pakeistas - SafePocket",
+            title: "Slaptažodis pakeistas",
+            greeting: "Gerbiamas :name,",
+            message: "Jūsų slaptažodis sėkmingai pakeistas.",
+            changedAt: "Pakeistas",
+            device: "Įrenginys",
+            location: "Vieta",
+            securityNote: "Jei nepadarėte šio pakeitimo, nedelsdami susisiekite su mūsų palaikymo komanda."
+        },
+        newDeviceLogin: {
+            subject: "Prisijungimas iš naujo įrenginio - SafePocket",
+            title: "Prisijungimas iš naujo įrenginio",
+            greeting: "Gerbiamas :name,",
+            message: "Aptikome prisijungimą iš naujo įrenginio.",
+            device: "Įrenginys",
+            location: "Vieta",
+            ipAddress: "IP adresas",
+            loginTime: "Prisijungimo laikas",
+            securityNote: "Jei tai buvote ne jūs, nedelsdami apsaugokite savo paskyrą."
+        },
+        userSuspended: {
+            subject: "Paskyra užblokuota - SafePocket",
+            title: "Paskyra užblokuota",
+            greeting: "Gerbiamas :name,",
+            message: "Jūsų paskyra užblokuota.",
+            reason: "Priežastis",
+            suspendedAt: "Užblokuota",
+            contactSupport: "Prašome susisiekti su mūsų palaikymo komanda dėl papildomos informacijos."
+        }
     }
 };

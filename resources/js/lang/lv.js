@@ -2086,5 +2086,172 @@ export default {
         send: "Sūtīt uzaicinājumu",
         sending: "Sūtīšana...",
         success: "Uzaicinājums veiksmīgi nosūtīts"
+    },
+    emails: {
+        common: {
+            safePocket: "SafePocket",
+            logoAlt: "SafePocket logotips",
+            allRightsReserved: "Visas tiesības aizsargātas",
+            automatedMessage: "Šis ir automātisks paziņojums no SafePocket. Lūdzu, neatbildiet uz šo e-pastu.",
+            contactSupport: "Ja jums ir jautājumi, lūdzu, sazinieties ar mūsu atbalsta komandu.",
+            sentTo: "Šis e-pasts nosūtīts uz :email",
+            copyright: "© :year SafePocket. Visas tiesības aizsargātas."
+        },
+        emailVerification: {
+            subject: "Apstipriniet savu e-pastu - SafePocket",
+            title: "Laipni lūdzam SafePocket!",
+            greeting: "Sveiki, :name,",
+            message: "Paldies par reģistrāciju SafePocket! Lai pabeigtu reģistrāciju un sāktu izmantot mūsu drošo makšķerēšanas pakalpojumu, lūdzu, apstipriniet savu e-pasta adresi, noklikšķinot uz pogas zemāk:",
+            verifyButton: "Apstiprināt e-pastu",
+            linkFallback: "Ja poga nedarbojas, varat nokopēt un ielīmēt šo saiti pārlūkprogrammā:",
+            expiration: "Šī apstiprinājuma saite beigsies pēc 60 minūtēm drošības iemeslu dēļ.",
+            ignoreMessage: "Ja jūs neizveidojāt kontu SafePocket, varat droši ignorēt šo e-pastu."
+        },
+        transactionNotification: {
+            subject: "Darījuma paziņojums - SafePocket",
+            title: "Darījuma paziņojums",
+            greeting: "Dārgais :name,",
+            transactionDetails: "Darījuma detaļas",
+            product: "Produkts",
+            category: "Kategorija",
+            condition: "Stāvoklis",
+            createdBy: "Izveidots",
+            createdAt: "Izveidots",
+            buyer: "Pircējs",
+            seller: "Pārdevējs",
+            amount: "Summa",
+            servicePrice: "Pakalpojuma cena",
+            serviceDescription: "Pakalpojuma apraksts",
+            transactionDescription: "Darījuma apraksts"
+        },
+        transactionInvoice: {
+            subject: "Darījuma maksājuma rēķins - SafePocket",
+            title: "Darījuma maksājuma rēķins",
+            greeting: "Dārgais :name,",
+            message: "Paldies, ka izvēlējāties maksāt ar rēķinu par savu darījumu. Zemāk atradīsiet savu maksājuma rēķina detaļas:",
+            invoiceDetails: "Rēķina detaļas",
+            invoiceNumber: "Rēķina numurs",
+            date: "Datums",
+            customer: "Klients",
+            email: "E-pasts",
+            totalAmount: "Kopējā summa",
+            description: "Apraksts",
+            status: "Statuss",
+            expires: "Beidzas",
+            paymentFor: "Maksājums par darījumu #:reference"
+        },
+        discountCode: {
+            subject: "Īpašs atlaides kods - SafePocket",
+            title: "Īpašs atlaides kods!",
+            greeting: "Sveiki, :name, jums ir īpašs piedāvājums!",
+            discountPercentage: "% ATLAIDE",
+            useCode: "Izmantojiet šo kodu, lai saņemtu atlaidi!",
+            limitedTime: "Ierobežots laika piedāvājums!",
+            validUntil: "Šis kods ir derīgs līdz :date",
+            limitedUsage: "Ierobežots izmantošana!",
+            maxUsage: "Šo kodu var izmantot līdz :count reizēm",
+            howToUse: "Kā izmantot:",
+            step1: "Dodieties uz Profils → Iestatījumi → Atlaides kodi",
+            step2: "Ievadiet kodu: :code",
+            step3: "Noklikšķiniet \"Apstiprināt\", lai saņemtu atlaidi",
+            step4: "Izmantojiet to nākamajā darījumā!",
+            claimButton: "Saņemt atlaidi tagad!"
+        },
+        withdrawalRequest: {
+            subject: "Līdzekļu izņemšanas pieprasījums - SafePocket",
+            title: "Līdzekļu izņemšanas pieprasījums",
+            greeting: "Dārgais :name,",
+            message: "Jūsu līdzekļu izņemšanas pieprasījums ir veiksmīgi iesniegts.",
+            amount: "Summa",
+            method: "Metode",
+            status: "Statuss",
+            reference: "Atsauce",
+            submittedAt: "Iesniegts",
+            processingTime: "Apstrādes laiks",
+            note: "Piezīme"
+        },
+        withdrawalApproved: {
+            subject: "Līdzekļu izņemšana apstiprināta - SafePocket",
+            title: "Līdzekļu izņemšana apstiprināta",
+            greeting: "Dārgais :name,",
+            message: "Jūsu līdzekļu izņemšanas pieprasījums ir apstiprināts un apstrādāts.",
+            amount: "Summa",
+            method: "Metode",
+            reference: "Atsauce",
+            processedAt: "Apstrādāts"
+        },
+        withdrawalRejected: {
+            subject: "Līdzekļu izņemšana noraidīta - SafePocket",
+            title: "Līdzekļu izņemšana noraidīta",
+            greeting: "Dārgais :name,",
+            message: "Jūsu līdzekļu izņemšanas pieprasījums ir noraidīts.",
+            reason: "Iemesls",
+            amount: "Summa",
+            method: "Metode",
+            reference: "Atsauce",
+            rejectedAt: "Noraidīts"
+        },
+        disputeOpened: {
+            subject: "Atvērts strīds - SafePocket",
+            title: "Atvērts strīds",
+            greeting: "Dārgais :name,",
+            message: "Strīds ir atvērts darījumam #:reference.",
+            disputeId: "Strīda ID",
+            reason: "Iemesls",
+            description: "Apraksts",
+            openedBy: "Atvērts",
+            openedAt: "Atvērts"
+        },
+        disputeClosed: {
+            subject: "Strīds slēgts - SafePocket",
+            title: "Strīds slēgts",
+            greeting: "Dārgais :name,",
+            message: "Strīds darījumam #:reference ir slēgts.",
+            disputeId: "Strīda ID",
+            resolution: "Risinājums",
+            closedBy: "Slēgts",
+            closedAt: "Slēgts"
+        },
+        supportTicketReply: {
+            subject: "Atbalsta pieprasījuma atbilde - SafePocket",
+            title: "Atbalsta pieprasījuma atbilde",
+            greeting: "Dārgais :name,",
+            message: "Jūs esat saņēmis atbildi uz savu atbalsta pieprasījumu.",
+            ticketId: "Pieprasījuma ID",
+            subject: "Temats",
+            reply: "Atbilde",
+            repliedBy: "Atbildēja",
+            repliedAt: "Atbildēts"
+        },
+        passwordChanged: {
+            subject: "Parole mainīta - SafePocket",
+            title: "Parole mainīta",
+            greeting: "Dārgais :name,",
+            message: "Jūsu parole ir veiksmīgi mainīta.",
+            changedAt: "Mainīts",
+            device: "Ierīce",
+            location: "Atrašanās vieta",
+            securityNote: "Ja jūs neizdarījāt šo izmaiņu, nekavējoties sazinieties ar mūsu atbalsta komandu."
+        },
+        newDeviceLogin: {
+            subject: "Pieteikšanās no jaunas ierīces - SafePocket",
+            title: "Pieteikšanās no jaunas ierīces",
+            greeting: "Dārgais :name,",
+            message: "Mēs esam atklājuši pieteikšanos no jaunas ierīces.",
+            device: "Ierīce",
+            location: "Atrašanās vieta",
+            ipAddress: "IP adrese",
+            loginTime: "Pieteikšanās laiks",
+            securityNote: "Ja tas nebija jūs, nekavējoties aizsargājiet savu kontu."
+        },
+        userSuspended: {
+            subject: "Konts bloķēts - SafePocket",
+            title: "Konts bloķēts",
+            greeting: "Dārgais :name,",
+            message: "Jūsu konts ir bloķēts.",
+            reason: "Iemesls",
+            suspendedAt: "Bloķēts",
+            contactSupport: "Lūdzu, sazinieties ar mūsu atbalsta komandu, lai iegūtu papildinformāciju."
+        }
     }
 };

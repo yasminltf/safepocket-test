@@ -2110,5 +2110,172 @@ export default {
         send: "Отправить приглашение",
         sending: "Отправка...",
         success: "Приглашение успешно отправлено"
+    },
+    emails: {
+        common: {
+            safePocket: "SafePocket",
+            logoAlt: "Логотип SafePocket",
+            allRightsReserved: "Все права защищены",
+            automatedMessage: "Это автоматическое сообщение от SafePocket. Пожалуйста, не отвечайте на это письмо.",
+            contactSupport: "Если у вас есть вопросы, пожалуйста, свяжитесь с нашей службой поддержки.",
+            sentTo: "Это письмо было отправлено на :email",
+            copyright: "© :year SafePocket. Все права защищены."
+        },
+        emailVerification: {
+            subject: "Подтвердите ваш email - SafePocket",
+            title: "Добро пожаловать в SafePocket!",
+            greeting: "Привет, :name,",
+            message: "Спасибо за регистрацию в SafePocket! Чтобы завершить регистрацию и начать использовать наш безопасный кошелек, пожалуйста, подтвердите ваш email адрес, нажав на кнопку ниже:",
+            verifyButton: "Подтвердить Email",
+            linkFallback: "Если кнопка не работает, вы можете скопировать и вставить эту ссылку в браузер:",
+            expiration: "Эта ссылка для подтверждения истечет через 60 минут по соображениям безопасности.",
+            ignoreMessage: "Если вы не создавали аккаунт в SafePocket, вы можете безопасно проигнорировать это письмо."
+        },
+        transactionNotification: {
+            subject: "Уведомление о транзакции - SafePocket",
+            title: "Уведомление о транзакции",
+            greeting: "Уважаемый(ая) :name,",
+            transactionDetails: "Детали транзакции",
+            product: "Товар",
+            category: "Категория",
+            condition: "Состояние",
+            createdBy: "Создано",
+            createdAt: "Создано в",
+            buyer: "Покупатель",
+            seller: "Продавец",
+            amount: "Сумма",
+            servicePrice: "Цена услуги",
+            serviceDescription: "Описание услуги",
+            transactionDescription: "Описание транзакции"
+        },
+        transactionInvoice: {
+            subject: "Счет на оплату транзакции - SafePocket",
+            title: "Счет на оплату транзакции",
+            greeting: "Уважаемый(ая) :name,",
+            message: "Спасибо за выбор оплаты по счету для вашей транзакции. Ниже вы найдете детали вашего счета на оплату:",
+            invoiceDetails: "Детали счета",
+            invoiceNumber: "Номер счета",
+            date: "Дата",
+            customer: "Клиент",
+            email: "Email",
+            totalAmount: "Общая сумма",
+            description: "Описание",
+            status: "Статус",
+            expires: "Истекает",
+            paymentFor: "Оплата за транзакцию #:reference"
+        },
+        discountCode: {
+            subject: "Специальный код скидки - SafePocket",
+            title: "Специальный код скидки!",
+            greeting: "Привет, :name, у вас есть специальное предложение!",
+            discountPercentage: "% СКИДКА",
+            useCode: "Используйте этот код, чтобы получить скидку!",
+            limitedTime: "Ограниченное по времени предложение!",
+            validUntil: "Этот код действителен до :date",
+            limitedUsage: "Ограниченное использование!",
+            maxUsage: "Этот код можно использовать до :count раз",
+            howToUse: "Как использовать:",
+            step1: "Перейдите в Профиль → Настройки → Коды скидок",
+            step2: "Введите код: :code",
+            step3: "Нажмите \"Проверить\", чтобы получить скидку",
+            step4: "Используйте его в следующей транзакции!",
+            claimButton: "Получить скидку сейчас!"
+        },
+        withdrawalRequest: {
+            subject: "Запрос на вывод средств - SafePocket",
+            title: "Запрос на вывод средств",
+            greeting: "Уважаемый(ая) :name,",
+            message: "Ваш запрос на вывод средств был успешно отправлен.",
+            amount: "Сумма",
+            method: "Метод",
+            status: "Статус",
+            reference: "Ссылка",
+            submittedAt: "Отправлено в",
+            processingTime: "Время обработки",
+            note: "Примечание"
+        },
+        withdrawalApproved: {
+            subject: "Вывод средств одобрен - SafePocket",
+            title: "Вывод средств одобрен",
+            greeting: "Уважаемый(ая) :name,",
+            message: "Ваш запрос на вывод средств был одобрен и обработан.",
+            amount: "Сумма",
+            method: "Метод",
+            reference: "Ссылка",
+            processedAt: "Обработано в"
+        },
+        withdrawalRejected: {
+            subject: "Вывод средств отклонен - SafePocket",
+            title: "Вывод средств отклонен",
+            greeting: "Уважаемый(ая) :name,",
+            message: "Ваш запрос на вывод средств был отклонен.",
+            reason: "Причина",
+            amount: "Сумма",
+            method: "Метод",
+            reference: "Ссылка",
+            rejectedAt: "Отклонено в"
+        },
+        disputeOpened: {
+            subject: "Открыт спор - SafePocket",
+            title: "Открыт спор",
+            greeting: "Уважаемый(ая) :name,",
+            message: "Спор был открыт для транзакции #:reference.",
+            disputeId: "ID спора",
+            reason: "Причина",
+            description: "Описание",
+            openedBy: "Открыт",
+            openedAt: "Открыт в"
+        },
+        disputeClosed: {
+            subject: "Спор закрыт - SafePocket",
+            title: "Спор закрыт",
+            greeting: "Уважаемый(ая) :name,",
+            message: "Спор для транзакции #:reference был закрыт.",
+            disputeId: "ID спора",
+            resolution: "Решение",
+            closedBy: "Закрыт",
+            closedAt: "Закрыт в"
+        },
+        supportTicketReply: {
+            subject: "Ответ на тикет поддержки - SafePocket",
+            title: "Ответ на тикет поддержки",
+            greeting: "Уважаемый(ая) :name,",
+            message: "Вы получили ответ на ваш тикет поддержки.",
+            ticketId: "ID тикета",
+            subject: "Тема",
+            reply: "Ответ",
+            repliedBy: "Ответил",
+            repliedAt: "Ответ дан в"
+        },
+        passwordChanged: {
+            subject: "Пароль изменен - SafePocket",
+            title: "Пароль изменен",
+            greeting: "Уважаемый(ая) :name,",
+            message: "Ваш пароль был успешно изменен.",
+            changedAt: "Изменен в",
+            device: "Устройство",
+            location: "Местоположение",
+            securityNote: "Если вы не вносили это изменение, немедленно свяжитесь с нашей службой поддержки."
+        },
+        newDeviceLogin: {
+            subject: "Вход с нового устройства - SafePocket",
+            title: "Вход с нового устройства",
+            greeting: "Уважаемый(ая) :name,",
+            message: "Мы обнаружили вход с нового устройства.",
+            device: "Устройство",
+            location: "Местоположение",
+            ipAddress: "IP адрес",
+            loginTime: "Время входа",
+            securityNote: "Если это были не вы, немедленно защитите свой аккаунт."
+        },
+        userSuspended: {
+            subject: "Аккаунт заблокирован - SafePocket",
+            title: "Аккаунт заблокирован",
+            greeting: "Уважаемый(ая) :name,",
+            message: "Ваш аккаунт был заблокирован.",
+            reason: "Причина",
+            suspendedAt: "Заблокирован в",
+            contactSupport: "Пожалуйста, свяжитесь с нашей службой поддержки для получения дополнительной информации."
+        }
     }
 };

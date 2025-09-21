@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verify Your Email - SafePocket</title>
+    <title>@trans('emails.emailVerification.subject')</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -52,34 +52,34 @@
 <body>
     <div class="header">
         <div class="logo">
-            <img src="https://safepocket.eu/images/logo.svg" alt="SafePocket Logo" style="width: 56px; height: 65px;">
+            <img src="https://safepocket.eu/images/logo.svg" alt="@trans('emails.common.logoAlt')" style="width: 56px; height: 65px;">
 
-            <span class="safe">Safe</span>Pocket
+            <span class="safe">Safe</span>@trans('emails.common.safePocket')
         </div>
     </div>
 
     <div class="content">
-        <h2>Welcome to SafePocket!</h2>
+        <h2>@trans('emails.emailVerification.title')</h2>
         
-        <p>Hi {{ $user->name }},</p>
+        <p>@trans('emails.emailVerification.greeting', ['name' => $user->name])</p>
         
-        <p>Thank you for registering with SafePocket! To complete your registration and start using our secure wallet service, please verify your email address by clicking the button below:</p>
+        <p>@trans('emails.emailVerification.message')</p>
         
         <div style="text-align: center;">
-            <a href="{{ $verificationUrl }}" class="button">Verify Email Address</a>
+            <a href="{{ $verificationUrl }}" class="button">@trans('emails.emailVerification.verifyButton')</a>
         </div>
         
-        <p>If the button doesn't work, you can copy and paste this link into your browser:</p>
+        <p>@trans('emails.emailVerification.linkFallback')</p>
         <p style="word-break: break-all; color: #666;">{{ $verificationUrl }}</p>
         
-        <p>This verification link will expire in 60 minutes for security reasons.</p>
+        <p>@trans('emails.emailVerification.expiration')</p>
         
-        <p>If you didn't create an account with SafePocket, you can safely ignore this email.</p>
+        <p>@trans('emails.emailVerification.ignoreMessage')</p>
     </div>
 
     <div class="footer">
-        <p>This email was sent to {{ $user->email }}</p>
-        <p>&copy; {{ date('Y') }} SafePocket. All rights reserved.</p>
+        <p>@trans('emails.common.sentTo', ['email' => $user->email])</p>
+        <p>@trans('emails.common.copyright', ['year' => date('Y')])</p>
     </div>
 </body>
 </html> 

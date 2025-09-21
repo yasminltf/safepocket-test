@@ -72,8 +72,8 @@
 </head>
 <body>
     <div class="header">
-        <h1>🎉 Special Discount Code!</h1>
-        <p>Hello {{ $user->name }}, you have a special offer waiting for you!</p>
+        <h1>🎉 @trans('emails.discountCode.title')</h1>
+        <p>@trans('emails.discountCode.greeting', ['name' => $user->name])</p>
     </div>
 
     <div class="content">
@@ -81,38 +81,38 @@
         <p>{{ $discountCode->description }}</p>
 
         <div class="discount-code">
-            <div class="discount-percentage">{{ $discountCode->discount_percentage }}% OFF</div>
+            <div class="discount-percentage">{{ $discountCode->discount_percentage }}@trans('emails.discountCode.discountPercentage')</div>
             <div class="code">{{ $discountCode->code }}</div>
-            <p>Use this code to get your discount!</p>
+            <p>@trans('emails.discountCode.useCode')</p>
         </div>
 
         @if($discountCode->type === 'time_based' && $discountCode->valid_until)
         <div class="validity">
-            <strong>⏰ Limited Time Offer!</strong><br>
-            This code is valid until {{ $discountCode->valid_until->format('F d, Y \a\t g:i A') }}
+            <strong>⏰ @trans('emails.discountCode.limitedTime')</strong><br>
+            @trans('emails.discountCode.validUntil', ['date' => $discountCode->valid_until->format('F d, Y \a\t g:i A')])
         </div>
         @endif
 
         @if($discountCode->type === 'count_based' && $discountCode->max_usage_count)
         <div class="validity">
-            <strong>🎯 Limited Usage!</strong><br>
-            This code can be used up to {{ $discountCode->max_usage_count }} times
+            <strong>🎯 @trans('emails.discountCode.limitedUsage')</strong><br>
+            @trans('emails.discountCode.maxUsage', ['count' => $discountCode->max_usage_count])
         </div>
         @endif
 
-        <p><strong>How to use:</strong></p>
+        <p><strong>@trans('emails.discountCode.howToUse')</strong></p>
         <ol>
-            <li>Go to your Profile → Settings → Discount Codes</li>
-            <li>Enter the code: <strong>{{ $discountCode->code }}</strong></li>
-            <li>Click "Validate" to claim your discount</li>
-            <li>Use it on your next transaction!</li>
+            <li>@trans('emails.discountCode.step1')</li>
+            <li>@trans('emails.discountCode.step2', ['code' => $discountCode->code])</li>
+            <li>@trans('emails.discountCode.step3')</li>
+            <li>@trans('emails.discountCode.step4')</li>
         </ol>
 
-        <a href="{{ route('profile.settings') }}" class="cta-button">Claim Your Discount Now!</a>
+        <a href="{{ route('profile.settings') }}" class="cta-button">@trans('emails.discountCode.claimButton')</a>
 
         <div class="footer">
-            <p>This is an automated message from SafePocket. Please do not reply to this email.</p>
-            <p>If you have any questions, please contact our support team.</p>
+            <p>@trans('emails.common.automatedMessage')</p>
+            <p>@trans('emails.common.contactSupport')</p>
         </div>
     </div>
 </body>
