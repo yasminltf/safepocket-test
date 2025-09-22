@@ -2,19 +2,20 @@
 
 namespace App\Policies;
 
-use App\Models\SupportTicket;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
+use App\Models\SupportTicket;
+use Illuminate\Auth\Access\HandlesAuthorization;
 
 class SupportTicketPolicy
 {
+    use HandlesAuthorization;
+
     /**
      * Determine whether the user can view any models.
      */
     public function viewAny(User $user): bool
     {
-        // Allow admin users to view all tickets
-        return $user->canAccessPanel(filament()->getPanel('admin'));
+        return $user->can('view_any_support::ticket');
     }
 
     /**
@@ -22,8 +23,7 @@ class SupportTicketPolicy
      */
     public function view(User $user, SupportTicket $supportTicket): bool
     {
-        // Allow admin users to view any ticket, or users to view their own tickets
-        return $user->canAccessPanel(filament()->getPanel('admin')) || $user->id === $supportTicket->user_id;
+        return $user->can('view_support::ticket');
     }
 
     /**
@@ -31,8 +31,7 @@ class SupportTicketPolicy
      */
     public function create(User $user): bool
     {
-        // Allow admin users to create tickets
-        return $user->canAccessPanel(filament()->getPanel('admin'));
+        return $user->can('create_support::ticket');
     }
 
     /**
@@ -40,8 +39,7 @@ class SupportTicketPolicy
      */
     public function update(User $user, SupportTicket $supportTicket): bool
     {
-        // Allow admin users to update any ticket, or users to update their own tickets
-        return $user->canAccessPanel(filament()->getPanel('admin')) || $user->id === $supportTicket->user_id;
+        return $user->can('update_support::ticket');
     }
 
     /**
@@ -49,25 +47,62 @@ class SupportTicketPolicy
      */
     public function delete(User $user, SupportTicket $supportTicket): bool
     {
-        // Allow admin users to delete tickets
-        return $user->canAccessPanel(filament()->getPanel('admin'));
+        return $user->can('delete_support::ticket');
     }
 
     /**
-     * Determine whether the user can restore the model.
+     * Determine whether the user can bulk delete.
      */
-    public function restore(User $user, SupportTicket $supportTicket): bool
+    public function deleteAny(User $user): bool
     {
-        // Allow admin users to restore tickets
-        return $user->canAccessPanel(filament()->getPanel('admin'));
+        return $user->can('delete_any_support::ticket');
     }
 
     /**
-     * Determine whether the user can permanently delete the model.
+     * Determine whether the user can permanently delete.
      */
     public function forceDelete(User $user, SupportTicket $supportTicket): bool
     {
-        // Allow admin users to permanently delete tickets
-        return $user->canAccessPanel(filament()->getPanel('admin'));
+        return $user->can('force_delete_support::ticket');
+    }
+
+    /**
+     * Determine whether the user can permanently bulk delete.
+     */
+    public function forceDeleteAny(User $user): bool
+    {
+        return $user->can('force_delete_any_support::ticket');
+    }
+
+    /**
+     * Determine whether the user can restore.
+     */
+    public function restore(User $user, SupportTicket $supportTicket): bool
+    {
+        return $user->can('restore_support::ticket');
+    }
+
+    /**
+     * Determine whether the user can bulk restore.
+     */
+    public function restoreAny(User $user): bool
+    {
+        return $user->can('restore_any_support::ticket');
+    }
+
+    /**
+     * Determine whether the user can replicate.
+     */
+    public function replicate(User $user, SupportTicket $supportTicket): bool
+    {
+        return $user->can('replicate_support::ticket');
+    }
+
+    /**
+     * Determine whether the user can reorder.
+     */
+    public function reorder(User $user): bool
+    {
+        return $user->can('reorder_support::ticket');
     }
 }

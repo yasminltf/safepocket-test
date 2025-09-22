@@ -13,11 +13,15 @@ class CreateAdminUserSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = User::create([
-            'name' => 'admin',
-            'username' => 'admin',
-            'email' => 'admin@safepocket.eu',
-            'password' => bcrypt('12345678'),
-        ]);
+        $user = User::updateOrCreate(
+            ['email' => 'admin@safepocket.eu'],
+            [
+                'name' => 'admin',
+                'username' => 'admin',
+                'password' => bcrypt('12345678'),
+                'is_admin' => true,
+                'email_verified_at' => now(),
+            ]
+        );
     }
 }

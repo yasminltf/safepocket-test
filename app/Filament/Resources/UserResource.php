@@ -40,12 +40,17 @@ class UserResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        return static::getModel()::count();
+        return static::getModel()::where('is_admin', false)->count();
     }
 
     public static function getNavigationBadgeColor(): ?string
     {
         return 'success';
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->where('is_admin', false);
     }
 
     public static function form(Form $form): Form

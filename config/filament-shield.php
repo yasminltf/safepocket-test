@@ -19,6 +19,12 @@ return [
         'fqcn' => 'App\\Models\\User',
     ],
 
+    'guard' => [
+        'web' => [
+            'table' => 'users',
+        ],
+    ],
+
     'super_admin' => [
         'enabled' => true,
         'name' => 'super_admin',
