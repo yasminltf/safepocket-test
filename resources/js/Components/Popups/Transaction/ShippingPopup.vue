@@ -179,17 +179,17 @@ const save = () => {
         <div class="space-y-8">
             <div>
                 <h3 class="text-xl font-bold mb-4">{{ t('transaction.shippingPopup.shippingCost') }}</h3>
-                <div class="flex gap-4 bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-1">
+                <div class="flex gap-4 bg-ex-gray1 dark:bg-dark-ex-gray2 rounded-xl p-1">
                     <button
                         class="flex-1 py-3 rounded-xl text-center"
-                        :class="payer === 'buyer' ? 'bg-ex-black1 dark:bg-dark-ex-white text-white' : ''"
+                        :class="payer === 'buyer' ? 'bg-ex-black1 dark:bg-dark-ex-success text-white' : ''"
                         @click="payer = 'buyer'"
                     >
                         {{ buyerButtonText }}
                     </button>
                     <button
                         class="flex-1 py-3 rounded-xl text-center"
-                        :class="payer === 'seller' ? 'bg-ex-black1 dark:bg-dark-ex-white text-white' : ''"
+                        :class="payer === 'seller' ? 'bg-ex-black1 dark:bg-dark-ex-success text-white' : ''"
                         @click="payer = 'seller'"
                     >
                         {{ sellerButtonText }}
