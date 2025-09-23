@@ -27,6 +27,7 @@ use App\Models\LandingPageSetting;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\SitemapController;
 
 Route::get('/', function () {
     // return Inertia::render('Welcome', [
@@ -424,3 +425,6 @@ Route::post('/contactus-message/send', [ContactController::class, 'send'])
     ->name('contactus.message.send')->middleware('throttle:3,1');
 
 require __DIR__.'/auth.php';
+
+// Sitemap
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
