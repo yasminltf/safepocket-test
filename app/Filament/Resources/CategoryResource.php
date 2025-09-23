@@ -39,6 +39,14 @@ class CategoryResource extends Resource
                     ->maxLength(255),
                 Forms\Components\TextInput::make('icon')
                     ->maxLength(255),
+                Forms\Components\Select::make('type')
+                    ->label('Type')
+                    ->options([
+                        'product' => 'Product',
+                        'service' => 'Service',
+                    ])
+                    ->required()
+                    ->searchable(),
                 Forms\Components\Toggle::make('is_active')
                     ->required(),
             ]);
@@ -57,6 +65,13 @@ class CategoryResource extends Resource
                     ->searchable(),
                 Tables\Columns\TextColumn::make('icon')
                     ->searchable(),
+                Tables\Columns\TextColumn::make('type')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'product' => 'success',
+                        'service' => 'info',
+                        default => 'gray',
+                    }),
                 Tables\Columns\IconColumn::make('is_active')
                     ->boolean(),
                 Tables\Columns\TextColumn::make('created_at')
@@ -69,7 +84,17 @@ class CategoryResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('type')
+                    ->options([
+                        'product' => 'Product',
+                        'service' => 'Service',
+                    ]),
+                Tables\Filters\TernaryFilter::make('is_active')
+                    ->label('Active Status')
+                    ->boolean()
+                    ->trueLabel('Active only')
+                    ->falseLabel('Inactive only')
+                    ->native(false),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
