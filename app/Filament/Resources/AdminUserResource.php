@@ -4,27 +4,25 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\AdminUserResource\Pages;
 use App\Models\User;
-use Filament\Forms;
-use Filament\Forms\Form;
-use Filament\Resources\Resource;
-use Filament\Tables;
-use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Spatie\Permission\Models\Role;
+use Filament\Forms\Components\Grid;
+use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\BadgeColumn;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Actions\ActionGroup;
-use Filament\Tables\Actions\EditAction;
-use Filament\Tables\Actions\DeleteAction;
-use Filament\Tables\Actions\BulkActionGroup;
-use Filament\Tables\Actions\DeleteBulkAction;
-use Filament\Forms\Components\Section;
-use Filament\Forms\Components\Grid;
+use Filament\Forms\Form;
 use Filament\Notifications\Notification;
+use Filament\Resources\Resource;
+use Filament\Tables\Actions\Action;
+use Filament\Tables\Actions\ActionGroup;
+use Filament\Tables\Actions\BulkActionGroup;
+use Filament\Tables\Actions\DeleteAction;
+use Filament\Tables\Actions\DeleteBulkAction;
+use Filament\Tables\Actions\EditAction;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Spatie\Permission\Models\Role;
 
 class AdminUserResource extends Resource
 {
@@ -148,6 +146,41 @@ class AdminUserResource extends Resource
             ->actions([
                 ActionGroup::make([
                     EditAction::make(),
+                    Action::make('change_password')
+                        ->label('Change Password')
+                        ->icon('heroicon-o-key')
+                        ->color('warning')
+                        ->form([
+                            TextInput::make('new_password')
+                                ->label('New Password')
+                                ->password()
+                                ->required()
+                                ->minLength(8)
+                                ->maxLength(255)
+                                ->helperText('Minimum 8 characters'),
+
+                            TextInput::make('confirm_password')
+                                ->label('Confirm Password')
+                                ->password()
+                                ->required()
+                                ->same('new_password')
+                                ->dehydrated(false),
+                        ])
+                        ->action(function (User $record, array $data): void {
+                            $record->update([
+                                'password' => bcrypt($data['new_password']),
+                            ]);
+
+                            Notification::make()
+                                ->title('Password Updated')
+                                ->body('The admin user password has been successfully updated.')
+                                ->success()
+                                ->send();
+                        })
+                        ->requiresConfirmation()
+                        ->modalHeading('Change Password')
+                        ->modalDescription('Enter a new password for this admin user.')
+                        ->modalSubmitActionLabel('Update Password'),
                     DeleteAction::make()
                         ->requiresConfirmation(),
                 ]),
