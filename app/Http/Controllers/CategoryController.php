@@ -14,11 +14,15 @@ class CategoryController extends Controller
         $categories = Category::where('is_active', true)
             ->where('type', $transactionType)
             ->whereNull('parent_id')
+            ->orderBy('sort_order')
+            ->orderBy('name')
             ->get();
             
         foreach ($categories as $category) {
             $category->subcategories = Category::where('parent_id', $category->id)
                 ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->orderBy('name')
                 ->get();
         }
         

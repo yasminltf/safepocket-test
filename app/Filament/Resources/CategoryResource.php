@@ -81,7 +81,9 @@ class CategoryResource extends Resource
                 Tables\Columns\TextColumn::make('sort_order')
                     ->label('Sort Order')
                     ->sortable()
-                    ->alignCenter(),
+                    ->alignCenter()
+                    ->badge()
+                    ->color('primary'),
                 Tables\Columns\IconColumn::make('is_active')
                     ->boolean(),
                 Tables\Columns\TextColumn::make('created_at')
