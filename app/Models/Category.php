@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Category extends Model
 {
-    protected $fillable = ['name', 'slug', 'icon', 'is_active', 'type'];
+    protected $fillable = ['name', 'slug', 'icon', 'is_active', 'type', 'sort_order'];
 
     public function parent()
     {
@@ -45,5 +45,41 @@ class Category extends Model
     public function scopeServices($query)
     {
         return $query->where('type', 'service');
+    }
+
+    /**
+     * Scope to order by sort_order
+     */
+    public function scopeOrdered($query)
+    {
+        return $query->orderBy('sort_order')->orderBy('name');
+    }
+
+    /**
+     * Scope to order by sort_order within type
+     */
+    public function scopeOrderedByType($query, $type = null)
+    {
+        $query = $query->orderBy('sort_order')->orderBy('name');
+        
+        if ($type) {
+            $query->where('type', $type);
+        }
+        
+        return $query;
+    }
+
+    /**
+     * Scope to order subcategories by sort_order
+     */
+    public function scopeOrderedSubcategories($query, $parentId = null)
+    {
+        $query = $query->whereNotNull('parent_id');
+        
+        if ($parentId) {
+            $query->where('parent_id', $parentId);
+        }
+        
+        return $query->orderBy('sort_order')->orderBy('name');
     }
 }

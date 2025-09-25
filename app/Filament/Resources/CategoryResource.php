@@ -47,6 +47,12 @@ class CategoryResource extends Resource
                     ])
                     ->required()
                     ->searchable(),
+                Forms\Components\TextInput::make('sort_order')
+                    ->label('Sort Order')
+                    ->numeric()
+                    ->default(1)
+                    ->required()
+                    ->minValue(1),
                 Forms\Components\Toggle::make('is_active')
                     ->required(),
             ]);
@@ -72,6 +78,10 @@ class CategoryResource extends Resource
                         'service' => 'info',
                         default => 'gray',
                     }),
+                Tables\Columns\TextColumn::make('sort_order')
+                    ->label('Sort Order')
+                    ->sortable()
+                    ->alignCenter(),
                 Tables\Columns\IconColumn::make('is_active')
                     ->boolean(),
                 Tables\Columns\TextColumn::make('created_at')
@@ -84,6 +94,16 @@ class CategoryResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                Tables\Filters\TernaryFilter::make('parent_id')
+                    ->label('Category Type')
+                    ->boolean()
+                    ->trueLabel('Parent Categories Only')
+                    ->falseLabel('Subcategories Only')
+                    ->queries(
+                        true: fn (Builder $query) => $query->whereNull('parent_id'),
+                        false: fn (Builder $query) => $query->whereNotNull('parent_id'),
+                    )
+                    ->default(true),
                 Tables\Filters\SelectFilter::make('type')
                     ->options([
                         'product' => 'Product',
@@ -96,6 +116,9 @@ class CategoryResource extends Resource
                     ->falseLabel('Inactive only')
                     ->native(false),
             ])
+            ->defaultSort('sort_order', 'asc')
+            ->reorderable('sort_order')
+            ->modifyQueryUsing(fn (Builder $query) => $query->whereNull('parent_id'))
             ->actions([
                 Tables\Actions\EditAction::make(),
             ])
@@ -109,7 +132,7 @@ class CategoryResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            RelationManagers\ChildrenRelationManager::class,
         ];
     }
 
