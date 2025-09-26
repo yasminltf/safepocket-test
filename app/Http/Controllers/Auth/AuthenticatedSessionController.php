@@ -54,14 +54,14 @@ class AuthenticatedSessionController extends Controller
             $foundUser = User::where('email', $request->email)->first()
         ) {
             // Check if user is suspended
-            if ($foundUser->isSuspended()) {
-                if ($request->expectsJson()) {
-                    return response()->json([
-                        'errors' => ['email' => ['Your account has been suspended. Please contact support for assistance.']]
-                    ], 422);
-                }
-                return redirect()->route('login')->with('status', 'account-suspended');
-            }
+            // if ($foundUser->isSuspended()) {
+            //     if ($request->expectsJson()) {
+            //         return response()->json([
+            //             'errors' => ['email' => ['Your account has been suspended. Please contact support for assistance.']]
+            //         ], 422);
+            //     }
+            //     return redirect()->route('login')->with('status', 'account-suspended');
+            // }
 
             if (!\Hash::check($request->password, $foundUser->password)) {
                 if ($request->expectsJson()) {
@@ -451,20 +451,20 @@ class AuthenticatedSessionController extends Controller
         }
 
         // Check if user is suspended
-        if ($user->isSuspended()) {
-            \Log::warning('Suspended user attempted 2FA login', [
-                'user_id' => $user->id,
-                'email' => $user->email
-            ]);
+        // if ($user->isSuspended()) {
+        //     \Log::warning('Suspended user attempted 2FA login', [
+        //         'user_id' => $user->id,
+        //         'email' => $user->email
+        //     ]);
 
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'message' => 'Your account has been suspended. Please contact support for assistance.'
-                ], 422);
-            }
+        //     if ($request->expectsJson()) {
+        //         return response()->json([
+        //             'message' => 'Your account has been suspended. Please contact support for assistance.'
+        //         ], 422);
+        //     }
 
-            return redirect()->route('login')->with('status', 'account-suspended');
-        }
+        //     return redirect()->route('login')->with('status', 'account-suspended');
+        // }
 
         // Login the user
         Auth::login($user);
