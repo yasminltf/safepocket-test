@@ -999,14 +999,14 @@ watch(() => serviceData.value.description, (newValue) => {
                         <div class="flex gap-4 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-1">
                             <button
                                 class="flex-1 py-3 rounded-xl text-center"
-                                :class="partiesData.role === 'buyer' ? 'bg-ex-black1 dark:bg-dark-ex-white text-white' : ''"
+                                :class="partiesData.role === 'buyer' ? 'bg-ex-black1 dark:bg-dark-ex-success text-white' : ''"
                                 @click="partiesData.role = 'buyer'"
                             >
                                 {{ productData.transactionType === 'service' ? t('transaction.create.parties.client') : t('transaction.create.parties.buyer') }}
                             </button>
                             <button
                                 class="flex-1 py-3 rounded-xl text-center"
-                                :class="partiesData.role === 'seller' ? 'bg-ex-black1 dark:bg-dark-ex-white text-white' : ''"
+                                :class="partiesData.role === 'seller' ? 'bg-ex-black1 dark:bg-dark-ex-success text-white' : ''"
                                 @click="partiesData.role = 'seller'"
                             >
                                 {{ productData.transactionType === 'service' ? t('transaction.create.parties.serviceProvider') : t('transaction.create.parties.seller') }}
