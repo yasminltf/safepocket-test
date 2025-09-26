@@ -82,4 +82,42 @@ class Category extends Model
         
         return $query->orderBy('sort_order')->orderBy('name');
     }
+
+    /**
+     * Get the translations for the category
+     */
+    public function translations()
+    {
+        return $this->hasMany(CategoryTranslation::class);
+    }
+
+    /**
+     * Get the translation for a specific language
+     */
+    public function translation($languageId = null)
+    {
+        if (!$languageId) {
+            $languageId = app()->getLocale() === 'en' ? 1 : 2; // Default to English or Spanish
+        }
+        
+        return $this->hasOne(CategoryTranslation::class)->where('language_id', $languageId);
+    }
+
+    /**
+     * Get the localized name for the category
+     */
+    public function getLocalizedName($languageId = null)
+    {
+        $translation = $this->translation($languageId)->first();
+        return $translation ? $translation->name : $this->name;
+    }
+
+    /**
+     * Get the localized description for the category
+     */
+    public function getLocalizedDescription($languageId = null)
+    {
+        $translation = $this->translation($languageId)->first();
+        return $translation ? $translation->description : null;
+    }
 }

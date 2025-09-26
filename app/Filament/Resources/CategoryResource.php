@@ -135,6 +135,7 @@ class CategoryResource extends Resource
     {
         return [
             RelationManagers\ChildrenRelationManager::class,
+            RelationManagers\TranslationsRelationManager::class,
         ];
     }
 

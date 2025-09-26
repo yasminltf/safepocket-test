@@ -12,8 +12,6 @@ use App\Http\Controllers\Api\TranslationController;
 use App\Http\Controllers\Api\TourController;
 use App\Models\TimeOption;
 
-Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
-
 // Translation routes (public access)
 Route::prefix('translations')->group(function () {
     Route::get('/{locale}', [TranslationController::class, 'getTranslations'])->name('api.translations.get');
@@ -27,6 +25,7 @@ Route::middleware(['web', 'auth'])->group(function () {
         Route::delete('/{locale}/cache', [TranslationController::class, 'clearCache'])->name('api.translations.clear-cache');
     });
 
+    Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::get('/transactions', [TransactionController::class, 'apiIndex'])->name('api.transactions.index');
     Route::get('/transactions/recent-users', [TransactionController::class, 'recentUsers'])->name('transactions.recent-users');
     Route::get('/transactions/address/{role}/{partiesId}', [TransactionController::class, 'getAddresses'])->name('transactions.address');
