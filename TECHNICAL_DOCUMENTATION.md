@@ -1,0 +1,1366 @@
+# SafePocket Platform - Technical Documentation
+
+## Table of Contents
+1. [Platform Overview](#platform-overview)
+2. [Architecture](#architecture)
+3. [Core Features](#core-features)
+4. [Database Schema](#database-schema)
+5. [API Documentation](#api-documentation)
+6. [Frontend Architecture](#frontend-architecture)
+7. [Security Features](#security-features)
+8. [Payment Integration](#payment-integration)
+9. [Admin Panel](#admin-panel)
+10. [Deployment](#deployment)
+11. [Development Setup](#development-setup)
+
+## Platform Overview
+
+**SafePocket** is a secure escrow platform for buying and selling physical goods between private users. The platform acts as a neutral intermediary, holding transaction funds in escrow and only releasing them after the buyer confirms receipt of the item.
+
+### Core Value Proposition
+- **Escrow Protection**: Funds held securely until transaction completion
+- **Identity Verification**: KYC process for all users
+- **Dispute Resolution**: Neutral mediation for conflicts
+- **Multi-language Support**: 5 languages supported
+- **Mobile-First Design**: Responsive web application
+
+## Architecture
+
+### Technology Stack
+
+#### Backend
+- **Framework**: Laravel 11
+- **PHP Version**: 8.2+
+- **Database**: MySQL
+- **Queue System**: Redis/Database
+- **File Storage**: Local/S3
+- **Authentication**: Session based
+- **Admin Panel**: Filament PHP
+
+#### Frontend
+- **Framework**: Vue.js 3
+- **Build Tool**: Vite
+- **UI Framework**: Inertia.js
+- **Styling**: Tailwind CSS
+- **Icons**: Custom Icon System (in public/fonts/style.scss)
+- **State Management**: Vue Composition API
+- **Internationalization**: Vue I18n
+
+#### Infrastructure
+- **Containerization**: Docker
+- **Web Server**: Nginx
+- **Process Manager**: Worker
+- **SSL**: Let's Encrypt
+- **Monitoring**: Custom logging system
+
+### System Architecture
+
+```
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Frontend      │    │   Backend       │    │   Database      │
+│   (Vue.js)      │◄──►│   (Laravel)     │◄──►│   (MySQL)       │
+│   - Inertia.js  │    │   - API Routes  │    │   - Users       │
+│   - Tailwind    │    │   - Controllers │    │   - Transactions│
+│   - i18n        │    │   - Models      │    │   - Payments    │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+         │                       │                       │
+         │                       │                       │
+         ▼                       ▼                       ▼
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Payment       │    │   File Storage  │    │   Admin Panel   │
+│   Gateway       │    │   - Images      │    │   (Filament)    │
+│   - EveryPay    │    │   - Documents   │    │   - User Mgmt   │
+│   - Bank Trans. │    │   - Receipts    │    │   - Transactions│
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+```
+
+## Core Features
+
+### 1. User Management & Verification
+- **Registration**: Email/Google OAuth
+- **KYC Process**: Multi-stage identity verification
+- **User Levels**: Based on verification status
+- **Account Types**: Personal/Business
+- **Suspension System**: Restricted access for suspended users
+
+### 2. Transaction Management
+- **Transaction Types**: Product sales, Service provision
+- **Transaction Flow**: Create → Payment → Ship → Confirm → Complete
+- **Public/Private Transactions**: Open marketplace vs. private deals
+- **Time Management**: Configurable deadlines for each step
+- **Status Tracking**: Real-time transaction status updates
+
+### 3. Escrow System
+- **Fund Holding**: Secure escrow until completion
+- **Automatic Release**: Funds released on confirmation
+- **Refund System**: Automatic refunds on cancellation
+- **Commission Structure**: Tiered commission rates
+- **Fee Management**: Platform fees and shipping costs
+
+### 4. Payment Integration
+- **EveryPay Gateway**: Credit card payments
+- **Bank Transfers**: Direct bank integration
+- **Invoice Payments**: B2B payment method
+- **Wallet System**: Internal balance management
+- **Multi-currency**: EUR primary, expansion ready
+
+### 5. Communication System
+- **In-app Chat**: Real-time messaging
+- **File Sharing**: Document and image sharing
+- **Notifications**: Push, email, in-app alerts
+- **Support Tickets**: Customer support system
+
+### 6. Security Features
+- **Two-Factor Authentication**: SMS/Email verification
+- **PIN Protection**: Additional security layer
+- **Device Management**: Session control
+- **Geo-blocking**: Location-based restrictions
+- **Suspension Middleware**: Access control for suspended users
+
+## Transaction Logic & Rules
+
+### Transaction Status Flow
+
+#### Product Transactions
+```
+PENDING (0) → WAITING_CONFIRMATION (1) → ACCEPTED (2) → 
+SHIPPED (6) → DELIVERED (7) → COMPLETED (5)
+```
+
+#### Service Transactions
+```
+PENDING (0) → WAITING_CONFIRMATION (1) → ACCEPTED (2) → 
+IN_PROGRESS (3) → COMPLETED (4) → SUCCESSFUL (5)
+```
+
+#### Cancellation States
+- **CANCELLED_BY_SELLER (11)**: Seller cancels before confirmation
+- **CANCELLED_BY_BUYER (12)**: Buyer cancels before confirmation
+- **CANCELLED_BY_ADMIN (13)**: Admin intervention
+- **CANCELLED_BY_SYSTEM (14)**: System timeout/error
+- **REJECTED (3)**: One party rejects the transaction
+- **EXPIRED (8)**: Transaction expires due to time limits
+
+#### Dispute States
+- **DISPUTE (9)**: Transaction under dispute resolution
+- **REPORTED (15)**: Transaction reported for review
+- **REFUNDED (10)**: Funds refunded to buyer
+
+### Transaction Creation Rules
+
+#### User Eligibility
+- **KYC Required**: All users must complete identity verification
+- **Transaction Limits**: Users have maximum open transaction limits based on verification level
+- **Amount Limits**: Maximum transaction amounts based on user level
+- **Suspension Check**: Suspended users cannot create transactions
+
+#### Validation Rules
+
+##### Product Transactions
+```php
+// Required fields
+'product.transactionType' => 'required|in:product,service'
+'product.categoryId' => 'required|exists:categories,id'
+'product.title' => 'required|string|max:255'
+'product.price' => 'required|numeric|min:0.01'
+'product.condition' => 'required|in:new,used'
+'parties.role' => 'required|in:buyer,seller'
+'parties.isPublic' => 'required|boolean'
+'delivery.paymentDeadline' => 'required|string'
+'delivery.shipping.provider.id' => 'required|exists:shipping_companies,id'
+'delivery.shipping.payer' => 'required|in:buyer,seller'
+'delivery.shipping.timeToPost' => 'required|string'
+
+// Conditional fields
+'delivery.timeToConfirm' => 'required_if:parties.isPublic,false'
+'delivery.timeToJoin' => 'required_if:parties.isPublic,true'
+'delivery.address' => 'required_if:parties.isPublic,false|required_if:parties.role,buyer'
+```
+
+##### Service Transactions
+```php
+'service.startDate' => 'required|date|after_or_equal:today'
+'service.deadline' => 'required|date|after:service.startDate'
+'service.description' => 'required|string|min:10'
+```
+
+#### Business Logic Rules
+
+##### Public vs Private Transactions
+- **Public Transactions**: Open marketplace, anyone can join
+- **Private Transactions**: Invitation-only, specific buyer/seller
+- **Time Management**: Different time limits for public (timeToJoin) vs private (timeToConfirm)
+- **Address Requirements**: Public transactions by sellers don't require immediate address
+
+##### Payment Rules
+- **Escrow Required**: All funds held in escrow until completion
+- **Commission Calculation**: Tiered commission based on transaction amount
+- **Payment Deadlines**: Configurable payment time limits
+- **Refund Policy**: Automatic refunds on cancellation before shipping
+
+##### Shipping Rules
+- **Provider Selection**: Required shipping company selection
+- **Package Size**: Optional package size selection
+- **Cost Allocation**: Buyer or seller can pay shipping costs
+- **Tracking**: Required tracking number for shipped items
+
+### Transaction Controller Methods
+
+#### Core Methods
+- **`store()`**: Create new transaction with validation
+- **`show()`**: Display transaction details
+- **`update()`**: Update transaction information
+- **`confirm()`**: Confirm transaction by both parties
+- **`ship()`**: Mark product as shipped
+- **`confirmDelivery()`**: Confirm product delivery
+- **`cancel()`**: Cancel transaction
+- **`report()`**: Report transaction for review
+
+#### Payment Methods
+- **`payment()`**: Display payment options
+- **`processPayment()`**: Process payment via EveryPay
+- **`createPaymentInvoice()`**: Generate payment invoice
+- **`paymentSuccess()`**: Handle successful payment
+
+#### Service Methods
+- **`markServiceCompleted()`**: Mark service as completed
+- **`confirmServiceDelivery()`**: Confirm service delivery
+
+### Chat System Logic
+
+#### ChatController Features
+- **`apiIndex()`**: List user's chat conversations
+- **`show()`**: Display chat interface for transaction
+- **`sendMessage()`**: Send text messages
+- **`sendFiles()`**: Send file attachments
+- **`getMessages()`**: Retrieve chat history
+
+#### Chat Rules
+- **Transaction-based**: Each chat tied to specific transaction
+- **File Sharing**: Support for images and documents
+- **Message Truncation**: Long messages truncated in lists
+- **Notification System**: Real-time message notifications
+- **File Management**: Secure file storage and retrieval
+
+### Dispute System Logic
+
+#### DisputeController Features
+- **`open()`**: Open dispute for transaction
+- **`cancel()`**: Cancel open dispute
+- **`sendMessage()`**: Send dispute messages
+- **`sendFiles()`**: Send dispute evidence files
+- **`getMessages()`**: Retrieve dispute conversation
+
+#### Dispute Rules
+- **Eligibility**: Can only open dispute for active transactions
+- **Evidence Required**: Must provide evidence for dispute
+- **Admin Review**: All disputes reviewed by admin
+- **Resolution Process**: Structured dispute resolution workflow
+- **Message Templates**: Pre-defined dispute message templates
+
+### Time Management System
+
+#### Time Conversion Logic
+```php
+// Convert time strings to hours
+private function convertTimeToHours($timeString)
+{
+    // Format: "7d" = 7 days, "24h" = 24 hours
+    $match = preg_match('/^(\d+)([hd])$/', $timeString, $matches);
+    if ($match) {
+        $value = (int) $matches[1];
+        $unit = $matches[2];
+        return $unit === 'h' ? $value : $value * 24;
+    }
+    return 24; // Default to 24 hours
+}
+```
+
+#### Deadline Management
+- **Confirmation Deadlines**: Time for parties to confirm transaction
+- **Payment Deadlines**: Time to complete payment
+- **Shipping Deadlines**: Time to ship product
+- **Service Deadlines**: Time to complete service
+- **Automatic Expiration**: Transactions expire if deadlines not met
+
+### Commission & Fee Structure
+
+#### Commission Tiers
+```php
+// Based on transaction amount
+Tier 1: 0 - €100 (e.g., 3.5%)
+Tier 2: €100 - €500 (e.g., 3.0%)
+Tier 3: €500 - €1000 (e.g., 2.5%)
+Tier 4: €1000+ (e.g., 2.0%)
+```
+
+#### Fee Types
+- **Platform Commission**: Percentage of transaction value
+- **Shipping Costs**: Actual shipping provider costs
+- **Payment Processing**: EveryPay processing fees
+- **Minimum Commission**: Minimum fee regardless of amount
+
+### Notification System
+
+#### Transaction Notifications
+- **Status Changes**: Real-time status update notifications
+- **Payment Alerts**: Payment received/processed notifications
+- **Deadline Warnings**: Approaching deadline alerts
+- **Dispute Alerts**: Dispute opened/resolved notifications
+- **Chat Messages**: New message notifications
+
+#### Notification Channels
+- **In-app**: Real-time in-application notifications
+- **Email**: Email notifications for important events
+- **Push**: Mobile push notifications (if PWA enabled)
+- **SMS**: Critical alerts via SMS (if configured)
+
+## Database Schema
+
+### Core Models
+
+#### User Model
+```php
+- id, name, username, email, password
+- first_name, middle_name, last_name
+- date_of_birth, gender, nationality_id
+- user_level, user_type (personal/business)
+- company_name, registration_number, vat_number
+- legal_address, operational_address
+- country_of_incorporation, official_email
+- contact_phone, website_url, company_logo
+- two_factor_enabled, pin, pin_enabled
+- balance, email_verified_at, status
+- is_admin, suspended_at, suspension_reason
+- terms_accepted_at, terms_version
+- is_trusted_merchant, success_rate
+- total_transactions, successful_transactions
+- monthly_limit, trusted_merchant_approved_at
+- discount_percent, deletion_requested_at
+- completed_tours, locale
+```
+
+#### Transaction Model
+```php
+- id, buyer_id, seller_id, created_by_user_id
+- product_id, type, transaction_type
+- status, delivery_address, shipping_company_id
+- shipping_package_size_id, shipping_cost_on
+- shipping_time, offer_deadline, tracking_number
+- buyer_confirmed_at, seller_confirmed_at
+- confirmation_deadline, payment_deadline
+- payment_completed_at, reference_code
+- buyer_discount_percent, seller_discount_percent
+- service_start_date, service_deadline, service_details
+```
+
+#### Product Model
+```php
+- id, name, description, price, condition
+- category_id, transaction_type, product_link
+- seller_id, is_active, created_at, updated_at
+```
+
+#### WalletTransaction Model
+```php
+- id, user_id, type, amount, balance_before
+- balance_after, status, description, reference_id
+- related_transaction_id, metadata, processed_at
+```
+
+### Key Relationships
+- User hasMany Transactions (as buyer/seller)
+- Transaction belongsTo Product
+- Transaction belongsTo ShippingCompany
+- User hasMany WalletTransactions
+- User hasOne UserVerification
+- Transaction hasMany ChatMessages
+
+## API Documentation
+
+### Authentication
+All API endpoints require authentication via Laravel Sanctum.
+
+### Core Endpoints
+
+#### Transactions
+```
+GET    /api/transactions              # List user transactions
+GET    /api/transactions/{id}         # Get transaction details
+POST   /api/transactions              # Create new transaction
+POST   /api/transactions/{id}/ship    # Mark as shipped
+GET    /api/transactions/{id}/history # Transaction history
+```
+
+#### Categories
+```
+GET    /api/categories                # Get categories (localized)
+```
+
+#### Chat
+```
+GET    /api/chats                     # List user chats
+GET    /api/chat/{transactionId}/messages # Get chat messages
+```
+
+#### Support
+```
+GET    /api/support/{ticket}/messages # Get support messages
+```
+
+#### Notifications
+```
+GET    /api/notifications/unread-count # Get unread count
+POST   /api/notifications/mark-read   # Mark as read
+POST   /api/notifications/mark-all-read # Mark all as read
+```
+
+#### Wallet
+```
+GET    /api/withdrawal-requirements   # Get withdrawal requirements
+```
+
+### Response Format
+```json
+{
+  "success": true,
+  "data": {},
+  "message": "Success message"
+}
+```
+
+## Frontend Architecture
+
+### Technology Stack
+- **Vue.js 3**: Composition API with `<script setup>` syntax
+- **Inertia.js**: Server-side rendering with SPA-like experience
+- **Vite**: Fast build tool and development server
+- **Tailwind CSS**: Utility-first CSS framework
+- **Vue I18n**: Internationalization and localization
+- **Axios**: HTTP client for API requests
+- **Ziggy**: Laravel route helper for frontend
+
+### Component Structure
+```
+resources/js/
+├── Components/                    # Reusable components
+│   ├── Modals/                   # Modal components
+│   │   ├── BaseModal.vue         # Base modal wrapper
+│   │   ├── MenuModal.vue         # Mobile navigation menu
+│   │   ├── SignOutConfirmModal.vue
+│   │   └── CategoryModal.vue     # Category selection modal
+│   ├── Popups/                   # Popup components
+│   │   ├── Transaction/          # Transaction-related popups
+│   │   │   ├── TimeToJoinPopup.vue
+│   │   │   └── TimeToConfirmPopup.vue
+│   │   └── Wallet/               # Wallet-related popups
+│   ├── Forms/                    # Form components
+│   │   ├── InputField.vue
+│   │   ├── SelectField.vue
+│   │   └── FileUpload.vue
+│   ├── Layouts/                  # Layout components
+│   │   ├── AppLayout.vue         # Main app layout
+│   │   ├── ProfileLayout.vue     # Profile section layout
+│   │   └── PublicLayout.vue      # Public pages layout
+│   ├── Icon.vue                  # Custom icon component
+│   └── ToastContainer.vue        # Toast notifications
+├── Pages/                        # Page components
+│   ├── Dashboard.vue             # Main dashboard
+│   ├── Welcome.vue               # Landing page
+│   ├── Landing.vue               # Marketing landing page
+│   ├── Landing2.vue              # Alternative landing page
+│   ├── Transaction/              # Transaction pages
+│   │   ├── Index.vue             # Transaction list
+│   │   ├── Create.vue            # Transaction creation
+│   │   ├── Show.vue              # Transaction details
+│   │   └── Edit.vue              # Transaction editing
+│   ├── Wallet/                   # Wallet pages
+│   │   ├── Index.vue             # Wallet overview
+│   │   ├── Deposit.vue           # Deposit funds
+│   │   └── Withdraw.vue          # Withdraw funds
+│   ├── Profile/                  # Profile pages
+│   │   ├── Index.vue             # Profile overview
+│   │   ├── Settings.vue          # Profile settings
+│   │   ├── Security.vue          # Security settings
+│   │   └── Devices.vue           # Device management
+│   ├── Chat/                     # Chat pages
+│   │   ├── Index.vue             # Chat list
+│   │   └── Show.vue              # Chat conversation
+│   ├── Support/                  # Support pages
+│   │   ├── Index.vue             # Support tickets
+│   │   ├── Create.vue            # Create ticket
+│   │   └── Show.vue              # Ticket details
+│   ├── Auth/                     # Authentication pages
+│   │   ├── Login.vue             # Login page
+│   │   ├── Register.vue          # Registration page
+│   │   └── ForgotPassword.vue    # Password reset
+│   └── Terms/                    # Terms and conditions
+│       └── Accept.vue            # Terms acceptance
+├── Layouts/                      # Layout templates
+│   ├── AppLayout.vue             # Main application layout
+│   ├── ProfileLayout.vue         # Profile section layout
+│   └── PublicLayout.vue          # Public pages layout
+├── Services/                     # Business logic services
+│   ├── ToastService.js           # Toast notification service
+│   ├── ApiService.js             # API communication service
+│   └── AuthService.js            # Authentication service
+├── Composables/                  # Vue composables
+│   ├── useCsrfToken.js           # CSRF token management
+│   ├── usePolling.js             # Real-time polling
+│   └── useNotifications.js       # Notification handling
+├── lang/                         # Translation files
+│   ├── en.js                     # English translations
+│   ├── et.js                     # Estonian translations
+│   ├── ru.js                     # Russian translations
+│   ├── lv.js                     # Latvian translations
+│   └── lt.js                     # Lithuanian translations
+└── app.js                        # Application entry point
+```
+
+### Key Components Deep Dive
+
+#### Transaction Creation (Create.vue)
+- **Multi-step Form**: 4-step transaction creation process
+- **Dynamic Validation**: Real-time form validation
+- **File Upload**: Support for product images and documents
+- **Category Selection**: Localized category picker
+- **Time Management**: Different time settings for public/private transactions
+- **Address Management**: Dynamic address creation and selection
+- **Shipping Integration**: Shipping provider and package size selection
+
+#### Category Modal (CategoryModal.vue)
+- **Localized Categories**: Categories displayed in user's language
+- **Search Functionality**: Search through categories
+- **Hierarchical Display**: Parent categories with subcategories
+- **Transaction Type Filter**: Filter by product/service type
+- **Responsive Design**: Mobile-optimized interface
+
+#### Time Management Popups
+- **TimeToJoinPopup.vue**: For public transactions
+  - Time selection for others to join
+  - Validation (max 365 days, 24 hours)
+  - User-friendly time unit selection
+- **TimeToConfirmPopup.vue**: For private transactions
+  - Time selection for confirmation
+  - Similar validation rules
+  - Different UI messaging
+
+#### Wallet Components
+- **Index.vue**: Wallet dashboard
+  - Balance display
+  - Transaction history
+  - Quick actions (deposit/withdraw)
+- **Deposit.vue**: Deposit interface
+  - Multiple payment methods
+  - EveryPay integration
+  - Invoice generation
+- **Withdraw.vue**: Withdrawal interface
+  - Bank account selection
+  - Amount validation
+  - Withdrawal limits
+
+#### Chat System
+- **Real-time Messaging**: Live chat functionality
+- **File Sharing**: Image and document sharing
+- **Message History**: Persistent chat history
+- **Notification Badges**: Unread message indicators
+- **Transaction Context**: Chat tied to specific transactions
+
+### State Management Architecture
+
+#### Vue Composition API
+```javascript
+// Example: Transaction creation state
+const transactionData = ref({
+  product: {
+    transactionType: 'product',
+    categoryId: null,
+    title: '',
+    price: 0,
+    condition: 'new'
+  },
+  parties: {
+    role: 'buyer',
+    isPublic: false,
+    buyer: { id: null },
+    seller: { id: null }
+  },
+  delivery: {
+    address: null,
+    shipping: {
+      provider: { id: null },
+      packageSize: { id: null },
+      payer: 'buyer',
+      timeToPost: '7d'
+    },
+    timeToConfirm: null,
+    timeToJoin: null,
+    paymentDeadline: '7d'
+  }
+});
+```
+
+#### Inertia.js Integration
+- **Server-side State**: Initial page data from Laravel
+- **Client-side Navigation**: SPA-like navigation without full page reloads
+- **Form Handling**: Seamless form submission and validation
+- **Error Handling**: Server-side validation errors displayed in forms
+
+#### Local Storage Management
+```javascript
+// Language preference
+localStorage.setItem('language', 'en');
+
+// User preferences
+localStorage.setItem('user_preferences', JSON.stringify({
+  theme: 'dark',
+  notifications: true,
+  language: 'en'
+}));
+```
+
+#### Real-time Updates
+- **Polling System**: Regular API calls for updates
+- **Notification System**: Real-time notification handling
+- **Badge Updates**: Live badge counts for unread items
+- **Status Updates**: Real-time transaction status changes
+
+### Internationalization System
+
+#### Language Support
+- **5 Languages**: English, Estonian, Russian, Latvian, Lithuanian
+- **Dynamic Loading**: Languages loaded on demand
+- **Fallback System**: English as default fallback
+- **User Preference**: Stored in localStorage and user profile
+
+#### Translation Structure
+```javascript
+// Example translation structure
+export default {
+  common: {
+    home: 'Home',
+    wallet: 'Wallet',
+    transaction: 'Transaction',
+    chat: 'Chat',
+    profile: 'Profile'
+  },
+  transaction: {
+    create: {
+      title: 'Create Transaction',
+      steps: {
+        product: 'Product Details',
+        parties: 'Parties',
+        delivery: 'Delivery',
+        review: 'Review'
+      }
+    },
+    status: {
+      pending: 'Pending',
+      confirmed: 'Confirmed',
+      shipped: 'Shipped',
+      delivered: 'Delivered',
+      completed: 'Completed'
+    }
+  }
+};
+```
+
+#### Dynamic Language Switching
+```javascript
+// Language switching functionality
+const switchLanguage = async (locale) => {
+  // Update Vue I18n locale
+  i18n.global.locale.value = locale;
+  
+  // Store in localStorage
+  localStorage.setItem('language', locale);
+  
+  // Update user preference via API
+  await updateUserLanguage(locale);
+  
+  // Reload page to get localized data
+  window.location.reload();
+};
+```
+
+### UI/UX Design System
+
+#### Design Principles
+- **Mobile-First**: Responsive design starting from mobile
+- **Dark Mode**: Full dark mode support
+- **Accessibility**: WCAG compliance considerations
+- **Consistency**: Unified design language across components
+
+#### Color System
+```css
+/* Primary Colors */
+--ex-success: #22D15E;        /* Green */
+--ex-black1: #1A1A1A;         /* Dark */
+--ex-gray1: #F5F5F5;          /* Light Gray */
+--ex-gray2: #E5E5E5;          /* Medium Gray */
+
+/* Dark Mode Colors */
+--dark-ex-white: #FFFFFF;     /* White */
+--dark-ex-gray1: #2A2A2A;     /* Dark Gray */
+--dark-ex-gray2: #3A3A3A;     /* Medium Dark Gray */
+--dark-ex-black3: #CCCCCC;    /* Light Text */
+```
+
+#### Component Styling
+- **Tailwind CSS**: Utility-first approach
+- **Custom Components**: Reusable styled components
+- **Responsive Design**: Mobile, tablet, desktop breakpoints
+- **Animation**: Smooth transitions and micro-interactions
+
+#### Icon System
+- **Custom Icons**: Proprietary icon set
+- **Icon Component**: Centralized icon management
+- **SVG Optimization**: Optimized SVG icons
+- **Accessibility**: Proper ARIA labels and descriptions
+
+### Performance Optimization
+
+#### Code Splitting
+- **Route-based Splitting**: Pages loaded on demand
+- **Component Lazy Loading**: Heavy components loaded when needed
+- **Dynamic Imports**: Conditional component loading
+
+#### Asset Optimization
+- **Image Optimization**: WebP format support
+- **Bundle Splitting**: Separate vendor and app bundles
+- **Tree Shaking**: Unused code elimination
+- **Minification**: CSS and JS minification
+
+#### Caching Strategy
+- **Browser Caching**: Static assets cached
+- **API Caching**: Response caching for frequently accessed data
+- **Component Caching**: Vue component caching
+- **Translation Caching**: Language files cached
+
+### Development Workflow
+
+#### Component Development
+```javascript
+// Example component structure
+<script setup>
+import { ref, computed, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { router } from '@inertiajs/vue3';
+
+// Props and emits
+const props = defineProps({
+  show: Boolean,
+  data: Object
+});
+
+const emit = defineEmits(['close', 'save']);
+
+// Reactive data
+const formData = ref({});
+const loading = ref(false);
+
+// Computed properties
+const isValid = computed(() => {
+  return formData.value.title && formData.value.price > 0;
+});
+
+// Methods
+const handleSave = async () => {
+  loading.value = true;
+  try {
+    await saveData(formData.value);
+    emit('save', formData.value);
+    emit('close');
+  } catch (error) {
+    console.error('Save failed:', error);
+  } finally {
+    loading.value = false;
+  }
+};
+
+// Lifecycle
+onMounted(() => {
+  // Initialize component
+});
+</script>
+
+<template>
+  <BaseModal :show="show" @update:show="$emit('close')">
+    <!-- Component content -->
+  </BaseModal>
+</template>
+```
+
+#### Testing Strategy
+- **Unit Tests**: Component logic testing
+- **Integration Tests**: Component interaction testing
+- **E2E Tests**: Full user journey testing
+- **Visual Regression**: UI consistency testing
+
+#### Build Process
+```bash
+# Development
+npm run dev          # Start development server
+npm run watch        # Watch for changes
+
+# Production
+npm run build        # Build for production
+npm run preview      # Preview production build
+```
+
+### Mobile Optimization
+
+#### Progressive Web App (PWA)
+- **Service Worker**: Offline functionality
+- **Manifest**: App-like installation
+- **Push Notifications**: Real-time alerts
+- **App Shell**: Fast loading experience
+
+#### Touch Optimization
+- **Touch Targets**: Minimum 44px touch targets
+- **Swipe Gestures**: Natural mobile interactions
+- **Pull to Refresh**: Mobile-friendly refresh
+- **Bottom Navigation**: Thumb-friendly navigation
+
+#### Performance on Mobile
+- **Lazy Loading**: Images and components
+- **Optimized Images**: Responsive image sizing
+- **Reduced Bundle Size**: Mobile-specific optimizations
+- **Fast Loading**: Critical path optimization
+
+## Security Features
+
+### Authentication & Authorization
+- **Laravel Sanctum**: Token-based authentication
+- **Role-based Access**: Admin, moderator, user roles
+- **Middleware Protection**: Route-level security
+- **Session Management**: Device-based session control
+
+### User Verification (KYC)
+- **Multi-stage Process**: Phone, address, biometric verification
+- **Document Upload**: ID verification with selfie
+- **Admin Review**: Manual verification approval
+- **Trusted Merchant**: Special status for verified businesses
+
+### Data Protection
+- **Encryption**: Sensitive data encrypted at rest
+- **CSRF Protection**: Cross-site request forgery prevention
+- **XSS Protection**: Cross-site scripting prevention
+- **SQL Injection**: Parameterized queries
+
+### Access Control
+- **SuspendedUserMiddleware**: Restricts suspended users to support only
+- **Geo-blocking**: Location-based access restrictions
+- **Device Management**: Session termination capabilities
+- **Rate Limiting**: API rate limiting
+
+## Payment Integration
+
+### EveryPay Integration
+- **Credit Card Processing**: Visa, Mastercard support
+- **Webhook Handling**: Real-time payment status updates
+- **Callback Management**: Success/failure redirects
+- **Payment Tracking**: Complete payment lifecycle
+
+### Bank Transfer Support
+- **Direct Bank Integration**: Local bank connections
+- **Invoice Generation**: B2B payment invoices
+- **Manual Verification**: Admin approval for bank transfers
+
+### Wallet System
+- **Internal Balance**: User wallet management
+- **Transaction Tracking**: Complete audit trail
+- **Withdrawal System**: Bank account integration
+- **Commission Handling**: Automatic fee calculation
+
+## Admin Panel
+
+### Filament PHP Integration
+- **User Management**: Complete user administration
+- **Transaction Monitoring**: Real-time transaction oversight
+- **Category Management**: Product category administration
+- **Translation Management**: Multi-language content management
+- **Support System**: Ticket management and resolution
+
+### Admin Features
+- **Dashboard**: System overview and statistics
+- **User Verification**: KYC approval workflow
+- **Transaction Oversight**: Monitor and intervene in transactions
+- **Content Management**: Static pages and translations
+- **System Settings**: Platform configuration
+
+### Role-based Access
+- **Super Admin**: Full system access
+- **Admin**: High-level management access
+- **Moderator**: Content and user moderation
+- **Accountant**: Financial data access
+- **Support**: Customer support tools
+
+## Deployment
+
+### Docker Configuration
+- **Multi-container Setup**: Web, database, redis, nginx
+- **Development Environment**: Docker Compose for local development
+- **Production Ready**: Optimized production containers
+- **SSL Support**: Let's Encrypt integration
+
+### Environment Configuration
+- **Environment Variables**: Secure configuration management
+- **Database Migrations**: Version-controlled schema changes
+- **Asset Compilation**: Vite build process
+- **Cache Management**: Redis and file caching
+
+### Monitoring & Logging
+- **Application Logs**: Laravel logging system
+- **Error Tracking**: Custom error handling
+- **Performance Monitoring**: Response time tracking
+- **User Activity**: Audit trail maintenance
+
+## Development Setup
+
+### Prerequisites
+- Docker and Docker Compose
+- Node.js 18+
+- PHP 8.2+
+- Composer
+
+### Local Development
+```bash
+# Clone repository
+git clone <repository-url>
+cd safepocket
+
+# Start Docker containers
+docker-compose up -d
+
+# Install dependencies
+composer install
+npm install
+
+# Run migrations and seeders
+php artisan migrate --seed
+
+# Build frontend assets
+npm run dev
+
+# Access application
+http://localhost
+```
+
+### Available Commands
+```bash
+# Database operations
+php artisan migrate
+php artisan db:seed
+php artisan migrate:fresh --seed
+
+# Frontend development
+npm run dev          # Development build
+npm run build        # Production build
+npm run watch        # Watch for changes
+
+# Laravel commands
+php artisan serve    # Start development server
+php artisan tinker   # Interactive shell
+php artisan queue:work # Process background jobs
+```
+
+### Testing
+```bash
+# Run tests
+php artisan test
+
+# Run specific test
+php artisan test --filter=TransactionTest
+
+# Run with coverage
+php artisan test --coverage
+```
+
+## Custom Artisan Commands
+
+SafePocket includes several custom Artisan commands for managing the platform. These commands are essential for development, maintenance, and testing.
+
+### Translation Management Commands
+
+#### Import Translations
+```bash
+# Import all translations from JS files to database
+php artisan translations:import
+
+# Import specific locale only
+php artisan translations:import --locale=en
+
+# Clear existing translations before import
+php artisan translations:import --clear
+
+# Import specific locale and clear existing
+php artisan translations:import --locale=et --clear
+```
+
+**Purpose**: Developers can add translations to the JS files in `resources/js/lang/` directory, but these need to be imported to the database to be used by the application.
+
+**How it works**:
+1. Reads JS translation files from `resources/js/lang/`
+2. Parses JavaScript objects and converts them to valid JSON
+3. Imports translations into the `translations` table
+4. Clears translation cache for immediate availability
+5. Supports nested translation keys (e.g., `common.home`)
+
+**Translation Model**: The `Translation` model manages all translations with caching for performance:
+- **Caching**: 7-day cache for translations
+- **Active Status**: Only active translations are served
+- **Key-Value Storage**: Hierarchical key structure
+- **Locale Support**: Multiple language support
+
+
+### Category Management Commands
+
+#### Recalculate Category Sort Order
+```bash
+# Recalculate sort order for all categories
+php artisan categories:recalculate-sort-order
+
+# Recalculate for specific type only
+php artisan categories:recalculate-sort-order --type=product
+
+# Recalculate for subcategories of specific parent
+php artisan categories:recalculate-sort-order --parent=1
+
+# Dry run to see what would be changed
+php artisan categories:recalculate-sort-order --dry-run
+```
+
+**Purpose**: Maintains proper sort order for categories based on type and parent relationships.
+
+### User Management Commands
+
+#### User Verification Management
+```bash
+# Show verification status for all users
+php artisan user:verification status
+
+# Show status for specific user
+php artisan user:verification status 123
+
+# Upgrade user verification level
+php artisan user:verification upgrade 123 --level=2
+
+# Downgrade user verification level
+php artisan user:verification downgrade 123 --level=1
+
+# Approve user verification
+php artisan user:verification approve 123
+
+# Reject user verification
+php artisan user:verification reject 123
+
+# List all users with verification status
+php artisan user:verification list
+```
+
+#### Update User Statistics
+```bash
+# Update stats for all users
+php artisan users:update-stats
+
+# Update stats for specific user
+php artisan users:update-stats --user=123
+```
+
+**Purpose**: Manages user verification levels and updates transaction statistics.
+
+### Wallet Management Commands
+
+#### Add Wallet Balance
+```bash
+# Add balance to user wallet
+php artisan wallet:add-balance --user=123 --amount=100.00 --description="Test deposit"
+```
+
+#### Reset Wallet Data
+```bash
+# Reset all wallet data (with confirmation)
+php artisan wallet:reset
+
+# Force reset without confirmation
+php artisan wallet:reset --force
+```
+
+**⚠️ Warning**: The reset command permanently deletes:
+- All wallet transactions
+- All wallet invoices
+- All transaction receipts
+- All wallet-related notifications
+- Resets all user balances to 0
+
+### Transaction Management Commands
+
+#### Delete All Transactions
+```bash
+# Delete all transactions (with confirmation)
+php artisan transactions:delete-all
+
+# Force delete without confirmation
+php artisan transactions:delete-all --force
+```
+
+**⚠️ Warning**: This command permanently deletes all transaction data including:
+- All transactions
+- All wallet transactions
+- All payment details
+- All shipping data
+- All messages and disputes
+- All transaction history
+
+#### Test Transaction Status
+```bash
+# Test transaction status changes
+php artisan transaction:test-status
+```
+
+#### Migrate Transaction Deadlines
+```bash
+# Migrate existing transactions to new deadline system
+php artisan transactions:migrate-deadlines
+```
+
+### Testing Commands
+
+#### Create Test Transaction
+```bash
+# Create a test transaction
+php artisan app:create-test-transaction
+```
+
+#### Test Email Functionality
+```bash
+# Send test emails with fake transaction data
+php artisan mail:test
+
+# Test invoice email with PDF attachments
+php artisan test:invoice-email
+
+# Test PDF generation for invoices
+php artisan test:invoice-pdf
+```
+
+#### Test Push Notifications
+```bash
+# Send test push notification to specific user
+php artisan push:test --user=123
+
+# Send test Firebase notification
+php artisan firebase:send-test-notification --user-id=123
+
+# Send to all users with FCM tokens
+php artisan firebase:send-test-notification --all
+
+# Send custom notification
+php artisan firebase:send-test-notification --title="Test" --body="Test message"
+```
+
+#### Test Notifications
+```bash
+# Send all notification types to specific user
+php artisan notifications:send-all --user=123
+```
+
+### Firebase Setup Commands
+
+#### Setup Firebase Service Account
+```bash
+# Setup Firebase service account for push notifications
+php artisan firebase:setup-service-account
+
+# Provide JSON content directly
+php artisan firebase:setup-service-account --json='{"type":"service_account",...}'
+
+# Provide file path
+php artisan firebase:setup-service-account --file=/path/to/service-account.json
+```
+
+### Device Management Commands
+
+#### Cleanup Duplicate Devices
+```bash
+# Clean up duplicate devices for all users
+php artisan devices:cleanup-duplicates
+
+# Clean up for specific user
+php artisan devices:cleanup-duplicates --user=123
+```
+
+### Tour Management Commands
+
+#### Reset User Tours
+```bash
+# Reset onboarding tours for all users
+php artisan tour:reset
+
+# Reset for specific user
+php artisan tour:reset --user=123
+```
+
+### Development Commands
+
+#### Create Filament User
+```bash
+# Create new Filament admin user
+php artisan make:filament-user
+```
+
+#### Create Test Classes
+```bash
+# Create new test class
+php artisan make:test TransactionTest
+
+# Create Pest test
+php artisan pest:test TransactionTest
+```
+
+### Command Usage Examples
+
+#### Translation Workflow
+```bash
+# 1. Developer adds translations to JS files
+# Edit resources/js/lang/en.js, et.js, etc.
+
+# 2. Import translations to database
+php artisan translations:import
+
+# 3. Clear cache if needed
+php artisan cache:clear
+```
+
+#### Category Management Workflow
+```bash
+# 1. Add new categories via admin panel or seeder
+# 2. Recalculate sort order
+php artisan categories:recalculate-sort-order
+
+# 3. Verify changes with dry run
+php artisan categories:recalculate-sort-order --dry-run
+```
+
+#### User Management Workflow
+```bash
+# 1. Check user verification status
+php artisan user:verification status 123
+
+# 2. Approve verification if needed
+php artisan user:verification approve 123
+
+# 3. Update user statistics
+php artisan users:update-stats --user=123
+```
+
+#### Testing Workflow
+```bash
+# 1. Create test transaction
+php artisan app:create-test-transaction
+
+# 2. Test email functionality
+php artisan mail:test
+
+# 3. Test push notifications
+php artisan push:test --user=123
+
+# 4. Run full test suite
+php artisan test
+```
+
+### Command Safety Features
+
+#### Confirmation Prompts
+Many destructive commands include confirmation prompts:
+- `wallet:reset`
+- `transactions:delete-all`
+
+#### Force Flags
+Use `--force` flag to skip confirmations (use with caution):
+```bash
+php artisan wallet:reset --force
+php artisan transactions:delete-all --force
+```
+
+#### Dry Run Mode
+Some commands support dry run to preview changes:
+```bash
+php artisan categories:recalculate-sort-order --dry-run
+```
+
+### Command Monitoring
+
+#### Logging
+All commands log their activities to Laravel's log system:
+- Check `storage/logs/laravel.log` for command execution logs
+- Commands include timestamps and detailed output
+
+#### Error Handling
+Commands include comprehensive error handling:
+- Database transaction rollback on errors
+- Detailed error messages
+- Proper exit codes for scripting
+
+### Integration with CI/CD
+
+These commands can be integrated into deployment pipelines:
+
+```bash
+# Deployment script example
+#!/bin/bash
+php artisan migrate --force
+php artisan translations:import
+php artisan categories:recalculate-sort-order
+php artisan cache:clear
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+## Additional Features
+
+### Multi-language Support
+- **Dynamic Language Switching**: Real-time language changes
+- **Category Localization**: Product categories in user's language
+- **Admin Translation Management**: Easy translation updates
+- **Fallback System**: Graceful degradation for missing translations
+
+### Mobile Optimization
+- **Responsive Design**: Mobile-first approach
+- **Touch-friendly Interface**: Optimized for touch devices
+- **Progressive Web App**: PWA capabilities
+- **Offline Support**: Basic offline functionality
+
+### Performance Optimization
+- **Lazy Loading**: Component and image lazy loading
+- **Caching Strategy**: Multi-level caching system
+- **Asset Optimization**: Minified and compressed assets
+- **Database Optimization**: Efficient queries and indexing
+
+### Scalability Considerations
+- **Microservices Ready**: Modular architecture
+- **Queue System**: Background job processing
+- **Horizontal Scaling**: Load balancer ready
+- **Database Sharding**: Prepared for data partitioning
+
+---
+
+## Support & Maintenance
+
+### Documentation Updates
+This documentation should be updated with each major feature release or architectural change.
+
+### Version Control
+- **Git Flow**: Feature branch workflow
+- **Semantic Versioning**: Version numbering system
+- **Release Notes**: Detailed change documentation
+
+### Monitoring
+- **Health Checks**: System status monitoring
+- **Performance Metrics**: Response time and throughput
+- **Error Rates**: Application error tracking
+- **User Analytics**: Usage pattern analysis
+
+For technical support or questions about this documentation, please contact the development team.
