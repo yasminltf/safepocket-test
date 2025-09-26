@@ -1296,6 +1296,14 @@ export default {
             maxHoursError: "You cannot enter more than 24 hours. Please use days for longer periods.",
             validationError: "Validation Error"
         },
+        timeToJoinPopup: {
+            title: "Time To Join",
+            subtitle: "Please Select The Time Left For Others To Join This Transaction.",
+            selectTime: "Select Time",
+            done: "Done",
+            maxHoursError: "You cannot enter more than 24 hours. Please use days for longer periods.",
+            validationError: "Validation Error"
+        },
         paymentDeadlinePopup: {
             title: "Payment Deadline",
             subtitle: "Please Select The Time Buyer Has To Pay.",
@@ -1459,6 +1467,8 @@ export default {
                 shippingDescription: "Please Specify The Shipping Provider.",
                 timeToConfirm: "Time Left To Confirm Invitation",
                 timeToConfirmDescription: "Please Specify The Time Left To Confirm.",
+                timeToJoin: "Time To Join",
+                timeToJoinDescription: "Please Specify The Time Left For Others To Join.",
                 paymentDeadline: "Payment Deadline",
                 paymentDeadlineDescription: "Please Specify The Time Buyer Has To Pay.",
                 servicePaymentDeadline: "Service Payment Deadline",

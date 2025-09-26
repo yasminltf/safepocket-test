@@ -1236,6 +1236,14 @@ export default {
             maxHoursError: "You cannot enter more than 24 hours. Please use days for longer periods.",
             validationError: "Validation Error"
         },
+        timeToJoinPopup: {
+            title: "Time To Join",
+            subtitle: "Please Select The Time Left For Others To Join This Transaction.",
+            selectTime: "Select Time",
+            done: "Done",
+            maxHoursError: "You cannot enter more than 24 hours. Please use days for longer periods.",
+            validationError: "Validation Error"
+        },
         paymentDeadlinePopup: {
             title: "Payment Deadline",
             subtitle: "Please Select The Time Buyer Has To Pay.",
@@ -1377,6 +1385,8 @@ export default {
                 shippingDescription: "Palun täpsustage saatmisteenuse pakkuja.",
                 timeToConfirm: "Kutse kinnitamiseks jäänud aeg",
                 timeToConfirmDescription: "Palun täpsustage kinnitamiseks jäänud aeg.",
+                timeToJoin: "Liitumiseks jäänud aeg",
+                timeToJoinDescription: "Palun täpsustage aeg, mis on teistel liitumiseks jäänud.",
                 paymentDeadline: "Maksetähtaeg",
                 paymentDeadlineDescription: "Palun täpsustage aeg, mis ostjal on maksmiseks.",
                 shippingDeadline: "Saatmise tähtaeg",

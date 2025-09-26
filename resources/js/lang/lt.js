@@ -1233,6 +1233,14 @@ export default {
             maxHoursError: "Negalite įvesti daugiau nei 24 valandų. Ilgesniems laikotarpiams naudokite dienas.",
             validationError: "Patvirtinimo klaida"
         },
+        timeToJoinPopup: {
+            title: "Laikas prisijungti",
+            subtitle: "Prašome pasirinkti likusį laiką, kad kiti galėtų prisijungti prie šio sandorio.",
+            selectTime: "Pasirinkti laiką",
+            done: "Atlikta",
+            maxHoursError: "Negalite įvesti daugiau nei 24 valandų. Ilgesniems laikotarpiams naudokite dienas.",
+            validationError: "Patvirtinimo klaida"
+        },
         paymentDeadlinePopup: {
             title: "Mokėjimo terminas",
             subtitle: "Prašome pasirinkti laiką, per kurį pirkėjas turi sumokėti.",
@@ -1341,6 +1349,8 @@ export default {
                 shippingDescription: "Prašome nurodyti siuntimo tiekėją.",
                 timeToConfirm: "Likęs laikas patvirtinti kvietimą",
                 timeToConfirmDescription: "Prašome nurodyti likusį laiką patvirtinti.",
+                timeToJoin: "Laikas prisijungti",
+                timeToJoinDescription: "Prašome nurodyti likusį laiką, kad kiti galėtų prisijungti.",
                 paymentDeadline: "Mokėjimo terminas",
                 paymentDeadlineDescription: "Prašome nurodyti laiką, per kurį pirkėjas turi sumokėti.",
                 shippingDeadline: "Siuntimo terminas",

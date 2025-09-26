@@ -203,6 +203,7 @@ class TransactionController extends Controller
                     'delivery.shipping.payer' => 'required|in:buyer,seller',
                     'delivery.shipping.timeToPost' => 'required|string',
                     'delivery.timeToConfirm' => 'nullable|string', // Made optional for public transactions
+                    'delivery.timeToJoin' => 'nullable|string', // For public transactions
                     'delivery.description' => 'nullable|string',
                 ]);
             } else {
@@ -226,6 +227,16 @@ class TransactionController extends Controller
                     }
                     return back()->withErrors([
                         'general' => 'Time to confirm is required for private transactions.'
+                    ]);
+                }
+
+                // timeToJoin is required for public product transactions
+                if ($validated['parties']['isPublic'] && empty($validated['delivery']['timeToJoin'])) {
+                    if ($request->expectsJson()) {
+                        return response()->json(['success' => false, 'message' => 'Time to join is required for public transactions.'], 422);
+                    }
+                    return back()->withErrors([
+                        'general' => 'Time to join is required for public transactions.'
                     ]);
                 }
 
@@ -328,10 +339,10 @@ class TransactionController extends Controller
             if ($transactionType === 'product') {
                 $timeToPostHours = $this->convertTimeToHours($validated['delivery']['shipping']['timeToPost']);
 
-                // For public transactions, hardcode confirmation deadline to 1 week (168 hours)
+                // For public transactions, use timeToJoin for confirmation deadline
                 if ($validated['parties']['isPublic']) {
-                    $timeToConfirmHours = 168; // 1 week = 7 days * 24 hours
-                    Log::info('Using hardcoded 1 week confirmation deadline for public transaction');
+                    $timeToConfirmHours = $this->convertTimeToHours($validated['delivery']['timeToJoin']);
+                    Log::info('Using user-provided time to join for public transaction: ' . $validated['delivery']['timeToJoin']);
                 } else {
                     $timeToConfirmHours = $this->convertTimeToHours($validated['delivery']['timeToConfirm']);
                 }
@@ -451,7 +462,7 @@ class TransactionController extends Controller
 
             // Add confirmation deadline
             if ($validated['parties']['isPublic']) {
-                $deadlineData['confirmation'] = '168h'; // 1 week for public transactions
+                $deadlineData['confirmation'] = $validated['delivery']['timeToJoin']; // 1 week for public transactions
             } else {
                 if ($transactionType === 'product') {
                     $deadlineData['confirmation'] = $validated['delivery']['timeToConfirm'];

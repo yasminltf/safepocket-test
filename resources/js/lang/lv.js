@@ -1232,6 +1232,14 @@ export default {
             maxHoursError: "Nevarat ievadīt vairāk par 24 stundām. Lūdzu, izmantojiet dienas ilgākiem periodiem.",
             validationError: "Validācijas kļūda"
         },
+        timeToJoinPopup: {
+            title: "Laiks pievienoties",
+            subtitle: "Lūdzu, izvēlieties atlikušo laiku, lai citi var pievienoties šim darījumam.",
+            selectTime: "Izvēlēties laiku",
+            done: "Gatavs",
+            maxHoursError: "Nevarat ievadīt vairāk par 24 stundām. Lūdzu, izmantojiet dienas ilgākiem periodiem.",
+            validationError: "Validācijas kļūda"
+        },
         paymentDeadlinePopup: {
             title: "Maksājuma termiņš",
             subtitle: "Lūdzu, izvēlieties laiku, cik pircējam ir laika samaksāt.",
@@ -1340,6 +1348,8 @@ export default {
                 shippingDescription: "Lūdzu, norādiet piegādes pakalpojumu sniedzēju.",
                 timeToConfirm: "Atlikušais laiks uzaicinājuma apstiprināšanai",
                 timeToConfirmDescription: "Lūdzu, norādiet atlikušo laiku apstiprināšanai.",
+                timeToJoin: "Laiks pievienoties",
+                timeToJoinDescription: "Lūdzu, norādiet atlikušo laiku, lai citi var pievienoties.",
                 paymentDeadline: "Maksājuma termiņš",
                 paymentDeadlineDescription: "Lūdzu, norādiet laiku, cik pircējam ir laika samaksāt.",
                 shippingDeadline: "Piegādes termiņš",

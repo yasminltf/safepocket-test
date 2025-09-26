@@ -9,6 +9,7 @@ import ProfileLayoutWithTabs from '@/Layouts/ProfileLayoutWithTabs.vue';
 import DeliveryAddressPopup from '@/Components/Popups/Transaction/DeliveryAddressPopup.vue';
 import ShippingPopup from '@/Components/Popups/Transaction/ShippingPopup.vue';
 import TimeToConfirmPopup from '@/Components/Popups/Transaction/TimeToConfirmPopup.vue';
+import TimeToJoinPopup from '@/Components/Popups/Transaction/TimeToJoinPopup.vue';
 import PaymentDeadlinePopup from '@/Components/Popups/Transaction/PaymentDeadlinePopup.vue';
 import DescriptionPopup from '@/Components/Popups/Transaction/DescriptionPopup.vue';
 import ServiceStartDatePopup from '@/Components/Popups/Transaction/ServiceStartDatePopup.vue';
@@ -76,6 +77,7 @@ const deliveryData = ref({
         cost: 0
     },
     timeToConfirm: props.form_data?.timeToConfirm ?? null,
+    timeToJoin: props.form_data?.timeToJoin ?? null,
     paymentDeadline: props.form_data?.paymentDeadline ?? null,
     description: props.form_data?.description ?? '',
     files: []
@@ -208,6 +210,11 @@ const validateDeliveryStep = () => {
         errors.timeToConfirm = true;
     }
 
+    // For public transactions, require timeToJoin
+    if (partiesData.value.isPublic && !deliveryData.value.timeToJoin) {
+        errors.timeToJoin = true;
+    }
+
     // Payment deadline is required for both buyer and seller
     if (!deliveryData.value.paymentDeadline) {
         errors.paymentDeadline = true;
@@ -262,10 +269,13 @@ const canProceed = computed(() => {
             const addressRequired = !(partiesData.value.isPublic && partiesData.value.role === 'seller');
             // For public transactions, don't require timeToConfirm (hardcoded to 1 week in backend)
             const timeToConfirmRequired = !partiesData.value.isPublic;
+            // For public transactions, require timeToJoin
+            const timeToJoinRequired = partiesData.value.isPublic;
 
             const baseRequirements = (addressRequired ? deliveryData.value.address : true) &&
                                    deliveryData.value.shipping.provider &&
-                                   (timeToConfirmRequired ? deliveryData.value.timeToConfirm : true);
+                                   (timeToConfirmRequired ? deliveryData.value.timeToConfirm : true) &&
+                                   (timeToJoinRequired ? deliveryData.value.timeToJoin : true);
 
             // Payment deadline is required for both buyer and seller
             return baseRequirements && deliveryData.value.paymentDeadline;
@@ -502,6 +512,7 @@ const showDescriptionModal = ref(false);
 const showDeliveryAddressPopup = ref(false);
 const showShippingPopup = ref(false);
 const showTimeToConfirmPopup = ref(false);
+const showTimeToJoinPopup = ref(false);
 const showPaymentDeadlinePopup = ref(false);
 const showDescriptionPopup = ref(false);
 
@@ -534,6 +545,10 @@ const handleAddressSelect = (data) => {
 
 const handleTimeToConfirmSelect = (data) => {
     deliveryData.value.timeToConfirm = data.timeToConfirm;
+};
+
+const handleTimeToJoinSelect = (data) => {
+    deliveryData.value.timeToJoin = data.timeToJoin;
 };
 
 const handlePaymentDeadlineSelect = (data) => {
@@ -713,6 +728,12 @@ watch(() => deliveryData.value.shipping.provider, (newValue) => {
 watch(() => deliveryData.value.timeToConfirm, (newValue) => {
     if (newValue && validationErrors.value.delivery.timeToConfirm) {
         delete validationErrors.value.delivery.timeToConfirm;
+    }
+});
+
+watch(() => deliveryData.value.timeToJoin, (newValue) => {
+    if (newValue && validationErrors.value.delivery.timeToJoin) {
+        delete validationErrors.value.delivery.timeToJoin;
     }
 });
 
@@ -1177,6 +1198,28 @@ watch(() => serviceData.value.description, (newValue) => {
                         </div>
                     </div>
 
+                    <!-- Show time to join for public transactions -->
+                    <div v-if="partiesData.isPublic"
+                         data-tour="delivery-time-to-join"
+                         class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                         :class="validationErrors.delivery.timeToJoin ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
+                         @click="showTimeToJoinPopup = true">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <Icon name="clock" size="2xl" class="text-gray-400" />
+                                <div>
+                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.timeToJoin') }}</div>
+                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
+                                        {{ deliveryData.timeToJoin ? deliveryData.timeToJoin : t('transaction.create.delivery.timeToJoinDescription') }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div :class="deliveryData.timeToJoin ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray3'">
+                                <Icon name="Tick-Square" size="2xl" />
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Payment Deadline - Available for both buyer and seller -->
                     <div data-tour="delivery-payment-deadline" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
                          :class="validationErrors.delivery.paymentDeadline ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
@@ -1382,6 +1425,13 @@ watch(() => serviceData.value.description, (newValue) => {
         :initial-data="{ timeToConfirm: deliveryData.timeToConfirm }"
         @close="showTimeToConfirmPopup = false"
         @save="handleTimeToConfirmSelect"
+    />
+
+    <TimeToJoinPopup
+        :show="showTimeToJoinPopup"
+        :initial-data="{ timeToJoin: deliveryData.timeToJoin }"
+        @close="showTimeToJoinPopup = false"
+        @save="handleTimeToJoinSelect"
     />
 
     <PaymentDeadlinePopup
