@@ -18,7 +18,7 @@ Route::prefix('translations')->group(function () {
     Route::get('/{locale}/{key}', [TranslationController::class, 'getTranslation'])->name('api.translations.get.key');
 });
 
-Route::middleware(['web', 'auth'])->group(function () {
+Route::middleware(['web', 'auth', 'suspended'])->group(function () {
     // Translation management routes (authenticated)
     Route::prefix('translations')->group(function () {
         Route::put('/{locale}/{key}', [TranslationController::class, 'updateTranslation'])->name('api.translations.update');

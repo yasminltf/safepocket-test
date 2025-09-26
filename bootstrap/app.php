@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\AddNotificationCount::class,
             \App\Http\Middleware\CaptureIntendedUrl::class,
             \App\Http\Middleware\CheckDeviceStatus::class,
+            \App\Http\Middleware\SuspendedUserMiddleware::class,
         ]);
 
         // Register custom middleware aliases
@@ -26,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'verification.level' => \App\Http\Middleware\CheckVerificationLevel::class,
             'terms.accepted' => \App\Http\Middleware\CheckTermsAccepted::class,
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'suspended' => \App\Http\Middleware\SuspendedUserMiddleware::class,
         ]);
 
         $middleware->trustProxies(at: '172.19.0.0/16');

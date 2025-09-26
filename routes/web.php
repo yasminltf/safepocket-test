@@ -99,7 +99,7 @@ Route::get('/csrf-token', function () {
     return response()->json(['token' => csrf_token()]);
 })->name('csrf.token');
 
-Route::middleware(['auth', 'terms.accepted'])->group(function () {
+Route::middleware(['auth', 'terms.accepted', 'suspended'])->group(function () {
     // Main routes
     Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');
 
@@ -406,7 +406,7 @@ Route::get('/admin-files/{filename}', function ($filename) {
         'Content-Type' => $contentType,
         'Content-Disposition' => 'inline; filename="' . basename($filename) . '"'
     ]);
-})->where('filename', '.*')->name('admin.files.serve');
+})->where('filename', '.*')->name('admin.files.serve')->middleware('admin');
 
 
 
@@ -415,7 +415,7 @@ Route::get('/offline', function () {
 });
 
 Route::get('/admin/files/preview', [PrivateFileController::class, 'show'])
-    ->middleware(['auth'])
+    ->middleware(['auth', 'admin'])
     ->name('admin.files.preview');
 
 Route::get('/landing/transaction/create', [TransactionController::class, 'createFromLanding'])
