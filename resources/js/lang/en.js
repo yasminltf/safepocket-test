@@ -2468,11 +2468,27 @@ export default {
             cannotTransact: "You cannot create or participate in transactions",
             balanceSecure: "Your account balance remains secure",
             noNotifications: "You will not receive platform notifications",
+            walletBalance: "Your Current Wallet Balance",
             appealInstructions: "If you believe this suspension was made in error, or if you would like to appeal this decision, please contact our support team immediately.",
             appreciation: "We take account security and platform integrity seriously, and we appreciate your understanding.",
             reason: "Reason",
             suspendedAt: "Suspended at",
             contactSupport: "Please contact our support team for more information."
+        },
+        userUnsuspended: {
+            subject: "Account Restored - SafePocket",
+            title: "Account Restored",
+            greeting: "Hi :name,",
+            goodNews: "Good News",
+            accountRestored: "Your SafePocket account has been restored and you can now access the platform again.",
+            message: "We are pleased to inform you that your SafePocket account has been unsuspended and you can now log in and use all platform features.",
+            walletBalance: "Your Current Wallet Balance",
+            whatYouCanDo: "What you can do now",
+            canLogin: "You can log in to your account",
+            canTransact: "You can create and participate in transactions",
+            canWithdraw: "You can withdraw funds from your wallet",
+            fullAccess: "You have full access to all platform features",
+            thankYou: "Thank you for your patience during this process. We appreciate your understanding and look forward to serving you again."
         },
         walletInvoice: {
             subject: "Wallet Deposit Invoice - SafePocket",

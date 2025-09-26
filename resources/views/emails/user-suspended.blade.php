@@ -87,6 +87,11 @@
             <li>@trans('emails.userSuspended.noNotifications')</li>
         </ul>
         
+        <div class="reason-box" style="background-color: #f0f9ff; border-left-color: #0ea5e9;">
+            <strong>@trans('emails.userSuspended.walletBalance'):</strong><br>
+            <span style="font-size: 18px; font-weight: bold; color: #0ea5e9;">€{{ number_format($walletBalance, 2) }}</span>
+        </div>
+        
         <p>@trans('emails.userSuspended.appealInstructions')</p>
         
         <p>@trans('emails.userSuspended.appreciation')</p>

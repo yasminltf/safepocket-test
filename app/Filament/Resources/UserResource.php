@@ -24,6 +24,8 @@ use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\TextInput;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\DiscountCodeNotificationMail;
+use App\Mail\UserSuspendedMail;
+use App\Mail\UserUnsuspendedMail;
 use App\Models\DiscountCode;
 use Filament\Notifications\Notification;
 use Illuminate\Database\Eloquent\Collection;
@@ -561,11 +563,25 @@ class UserResource extends Resource
                         ->action(function ($record, array $data) {
                             $record->suspend($data['reason']);
 
-                            \Filament\Notifications\Notification::make()
-                                ->title('User Suspended')
-                                ->body('User has been suspended and notification email sent.')
-                                ->success()
-                                ->send();
+                            // Send email notification to user
+                            try {
+                                // Set the user's locale for the email
+                                app()->setLocale($record->locale ?? 'en');
+                                
+                                Mail::to($record->email)->send(new UserSuspendedMail($record, $data['reason']));
+                                
+                                \Filament\Notifications\Notification::make()
+                                    ->title('User Suspended')
+                                    ->body('User has been suspended and notification email sent.')
+                                    ->success()
+                                    ->send();
+                            } catch (\Exception $e) {
+                                \Filament\Notifications\Notification::make()
+                                    ->title('User Suspended')
+                                    ->body('User has been suspended but email notification failed: ' . $e->getMessage())
+                                    ->warning()
+                                    ->send();
+                            }
                         }),
 
                     Action::make('unsuspend')
@@ -580,11 +596,25 @@ class UserResource extends Resource
                         ->action(function ($record) {
                             $record->unsuspend();
 
-                            \Filament\Notifications\Notification::make()
-                                ->title('User Unsuspended')
-                                ->body('User has been unsuspended and can now log in again.')
-                                ->success()
-                                ->send();
+                            // Send email notification to user
+                            try {
+                                // Set the user's locale for the email
+                                app()->setLocale($record->locale ?? 'en');
+                                
+                                Mail::to($record->email)->send(new UserUnsuspendedMail($record));
+                                
+                                \Filament\Notifications\Notification::make()
+                                    ->title('User Unsuspended')
+                                    ->body('User has been unsuspended and notification email sent.')
+                                    ->success()
+                                    ->send();
+                            } catch (\Exception $e) {
+                                \Filament\Notifications\Notification::make()
+                                    ->title('User Unsuspended')
+                                    ->body('User has been unsuspended but email notification failed: ' . $e->getMessage())
+                                    ->warning()
+                                    ->send();
+                            }
                         }),
                 ])
             ])

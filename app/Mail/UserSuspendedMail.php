@@ -42,6 +42,7 @@ class UserSuspendedMail extends Mailable
             with: [
                 'user' => $this->user,
                 'reason' => $this->reason,
+                'walletBalance' => $this->user->balance,
             ],
         );
     }
