@@ -24,15 +24,15 @@ class LandingPage extends Page implements HasForms
 {
     use InteractsWithForms;
 
-    protected static ?string $navigationIcon = 'heroicon-o-document-text';
+    protected static ?string $navigationIcon  = 'heroicon-o-document-text';
     protected static ?string $navigationGroup = 'Settings';
-    protected static string $view = 'filament.pages.manage-landing-page';
+    protected static string  $view            = 'filament.pages.manage-landing-page';
 
-    public ?array $data = [];
+    public ?array                        $data     = [];
     protected static ?LandingPageSetting $settings = null;
-    public Collection $languages;
+    public Collection                    $languages;
 
-    public function getTitle(): string | Htmlable
+    public function getTitle(): string|Htmlable
     {
         return 'Manage Landing Page';
     }
@@ -77,11 +77,9 @@ class LandingPage extends Page implements HasForms
         $newData = $this->form->getState();
 
         // 3. This recursive function merges the new data onto the original data.
-        $deepMerge = function ($original, $new) use (&$deepMerge)
-        {
+        $deepMerge = function ($original, $new) use (&$deepMerge) {
             // Guard against data type corruption from the database.
-            if (!is_array($original))
-            {
+            if (!is_array($original)) {
                 // If the original data isn't an array (e.g., a string), it cannot be merged into.
                 // The new data should win completely to "heal" the data structure.
                 return $new;
@@ -89,25 +87,19 @@ class LandingPage extends Page implements HasForms
 
             // If the new data is not an array, it's a final value (like a string or null)
             // and should replace the original.
-            if (!is_array($new))
-            {
+            if (!is_array($new)) {
                 return $new;
             }
 
-            $merged = $original;
+            $merged   = $original;
             $fileKeys = ['icon', 'file'];
 
-            foreach ($new as $key => $newValue)
-            {
+            foreach ($new as $key => $newValue) {
                 // If the key exists in both and is an array, we recurse.
-                if (isset($original[$key]) && is_array($original[$key]) && is_array($newValue))
-                {
+                if (isset($original[$key]) && is_array($original[$key]) && is_array($newValue)) {
                     $merged[$key] = $deepMerge($original[$key], $newValue);
-                }
-
-                // This is the condition for all non-array fields.
-                elseif (!in_array($key, $fileKeys) || $newValue !== null)
-                {
+                } // This is the condition for all non-array fields.
+                elseif (!in_array($key, $fileKeys) || $newValue !== null) {
                     $merged[$key] = $newValue;
                 }
             }
@@ -116,8 +108,7 @@ class LandingPage extends Page implements HasForms
             // If the original was a numerically indexed array (a repeater),
             // ensure the merged result doesn't contain more items than the new data.
             // This prunes deleted items that were left over from the original.
-            if (array_keys($original) === range(0, count($original) - 1))
-            {
+            if (array_keys($original) === range(0, count($original) - 1)) {
                 $merged = array_intersect_key($merged, $new);
             }
 
@@ -142,8 +133,7 @@ class LandingPage extends Page implements HasForms
         $placeholder = 'Enter value';
 
         $inputs = [];
-        foreach ($this->languages as $language)
-        {
+        foreach ($this->languages as $language) {
             $inputs[] = TextInput::make("{$name}.{$language->key}")
                 ->label("{$label} ({$language->key})")
                 ->placeholder($placeholder)
@@ -158,8 +148,7 @@ class LandingPage extends Page implements HasForms
         $placeholder = 'Enter value';
 
         $inputs = [];
-        foreach ($this->languages as $language)
-        {
+        foreach ($this->languages as $language) {
             $inputs[] = Textarea::make("{$name}.{$language->key}")
                 ->label("{$label} ({$language->key})")
                 ->placeholder($placeholder)
@@ -186,7 +175,7 @@ class LandingPage extends Page implements HasForms
                     $this->getTranslatableTextInput('title', 'Slide Title'),
                     $this->getTranslatableTextarea('description', 'Slide Description'),
                 ])->grid(1)->collapsible()->cloneable()
-                ->itemLabel(fn (array $state): ?string => $state['title']['en'] ?? null),
+                ->itemLabel(fn(array $state): ?string => $state['title']['en'] ?? null),
         ];
     }
 
@@ -197,12 +186,11 @@ class LandingPage extends Page implements HasForms
             $this->getTranslatableTextarea('transaction_section.section_description', 'Section Description'),
             Fieldset::make('Content Boxes')->schema([
                 Grid::make(5)->schema(
-                    collect(range(0, 4))->map(fn (int $i) =>
-                        Fieldset::make('Box ' . ($i + 1))->schema([
-                            FileUpload::make("transaction_section.boxes.{$i}.icon")->label('Icon')->image()->disk('public')->live(onBlur: true),
-                            $this->getTranslatableTextInput("transaction_section.boxes.{$i}.title", 'Title'),
-                            $this->getTranslatableTextarea("transaction_section.boxes.{$i}.description", 'Description'),
-                        ])
+                    collect(range(0, 4))->map(fn(int $i) => Fieldset::make('Box ' . ($i + 1))->schema([
+                        FileUpload::make("transaction_section.boxes.{$i}.icon")->label('Icon')->image()->disk('public')->live(onBlur: true),
+                        $this->getTranslatableTextInput("transaction_section.boxes.{$i}.title", 'Title'),
+                        $this->getTranslatableTextarea("transaction_section.boxes.{$i}.description", 'Description'),
+                    ])
                     )->all()
                 )
             ]),
@@ -270,7 +258,10 @@ class LandingPage extends Page implements HasForms
             $this->getTranslatableTextInput('faq_section.faq.subtitle', 'SubTitle'),
             Grid::make(2)->schema([
                 Fieldset::make('Main Card')->schema([
-                    FileUpload::make('faq_section.main_card.file')->label('Image/Video File')->disk('public')->live(onBlur: true),
+                    FileUpload::make('faq_section.main_card.file')->label('Image/Video File')
+                        ->acceptedFileTypes(['image/*', 'video/*'])
+                        ->disk('public')
+                        ->live(onBlur: true),
                     $this->getTranslatableTextInput('faq_section.main_card.title', 'Title'),
                     $this->getTranslatableTextarea('faq_section.main_card.description', 'Description'),
                 ]),
@@ -278,7 +269,7 @@ class LandingPage extends Page implements HasForms
                     $this->getTranslatableTextInput('question', 'Question'),
                     $this->getTranslatableTextarea('answer', 'Answer'),
                 ])->collapsible()->cloneable()
-                    ->itemLabel(fn (array $state): ?string => Str::words($state['question']['en'], 7) ?? null),
+                    ->itemLabel(fn(array $state): ?string => Str::words($state['question']['en'], 7) ?? null),
             ])
         ];
     }
@@ -297,7 +288,7 @@ class LandingPage extends Page implements HasForms
                 FileUpload::make('icon')->label('Platform Icon')->disk('public')->live(onBlur: true),
                 TextInput::make('link')->label('Full URL')->url()->live(onBlur: true),
             ])->grid(2)->collapsible()->cloneable()
-                ->itemLabel(fn (array $state): ?string => $state['link'] ?? null),
+                ->itemLabel(fn(array $state): ?string => $state['link'] ?? null),
         ];
     }
 
