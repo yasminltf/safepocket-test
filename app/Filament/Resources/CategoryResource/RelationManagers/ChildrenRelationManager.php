@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\CategoryResource\RelationManagers;
 
+use App\Filament\Resources\CategoryResource;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -13,6 +14,12 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class ChildrenRelationManager extends RelationManager
 {
     protected static string $relationship = 'children';
+
+    public static function canViewForRecord($ownerRecord, string $pageClass): bool
+    {
+        // Only show children relation manager for main categories (no parent)
+        return $ownerRecord && is_null($ownerRecord->parent_id);
+    }
 
     public function form(Form $form): Form
     {
@@ -99,7 +106,11 @@ class ChildrenRelationManager extends RelationManager
                 Tables\Actions\CreateAction::make(),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\Action::make('edit')
+                    ->label('Edit')
+                    ->icon('heroicon-o-pencil')
+                    ->color('primary')
+                    ->url(fn ($record) => CategoryResource::getUrl('edit', ['record' => $record])),
                 Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([

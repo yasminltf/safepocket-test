@@ -120,7 +120,7 @@ class CategoryResource extends Resource
             ])
             ->defaultSort('sort_order', 'asc')
             ->reorderable('sort_order')
-            ->modifyQueryUsing(fn (Builder $query) => $query->whereNull('parent_id'))
+            // ->modifyQueryUsing(fn (Builder $query) => $query->whereNull('parent_id'))
             ->actions([
                 Tables\Actions\EditAction::make(),
             ])
