@@ -260,6 +260,7 @@ class LandingPage extends Page implements HasForms
                 Fieldset::make('Main Card')->schema([
                     FileUpload::make('faq_section.main_card.file')->label('Image/Video File')
                         ->acceptedFileTypes(['image/*', 'video/*'])
+                        ->maxSize(30 * 1024) // 30 MB
                         ->disk('public')
                         ->live(onBlur: true),
                     $this->getTranslatableTextInput('faq_section.main_card.title', 'Title'),
