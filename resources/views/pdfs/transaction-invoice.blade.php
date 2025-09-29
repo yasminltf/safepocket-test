@@ -364,7 +364,7 @@
             @if($bankAccount->bank_code)
                 <p><strong>SWIFT/BIC:</strong> {{ $bankAccount->bank_code }}</p>
             @endif
-            <p><strong>Reference:</strong> {{ $invoice->invoice_number }}</p>
+            <p><strong>Payment description:</strong> {{ $invoice->invoice_number }}</p>
         </div>
     </div>
     @endif
