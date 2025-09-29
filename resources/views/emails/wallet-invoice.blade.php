@@ -87,7 +87,34 @@
             @endif
         </div>
         
-        <p>@trans('emails.walletInvoice.paymentInstructions', ['amount' => number_format($invoice->amount, 2), 'invoiceNumber' => $invoice->invoice_number])</p>
+        <div class="invoice-details">
+            <h3>@trans('emails.walletInvoice.paymentInstructions')</h3>
+            <p>@trans('emails.walletInvoice.paymentAmount', ['amount' => number_format($invoice->amount, 2), 'invoiceNumber' => $invoice->invoice_number])</p>
+            
+            @if(isset($bankAccounts) && $bankAccounts->count() > 0)
+                <div style="margin-top: 15px;">
+                    <h4>@trans('emails.walletInvoice.availableAccounts')</h4>
+                    @foreach($bankAccounts as $account)
+                        <div style="background-color: #f8f9fa; padding: 10px; margin: 8px 0; border-radius: 5px; border-left: 3px solid #22D15E;">
+                            <p><strong>{{ $account->bank_name }}</strong></p>
+                            <p><strong>@trans('emails.walletInvoice.accountHolder'):</strong> {{ $account->account_holder_name }}</p>
+                            <p><strong>@trans('emails.walletInvoice.accountNumber'):</strong> {{ $account->account_number }}</p>
+                            @if($account->bank_code)
+                                <p><strong>@trans('emails.walletInvoice.swiftBic'):</strong> {{ $account->bank_code }}</p>
+                            @endif
+                            <p><strong>@trans('emails.walletInvoice.currency'):</strong> {{ $account->currency }}</p>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div style="background-color: #f8f9fa; padding: 10px; margin: 8px 0; border-radius: 5px; border-left: 3px solid #22D15E;">
+                    <p><strong>@trans('emails.walletInvoice.defaultAccount')</strong></p>
+                    <p><strong>@trans('emails.walletInvoice.accountHolder'):</strong> DigiXpress OÜ</p>
+                    <p><strong>@trans('emails.walletInvoice.accountNumber'):</strong> EE801010220303316229 (SEB)</p>
+                    <p><strong>@trans('emails.walletInvoice.accountNumber'):</strong> EE327700771010772893 (LHV)</p>
+                </div>
+            @endif
+        </div>
         
         <p>@trans('emails.walletInvoice.autoCredit')</p>
         

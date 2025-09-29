@@ -12,6 +12,7 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 
 class TransactionInvoiceMail extends Mailable
 {
@@ -39,12 +40,16 @@ class TransactionInvoiceMail extends Mailable
      */
     public function content(): Content
     {
+        // Get all active bank accounts
+        $bankAccounts = \App\Models\CompanyBankAccount::where('is_active', true)->get();
+        
         return new Content(
             view: 'emails.transaction-invoice',
             with: [
                 'invoice' => $this->invoice,
                 'user' => $this->invoice->user,
                 'transaction' => $this->invoice->transaction,
+                'bankAccounts' => $bankAccounts,
             ],
         );
     }
@@ -67,14 +72,14 @@ class TransactionInvoiceMail extends Mailable
                     ->as('transaction-invoice-' . $this->invoice->invoice_number . '.pdf')
                     ->withMime('application/pdf');
             } else {
-                \Log::warning('PDF file not found after generation', [
+                Log::warning('PDF file not found after generation', [
                     'invoice_id' => $this->invoice->id,
                     'invoice_number' => $this->invoice->invoice_number,
                     'pdf_path' => $pdfPath
                 ]);
             }
         } catch (\Exception $e) {
-            \Log::error('Failed to generate PDF for transaction invoice: ' . $e->getMessage(), [
+            Log::error('Failed to generate PDF for transaction invoice: ' . $e->getMessage(), [
                 'invoice_id' => $this->invoice->id,
                 'invoice_number' => $this->invoice->invoice_number,
                 'trace' => $e->getTraceAsString()

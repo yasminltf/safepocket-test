@@ -7,6 +7,7 @@ use App\Models\WalletInvoice;
 use App\Models\TransactionReceipt;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 
 class InvoicePdfService
 {
@@ -23,10 +24,8 @@ class InvoicePdfService
         $companyInfo = company_info();
         $contactInfo = contact_info();
         
-        // Get bank account information
-        $bankAccounts = \App\Models\CompanyBankAccount::where('is_active', true)
-            ->where('is_primary', true)
-            ->first();
+        // Get all active bank accounts
+        $bankAccounts = \App\Models\CompanyBankAccount::where('is_active', true)->get();
         
         $data = [
             'invoice' => $invoice,
@@ -34,7 +33,7 @@ class InvoicePdfService
             'transaction' => $transaction,
             'company' => $companyInfo,
             'contact' => $contactInfo,
-            'bankAccount' => $bankAccounts,
+            'bankAccounts' => $bankAccounts,
             'paymentBreakdown' => $invoice->metadata['payment_breakdown'] ?? null,
         ];
 
@@ -51,7 +50,7 @@ class InvoicePdfService
             
             return $path;
         } catch (\Exception $e) {
-            \Log::error('Failed to generate transaction invoice PDF', [
+            Log::error('Failed to generate transaction invoice PDF', [
                 'invoice_id' => $invoice->id,
                 'invoice_number' => $invoice->invoice_number,
                 'error' => $e->getMessage(),
@@ -70,17 +69,15 @@ class InvoicePdfService
         $companyInfo = company_info();
         $contactInfo = contact_info();
         
-        // Get bank account information
-        $bankAccounts = \App\Models\CompanyBankAccount::where('is_active', true)
-            ->where('is_primary', true)
-            ->first();
+        // Get all active bank accounts
+        $bankAccounts = \App\Models\CompanyBankAccount::where('is_active', true)->get();
         
         $data = [
             'invoice' => $invoice,
             'user' => $user,
             'company' => $companyInfo,
             'contact' => $contactInfo,
-            'bankAccount' => $bankAccounts,
+            'bankAccounts' => $bankAccounts,
         ];
 
         $pdf = Pdf::loadView('pdfs.wallet-invoice', $data);

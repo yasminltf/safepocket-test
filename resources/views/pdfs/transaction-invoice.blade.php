@@ -257,11 +257,13 @@
             <div>{{ $company['website'] ?? 'SafePocket.eu' }}</div>
             <div>{{ $contact['support_phone'] ?? '+372 5550 6004' }}</div>
             <div>Beneficiary name: {{ $company['name'] ?? 'DigiXpress OÜ' }}</div>
-            @if($bankAccount)
-                <div>{{ $bankAccount->bank_name }} IBAN: {{ $bankAccount->iban }}</div>
+            @if(isset($bankAccounts) && $bankAccounts->count() > 0)
+                @foreach($bankAccounts as $account)
+                    <div>{{ $account->bank_name }}: {{ $account->account_number }}</div>
+                @endforeach
             @else
-                <div>SEB IBAN: EE801010220303316229</div>
-                <div>LHV IBAN: EE327700771010772893</div>
+                <div>SEB: EE801010220303316229</div>
+                <div>LHV: EE327700771010772893</div>
             @endif
         </div>
     </div>
@@ -354,16 +356,38 @@
         </div>
     </div>
 
-    @if($bankAccount)
+    @if(isset($bankAccounts) && $bankAccounts->count() > 0)
     <div class="bank-info">
         <div class="bank-title">Payment Information</div>
         <div class="bank-details">
-            <p><strong>Bank:</strong> {{ $bankAccount->bank_name }}</p>
-            <p><strong>Account Holder:</strong> {{ $bankAccount->account_holder_name }}</p>
-            <p><strong>IBAN:</strong> {{ $bankAccount->iban }}</p>
-            @if($bankAccount->bank_code)
-                <p><strong>SWIFT/BIC:</strong> {{ $bankAccount->bank_code }}</p>
-            @endif
+            @foreach($bankAccounts as $account)
+                <div style="margin-bottom: 10px; padding: 8px; background-color: #f0f8f0; border-radius: 4px;">
+                    <p><strong>Bank:</strong> {{ $account->bank_name }}</p>
+                    <p><strong>Account Holder:</strong> {{ $account->account_holder_name }}</p>
+                    <p><strong>Account Number:</strong> {{ $account->account_number }}</p>
+                    @if($account->bank_code)
+                        <p><strong>SWIFT/BIC:</strong> {{ $account->bank_code }}</p>
+                    @endif
+                    <p><strong>Currency:</strong> {{ $account->currency }}</p>
+                </div>
+            @endforeach
+            <p><strong>Payment description:</strong> {{ $invoice->invoice_number }}</p>
+        </div>
+    </div>
+    @else
+    <div class="bank-info">
+        <div class="bank-title">Payment Information</div>
+        <div class="bank-details">
+            <div style="margin-bottom: 10px; padding: 8px; background-color: #f0f8f0; border-radius: 4px;">
+                <p><strong>Bank:</strong> SEB</p>
+                <p><strong>Account Holder:</strong> DigiXpress OÜ</p>
+                <p><strong>Account Number:</strong> EE801010220303316229</p>
+            </div>
+            <div style="margin-bottom: 10px; padding: 8px; background-color: #f0f8f0; border-radius: 4px;">
+                <p><strong>Bank:</strong> LHV</p>
+                <p><strong>Account Holder:</strong> DigiXpress OÜ</p>
+                <p><strong>Account Number:</strong> EE327700771010772893</p>
+            </div>
             <p><strong>Payment description:</strong> {{ $invoice->invoice_number }}</p>
         </div>
     </div>

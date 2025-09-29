@@ -12,6 +12,7 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 
 class WalletInvoiceMail extends Mailable
 {
@@ -39,11 +40,15 @@ class WalletInvoiceMail extends Mailable
      */
     public function content(): Content
     {
+        // Get all active bank accounts
+        $bankAccounts = \App\Models\CompanyBankAccount::where('is_active', true)->get();
+        
         return new Content(
             view: 'emails.wallet-invoice',
             with: [
                 'invoice' => $this->invoice,
                 'user' => $this->invoice->user,
+                'bankAccounts' => $bankAccounts,
             ],
         );
     }
@@ -67,7 +72,7 @@ class WalletInvoiceMail extends Mailable
                     ->withMime('application/pdf');
             }
         } catch (\Exception $e) {
-            \Log::error('Failed to generate PDF for wallet invoice: ' . $e->getMessage(), [
+            Log::error('Failed to generate PDF for wallet invoice: ' . $e->getMessage(), [
                 'invoice_id' => $this->invoice->id,
                 'invoice_number' => $this->invoice->invoice_number,
             ]);

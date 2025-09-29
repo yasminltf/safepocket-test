@@ -2189,7 +2189,21 @@ export default {
             description: "Kirjeldus",
             status: "Olek",
             expires: "Aegub",
-            paymentFor: "Makse tehingu eest #:reference"
+            paymentFor: "Makse tehingu eest #:reference",
+            paymentSummary: "Makse kokkuvõte",
+            productPrice: "Toote hind",
+            platformFee: "Platvormi tasu",
+            shippingCost: "Saatmiskulu",
+            paymentInstructions: "Makse juhised",
+            paymentAmount: "Tehingu makse lõpetamiseks palun kandke summa €:amount meie pangakontole, kasutades arve numbrit :invoiceNumber viitena.",
+            availableAccounts: "Saadaolevad pangakontod",
+            accountHolder: "Konto omanik",
+            accountNumber: "Konto number",
+            swiftBic: "SWIFT/BIC",
+            currency: "Valuuta",
+            defaultAccount: "Vaikimisi pangakontod",
+            processingMessage: "Kui oleme teie makse kätte saanud, töödeldakse tehing automaatselt ja müüjale teavitatakse kauba saatmiseks.",
+            contactSupport: "Kui teil on küsimusi selle arve või tehingu kohta, palun võtke ühendust meie tugimeeskonna."
         },
         discountCode: {
             subject: "Eritoode allahindluse kood - SafePocket",
@@ -2450,6 +2464,32 @@ export default {
             visitSafePocket: "Külastage SafePocket'i",
             contactSupport: "Võtke ühendust toega",
             copyright: "© :year SafePocket. Kõik õigused kaitstud."
+        },
+        walletInvoice: {
+            subject: "Rahakoti sissemakse arve - SafePocket",
+            title: "Rahakoti sissemakse arve",
+            greeting: "Lugupeetud :name,",
+            message: "Täname teie rahakoti sissemakse taotluse eest. Allpool leiate oma arve üksikasjad:",
+            invoiceDetails: "Arve üksikasjad",
+            invoiceNumber: "Arve number",
+            date: "Kuupäev",
+            customer: "Klient",
+            email: "E-post",
+            amount: "Summa",
+            description: "Kirjeldus",
+            descriptionText: "Sissemakse SafePocket rahakotti",
+            status: "Olek",
+            expires: "Aegub",
+            paymentInstructions: "Makse juhised",
+            paymentAmount: "Sissemakse lõpetamiseks palun kandke summa €:amount meie pangakontole, kasutades arve numbrit :invoiceNumber viitena.",
+            availableAccounts: "Saadaolevad pangakontod",
+            accountHolder: "Konto omanik",
+            accountNumber: "Konto number",
+            swiftBic: "SWIFT/BIC",
+            currency: "Valuuta",
+            defaultAccount: "Vaikimisi pangakontod",
+            autoCredit: "Kui oleme teie makse kätte saanud, krediteeritakse teie rahakott automaatselt sissemakse summaga.",
+            contactSupport: "Kui teil on küsimusi selle arve kohta, palun võtke ühendust meie tugimeeskonna."
         }
     }
 };

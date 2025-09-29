@@ -60,15 +60,9 @@ class CompanyBankAccountResource extends Resource
                                     ->label('Bank Name')
                                     ->required()
                                     ->maxLength(255),
-                                Grid::make(2)
-                                    ->schema([
-                                        TextInput::make('bank_code')
-                                            ->label('SWIFT/BIC Code')
-                                            ->maxLength(255),
-                                        TextInput::make('iban')
-                                            ->label('IBAN')
-                                            ->maxLength(255),
-                                    ]),
+                                TextInput::make('bank_code')
+                                    ->label('SWIFT/BIC Code')
+                                    ->maxLength(255),
                                 TextInput::make('routing_number')
                                     ->label('Routing Number (US)')
                                     ->maxLength(255)
@@ -362,13 +356,6 @@ class CompanyBankAccountResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
-                Tables\Actions\Action::make('set_primary')
-                    ->label('Set as Primary')
-                    ->icon('heroicon-o-star')
-                    ->color('warning')
-                    ->requiresConfirmation()
-                    ->action(fn (CompanyBankAccount $record) => $record->setAsPrimary())
-                    ->visible(fn (CompanyBankAccount $record) => !$record->is_primary),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
