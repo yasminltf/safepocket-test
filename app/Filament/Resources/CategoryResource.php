@@ -123,11 +123,26 @@ class CategoryResource extends Resource
             // ->modifyQueryUsing(fn (Builder $query) => $query->whereNull('parent_id'))
             ->actions([
                 Tables\Actions\EditAction::make(),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
+                Tables\Actions\DeleteAction::make()
+                    ->before(function ($record) {
+                        // Delete all related records for this category
+                        // Delete subcategories first (if it's a main category)
+                        if (is_null($record->parent_id)) {
+                            // Get all subcategory IDs before deleting them
+                            $subcategoryIds = $record->children()->pluck('id')->toArray();
+                            
+                            // Delete translations for all subcategories
+                            if (!empty($subcategoryIds)) {
+                                \App\Models\CategoryTranslation::whereIn('category_id', $subcategoryIds)->delete();
+                            }
+                            
+                            // Delete subcategories
+                            $record->children()->delete();
+                        }
+                        
+                        // Delete category translations for the main category
+                        \App\Models\CategoryTranslation::where('category_id', $record->id)->delete();
+                    }),
             ]);
     }
 
