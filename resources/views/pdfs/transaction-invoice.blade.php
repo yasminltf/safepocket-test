@@ -220,10 +220,6 @@
         }
 
         .bank-details {
-            display: flex;
-            flex-direction: row;
-            flex-wrap: wrap;
-            gap: 10px;
             font-size: 9px;
             line-height: 1.3;
         }
@@ -260,7 +256,7 @@
             <div>{{ $company['address'] ?? 'Tedre tn 27-35, 11311, Tallinn, Estonia' }}</div>
             <div>{{ $company['website'] ?? 'SafePocket.eu' }}</div>
             <div>{{ $contact['support_phone'] ?? '+372 5550 6004' }}</div>
-            {{-- <div>Beneficiary name: {{ $company['name'] ?? 'DigiXpress OÜ' }}</div>
+            <div>Beneficiary name: {{ $company['name'] ?? 'DigiXpress OÜ' }}</div>
             @if(isset($bankAccounts) && $bankAccounts->count() > 0)
                 @foreach($bankAccounts as $account)
                     <div>{{ $account->bank_name }}: {{ $account->account_number }}</div>
@@ -268,7 +264,7 @@
             @else
                 <div>SEB: EE801010220303316229</div>
                 <div>LHV: EE327700771010772893</div>
-            @endif --}}
+            @endif
         </div>
     </div>
 
@@ -364,17 +360,28 @@
     <div class="bank-info">
         <div class="bank-title">Payment Information</div>
         <div class="bank-details">
-            @foreach($bankAccounts as $account)
-                <div style="margin-bottom: 10px; padding: 8px; background-color: #f0f8f0; border-radius: 4px;">
-                    <p><strong>Bank:</strong> {{ $account->bank_name }}</p>
-                    <p><strong>Account Holder:</strong> {{ $account->account_holder_name }}</p>
-                    <p><strong>Account Number:</strong> {{ $account->account_number }}</p>
-                    @if($account->bank_code)
-                        <p><strong>SWIFT/BIC:</strong> {{ $account->bank_code }}</p>
-                    @endif
-                    <p><strong>Currency:</strong> {{ $account->currency }}</p>
-                </div>
-            @endforeach
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 10px;">
+                @foreach($bankAccounts->chunk(3) as $accountChunk)
+                    <tr>
+                        @foreach($accountChunk as $account)
+                            <td style="width: 33.33%; padding: 8px; vertical-align: top;">
+                                <div style="background-color: #f0f8f0; border-radius: 4px; padding: 8px;">
+                                    <p style="margin: 2px 0;"><strong>Bank:</strong> {{ $account->bank_name }}</p>
+                                    <p style="margin: 2px 0;"><strong>Account Holder:</strong> {{ $account->account_holder_name }}</p>
+                                    <p style="margin: 2px 0;"><strong>Account Number:</strong> {{ $account->account_number }}</p>
+                                    @if($account->bank_code)
+                                        <p style="margin: 2px 0;"><strong>SWIFT/BIC:</strong> {{ $account->bank_code }}</p>
+                                    @endif
+                                    <p style="margin: 2px 0;"><strong>Currency:</strong> {{ $account->currency }}</p>
+                                </div>
+                            </td>
+                        @endforeach
+                        @for($i = count($accountChunk); $i < 3; $i++)
+                            <td style="width: 33.33%; padding: 8px;"></td>
+                        @endfor
+                    </tr>
+                @endforeach
+            </table>
             <p><strong>Payment description:</strong> {{ $invoice->invoice_number }}</p>
         </div>
     </div>
@@ -382,16 +389,25 @@
     <div class="bank-info">
         <div class="bank-title">Payment Information</div>
         <div class="bank-details">
-            <div style="margin-bottom: 10px; padding: 8px; background-color: #f0f8f0; border-radius: 4px;">
-                <p><strong>Bank:</strong> SEB</p>
-                <p><strong>Account Holder:</strong> DigiXpress OÜ</p>
-                <p><strong>Account Number:</strong> EE801010220303316229</p>
-            </div>
-            <div style="margin-bottom: 10px; padding: 8px; background-color: #f0f8f0; border-radius: 4px;">
-                <p><strong>Bank:</strong> LHV</p>
-                <p><strong>Account Holder:</strong> DigiXpress OÜ</p>
-                <p><strong>Account Number:</strong> EE327700771010772893</p>
-            </div>
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 10px;">
+                <tr>
+                    <td style="width: 33.33%; padding: 8px; vertical-align: top;">
+                        <div style="background-color: #f0f8f0; border-radius: 4px; padding: 8px;">
+                            <p style="margin: 2px 0;"><strong>Bank:</strong> SEB</p>
+                            <p style="margin: 2px 0;"><strong>Account Holder:</strong> DigiXpress OÜ</p>
+                            <p style="margin: 2px 0;"><strong>Account Number:</strong> EE801010220303316229</p>
+                        </div>
+                    </td>
+                    <td style="width: 33.33%; padding: 8px; vertical-align: top;">
+                        <div style="background-color: #f0f8f0; border-radius: 4px; padding: 8px;">
+                            <p style="margin: 2px 0;"><strong>Bank:</strong> LHV</p>
+                            <p style="margin: 2px 0;"><strong>Account Holder:</strong> DigiXpress OÜ</p>
+                            <p style="margin: 2px 0;"><strong>Account Number:</strong> EE327700771010772893</p>
+                        </div>
+                    </td>
+                    <td style="width: 33.33%; padding: 8px;"></td>
+                </tr>
+            </table>
             <p><strong>Payment description:</strong> {{ $invoice->invoice_number }}</p>
         </div>
     </div>
