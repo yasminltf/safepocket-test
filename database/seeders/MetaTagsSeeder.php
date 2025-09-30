@@ -31,7 +31,7 @@ class MetaTagsSeeder extends Seeder
             '<meta name="theme-color" content="#1E1E1E" media="(prefers-color-scheme: dark)">',
             '<meta name="description" content="SafePocket is a secure and easy-to-use digital wallet">',
             '<!-- SEO Meta Tags -->',
-            '<meta name="robots" content="noindex, nofollow">',
+            '<meta name="robots" content="index, follow">',
             '<meta name="author" content="SafePocket">',
             '<meta name="keywords" content="digital wallet, secure wallet, cryptocurrency, finance, mobile wallet">',
             '<meta property="og:title" content="SafePocket">',
