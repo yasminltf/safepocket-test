@@ -2294,7 +2294,7 @@ export default {
             greeting: "Dear :name,",
             message: "Thank you for choosing to pay via invoice for your transaction. Please find your payment invoice details below:",
             invoiceDetails: "Invoice Details",
-            invoiceNumber: "Invoice Number",
+            invoiceNumber: "Payment Description",
             date: "Date",
             customer: "Customer",
             email: "Email",

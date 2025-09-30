@@ -217,6 +217,10 @@
         }
 
         .bank-details {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 10px;
             font-size: 9px;
             line-height: 1.3;
         }
@@ -243,7 +247,7 @@
 
     <div class="header">
         <div class="invoice-info">
-            <div class="invoice-number">Invoice Number: {{ $invoice->invoice_number }}</div>
+            <div class="invoice-number">Payment Description: {{ $invoice->invoice_number }}</div>
             <div class="order-date">Order Date: {{ $invoice->created_at->format('d.m.Y') }}</div>
         </div>
 
@@ -253,7 +257,7 @@
             <div>{{ $company['address'] ?? 'Tedre tn 27-35, 11311, Tallinn, Estonia' }}</div>
             <div>{{ $company['website'] ?? 'SafePocket.eu' }}</div>
             <div>{{ $contact['support_phone'] ?? '+372 5550 6004' }}</div>
-            <div>Beneficiary name: {{ $company['name'] ?? 'DigiXpress OÜ' }}</div>
+            {{-- <div>Beneficiary name: {{ $company['name'] ?? 'DigiXpress OÜ' }}</div>
             @if(isset($bankAccounts) && $bankAccounts->count() > 0)
                 @foreach($bankAccounts as $account)
                     <div>{{ $account->bank_name }}: {{ $account->account_number }}</div>
@@ -261,7 +265,7 @@
             @else
                 <div>SEB: EE801010220303316229</div>
                 <div>LHV: EE327700771010772893</div>
-            @endif
+            @endif --}}
         </div>
     </div>
 
@@ -330,8 +334,8 @@
                     <p><strong>Currency:</strong> {{ $account->currency }}</p>
                 </div>
             @endforeach
-            <p><strong>Reference:</strong> {{ $invoice->invoice_number }}</p>
         </div>
+        <p><strong>Payment description:</strong> {{ $invoice->invoice_number }}</p>
     </div>
     @else
     <div class="bank-info">
@@ -347,8 +351,8 @@
                 <p><strong>Account Holder:</strong> DigiXpress OÜ</p>
                 <p><strong>Account Number:</strong> EE327700771010772893</p>
             </div>
-            <p><strong>Reference:</strong> {{ $invoice->invoice_number }}</p>
         </div>
+        <p><strong>Payment description:</strong> {{ $invoice->invoice_number }}</p>
     </div>
     @endif
 
