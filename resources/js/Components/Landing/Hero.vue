@@ -218,6 +218,28 @@ onUnmounted(() => {
     clearInterval(carouselInterval);
 });
 
+const goodsNameError = ref(false)
+const goodsPriceError = ref(false)
+
+import { router } from '@inertiajs/vue3'
+const checkFields = (e) => {
+    if (!goodsName.value || !goodsPrice.value) {
+        if (!goodsName.value) goodsNameError.value = true
+        if (!goodsPrice.value) goodsPriceError.value = true
+        setTimeout(() => {
+            goodsNameError.value = false
+            goodsPriceError.value = false
+        }, 600)
+    } else {
+
+        router.visit(route('landing.transaction.store', {
+            name: goodsName.value,
+            price: goodsPrice.value,
+            role: selectedRole.value
+        }))
+    }
+}
+
 </script>
 
 <template>
@@ -266,14 +288,22 @@ onUnmounted(() => {
                                     </defs>
                                 </svg>
                             </div>
-                            <input type="text" :placeholder="lang.landing.hero.goodsPlaceholder" v-model="goodsName"
-                                   class="w-[clamp(153px,14vw,235px)] grow md:flex-1 bg-transparent text-white border-t-0 border-r-0 border-l-0 pl-2.5 pb-2.5 border-b border-solid border-white/10 placeholder-white/60 max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)] font-bold" />
+                            <input type="text" :placeholder="lang.landing.hero.goodsPlaceholder" v-model="goodsName" required
+                                   :class="[
+                                    'w-[clamp(153px,14vw,235px)] grow md:flex-1 bg-transparent text-white border-t-0 border-r-0 border-l-0 pl-2.5 pb-2.5 border-b border-solid placeholder-white/60 max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)] font-bold',
+                                    goodsNameError ? 'animate-shake border-b-2' : 'border-white/10'
+                                  ]"
+                            />
                         </div>
 
                         <div class="relative w-full md:w-auto md:flex-shrink-0 flex items-center gap-3.5">
                             <span class="text-white font-bold max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)]">{{ lang.landing.hero.pricePlaceholder }}</span>
-                            <input type="number" placeholder="800" v-model="goodsPrice"
-                                   class="w-[clamp(153px,12vw,183px)] flex-grow border-b border-t-0 border-r-0 border-l-0 border-solid border-white/10 bg-transparent text-white pl-2.5 pb-2.5 placeholder-white/60 font-bold max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)]" />
+                            <input type="number" placeholder="800" v-model="goodsPrice" required
+                                   :class="[
+                                    'w-[clamp(153px,12vw,183px)] flex-grow border-b border-t-0 border-r-0 border-l-0 border-solid bg-transparent text-white pl-2.5 pb-2.5 placeholder-white/60 font-bold max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)]',
+                                    goodsPriceError ? 'animate-shake border-b-2' : 'border-white/10'
+                                  ]"
+                            />
                         </div>
 
                         <div class="relative w-full md:w-auto md:flex-shrink-0 animated-stars-wrapper">
@@ -433,12 +463,12 @@ onUnmounted(() => {
                                         fill="#22D15E" />
                                 </svg>
                             </div>
-
-                            <Link :href="route('landing.transaction.store', { name: goodsName, price: goodsPrice, role: selectedRole })"
-                                  class="max-[400px]:text-[14px] w-full bg-gradient-to-r from-[#42FF8A] to-[#00E7B1] hover:opacity-90 transition-opacity rounded-[20px] px-[clamp(12px,1.5vw,20px)] py-[clamp(10px,2vh,16px)] text-white font-semibold flex items-center justify-center gap-2">
+                            <button
+                                @click="checkFields"
+                                class="max-[400px]:text-[14px] w-full bg-gradient-to-r from-[#42FF8A] to-[#00E7B1] hover:opacity-90 transition-opacity rounded-[20px] px-[clamp(12px,1.5vw,20px)] py-[clamp(10px,2vh,16px)] text-white font-semibold flex items-center justify-center gap-2">
                                 <Icon name="add-circle" class="text-xl" />
                                 <span class="text-[clamp(14px,1.4vw,22px)]">{{ lang.landing.hero.createTransaction }}</span>
-                            </Link>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -562,4 +592,15 @@ select {
         margin-top: clamp(68px, 12vw, 75px);
     }
 }
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-5px); }
+    40%, 80% { transform: translateX(5px); }
+}
+
+.animate-shake {
+    animation: shake 0.4s;
+}
+
 </style>
