@@ -246,6 +246,52 @@ class Transaction extends Model
         return $referenceCode;
     }
 
+    public function isOpen() {
+        $productOpenStatuses = [
+            \App\TransactionStatus::PENDING->value,
+            \App\TransactionStatus::WAITING_CONFIRMATION->value,
+            \App\TransactionStatus::ACCEPTED->value,
+            \App\TransactionStatus::COMPLETED->value,
+            \App\TransactionStatus::SHIPPED->value,
+            \App\TransactionStatus::DISPUTE->value,
+        ];
+        $serviceOpenStatuses = [
+            \App\ServiceTransactionStatus::PENDING->value,
+            \App\ServiceTransactionStatus::WAITING_CONFIRMATION->value,
+            \App\ServiceTransactionStatus::ACCEPTED->value,
+            \App\ServiceTransactionStatus::IN_PROGRESS->value,
+            \App\ServiceTransactionStatus::COMPLETED->value,
+            \App\ServiceTransactionStatus::DISPUTE->value,
+        ];
+        if ($this->isServiceTransaction()) {
+            return in_array($this->status, $serviceOpenStatuses);
+        } else {
+            return in_array($this->status, $productOpenStatuses);
+        }
+    }
+
+    public function isCancelled() {
+        $productCancelledStatuses = [
+            \App\TransactionStatus::CANCELLED->value,
+            \App\TransactionStatus::CANCELLED_BY_BUYER->value,
+            \App\TransactionStatus::CANCELLED_BY_SELLER->value,
+            \App\TransactionStatus::CANCELLED_BY_ADMIN->value,
+            \App\TransactionStatus::CANCELLED_BY_SYSTEM->value,
+        ];
+        $serviceCancelledStatuses = [
+            \App\ServiceTransactionStatus::CANCELLED->value,
+            \App\ServiceTransactionStatus::CANCELLED_BY_CLIENT->value,
+            \App\ServiceTransactionStatus::CANCELLED_BY_PROVIDER->value,
+            \App\ServiceTransactionStatus::CANCELLED_BY_ADMIN->value,
+            \App\ServiceTransactionStatus::CANCELLED_BY_SYSTEM->value,
+        ];
+        if ($this->isServiceTransaction()) {
+            return in_array($this->status, $serviceCancelledStatuses);
+        } else {
+            return in_array($this->status, $productCancelledStatuses);
+        }
+    }
+
     /**
      * Boot method to automatically generate reference code
      */

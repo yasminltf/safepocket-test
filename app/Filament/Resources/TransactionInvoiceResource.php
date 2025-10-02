@@ -20,9 +20,13 @@ use Filament\Tables\Actions\Action;
 use Filament\Notifications\Notification;
 use App\Models\WalletTransaction;
 use App\Services\CommissionService;
+use App\Traits\NotificationService;
+use Illuminate\Support\Facades\Mail;
 
 class TransactionInvoiceResource extends Resource
 {
+    use NotificationService;
+
     protected static ?string $model = TransactionInvoice::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-document-text';
@@ -182,6 +186,11 @@ class TransactionInvoiceResource extends Resource
                         ->modalSubmitActionLabel('Confirm Payment')
                         ->visible(fn ($record) => $record->status === 'pending')
                         ->action(function ($record) {
+                            // Create an instance with the trait
+                            $notificationService = new class {
+                                use NotificationService;
+                            };
+                            
                             try {
                                 // Mark invoice as paid
                                 $record->markAsPaid();
@@ -189,46 +198,55 @@ class TransactionInvoiceResource extends Resource
                                 // Process the transaction
                                 $transaction = $record->transaction;
                                 if ($transaction) {
-                                    // Update transaction status based on transaction type
-                                    if ($transaction->isServiceTransaction()) {
-                                        // For service transactions, set to ACCEPTED (payment completed, waiting for service start)
-                                        $transaction->update(['status' => \App\ServiceTransactionStatus::ACCEPTED->value]);
-                                    } else {
-                                        // For product transactions, set to COMPLETED (waiting for shipping)
-                                        $transaction->update(['status' => \App\TransactionStatus::COMPLETED->value]);
-                                    }
-
-                                    // Create wallet transaction for the seller
-                                    $paymentBreakdown = $record->metadata['payment_breakdown'] ?? null;
-                                    if ($paymentBreakdown) {
-                                        $sellerAmount = $paymentBreakdown['seller_amount'] ?? $transaction->product->price;
-
+                                    // if transaction is not open, add amount to payer wallet
+                                    if (!$transaction->isOpen()) {
+                                        $buyerBalanceBefore = $transaction->buyer->balance ?? 0;
+                                        $buyerBalanceAfter = $buyerBalanceBefore + $record->amount;
                                         WalletTransaction::create([
-                                            'user_id' => $transaction->seller_id,
-                                            'type' => 'transaction_payment',
-                                            'amount' => $sellerAmount,
-                                            'balance_before' => $transaction->seller->balance,
-                                            'balance_after' => $transaction->seller->balance + $sellerAmount,
+                                            'user_id' => $transaction->buyer_id,
+                                            'type' => 'transaction_refund',
+                                            'amount' => $record->amount,
+                                            'balance_before' => $buyerBalanceBefore,
+                                            'balance_after' => $buyerBalanceBefore + $record->amount,
                                             'status' => 'completed',
-                                            'description' => 'Payment received for transaction #' . $transaction->id,
+                                            'description' => 'Payment returned for transaction #' . $transaction->id,
                                             'related_transaction_id' => $transaction->id,
                                             'processed_at' => now(),
                                             'metadata' => [
                                                 'invoice_id' => $record->id,
                                                 'payment_method' => 'invoice',
+                                                'refund_amount' => $record->amount,
                                             ]
                                         ]);
+                                        $transaction->buyer->increment('balance', $record->amount);
+                                        $transaction->buyer->save();
+                                        $notificationService->createTransactionInvoiceRefundNotification($transaction->buyer, $transaction, $record->amount);
 
-                                        // Update seller balance
-                                        $transaction->seller->increment('balance', $sellerAmount);
+                                        Notification::make()
+                                            ->title('Payment Returned')
+                                            ->body('Payment has been returned to the buyer\'s wallet.')
+                                            ->success()
+                                            ->send();
+                                    } else {
+                                        // Update transaction status based on transaction type
+                                        if ($transaction->isServiceTransaction()) {
+                                            // For service transactions, set to ACCEPTED (payment completed, waiting for service start)
+                                            $transaction->update(['status' => \App\ServiceTransactionStatus::ACCEPTED->value]);
+                                        } else {
+                                            // For product transactions, set to COMPLETED (waiting for shipping)
+                                            $transaction->update(['status' => \App\TransactionStatus::COMPLETED->value]);
+                                        }
+
+                                        // Create invoice approved notification to Buyer
+                                        $notificationService->createTransactionInvoiceApprovedNotificationForBuyer($transaction, $record->amount);
+                                        $notificationService->createTransactionInvoiceApprovedNotificationForSeller($transaction, $record->amount);
+                                        Notification::make()
+                                            ->title('Payment Confirmed')
+                                            ->body('Invoice has been marked as paid and transaction status updated to "waiting for shipping".')
+                                            ->success()
+                                            ->send();
                                     }
                                 }
-
-                                Notification::make()
-                                    ->title('Payment Confirmed')
-                                    ->body('Invoice has been marked as paid and transaction status updated to "waiting for shipping".')
-                                    ->success()
-                                    ->send();
                             } catch (\Exception $e) {
                                 Notification::make()
                                     ->title('Error')
@@ -281,7 +299,7 @@ class TransactionInvoiceResource extends Resource
                         ->visible(fn ($record) => $record->status === 'pending')
                         ->action(function ($record) {
                             try {
-                                \Mail::to($record->user->email)->send(new \App\Mail\TransactionInvoiceMail($record));
+                                Mail::to($record->user->email)->send(new \App\Mail\TransactionInvoiceMail($record));
                                 Notification::make()
                                     ->title('Email Sent')
                                     ->body('Invoice email has been resent to the customer.')
@@ -294,102 +312,6 @@ class TransactionInvoiceResource extends Resource
                                     ->danger()
                                     ->send();
                             }
-                        }),
-                ]),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\BulkAction::make('confirm_payments')
-                        ->label('Confirm Selected Payments')
-                        ->icon('heroicon-o-check-circle')
-                        ->color('success')
-                        ->requiresConfirmation()
-                        ->modalHeading('Confirm Multiple Payments')
-                        ->modalDescription('Are you sure you want to mark all selected invoices as paid?')
-                        ->modalSubmitActionLabel('Confirm Payments')
-                        ->action(function ($records) {
-                            $count = 0;
-                            foreach ($records as $record) {
-                                if ($record->status === 'pending') {
-                                    try {
-                                        $record->markAsPaid();
-
-                                        // Process the transaction
-                                        $transaction = $record->transaction;
-                                        if ($transaction) {
-                                            // Update transaction status based on transaction type
-                                            if ($transaction->isServiceTransaction()) {
-                                                // For service transactions, set to ACCEPTED (payment completed, waiting for service start)
-                                                $transaction->update(['status' => \App\ServiceTransactionStatus::ACCEPTED->value]);
-                                            } else {
-                                                // For product transactions, set to COMPLETED (waiting for shipping)
-                                                $transaction->update(['status' => \App\TransactionStatus::COMPLETED->value]);
-                                            }
-
-                                            // Create wallet transaction for the seller
-                                            $paymentBreakdown = $record->metadata['payment_breakdown'] ?? null;
-                                            if ($paymentBreakdown) {
-                                                $sellerAmount = $paymentBreakdown['seller_amount'] ?? $transaction->product->price;
-
-                                                WalletTransaction::create([
-                                                    'user_id' => $transaction->seller_id,
-                                                    'type' => 'transaction_payment',
-                                                    'amount' => $sellerAmount,
-                                                    'balance_before' => $transaction->seller->balance,
-                                                    'balance_after' => $transaction->seller->balance + $sellerAmount,
-                                                    'status' => 'completed',
-                                                    'description' => 'Payment received for transaction #' . $transaction->id,
-                                                    'related_transaction_id' => $transaction->id,
-                                                    'processed_at' => now(),
-                                                    'metadata' => [
-                                                        'invoice_id' => $record->id,
-                                                        'payment_method' => 'invoice',
-                                                    ]
-                                                ]);
-
-                                                // Update seller balance
-                                                $transaction->seller->increment('balance', $sellerAmount);
-                                            }
-                                        }
-
-                                        $count++;
-                                    } catch (\Exception $e) {
-                                        // Log error but continue with others
-                                    }
-                                }
-                            }
-                            Notification::make()
-                                ->title('Payments Confirmed')
-                                ->body("Successfully confirmed {$count} payments.")
-                                ->success()
-                                ->send();
-                        }),
-
-                    Tables\Actions\BulkAction::make('deny_payments')
-                        ->label('Deny Selected Payments')
-                        ->icon('heroicon-o-x-circle')
-                        ->color('danger')
-                        ->requiresConfirmation()
-                        ->modalHeading('Deny Multiple Payments')
-                        ->modalDescription('Are you sure you want to deny all selected invoices?')
-                        ->modalSubmitActionLabel('Deny Payments')
-                        ->action(function ($records) {
-                            $count = 0;
-                            foreach ($records as $record) {
-                                if ($record->status === 'pending') {
-                                    try {
-                                        $record->update(['status' => 'cancelled']);
-                                        $count++;
-                                    } catch (\Exception $e) {
-                                        // Log error but continue with others
-                                    }
-                                }
-                            }
-                            Notification::make()
-                                ->title('Payments Denied')
-                                ->body("Successfully denied {$count} payments.")
-                                ->warning()
-                                ->send();
                         }),
                 ]),
             ])

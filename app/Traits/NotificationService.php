@@ -12,6 +12,64 @@ use Illuminate\Support\Facades\Log;
 
 trait NotificationService
 {
+
+    /**
+     * Create a transaction invoice approved notification for buyer (when buyer is approved via invoice)
+     */
+    public function createTransactionInvoiceApprovedNotificationForBuyer(Transaction $transaction, $amount): Notification
+    {
+        return $this->createNotification($transaction->buyer, [
+            'type' => Notification::TYPE_PAYMENT_SUCCESS,
+            'title' => 'Payment Approved',
+            'message' => "Your invoice for transaction #{$transaction->reference_code} has been approved.",
+            'icon' => 'tick-circle',
+            'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'amount' => $amount
+            ]
+        ]);
+    }
+
+    /**
+     * Create a transaction invoice approved notification for seller (when seller is approved via invoice)
+     */
+    public function createTransactionInvoiceApprovedNotificationForSeller(Transaction $transaction, $amount): Notification
+    {
+        return $this->createNotification($transaction->seller, [
+            'type' => Notification::TYPE_PAYMENT_SUCCESS,
+            'title' => 'Payment Received',
+            'message' => "Buyer has paid for transaction #{$transaction->reference_code}.",
+            'icon' => 'tick-circle',
+            'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'amount' => $amount
+            ]
+        ]);
+    }
+    /**
+     * Create a transaction invoice refund notification (when buyer is refunded via invoice)
+     */
+    public function createTransactionInvoiceRefundNotification(User $buyer, Transaction $transaction, $refundAmount): Notification
+    {   
+        $message = "Your transaction #{$transaction->reference_code} has been refunded via invoice. Please check your wallet.";
+        
+        return $this->createNotification($buyer, [
+            'type' => Notification::TYPE_TRANSACTION_REFUND,
+            'title' => 'Transaction Invoice Refunded',
+            'message' => $message,
+            'icon' => 'refresh-ccw',
+            'target_link' => route('wallet.index'),
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'refund_amount' => $refundAmount
+            ]
+        ]);
+    }
     /**
      * Create a transaction request notification (when transaction is created)
      */

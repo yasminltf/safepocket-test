@@ -49,7 +49,7 @@ class Notification extends Model
     const TYPE_DISPUTE_CANCELLED = 'dispute_cancelled';
     const TYPE_WITHDRAWAL_APPROVED = 'withdrawal_approved';
     const TYPE_WITHDRAWAL_REJECTED = 'withdrawal_rejected';
-
+    const TYPE_TRANSACTION_REFUND = 'transaction_refund';
     /**
      * Get the user that owns the notification.
      */
@@ -129,6 +129,7 @@ class Notification extends Model
             self::TYPE_DISPUTE_MESSAGE => 'warning-2',
             self::TYPE_DISPUTE_OPENED => 'warning-2',
             self::TYPE_DISPUTE_CANCELLED => 'warning-2',
+            self::TYPE_TRANSACTION_REFUND => 'refresh-ccw',
             default => 'info-circle',
         };
     }
