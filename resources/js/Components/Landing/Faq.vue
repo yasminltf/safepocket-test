@@ -168,10 +168,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         class="left-side-animate bg-gradient-to-b from-[#51FFE2]/80 to-[#C5FFEF]/0 backdrop-blur-md rounded-[48px] p-3 h-full">
                         <!-- Image Container -->
                         <div class="rounded-[32px] w-full h-1/2 overflow-hidden mb-8 aspect-[4/3]">
-                            <img v-if="isImage(settings.main_card.file)" :src="settings.main_card.file" alt="Low Transaction Fees"
-                                class="w-full h-full object-cover" />
-                            <video v-else-if="isVideo(settings.main_card.file)" width="640" height="360" controls>
-                                <source :src="settings.main_card.file" type="video/mp4" />
+                            <img v-if="isImage(settings.main_card.file[currentLang])" :src="settings.main_card.file[currentLang]" alt="Low Transaction Fees"
+                                 class="w-full h-full object-cover" />
+                            <video v-else-if="isVideo(settings.main_card.file[currentLang])" width="640" height="360" controls>
+                                <source :src="settings.main_card.file[currentLang]" type="video/mp4" />
                                 Your browser does not support the video tag.
                             </video>
                         </div>
@@ -246,10 +246,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
              class="relative w-full mt-[60px] z-[1]">
         <div class="relative rounded-[50px] z-[1] flex px-2.5 py-3.5 flex-col items-center backdrop-blur-md justify-center w-full text-center gap-4 bg-gradient-to-t from-[#c5ffef5c] to-[#51FFE2]">
             <span class="flex items-center justify-center w-full rounded-[50px]">
-                <img v-if="isImage(settings.main_card.file)" :src="settings.main_card.file" alt="Low Transaction Fees"
+                <img v-if="isImage(settings.main_card.file[currentLang])" :src="settings.main_card.file[currentLang]" alt="Low Transaction Fees"
                      class="w-full h-full object-cover" />
-                <video v-else-if="isVideo(settings.main_card.file)" class="rounded-[32px]" width="640" height="360" controls>
-                    <source :src="settings.main_card.file" type="video/mp4" />
+                <video v-else-if="isVideo(settings.main_card.file[currentLang])" class="rounded-[32px]" width="640" height="360" controls>
+                    <source :src="settings.main_card.file[currentLang]" type="video/mp4" />
                     Your browser does not support the video tag.
                 </video>
             </span>
@@ -275,7 +275,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             <div class="p-[30px] ">
                 <div v-for="faq in settings.faqs" :key="faq.id" class="border-b border-[#1E1E1E]/10 py-[15px]">
                     <div @click="emit('toggleFaq', faq)"
-                            class="w-full flex items-start justify-between text-left group">
+                         class="w-full flex items-start justify-between text-left group">
                         <span
                             class="text-[18px] font-bold text-[#202020] group-hover:text-[#22D15E] transition-colors">
                             {{ faq.question[currentLang] ?? '' }}

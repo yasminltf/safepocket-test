@@ -159,6 +159,22 @@ class LandingPage extends Page implements HasForms
         return Grid::make(3)->schema($inputs);
     }
 
+    private function getTranslatableMedia(string $name, string $label): Grid
+    {
+
+        $inputs = [];
+        foreach ($this->languages as $language) {
+            $inputs[] = FileUpload::make("{$name}.{$language->key}")
+                ->label("{$label} ({$language->key})")
+                ->acceptedFileTypes(['image/*', 'video/*'])
+                ->live(onBlur: true)
+                ->maxSize(30 * 1024) // 30 MB
+                ->disk('public');
+        }
+
+        return Grid::make(3)->schema($inputs);
+    }
+
     /**
      * Schema definitions for each section
      */
@@ -258,11 +274,7 @@ class LandingPage extends Page implements HasForms
             $this->getTranslatableTextInput('faq_section.faq.subtitle', 'SubTitle'),
             Grid::make(2)->schema([
                 Fieldset::make('Main Card')->schema([
-                    FileUpload::make('faq_section.main_card.file')->label('Image/Video File')
-                        ->acceptedFileTypes(['image/*', 'video/*'])
-                        ->maxSize(30 * 1024) // 30 MB
-                        ->disk('public')
-                        ->live(onBlur: true),
+                    $this->getTranslatableMedia('faq_section.main_card.file', 'Image/Video File'),
                     $this->getTranslatableTextInput('faq_section.main_card.title', 'Title'),
                     $this->getTranslatableTextarea('faq_section.main_card.description', 'Description'),
                 ]),

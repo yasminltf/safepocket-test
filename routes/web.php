@@ -37,27 +37,36 @@ Route::get('/', function () {
     //     'phpVersion' => PHP_VERSION,
     // ]);
 
-    $convertPathsToUrls = function (&$data) use (&$convertPathsToUrls)
-    {
-        $assetKeys = ['icon', 'file', 'image'];
+    $convertPathsToUrls = function (&$data) use (&$convertPathsToUrls) {
+        $assetKeys       = ['icon', 'file', 'image']; // Only these keys are converted to URLs
         $defaultAssetDir = 'images';
 
-        foreach ($data as $key => &$value)
-        {
-            if (is_array($value))
-                $convertPathsToUrls($value);
+        // Helper: convert a single path string to a full URL
+        $toUrl = function ($path) use ($defaultAssetDir) {
 
-            elseif (in_array($key, $assetKeys) && is_string($value) && !empty($value))
-            {
-                // If the path starts with our known default asset directory
-                if (Str::startsWith(ltrim($value, '/'), $defaultAssetDir . '/'))
-                    $value = asset($value);
+            if (empty($path) || !is_string($path)) return $path; // skip empty or non-string
 
-                else
-                    $value = Storage::disk('public')->url($value);
+            return Str::startsWith(ltrim($path, '/'), $defaultAssetDir . '/')
+                ? asset($path) // local default folder
+                : Storage::disk('public')->url($path); // public storage
+        };
+
+        foreach ($data as $key => &$value) {
+            if (is_array($value)) {
+                if (in_array($key, $assetKeys)) {
+                    // Multi-language object: convert each language value
+                    foreach ($value as &$langValue) $langValue = $toUrl($langValue);
+                } else {
+                    // Recurse into nested arrays
+                    $convertPathsToUrls($value);
+                }
+            } elseif (in_array($key, $assetKeys)) {
+                // Single string file path
+                $value = $toUrl($value);
             }
         }
     };
+
 
     return Inertia::render(
         'Landing2',
