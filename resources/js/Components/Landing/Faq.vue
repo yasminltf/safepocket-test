@@ -1,7 +1,7 @@
 <script setup>
 
 import Icon from "@/Components/Icon.vue";
-import {computed, inject, onMounted, ref, watch} from "vue";
+import {nextTick, inject, onMounted, ref, watch} from "vue";
 
 const gsap = inject('gsap');
 const lang = inject('lang');
@@ -153,6 +153,16 @@ onMounted(() => {
 
 defineExpose({enterAnimations, exitAnimations, zIndex, element});
 
+const videoPlayer = ref(null);
+
+watch(currentLang, async (newFile, oldFile) => {
+    if (videoPlayer.value) {
+        videoPlayer.value.pause();
+        videoPlayer.value.currentTime = 0;
+        await nextTick();
+        videoPlayer.value.load();
+    }
+});
 </script>
 
 <template>
@@ -170,8 +180,14 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         <div class="rounded-[32px] w-full h-1/2 overflow-hidden mb-8 aspect-[4/3]">
                             <img v-if="isImage(settings.main_card.file[currentLang] ?? settings.main_card.file['en'] )" :src="settings.main_card.file[currentLang] ?? settings.main_card.file['en'] " alt="Low Transaction Fees"
                                  class="w-full h-full object-cover" />
-                            <video v-else-if="isVideo(settings.main_card.file[currentLang] ?? settings.main_card.file['en'] )" width="640" height="360" controls>
-                                <source :src="settings.main_card.file[currentLang] ?? settings.main_card.file['en'] " type="video/mp4" />
+                            <video
+                                ref="videoPlayer"
+                                v-else-if="isVideo(settings.main_card.file[currentLang] ?? settings.main_card.file['en'])"
+                                width="640"
+                                height="360"
+                                controls
+                            >
+                                <source :src="settings.main_card.file[currentLang] ?? settings.main_card.file['en']" type="video/mp4" />
                                 Your browser does not support the video tag.
                             </video>
                         </div>
