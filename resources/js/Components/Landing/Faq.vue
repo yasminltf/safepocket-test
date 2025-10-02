@@ -264,7 +264,13 @@ watch(currentLang, async (newFile, oldFile) => {
             <span class="flex items-center justify-center w-full rounded-[50px]">
                 <img v-if="isImage(settings.main_card.file[currentLang] ?? settings.main_card.file['en'] )" :src="settings.main_card.file[currentLang] ?? settings.main_card.file['en'] " alt="Low Transaction Fees"
                      class="w-full h-full object-cover" />
-                <video v-else-if="isVideo(settings.main_card.file[currentLang] ?? settings.main_card.file['en'] )" class="rounded-[32px]" width="640" height="360" controls>
+                <video
+                    ref="videoPlayer"
+                    v-else-if="isVideo(settings.main_card.file[currentLang] ?? settings.main_card.file['en'])"
+                    width="640"
+                    height="360"
+                    controls
+                >
                     <source :src="settings.main_card.file[currentLang] ?? settings.main_card.file['en'] " type="video/mp4" />
                     Your browser does not support the video tag.
                 </video>
