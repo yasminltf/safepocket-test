@@ -237,6 +237,25 @@ class TransactionInvoiceResource extends Resource
                                             $transaction->update(['status' => \App\TransactionStatus::COMPLETED->value]);
                                         }
 
+                                        $buyerBalanceBefore = $transaction->buyer->balance ?? 0;
+                                        $buyerBalanceAfter = $buyerBalanceBefore + $record->amount;
+                                        WalletTransaction::create([
+                                            'user_id' => $transaction->buyer_id,
+                                            'type' => 'transaction_payment',
+                                            'amount' => $record->amount,
+                                            'balance_before' => $buyerBalanceBefore,
+                                            'balance_after' => $buyerBalanceBefore + $record->amount,
+                                            'status' => 'completed',
+                                            'description' => 'Payment for transaction #' . $transaction->id,
+                                            'related_transaction_id' => $transaction->id,
+                                            'processed_at' => now(),
+                                            'metadata' => [
+                                                'invoice_id' => $record->id,
+                                                'payment_method' => 'invoice',
+                                                'payment_amount' => $record->amount,
+                                            ]
+                                        ]);
+
                                         // Create invoice approved notification to Buyer
                                         $notificationService->createTransactionInvoiceApprovedNotificationForBuyer($transaction, $record->amount);
                                         $notificationService->createTransactionInvoiceApprovedNotificationForSeller($transaction, $record->amount);
