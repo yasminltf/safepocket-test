@@ -23,6 +23,7 @@ use App\Services\TrustedMerchantService;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\TextInput;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\DB;
 use App\Mail\DiscountCodeNotificationMail;
 use App\Mail\UserSuspendedMail;
 use App\Mail\UserUnsuspendedMail;
@@ -616,11 +617,83 @@ class UserResource extends Resource
                                     ->send();
                             }
                         }),
+
+                    Action::make('delete_user')
+                        ->label('Delete User')
+                        ->icon('heroicon-o-trash')
+                        ->color('danger')
+                        ->requiresConfirmation()
+                        ->modalHeading('Delete User Permanently')
+                        ->modalDescription('Are you sure you want to permanently delete this user? This will delete all their data except transactions. This action cannot be undone.')
+                        ->modalSubmitActionLabel('Delete Permanently')
+                        ->action(function ($record) {
+                            try {
+                                // Start database transaction
+                                DB::beginTransaction();
+
+                                $userName = $record->name;
+                                $userEmail = $record->email;
+
+                                // 1. Delete related data (except transactions)
+                                $record->verification()->delete();
+                                $record->phoneVerification()->delete();
+                                $record->supportTickets()->delete();
+                                $record->addresses()->delete();
+                                $record->verificationAddress()->delete();
+                                $record->devices()->delete();
+                                $record->walletTransactions()->delete();
+                                $record->walletInvoices()->delete();
+                                $record->transactionInvoices()->delete();
+                                $record->bankAccounts()->delete();
+                                $record->notifications()->delete();
+                                $record->fcmTokens()->delete();
+                                $record->givenFeedbacks()->delete();
+                                $record->receivedFeedbacks()->delete();
+
+                                // 2. Handle transactions - set user references to null
+                                // Update buyer transactions
+                                \App\Models\Transaction::where('buyer_id', $record->id)
+                                    ->update(['buyer_id' => null]);
+
+                                // Update seller transactions
+                                \App\Models\Transaction::where('seller_id', $record->id)
+                                    ->update(['seller_id' => null]);
+
+                                // Update created transactions
+                                \App\Models\Transaction::where('created_by_user_id', $record->id)
+                                    ->update(['created_by_user_id' => null]);
+
+                                // 3. Delete the user
+                                $record->delete();
+
+                                DB::commit();
+
+                                \Filament\Notifications\Notification::make()
+                                    ->title('User Deleted Successfully')
+                                    ->body("User '{$userName}' ({$userEmail}) has been permanently deleted.")
+                                    ->success()
+                                    ->send();
+
+                                // Redirect to index page
+                                return redirect()->route('filament.admin.resources.users.index');
+
+                            } catch (\Exception $e) {
+                                DB::rollBack();
+
+                                \Filament\Notifications\Notification::make()
+                                    ->title('Error Deleting User')
+                                    ->body('Failed to delete user: ' . $e->getMessage())
+                                    ->danger()
+                                    ->send();
+
+                                throw $e;
+                            }
+                        }),
                 ])
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    // Tables\Actions\DeleteBulkAction::make(),
                     Tables\Actions\BulkAction::make('send_discount_code')
                         ->label('Send Discount Code')
                         ->icon('heroicon-o-gift')
