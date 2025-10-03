@@ -884,8 +884,27 @@ class DisputeController extends Controller
             ? ($transactionType === 'service' ? 'client' : 'buyer')
             : ($transactionType === 'service' ? 'service_provider' : 'seller');
 
-        // Get messages for this transaction type and user role
-        $messages = DisputeMessage::getForTransactionAndRole($transactionType, $userRole)->get();
+        // Get user's locale
+        $userLocale = $user->locale ?? app()->getLocale();
+
+        // Get messages for this transaction type and user role with translations
+        $messages = DisputeMessage::getForTransactionAndRole($transactionType, $userRole)
+            ->with(['translations' => function ($query) use ($userLocale) {
+                $query->whereHas('language', function ($q) use ($userLocale) {
+                    $q->where('key', $userLocale)->where('active', true);
+                });
+            }])
+            ->get()
+            ->map(function ($message) use ($userLocale) {
+                // Get the translation for the user's locale, fallback to default title/content
+                $translation = $message->translations->first();
+                
+                return [
+                    'id' => $message->id,
+                    'title' => $translation ? $translation->title : $message->title,
+                    'content' => $translation ? $translation->content : $message->content,
+                ];
+            });
 
         return response()->json([
             'success' => true,

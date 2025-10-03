@@ -63,4 +63,45 @@ class DisputeMessage extends Model
             ->forUserRole($userRole)
             ->ordered();
     }
+
+    /**
+     * Get the translations for the dispute message
+     */
+    public function translations()
+    {
+        return $this->hasMany(DisputeMessageTranslation::class);
+    }
+
+    /**
+     * Get the translation for a specific language
+     */
+    public function translation($languageKey = null)
+    {
+        if (!$languageKey) {
+            $languageKey = app()->getLocale();
+        }
+        
+        return $this->hasOne(DisputeMessageTranslation::class)
+            ->whereHas('language', function ($query) use ($languageKey) {
+                $query->where('key', $languageKey)->where('active', true);
+            });
+    }
+
+    /**
+     * Get the localized title for the dispute message
+     */
+    public function getLocalizedTitle($languageKey = null)
+    {
+        $translation = $this->translation($languageKey)->first();
+        return $translation ? $translation->title : $this->title;
+    }
+
+    /**
+     * Get the localized content for the dispute message
+     */
+    public function getLocalizedContent($languageKey = null)
+    {
+        $translation = $this->translation($languageKey)->first();
+        return $translation ? $translation->content : $this->content;
+    }
 }
