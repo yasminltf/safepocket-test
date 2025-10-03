@@ -205,6 +205,7 @@ export default {
         verificationFailed: "Kinnitamine ebaõnnestus. Palun kontrollige koodi ja proovige uuesti.",
         networkError: "Võrguviga. Palun kontrollige oma internetiühendust ja proovige uuesti.",
         invalidVerificationCode: "Kehtetu kinnituskood. Palun proovige uuesti.",
+        otpLimitExceeded: "Olete jõudnud maksimaalse kinnituskoodide arvu (3) tänaseks. Palun proovige homme uuesti.",
         dateOfBirthModal: {
             title: "Sünniaeg",
             day: "Päev",

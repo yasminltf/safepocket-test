@@ -205,6 +205,7 @@ export default {
         verificationFailed: "Patvirtinimas nepavyko. Patikrinkite kodą ir bandykite dar kartą.",
         networkError: "Tinklo klaida. Patikrinkite savo interneto ryšį ir bandykite dar kartą.",
         invalidVerificationCode: "Neteisingas patvirtinimo kodas. Prašome pabandyti dar kartą.",
+        otpLimitExceeded: "Pasiekėte maksimalų patvirtinimo kodų skaičių (3) šiandien. Prašome bandyti rytoj.",
         dateOfBirthModal: {
             title: "Gimimo data",
             day: "Diena",

@@ -205,6 +205,7 @@ export default {
         verificationFailed: "Verifikācija neizdevās. Lūdzu, pārbaudiet kodu un mēģiniet vēlreiz.",
         networkError: "Tīkla kļūda. Lūdzu, pārbaudiet savu interneta savienojumu un mēģiniet vēlreiz.",
         invalidVerificationCode: "Nederīgs verifikācijas kods. Lūdzu, mēģiniet vēlreiz.",
+        otpLimitExceeded: "Jūs esat sasniedzis maksimālo verifikācijas kodu skaitu (3) šodienai. Lūdzu, mēģiniet rīt.",
         dateOfBirthModal: {
             title: "Dzimšanas datums",
             day: "Diena",

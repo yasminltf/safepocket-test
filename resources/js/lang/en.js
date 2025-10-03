@@ -205,6 +205,7 @@ export default {
         verificationFailed: "Verification failed. Please check the code and try again.",
         networkError: "Network error. Please check your internet connection and try again.",
         invalidVerificationCode: "Invalid verification code. Please try again.",
+        otpLimitExceeded: "You have reached the maximum number of verification codes (3) for today. Please try again tomorrow.",
         dateOfBirthModal: {
             title: "Date Of Birth",
             day: "Day",
