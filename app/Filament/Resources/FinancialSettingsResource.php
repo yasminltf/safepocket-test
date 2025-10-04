@@ -3,15 +3,12 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\FinancialSettingsResource\Pages;
-use App\Filament\Resources\FinancialSettingsResource\RelationManagers;
 use App\Models\FinancialSettings;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class FinancialSettingsResource extends Resource
 {
@@ -34,37 +31,84 @@ class FinancialSettingsResource extends Resource
                 Forms\Components\Section::make('Deposit Fee Settings')
                     ->description('Configure fees for different deposit methods')
                     ->schema([
-                        Forms\Components\TextInput::make('online_banking_fee')
-                            ->label('Online Banking Fee (€)')
-                            ->numeric()
-                            ->prefix('€')
-                            ->step(0.01)
-                            ->minValue(0)
-                            ->maxValue(999.99)
-                            ->required()
-                            ->default(1.00),
-                        
-                        Forms\Components\TextInput::make('card_fee')
-                            ->label('Card Payment Fee (€)')
-                            ->numeric()
-                            ->prefix('€')
-                            ->step(0.01)
-                            ->minValue(0)
-                            ->maxValue(999.99)
-                            ->required()
-                            ->default(1.00),
-                        
-                        Forms\Components\TextInput::make('invoice_fee')
-                            ->label('Invoice Payment Fee (€)')
-                            ->numeric()
-                            ->prefix('€')
-                            ->step(0.01)
-                            ->minValue(0)
-                            ->maxValue(999.99)
-                            ->required()
-                            ->default(0.00),
-                    ])
-                    ->columns(3),
+                        Forms\Components\Fieldset::make('Online Banking Fees')
+                            ->schema([
+                                Forms\Components\TextInput::make('online_banking_fee_before')
+                                    ->label('Fee Before (€)')
+                                    ->numeric()
+                                    ->prefix('€')
+                                    ->step(0.01)
+                                    ->minValue(0)
+                                    ->maxValue(999.99)
+                                    ->required()
+                                    ->default(3.00)
+                                    ->helperText('Fee shown with strikethrough'),
+
+                                Forms\Components\TextInput::make('online_banking_fee_after')
+                                    ->label('Fee After (€)')
+                                    ->numeric()
+                                    ->prefix('€')
+                                    ->step(0.01)
+                                    ->minValue(0)
+                                    ->maxValue(999.99)
+                                    ->required()
+                                    ->default(0.00)
+                                    ->helperText('Actual fee charged'),
+                            ])
+                            ->columns(2),
+
+                        Forms\Components\Fieldset::make('Card Payment Fees')
+                            ->schema([
+                                Forms\Components\TextInput::make('card_fee_before')
+                                    ->label('Fee Before (€)')
+                                    ->numeric()
+                                    ->prefix('€')
+                                    ->step(0.01)
+                                    ->minValue(0)
+                                    ->maxValue(999.99)
+                                    ->required()
+                                    ->default(3.00)
+                                    ->helperText('Fee shown with strikethrough'),
+
+                                Forms\Components\TextInput::make('card_fee_after')
+                                    ->label('Fee After (€)')
+                                    ->numeric()
+                                    ->prefix('€')
+                                    ->step(0.01)
+                                    ->minValue(0)
+                                    ->maxValue(999.99)
+                                    ->required()
+                                    ->default(0.00)
+                                    ->helperText('Actual fee charged'),
+                            ])
+                            ->columns(2),
+
+                        Forms\Components\Fieldset::make('Invoice Payment Fees')
+                            ->schema([
+                                Forms\Components\TextInput::make('invoice_fee_before')
+                                    ->label('Fee Before (€)')
+                                    ->numeric()
+                                    ->prefix('€')
+                                    ->step(0.01)
+                                    ->minValue(0)
+                                    ->maxValue(999.99)
+                                    ->required()
+                                    ->default(0.00)
+                                    ->helperText('Fee shown with strikethrough'),
+
+                                Forms\Components\TextInput::make('invoice_fee_after')
+                                    ->label('Fee After (€)')
+                                    ->numeric()
+                                    ->prefix('€')
+                                    ->step(0.01)
+                                    ->minValue(0)
+                                    ->maxValue(999.99)
+                                    ->required()
+                                    ->default(0.00)
+                                    ->helperText('Actual fee charged'),
+                            ])
+                            ->columns(2),
+                    ]),
 
                 Forms\Components\Section::make('Withdraw Fee Settings')
                     ->description('Configure fees for withdraw operations')
@@ -79,7 +123,7 @@ class FinancialSettingsResource extends Resource
                             ->required()
                             ->default(3.00)
                             ->helperText('Fee applied before the threshold amount'),
-                        
+
                         Forms\Components\TextInput::make('withdraw_fee_after')
                             ->label('Withdraw Fee After (€)')
                             ->numeric()
@@ -92,7 +136,7 @@ class FinancialSettingsResource extends Resource
                             ->helperText('Fee applied after the threshold amount'),
                     ])
                     ->columns(2),
-                
+
                 Forms\Components\Toggle::make('is_active')
                     ->label('Active')
                     ->default(true)
@@ -104,42 +148,57 @@ class FinancialSettingsResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('online_banking_fee')
-                    ->label('Online Banking Fee')
+                Tables\Columns\TextColumn::make('online_banking_fee_before')
+                    ->label('Online Banking Fee (Before)')
                     ->money('EUR')
                     ->sortable(),
-                
-                Tables\Columns\TextColumn::make('card_fee')
-                    ->label('Card Payment Fee')
+
+                Tables\Columns\TextColumn::make('online_banking_fee_after')
+                    ->label('Online Banking Fee (After)')
                     ->money('EUR')
                     ->sortable(),
-                
-                Tables\Columns\TextColumn::make('invoice_fee')
-                    ->label('Invoice Payment Fee')
+
+                Tables\Columns\TextColumn::make('card_fee_before')
+                    ->label('Card Fee (Before)')
                     ->money('EUR')
                     ->sortable(),
-                
+
+                Tables\Columns\TextColumn::make('card_fee_after')
+                    ->label('Card Fee (After)')
+                    ->money('EUR')
+                    ->sortable(),
+
+                Tables\Columns\TextColumn::make('invoice_fee_before')
+                    ->label('Invoice Fee (Before)')
+                    ->money('EUR')
+                    ->sortable(),
+
+                Tables\Columns\TextColumn::make('invoice_fee_after')
+                    ->label('Invoice Fee (After)')
+                    ->money('EUR')
+                    ->sortable(),
+
                 Tables\Columns\TextColumn::make('withdraw_fee_before')
-                    ->label('Withdraw Fee Before')
+                    ->label('Withdraw Fee (Before)')
                     ->money('EUR')
                     ->sortable(),
-                
+
                 Tables\Columns\TextColumn::make('withdraw_fee_after')
-                    ->label('Withdraw Fee After')
+                    ->label('Withdraw Fee (After)')
                     ->money('EUR')
                     ->sortable(),
-                
+
                 Tables\Columns\IconColumn::make('is_active')
                     ->label('Active')
                     ->boolean()
                     ->sortable(),
-                
+
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Created')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                
+
                 Tables\Columns\TextColumn::make('updated_at')
                     ->label('Updated')
                     ->dateTime()

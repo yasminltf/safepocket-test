@@ -1,16 +1,16 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\Api\ReviewController;
+use App\Http\Controllers\Api\TourController;
+use App\Http\Controllers\Api\TranslationController;
 use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\FcmTokenController;
 use App\Http\Controllers\NotificationController;
-use App\Http\Controllers\Api\ReviewController;
-use App\Http\Controllers\Api\TranslationController;
-use App\Http\Controllers\Api\TourController;
+use App\Http\Controllers\TransactionController;
 use App\Models\TimeOption;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 // Translation routes (public access)
 Route::prefix('translations')->group(function () {
@@ -32,7 +32,7 @@ Route::middleware(['web', 'auth', 'suspended'])->group(function () {
     Route::get('/transactions/{referenceCode}', [TransactionController::class, 'apiShow'])->name('api.transactions.show');
     Route::get('/transactions/{referenceCode}/history', [TransactionController::class, 'getHistory'])->name('api.transactions.history');
     Route::post('/transactions/{referenceCode}/ship', [TransactionController::class, 'ship'])->name('transactions.ship');
-    
+
     // Service transaction routes
     Route::post('/transactions/{id}/mark-service-completed', [TransactionController::class, 'markServiceCompleted'])->name('api.transactions.mark-service-completed');
     Route::post('/transactions/{id}/confirm-service-delivery', [TransactionController::class, 'confirmServiceDelivery'])->name('api.transactions.confirm-service-delivery');
@@ -73,47 +73,50 @@ Route::middleware(['web', 'auth', 'suspended'])->group(function () {
     // Wallet routes
     Route::get('/withdrawal-requirements', function () {
         $user = Auth::user();
+
         return response()->json([
-            'requirements' => $user->getWithdrawalRequirements()
+            'requirements' => $user->getWithdrawalRequirements(),
         ]);
     })->name('api.withdrawal-requirements');
 
     // User transaction limits
     Route::get('/user/transaction-limits', function () {
         $user = Auth::user();
+
         return response()->json($user->getTransactionCreationRequirements());
     })->name('api.user.transaction-limits');
 
     // Verification config routes
     Route::get('/verification-configs/{level}', function ($level) {
         $config = \App\Models\VerificationConfig::getByLevel($level);
-        
-        if (!$config) {
+
+        if (! $config) {
             return response()->json(['error' => 'Verification level not found'], 404);
         }
-        
+
         return response()->json($config);
     })->name('api.verification-configs.show');
 
     // Financial settings routes
     Route::get('/financial-settings', function () {
         $settings = \App\Models\FinancialSettings::getActive();
-        
-        if (!$settings) {
+
+        if (! $settings) {
             return response()->json(['error' => 'No active financial settings found'], 404);
         }
-        
+
         return response()->json([
-            'onlineBanking_fee' => $settings->online_banking_fee,
-            'card_fee' => $settings->card_fee,
-            'invoice_fee' => $settings->invoice_fee,
+            'onlineBanking_fee_before' => $settings->online_banking_fee_before,
+            'onlineBanking_fee_after' => $settings->online_banking_fee_after,
+            'card_fee_before' => $settings->card_fee_before,
+            'card_fee_after' => $settings->card_fee_after,
+            'invoice_fee_before' => $settings->invoice_fee_before,
+            'invoice_fee_after' => $settings->invoice_fee_after,
             'withdraw_fee_before' => $settings->withdraw_fee_before,
             'withdraw_fee_after' => $settings->withdraw_fee_after,
         ]);
     })->name('api.financial-settings');
 });
-
-
 
 Route::get('/time-options', function () {
     $options = TimeOption::all()->groupBy('type')->map(function ($group) {
@@ -125,5 +128,6 @@ Route::get('/time-options', function () {
             ];
         });
     });
+
     return response()->json($options);
 });

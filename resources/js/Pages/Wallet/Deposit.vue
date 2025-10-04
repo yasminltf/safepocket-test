@@ -16,9 +16,9 @@ const isLoading = ref(false);
 const financialSettings = ref(null);
 
 const paymentMethods = ref([
-    { id: 'onlineBanking', name: 'wallet.deposit.onlineBanking', subtitle: 'wallet.deposit.onlineBankingSubtitle', icon: 'bank', fee: 1, disabled: false, comingSoon: false },
-    { id: 'card', name: 'wallet.deposit.card', subtitle: 'wallet.deposit.cardSubtitle', icon: 'card', fee: 1, disabled: false, comingSoon: true },
-    { id: 'invoice', name: 'wallet.deposit.invoice', subtitle: 'wallet.deposit.invoiceSubtitle', icon: 'document-text', fee: 0, disabled: false, comingSoon: false }
+    { id: 'onlineBanking', name: 'wallet.deposit.onlineBanking', subtitle: 'wallet.deposit.onlineBankingSubtitle', icon: 'bank', feeBefore: 3, feeAfter: 0, disabled: false, comingSoon: false },
+    { id: 'card', name: 'wallet.deposit.card', subtitle: 'wallet.deposit.cardSubtitle', icon: 'card', feeBefore: 3, feeAfter: 0, disabled: false, comingSoon: true },
+    { id: 'invoice', name: 'wallet.deposit.invoice', subtitle: 'wallet.deposit.invoiceSubtitle', icon: 'document-text', feeBefore: 0, feeAfter: 0, disabled: false, comingSoon: false }
 ]);
 
 // Fetch financial settings on component mount
@@ -37,7 +37,8 @@ onMounted(async () => {
             // Update payment methods with database fees
             paymentMethods.value = paymentMethods.value.map(method => ({
                 ...method,
-                fee: settings[`${method.id}_fee`] || method.fee
+                feeBefore: settings[`${method.id}_fee_before`] || method.feeBefore,
+                feeAfter: settings[`${method.id}_fee_after`] || method.feeAfter
             }));
         }
     } catch (error) {
@@ -55,7 +56,7 @@ const buttonText = computed(() => {
     }
 
     const amount = Number(depositAmount.value);
-    const fee = Number(selectedMethod?.fee || 0);
+    const fee = Number(selectedMethod?.feeAfter || 0);
     return `${t('wallet.deposit.totalPay')} ${t('currency.euro')}${(amount + fee).toLocaleString()}`;
 });
 
@@ -190,10 +191,16 @@ const handleNext = async () => {
                                 </div>
                             </div>
                             <div class="flex items-center space-x-2">
-                                <span :class="{
-                                    'text-ex-gray5 dark:text-dark-ex-black3': !method.disabled,
-                                    'text-ex-gray4 dark:text-dark-ex-gray4': method.disabled
-                                }" class="mr-2">{{ $t('wallet.deposit.fee') }} {{ $t('currency.euro') }}{{ method.fee }}</span>
+                                <template v-if="Number(method.feeBefore) !== 0 || Number(method.feeAfter) !== 0">
+                                    <div class="flex items-center space-x-2 mr-2">
+                                        <span class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm">{{ $t('wallet.deposit.fee') }}</span>
+                                        <span v-if="Number(method.feeBefore) !== 0" class="text-ex-gray5 dark:text-dark-ex-gray5 line-through">{{ $t('currency.euro') }}{{ method.feeBefore }}</span>
+                                        <span :class="{
+                                            'text-ex-gray5 dark:text-dark-ex-black3': !method.disabled,
+                                            'text-ex-gray4 dark:text-dark-ex-gray4': method.disabled
+                                        }">{{ $t('currency.euro') }}{{ method.feeAfter }}</span>
+                                    </div>
+                                </template>
                                 <div
                                     class="w-6 h-6 rounded-full border-2 flex items-center justify-center"
                                     :class="{

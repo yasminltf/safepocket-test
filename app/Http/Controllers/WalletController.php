@@ -544,7 +544,7 @@ class WalletController extends Controller
 
             // Get financial settings for fee calculation
             $financialSettings = \App\Models\FinancialSettings::getActive();
-            $fee = $financialSettings ? $financialSettings->invoice_fee : 0.00;
+            $fee = $financialSettings ? $financialSettings->invoice_fee_after : 0.00;
             $totalAmount = $validated['amount'] + $fee;
 
             // Create the invoice
@@ -617,7 +617,7 @@ class WalletController extends Controller
 
             // Get financial settings for fee calculation
             $financialSettings = \App\Models\FinancialSettings::getActive();
-            $fee = $financialSettings ? $financialSettings->online_banking_fee : 1.00;
+            $fee = $financialSettings ? $financialSettings->online_banking_fee_after : 1.00;
             $totalAmount = $validated['amount'] + $fee;
 
             $everyPayService = new EveryPayService();

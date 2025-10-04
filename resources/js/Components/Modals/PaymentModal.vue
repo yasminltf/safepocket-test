@@ -45,9 +45,12 @@ const feesLoaded = ref(false);
 
 // Payment method fees
 const paymentMethodFees = ref({
-    onlineBanking: 3.00,
-    card: 3.00,
-    invoice: 0.00
+    onlineBankingBefore: 3.00,
+    onlineBankingAfter: 0.00,
+    cardBefore: 3.00,
+    cardAfter: 0.00,
+    invoiceBefore: 0.00,
+    invoiceAfter: 0.00
 });
 
 // Fetch financial settings on component mount
@@ -65,9 +68,12 @@ onMounted(async () => {
             
             // Update payment method fees with database values
             paymentMethodFees.value = {
-                onlineBanking: settings.onlineBanking_fee || 3.00,
-                card: settings.card_fee || 3.00,
-                invoice: settings.invoice_fee || 0.00
+                onlineBankingBefore: settings.onlineBanking_fee_before || 3.00,
+                onlineBankingAfter: settings.onlineBanking_fee_after || 0.00,
+                cardBefore: settings.card_fee_before || 3.00,
+                cardAfter: settings.card_fee_after || 0.00,
+                invoiceBefore: settings.invoice_fee_before || 0.00,
+                invoiceAfter: settings.invoice_fee_after || 0.00
             };
         }
         
@@ -97,29 +103,41 @@ const canPayByWallet = computed(() => {
 });
 
 // Computed properties for fees
-const onlineBankingFee = computed(() => {
-    return Number(paymentMethodFees.value.onlineBanking) || 0;
+const onlineBankingFeeBefore = computed(() => {
+    return Number(paymentMethodFees.value.onlineBankingBefore) || 0;
 });
 
-const cardFee = computed(() => {
-    return Number(paymentMethodFees.value.card) || 0;
+const onlineBankingFeeAfter = computed(() => {
+    return Number(paymentMethodFees.value.onlineBankingAfter) || 0;
 });
 
-const invoiceFee = computed(() => {
-    return Number(paymentMethodFees.value.invoice) || 0;
+const cardFeeBefore = computed(() => {
+    return Number(paymentMethodFees.value.cardBefore) || 0;
+});
+
+const cardFeeAfter = computed(() => {
+    return Number(paymentMethodFees.value.cardAfter) || 0;
+});
+
+const invoiceFeeBefore = computed(() => {
+    return Number(paymentMethodFees.value.invoiceBefore) || 0;
+});
+
+const invoiceFeeAfter = computed(() => {
+    return Number(paymentMethodFees.value.invoiceAfter) || 0;
 });
 
 // Computed properties for total amounts with fees
 const totalWithOnlineBankingFee = computed(() => {
-    return totalAmount.value + onlineBankingFee.value;
+    return totalAmount.value + onlineBankingFeeAfter.value;
 });
 
 const totalWithCardFee = computed(() => {
-    return totalAmount.value + cardFee.value;
+    return totalAmount.value + cardFeeAfter.value;
 });
 
 const totalWithInvoiceFee = computed(() => {
-    return totalAmount.value + invoiceFee.value;
+    return totalAmount.value + invoiceFeeAfter.value;
 });
 
 // Formatted total amounts with fees
@@ -429,8 +447,11 @@ const goToDeposit = () => {
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€{{ onlineBankingFee.toFixed(2) }}</span>
+                            <div v-if="onlineBankingFeeBefore !== 0 || onlineBankingFeeAfter !== 0" class="flex items-center gap-2 mr-2">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
+                                <span v-if="onlineBankingFeeBefore !== 0" class="text-ex-gray5 dark:text-dark-ex-gray5 line-through font-semibold">€{{ onlineBankingFeeBefore.toFixed(2) }}</span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€{{ onlineBankingFeeAfter.toFixed(2) }}</span>
+                            </div>
                             <div
                                 class="w-6 h-6 rounded-full border-2 flex items-center justify-center"
                                 :class="{
@@ -470,8 +491,11 @@ const goToDeposit = () => {
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€{{ cardFee.toFixed(2) }}</span>
+                            <div v-if="cardFeeBefore !== 0 || cardFeeAfter !== 0" class="flex items-center gap-2 mr-2">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
+                                <span v-if="cardFeeBefore !== 0" class="text-ex-gray5 dark:text-dark-ex-gray5 line-through font-semibold">€{{ cardFeeBefore.toFixed(2) }}</span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€{{ cardFeeAfter.toFixed(2) }}</span>
+                            </div>
                             <div
                                 class="w-6 h-6 rounded-full border-2 flex items-center justify-center"
                                 :class="{
@@ -511,8 +535,11 @@ const goToDeposit = () => {
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
-                            <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€{{ invoiceFee.toFixed(2) }}</span>
+                            <div v-if="invoiceFeeBefore !== 0 || invoiceFeeAfter !== 0" class="flex items-center gap-2 mr-2">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
+                                <span v-if="invoiceFeeBefore !== 0" class="text-ex-gray5 dark:text-dark-ex-gray5 line-through font-semibold">€{{ invoiceFeeBefore.toFixed(2) }}</span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€{{ invoiceFeeAfter.toFixed(2) }}</span>
+                            </div>
                             <div
                                 class="w-6 h-6 rounded-full border-2 flex items-center justify-center"
                                 :class="{
