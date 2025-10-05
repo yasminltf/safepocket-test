@@ -64,6 +64,8 @@ const isValidPhoneNumber = computed(() => {
     if (!phoneNumber.value) return false;
     
     const cleanNumber = phoneNumber.value.trim();
+
+    return true;
     
     // Validate based on selected country
     switch (countryCode.value) {
@@ -143,7 +145,7 @@ const sendCode = () => {
                             class="w-4 h-4 ml-1"
                             @error="$event.target.src = '/images/flags/et-flag.svg'">
                         <span class="text-ex-black1 dark:text-dark-ex-black1 text-sm">{{ selectedCountry.country_code }}</span>
-                        <span class="text-ex-black1 dark:text-dark-ex-black1 text-sm ml-2">{{ selectedCountry.name }}</span>
+                        <span class="text-ex-black1 dark:text-dark-ex-black1 text-sm ml-2 hidden md:inline">{{ selectedCountry.name }}</span>
                     </div>
                     <div class="text-ex-gray4 dark:text-dark-ex-gray4">
                         <Icon name="arrow-down" size="lg" />
@@ -163,7 +165,7 @@ const sendCode = () => {
                             class="w-4 h-4"
                             @error="$event.target.src = '/images/flags/et-flag.svg'">
                         <span class="text-ex-black1 dark:text-dark-ex-black1 text-sm">{{ country.country_code }}</span>
-                        <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ country.name }}</span>
+                        <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm hidden md:inline">{{ country.name }}</span>
                     </button>
                 </div>
             </div>
