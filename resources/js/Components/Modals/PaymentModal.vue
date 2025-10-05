@@ -447,7 +447,7 @@ const goToDeposit = () => {
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <div v-if="onlineBankingFeeBefore !== 0 || onlineBankingFeeAfter !== 0" class="flex items-center gap-2 mr-2">
+                            <div class="flex items-center gap-2 mr-2">
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
                                 <span v-if="onlineBankingFeeBefore !== 0" class="text-ex-gray5 dark:text-dark-ex-gray5 line-through font-semibold">€{{ onlineBankingFeeBefore.toFixed(2) }}</span>
                                 <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€{{ onlineBankingFeeAfter.toFixed(2) }}</span>
@@ -491,7 +491,7 @@ const goToDeposit = () => {
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <div v-if="cardFeeBefore !== 0 || cardFeeAfter !== 0" class="flex items-center gap-2 mr-2">
+                            <div class="flex items-center gap-2 mr-2">
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
                                 <span v-if="cardFeeBefore !== 0" class="text-ex-gray5 dark:text-dark-ex-gray5 line-through font-semibold">€{{ cardFeeBefore.toFixed(2) }}</span>
                                 <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€{{ cardFeeAfter.toFixed(2) }}</span>
@@ -535,7 +535,7 @@ const goToDeposit = () => {
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
-                            <div v-if="invoiceFeeBefore !== 0 || invoiceFeeAfter !== 0" class="flex items-center gap-2 mr-2">
+                            <div class="flex items-center gap-2 mr-2">
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ $t('payment.fee') }}</span>
                                 <span v-if="invoiceFeeBefore !== 0" class="text-ex-gray5 dark:text-dark-ex-gray5 line-through font-semibold">€{{ invoiceFeeBefore.toFixed(2) }}</span>
                                 <span class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">€{{ invoiceFeeAfter.toFixed(2) }}</span>

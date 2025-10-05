@@ -191,16 +191,14 @@ const handleNext = async () => {
                                 </div>
                             </div>
                             <div class="flex items-center space-x-2">
-                                <template v-if="Number(method.feeBefore) !== 0 || Number(method.feeAfter) !== 0">
-                                    <div class="flex items-center space-x-2 mr-2">
-                                        <span class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm">{{ $t('wallet.deposit.fee') }}</span>
-                                        <span v-if="Number(method.feeBefore) !== 0" class="text-ex-gray5 dark:text-dark-ex-gray5 line-through">{{ $t('currency.euro') }}{{ method.feeBefore }}</span>
-                                        <span :class="{
-                                            'text-ex-gray5 dark:text-dark-ex-black3': !method.disabled,
-                                            'text-ex-gray4 dark:text-dark-ex-gray4': method.disabled
-                                        }">{{ $t('currency.euro') }}{{ method.feeAfter }}</span>
-                                    </div>
-                                </template>
+                                <div class="flex items-center space-x-2 mr-2">
+                                    <span class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm">{{ $t('wallet.deposit.fee') }}</span>
+                                    <span v-if="Number(method.feeBefore) !== 0" class="text-ex-gray5 dark:text-dark-ex-gray5 line-through">{{ $t('currency.euro') }}{{ method.feeBefore }}</span>
+                                    <span :class="{
+                                        'text-ex-gray5 dark:text-dark-ex-black3': !method.disabled,
+                                        'text-ex-gray4 dark:text-dark-ex-gray4': method.disabled
+                                    }">{{ $t('currency.euro') }}{{ method.feeAfter }}</span>
+                                </div>
                                 <div
                                     class="w-6 h-6 rounded-full border-2 flex items-center justify-center"
                                     :class="{
