@@ -30,20 +30,25 @@ const props = defineProps({
 
 const emit = defineEmits(['update:show', 'sendCode']);
 
-const countryCode = ref(props.initialData.countryCode || '+372');
-const phoneNumber = ref(props.initialData.phoneNumber || '');
 const showCountryDropdown = ref(false);
 
 // Check if we're in development mode (for less strict validation)
 const isDevelopment = ref(process.env.NODE_ENV === 'development');
 
-// Find current selected country
-const selectedCountry = computed(() => {
-    return props.countries.find(country => country.country_code === countryCode.value) || props.countries[0];
-});
+// Initialize country selection - default to Estonia (first country)
+const selectedCountry = ref(
+    props.countries.find(c => c.country_code === props.initialData.countryCode) || 
+    props.countries[0] || 
+    null
+);
+
+// Initialize with the selected country's code
+const countryCode = ref(selectedCountry.value?.country_code || '+372');
+const phoneNumber = ref(props.initialData.phoneNumber || '');
 
 // Select a country
 const selectCountry = (country) => {
+    selectedCountry.value = country;
     countryCode.value = country.country_code;
     showCountryDropdown.value = false;
     phoneNumber.value = ''; // Clear phone number when country changes
@@ -114,6 +119,7 @@ const sendCode = () => {
     if (!isValidPhoneNumber.value) return;
     
     emit('sendCode', {
+        countryId: selectedCountry.value.id,
         countryCode: countryCode.value,
         phoneNumber: phoneNumber.value
     });
@@ -130,7 +136,7 @@ const sendCode = () => {
                 <button
                     @click="showCountryDropdown = !showCountryDropdown"
                     class="w-full h-full bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-2 flex items-center justify-between hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-                    <div class="flex items-center gap-2">
+                    <div v-if="selectedCountry" class="flex items-center gap-2">
                         <img 
                             :src="selectedCountry.flag" 
                             :alt="selectedCountry.name" 
