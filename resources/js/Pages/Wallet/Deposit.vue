@@ -172,7 +172,7 @@ const handleNext = async () => {
                             }"
                             @click="!method.disabled && (selectedPaymentMethod = method.id)"
                         >
-                            <div class="flex items-center space-x-4">
+                            <div class="flex items-center space-x-4 flex-1">
                                 <div :class="{
                                     'text-ex-gray5 dark:text-ex-gray0': selectedPaymentMethod !== method.id && !method.disabled,
                                     'text-ex-success dark:text-dark-ex-success': selectedPaymentMethod === method.id && !method.disabled && !method.comingSoon,
@@ -181,17 +181,28 @@ const handleNext = async () => {
                                 }">
                                     <Icon :name="method.icon" size="2xl" />
                                 </div>
-                                <div class="flex flex-col">
+                                <div class="flex flex-col flex-1">
                                     <span :class="{
                                         'text-ex-black1 dark:text-ex-white': !method.disabled,
                                         'text-ex-gray4 dark:text-dark-ex-gray4': method.disabled
                                     }">{{ $t(method.name) }}</span>
                                     <span v-if="method.comingSoon" class="text-ex-warning dark:text-dark-ex-warning text-sm">{{ $t('wallet.deposit.comingSoon') }}</span>
                                     <span v-else class="text-ex-warning dark:text-dark-ex-warning text-sm">{{ $t(method.subtitle) }}</span>
+                                    
+                                    <!-- Fee display for mobile only -->
+                                    <div class="flex items-center space-x-2 mt-2 md:hidden">
+                                        <span class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm">{{ $t('wallet.deposit.fee') }}</span>
+                                        <span v-if="Number(method.feeBefore) !== 0" class="text-ex-gray5 dark:text-dark-ex-gray5 line-through text-sm">{{ $t('currency.euro') }}{{ method.feeBefore }}</span>
+                                        <span class="text-sm" :class="{
+                                            'text-ex-gray5 dark:text-dark-ex-black3': !method.disabled,
+                                            'text-ex-gray4 dark:text-dark-ex-gray4': method.disabled
+                                        }">{{ $t('currency.euro') }}{{ method.feeAfter }}</span>
+                                    </div>
                                 </div>
                             </div>
                             <div class="flex items-center space-x-2">
-                                <div class="flex items-center space-x-2 mr-2">
+                                <!-- Fee display for desktop only -->
+                                <div class="hidden md:flex items-center space-x-2 mr-2">
                                     <span class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm">{{ $t('wallet.deposit.fee') }}</span>
                                     <span v-if="Number(method.feeBefore) !== 0" class="text-ex-gray5 dark:text-dark-ex-gray5 line-through">{{ $t('currency.euro') }}{{ method.feeBefore }}</span>
                                     <span :class="{
