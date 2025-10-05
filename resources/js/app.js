@@ -48,7 +48,13 @@ const initializeApp = async () => {
             });
 
             // Set initial locale from page props
-            if (props.initialPage.props.locale) {
+            const savedLang = localStorage.getItem('language');
+            // first check local storage for initial locale
+            if (savedLang) {
+
+                i18n.global.locale.value = savedLang;
+            } else if (props.initialPage.props.locale) {
+
                 i18n.global.locale.value = props.initialPage.props.locale;
                 localStorage.setItem('language', props.initialPage.props.locale);
             }
