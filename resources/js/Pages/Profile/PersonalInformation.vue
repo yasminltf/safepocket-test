@@ -419,6 +419,23 @@ const resendCompanyPhoneVerificationCode = () => {
     });
 };
 
+// Wrapper functions for OTP modal event handlers
+const handleOtpVerify = (otp) => {
+    if (pendingPhoneData.value) {
+        verifyPhoneNumber(otp);
+    } else if (pendingCompanyPhoneData.value) {
+        verifyCompanyPhoneNumber(otp);
+    }
+};
+
+const handleOtpResend = () => {
+    if (pendingPhoneData.value) {
+        resendVerificationCode();
+    } else if (pendingCompanyPhoneData.value) {
+        resendCompanyPhoneVerificationCode();
+    }
+};
+
 const saveDateOfBirth = (data) => {
     isLoading.value = true;
 
@@ -1421,8 +1438,8 @@ const switchToPersonalAccount = () => {
             :country-code="pendingPhoneData?.countryCode || pendingCompanyPhoneData?.countryCode"
             :is-loading="isLoading"
             :error="otpError"
-            @verify="pendingPhoneData ? verifyPhoneNumber : verifyCompanyPhoneNumber"
-            @resend="pendingPhoneData ? resendVerificationCode : resendCompanyPhoneVerificationCode"
+            @verify="handleOtpVerify"
+            @resend="handleOtpResend"
         />
 
         <DateOfBirthModal

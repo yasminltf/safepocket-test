@@ -38,40 +38,51 @@ const handleInput = (index, event) => {
     
     // If the user enters multiple digits at once (paste), distribute them
     if (value.length > 1) {
-        const digits = value.split('');
+        const digits = value.split('').filter(d => /^\d$/.test(d));
         for (let i = 0; i < digits.length && index + i < otpDigits.value.length; i++) {
             otpDigits.value[index + i] = digits[i];
         }
         
         // Move focus to the next empty input or the last input
         const nextEmptyIndex = otpDigits.value.findIndex(d => d === '');
-        activeIndex.value = nextEmptyIndex !== -1 ? nextEmptyIndex : otpDigits.value.length - 1;
+        const focusIndex = nextEmptyIndex !== -1 ? nextEmptyIndex : otpDigits.value.length - 1;
+        activeIndex.value = focusIndex;
         
         // Focus the next input
-        if (nextEmptyIndex !== -1) {
-            document.getElementById(`otp-input-${nextEmptyIndex}`).focus();
-        }
+        setTimeout(() => {
+            const nextInput = document.getElementById(`otp-input-${focusIndex}`);
+            if (nextInput) nextInput.focus();
+        }, 0);
         
         return;
     }
     
     // Handle single digit input
     otpDigits.value[index] = value;
+    event.target.value = value;
     
     // Auto-focus next input
     if (value && index < otpDigits.value.length - 1) {
         activeIndex.value = index + 1;
-        document.getElementById(`otp-input-${index + 1}`).focus();
+        setTimeout(() => {
+            const nextInput = document.getElementById(`otp-input-${index + 1}`);
+            if (nextInput) nextInput.focus();
+        }, 0);
     }
 };
 
 const handleKeydown = (index, event) => {
     // Handle backspace
     if (event.key === 'Backspace') {
+        event.preventDefault();
         if (!otpDigits.value[index] && index > 0) {
-            // If current input is empty, move to previous input
+            // If current input is empty, move to previous input and clear it
+            otpDigits.value[index - 1] = '';
             activeIndex.value = index - 1;
-            document.getElementById(`otp-input-${index - 1}`).focus();
+            setTimeout(() => {
+                const prevInput = document.getElementById(`otp-input-${index - 1}`);
+                if (prevInput) prevInput.focus();
+            }, 0);
         } else {
             // Clear current input
             otpDigits.value[index] = '';
@@ -81,13 +92,19 @@ const handleKeydown = (index, event) => {
     // Handle left arrow
     if (event.key === 'ArrowLeft' && index > 0) {
         activeIndex.value = index - 1;
-        document.getElementById(`otp-input-${index - 1}`).focus();
+        setTimeout(() => {
+            const prevInput = document.getElementById(`otp-input-${index - 1}`);
+            if (prevInput) prevInput.focus();
+        }, 0);
     }
     
     // Handle right arrow
     if (event.key === 'ArrowRight' && index < otpDigits.value.length - 1) {
         activeIndex.value = index + 1;
-        document.getElementById(`otp-input-${index + 1}`).focus();
+        setTimeout(() => {
+            const nextInput = document.getElementById(`otp-input-${index + 1}`);
+            if (nextInput) nextInput.focus();
+        }, 0);
     }
 };
 
@@ -117,10 +134,11 @@ const resendCode = () => {
                 <input
                     :id="`otp-input-${index}`"
                     type="text"
+                    inputmode="numeric"
                     maxlength="1"
                     class="w-12 h-12 bg-ex-white dark:bg-dark-ex-white text-center text-xl font-bold border-2 border-ex-gray3 dark:border-dark-ex-gray3 rounded-lg focus:border-ex-success dark:focus:border-ex-success focus:outline-none text-ex-black1 dark:text-dark-ex-black1"
                     :class="{ 'border-ex-success dark:border-ex-success': index === activeIndex }"
-                    v-model="otpDigits[index]"
+                    :value="otpDigits[index]"
                     @input="handleInput(index, $event)"
                     @keydown="handleKeydown(index, $event)"
                     @focus="activeIndex = index"
@@ -137,10 +155,11 @@ const resendCode = () => {
         </div>
 
         <button 
-            @click="verify"
+            type="button"
+            @click.prevent="verify"
             :disabled="otpDigits.some(d => d === '') || isLoading"
             class="w-full bg-ex-success text-ex-white dark:text-dark-ex-black5 rounded-xl py-4 mb-4 flex items-center justify-center gap-2"
-            :class="{ 'opacity-50': otpDigits.some(d => d === '') || isLoading }"
+            :class="{ 'opacity-50 cursor-not-allowed': otpDigits.some(d => d === '') || isLoading }"
         >
             <div v-if="isLoading" class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-ex-white dark:border-dark-ex-black5"></div>
             <template v-else>
@@ -152,10 +171,11 @@ const resendCode = () => {
         </button>
 
         <button 
-            @click="resendCode"
+            type="button"
+            @click.prevent="resendCode"
             :disabled="isLoading"
             class="w-full bg-transparent text-ex-black1 dark:text-dark-ex-black1 border border-ex-gray3 dark:border-dark-ex-gray3 rounded-xl py-4 flex items-center justify-center gap-2"
-            :class="{ 'opacity-50': isLoading }"
+            :class="{ 'opacity-50 cursor-not-allowed': isLoading }"
         >
             <div class="text-ex-black1 dark:text-dark-ex-black1">
                 <Icon name="Send" size="xl" />
