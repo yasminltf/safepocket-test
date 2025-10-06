@@ -807,8 +807,9 @@ const saveAllChanges = () => {
                 </div>
 
             <!-- Full Name -->
-            <button @click="showNameModal = true" :disabled="userData.biometricVerification"
-                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+            <button @click="showNameModal = true" :disabled="isVerified"
+                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
+                :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
                 <div class="flex items-center">
                     <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="Profile-3" size="2xl" />
@@ -818,8 +819,11 @@ const saveAllChanges = () => {
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFullName() }}</div>
                     </div>
                 </div>
-                <div v-if="!userData.biometricVerification" class="text-ex-gray4 dark:text-dark-ex-gray4">
+                <div v-if="!isVerified" class="text-ex-gray4 dark:text-dark-ex-gray4">
                     <Icon :name="userData.firstName ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
+                </div>
+                <div v-else class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <Icon name="Lock-3" size="2xl" />
                 </div>
             </button>
 
@@ -846,8 +850,9 @@ const saveAllChanges = () => {
             </button>
 
             <!-- Date of Birth -->
-            <div v-if="userData.dateOfBirth.day && userData.dateOfBirth.month && userData.dateOfBirth.year"
-                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+            <button @click="!isVerified && (showDateOfBirthModal = true)" :disabled="isVerified"
+                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
+                :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
                 <div class="flex items-center">
                     <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="Calendar-3" size="2xl" />
@@ -857,30 +862,18 @@ const saveAllChanges = () => {
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedDateOfBirth() }}</div>
                     </div>
                 </div>
-                <div class="text-ex-gray4 dark:text-dark-ex-gray4">
-                    <Icon name="Check-3" size="2xl" />
+                <div v-if="!isVerified" class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <Icon :name="userData.dateOfBirth?.day ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
                 </div>
-            </div>
-
-            <button v-else @click="showDateOfBirthModal = true"
-                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
-                <div class="flex items-center">
-                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
-                        <Icon name="Calendar-3" size="2xl" />
-                    </div>
-                    <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.dateOfBirth') }}</div>
-                        <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedDateOfBirth() }}</div>
-                    </div>
-                </div>
-                <div class="text-ex-gray4 dark:text-dark-ex-gray4">
-                    <Icon name="Plus-3" size="2xl" />
+                <div v-else class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <Icon name="Lock-3" size="2xl" />
                 </div>
             </button>
 
             <!-- Gender -->
-            <button @click="showGenderModal = true"
-                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+            <button @click="!isVerified && (showGenderModal = true)" :disabled="isVerified"
+                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
+                :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
                 <div class="flex items-center">
                     <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="users-01" size="2xl" />
@@ -890,14 +883,18 @@ const saveAllChanges = () => {
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedGender() }}</div>
                     </div>
                 </div>
-                <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                <div v-if="!isVerified" class="text-ex-gray4 dark:text-dark-ex-gray4">
                     <Icon :name="userData.gender ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
+                </div>
+                <div v-else class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <Icon name="Lock-3" size="2xl" />
                 </div>
             </button>
 
             <!-- Nationality -->
-            <div v-if="userData.nationality"
-                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+            <button @click="!isVerified && (showNationalityModal = true)" :disabled="isVerified"
+                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
+                :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
                 <div class="flex items-center">
                     <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="flag-3" size="2xl" />
@@ -907,30 +904,18 @@ const saveAllChanges = () => {
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedNationality() }}</div>
                     </div>
                 </div>
-                <div class="text-ex-gray4 dark:text-dark-ex-gray4">
-                    <Icon name="Check-3" size="2xl" />
+                <div v-if="!isVerified" class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <Icon :name="userData.nationality ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
                 </div>
-            </div>
-
-            <button v-else @click="showNationalityModal = true"
-                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
-                <div class="flex items-center">
-                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
-                        <Icon name="flag-3" size="2xl" />
-                    </div>
-                    <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.nationality') }}</div>
-                        <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedNationality() }}</div>
-                    </div>
-                </div>
-                <div class="text-ex-gray4 dark:text-dark-ex-gray4">
-                    <Icon name="Plus-3" size="2xl" />
+                <div v-else class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <Icon name="Lock-3" size="2xl" />
                 </div>
             </button>
 
             <!-- Residency Country -->
-            <button @click="showResidencyModal = true"
-                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+            <button @click="!isVerified && (showResidencyModal = true)" :disabled="isVerified"
+                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
+                :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
                 <div class="flex items-center">
                     <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="Location" size="2xl" />
@@ -940,8 +925,11 @@ const saveAllChanges = () => {
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedResidencyCountry() }}</div>
                     </div>
                 </div>
-                <div class="text-ex-gray4 dark:text-dark-ex-gray4">
+                <div v-if="!isVerified" class="text-ex-gray4 dark:text-dark-ex-gray4">
                     <Icon :name="userData.residencyCountry ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
+                </div>
+                <div v-else class="text-ex-gray4 dark:text-dark-ex-gray4">
+                    <Icon name="Lock-3" size="2xl" />
                 </div>
             </button>
 
@@ -1000,8 +988,9 @@ const saveAllChanges = () => {
                 </button>
 
                 <!-- Company Name -->
-                <button @click="showCompanyNameModal = true"
-                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                <button @click="!isVerified && (showCompanyNameModal = true)" :disabled="isVerified"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
+                    :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
                     <div class="flex items-center">
                         <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="building-4" size="2xl" />
@@ -1011,14 +1000,18 @@ const saveAllChanges = () => {
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedCompanyName() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
+                    <div v-if="!isVerified" class="text-ex-gray4 dark:text-dark-ex-black1">
                         <Icon :name="userData.companyName ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
+                    </div>
+                    <div v-else class="text-ex-gray4 dark:text-dark-ex-gray4">
+                        <Icon name="Lock-3" size="2xl" />
                     </div>
                 </button>
 
                 <!-- Registration Number -->
-                <div v-if="userData.registrationNumber"
-                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                <button @click="!isVerified && (showRegistrationNumberModal = true)" :disabled="isVerified"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
+                    :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
                     <div class="flex items-center">
                         <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="hashtag" size="2xl" />
@@ -1028,30 +1021,18 @@ const saveAllChanges = () => {
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedRegistrationNumber() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
-                        <Icon name="Check-3" size="2xl" />
+                    <div v-if="!isVerified" class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon :name="userData.registrationNumber ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
                     </div>
-                </div>
-
-                <button v-else @click="showRegistrationNumberModal = true"
-                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
-                    <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
-                            <Icon name="hashtag" size="2xl" />
-                        </div>
-                        <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.registrationNumber') }}</div>
-                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedRegistrationNumber() }}</div>
-                        </div>
-                    </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
-                        <Icon name="Plus-3" size="2xl" />
+                    <div v-else class="text-ex-gray4 dark:text-dark-ex-gray4">
+                        <Icon name="Lock-3" size="2xl" />
                     </div>
                 </button>
 
                 <!-- VAT Number -->
-                <div v-if="userData.vatNumber"
-                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                <button @click="!isVerified && (showVatNumberModal = true)" :disabled="isVerified"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
+                    :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
                     <div class="flex items-center">
                         <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="hashtag" size="2xl" />
@@ -1061,30 +1042,18 @@ const saveAllChanges = () => {
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedVatNumber() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
-                        <Icon name="Check-3" size="2xl" />
+                    <div v-if="!isVerified" class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon :name="userData.vatNumber ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
                     </div>
-                </div>
-
-                <button v-else @click="showVatNumberModal = true"
-                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
-                    <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
-                            <Icon name="hashtag" size="2xl" />
-                        </div>
-                        <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.vatNumber') }}</div>
-                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedVatNumber() }}</div>
-                        </div>
-                    </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
-                        <Icon name="Plus-3" size="2xl" />
+                    <div v-else class="text-ex-gray4 dark:text-dark-ex-gray4">
+                        <Icon name="Lock-3" size="2xl" />
                     </div>
                 </button>
 
                 <!-- Legal Address -->
-                <div v-if="userData.legalAddress"
-                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                <button @click="!isVerified && (showLegalAddressModal = true)" :disabled="isVerified"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
+                    :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
                     <div class="flex items-center">
                         <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="Location" size="2xl" />
@@ -1094,30 +1063,18 @@ const saveAllChanges = () => {
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedLegalAddress() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
-                        <Icon name="Check-3" size="2xl" />
+                    <div v-if="!isVerified" class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon :name="userData.legalAddress ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
                     </div>
-                </div>
-
-                <button v-else @click="showLegalAddressModal = true"
-                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
-                    <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
-                            <Icon name="Location" size="2xl" />
-                        </div>
-                        <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.legalAddress') }}</div>
-                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedLegalAddress() }}</div>
-                        </div>
-                    </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
-                        <Icon name="Plus-3" size="2xl" />
+                    <div v-else class="text-ex-gray4 dark:text-dark-ex-gray4">
+                        <Icon name="Lock-3" size="2xl" />
                     </div>
                 </button>
 
                 <!-- Operational Address -->
-                <div v-if="userData.operationalAddress"
-                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                <button @click="!isVerified && (showOperationalAddressModal = true)" :disabled="isVerified"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
+                    :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
                     <div class="flex items-center">
                         <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="Location" size="2xl" />
@@ -1127,30 +1084,18 @@ const saveAllChanges = () => {
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedOperationalAddress() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
-                        <Icon name="Check-3" size="2xl" />
+                    <div v-if="!isVerified" class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon :name="userData.operationalAddress ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
                     </div>
-                </div>
-
-                <button v-else @click="showOperationalAddressModal = true"
-                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
-                    <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
-                            <Icon name="Location" size="2xl" />
-                        </div>
-                        <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.operationalAddress') }}</div>
-                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedOperationalAddress() }}</div>
-                        </div>
-                    </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
-                        <Icon name="Plus-3" size="2xl" />
+                    <div v-else class="text-ex-gray4 dark:text-dark-ex-gray4">
+                        <Icon name="Lock-3" size="2xl" />
                     </div>
                 </button>
 
                 <!-- Country of Incorporation -->
-                <div v-if="userData.countryOfIncorporation"
-                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                <button @click="!isVerified && (showCountryOfIncorporationModal = true)" :disabled="isVerified"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
+                    :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
                     <div class="flex items-center">
                         <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="flag-3" size="2xl" />
@@ -1160,30 +1105,18 @@ const saveAllChanges = () => {
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedCountryOfIncorporation() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
-                        <Icon name="Check-3" size="2xl" />
+                    <div v-if="!isVerified" class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon :name="userData.countryOfIncorporation ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
                     </div>
-                </div>
-
-                <button v-else @click="showCountryOfIncorporationModal = true"
-                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
-                    <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
-                            <Icon name="flag-3" size="2xl" />
-                        </div>
-                        <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.countryOfIncorporation') }}</div>
-                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedCountryOfIncorporation() }}</div>
-                        </div>
-                    </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
-                        <Icon name="Plus-3" size="2xl" />
+                    <div v-else class="text-ex-gray4 dark:text-dark-ex-gray4">
+                        <Icon name="Lock-3" size="2xl" />
                     </div>
                 </button>
 
                 <!-- Official Email -->
-                <div v-if="userData.officialEmail"
-                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                <button @click="!isVerified && (showOfficialEmailModal = true)" :disabled="isVerified"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
+                    :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
                     <div class="flex items-center">
                         <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="Message-3" size="2xl" />
@@ -1193,24 +1126,11 @@ const saveAllChanges = () => {
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedOfficialEmail() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
-                        <Icon name="Check-3" size="2xl" />
+                    <div v-if="!isVerified" class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon :name="userData.officialEmail ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
                     </div>
-                </div>
-
-                <button v-else @click="showOfficialEmailModal = true"
-                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
-                    <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
-                            <Icon name="Message-3" size="2xl" />
-                        </div>
-                        <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.officialEmail') }}</div>
-                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedOfficialEmail() }}</div>
-                        </div>
-                    </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
-                        <Icon name="Plus-3" size="2xl" />
+                    <div v-else class="text-ex-gray4 dark:text-dark-ex-gray4">
+                        <Icon name="Lock-3" size="2xl" />
                     </div>
                 </button>
 
@@ -1248,8 +1168,9 @@ const saveAllChanges = () => {
                 </button>
 
                 <!-- Website URL -->
-                <div v-if="userData.websiteUrl"
-                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                <button @click="!isVerified && (showWebsiteUrlModal = true)" :disabled="isVerified"
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
+                    :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
                     <div class="flex items-center">
                         <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="link" size="2xl" />
@@ -1259,24 +1180,11 @@ const saveAllChanges = () => {
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedWebsiteUrl() }}</div>
                         </div>
                     </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
-                        <Icon name="Check-3" size="2xl" />
+                    <div v-if="!isVerified" class="text-ex-gray4 dark:text-dark-ex-black1">
+                        <Icon :name="userData.websiteUrl ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
                     </div>
-                </div>
-
-                <button v-else @click="showWebsiteUrlModal = true"
-                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
-                    <div class="flex items-center">
-                        <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
-                            <Icon name="link" size="2xl" />
-                        </div>
-                        <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.websiteUrl') }}</div>
-                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedWebsiteUrl() }}</div>
-                        </div>
-                    </div>
-                    <div class="text-ex-gray4 dark:text-dark-ex-black1">
-                        <Icon name="Plus-3" size="2xl" />
+                    <div v-else class="text-ex-gray4 dark:text-dark-ex-gray4">
+                        <Icon name="Lock-3" size="2xl" />
                     </div>
                 </button>
 

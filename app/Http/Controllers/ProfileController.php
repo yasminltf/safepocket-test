@@ -239,7 +239,7 @@ class ProfileController extends Controller
         $user = Auth::user();
         $phoneVerification = $user->phoneVerification()->where('verified', true)->first();
 
-        $isVerified = $user->verification && $user->verification->verification_status === 'approved';
+        $isVerified = $user->isVerificationApproved();
 
         return Inertia::render('Profile/PersonalInformation', [
             'userData' => [
