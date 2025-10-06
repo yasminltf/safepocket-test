@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, nextTick } from 'vue';
+import { ref, onMounted, nextTick, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
@@ -718,6 +718,51 @@ const getFormattedWebsiteUrl = () => {
     return userData.value.websiteUrl;
 };
 
+// Computed properties to check if required fields are complete
+const isPersonalInfoComplete = computed(() => {
+    if (userData.value.userType === 'company') {
+        return isCompanyInfoComplete.value;
+    }
+    return userData.value.firstName && 
+           userData.value.lastName && 
+           userData.value.dateOfBirth?.day && 
+           userData.value.dateOfBirth?.month && 
+           userData.value.dateOfBirth?.year && 
+           userData.value.gender && 
+           userData.value.nationality &&
+           userData.value.phoneNumber;
+});
+
+const isCompanyInfoComplete = computed(() => {
+    const companyPhoneVerified = userData.value.companyPhone && userData.value.companyPhoneCountryCode;
+    
+    return userData.value.companyName && 
+           userData.value.registrationNumber && 
+           userData.value.legalAddress && 
+           userData.value.countryOfIncorporation && 
+           userData.value.officialEmail && 
+           companyPhoneVerified;
+});
+
+// Individual field completion checks for styling
+const isFirstNameComplete = computed(() => !!userData.value.firstName);
+const isLastNameComplete = computed(() => !!userData.value.lastName);
+const isDateOfBirthComplete = computed(() => 
+    userData.value.dateOfBirth?.day && 
+    userData.value.dateOfBirth?.month && 
+    userData.value.dateOfBirth?.year
+);
+const isGenderComplete = computed(() => !!userData.value.gender);
+const isNationalityComplete = computed(() => !!userData.value.nationality);
+const isPersonalPhoneComplete = computed(() => !!userData.value.phoneNumber);
+
+const isCompanyNameComplete = computed(() => !!userData.value.companyName);
+const isRegistrationNumberComplete = computed(() => !!userData.value.registrationNumber);
+const isLegalAddressComplete = computed(() => !!userData.value.legalAddress);
+const isCountryOfIncorporationComplete = computed(() => !!userData.value.countryOfIncorporation);
+const isOfficialEmailComplete = computed(() => !!userData.value.officialEmail);
+const isCompanyPhoneComplete = computed(() => !!userData.value.companyPhone);
+
 const switchToBusinessAccount = () => {
     isLoading.value = true;
 
@@ -811,13 +856,19 @@ const saveAllChanges = () => {
             <!-- Full Name -->
             <button @click="showNameModal = true" :disabled="isVerified"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
-                :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
+                :class="{ 
+                    'opacity-50 cursor-not-allowed': isVerified,
+                    'border-2 border-red-500': !isFirstNameComplete || !isLastNameComplete
+                }">
                 <div class="flex items-center">
                     <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="Profile-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.fullName') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm flex items-center">
+                            {{ t('profile.fullName') }}
+                            <span v-if="!isFirstNameComplete || !isLastNameComplete" class="text-red-500 ml-1">*</span>
+                        </div>
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFullName() }}</div>
                     </div>
                 </div>
@@ -831,13 +882,17 @@ const saveAllChanges = () => {
 
             <!-- Phone Number -->
             <button @click="showPhoneModal = true"
-                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
+                :class="{ 'border-2 border-red-500': !isPersonalPhoneComplete }">
                 <div class="flex items-center">
                     <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="Calling-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.phoneNumber') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm flex items-center">
+                            {{ t('profile.phoneNumber') }}
+                            <span v-if="!isPersonalPhoneComplete" class="text-red-500 ml-1">*</span>
+                        </div>
                         <div v-if="userData.phoneNumber" class="text-ex-black1 dark:text-dark-ex-black1">
                             +{{ userData.countryCode }} {{ userData.phoneNumber }}
                         </div>
@@ -854,13 +909,19 @@ const saveAllChanges = () => {
             <!-- Date of Birth -->
             <button @click="!isVerified && (showDateOfBirthModal = true)" :disabled="isVerified"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
-                :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
+                :class="{ 
+                    'opacity-50 cursor-not-allowed': isVerified,
+                    'border-2 border-red-500': !isDateOfBirthComplete
+                }">
                 <div class="flex items-center">
                     <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="Calendar-3" size="2xl" />
                     </div>
                     <div class="flex flex-col items-start">
-                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.dateOfBirth') }}</div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm flex items-center">
+                            {{ t('profile.dateOfBirth') }}
+                            <span v-if="!isDateOfBirthComplete" class="text-red-500 ml-1">*</span>
+                        </div>
                         <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedDateOfBirth() }}</div>
                     </div>
                 </div>
@@ -875,7 +936,10 @@ const saveAllChanges = () => {
             <!-- Gender -->
             <button @click="!isVerified && (showGenderModal = true)" :disabled="isVerified"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
-                :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
+                :class="{ 
+                    'opacity-50 cursor-not-allowed': isVerified,
+                    'border-2 border-red-500': !isGenderComplete
+                }">
                 <div class="flex items-center">
                     <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="users-01" size="2xl" />
@@ -896,7 +960,10 @@ const saveAllChanges = () => {
             <!-- Nationality -->
             <button @click="!isVerified && (showNationalityModal = true)" :disabled="isVerified"
                 class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
-                :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
+                :class="{ 
+                    'opacity-50 cursor-not-allowed': isVerified,
+                    'border-2 border-red-500': !isNationalityComplete
+                }">
                 <div class="flex items-center">
                     <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                         <Icon name="flag-3" size="2xl" />
@@ -992,15 +1059,21 @@ const saveAllChanges = () => {
                 <!-- Company Name -->
                 <button @click="!isVerified && (showCompanyNameModal = true)" :disabled="isVerified"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
-                    :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
+                    :class="{ 
+                        'opacity-50 cursor-not-allowed': isVerified,
+                        'border-2 border-red-500': !isCompanyNameComplete
+                    }">
                     <div class="flex items-center">
                         <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="building-4" size="2xl" />
                         </div>
-                        <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.companyName') }}</div>
-                            <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedCompanyName() }}</div>
+                    <div class="flex flex-col items-start">
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm flex items-center">
+                            {{ t('profile.companyName') }}
+                            <span v-if="!isCompanyNameComplete" class="text-red-500 ml-1">*</span>
                         </div>
+                        <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedCompanyName() }}</div>
+                    </div>
                     </div>
                     <div v-if="!isVerified" class="text-ex-gray4 dark:text-dark-ex-black1">
                         <Icon :name="userData.companyName ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
@@ -1013,7 +1086,10 @@ const saveAllChanges = () => {
                 <!-- Registration Number -->
                 <button @click="!isVerified && (showRegistrationNumberModal = true)" :disabled="isVerified"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
-                    :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
+                    :class="{ 
+                        'opacity-50 cursor-not-allowed': isVerified,
+                        'border-2 border-red-500': !isRegistrationNumberComplete
+                    }">
                     <div class="flex items-center">
                         <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="hashtag" size="2xl" />
@@ -1055,7 +1131,10 @@ const saveAllChanges = () => {
                 <!-- Legal Address -->
                 <button @click="!isVerified && (showLegalAddressModal = true)" :disabled="isVerified"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
-                    :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
+                    :class="{ 
+                        'opacity-50 cursor-not-allowed': isVerified,
+                        'border-2 border-red-500': !isLegalAddressComplete
+                    }">
                     <div class="flex items-center">
                         <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="Location" size="2xl" />
@@ -1097,7 +1176,10 @@ const saveAllChanges = () => {
                 <!-- Country of Incorporation -->
                 <button @click="!isVerified && (showCountryOfIncorporationModal = true)" :disabled="isVerified"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
-                    :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
+                    :class="{ 
+                        'opacity-50 cursor-not-allowed': isVerified,
+                        'border-2 border-red-500': !isCountryOfIncorporationComplete
+                    }">
                     <div class="flex items-center">
                         <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="flag-3" size="2xl" />
@@ -1118,7 +1200,10 @@ const saveAllChanges = () => {
                 <!-- Official Email -->
                 <button @click="!isVerified && (showOfficialEmailModal = true)" :disabled="isVerified"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
-                    :class="{ 'opacity-50 cursor-not-allowed': isVerified }">
+                    :class="{ 
+                        'opacity-50 cursor-not-allowed': isVerified,
+                        'border-2 border-red-500': !isOfficialEmailComplete
+                    }">
                     <div class="flex items-center">
                         <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="Message-3" size="2xl" />
@@ -1138,13 +1223,17 @@ const saveAllChanges = () => {
 
                 <!-- Company Phone -->
                 <button v-if="userData.companyPhone" @click="showCompanyPhoneModal = true"
-                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
+                    :class="{ 'border-2 border-red-500': !isCompanyPhoneComplete }">
                     <div class="flex items-center">
                         <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="Calling-3" size="2xl" />
                         </div>
                         <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.companyPhone') }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm flex items-center">
+                                {{ t('profile.companyPhone') }}
+                                <span v-if="!isCompanyPhoneComplete" class="text-red-500 ml-1">*</span>
+                            </div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedContactPhone() }}</div>
                         </div>
                     </div>
@@ -1154,13 +1243,16 @@ const saveAllChanges = () => {
                 </button>
 
                 <button v-else @click="showCompanyPhoneModal = true"
-                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
+                    class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between border-2 border-red-500">
                     <div class="flex items-center">
                         <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="Calling-3" size="2xl" />
                         </div>
                         <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.companyPhone') }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm flex items-center">
+                                {{ t('profile.companyPhone') }}
+                                <span class="text-red-500 ml-1">*</span>
+                            </div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedContactPhone() }}</div>
                         </div>
                     </div>
