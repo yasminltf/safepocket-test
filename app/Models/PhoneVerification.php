@@ -21,6 +21,7 @@ class PhoneVerification extends Model
         'verification_code',
         'expires_at',
         'verified',
+        'phone_type',
     ];
 
     /**

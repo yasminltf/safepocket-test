@@ -314,13 +314,14 @@ class UserVerificationController extends Controller
 
         // Store the code in the database
         PhoneVerification::updateOrCreate(
-            ['user_id' => $user->id],
+            ['user_id' => $user->id, 'phone_type' => 'personal'],
             [
                 'phone_number' => $phoneNumber,
                 'country_code' => $countryCode,
                 'verification_code' => $code,
                 'expires_at' => now()->addMinutes(10), // Code expires in 10 minutes
                 'verified' => false,
+                'phone_type' => 'personal', // Add phone_type to distinguish from company
             ]
         );
 
@@ -381,10 +382,11 @@ class UserVerificationController extends Controller
         $countryCode = str_replace('+', '', $request->countryCode); // Remove + prefix
         $otp = $request->otp;
 
-        // Find the verification record
+        // Find the verification record for personal phone
         $verification = PhoneVerification::where('user_id', $user->id)
             ->where('phone_number', $phoneNumber)
             ->where('country_code', $countryCode)
+            ->where('phone_type', 'personal')
             ->first();
 
         if (! $verification) {
@@ -437,6 +439,178 @@ class UserVerificationController extends Controller
                 'phoneNumber' => $phoneNumber,
                 'countryCode' => $countryCode,
                 'phoneVerified' => true,
+            ],
+        ]);
+    }
+
+    /**
+     * Send verification code for company phone number
+     */
+    public function sendCompanyPhoneVerificationCode(Request $request, SmsService $smsService)
+    {
+        // Get active countries for validation
+        $activeCountryCodes = Country::active()->pluck('country_code')->toArray();
+
+        $validator = Validator::make($request->all(), [
+            'phoneNumber' => 'required|string|max:20',
+            'countryCode' => [
+                'required',
+                'string',
+                function ($attribute, $value, $fail) use ($activeCountryCodes) {
+                    if (! in_array($value, $activeCountryCodes)) {
+                        $fail('The selected country is not available for phone verification.');
+                    }
+                },
+            ],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $user = Auth::user();
+        $phoneNumber = $request->phoneNumber;
+        $countryCode = str_replace('+', '', $request->countryCode); // Remove + prefix
+
+        // Check if user has exceeded daily OTP limit (3 per day)
+        if (OtpSendLog::hasExceededDailyLimit($user->id, 3)) {
+            $todayCount = OtpSendLog::getTodayCount($user->id);
+
+            return response()->json([
+                'errors' => ['phoneNumber' => ['You have reached the maximum number of verification codes (3) for today. Please try again tomorrow.']],
+            ], 429);
+        }
+
+        // Generate a random 6-digit code
+        $code = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        // Store the code in the database with a special identifier for company phone
+        PhoneVerification::updateOrCreate(
+            ['user_id' => $user->id, 'phone_type' => 'company'],
+            [
+                'phone_number' => $phoneNumber,
+                'country_code' => $countryCode,
+                'verification_code' => $code,
+                'expires_at' => now()->addMinutes(10), // Code expires in 10 minutes
+                'verified' => false,
+                'phone_type' => 'company', // Add phone_type to distinguish from personal
+            ]
+        );
+
+        // Format full phone number with country code
+        $fullPhoneNumber = '+'.$countryCode.$phoneNumber;
+
+        // Send SMS using SmsService
+        $result = $smsService->sendVerificationCode($fullPhoneNumber, $code);
+
+        if (! $result['success']) {
+            Log::error('SMS Sending Failed: '.$result['message']);
+
+            return response()->json([
+                'errors' => ['phoneNumber' => ['Failed to send verification code. Please try again later.']],
+            ], 500);
+        }
+
+        // Record the OTP send in the log
+        OtpSendLog::create([
+            'user_id' => $user->id,
+            'phone_number' => $phoneNumber,
+            'country_code' => $countryCode,
+            'ip_address' => $request->ip(),
+            'sent_at' => now(),
+        ]);
+
+        return response()->json(['message' => 'Verification code sent successfully']);
+    }
+
+    /**
+     * Verify the company phone number with the provided OTP code
+     */
+    public function verifyCompanyPhoneNumber(Request $request)
+    {
+        // Get active countries for validation
+        $activeCountryCodes = Country::active()->pluck('country_code')->toArray();
+
+        $validator = Validator::make($request->all(), [
+            'phoneNumber' => 'required|string|max:20',
+            'countryCode' => [
+                'required',
+                'string',
+                function ($attribute, $value, $fail) use ($activeCountryCodes) {
+                    if (! in_array($value, $activeCountryCodes)) {
+                        $fail('The selected country is not available for phone verification.');
+                    }
+                },
+            ],
+            'otp' => 'required|string|size:6',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $user = Auth::user();
+        $phoneNumber = $request->phoneNumber;
+        $countryCode = str_replace('+', '', $request->countryCode); // Remove + prefix
+        $otp = $request->otp;
+
+        // Find the verification record for company phone
+        $verification = PhoneVerification::where('user_id', $user->id)
+            ->where('phone_number', $phoneNumber)
+            ->where('country_code', $countryCode)
+            ->where('phone_type', 'company')
+            ->first();
+
+        if (! $verification) {
+            throw ValidationException::withMessages([
+                'otp' => ['No verification code found for this phone number.'],
+            ]);
+        }
+
+        // Check if the code has expired
+        if (now()->isAfter($verification->expires_at)) {
+            throw ValidationException::withMessages([
+                'otp' => ['Verification code has expired. Please request a new one.'],
+            ]);
+        }
+
+        // Check if the code matches
+        if ($verification->verification_code !== $otp) {
+            throw ValidationException::withMessages([
+                'otp' => ['Invalid verification code.'],
+            ]);
+        }
+
+        // Mark the company phone as verified
+        $verification->update([
+            'verified' => true,
+        ]);
+
+        // Update user verification status with company phone
+        $userVerification = $user->verification;
+
+        if (! $userVerification) {
+            $userVerification = UserVerification::create([
+                'user_id' => $user->id,
+                'stage' => 1,
+                'max_transactions' => 3,
+            ]);
+        }
+
+        $userVerification->update([
+            'company_phone' => $phoneNumber,
+            'company_phone_country_code' => $countryCode,
+        ]);
+
+        // Update user level
+        $userVerification->updateUserLevel();
+
+        return response()->json([
+            'message' => 'Company phone number verified successfully',
+            'user' => [
+                'companyPhone' => $phoneNumber,
+                'companyPhoneCountryCode' => $countryCode,
+                'companyPhoneVerified' => true,
             ],
         ]);
     }

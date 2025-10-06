@@ -238,6 +238,7 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
         $phoneVerification = $user->phoneVerification()->where('verified', true)->first();
+        $companyPhoneVerification = $user->companyPhoneVerification()->where('verified', true)->first();
 
         $isVerified = $user->isVerificationApproved();
 
@@ -248,7 +249,7 @@ class ProfileController extends Controller
                 'middleName' => $user->middle_name,
                 'lastName' => $user->last_name,
                 'phoneNumber' => $phoneVerification ? $phoneVerification->phone_number : null,
-                'countryCode' => $phoneVerification ? 372 : null,
+                'countryCode' => $phoneVerification ? $phoneVerification->country_code : null,
                 'dateOfBirth' => $user->date_of_birth ? [
                     'day' => $user->date_of_birth->format('d'),
                     'month' => $user->date_of_birth->format('m'),
@@ -269,6 +270,8 @@ class ProfileController extends Controller
                 'countryOfIncorporation' => $user->country_of_incorporation,
                 'officialEmail' => $user->official_email,
                 'contactPhone' => $user->contact_phone,
+                'companyPhone' => $companyPhoneVerification ? $companyPhoneVerification->phone_number : null,
+                'companyPhoneCountryCode' => $companyPhoneVerification ? $companyPhoneVerification->country_code : null,
                 'websiteUrl' => $user->website_url,
                 'companyLogo' => $user->company_logo ? '/storage/' . $user->company_logo : null,
             ],

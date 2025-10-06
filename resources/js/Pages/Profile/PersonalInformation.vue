@@ -93,6 +93,8 @@ const userData = ref({
     officialEmail: props.userData.officialEmail || '',
     contactPhone: props.userData.contactPhone || '',
     contactPhoneCountryCode: props.userData.contactPhoneCountryCode || 'EE',
+    companyPhone: props.userData.companyPhone || '',
+    companyPhoneCountryCode: props.userData.companyPhoneCountryCode || 'EE',
     websiteUrl: props.userData.websiteUrl || '',
     companyLogo: props.userData.companyLogo || ''
 });
@@ -277,8 +279,8 @@ const sendCompanyPhoneVerificationCode = (data) => {
     // Store the pending company phone data for later use
     pendingCompanyPhoneData.value = data;
 
-    // Send request to backend to send verification code
-    axios.post(route('verification.phone.send-code'), {
+    // Send request to backend to send verification code for company phone
+    axios.post(route('verification.company-phone.send-code'), {
         phoneNumber: data.phoneNumber,
         countryCode: data.countryCode
     }).then(() => {
@@ -305,13 +307,13 @@ const verifyCompanyPhoneNumber = (otp) => {
     otpError.value = '';
 
     // Use axios consistently instead of router to match the sendCompanyPhoneVerificationCode function
-    axios.post(route('verification.phone.verify'), {
+    axios.post(route('verification.company-phone.verify'), {
         phoneNumber: pendingCompanyPhoneData.value.phoneNumber,
         countryCode: pendingCompanyPhoneData.value.countryCode,
         otp: otp
     }).then((response) => {
-        userData.value.contactPhone = pendingCompanyPhoneData.value.phoneNumber;
-        userData.value.contactPhoneCountryCode = pendingCompanyPhoneData.value.countryCode;
+        userData.value.companyPhone = pendingCompanyPhoneData.value.phoneNumber;
+        userData.value.companyPhoneCountryCode = pendingCompanyPhoneData.value.countryCode;
         userData.value.userType = 'company';
         pendingCompanyPhoneData.value = null;
         isLoading.value = false;
@@ -373,7 +375,7 @@ const resendCompanyPhoneVerificationCode = () => {
     otpError.value = '';
 
     // Use axios consistently instead of router
-    axios.post(route('verification.phone.send-code'), {
+    axios.post(route('verification.company-phone.send-code'), {
         phoneNumber: pendingCompanyPhoneData.value.phoneNumber,
         countryCode: pendingCompanyPhoneData.value.countryCode
     }).then(() => {
@@ -707,8 +709,8 @@ const getFormattedOfficialEmail = () => {
 };
 
 const getFormattedContactPhone = () => {
-    if (!userData.value.contactPhone) return t('profile.notSet');
-    return `+${userData.value.contactPhoneCountryCode} ${userData.value.contactPhone}`;
+    if (!userData.value.companyPhone) return t('profile.notSet');
+    return `+${userData.value.companyPhoneCountryCode} ${userData.value.companyPhone}`;
 };
 
 const getFormattedWebsiteUrl = () => {
@@ -1134,15 +1136,15 @@ const saveAllChanges = () => {
                     </div>
                 </button>
 
-                <!-- Contact Phone -->
-                <button v-if="userData.contactPhone" @click="showCompanyPhoneModal = true"
+                <!-- Company Phone -->
+                <button v-if="userData.companyPhone" @click="showCompanyPhoneModal = true"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between">
                     <div class="flex items-center">
                         <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
                             <Icon name="Calling-3" size="2xl" />
                         </div>
                         <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.contactPhone') }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.companyPhone') }}</div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedContactPhone() }}</div>
                         </div>
                     </div>
@@ -1158,7 +1160,7 @@ const saveAllChanges = () => {
                             <Icon name="Calling-3" size="2xl" />
                         </div>
                         <div class="flex flex-col items-start">
-                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.contactPhone') }}</div>
+                            <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.companyPhone') }}</div>
                             <div class="text-ex-black1 dark:text-dark-ex-black1">{{ getFormattedContactPhone() }}</div>
                         </div>
                     </div>
@@ -1350,8 +1352,8 @@ const saveAllChanges = () => {
         <CompanyPhoneModal
             v-model:show="showCompanyPhoneModal"
             :initial-data="{
-                countryCode: userData.contactPhoneCountryCode,
-                phoneNumber: userData.contactPhone
+                countryCode: userData.companyPhoneCountryCode,
+                phoneNumber: userData.companyPhone
             }"
             :is-loading="isLoading"
             :error="companyPhoneError"

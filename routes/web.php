@@ -273,6 +273,10 @@ Route::middleware(['auth', 'terms.accepted', 'suspended'])->group(function () {
         ->name('verification.phone.send-code');
     Route::post('/verification/phone/verify', [UserVerificationController::class, 'verifyPhoneNumber'])
         ->name('verification.phone.verify');
+    Route::post('/verification/company-phone/send-code', [UserVerificationController::class, 'sendCompanyPhoneVerificationCode'])
+        ->name('verification.company-phone.send-code');
+    Route::post('/verification/company-phone/verify', [UserVerificationController::class, 'verifyCompanyPhoneNumber'])
+        ->name('verification.company-phone.verify');
     Route::post('/verification/address', [UserVerificationController::class, 'updateAddress'])
         ->name('verification.address');
     Route::post('/verification/passport', [UserVerificationController::class, 'submitPassportVerification'])

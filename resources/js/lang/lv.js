@@ -149,6 +149,7 @@ export default {
         countryOfIncorporation: "Reģistrācijas valsts",
         officialEmail: "Oficiālais e-pasts",
         contactPhone: "Kontakttālrunis",
+        companyPhone: "Uzņēmuma tālrunis",
         websiteUrl: "Tīmekļa vietnes URL (ja ir)",
         companyLogo: "Uzņēmuma logo",
         addressDetails: {

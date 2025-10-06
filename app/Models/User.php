@@ -166,7 +166,12 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
 
     public function phoneVerification()
     {
-        return $this->hasOne(PhoneVerification::class);
+        return $this->hasOne(PhoneVerification::class)->where('phone_type', 'personal');
+    }
+
+    public function companyPhoneVerification()
+    {
+        return $this->hasOne(PhoneVerification::class)->where('phone_type', 'company');
     }
 
     public function supportTickets()
@@ -256,8 +261,14 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
 
     public function canJoinTransaction()
     {
-        $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
         $emailVerified = $this->email_verified_at !== null;
+
+        // Check phone verification based on user type
+        if ($this->user_type === 'company') {
+            $phoneVerified = $this->companyPhoneVerification && $this->companyPhoneVerification->verified;
+        } else {
+            $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
+        }
 
         // Get current verification config - use 'starter' as default if user_level is null
         $userLevel = $this->user_level ?? 'starter';
@@ -438,7 +449,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
             'missing_requirements' => [],
             'verification_status' => [
                 'email' => $this->email_verified_at !== null,
-                'phone' => $this->user_type === 'company' ? true : ($this->phoneVerification && $this->phoneVerification->verified),
+                'phone' => $this->user_type === 'company' ? ($this->companyPhoneVerification && $this->companyPhoneVerification->verified) : ($this->phoneVerification && $this->phoneVerification->verified),
                 'personal_info' => $this->user_type === 'company' ? true : $this->isPersonalInfoComplete(),
                 'company_info' => $this->user_type === 'company' ? $this->isCompanyInfoComplete() : true,
             ]
@@ -553,12 +564,14 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
 
     public function isCompanyInfoComplete()
     {
+        $companyPhoneVerified = $this->companyPhoneVerification && $this->companyPhoneVerification->verified;
+        
         return $this->company_name !== null &&
                $this->registration_number !== null &&
                $this->legal_address !== null &&
                $this->country_of_incorporation !== null &&
                $this->official_email !== null &&
-               $this->contact_phone !== null;
+               $companyPhoneVerified;
     }
 
     /**

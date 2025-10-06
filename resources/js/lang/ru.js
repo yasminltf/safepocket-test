@@ -149,6 +149,7 @@ export default {
         countryOfIncorporation: 'Страна регистрации',
         officialEmail: 'Официальный email',
         contactPhone: 'Контактный телефон',
+        companyPhone: 'Телефон компании',
         websiteUrl: 'URL веб-сайта (если есть)',
         companyLogo: 'Логотип компании',
         addressDetails: {

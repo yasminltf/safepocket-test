@@ -149,6 +149,7 @@ export default {
         countryOfIncorporation: "Registreerimise riik",
         officialEmail: "Ametlik e-posti aadress",
         contactPhone: "Kontakttelefon",
+        companyPhone: "Ettevõtte telefon",
         websiteUrl: "Veebilehe URL",
         companyLogo: "Ettevõtte logo",
         addressDetails: {
