@@ -193,10 +193,8 @@ const sendCode = () => {
         </div>
 
         <!-- Information about verification -->
-        <div class="mt-4 text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
-            {{ isDevelopment 
-                ? t('profile.companyPhoneModal.verificationInfoDev') 
-                : t('profile.companyPhoneModal.verificationInfo') }}
+        <div v-if="isDevelopment" class="mt-4 text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
+            {{ t('profile.companyPhoneModal.verificationInfoDev') }}
         </div>
 
         <!-- Send code button -->

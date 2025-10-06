@@ -65,8 +65,6 @@ const isValidPhoneNumber = computed(() => {
     
     const cleanNumber = phoneNumber.value.trim();
 
-    return true;
-    
     // Validate based on selected country
     switch (countryCode.value) {
         case '+372': // Estonia
@@ -195,10 +193,8 @@ const sendCode = () => {
         </div>
 
         <!-- Information about verification -->
-        <div class="mt-4 text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
-            {{ isDevelopment 
-                ? t('profile.phoneModal.verificationInfoDev') 
-                : t('profile.phoneModal.verificationInfo') }}
+        <div v-if="isDevelopment" class="mt-4 text-ex-gray4 dark:text-dark-ex-gray4 text-sm">
+            {{ t('profile.phoneModal.verificationInfoDev') }}
         </div>
 
         <!-- Send code button -->
