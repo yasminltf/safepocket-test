@@ -105,30 +105,24 @@ const otpError = ref('');
 const pendingPhoneData = ref(null);
 const pendingCompanyPhoneData = ref(null);
 
-const saveName = (data) => {
-    isLoading.value = true;
+// Track pending changes
+const pendingChanges = ref({});
+const hasUnsavedChanges = ref(false);
 
-    router.post(route('profile.update-personal-info'), {
+const saveName = (data) => {
+    userData.value.firstName = data.firstName;
+    userData.value.middleName = data.middleName;
+    userData.value.lastName = data.lastName;
+    userData.value.userType = 'personal';
+    
+    pendingChanges.value = {
+        ...pendingChanges.value,
         firstName: data.firstName,
         middleName: data.middleName,
         lastName: data.lastName
-    }, {
-        preserveScroll: true,
-        onSuccess: () => {
-            userData.value.firstName = data.firstName;
-            userData.value.middleName = data.middleName;
-            userData.value.lastName = data.lastName;
-            userData.value.userType = 'personal';
-            showSuccess(t('toast.nameUpdateSuccess'));
-            isLoading.value = false;
-            showNameModal.value = false;
-        },
-        onError: (errors) => {
-            console.error('Error updating name:', errors);
-            showError(t('toast.genericError'));
-            isLoading.value = false;
-        }
-    });
+    };
+    hasUnsavedChanges.value = true;
+    showNameModal.value = false;
 };
 
 const sendPhoneVerificationCode = (data) => {
@@ -177,6 +171,7 @@ const verifyPhoneNumber = (otp) => {
         pendingPhoneData.value = null;
         isLoading.value = false;
         showOtpModal.value = false;
+        // Phone verification saves immediately, no need to track in pendingChanges
         showSuccess(t('toast.phoneVerificationSuccess'));
     }).catch((error) => {
         console.error('Error verifying phone number:', error);
@@ -437,110 +432,65 @@ const handleOtpResend = () => {
 };
 
 const saveDateOfBirth = (data) => {
-    isLoading.value = true;
-
-    router.post(route('profile.update-personal-info'), {
+    userData.value.dateOfBirth = data;
+    userData.value.userType = 'personal';
+    
+    pendingChanges.value = {
+        ...pendingChanges.value,
         dateOfBirth: data
-    }, {
-        preserveScroll: true,
-        onSuccess: () => {
-            userData.value.dateOfBirth = data;
-            userData.value.userType = 'personal';
-            isLoading.value = false;
-            showDateOfBirthModal.value = false;
-            showSuccess(t('toast.dobUpdateSuccess'));
-        },
-        onError: (errors) => {
-            console.error('Error updating date of birth:', errors);
-            isLoading.value = false;
-            showError(t('toast.genericError'));
-        }
-    });
+    };
+    hasUnsavedChanges.value = true;
+    showDateOfBirthModal.value = false;
 };
 
 const saveGender = (data) => {
-    isLoading.value = true;
-
-    router.post(route('profile.update-personal-info'), {
+    userData.value.gender = data.gender;
+    userData.value.userType = 'personal';
+    
+    pendingChanges.value = {
+        ...pendingChanges.value,
         gender: data.gender
-    }, {
-        preserveScroll: true,
-        onSuccess: () => {
-            userData.value.gender = data.gender;
-            userData.value.userType = 'personal';
-            isLoading.value = false;
-            showGenderModal.value = false;
-            showSuccess(t('toast.genderUpdateSuccess'));
-        },
-        onError: (errors) => {
-            console.error('Error updating gender:', errors);
-            isLoading.value = false;
-            showError(t('toast.genericError'));
-        }
-    });
+    };
+    hasUnsavedChanges.value = true;
+    showGenderModal.value = false;
 };
 
 const saveNationality = (data) => {
-    isLoading.value = true;
+    // Find the nationality object and update userData immediately
+    const nationality = props.nationalities.find(n => n.id === data.nationality_id);
 
-    router.post(route('profile.update-personal-info'), {
+    // Update userData with new nationality
+    userData.value = {
+        ...userData.value,
+        nationality: nationality,
+        userType: 'personal'
+    };
+    
+    pendingChanges.value = {
+        ...pendingChanges.value,
         nationality_id: data.nationality_id
-    }, {
-        preserveScroll: true,
-        onSuccess: (page) => {
-            // Find the nationality object and update userData immediately
-            const nationality = props.nationalities.find(n => n.id === data.nationality_id);
-
-            // Update userData with new nationality
-            userData.value = {
-                ...userData.value,
-                nationality: nationality,
-                userType: 'personal'
-            };
-
-            // Use nextTick to ensure DOM updates
-            nextTick(() => {
-                isLoading.value = false;
-                showNationalityModal.value = false;
-                showSuccess(t('toast.nationalityUpdateSuccess'));
-            });
-        },
-        onError: (errors) => {
-            console.error('Error updating nationality:', errors);
-            isLoading.value = false;
-            showError(t('toast.genericError'));
-        }
-    });
+    };
+    hasUnsavedChanges.value = true;
+    showNationalityModal.value = false;
 };
 
 const saveResidency = (data) => {
-    isLoading.value = true;
+    // Find the country object and update userData
+    const country = props.countries.find(c => c.id === data.residency_country_id);
 
-    router.post(route('profile.update-personal-info'), {
+    // Update userData with new residency country
+    userData.value = {
+        ...userData.value,
+        residencyCountry: country,
+        userType: 'personal'
+    };
+    
+    pendingChanges.value = {
+        ...pendingChanges.value,
         residency_country_id: data.residency_country_id
-    }, {
-        preserveScroll: true,
-        onSuccess: () => {
-            // Find the country object and update userData
-            const country = props.countries.find(c => c.id === data.residency_country_id);
-
-            // Update userData with new residency country
-            userData.value = {
-                ...userData.value,
-                residencyCountry: country,
-                userType: 'personal'
-            };
-
-            isLoading.value = false;
-            showResidencyModal.value = false;
-            showSuccess(t('toast.residencyUpdateSuccess'));
-        },
-        onError: (errors) => {
-            console.error('Error updating residency:', errors);
-            isLoading.value = false;
-            showError(t('toast.genericError'));
-        }
-    });
+    };
+    hasUnsavedChanges.value = true;
+    showResidencyModal.value = false;
 };
 
 const updateProfileImage = (file) => {
@@ -584,201 +534,111 @@ const updateProfileImage = (file) => {
 };
 
 const saveCompanyName = (data) => {
-    isLoading.value = true;
-
-    router.post(route('profile.update-personal-info'), {
+    userData.value.companyName = data.companyName;
+    userData.value.userType = 'company';
+    
+    pendingChanges.value = {
+        ...pendingChanges.value,
         company_name: data.companyName
-    }, {
-        preserveScroll: true,
-        onSuccess: () => {
-            userData.value.companyName = data.companyName;
-            userData.value.userType = 'company';
-            isLoading.value = false;
-            showCompanyNameModal.value = false;
-            showSuccess(t('toast.companyInfoUpdateSuccess'));
-        },
-        onError: (errors) => {
-            console.error('Error updating company name:', errors);
-            isLoading.value = false;
-            showError(t('toast.genericError'));
-        }
-    });
+    };
+    hasUnsavedChanges.value = true;
+    showCompanyNameModal.value = false;
 };
 
 const saveRegistrationNumber = (data) => {
-    isLoading.value = true;
-
-    router.post(route('profile.update-personal-info'), {
+    userData.value.registrationNumber = data.registrationNumber;
+    userData.value.userType = 'company';
+    
+    pendingChanges.value = {
+        ...pendingChanges.value,
         registration_number: data.registrationNumber
-    }, {
-        preserveScroll: true,
-        onSuccess: () => {
-            userData.value.registrationNumber = data.registrationNumber;
-            userData.value.userType = 'company';
-            isLoading.value = false;
-            showRegistrationNumberModal.value = false;
-            showSuccess(t('toast.companyInfoUpdateSuccess'));
-        },
-        onError: (errors) => {
-            console.error('Error updating registration number:', errors);
-            isLoading.value = false;
-            showError(t('toast.genericError'));
-        }
-    });
+    };
+    hasUnsavedChanges.value = true;
+    showRegistrationNumberModal.value = false;
 };
 
 const saveVatNumber = (data) => {
-    isLoading.value = true;
-
-    router.post(route('profile.update-personal-info'), {
+    userData.value.vatNumber = data.vatNumber;
+    userData.value.userType = 'company';
+    
+    pendingChanges.value = {
+        ...pendingChanges.value,
         vat_number: data.vatNumber
-    }, {
-        preserveScroll: true,
-        onSuccess: () => {
-            userData.value.vatNumber = data.vatNumber;
-            userData.value.userType = 'company';
-            isLoading.value = false;
-            showVatNumberModal.value = false;
-            showSuccess(t('toast.companyInfoUpdateSuccess'));
-        },
-        onError: (errors) => {
-            console.error('Error updating VAT number:', errors);
-            isLoading.value = false;
-            showError(t('toast.genericError'));
-        }
-    });
+    };
+    hasUnsavedChanges.value = true;
+    showVatNumberModal.value = false;
 };
 
 const saveLegalAddress = (data) => {
-    isLoading.value = true;
-
-    router.post(route('profile.update-personal-info'), {
+    userData.value.legalAddress = data.legalAddress;
+    userData.value.userType = 'company';
+    
+    pendingChanges.value = {
+        ...pendingChanges.value,
         legal_address: data.legalAddress
-    }, {
-        preserveScroll: true,
-        onSuccess: () => {
-            userData.value.legalAddress = data.legalAddress;
-            userData.value.userType = 'company';
-            isLoading.value = false;
-            showLegalAddressModal.value = false;
-            showSuccess(t('toast.companyInfoUpdateSuccess'));
-        },
-        onError: (errors) => {
-            console.error('Error updating legal address:', errors);
-            isLoading.value = false;
-            showError(t('toast.genericError'));
-        }
-    });
+    };
+    hasUnsavedChanges.value = true;
+    showLegalAddressModal.value = false;
 };
 
 const saveOperationalAddress = (data) => {
-    isLoading.value = true;
-
-    router.post(route('profile.update-personal-info'), {
+    userData.value.operationalAddress = data.operationalAddress;
+    userData.value.userType = 'company';
+    
+    pendingChanges.value = {
+        ...pendingChanges.value,
         operational_address: data.operationalAddress
-    }, {
-        preserveScroll: true,
-        onSuccess: () => {
-            userData.value.operationalAddress = data.operationalAddress;
-            userData.value.userType = 'company';
-            isLoading.value = false;
-            showOperationalAddressModal.value = false;
-            showSuccess(t('toast.companyInfoUpdateSuccess'));
-        },
-        onError: (errors) => {
-            console.error('Error updating operational address:', errors);
-            isLoading.value = false;
-            showError(t('toast.genericError'));
-        }
-    });
+    };
+    hasUnsavedChanges.value = true;
+    showOperationalAddressModal.value = false;
 };
 
 const saveCountryOfIncorporation = (data) => {
-    isLoading.value = true;
-
-    router.post(route('profile.update-personal-info'), {
+    userData.value.countryOfIncorporation = data.countryOfIncorporation;
+    userData.value.userType = 'company';
+    
+    pendingChanges.value = {
+        ...pendingChanges.value,
         country_of_incorporation: data.countryOfIncorporation
-    }, {
-        preserveScroll: true,
-        onSuccess: () => {
-            userData.value.countryOfIncorporation = data.countryOfIncorporation;
-            userData.value.userType = 'company';
-            isLoading.value = false;
-            showCountryOfIncorporationModal.value = false;
-            showSuccess(t('toast.companyInfoUpdateSuccess'));
-        },
-        onError: (errors) => {
-            console.error('Error updating country of incorporation:', errors);
-            isLoading.value = false;
-            showError(t('toast.genericError'));
-        }
-    });
+    };
+    hasUnsavedChanges.value = true;
+    showCountryOfIncorporationModal.value = false;
 };
 
 const saveOfficialEmail = (data) => {
-    isLoading.value = true;
-
-    router.post(route('profile.update-personal-info'), {
+    userData.value.officialEmail = data.officialEmail;
+    userData.value.userType = 'company';
+    
+    pendingChanges.value = {
+        ...pendingChanges.value,
         official_email: data.officialEmail
-    }, {
-        preserveScroll: true,
-        onSuccess: () => {
-            userData.value.officialEmail = data.officialEmail;
-            userData.value.userType = 'company';
-            isLoading.value = false;
-            showOfficialEmailModal.value = false;
-            showSuccess(t('toast.companyInfoUpdateSuccess'));
-        },
-        onError: (errors) => {
-            console.error('Error updating official email:', errors);
-            isLoading.value = false;
-            showError(t('toast.genericError'));
-        }
-    });
+    };
+    hasUnsavedChanges.value = true;
+    showOfficialEmailModal.value = false;
 };
 
 const saveContactPhone = (data) => {
-    isLoading.value = true;
-
-    router.post(route('profile.update-personal-info'), {
+    userData.value.contactPhone = data.contactPhone;
+    userData.value.userType = 'company';
+    
+    pendingChanges.value = {
+        ...pendingChanges.value,
         contact_phone: data.contactPhone
-    }, {
-        preserveScroll: true,
-        onSuccess: () => {
-            userData.value.contactPhone = data.contactPhone;
-            userData.value.userType = 'company';
-            isLoading.value = false;
-            showContactPhoneModal.value = false;
-            showSuccess(t('toast.companyInfoUpdateSuccess'));
-        },
-        onError: (errors) => {
-            console.error('Error updating contact phone:', errors);
-            isLoading.value = false;
-            showError(t('toast.genericError'));
-        }
-    });
+    };
+    hasUnsavedChanges.value = true;
+    showContactPhoneModal.value = false;
 };
 
 const saveWebsiteUrl = (data) => {
-    isLoading.value = true;
-
-    router.post(route('profile.update-personal-info'), {
+    userData.value.websiteUrl = data.websiteUrl;
+    userData.value.userType = 'company';
+    
+    pendingChanges.value = {
+        ...pendingChanges.value,
         website_url: data.websiteUrl
-    }, {
-        preserveScroll: true,
-        onSuccess: () => {
-            userData.value.websiteUrl = data.websiteUrl;
-            userData.value.userType = 'company';
-            isLoading.value = false;
-            showWebsiteUrlModal.value = false;
-            showSuccess(t('toast.companyInfoUpdateSuccess'));
-        },
-        onError: (errors) => {
-            console.error('Error updating website URL:', errors);
-            isLoading.value = false;
-            showError(t('toast.genericError'));
-        }
-    });
+    };
+    hasUnsavedChanges.value = true;
+    showWebsiteUrlModal.value = false;
 };
 
 const getFullName = () => {
@@ -886,6 +746,27 @@ const switchToPersonalAccount = () => {
         },
         onError: (errors) => {
             console.error('Error switching to personal account:', errors);
+            isLoading.value = false;
+            showError(t('toast.genericError'));
+        }
+    });
+};
+
+const saveAllChanges = () => {
+    if (!hasUnsavedChanges.value) return;
+    
+    isLoading.value = true;
+
+    router.post(route('profile.update-personal-info'), pendingChanges.value, {
+        preserveScroll: true,
+        onSuccess: () => {
+            pendingChanges.value = {};
+            hasUnsavedChanges.value = false;
+            isLoading.value = false;
+            showSuccess(t('toast.profileUpdateSuccess'));
+        },
+        onError: (errors) => {
+            console.error('Error updating profile:', errors);
             isLoading.value = false;
             showError(t('toast.genericError'));
         }
@@ -1081,6 +962,23 @@ const switchToPersonalAccount = () => {
                 </div>
                 <div class="text-ex-gray4 dark:text-dark-ex-gray4">
                     <Icon :name="userData.profileImage ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
+                </div>
+            </button>
+
+            <!-- Save Button -->
+            <button 
+                v-if="hasUnsavedChanges" 
+                @click="saveAllChanges" 
+                :disabled="isLoading"
+                class="w-full bg-ex-success dark:bg-dark-ex-success text-ex-white dark:text-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-center font-bold text-sm"
+                :class="{ 'opacity-50 cursor-not-allowed': isLoading }">
+                <div class="flex items-center">
+                    <div class="mr-3">
+                        <Icon name="Check-3" size="2xl" />
+                    </div>
+                    <div>
+                        {{ isLoading ? t('profile.saving') : t('profile.saveChanges') }}
+                    </div>
                 </div>
             </button>
             </div>
@@ -1399,6 +1297,23 @@ const switchToPersonalAccount = () => {
                     </div>
                     <div class="text-ex-gray4 dark:text-dark-ex-gray4">
                         <Icon :name="userData.profileImage ? 'Edit-Square-3' : 'Plus-3'" size="2xl" />
+                    </div>
+                </button>
+
+                <!-- Save Button -->
+                <button 
+                    v-if="hasUnsavedChanges" 
+                    @click="saveAllChanges" 
+                    :disabled="isLoading"
+                    class="w-full bg-ex-success dark:bg-dark-ex-success text-ex-white dark:text-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-center font-bold text-sm"
+                    :class="{ 'opacity-50 cursor-not-allowed': isLoading }">
+                    <div class="flex items-center">
+                        <div class="mr-3">
+                            <Icon name="Check-3" size="2xl" />
+                        </div>
+                        <div>
+                            {{ isLoading ? t('profile.saving') : t('profile.saveChanges') }}
+                        </div>
                     </div>
                 </button>
             </div>

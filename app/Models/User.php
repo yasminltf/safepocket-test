@@ -200,6 +200,11 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
         return $emailVerified && $phoneVerified && $personalInfoComplete;
     }
 
+    public function isVerificationApproved()
+    {
+        return $this->verification && $this->verification->verification_status === 'approved';
+    }
+
     public function calculateUserLevel()
     {
         $emailVerified = $this->email_verified_at !== null;
