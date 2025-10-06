@@ -177,7 +177,7 @@ const handleAddBankAccount = () => {
                         </div>
                         <div class="flex items-center space-x-2">
                             <!-- Before fee with strikethrough - only show if before fee is not 0 -->
-                            <span v-if="withdrawFeeBefore !== 0" class="text-ex-gray5 dark:text-ex-gray5 line-through">{{ $t('currency.euro') }}{{ withdrawFeeBefore }}</span>
+                            <span v-if="Number(withdrawFeeBefore) !== 0" class="text-ex-gray5 dark:text-ex-gray5 line-through">{{ $t('currency.euro') }}{{ withdrawFeeBefore }}</span>
                             <!-- After fee (current) -->
                             <span class="text-ex-black1 dark:text-dark-ex-black4">{{ $t('currency.euro') }}{{ withdrawFeeAfter }}</span>
                         </div>
