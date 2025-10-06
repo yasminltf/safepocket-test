@@ -336,12 +336,6 @@ class ProfileController extends Controller
             'company_logo' => $validated['company_logo'] ?? $user->company_logo,
         ];
 
-        // Automatically detect and set user type based on provided data
-        $detectedUserType = $user->detectAndSetUserType($updateData);
-        if ($detectedUserType) {
-            $updateData['user_type'] = $detectedUserType;
-        }
-
         // Format date of birth if provided
         if (isset($validated['dateOfBirth'])) {
             $dob = $validated['dateOfBirth'];
