@@ -284,7 +284,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
     public function canWithdrawFunds()
     {
         // Get current verification config - use 'starter' as default if user_level is null
-        $userLevel = $this->user_level ?? 'starter';
+        $userLevel = $this->calculateUserLevel() ?? 'starter';
         $config = \App\Models\VerificationConfig::getByLevel($userLevel);
 
         if (!$config) {
@@ -565,7 +565,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
     public function isCompanyInfoComplete()
     {
         $companyPhoneVerified = $this->companyPhoneVerification && $this->companyPhoneVerification->verified;
-        
+
         return $this->company_name !== null &&
                $this->registration_number !== null &&
                $this->legal_address !== null &&
