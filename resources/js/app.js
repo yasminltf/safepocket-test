@@ -59,8 +59,11 @@ const initializeApp = async () => {
             //     localStorage.setItem('language', props.initialPage.props.locale);
             // }
 
-            if (props.initialPage.props.locale) {
-
+            // Check localStorage first, then fall back to server locale
+            const savedLang = localStorage.getItem('language');
+            if (savedLang) {
+                i18n.global.locale.value = savedLang;
+            } else if (props.initialPage.props.locale) {
                 i18n.global.locale.value = props.initialPage.props.locale;
                 localStorage.setItem('language', props.initialPage.props.locale);
             }
@@ -69,7 +72,7 @@ const initializeApp = async () => {
             watch(
                 () => props.initialPage.props.locale,
                 (newLocale) => {
-                    if (newLocale) {
+                    if (newLocale && !localStorage.getItem('language')) {
                         i18n.global.locale.value = newLocale;
                         localStorage.setItem('language', newLocale);
                     }
