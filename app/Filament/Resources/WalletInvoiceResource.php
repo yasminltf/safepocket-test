@@ -19,6 +19,8 @@ use Filament\Tables\Actions\ActionGroup;
 use Filament\Tables\Actions\Action;
 use Filament\Notifications\Notification;
 use App\Models\WalletTransaction;
+use App\Traits\NotificationService;
+use Illuminate\Support\Facades\Mail;
 
 class WalletInvoiceResource extends Resource
 {
@@ -205,6 +207,28 @@ class WalletInvoiceResource extends Resource
                                 // Update user balance
                                 $record->user->increment('balance', $record->amount);
 
+                                // Send notification to user
+                                $notificationService = new class {
+                                    use NotificationService;
+                                };
+
+                                $notificationService->createCustomNotification(
+                                    $record->user,
+                                    [
+                                        'type' => \App\Models\Notification::TYPE_WALLET_CREDIT,
+                                        'title' => 'Payment Confirmed',
+                                        'message' => 'Your invoice payment of €' . number_format($record->amount, 2) . ' has been confirmed and credited to your wallet.',
+                                        'icon' => 'tick-circle',
+                                        'target_link' => route('wallet.index'),
+                                        'metadata' => [
+                                            'invoice_id' => $record->id,
+                                            'invoice_number' => $record->invoice_number,
+                                            'amount' => $record->amount,
+                                            'payment_method' => 'invoice',
+                                        ]
+                                    ]
+                                );
+
                                 Notification::make()
                                     ->title('Payment Confirmed')
                                     ->body('Invoice has been marked as paid and wallet credited.')
@@ -230,6 +254,29 @@ class WalletInvoiceResource extends Resource
                         ->visible(fn ($record) => $record->status === 'pending')
                         ->action(function ($record) {
                             $record->update(['status' => 'cancelled']);
+                            
+                            // Send notification to user
+                            $notificationService = new class {
+                                use NotificationService;
+                            };
+
+                            $notificationService->createCustomNotification(
+                                $record->user,
+                                [
+                                    'type' => 'invoice_payment_denied',
+                                    'title' => 'Payment Denied',
+                                    'message' => 'Your invoice payment of €' . number_format($record->amount, 2) . ' has been denied. Please contact support if you have any questions.',
+                                    'icon' => 'close-circle',
+                                    'target_link' => route('wallet.index'),
+                                    'metadata' => [
+                                        'invoice_id' => $record->id,
+                                        'invoice_number' => $record->invoice_number,
+                                        'amount' => $record->amount,
+                                        'status' => 'cancelled',
+                                    ]
+                                ]
+                            );
+                            
                             Notification::make()
                                 ->title('Payment Denied')
                                 ->body('Invoice has been marked as cancelled.')
@@ -262,7 +309,7 @@ class WalletInvoiceResource extends Resource
                         ->visible(fn ($record) => $record->status === 'pending')
                         ->action(function ($record) {
                             try {
-                                \Mail::to($record->user->email)->send(new \App\Mail\WalletInvoiceMail($record));
+                                Mail::to($record->user->email)->send(new \App\Mail\WalletInvoiceMail($record));
                                 Notification::make()
                                     ->title('Email Sent')
                                     ->body('Invoice email has been resent to the customer.')
@@ -290,6 +337,10 @@ class WalletInvoiceResource extends Resource
                         ->modalSubmitActionLabel('Confirm Payments')
                         ->action(function ($records) {
                             $count = 0;
+                            $notificationService = new class {
+                                use NotificationService;
+                            };
+                            
                             foreach ($records as $record) {
                                 if ($record->status === 'pending') {
                                     try {
@@ -314,6 +365,24 @@ class WalletInvoiceResource extends Resource
                                         // Update user balance
                                         $record->user->increment('balance', $record->amount);
 
+                                        // Send notification to user
+                                        $notificationService->createCustomNotification(
+                                            $record->user,
+                                            [
+                                                'type' => \App\Models\Notification::TYPE_WALLET_CREDIT,
+                                                'title' => 'Payment Confirmed',
+                                                'message' => 'Your invoice payment of €' . number_format($record->amount, 2) . ' has been confirmed and credited to your wallet.',
+                                                'icon' => 'tick-circle',
+                                                'target_link' => route('wallet.index'),
+                                                'metadata' => [
+                                                    'invoice_id' => $record->id,
+                                                    'invoice_number' => $record->invoice_number,
+                                                    'amount' => $record->amount,
+                                                    'payment_method' => 'invoice',
+                                                ]
+                                            ]
+                                        );
+
                                         $count++;
                                     } catch (\Exception $e) {
                                         // Log error but continue with others
@@ -337,10 +406,33 @@ class WalletInvoiceResource extends Resource
                         ->modalSubmitActionLabel('Deny Payments')
                         ->action(function ($records) {
                             $count = 0;
+                            $notificationService = new class {
+                                use NotificationService;
+                            };
+                            
                             foreach ($records as $record) {
                                 if ($record->status === 'pending') {
                                     try {
                                         $record->update(['status' => 'cancelled']);
+                                        
+                                        // Send notification to user
+                                        $notificationService->createCustomNotification(
+                                            $record->user,
+                                            [
+                                                'type' => 'invoice_payment_denied',
+                                                'title' => 'Payment Denied',
+                                                'message' => 'Your invoice payment of €' . number_format($record->amount, 2) . ' has been denied. Please contact support if you have any questions.',
+                                                'icon' => 'close-circle',
+                                                'target_link' => route('wallet.index'),
+                                                'metadata' => [
+                                                    'invoice_id' => $record->id,
+                                                    'invoice_number' => $record->invoice_number,
+                                                    'amount' => $record->amount,
+                                                    'status' => 'cancelled',
+                                                ]
+                                            ]
+                                        );
+                                        
                                         $count++;
                                     } catch (\Exception $e) {
                                         // Log error but continue with others
