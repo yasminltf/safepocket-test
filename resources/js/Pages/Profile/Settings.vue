@@ -36,10 +36,13 @@ props.languages.forEach((language) => {
     };
 });
 
-const currentLanguage = ref(usePage().props.locale || 'en');
+const currentLanguage = ref(localStorage.getItem('language') || usePage().props.locale || 'en');
 
 const handleLanguageChange = (lang) => {
     currentLanguage.value = lang;
+    // Update localStorage immediately for consistency across components
+    localStorage.setItem('language', lang);
+    
     router.post(route('profile.update-language'), { language: lang }, {
         preserveScroll: true,
         preserveState: true,
@@ -48,6 +51,8 @@ const handleLanguageChange = (lang) => {
         },
         onError: () => {
             currentLanguage.value = usePage().props.locale;
+            // Revert localStorage on error
+            localStorage.setItem('language', usePage().props.locale);
         }
     });
 };
