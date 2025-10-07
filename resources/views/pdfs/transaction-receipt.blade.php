@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Transaction Receipt - {{ $receipt->receipt_number }}</title>
+    <title>@trans('pdfs.transactionReceipt.title') - {{ $receipt->receipt_number }}</title>
     <style>
         @page {
             margin: 15mm;
@@ -253,19 +253,19 @@
     </div>
 
     <div class="section">
-        <div class="section-title">{{ $transaction->transaction_type === 'service' ? 'Service' : 'Product' }} Details</div>
+        <div class="section-title">@trans($transaction->transaction_type === 'service' ? 'pdfs.transactionReceipt.serviceDetails' : 'pdfs.transactionReceipt.productDetails')</div>
         <div class="product-details">
             <div class="product-title">{{ $transaction->product->title ?? 'Product' }}</div>
             <div class="product-info">
-                <div><strong>Category:</strong> {{ $transaction->product->category->name ?? 'N/A' }}</div>
-                <div><strong>Transaction ID:</strong> #{{ $transaction->reference_code }}</div>
-                <div><strong>Payment Method:</strong> SafePocket Wallet</div>
-                <div><strong>Payment Date:</strong> {{ $receipt->generated_at->format('F j, Y \a\t g:i A') }}</div>
+                <div><strong>@trans('pdfs.transactionReceipt.category'):</strong> {{ $transaction->product->category->name ?? 'N/A' }}</div>
+                <div><strong>@trans('pdfs.transactionReceipt.transactionId'):</strong> #{{ $transaction->reference_code }}</div>
+                <div><strong>@trans('pdfs.transactionReceipt.paymentMethod'):</strong> SafePocket Wallet</div>
+                <div><strong>@trans('pdfs.transactionReceipt.paymentDate'):</strong> {{ $receipt->generated_at->format('F j, Y \a\t g:i A') }}</div>
             </div>
 
             @if($transaction->delivery_address && $transaction->transaction_type !== 'service')
             <div style="margin-top: 10px; font-size: 9px;">
-                <strong>Delivery Address:</strong><br>
+                <strong>@trans('pdfs.transactionReceipt.deliveryAddress'):</strong><br>
                 {{ $transaction->delivery_address }}
             </div>
             @endif
@@ -273,7 +273,7 @@
     </div>
 
     <div class="section">
-        <div class="section-title">Payment Summary</div>
+        <div class="section-title">@trans('pdfs.transactionReceipt.paymentSummary')</div>
         <div class="payment-summary">
             @if(isset($receipt->metadata['transaction_type']) && $receipt->metadata['transaction_type'] === 'seller_payout')
                 {{-- Seller Receipt - Show seller payout breakdown --}}
@@ -283,20 +283,20 @@
 
                 @if($sellerPayout)
                     <div class="payment-row">
-                        <span>{{ $transaction->transaction_type === 'service' ? 'Service Price' : 'Product Price' }}:</span>
+                        <span>@trans($transaction->transaction_type === 'service' ? 'pdfs.transactionReceipt.servicePrice' : 'pdfs.transactionReceipt.productPrice'):</span>
                         <span>€{{ number_format($sellerPayout['productPrice'] ?? 0, 2) }}</span>
                     </div>
 
                     @if(($sellerPayout['shippingCost'] ?? 0) > 0 && ($sellerPayout['shippingPaidBy'] ?? '') === 'seller' && $transaction->transaction_type !== 'service')
                         <div class="payment-row">
-                            <span>Shipping Cost (Paid by you):</span>
+                            <span>@trans('pdfs.transactionReceipt.shippingCostPaidByYou'):</span>
                             <span>€{{ number_format($sellerPayout['shippingCost'] ?? 0, 2) }}</span>
                         </div>
                     @endif
 
                     @if(isset($receipt->metadata['seller_commission_deducted']) && $receipt->metadata['seller_commission_deducted'] > 0)
                         <div class="payment-row">
-                            <span>Platform Fee (Deducted):</span>
+                            <span>@trans('pdfs.transactionReceipt.platformFeeDeducted'):</span>
                             <span>
                                 @if(isset($paymentBreakdown['sellerDiscount']) && $paymentBreakdown['sellerDiscount'] > 0)
                                     <span style="text-decoration: line-through; color: #9ca3af;">-€{{ number_format($paymentBreakdown['originalSellerCommission'], 2) }}</span>
@@ -309,12 +309,12 @@
                     @endif
 
                     <div class="payment-row total">
-                        <span>Amount Received:</span>
+                        <span>@trans('pdfs.transactionReceipt.amountReceived'):</span>
                         <span>€{{ number_format($sellerPayout['sellerReceives'] ?? $receipt->amount, 2) }}</span>
                     </div>
                 @else
                     <div class="payment-row total">
-                        <span>Amount Received:</span>
+                        <span>@trans('pdfs.transactionReceipt.amountReceived'):</span>
                         <span>€{{ number_format($receipt->amount, 2) }}</span>
                     </div>
                 @endif
@@ -322,20 +322,20 @@
                 {{-- Buyer Receipt - Show buyer payment breakdown --}}
                 @if($paymentBreakdown)
                     <div class="payment-row">
-                        <span>Product Price:</span>
+                        <span>@trans('pdfs.transactionReceipt.productPrice'):</span>
                         <span>€{{ number_format($paymentBreakdown['productPrice'] ?? 0, 2) }}</span>
                     </div>
 
                     @if(($paymentBreakdown['shippingCost'] ?? 0) > 0 && $transaction->transaction_type !== 'service')
                     <div class="payment-row">
-                        <span>Shipping Cost:</span>
+                        <span>@trans('pdfs.transactionReceipt.shippingCost'):</span>
                         <span>€{{ number_format($paymentBreakdown['shippingCost'] ?? 0, 2) }}</span>
                     </div>
                     @endif
 
                     @if(isset($paymentBreakdown['originalBuyerCommission']) && $paymentBreakdown['originalBuyerCommission'] > 0 || ($paymentBreakdown['buyerCommission'] ?? 0) > 0)
                     <div class="payment-row">
-                        <span>Service Fee:</span>
+                        <span>@trans('pdfs.transactionReceipt.serviceFee'):</span>
                         <span>
                             @if(isset($paymentBreakdown['buyerDiscount']) && $paymentBreakdown['buyerDiscount'] > 0)
                                 <span style="text-decoration: line-through; color: #9ca3af;">€{{ number_format($paymentBreakdown['originalBuyerCommission'], 2) }}</span>
@@ -348,12 +348,12 @@
                     @endif
 
                     <div class="payment-row total">
-                        <span>Total Amount:</span>
+                        <span>@trans('pdfs.transactionReceipt.totalAmount'):</span>
                         <span>€{{ number_format($paymentBreakdown['total'] ?? $receipt->amount, 2) }}</span>
                     </div>
                 @else
                     <div class="payment-row total">
-                        <span>Total Amount:</span>
+                        <span>@trans('pdfs.transactionReceipt.totalAmount'):</span>
                         <span>€{{ number_format($receipt->amount, 2) }}</span>
                     </div>
                 @endif
@@ -362,20 +362,20 @@
     </div>
 
     <div class="section">
-        <div class="section-title">Payment Details</div>
+        <div class="section-title">@trans('pdfs.transactionReceipt.paymentDetails')</div>
         <div class="payment-details">
-            <div><strong>Receipt Number:</strong> {{ $receipt->receipt_number }}</div>
-            <div><strong>Wallet Transaction ID:</strong> #{{ $walletTransaction->id }}</div>
-            <div><strong>Payment Method:</strong> SafePocket Wallet</div>
-            <div><strong>Payment Status:</strong> Completed</div>
-            <div><strong>Processed At:</strong> {{ $walletTransaction->processed_at->format('F j, Y \a\t g:i A') }}</div>
+            <div><strong>@trans('pdfs.transactionReceipt.receiptNumber'):</strong> {{ $receipt->receipt_number }}</div>
+            <div><strong>@trans('pdfs.transactionReceipt.walletTransactionId'):</strong> #{{ $walletTransaction->id }}</div>
+            <div><strong>@trans('pdfs.transactionReceipt.paymentMethod'):</strong> SafePocket Wallet</div>
+            <div><strong>@trans('pdfs.transactionReceipt.paymentStatus'):</strong> @trans('pdfs.transactionReceipt.completed')</div>
+            <div><strong>@trans('pdfs.transactionReceipt.processedAt'):</strong> {{ $walletTransaction->processed_at->format('F j, Y \a\t g:i A') }}</div>
         </div>
     </div>
 
     <div class="footer">
-        <p>This is an official receipt from SafePocket. Please keep this document for your records.</p>
-        <p>For any questions, please contact us at {{ $contact['email'] ?? 'support@safepocket.eu' }}</p>
-        <p>Thank you for using SafePocket!</p>
+        <p>@trans('pdfs.transactionReceipt.footerMessage')</p>
+        <p>@trans('pdfs.transactionReceipt.footerContact') {{ $contact['email'] ?? 'support@safepocket.eu' }}</p>
+        <p>@trans('pdfs.transactionReceipt.footerThankYou')</p>
     </div>
 </body>
 </html>

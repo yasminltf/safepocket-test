@@ -24,6 +24,12 @@ class InvoicePdfService
         $companyInfo = company_info();
         $contactInfo = contact_info();
         
+        // Set locale based on user's language preference
+        $userLocale = $user->locale ?? 'en';
+        if (in_array($userLocale, ['en', 'et', 'ru', 'lv', 'lt'])) {
+            app()->setLocale($userLocale);
+        }
+        
         // Get all active bank accounts
         $bankAccounts = \App\Models\CompanyBankAccount::where('is_active', true)->get();
         
@@ -68,6 +74,12 @@ class InvoicePdfService
         $user = $invoice->user;
         $companyInfo = company_info();
         $contactInfo = contact_info();
+        
+        // Set locale based on user's language preference
+        $userLocale = $user->locale ?? 'en';
+        if (in_array($userLocale, ['en', 'et', 'ru', 'lv', 'lt'])) {
+            app()->setLocale($userLocale);
+        }
         
         // Get all active bank accounts
         $bankAccounts = \App\Models\CompanyBankAccount::where('is_active', true)->get();
@@ -158,6 +170,12 @@ class InvoicePdfService
         $walletTransaction = $receipt->walletTransaction;
         $companyInfo = company_info();
         $contactInfo = contact_info();
+        
+        // Set locale based on user's language preference
+        $userLocale = $user->locale ?? 'en';
+        if (in_array($userLocale, ['en', 'et', 'ru', 'lv', 'lt'])) {
+            app()->setLocale($userLocale);
+        }
         
         $data = [
             'receipt' => $receipt,

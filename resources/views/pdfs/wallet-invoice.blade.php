@@ -243,8 +243,8 @@
 
     <div class="header">
         <div class="invoice-info">
-            <div class="invoice-number">Payment Description: {{ $invoice->invoice_number }}</div>
-            <div class="order-date">Order Date: {{ $invoice->created_at->format('d.m.Y') }}</div>
+            <div class="invoice-number">@trans('pdfs.walletInvoice.paymentDescription'): {{ $invoice->invoice_number }}</div>
+            <div class="order-date">@trans('pdfs.walletInvoice.orderDate'): {{ $invoice->created_at->format('d.m.Y') }}</div>
         </div>
 
         <div class="company-info">
@@ -254,54 +254,46 @@
             <div>{{ $company['website'] ?? 'SafePocket.eu' }}</div>
             <div>{{ $contact['support_phone'] ?? '+372 5550 6004' }}</div>
             <div>Beneficiary name: {{ $company['name'] ?? 'DigiXpress OÜ' }}</div>
-            @if(isset($bankAccounts) && $bankAccounts->count() > 0)
-                @foreach($bankAccounts as $account)
-                    <div>{{ $account->bank_name }}: {{ $account->account_number }}</div>
-                @endforeach
-            @else
-                <div>SEB: EE801010220303316229</div>
-                <div>LHV: EE327700771010772893</div>
-            @endif
         </div>
     </div>
 
     <div style="text-align: center; margin-bottom: 15px; font-size: 9px; color: #666;">
-        {{ $company['name'] ?? 'SafePocket' }} is a product of {{ $company['name'] ?? 'DigiXpress OÜ' }}, registered in Estonia
+        @trans('pdfs.walletInvoice.footerMessage')
     </div>
 
     <div class="section">
-        <div class="section-title">Customer Information</div>
+        <div class="section-title">@trans('pdfs.walletInvoice.customerInformation')</div>
         <div class="customer-info">
-            <div class="customer-title">Customer Details</div>
+            <div class="customer-title">@trans('pdfs.walletInvoice.customerDetails')</div>
             <div class="customer-details">
                 <div>
-                    <p><strong>Name:</strong> {{ $user->name() }}</p>
-                    <p><strong>Email:</strong> {{ $user->email }}</p>
+                    <p><strong>@trans('pdfs.walletInvoice.name'):</strong> {{ $user->name() }}</p>
+                    <p><strong>@trans('pdfs.walletInvoice.email'):</strong> {{ $user->email }}</p>
                 </div>
                 <div>
-                    <p><strong>Phone:</strong> {{ $user->phone ?? 'N/A' }}</p>
-                    <p><strong>Location:</strong> {{ $user->country ?? 'Estonia' }}</p>
+                    <p><strong>@trans('pdfs.walletInvoice.phone'):</strong> {{ $user->phone ?? 'N/A' }}</p>
+                    <p><strong>@trans('pdfs.walletInvoice.location'):</strong> {{ $user->country ?? 'Estonia' }}</p>
                 </div>
             </div>
         </div>
     </div>
 
     <div class="section">
-        <div class="section-title">Deposit Details</div>
+        <div class="section-title">@trans('pdfs.walletInvoice.depositDetails')</div>
         <table class="item-table">
             <thead>
                 <tr>
-                    <th class="item-description">Description</th>
-                    <th class="item-amount">Amount</th>
+                    <th class="item-description">@trans('pdfs.walletInvoice.description')</th>
+                    <th class="item-amount">@trans('pdfs.walletInvoice.amount')</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td class="item-description">
-                        <strong>Wallet Deposit</strong><br>
+                        <strong>@trans('pdfs.walletInvoice.walletDeposit')</strong><br>
                         <small style="color: #666;">
-                            Deposit to SafePocket wallet account<br>
-                            User ID: {{ \App\Services\InvoicePdfService::formatUserId($user->id) }}
+                            @trans('pdfs.walletInvoice.depositToWallet')<br>
+                            @trans('pdfs.walletInvoice.userId'): {{ \App\Services\InvoicePdfService::formatUserId($user->id) }}
                         </small>
                     </td>
                     <td class="item-amount">{{ \App\Services\InvoicePdfService::formatCurrency($invoice->amount) }}</td>
@@ -310,14 +302,14 @@
         </table>
 
         <div class="total-section">
-            <div class="total-amount">Total: {{ \App\Services\InvoicePdfService::formatCurrency($invoice->amount) }}</div>
-            <div class="total-words">The total amount in words: {{ \App\Services\InvoicePdfService::numberToWords($invoice->amount) }} euros.</div>
+            <div class="total-amount">@trans('pdfs.walletInvoice.total'): {{ \App\Services\InvoicePdfService::formatCurrency($invoice->amount) }}</div>
+            <div class="total-words">@trans('pdfs.walletInvoice.totalInWords', ['amount' => \App\Services\InvoicePdfService::numberToWords($invoice->amount)])</div>
         </div>
     </div>
 
     @if(isset($bankAccounts) && $bankAccounts->count() > 0)
     <div class="bank-info">
-        <div class="bank-title">Payment Information</div>
+        <div class="bank-title">@trans('pdfs.walletInvoice.paymentInformation')</div>
         <div class="bank-details">
             <table style="width: 100%; border-collapse: collapse; margin-bottom: 10px;">
                 @foreach($bankAccounts->chunk(3) as $accountChunk)
@@ -325,13 +317,13 @@
                         @foreach($accountChunk as $account)
                             <td style="width: 33.33%; padding: 8px; vertical-align: top;">
                                 <div style="background-color: #f0f8f0; border-radius: 4px; padding: 8px;">
-                                    <p style="margin: 2px 0;"><strong>Bank:</strong> {{ $account->bank_name }}</p>
-                                    <p style="margin: 2px 0;"><strong>Account Holder:</strong> {{ $account->account_holder_name }}</p>
-                                    <p style="margin: 2px 0;"><strong>Account Number:</strong> {{ $account->account_number }}</p>
+                                    <p style="margin: 2px 0;"><strong>@trans('pdfs.walletInvoice.bank'):</strong> {{ $account->bank_name }}</p>
+                                    <p style="margin: 2px 0;"><strong>@trans('pdfs.walletInvoice.accountHolder'):</strong> {{ $account->account_holder_name }}</p>
+                                    <p style="margin: 2px 0;"><strong>@trans('pdfs.walletInvoice.accountNumber'):</strong> {{ $account->account_number }}</p>
                                     @if($account->bank_code)
-                                        <p style="margin: 2px 0;"><strong>SWIFT/BIC:</strong> {{ $account->bank_code }}</p>
+                                        <p style="margin: 2px 0;"><strong>@trans('pdfs.walletInvoice.swiftBic'):</strong> {{ $account->bank_code }}</p>
                                     @endif
-                                    <p style="margin: 2px 0;"><strong>Currency:</strong> {{ $account->currency }}</p>
+                                    <p style="margin: 2px 0;"><strong>@trans('pdfs.walletInvoice.currency'):</strong> {{ $account->currency }}</p>
                                 </div>
                             </td>
                         @endforeach
@@ -341,50 +333,50 @@
                     </tr>
                 @endforeach
             </table>
-            <p><strong>Reference:</strong> {{ $invoice->invoice_number }}</p>
+            <p><strong>@trans('pdfs.walletInvoice.reference'):</strong> {{ $invoice->invoice_number }}</p>
         </div>
     </div>
     @else
     <div class="bank-info">
-        <div class="bank-title">Payment Information</div>
+        <div class="bank-title">@trans('pdfs.walletInvoice.paymentInformation')</div>
         <div class="bank-details">
             <table style="width: 100%; border-collapse: collapse; margin-bottom: 10px;">
                 <tr>
                     <td style="width: 33.33%; padding: 8px; vertical-align: top;">
                         <div style="background-color: #f0f8f0; border-radius: 4px; padding: 8px;">
-                            <p style="margin: 2px 0;"><strong>Bank:</strong> SEB</p>
-                            <p style="margin: 2px 0;"><strong>Account Holder:</strong> DigiXpress OÜ</p>
-                            <p style="margin: 2px 0;"><strong>Account Number:</strong> EE801010220303316229</p>
+                            <p style="margin: 2px 0;"><strong>@trans('pdfs.walletInvoice.bank'):</strong> SEB</p>
+                            <p style="margin: 2px 0;"><strong>@trans('pdfs.walletInvoice.accountHolder'):</strong> DigiXpress OÜ</p>
+                            <p style="margin: 2px 0;"><strong>@trans('pdfs.walletInvoice.accountNumber'):</strong> EE801010220303316229</p>
                         </div>
                     </td>
                     <td style="width: 33.33%; padding: 8px; vertical-align: top;">
                         <div style="background-color: #f0f8f0; border-radius: 4px; padding: 8px;">
-                            <p style="margin: 2px 0;"><strong>Bank:</strong> LHV</p>
-                            <p style="margin: 2px 0;"><strong>Account Holder:</strong> DigiXpress OÜ</p>
-                            <p style="margin: 2px 0;"><strong>Account Number:</strong> EE327700771010772893</p>
+                            <p style="margin: 2px 0;"><strong>@trans('pdfs.walletInvoice.bank'):</strong> LHV</p>
+                            <p style="margin: 2px 0;"><strong>@trans('pdfs.walletInvoice.accountHolder'):</strong> DigiXpress OÜ</p>
+                            <p style="margin: 2px 0;"><strong>@trans('pdfs.walletInvoice.accountNumber'):</strong> EE327700771010772893</p>
                         </div>
                     </td>
                     <td style="width: 33.33%; padding: 8px;"></td>
                 </tr>
             </table>
-            <p><strong>Reference:</strong> {{ $invoice->invoice_number }}</p>
+            <p><strong>@trans('pdfs.walletInvoice.reference'):</strong> {{ $invoice->invoice_number }}</p>
         </div>
     </div>
     @endif
 
     <div class="notes-section">
-        <div class="notes-title">Important Notes</div>
+        <div class="notes-title">@trans('pdfs.walletInvoice.importantNotes')</div>
         <div class="notes-content">
-            <p><strong>Payment Instruction:</strong> When making the payment, please include the invoice number in the payment description.</p>
-            <p><strong>Processing Time:</strong> Your wallet will be credited within 1-2 business days after we receive your payment.</p>
-            <p><strong>Support:</strong> If you have any questions about this deposit, please contact our support team at {{ $contact['support_email'] ?? 'Support@SafePocket.eu' }}.</p>
-            <p><strong>Security:</strong> All deposits are processed securely and your funds will be available in your SafePocket wallet once the payment is confirmed.</p>
+            <p><strong>@trans('pdfs.walletInvoice.paymentInstruction')</strong> @trans('pdfs.walletInvoice.paymentInstructionText')</p>
+            <p><strong>@trans('pdfs.walletInvoice.processingTime')</strong> @trans('pdfs.walletInvoice.processingTimeText')</p>
+            <p><strong>@trans('pdfs.walletInvoice.support')</strong> @trans('pdfs.walletInvoice.supportText') {{ $contact['support_email'] ?? 'Support@SafePocket.eu' }}.</p>
+            <p><strong>@trans('pdfs.walletInvoice.security')</strong> @trans('pdfs.walletInvoice.securityText')</p>
         </div>
     </div>
 
     <div class="footer">
-        <p>This invoice was generated automatically by {{ $company['name'] ?? 'SafePocket' }}</p>
-        <p>© {{ date('Y') }} {{ $company['name'] ?? 'SafePocket' }}. All rights reserved.</p>
+        <p>@trans('pdfs.walletInvoice.invoiceGenerated') {{ $company['name'] ?? 'SafePocket' }}</p>
+        <p>© {{ date('Y') }} {{ $company['name'] ?? 'SafePocket' }}. @trans('pdfs.walletInvoice.copyright')</p>
     </div>
 </body>
 </html>
