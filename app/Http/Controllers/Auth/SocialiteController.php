@@ -155,6 +155,16 @@ class SocialiteController extends Controller
                 session()->forget('referral_token');
             }
 
+            // Apply language preference if stored during redirect
+            $storedLanguage = session('social_login_language');
+            if ($storedLanguage && in_array($storedLanguage, ['en', 'et', 'ru', 'lv', 'lt'])) {
+                $user->update(['locale' => $storedLanguage]);
+                app()->setLocale($storedLanguage);
+                session()->put('locale', $storedLanguage);
+                session()->forget('social_login_language'); // Clear after use
+                Log::info('Applied stored language preference for Google login', ['user_id' => $user->id, 'language' => $storedLanguage]);
+            }
+
             // Send email notification for first-time Google login
             if ($isFirstLogin) {
                 try {
@@ -167,16 +177,6 @@ class SocialiteController extends Controller
                         'error' => $e->getMessage()
                     ]);
                 }
-            }
-
-            // Apply language preference if stored during redirect
-            $storedLanguage = session('social_login_language');
-            if ($storedLanguage && in_array($storedLanguage, ['en', 'et', 'ru', 'lv', 'lt'])) {
-                $user->update(['locale' => $storedLanguage]);
-                app()->setLocale($storedLanguage);
-                session()->put('locale', $storedLanguage);
-                session()->forget('social_login_language'); // Clear after use
-                Log::info('Applied stored language preference for Google login', ['user_id' => $user->id, 'language' => $storedLanguage]);
             }
 
             // Track user device after successful login

@@ -2455,6 +2455,25 @@ export default {
             defaultAccount: "Numatytosios banko sąskaitos",
             autoCredit: "Kai gausime jūsų mokėjimą, jūsų piniginė bus automatiškai papildyta įmokos suma.",
             contactSupport: "Jei turite klausimų apie šią sąskaitą, prašome kreiptis į mūsų palaikymo komandą."
+        },
+        socialLoginNotification: {
+            subject: ":provider prisijungimo pranešimas - SafePocket",
+            welcomeTitle: "Sveiki atvykę į SafePocket!",
+            loginDetectedTitle: ":provider prisijungimas aptiktas",
+            greeting: "Sveiki, :name,",
+            firstLoginMessage: "Jūsų SafePocket paskyra sėkmingai sukurta ir prisijungėte naudodami savo :provider paskyrą.",
+            loginMessage: "Sėkmingai prisijungėte prie SafePocket naudodami savo :provider paskyrą.",
+            accountCreatedTitle: "Paskyra sėkmingai sukurta!",
+            accountCreatedMessage: "Jūsų paskyra sukonfigūruota su jūsų :provider prisijungimo duomenimis. Dabar galite mėgautis visomis SafePocket funkcijomis!",
+            loginDetails: "Prisijungimo detalės",
+            account: "Paskyra",
+            loginMethod: "Prisijungimo metodas",
+            loginTime: "Prisijungimo laikas",
+            accountStatus: "Paskyros būsena",
+            newlyCreated: "Neseniai sukurta",
+            securityNotice: "Saugumo pranešimas",
+            securityMessage: "Jei neautorizavote šio prisijungimo, prašome nedelsiant kreiptis į mūsų palaikymo komandą, kad užtikrintumėte savo paskyros saugumą. Jūsų paskyros saugumas yra mūsų prioritetas.",
+            automatedMessage: "Tai automatinis saugumo pranešimas iš SafePocket. Prašome neatsakyti į šį el. laišką."
         }
     }
 };

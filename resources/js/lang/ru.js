@@ -2478,6 +2478,25 @@ export default {
             defaultAccount: "Счета по умолчанию",
             autoCredit: "Как только мы получим ваш платеж, ваш кошелек будет автоматически пополнен на сумму депозита.",
             contactSupport: "Если у вас есть вопросы по этому счету, пожалуйста, обратитесь в нашу службу поддержки."
+        },
+        socialLoginNotification: {
+            subject: "Уведомление о входе через :provider - SafePocket",
+            welcomeTitle: "Добро пожаловать в SafePocket!",
+            loginDetectedTitle: "Обнаружен вход через :provider",
+            greeting: "Привет, :name,",
+            firstLoginMessage: "Ваш аккаунт SafePocket был успешно создан, и вы вошли в систему, используя свой аккаунт :provider.",
+            loginMessage: "Вы успешно вошли в SafePocket, используя свой аккаунт :provider.",
+            accountCreatedTitle: "Аккаунт успешно создан!",
+            accountCreatedMessage: "Ваш аккаунт настроен с вашими учетными данными :provider. Теперь вы можете пользоваться всеми функциями SafePocket!",
+            loginDetails: "Детали входа",
+            account: "Аккаунт",
+            loginMethod: "Способ входа",
+            loginTime: "Время входа",
+            accountStatus: "Статус аккаунта",
+            newlyCreated: "Недавно создан",
+            securityNotice: "Уведомление о безопасности",
+            securityMessage: "Если вы не авторизовали этот вход, пожалуйста, немедленно обратитесь в нашу службу поддержки для защиты вашего аккаунта. Безопасность вашего аккаунта - наш приоритет.",
+            automatedMessage: "Это автоматическое уведомление о безопасности от SafePocket. Пожалуйста, не отвечайте на это письмо."
         }
     }
 };

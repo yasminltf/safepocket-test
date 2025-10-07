@@ -2495,6 +2495,25 @@ export default {
             defaultAccount: "Vaikimisi pangakontod",
             autoCredit: "Kui oleme teie makse kätte saanud, krediteeritakse teie rahakott automaatselt sissemakse summaga.",
             contactSupport: "Kui teil on küsimusi selle arve kohta, palun võtke ühendust meie tugimeeskonna."
+        },
+        socialLoginNotification: {
+            subject: ":provider sisselogimise teatis - SafePocket",
+            welcomeTitle: "Tere tulemast SafePocket'i!",
+            loginDetectedTitle: ":provider sisselogimine tuvastatud",
+            greeting: "Tere :name,",
+            firstLoginMessage: "Teie SafePocket konto on edukalt loodud ja olete sisse loginud oma :provider kontoga.",
+            loginMessage: "Olete edukalt sisse loginud SafePocket'i oma :provider kontoga.",
+            accountCreatedTitle: "Konto loodud edukalt!",
+            accountCreatedMessage: "Teie konto on seadistatud teie :provider mandaatidega. Nüüd saate nautida kõiki SafePocket funktsioone!",
+            loginDetails: "Sisselogimise üksikasjad",
+            account: "Konto",
+            loginMethod: "Sisselogimise meetod",
+            loginTime: "Sisselogimise aeg",
+            accountStatus: "Konto olek",
+            newlyCreated: "Äsja loodud",
+            securityNotice: "Turvalisuse teatis",
+            securityMessage: "Kui te ei autoriseerinud seda sisselogimist, palun võtke kohe ühendust meie tugimeeskonna, et turvalisust tagada. Teie konto turvalisus on meie prioriteet.",
+            automatedMessage: "See on automaatne turvalisuse teatis SafePocket'ist. Palun ärge vastake sellele e-kirjale."
         }
     }
 };

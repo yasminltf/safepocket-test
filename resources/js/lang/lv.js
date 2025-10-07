@@ -2454,6 +2454,25 @@ export default {
             defaultAccount: "Noklusējuma bankas konti",
             autoCredit: "Kad saņemsim jūsu maksājumu, jūsu maksjumu maka tiks automātiski papildināta ar iemaksas summu.",
             contactSupport: "Ja jums ir jautājumi par šo rēķinu, lūdzu, sazinieties ar mūsu atbalsta komandu."
+        },
+        socialLoginNotification: {
+            subject: ":provider pieteikšanās paziņojums - SafePocket",
+            welcomeTitle: "Laipni lūdzam SafePocket!",
+            loginDetectedTitle: ":provider pieteikšanās noteikta",
+            greeting: "Sveiki, :name,",
+            firstLoginMessage: "Jūsu SafePocket konts ir veiksmīgi izveidots un esat pieteicies, izmantojot savu :provider kontu.",
+            loginMessage: "Jūs esat veiksmīgi pieteicies SafePocket, izmantojot savu :provider kontu.",
+            accountCreatedTitle: "Konts veiksmīgi izveidots!",
+            accountCreatedMessage: "Jūsu konts ir iestatīts ar jūsu :provider akreditācijas datiem. Tagad varat izbaudīt visas SafePocket funkcijas!",
+            loginDetails: "Pieteikšanās detaļas",
+            account: "Konts",
+            loginMethod: "Pieteikšanās metode",
+            loginTime: "Pieteikšanās laiks",
+            accountStatus: "Konta statuss",
+            newlyCreated: "Nesen izveidots",
+            securityNotice: "Drošības paziņojums",
+            securityMessage: "Ja jūs neesat autorizējis šo pieteikšanos, lūdzu, nekavējoties sazinieties ar mūsu atbalsta komandu, lai nodrošinātu jūsu konta drošību. Jūsu konta drošība ir mūsu prioritāte.",
+            automatedMessage: "Šis ir automātisks drošības paziņojums no SafePocket. Lūdzu, neatbildiet uz šo e-pastu."
         }
     }
 };

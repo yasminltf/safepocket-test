@@ -28,6 +28,12 @@ class SocialLoginNotificationMail extends Mailable
      */
     public function envelope(): Envelope
     {
+        // Set locale based on user's language preference
+        $userLocale = $this->user->locale ?? 'en';
+        if (in_array($userLocale, ['en', 'et', 'ru', 'lv', 'lt'])) {
+            app()->setLocale($userLocale);
+        }
+
         $providerName = ucfirst($this->provider);
         return new Envelope(
             subject: "Login to SafePocket via {$providerName} Account",
@@ -39,6 +45,12 @@ class SocialLoginNotificationMail extends Mailable
      */
     public function content(): Content
     {
+        // Set locale based on user's language preference
+        $userLocale = $this->user->locale ?? 'en';
+        if (in_array($userLocale, ['en', 'et', 'ru', 'lv', 'lt'])) {
+            app()->setLocale($userLocale);
+        }
+
         return new Content(
             view: 'emails.social-login-notification',
             with: [
@@ -60,4 +72,4 @@ class SocialLoginNotificationMail extends Mailable
     {
         return [];
     }
-} 
+}
