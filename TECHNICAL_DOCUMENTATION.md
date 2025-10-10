@@ -315,6 +315,440 @@ Tier 4: €1000+ (e.g., 2.0%)
 - **Push**: Mobile push notifications (if PWA enabled)
 - **SMS**: Critical alerts via SMS (if configured)
 
+#### NotificationService Trait
+
+The `NotificationService` trait provides a centralized system for creating localized notifications. It's used by controllers and services to generate notifications based on user language preferences.
+
+##### Architecture Overview
+
+```php
+// Location: app/Traits/NotificationService.php
+trait NotificationService
+{
+    // Translation helper method
+    protected function getNotificationTranslation(User $user, string $key, array $replacements = []): string
+    
+    // Notification creation methods
+    public function createTransactionInvoiceApprovedNotificationForBuyer(Transaction $transaction, $amount): Notification
+    public function createTransactionInvoiceApprovedNotificationForSeller(Transaction $transaction, $amount): Notification
+    public function createTransactionInvoiceRefundNotification(User $buyer, Transaction $transaction, $refundAmount): Notification
+    // ... 20+ more notification methods
+}
+```
+
+##### Translation System
+
+The notification system uses a multi-layered translation approach:
+
+1. **User Language Detection**: Gets user's preferred language from `$user->language` (defaults to 'en')
+2. **Translation Retrieval**: Uses `Translation` model to fetch translations from database
+3. **Fallback System**: Falls back to English if translation not found
+4. **Placeholder Replacement**: Replaces dynamic content with actual values
+
+```php
+protected function getNotificationTranslation(User $user, string $key, array $replacements = []): string
+{
+    $locale = $user->language ?? 'en';
+    $translation = Translation::get($locale, "notifications.{$key}");
+    
+    if (!$translation) {
+        // Fallback to English if translation not found
+        $translation = Translation::get('en', "notifications.{$key}");
+    }
+    
+    if (!$translation) {
+        // Final fallback to key itself
+        return $key;
+    }
+    
+    // Replace placeholders
+    foreach ($replacements as $placeholder => $value) {
+        $translation = str_replace("{{$placeholder}}", $value, $translation);
+    }
+    
+    return $translation;
+}
+```
+
+##### Available Notification Types
+
+The system supports 24 different notification types across multiple categories:
+
+**Payment Notifications:**
+- `paymentApproved` - Invoice payment approved
+- `paymentReceived` - Payment received confirmation
+- `transactionInvoiceRefunded` - Transaction refunded via invoice
+- `walletPayment` - Wallet payment processed
+- `walletCredited` - Wallet credited with funds
+- `walletCreditAmount` - Specific amount credited
+
+**Transaction Lifecycle:**
+- `newTransactionRequest` - New transaction created
+- `transactionConfirmed` - Transaction confirmed by party
+- `invoiceIssued` - Payment invoice issued
+- `itemShipped` - Product shipped notification
+- `deliveryConfirmed` - Delivery confirmed by buyer
+- `successfulTransaction` - Transaction completed successfully
+
+**Request Notifications:**
+- `buyRequest` - Buy request sent
+- `sellRequest` - Sell request sent
+- `publicTransactionJoin` - Someone joined public transaction
+
+**Review Notifications:**
+- `leaveReview` - Review request for completed transaction
+- `reviewRequest` - Generic review request
+
+**Service Notifications:**
+- `serviceCompleted` - Service marked as completed
+- `serviceDeliveryConfirmed` - Service delivery confirmed
+- `newServiceRequest` - New service request
+- `servicePaymentProcessed` - Service payment processed
+- `servicePaymentReceived` - Service payment received
+
+**Communication:**
+- `chatMessage` - New chat message received
+
+##### Translation Keys Structure
+
+All notification translations are stored under the `notifications` key in language files:
+
+```javascript
+// resources/js/lang/en.js
+notifications: {
+    paymentApproved: {
+        title: "Payment Approved",
+        message: "Your invoice for transaction #{referenceCode} has been approved."
+    },
+    transactionConfirmed: {
+        title: "Transaction Confirmed",
+        messageBuyer: "{confirmerName} has confirmed the transaction. Please make the payment to proceed.",
+        messageSeller: "{confirmerName} has confirmed the transaction. Transaction is now active."
+    },
+    walletCredited: {
+        title: "Wallet Credited",
+        messageWithShippingAndFee: "€{creditedAmount} has been credited to your wallet for completed transaction #{referenceCode} (€{productPrice} product + €{shippingCost} shipping - €{sellerCommission} platform fee).",
+        messageWithShipping: "€{creditedAmount} has been credited to your wallet for completed transaction #{referenceCode} (€{productPrice} product + €{shippingCost} shipping).",
+        messageWithFee: "€{creditedAmount} has been credited to your wallet for completed transaction #{referenceCode} (€{productPrice} product - €{sellerCommission} platform fee).",
+        message: "€{creditedAmount} has been credited to your wallet for completed transaction #{referenceCode}."
+    }
+    // ... more notification types
+}
+```
+
+##### Supported Languages
+
+The notification system supports 5 languages:
+- **English (en)** - Default fallback language
+- **Estonian (et)** - Eesti keel
+- **Russian (ru)** - Русский язык
+- **Latvian (lv)** - Latviešu valoda
+- **Lithuanian (lt)** - Lietuvių kalba
+
+##### Placeholder System
+
+Notifications support dynamic content through placeholders:
+
+**Common Placeholders:**
+- `{referenceCode}` - Transaction reference code
+- `{creatorName}` - Name of transaction creator
+- `{buyerName}` - Buyer's name
+- `{sellerName}` - Seller's name
+- `{productName}` - Product name
+- `{productTitle}` - Product title
+- `{totalAmount}` - Formatted amount
+- `{deadlineText}` - Human-readable deadline
+
+**Service-specific Placeholders:**
+- `{serviceProviderName}` - Service provider's name
+- `{clientName}` - Client's name
+- `{serviceTitle}` - Service title
+- `{joinerName}` - Name of person who joined transaction
+- `{joinerRole}` - Role of person who joined (buyer/seller)
+
+**Financial Placeholders:**
+- `{creditedAmount}` - Amount credited to wallet
+- `{productPrice}` - Product price
+- `{shippingCost}` - Shipping cost
+- `{sellerCommission}` - Platform commission
+- `{formattedAmount}` - Formatted monetary amount
+
+##### Conditional Messages
+
+Some notifications use conditional logic to select appropriate messages:
+
+```php
+// Example: Different messages for products vs services
+$messageKey = $transaction->isServiceTransaction() ? 'walletPayment.messageService' : 'walletPayment.messageProduct';
+$message = $this->getNotificationTranslation($buyer, $messageKey, [
+    'totalAmount' => $totalAmount,
+    'referenceCode' => $transaction->reference_code
+]);
+
+// Example: Different messages based on user role
+if ($creatorRole === 'buyer') {
+    $messageKey = 'transactionConfirmed.messageBuyer';
+} else {
+    $messageKey = 'transactionConfirmed.messageSeller';
+}
+```
+
+##### Usage Examples
+
+**Basic Notification Creation:**
+```php
+// In a controller or service
+use App\Traits\NotificationService;
+
+class TransactionController extends Controller
+{
+    use NotificationService;
+    
+    public function confirmTransaction(Transaction $transaction)
+    {
+        // Create notification for the other party
+        $this->createTransactionConfirmationNotification(
+            $transaction->creator, 
+            $transaction
+        );
+    }
+}
+```
+
+**Notification with Custom Data:**
+```php
+// Create wallet credit notification with specific amount
+$this->createWalletCreditAmountNotification(
+    $seller, 
+    $transaction, 
+    $creditedAmount
+);
+```
+
+**Service-specific Notifications:**
+```php
+// Create service completion notification
+$this->createServiceCompletedNotification(
+    $client, 
+    $transaction
+);
+```
+
+##### Adding New Notifications
+
+To add a new notification type, follow these steps:
+
+**1. Add Translation Keys to Language Files**
+
+Add the new notification keys to all 5 language files:
+
+```javascript
+// resources/js/lang/en.js
+notifications: {
+    // ... existing notifications
+    newNotificationType: {
+        title: "New Notification Title",
+        message: "Your notification message with {placeholder}."
+    }
+}
+```
+
+**2. Import Translations to Database**
+
+Run the translation import command:
+```bash
+php artisan translations:import
+```
+
+**3. Add Notification Method to NotificationService**
+
+```php
+// In app/Traits/NotificationService.php
+public function createNewNotificationTypeNotification(User $user, Transaction $transaction, $customData = null): Notification
+{
+    return $this->createNotification($user, [
+        'type' => Notification::TYPE_CUSTOM, // or appropriate type
+        'title' => $this->getNotificationTranslation($user, 'newNotificationType.title'),
+        'message' => $this->getNotificationTranslation($user, 'newNotificationType.message', [
+            'placeholder' => $customData
+        ]),
+        'icon' => 'appropriate-icon',
+        'target_link' => route('appropriate.route', ['param' => $value]),
+        'metadata' => [
+            'transaction_id' => $transaction->id,
+            'custom_data' => $customData
+        ]
+    ]);
+}
+```
+
+**4. Use the New Notification**
+
+```php
+// In your controller or service
+$this->createNewNotificationTypeNotification($user, $transaction, $customData);
+```
+
+##### Notification Types Constants
+
+The system uses predefined notification types defined in the `Notification` model:
+
+```php
+// Common notification types
+const TYPE_PAYMENT_SUCCESS = 'payment_success';
+const TYPE_TRANSACTION_REQUEST = 'transaction_request';
+const TYPE_TRANSACTION_SUCCESS = 'transaction_success';
+const TYPE_TRANSACTION_REFUND = 'transaction_refund';
+const TYPE_WALLET_CREDIT = 'wallet_credit';
+const TYPE_REVIEW_REQUEST = 'review_request';
+const TYPE_CHAT_MESSAGE = 'chat_message';
+const TYPE_BUY_REQUEST = 'buy_request';
+```
+
+##### Best Practices
+
+**1. Always Use Translations**
+```php
+// ✅ Good - Uses translation system
+'title' => $this->getNotificationTranslation($user, 'notificationType.title'),
+'message' => $this->getNotificationTranslation($user, 'notificationType.message', $replacements),
+
+// ❌ Bad - Hardcoded text
+'title' => 'Payment Received',
+'message' => 'Your payment has been processed.',
+```
+
+**2. Provide Meaningful Placeholders**
+```php
+// ✅ Good - Clear placeholder names
+$this->getNotificationTranslation($user, 'message', [
+    'buyerName' => $buyer->name,
+    'totalAmount' => number_format($amount, 2),
+    'referenceCode' => $transaction->reference_code
+]);
+
+// ❌ Bad - Unclear placeholder names
+$this->getNotificationTranslation($user, 'message', [
+    'name' => $buyer->name,
+    'amount' => $amount,
+    'ref' => $transaction->reference_code
+]);
+```
+
+**3. Handle Conditional Messages**
+```php
+// ✅ Good - Conditional message selection
+$messageKey = $transaction->isServiceTransaction() ? 'messageService' : 'messageProduct';
+$message = $this->getNotificationTranslation($user, $messageKey, $replacements);
+
+// ❌ Bad - Single message for all cases
+$message = $this->getNotificationTranslation($user, 'message', $replacements);
+```
+
+**4. Include Relevant Metadata**
+```php
+// ✅ Good - Comprehensive metadata
+'metadata' => [
+    'transaction_id' => $transaction->id,
+    'transaction_reference' => $transaction->reference_code,
+    'buyer_name' => $buyer->name,
+    'buyer_id' => $buyer->id,
+    'amount' => $amount,
+    'payment_method' => 'wallet'
+]
+```
+
+##### Testing Notifications
+
+**1. Test Translation Keys**
+```bash
+# Import translations after adding new keys
+php artisan translations:import
+
+# Clear cache to ensure new translations are loaded
+php artisan cache:clear
+```
+
+**2. Test Notification Creation**
+```php
+// In a test or tinker
+$user = User::find(1);
+$transaction = Transaction::find(1);
+
+// Test the notification method
+$notification = $this->createNewNotificationTypeNotification($user, $transaction, 'test data');
+
+// Verify notification was created
+assert($notification instanceof Notification);
+assert($notification->title !== null);
+assert($notification->message !== null);
+```
+
+**3. Test Different Languages**
+```php
+// Test with different user languages
+$user->language = 'et'; // Estonian
+$notification = $this->createNewNotificationTypeNotification($user, $transaction);
+
+$user->language = 'ru'; // Russian  
+$notification = $this->createNewNotificationTypeNotification($user, $transaction);
+```
+
+##### Troubleshooting
+
+**Common Issues:**
+
+1. **Translation Not Found**
+   - Ensure translation key exists in all language files
+   - Run `php artisan translations:import`
+   - Check for typos in translation keys
+
+2. **Placeholder Not Replaced**
+   - Verify placeholder names match exactly
+   - Check that replacement values are not null
+   - Ensure placeholder format is `{placeholderName}`
+
+3. **Fallback to English**
+   - Check if translation exists in target language
+   - Verify user's language preference is set correctly
+   - Ensure Translation model is working properly
+
+4. **Notification Not Created**
+   - Check if Notification model is imported
+   - Verify all required fields are provided
+   - Check database connection and permissions
+
+##### Performance Considerations
+
+- **Caching**: Translations are cached for 7 days for performance
+- **Batch Operations**: Create multiple notifications in batches when possible
+- **Database Queries**: Use eager loading for related models
+- **Memory Usage**: Clear large arrays after notification creation
+
+##### Integration with Other Systems
+
+**Email Notifications:**
+```php
+// Notifications can trigger email notifications
+Mail::to($user->email)->send(new TransactionNotificationMail($notification));
+```
+
+**Push Notifications:**
+```php
+// Notifications can trigger push notifications
+$this->sendPushNotification($user, $notification);
+```
+
+**Activity Logging:**
+```php
+// Log notification creation for audit trail
+Log::info('Notification created', [
+    'user_id' => $user->id,
+    'notification_type' => $notification->type,
+    'transaction_id' => $transaction->id
+]);
+```
+
 ## Database Schema
 
 ### Core Models
