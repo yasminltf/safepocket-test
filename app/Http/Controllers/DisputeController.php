@@ -339,7 +339,7 @@ class DisputeController extends Controller
 
         // Check authorization
         $isPartOfTransaction = $transaction->buyer_id === $user->id || $transaction->seller_id === $user->id;
-        $isAdmin = in_array($user->email, ['skhammari@safepocket.eu', 'admin@safepocket.eu']);
+        $isAdmin = $user->is_admin;
 
         if (!$isPartOfTransaction && !$isAdmin) {
             return response()->json([
@@ -427,7 +427,7 @@ class DisputeController extends Controller
 
         // Check authorization
         $isPartOfTransaction = $transaction->buyer_id === $user->id || $transaction->seller_id === $user->id;
-        $isAdmin = in_array($user->email, ['skhammari@safepocket.eu', 'admin@safepocket.eu']);
+        $isAdmin = $user->is_admin;
 
         if (!$isPartOfTransaction && !$isAdmin) {
             return response()->json([
@@ -537,7 +537,7 @@ class DisputeController extends Controller
 
         // Check authorization
         $isPartOfTransaction = $transaction->buyer_id === $user->id || $transaction->seller_id === $user->id;
-        $isAdmin = in_array($user->email, ['skhammari@safepocket.eu', 'admin@safepocket.eu']);
+        $isAdmin = $user->is_admin;
 
         if (!$isPartOfTransaction && !$isAdmin) {
             return response()->json([

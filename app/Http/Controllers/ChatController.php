@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use App\TransactionStatus;
 use App\Traits\NotificationService;
+use App\Services\TransactionHistoryMessageService;
 
 class ChatController extends Controller
 {
@@ -297,9 +298,19 @@ class ChatController extends Controller
             return $messageData;
         });
 
+        // Add transaction history as system messages
+        $historyService = new TransactionHistoryMessageService();
+        $historyMessages = $historyService->convertHistoryToSystemMessages($transaction);
+        
+        // Merge and sort all messages by creation time
+        $allMessages = collect($messages)->concat($historyMessages)
+            ->sortBy('created_at')
+            ->values()
+            ->toArray();
+
         return Inertia::render('Chat/Conversation', [
             'chat' => $chat,
-            'messages' => $messages,
+            'messages' => $allMessages,
             'transaction' => $this->formatTransactionForFrontend($transaction, $user),
         ]);
     }

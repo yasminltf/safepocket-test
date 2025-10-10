@@ -958,6 +958,7 @@ const getSystemMessageTitle = (message) => {
                             v-if="message.type === 'system'"
                             :title="getSystemMessageTitle(message)"
                             :message="message.content || message.message"
+                            :metadata="message.metadata"
                         />
 
                         <!-- Regular Message -->
