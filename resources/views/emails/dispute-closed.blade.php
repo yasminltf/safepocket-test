@@ -261,7 +261,7 @@
                 </div>
                 <div class="info-row">
                     <span class="info-label">@trans('emails.disputeClosed.amount'):</span>
-                    <span class="info-value">${{ number_format($transaction->product?->price ?? $transaction->price ?? 0, 2) }}</span>
+                    <span class="info-value">€{{ number_format($transaction->product?->price ?? $transaction->price ?? 0, 2) }}</span>
                 </div>
                 <div class="info-row">
                     <span class="info-label">@trans('emails.disputeClosed.disputeId'):</span>
