@@ -378,7 +378,8 @@ const downloadChatFile = (file) => {
 
 // Get system message title from metadata or fallback to default
 const getSystemMessageTitle = (message) => {
-    if (message.metadata) {
+    // Check if message exists and has metadata
+    if (message && message.metadata) {
         try {
             const metadata = typeof message.metadata === 'string' ? JSON.parse(message.metadata) : message.metadata;
             if (metadata.title) {
@@ -390,7 +391,7 @@ const getSystemMessageTitle = (message) => {
     }
     
     // Fallback: try to determine title from message content
-    if (message.content) {
+    if (message && message.content) {
         if (message.content.includes('Dispute opened:')) {
             return t('dispute.disputeOpened');
         } else if (message.content.includes('Dispute cancelled by')) {
@@ -509,7 +510,7 @@ const getSystemMessageTitle = (message) => {
                         <!-- System Message -->
                         <SystemMessage
                             v-if="message.type === 'system'"
-                            :title="getSystemMessageTitle(message.metadata)"
+                            :title="getSystemMessageTitle(message)"
                             :message="message.content"
                             :metadata="message.metadata"
                         />
