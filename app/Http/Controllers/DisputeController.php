@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use App\Models\Notification;
 use App\Services\TransactionHistoryService;
+use App\Services\TransactionHistoryMessageService;
 use App\Mail\DisputeOpenedMail;
 use Illuminate\Support\Facades\Mail;
 
@@ -74,6 +75,16 @@ class DisputeController extends Controller
             ];
         });
 
+        // Add transaction history as system messages
+        $historyService = new TransactionHistoryMessageService();
+        $historyMessages = $historyService->convertHistoryToSystemMessages($transaction);
+        
+        // Merge and sort all messages by creation time
+        $allMessages = collect($messages)->concat($historyMessages)
+            ->sortBy('created_at')
+            ->values()
+            ->toArray();
+
         // Prepare chat data
         $otherParty = $transaction->buyer_id === $user->id ? $transaction->seller : $transaction->buyer;
 
@@ -91,7 +102,7 @@ class DisputeController extends Controller
 
         return Inertia::render('Chat/DisputeConversation', [
             'chat' => $chat,
-            'messages' => $messages,
+            'messages' => $allMessages,
             'transaction' => $this->formatTransactionForFrontend($transaction),
             'dispute' => [
                 'id' => $dispute->id,
@@ -572,9 +583,19 @@ class DisputeController extends Controller
                 ];
             });
 
+        // Add transaction history as system messages
+        $historyService = new TransactionHistoryMessageService();
+        $historyMessages = $historyService->convertHistoryToSystemMessages($transaction);
+        
+        // Merge and sort all messages by creation time
+        $allMessages = collect($messages)->concat($historyMessages)
+            ->sortBy('created_at')
+            ->values()
+            ->toArray();
+
         return response()->json([
             'success' => true,
-            'messages' => $messages,
+            'messages' => $allMessages,
         ]);
     }
 
