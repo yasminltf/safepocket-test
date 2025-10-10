@@ -2981,8 +2981,5 @@ export default {
             invoiceGenerated: "This invoice was generated automatically by",
             copyright: "All rights reserved."
         }
-    },
-    notifications: {
-        payment
     }
 };
