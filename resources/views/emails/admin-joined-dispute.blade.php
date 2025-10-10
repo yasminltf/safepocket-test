@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ $locale }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Joined Your Dispute</title>
+    <title>@trans('emails.adminJoinedDispute.subject', ['disputeId' => $dispute->id])</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -139,76 +139,76 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>🛡️ SafePocket Agent Assigned</h1>
+            <h1>🛡️ @trans('emails.adminJoinedDispute.title')</h1>
         </div>
         
         <div class="content">
             <div class="greeting">
-                Hello {{ $user->name() }},
+                @trans('emails.adminJoinedDispute.greeting', ['name' => $user->name()])
             </div>
             
-            <p>Good news! A SafePocket Agent has joined your dispute and will help resolve the issue.</p>
+            <p>@trans('emails.adminJoinedDispute.message')</p>
             
             <div class="admin-section">
                 <div class="admin-icon">👨‍💼</div>
-                <h3>SafePocket Agent has joined your dispute</h3>
-                <p>Our support team is now actively working on your case and will help facilitate a fair resolution.</p>
+                <h3>@trans('emails.adminJoinedDispute.agentJoined')</h3>
+                <p>@trans('emails.adminJoinedDispute.agentDescription')</p>
             </div>
             
             <div class="dispute-info">
-                <h3>📋 Dispute Details</h3>
+                <h3>📋 @trans('emails.adminJoinedDispute.disputeDetails')</h3>
                 <div class="info-row">
-                    <span class="info-label">Dispute ID:</span>
+                    <span class="info-label">@trans('emails.adminJoinedDispute.disputeId'):</span>
                     <span class="info-value">#{{ $dispute->id }}</span>
                 </div>
                 <div class="info-row">
-                    <span class="info-label">Transaction ID:</span>
+                    <span class="info-label">@trans('emails.adminJoinedDispute.transactionId'):</span>
                     <span class="info-value">#{{ $transaction->id }}</span>
                 </div>
                 <div class="info-row">
-                    <span class="info-label">Product:</span>
+                    <span class="info-label">@trans('emails.adminJoinedDispute.product'):</span>
                     <span class="info-value">{{ $transaction->product?->title ?? 'N/A' }}</span>
                 </div>
                 <div class="info-row">
-                    <span class="info-label">Dispute Reason:</span>
+                    <span class="info-label">@trans('emails.adminJoinedDispute.disputeReason'):</span>
                     <span class="info-value">{{ $dispute->reason }}</span>
                 </div>
                 <div class="info-row">
-                    <span class="info-label">Assigned Agent:</span>
+                    <span class="info-label">@trans('emails.adminJoinedDispute.assignedAgent'):</span>
                     <span class="info-value">{{ $admin->name() }}</span>
                 </div>
             </div>
             
             <div class="next-steps">
-                <h3>🎯 What Happens Next?</h3>
+                <h3>🎯 @trans('emails.adminJoinedDispute.whatHappensNext')</h3>
                 <ul>
-                    <li>The SafePocket Agent will review your dispute and the transaction details</li>
-                    <li>You can continue chatting with the other party and the agent</li>
-                    <li>The agent may ask for additional information or clarification</li>
-                    <li>The agent will work towards a fair resolution for all parties</li>
-                    <li>You'll receive notifications for any updates or agent messages</li>
+                    <li>@trans('emails.adminJoinedDispute.step1')</li>
+                    <li>@trans('emails.adminJoinedDispute.step2')</li>
+                    <li>@trans('emails.adminJoinedDispute.step3')</li>
+                    <li>@trans('emails.adminJoinedDispute.step4')</li>
+                    <li>@trans('emails.adminJoinedDispute.step5')</li>
                 </ul>
             </div>
             
             <div class="button-container">
                 <a href="{{ $disputeUrl }}" class="button">
-                    💬 Continue Chat
+                    💬 @trans('emails.adminJoinedDispute.continueChat')
                 </a>
             </div>
             
-            <p><strong>Important:</strong> Please continue to communicate respectfully and provide any requested information promptly to help resolve this dispute quickly.</p>
+            <p><strong>@trans('emails.adminJoinedDispute.important'):</strong> @trans('emails.adminJoinedDispute.importantMessage')</p>
             
-            <p>If you have any urgent concerns, you can contact our support team directly.</p>
+            <p>@trans('emails.adminJoinedDispute.contactSupport')</p>
         </div>
         
         <div class="footer">
             <p>
-                This email was sent by SafePocket regarding dispute #{{ $dispute->id }}<br>
-                <a href="{{ config('app.url') }}">Visit SafePocket</a> |
-                <a href="{{ config('app.url') }}/support">Contact Support</a>
+                @trans('emails.adminJoinedDispute.emailFooter', ['disputeId' => $dispute->id])<br>
+                <a href="{{ config('app.url') }}">@trans('emails.adminJoinedDispute.visitSafePocket')</a> |
+                <a href="{{ config('app.url') }}/support">@trans('emails.adminJoinedDispute.contactSupportLink')</a>
             </p>
             <p>
-                <small>© {{ date('Y') }} SafePocket. All rights reserved.</small>
+                <small>@trans('emails.adminJoinedDispute.copyright', ['year' => date('Y')])</small>
             </p>
         </div>
     </div>

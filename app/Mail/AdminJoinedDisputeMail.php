@@ -19,7 +19,7 @@ class AdminJoinedDisputeMail extends Mailable
     public Dispute $dispute;
     public Transaction $transaction;
     public User $admin;
-
+    public $locale;
     /**
      * Create a new message instance.
      */
@@ -29,6 +29,7 @@ class AdminJoinedDisputeMail extends Mailable
         $this->dispute = $dispute;
         $this->transaction = $transaction;
         $this->admin = $admin;
+        $this->locale = $user->locale;
     }
 
     /**
@@ -54,6 +55,7 @@ class AdminJoinedDisputeMail extends Mailable
                 'transaction' => $this->transaction,
                 'admin' => $this->admin,
                 'disputeUrl' => route('dispute.show', $this->transaction->id),
+                'locale' => $this->locale,
             ],
         );
     }
