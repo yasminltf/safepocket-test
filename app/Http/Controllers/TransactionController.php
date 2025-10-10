@@ -113,13 +113,10 @@ class TransactionController extends Controller
                     $currentCount = $requirements['current_open_transactions'];
 
                     if ($request->expectsJson()) {
-                        return response()->json([
-                            'success' => false,
-                            'message' => "You have reached your maximum number of open transactions ({$maxTransactions}). You currently have {$currentCount} open transactions. Please complete existing transactions first."
-                        ], 403);
+                        return $this->jsonMessage(Auth::user(), 'transactionLimitReached', ['maxTransactions' => $maxTransactions, 'currentCount' => $currentCount], 403, false);
                     }
                     return back()->withErrors([
-                        'general' => "You have reached your maximum number of open transactions ({$maxTransactions}). You currently have {$currentCount} open transactions. Please complete existing transactions first."
+                        'general' => $this->getMessage(Auth::user(), 'transactionLimitReached', ['maxTransactions' => $maxTransactions, 'currentCount' => $currentCount])
                     ]);
                 }
 
@@ -127,7 +124,7 @@ class TransactionController extends Controller
                     return $this->jsonMessage(Auth::user(), 'notEligibleToCreateTransactions', [], 403, false);
                 }
                 return back()->withErrors([
-                    'general' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'
+                    'general' => $this->getMessage(Auth::user(), 'notEligibleToCreateTransactions')
                 ]);
             }
 
@@ -137,7 +134,7 @@ class TransactionController extends Controller
                     return $this->jsonMessage(Auth::user(), 'notEligibleToCreateTransactions', [], 403, false);
                 }
                 return back()->withErrors([
-                    'general' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'
+                    'general' => $this->getMessage(Auth::user(), 'notEligibleToCreateTransactions')
                 ]);
             }
 
@@ -925,7 +922,7 @@ class TransactionController extends Controller
         if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
             return response()->json([
                 'success' => false,
-                'message' => 'Unauthorized access to transaction'
+                'message' => $this->getMessage(Auth::user(), 'unauthorizedAccessToTransaction')
             ], 403);
         }
 
@@ -937,7 +934,7 @@ class TransactionController extends Controller
         ])) {
             return response()->json([
                 'success' => false,
-                'message' => 'Transaction is not in an editable state'
+                'message' => $this->getMessage(Auth::user(), 'transactionNotEditable')
             ], 400);
         }
 
@@ -1119,7 +1116,7 @@ class TransactionController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Transaction updated successfully'
+                'message' => $this->getMessage(Auth::user(), 'transactionUpdatedSuccessfully')
             ]);
         } catch (\Exception $e) {
             DB::rollBack();
@@ -1131,20 +1128,17 @@ class TransactionController extends Controller
             ]);
 
             // Provide more specific error messages
-            $errorMessage = 'An error occurred while updating the transaction';
+            $errorKey = 'errorUpdatingTransaction';
 
             if (str_contains($e->getMessage(), 'Could not parse')) {
-                $errorMessage = 'Invalid time format. Please use formats like "2h", "24h", "3d", etc.';
+                $errorKey = 'invalidTimeFormat';
             } elseif (str_contains($e->getMessage(), 'Column') && str_contains($e->getMessage(), 'cannot be null')) {
-                $errorMessage = 'Required field is missing. Please fill in all required fields.';
+                $errorKey = 'requiredFieldMissing';
             } elseif (str_contains($e->getMessage(), 'shipping_company_id')) {
-                $errorMessage = 'Please select a shipping provider.';
+                $errorKey = 'shippingProviderRequired';
             }
 
-            return response()->json([
-                'success' => false,
-                'message' => $errorMessage
-            ], 500);
+            return $this->jsonMessage(Auth::user(), $errorKey, [], 500, false);
         }
     }
 
@@ -1223,7 +1217,7 @@ class TransactionController extends Controller
             if ($transaction->buyer_id !== $user->id) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Only the buyer can make payment for this transaction.'
+                    'message' => $this->getMessage(Auth::user(), 'onlyBuyerCanMakePayment')
                 ], 403);
             }
 
@@ -1231,7 +1225,7 @@ class TransactionController extends Controller
             if ($transaction->status !== \App\TransactionStatus::ACCEPTED->value) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Transaction is not in a payable state.'
+                    'message' => $this->getMessage(Auth::user(), 'transactionNotPayable')
                 ], 400);
             }
 
@@ -1242,7 +1236,7 @@ class TransactionController extends Controller
             if (abs($validated['amount'] - $expectedAmount) > 0.01) { // Allow for small rounding differences
                 return response()->json([
                     'success' => false,
-                    'message' => 'Payment amount does not match expected total.'
+                    'message' => $this->getMessage(Auth::user(), 'paymentAmountMismatch')
                 ], 400);
             }
 
@@ -1254,7 +1248,7 @@ class TransactionController extends Controller
                     if ($walletBalance < $expectedAmount) {
                         return response()->json([
                             'success' => false,
-                            'message' => 'Insufficient wallet balance.'
+                            'message' => $this->getMessage(Auth::user(), 'insufficientWalletBalance')
                         ], 400);
                     }
 
@@ -1398,7 +1392,7 @@ class TransactionController extends Controller
 
                     return response()->json([
                         'success' => true,
-                        'message' => 'Payment processed successfully.',
+                        'message' => $this->getMessage(Auth::user(), 'paymentProcessedSuccessfully'),
                         'transaction' => $this->formatTransactionForFrontend($transaction, $user),
                         'receiptNumber' => $receipt->receipt_number,
                         'email' => $user->email
@@ -1444,7 +1438,7 @@ class TransactionController extends Controller
 
                     return response()->json([
                         'success' => true,
-                        'message' => 'Payment initiated successfully',
+                        'message' => $this->getMessage(Auth::user(), 'paymentInitiatedSuccessfully'),
                         'payment_reference' => $result['data']['payment_reference'],
                         'redirect_url' => $result['redirect_url']
                     ]);
@@ -1453,7 +1447,7 @@ class TransactionController extends Controller
                     Log::error('Transaction EveryPay payment initiation failed: ' . $e->getMessage());
                     return response()->json([
                         'success' => false,
-                        'message' => 'Failed to initiate payment. Please try again.'
+                        'message' => $this->getMessage(Auth::user(), 'failedToInitiatePayment')
                     ], 500);
                 }
             }
@@ -1462,7 +1456,7 @@ class TransactionController extends Controller
             Log::error('Payment processing failed: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'An error occurred while processing the payment.'
+                'message' => $this->getMessage(Auth::user(), 'errorProcessingPayment')
             ], 500);
         }
     }
@@ -1487,7 +1481,7 @@ class TransactionController extends Controller
             if ($transaction->buyer_id !== $user->id) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Only the buyer can create payment invoice for this transaction.'
+                    'message' => $this->getMessage(Auth::user(), 'onlyBuyerCanCreateInvoice')
                 ], 403);
             }
 
@@ -1495,7 +1489,7 @@ class TransactionController extends Controller
             if ($transaction->status !== \App\TransactionStatus::ACCEPTED->value) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Transaction is not in a payable state.'
+                    'message' => $this->getMessage(Auth::user(), 'transactionNotPayable')
                 ], 400);
             }
 
@@ -1553,7 +1547,7 @@ class TransactionController extends Controller
             // Return JSON response with redirect URL for frontend to handle
             return response()->json([
                 'success' => true,
-                'message' => $emailSent ? 'Invoice created and sent successfully' : 'Invoice created successfully but email delivery failed',
+                'message' => $this->getMessage(Auth::user(), $emailSent ? 'invoiceCreatedAndSentSuccessfully' : 'invoiceCreatedButEmailFailed'),
                 'invoice_number' => $invoice->invoice_number,
                 'email' => $user->email,
                 'email_sent' => $emailSent,
@@ -1569,14 +1563,14 @@ class TransactionController extends Controller
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Validation failed',
+                'message' => $this->getMessage(Auth::user(), 'validationFailed'),
                 'errors' => $e->errors()
             ], 422);
         } catch (\Exception $e) {
             Log::error('Transaction invoice creation failed: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to create invoice. Please try again.'
+                'message' => $this->getMessage(Auth::user(), 'failedToCreateInvoice')
             ], 500);
         }
     }
@@ -2219,11 +2213,11 @@ class TransactionController extends Controller
                 if ($request->expectsJson()) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'Transaction cannot be reported in its current state.'
+                        'message' => $this->getMessage(Auth::user(), 'transactionCannotBeReported')
                     ], 400);
                 }
                 return back()->withErrors([
-                    'general' => 'Transaction cannot be reported in its current state.'
+                    'general' => $this->getMessage(Auth::user(), 'transactionCannotBeReported')
                 ]);
             }
 
@@ -2266,7 +2260,7 @@ class TransactionController extends Controller
                 create_notification($otherParty, [
                     'type' => \App\Models\Notification::TYPE_SUPPORT,
                     'title' => 'Transaction Reported',
-                    'message' => 'Transaction #' . $transaction->reference_code . ' has been reported by ' . $user->name() . '. Our support team will review the issue.',
+                    'message' => $this->getMessage(Auth::user(), 'transactionReportedSuccessfully'),
                     'metadata' => [
                         'transaction_id' => $transaction->id,
                         'reference_code' => $transaction->reference_code,
@@ -2283,7 +2277,7 @@ class TransactionController extends Controller
                 create_notification($admin, [
                     'type' => \App\Models\Notification::TYPE_SUPPORT,
                     'title' => 'Transaction Report - #' . $transaction->reference_code,
-                    'message' => 'A transaction has been reported by ' . $user->name() . '. Reason: ' . $validated['reason'],
+                    'message' => $this->getMessage(Auth::user(), 'transactionReportedSuccessfully'),
                     'metadata' => [
                         'transaction_id' => $transaction->id,
                         'reference_code' => $transaction->reference_code,
@@ -2298,7 +2292,7 @@ class TransactionController extends Controller
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Transaction reported successfully. Our support team will review the issue.',
+                    'message' => $this->getMessage(Auth::user(), 'transactionReportedSuccessfully'),
                     'transaction' => $this->formatTransactionForFrontend($transaction, $user),
                     'support_ticket_id' => $supportTicket->id
                 ]);
@@ -2310,7 +2304,7 @@ class TransactionController extends Controller
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Validation failed',
+                    'message' => $this->getMessage(Auth::user(), 'validationFailed'),
                     'errors' => $e->errors()
                 ], 422);
             }
@@ -2320,11 +2314,11 @@ class TransactionController extends Controller
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'An error occurred while reporting the transaction.'
+                    'message' => $this->getMessage(Auth::user(), 'errorReportingTransaction')
                 ], 500);
             }
             return back()->withErrors([
-                'general' => 'An error occurred while reporting the transaction.'
+                'general' => $this->getMessage(Auth::user(), 'errorReportingTransaction')
             ]);
         }
     }
@@ -3808,7 +3802,7 @@ class TransactionController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Payment initiated successfully',
+                'message' => $this->getMessage(Auth::user(), 'paymentInitiatedSuccessfully'),
                 'payment_reference' => $result['data']['payment_reference'],
                 'redirect_url' => $result['redirect_url']
             ]);
@@ -3816,14 +3810,14 @@ class TransactionController extends Controller
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Validation failed',
+                'message' => $this->getMessage(Auth::user(), 'validationFailed'),
                 'errors' => $e->errors()
             ], 422);
         } catch (\Exception $e) {
             Log::error('EveryPay payment initiation failed: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to initiate payment. Please try again.'
+                'message' => $this->getMessage(Auth::user(), 'failedToInitiatePayment')
             ], 500);
         }
     }
@@ -4204,7 +4198,7 @@ class TransactionController extends Controller
             if ($transaction->seller_id !== $user->id) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Only the service provider can mark the service as completed.'
+                    'message' => $this->getMessage(Auth::user(), 'onlyServiceProviderCanMarkCompleted')
                 ], 403);
             }
 
@@ -4212,7 +4206,7 @@ class TransactionController extends Controller
             if ($transaction->transaction_type !== 'service') {
                 return response()->json([
                     'success' => false,
-                    'message' => 'This action is only available for service transactions.'
+                    'message' => $this->getMessage(Auth::user(), 'actionOnlyForServiceTransactions')
                 ], 400);
             }
 
@@ -4220,7 +4214,7 @@ class TransactionController extends Controller
             if (!in_array($transaction->status, [\App\TransactionStatus::ACCEPTED->value, \App\ServiceTransactionStatus::IN_PROGRESS->value])) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Service can only be marked as completed when it is in progress.'
+                    'message' => $this->getMessage(Auth::user(), 'serviceCanOnlyBeMarkedCompletedWhenInProgress')
                 ], 400);
             }
 
@@ -4240,7 +4234,7 @@ class TransactionController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Service marked as completed successfully.',
+                'message' => $this->getMessage(Auth::user(), 'serviceMarkedAsCompletedSuccessfully'),
                 'transaction' => $transaction->fresh()->load(['buyer', 'seller', 'product', 'product.category'])
             ]);
 
@@ -4248,7 +4242,7 @@ class TransactionController extends Controller
             \Log::error('Error marking service as completed: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'An error occurred while marking the service as completed.'
+                'message' => $this->getMessage(Auth::user(), 'errorMarkingServiceAsCompleted')
             ], 500);
         }
     }
@@ -4266,7 +4260,7 @@ class TransactionController extends Controller
             if ($transaction->buyer_id !== $user->id) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Only the client can confirm service delivery.'
+                    'message' => $this->getMessage(Auth::user(), 'onlyClientCanConfirmDelivery')
                 ], 403);
             }
 
@@ -4274,7 +4268,7 @@ class TransactionController extends Controller
             if ($transaction->transaction_type !== 'service') {
                 return response()->json([
                     'success' => false,
-                    'message' => 'This action is only available for service transactions.'
+                    'message' => $this->getMessage(Auth::user(), 'actionOnlyForServiceTransactions')
                 ], 400);
             }
 
@@ -4282,7 +4276,7 @@ class TransactionController extends Controller
             if ($transaction->status !== \App\ServiceTransactionStatus::COMPLETED->value) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Service delivery can only be confirmed when the service is completed.'
+                    'message' => $this->getMessage(Auth::user(), 'serviceDeliveryCanOnlyBeConfirmedWhenCompleted')
                 ], 400);
             }
 
@@ -4370,7 +4364,7 @@ class TransactionController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Service delivery confirmed successfully.',
+                'message' => $this->getMessage(Auth::user(), 'serviceDeliveryConfirmedSuccessfully'),
                 'transaction' => $transaction->fresh()->load(['buyer', 'seller', 'product', 'product.category'])
             ]);
 
@@ -4378,7 +4372,7 @@ class TransactionController extends Controller
             \Log::error('Error confirming service delivery: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'An error occurred while confirming service delivery.'
+                'message' => $this->getMessage(Auth::user(), 'errorConfirmingServiceDelivery')
             ], 500);
         }
     }

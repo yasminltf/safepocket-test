@@ -2944,6 +2944,51 @@ export default {
         paymentDeadlineRequired: "Makse tähtaeg on nõutav.",
         onlyBuyerCanCancel: "Ainult ostja saab tehingut makse ajal tühistada.",
         
+        // Transaction state messages
+        transactionCannotBeReported: "Tehingut ei saa praeguses olekus raporteerida.",
+        errorReportingTransaction: "Tehingu raporteerimisel tekkis viga.",
+        
+        // Transaction edit messages
+        unauthorizedAccessToTransaction: "Lubamatu juurdepääs tehingule",
+        transactionNotEditable: "Tehing ei ole muutmiseks sobivas olekus",
+        transactionUpdatedSuccessfully: "Tehing uuendatud edukalt",
+        
+        // Payment messages
+        onlyBuyerCanMakePayment: "Ainult ostja saab selle tehingu eest maksta.",
+        transactionNotPayable: "Tehing ei ole maksmiseks sobivas olekus.",
+        paymentAmountMismatch: "Makse summa ei ühti oodatud kogusummaga.",
+        insufficientWalletBalance: "Ebapiisav rahakoti saldo.",
+        paymentProcessedSuccessfully: "Makse töödeldud edukalt.",
+        paymentInitiatedSuccessfully: "Makse käivitatud edukalt",
+        failedToInitiatePayment: "Makse käivitamine ebaõnnestus. Palun proovige uuesti.",
+        errorProcessingPayment: "Makse töötlemisel tekkis viga.",
+        onlyBuyerCanCreateInvoice: "Ainult ostja saab selle tehingu jaoks makse arvet luua.",
+        failedToCreateInvoice: "Arve loomine ebaõnnestus. Palun proovige uuesti.",
+        
+        // Service messages
+        onlyServiceProviderCanMarkCompleted: "Ainult teenuse pakkuja saab teenuse lõpetatuks märkida.",
+        actionOnlyForServiceTransactions: "See toiming on saadaval ainult teenuse tehingute jaoks.",
+        serviceCanOnlyBeMarkedCompletedWhenInProgress: "Teenust saab lõpetatuks märkida ainult siis, kui see on pooleli.",
+        serviceMarkedAsCompletedSuccessfully: "Teenus märgitud lõpetatuks edukalt.",
+        errorMarkingServiceAsCompleted: "Teenuse lõpetatuks märkimisel tekkis viga.",
+        onlyClientCanConfirmDelivery: "Ainult klient saab teenuse kohaletoimetamist kinnitada.",
+        serviceDeliveryCanOnlyBeConfirmedWhenCompleted: "Teenuse kohaletoimetamist saab kinnitada ainult siis, kui teenus on lõpetatud.",
+        serviceDeliveryConfirmedSuccessfully: "Teenuse kohaletoimetamine kinnitatud edukalt.",
+        errorConfirmingServiceDelivery: "Teenuse kohaletoimetamise kinnitamisel tekkis viga.",
+        
+        // Transaction limit messages
+        transactionLimitReached: "Olete saavutanud maksimaalse arvu avatud tehinguid ({maxTransactions}). Teil on praegu {currentCount} avatud tehingut. Palun lõpetage kõigepealt olemasolevad tehingud.",
+        
+        // Transaction update error messages
+        errorUpdatingTransaction: "Tehingu uuendamisel tekkis viga",
+        invalidTimeFormat: "Vale aja formaat. Palun kasutage vorme nagu \"2h\", \"24h\", \"3d\", jne.",
+        requiredFieldMissing: "Nõutav väli puudub. Palun täitke kõik nõutud väljad.",
+        shippingProviderRequired: "Palun valige transporditeenuse pakkuja.",
+        
+        // Invoice messages
+        invoiceCreatedAndSentSuccessfully: "Arve loodud ja saadetud edukalt",
+        invoiceCreatedButEmailFailed: "Arve loodud edukalt, kuid e-kirja kohaletoimetamine ebaõnnestus",
+        
         // General messages
         validationFailed: "Kinnitamine ebaõnnestus",
         errorOccurred: "Tekkis viga. Palun proovige uuesti.",

@@ -2886,6 +2886,51 @@ export default {
         paymentDeadlineRequired: "Mokėjimo terminas yra privalomas.",
         onlyBuyerCanCancel: "Tik pirkėjas gali atšaukti sandorį mokėjimo metu.",
         
+        // Transaction state messages
+        transactionCannotBeReported: "Sandorio negalima pranešti jo dabartinėje būsenoje.",
+        errorReportingTransaction: "Įvyko klaida pranešant apie sandorį.",
+        
+        // Transaction edit messages
+        unauthorizedAccessToTransaction: "Neautorizuota prieiga prie sandorio",
+        transactionNotEditable: "Sandoris nėra redagavimo būsenoje",
+        transactionUpdatedSuccessfully: "Sandoris sėkmingai atnaujintas",
+        
+        // Payment messages
+        onlyBuyerCanMakePayment: "Tik pirkėjas gali atlikti mokėjimą už šį sandorį.",
+        transactionNotPayable: "Sandoris nėra mokėjimo būsenoje.",
+        paymentAmountMismatch: "Mokėjimo suma neatitinka tikėtinos bendros sumos.",
+        insufficientWalletBalance: "Nepakankamas piniginės likutis.",
+        paymentProcessedSuccessfully: "Mokėjimas sėkmingai apdorotas.",
+        paymentInitiatedSuccessfully: "Mokėjimas sėkmingai pradėtas",
+        failedToInitiatePayment: "Nepavyko pradėti mokėjimo. Prašome bandyti dar kartą.",
+        errorProcessingPayment: "Įvyko klaida apdorojant mokėjimą.",
+        onlyBuyerCanCreateInvoice: "Tik pirkėjas gali sukurti mokėjimo sąskaitą šiam sandoriui.",
+        failedToCreateInvoice: "Nepavyko sukurti sąskaitos. Prašome bandyti dar kartą.",
+        
+        // Service messages
+        onlyServiceProviderCanMarkCompleted: "Tik paslaugų teikėjas gali pažymėti paslaugą kaip užbaigtą.",
+        actionOnlyForServiceTransactions: "Šis veiksmas prieinamas tik paslaugų sandoriams.",
+        serviceCanOnlyBeMarkedCompletedWhenInProgress: "Paslaugą galima pažymėti kaip užbaigtą tik tada, kai ji vyksta.",
+        serviceMarkedAsCompletedSuccessfully: "Paslauga sėkmingai pažymėta kaip užbaigta.",
+        errorMarkingServiceAsCompleted: "Įvyko klaida pažymint paslaugą kaip užbaigtą.",
+        onlyClientCanConfirmDelivery: "Tik klientas gali patvirtinti paslaugos pristatymą.",
+        serviceDeliveryCanOnlyBeConfirmedWhenCompleted: "Paslaugos pristatymą galima patvirtinti tik tada, kai paslauga užbaigta.",
+        serviceDeliveryConfirmedSuccessfully: "Paslaugos pristatymas sėkmingai patvirtintas.",
+        errorConfirmingServiceDelivery: "Įvyko klaida patvirtinant paslaugos pristatymą.",
+        
+        // Transaction limit messages
+        transactionLimitReached: "Pasiekėte maksimalų atidarytų sandorių skaičių ({maxTransactions}). Šiuo metu turite {currentCount} atidarytų sandorių. Prašome pirmiausia užbaigti esamus sandorius.",
+        
+        // Transaction update error messages
+        errorUpdatingTransaction: "Įvyko klaida atnaujinant sandorį",
+        invalidTimeFormat: "Neteisingas laiko formatas. Prašome naudoti formas kaip \"2h\", \"24h\", \"3d\" ir t.t.",
+        requiredFieldMissing: "Trūksta privalomo lauko. Prašome užpildyti visus privalomus laukus.",
+        shippingProviderRequired: "Prašome pasirinkti pristatymo paslaugų teikėją.",
+        
+        // Invoice messages
+        invoiceCreatedAndSentSuccessfully: "Sąskaita sukurta ir išsiųsta sėkmingai",
+        invoiceCreatedButEmailFailed: "Sąskaita sukurta sėkmingai, bet el. pašto pristatymas nepavyko",
+        
         // General messages
         validationFailed: "Patikrinimas nepavyko",
         errorOccurred: "Įvyko klaida. Prašome bandyti dar kartą.",

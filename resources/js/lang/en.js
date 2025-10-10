@@ -3275,6 +3275,51 @@ export default {
         paymentDeadlineRequired: "Payment deadline is required.",
         onlyBuyerCanCancel: "Only the buyer can cancel the transaction during payment.",
         
+        // Transaction state messages
+        transactionCannotBeReported: "Transaction cannot be reported in its current state.",
+        errorReportingTransaction: "An error occurred while reporting the transaction.",
+        
+        // Transaction edit messages
+        unauthorizedAccessToTransaction: "Unauthorized access to transaction",
+        transactionNotEditable: "Transaction is not in an editable state",
+        transactionUpdatedSuccessfully: "Transaction updated successfully",
+        
+        // Payment messages
+        onlyBuyerCanMakePayment: "Only the buyer can make payment for this transaction.",
+        transactionNotPayable: "Transaction is not in a payable state.",
+        paymentAmountMismatch: "Payment amount does not match expected total.",
+        insufficientWalletBalance: "Insufficient wallet balance.",
+        paymentProcessedSuccessfully: "Payment processed successfully.",
+        paymentInitiatedSuccessfully: "Payment initiated successfully",
+        failedToInitiatePayment: "Failed to initiate payment. Please try again.",
+        errorProcessingPayment: "An error occurred while processing the payment.",
+        onlyBuyerCanCreateInvoice: "Only the buyer can create payment invoice for this transaction.",
+        failedToCreateInvoice: "Failed to create invoice. Please try again.",
+        
+        // Service messages
+        onlyServiceProviderCanMarkCompleted: "Only the service provider can mark the service as completed.",
+        actionOnlyForServiceTransactions: "This action is only available for service transactions.",
+        serviceCanOnlyBeMarkedCompletedWhenInProgress: "Service can only be marked as completed when it is in progress.",
+        serviceMarkedAsCompletedSuccessfully: "Service marked as completed successfully.",
+        errorMarkingServiceAsCompleted: "An error occurred while marking the service as completed.",
+        onlyClientCanConfirmDelivery: "Only the client can confirm service delivery.",
+        serviceDeliveryCanOnlyBeConfirmedWhenCompleted: "Service delivery can only be confirmed when the service is completed.",
+        serviceDeliveryConfirmedSuccessfully: "Service delivery confirmed successfully.",
+        errorConfirmingServiceDelivery: "An error occurred while confirming service delivery.",
+        
+        // Transaction limit messages
+        transactionLimitReached: "You have reached your maximum number of open transactions ({maxTransactions}). You currently have {currentCount} open transactions. Please complete existing transactions first.",
+        
+        // Transaction update error messages
+        errorUpdatingTransaction: "An error occurred while updating the transaction",
+        invalidTimeFormat: "Invalid time format. Please use formats like \"2h\", \"24h\", \"3d\", etc.",
+        requiredFieldMissing: "Required field is missing. Please fill in all required fields.",
+        shippingProviderRequired: "Please select a shipping provider.",
+        
+        // Invoice messages
+        invoiceCreatedAndSentSuccessfully: "Invoice created and sent successfully",
+        invoiceCreatedButEmailFailed: "Invoice created successfully but email delivery failed",
+        
         // General messages
         validationFailed: "Validation failed",
         errorOccurred: "An error occurred. Please try again.",

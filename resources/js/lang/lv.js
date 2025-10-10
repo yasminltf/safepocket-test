@@ -2885,6 +2885,51 @@ export default {
         paymentDeadlineRequired: "Maksājuma termiņš ir obligāts.",
         onlyBuyerCanCancel: "Tikai pircējs var atcelt darījumu maksājuma laikā.",
         
+        // Transaction state messages
+        transactionCannotBeReported: "Darījumu nevar ziņot tā pašreizējā stāvoklī.",
+        errorReportingTransaction: "Radās kļūda, ziņojot par darījumu.",
+        
+        // Transaction edit messages
+        unauthorizedAccessToTransaction: "Neautorizēta piekļuve darījumam",
+        transactionNotEditable: "Darījums nav rediģēšanas stāvoklī",
+        transactionUpdatedSuccessfully: "Darījums veiksmīgi atjaunināts",
+        
+        // Payment messages
+        onlyBuyerCanMakePayment: "Tikai pircējs var veikt maksājumu par šo darījumu.",
+        transactionNotPayable: "Darījums nav maksājuma stāvoklī.",
+        paymentAmountMismatch: "Maksājuma summa neatbilst paredzētajai kopējai summai.",
+        insufficientWalletBalance: "Nepietiekams makuļa atlikums.",
+        paymentProcessedSuccessfully: "Maksājums veiksmīgi apstrādāts.",
+        paymentInitiatedSuccessfully: "Maksājums veiksmīgi uzsākts",
+        failedToInitiatePayment: "Neizdevās uzsākt maksājumu. Lūdzu, mēģiniet vēlreiz.",
+        errorProcessingPayment: "Radās kļūda, apstrādājot maksājumu.",
+        onlyBuyerCanCreateInvoice: "Tikai pircējs var izveidot maksājuma rēķinu šim darījumam.",
+        failedToCreateInvoice: "Neizdevās izveidot rēķinu. Lūdzu, mēģiniet vēlreiz.",
+        
+        // Service messages
+        onlyServiceProviderCanMarkCompleted: "Tikai pakalpojuma sniedzējs var atzīmēt pakalpojumu kā pabeigtu.",
+        actionOnlyForServiceTransactions: "Šī darbība ir pieejama tikai pakalpojumu darījumiem.",
+        serviceCanOnlyBeMarkedCompletedWhenInProgress: "Pakalpojumu var atzīmēt kā pabeigtu tikai tad, kad tas ir progresā.",
+        serviceMarkedAsCompletedSuccessfully: "Pakalpojums veiksmīgi atzīmēts kā pabeigts.",
+        errorMarkingServiceAsCompleted: "Radās kļūda, atzīmējot pakalpojumu kā pabeigtu.",
+        onlyClientCanConfirmDelivery: "Tikai klients var apstiprināt pakalpojuma piegādi.",
+        serviceDeliveryCanOnlyBeConfirmedWhenCompleted: "Pakalpojuma piegādi var apstiprināt tikai tad, kad pakalpojums ir pabeigts.",
+        serviceDeliveryConfirmedSuccessfully: "Pakalpojuma piegāde veiksmīgi apstiprināta.",
+        errorConfirmingServiceDelivery: "Radās kļūda, apstiprinot pakalpojuma piegādi.",
+        
+        // Transaction limit messages
+        transactionLimitReached: "Jūs esat sasniedzis maksimālo atvērto darījumu skaitu ({maxTransactions}). Jums pašlaik ir {currentCount} atvērti darījumi. Lūdzu, vispirms pabeidziet esošos darījumus.",
+        
+        // Transaction update error messages
+        errorUpdatingTransaction: "Radās kļūda, atjauninot darījumu",
+        invalidTimeFormat: "Nederīgs laika formāts. Lūdzu, izmantojiet formas kā \"2h\", \"24h\", \"3d\", utt.",
+        requiredFieldMissing: "Trūkst obligātā lauka. Lūdzu, aizpildiet visus obligātos laukus.",
+        shippingProviderRequired: "Lūdzu, izvēlieties piegādes pakalpojumu sniedzēju.",
+        
+        // Invoice messages
+        invoiceCreatedAndSentSuccessfully: "Rēķins izveidots un nosūtīts veiksmīgi",
+        invoiceCreatedButEmailFailed: "Rēķins izveidots veiksmīgi, bet e-pasta piegāde neizdevās",
+        
         // General messages
         validationFailed: "Validācija neizdevās",
         errorOccurred: "Radās kļūda. Lūdzu, mēģiniet vēlreiz.",

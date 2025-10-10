@@ -2909,6 +2909,51 @@ export default {
         paymentDeadlineRequired: "Срок оплаты обязателен.",
         onlyBuyerCanCancel: "Только покупатель может отменить транзакцию во время оплаты.",
         
+        // Transaction state messages
+        transactionCannotBeReported: "Транзакцию нельзя сообщить в её текущем состоянии.",
+        errorReportingTransaction: "Произошла ошибка при сообщении о транзакции.",
+        
+        // Transaction edit messages
+        unauthorizedAccessToTransaction: "Неавторизованный доступ к транзакции",
+        transactionNotEditable: "Транзакция не находится в состоянии, подлежащем редактированию",
+        transactionUpdatedSuccessfully: "Транзакция успешно обновлена",
+        
+        // Payment messages
+        onlyBuyerCanMakePayment: "Только покупатель может произвести оплату за эту транзакцию.",
+        transactionNotPayable: "Транзакция не находится в состоянии, подлежащем оплате.",
+        paymentAmountMismatch: "Сумма платежа не соответствует ожидаемой общей сумме.",
+        insufficientWalletBalance: "Недостаточный баланс кошелька.",
+        paymentProcessedSuccessfully: "Платеж успешно обработан.",
+        paymentInitiatedSuccessfully: "Платеж успешно инициирован",
+        failedToInitiatePayment: "Не удалось инициировать платеж. Пожалуйста, попробуйте снова.",
+        errorProcessingPayment: "Произошла ошибка при обработке платежа.",
+        onlyBuyerCanCreateInvoice: "Только покупатель может создать счет на оплату для этой транзакции.",
+        failedToCreateInvoice: "Не удалось создать счет. Пожалуйста, попробуйте снова.",
+        
+        // Service messages
+        onlyServiceProviderCanMarkCompleted: "Только поставщик услуг может отметить услугу как завершенную.",
+        actionOnlyForServiceTransactions: "Это действие доступно только для транзакций услуг.",
+        serviceCanOnlyBeMarkedCompletedWhenInProgress: "Услугу можно отметить как завершенную только когда она выполняется.",
+        serviceMarkedAsCompletedSuccessfully: "Услуга успешно отмечена как завершенная.",
+        errorMarkingServiceAsCompleted: "Произошла ошибка при отметке услуги как завершенной.",
+        onlyClientCanConfirmDelivery: "Только клиент может подтвердить доставку услуги.",
+        serviceDeliveryCanOnlyBeConfirmedWhenCompleted: "Доставку услуги можно подтвердить только когда услуга завершена.",
+        serviceDeliveryConfirmedSuccessfully: "Доставка услуги успешно подтверждена.",
+        errorConfirmingServiceDelivery: "Произошла ошибка при подтверждении доставки услуги.",
+        
+        // Transaction limit messages
+        transactionLimitReached: "Вы достигли максимального количества открытых транзакций ({maxTransactions}). У вас сейчас {currentCount} открытых транзакций. Пожалуйста, завершите существующие транзакции сначала.",
+        
+        // Transaction update error messages
+        errorUpdatingTransaction: "Произошла ошибка при обновлении транзакции",
+        invalidTimeFormat: "Неверный формат времени. Пожалуйста, используйте форматы типа \"2h\", \"24h\", \"3d\" и т.д.",
+        requiredFieldMissing: "Отсутствует обязательное поле. Пожалуйста, заполните все обязательные поля.",
+        shippingProviderRequired: "Пожалуйста, выберите поставщика доставки.",
+        
+        // Invoice messages
+        invoiceCreatedAndSentSuccessfully: "Счет создан и отправлен успешно",
+        invoiceCreatedButEmailFailed: "Счет создан успешно, но доставка электронной почты не удалась",
+        
         // General messages
         validationFailed: "Валидация не удалась",
         errorOccurred: "Произошла ошибка. Пожалуйста, попробуйте снова.",
