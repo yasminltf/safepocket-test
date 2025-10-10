@@ -2712,5 +2712,79 @@ export default {
         viewDetails: "Peržiūrėti detales",
         viewService: "Peržiūrėti paslaugą",
         startService: "Pradėti paslaugą"
+    },
+    messages: {
+        // Transaction messages
+        transactionCreated: "Sandoris sukurtas sėkmingai",
+        transactionUpdated: "Sandoris atnaujintas sėkmingai",
+        transactionNotFound: "Sandoris nerastas",
+        unauthorizedTransaction: "Neautorizuota prieiga prie sandorio",
+        transactionNotEditable: "Sandoris nėra redaguojamoje būsenoje",
+        transactionNotPayable: "Sandoris nėra mokėjimo būsenoje",
+        onlyBuyerCanPay: "Tik pirkėjas gali mokėti už šį sandorį.",
+        onlyBuyerCanCreateInvoice: "Tik pirkėjas gali sukurti sąskaitą šiam sandoriui.",
+        paymentAmountMismatch: "Mokėjimo suma neatitinka tikėtinos bendros sumos.",
+        insufficientWalletBalance: "Nepakanka piniginės likučio.",
+        paymentProcessed: "Mokėjimas apdorotas sėkmingai.",
+        paymentInitiated: "Mokėjimas inicijuotas sėkmingai",
+        paymentFailed: "Nepavyko inicijuoti mokėjimo. Prašome bandyti dar kartą.",
+        paymentError: "Mokėjimo apdorojimo metu įvyko klaida.",
+        maxTransactionsReached: "Pasiekėte maksimalų atidarytų sandorių skaičių ({maxTransactions}). Šiuo metu turite {currentCount} atidarytų sandorių. Prašome pirmiausia užbaigti esamus sandorius.",
+        maxTransactionsReachedConfirm: "Pasiekėte maksimalų atidarytų sandorių skaičių ({maxTransactions}). Prašome pirmiausia užbaigti esamus sandorius.",
+        notEligibleForTransactions: "Neturite teisės kurti sandorių. Prašome pirmiausia užpildyti savo profilį ir patvirtinimo reikalavimus.",
+        timeToConfirmRequired: "Patvirtinimo laikas reikalingas privatūs sandoriams.",
+        timeToJoinRequired: "Prisijungimo laikas reikalingas viešiesiems sandoriams.",
+        deliveryAddressRequired: "Pristatymo adresas yra privalomas.",
+        paymentDeadlineRequired: "Mokėjimo terminas yra privalomas.",
+        transactionAmountExceedsLimit: "Sandorio suma viršija jūsų limitą. Maksimaliai leidžiama: €{maxAmount}",
+        notAuthorizedToConfirm: "Neturite teisės patvirtinti šio sandorio.",
+        
+        // Chat messages
+        cannotSendMessagesToClosed: "Negalima siųsti pranešimų į uždarus sandorius",
+        cannotSendFilesToClosed: "Negalima siųsti failų į uždarus sandorius",
+        cannotChatOnClosed: "Negalima kalbėtis uždarose sandoriuose",
+        
+        // Dispute messages
+        unauthorizedDisputeAccess: "Neturite teisės atidaryti ginčo dėl šio sandorio.",
+        disputeAlreadyExists: "Šiam sandoriui jau egzistuoja ginčas.",
+        disputeOpenedSuccessfully: "Ginčas atidarytas sėkmingai.",
+        disputeCancelledSuccessfully: "Ginčas atšauktas sėkmingai.",
+        noDisputeFound: "Šiam sandoriui nerastas ginčas.",
+        onlyDisputeOpenerCanCancel: "Tik tas, kuris atidarė ginčą, gali jį atšaukti.",
+        onlyOpenDisputesCanBeCancelled: "Tik atidaryti ginčai gali būti atšaukti.",
+        unauthorizedDisputeChat: "Neautorizuota prieiga prie ginčo pokalbio.",
+        disputeMessageError: "Pranešimo siuntimo metu įvyko klaida.",
+        disputeFileError: "Failų siuntimo metu įvyko klaida.",
+        unauthorizedDisputeMessages: "Neturite teisės peržiūrėti šio sandorio ginčo pranešimų.",
+        disputeError: "Ginčo atidarymo metu įvyko klaida.",
+        disputeCancelError: "Ginčo atšaukimo metu įvyko klaida.",
+        
+        // Support messages
+        supportTicketCreated: "Palaikymo bilietas sukurtas sėkmingai",
+        
+        // Wallet messages
+        depositSuccessful: "Įmokėjimas sėkmingas!",
+        withdrawalSubmitted: "Išėmimo užklausa pateikta sėkmingai!",
+        pinRequiredForWithdrawal: "PIN kodas reikalingas išėmimui. Prašome pirmiausia nustatyti savo PIN kodą.",
+        invalidBankAccount: "Pasirinkta banko sąskaita negalioja",
+        insufficientBalanceForWithdrawal: "Nepakanka likučio išėmimui",
+        invoiceCreatedAndSent: "Sąskaita sukurta ir išsiųsta sėkmingai",
+        invoiceCreatedEmailFailed: "Sąskaita sukurta sėkmingai, bet el. pašto pristatymas nepavyko",
+        invoiceCreationFailed: "Nepavyko sukurti sąskaitos. Prašome bandyti dar kartą.",
+        biometricVerification: "biometrinis patikrinimas",
+        addressVerification: "adreso patikrinimas",
+        withdrawalRequiresVerificationSingle: "Išėmimas reikalauja aukštesnio patikrinimo lygio. Prašome užbaigti savo {requirement} išėmimo prieigai.",
+        withdrawalRequiresVerificationMultiple: "Išėmimas reikalauja aukštesnio patikrinimo lygio. Prašome užbaigti savo {requirements} išėmimo prieigai.",
+        withdrawalRequiresUpgrade: "Išėmimas reikalauja aukštesnio patikrinimo lygio. Prašome atnaujinti savo sąskaitą išėmimui.",
+        
+        // General messages
+        validationFailed: "Patikrinimas nepavyko",
+        errorOccurred: "Įvyko klaida. Prašome bandyti dar kartą.",
+        success: "Sėkmingai",
+        error: "Klaida",
+        unauthorized: "Neautorizuota",
+        forbidden: "Draudžiama",
+        notFound: "Nerasta",
+        serverError: "Vidinė serverio klaida"
     }
 };

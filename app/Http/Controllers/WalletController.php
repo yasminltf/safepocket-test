@@ -20,9 +20,11 @@ use Illuminate\Support\Facades\Mail;
 use App\Services\BrevoMailService;
 use App\Services\EveryPayService;
 use App\Models\EveryPayPayment;
+use App\Traits\MessageHelper;
 
 class WalletController extends Controller
 {
+    use MessageHelper;
     /**
      * Index - This is the wallet index page.
      *
@@ -241,7 +243,7 @@ class WalletController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Deposit successful!',
+                'message' => $this->getMessage(Auth::user(), 'depositSuccessful'),
                 'new_balance' => $user->balance,
                 'transaction_id' => $walletTransaction->id
             ]);
@@ -261,32 +263,30 @@ class WalletController extends Controller
         if (!$user->canWithdrawFunds()) {
             $requirements = $user->getWithdrawalRequirements();
 
-            $errorMessage = 'Withdrawal requires advanced verification level. ';
-
             if (!empty($requirements['missing_requirements'])) {
                 $missingItems = [];
                 foreach ($requirements['missing_requirements'] as $requirement) {
                     switch ($requirement) {
                         case 'biometric':
-                            $missingItems[] = 'biometric verification';
+                            $missingItems[] = $this->getMessage(Auth::user(), 'biometricVerification');
                             break;
                         case 'address':
-                            $missingItems[] = 'address verification';
+                            $missingItems[] = $this->getMessage(Auth::user(), 'addressVerification');
                             break;
                     }
                 }
 
                 if (count($missingItems) === 1) {
-                    $errorMessage .= 'Please complete your ' . $missingItems[0] . ' to access withdrawals.';
+                    $message = $this->getMessage(Auth::user(), 'withdrawalRequiresVerificationSingle', ['requirement' => $missingItems[0]]);
                 } else {
-                    $errorMessage .= 'Please complete your ' . implode(' and ', $missingItems) . ' to access withdrawals.';
+                    $message = $this->getMessage(Auth::user(), 'withdrawalRequiresVerificationMultiple', ['requirements' => implode(' and ', $missingItems)]);
                 }
             } else {
-                $errorMessage .= 'Please upgrade your account to withdraw funds.';
+                $message = $this->getMessage(Auth::user(), 'withdrawalRequiresUpgrade');
             }
 
             return redirect()->route('wallet.index')->withErrors([
-                'withdraw' => $errorMessage
+                'withdraw' => $message
             ]);
         }
 
@@ -309,32 +309,30 @@ class WalletController extends Controller
         if (!$user->canWithdrawFunds()) {
             $requirements = $user->getWithdrawalRequirements();
 
-            $errorMessage = 'Withdrawal requires advanced verification level. ';
-
             if (!empty($requirements['missing_requirements'])) {
                 $missingItems = [];
                 foreach ($requirements['missing_requirements'] as $requirement) {
                     switch ($requirement) {
                         case 'biometric':
-                            $missingItems[] = 'biometric verification';
+                            $missingItems[] = $this->getMessage(Auth::user(), 'biometricVerification');
                             break;
                         case 'address':
-                            $missingItems[] = 'address verification';
+                            $missingItems[] = $this->getMessage(Auth::user(), 'addressVerification');
                             break;
                     }
                 }
 
                 if (count($missingItems) === 1) {
-                    $errorMessage .= 'Please complete your ' . $missingItems[0] . ' to access withdrawals.';
+                    $message = $this->getMessage(Auth::user(), 'withdrawalRequiresVerificationSingle', ['requirement' => $missingItems[0]]);
                 } else {
-                    $errorMessage .= 'Please complete your ' . implode(' and ', $missingItems) . ' to access withdrawals.';
+                    $message = $this->getMessage(Auth::user(), 'withdrawalRequiresVerificationMultiple', ['requirements' => implode(' and ', $missingItems)]);
                 }
             } else {
-                $errorMessage .= 'Please upgrade your account to withdraw funds.';
+                $message = $this->getMessage(Auth::user(), 'withdrawalRequiresUpgrade');
             }
 
             return redirect()->route('wallet.index')->withErrors([
-                'withdraw' => $errorMessage
+                'withdraw' => $message
             ]);
         }
 
@@ -377,42 +375,37 @@ class WalletController extends Controller
         if (!$user->canWithdrawFunds()) {
             $requirements = $user->getWithdrawalRequirements();
 
-            $errorMessage = 'Withdrawal requires advanced verification level. ';
-
             if (!empty($requirements['missing_requirements'])) {
                 $missingItems = [];
                 foreach ($requirements['missing_requirements'] as $requirement) {
                     switch ($requirement) {
                         case 'biometric':
-                            $missingItems[] = 'biometric verification';
+                            $missingItems[] = $this->getMessage(Auth::user(), 'biometricVerification');
                             break;
                         case 'address':
-                            $missingItems[] = 'address verification';
+                            $missingItems[] = $this->getMessage(Auth::user(), 'addressVerification');
                             break;
                     }
                 }
 
                 if (count($missingItems) === 1) {
-                    $errorMessage .= 'Please complete your ' . $missingItems[0] . ' to access withdrawals.';
+                    $message = $this->getMessage(Auth::user(), 'withdrawalRequiresVerificationSingle', ['requirement' => $missingItems[0]]);
                 } else {
-                    $errorMessage .= 'Please complete your ' . implode(' and ', $missingItems) . ' to access withdrawals.';
+                    $message = $this->getMessage(Auth::user(), 'withdrawalRequiresVerificationMultiple', ['requirements' => implode(' and ', $missingItems)]);
                 }
             } else {
-                $errorMessage .= 'Please upgrade your account to withdraw funds.';
+                $message = $this->getMessage(Auth::user(), 'withdrawalRequiresUpgrade');
             }
 
             return response()->json([
                 'success' => false,
-                'message' => $errorMessage
+                'message' => $message
             ], 403);
         }
 
         // Check if user has PIN enabled
         if (!$user->pin_enabled) {
-            return response()->json([
-                'success' => false,
-                'message' => 'PIN code is required for withdrawals. Please set up your PIN code first.'
-            ], 403);
+            return $this->jsonMessage(Auth::user(), 'pinRequiredForWithdrawal', [], 403, false);
         }
 
         $validated = $request->validate([
@@ -435,18 +428,12 @@ class WalletController extends Controller
                                               ->first();
 
         if (!$bankAccount) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid bank account selected'
-            ], 400);
+            return $this->jsonMessage(Auth::user(), 'invalidBankAccount', [], 400, false);
         }
 
         // Check if user has sufficient balance
         if ($user->balance < $totalAmount) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Insufficient balance for withdrawal'
-            ], 400);
+            return $this->jsonMessage(Auth::user(), 'insufficientBalanceForWithdrawal', [], 400, false);
         }
 
         return DB::transaction(function () use ($user, $totalAmount, $netAmount, $fee, $validated) {
@@ -490,7 +477,7 @@ class WalletController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Withdrawal request submitted successfully!',
+                'message' => $this->getMessage(Auth::user(), 'withdrawalSubmitted'),
                 'new_balance' => $user->balance,
                 'transaction_id' => $walletTransaction->id
             ]);
@@ -581,24 +568,17 @@ class WalletController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Invoice created and sent successfully',
+                'message' => $this->getMessage(Auth::user(), 'invoiceCreatedAndSent'),
                 'invoice_number' => $invoice->invoice_number,
                 'email' => $user->email,
                 'email_sent' => $emailSent
             ]);
 
         } catch (\Illuminate\Validation\ValidationException $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $e->errors()
-            ], 422);
+            return $this->jsonValidationMessage(Auth::user(), 'validationFailed', $e->errors());
         } catch (\Exception $e) {
             Log::error('Invoice creation failed: ' . $e->getMessage());
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to create invoice. Please try again.'
-            ], 500);
+            return $this->jsonMessage(Auth::user(), 'invoiceCreationFailed', [], 500, false);
         }
     }
 
@@ -629,10 +609,7 @@ class WalletController extends Controller
             $result = $everyPayService->initiateOneOffPayment($totalAmount);
 
             if (!$result['success']) {
-                return response()->json([
-                    'success' => false,
-                    'message' => $result['error']
-                ], 400);
+                return $this->jsonMessage(Auth::user(), 'paymentFailed', [], 400, false);
             }
 
             // Store payment record
@@ -649,23 +626,16 @@ class WalletController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Payment initiated successfully',
+                'message' => $this->getMessage(Auth::user(), 'paymentInitiated'),
                 'payment_reference' => $result['data']['payment_reference'],
                 'redirect_url' => $result['redirect_url']
             ]);
 
         } catch (\Illuminate\Validation\ValidationException $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $e->errors()
-            ], 422);
+            return $this->jsonValidationMessage(Auth::user(), 'validationFailed', $e->errors());
         } catch (\Exception $e) {
             Log::error('EveryPay payment initiation failed: ' . $e->getMessage());
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to initiate payment. Please try again.'
-            ], 500);
+            return $this->jsonMessage(Auth::user(), 'paymentFailed', [], 500, false);
         }
     }
 

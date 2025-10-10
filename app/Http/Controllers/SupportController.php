@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\SupportCategory;
 use App\Models\SupportPriority;
 use App\Models\SupportTicket;
+use App\Traits\MessageHelper;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,7 +13,7 @@ use Inertia\Inertia;
 
 class SupportController extends Controller
 {
-    use AuthorizesRequests;
+    use AuthorizesRequests, MessageHelper;
 
     public function index()
     {
@@ -120,7 +121,7 @@ class SupportController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Support ticket created successfully',
+                'message' => $this->getMessage(Auth::user(), 'supportTicketCreated'),
                 'ticket_id' => $ticket->id
             ]);
         }

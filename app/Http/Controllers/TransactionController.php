@@ -29,11 +29,12 @@ use App\Services\TransactionHistoryService;
 use App\TransactionStatus;
 use App\ServiceTransactionStatus;
 use App\Traits\NotificationService;
+use App\Traits\MessageHelper;
 use App\TransactionDeadlineService;
 
 class TransactionController extends Controller
 {
-    use NotificationService;
+    use NotificationService, MessageHelper;
     public function index()
     {
         $user = Auth::user();
@@ -603,25 +604,18 @@ class TransactionController extends Controller
             // Return success response
             return response()->json([
                 'success' => true,
-                'message' => 'Transaction created successfully',
+                'message' => $this->getMessage(Auth::user(), 'transactionCreated'),
                 'id' => $transaction->id,
                 'buyerName' => $buyerId ? \App\Models\User::find($buyerId)->name() : 'Public',
                 'timeToConfirm' => $timeToConfirmHours . 'h'
             ]);
 
         } catch (\Illuminate\Validation\ValidationException $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $e->errors()
-            ], 422);
+            return $this->jsonValidationMessage(Auth::user(), 'validationFailed', $e->errors());
         } catch (\Exception $e) {
             Log::error('Transaction creation failed: ' . $e->getMessage());
 
-            return response()->json([
-                'success' => false,
-                'message' => 'An error occurred while creating the transaction. Please try again.'
-            ], 500);
+            return $this->jsonMessage(Auth::user(), 'errorOccurred', [], 500, false);
         }
     }
 

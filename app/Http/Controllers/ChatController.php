@@ -11,11 +11,12 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use App\TransactionStatus;
 use App\Traits\NotificationService;
+use App\Traits\MessageHelper;
 use App\Services\TransactionHistoryMessageService;
 
 class ChatController extends Controller
 {
-    use NotificationService;
+    use NotificationService, MessageHelper;
     public function index()
     {
         $user = Auth::user();
@@ -318,6 +319,12 @@ class ChatController extends Controller
     public function sendMessage(Request $request, $transactionId)
     {
         $user = Auth::user();
+
+        return response()->json([
+            'success' => false,
+            'message' => 'asdasdasd',
+            'message_id' => null
+        ], 422);
         
         $transaction = Transaction::findOrFail($transactionId);
 
@@ -328,7 +335,7 @@ class ChatController extends Controller
 
         // Check if transaction is still active
         if (!$transaction->isActive()) {
-            return response()->json(['error' => 'Cannot send messages to closed transactions'], 400);
+            return $this->jsonMessage(Auth::user(), 'cannotSendMessagesToClosed', [], 400, false);
         }
 
         $validated = $request->validate([
@@ -382,7 +389,7 @@ class ChatController extends Controller
 
         // Check if transaction is still active
         if (!$transaction->isActive()) {
-            return response()->json(['error' => 'Cannot send files to closed transactions'], 400);
+            return $this->jsonMessage(Auth::user(), 'cannotSendFilesToClosed', [], 400, false);
         }
 
         $validated = $request->validate([
@@ -467,7 +474,7 @@ class ChatController extends Controller
 
         // Check if transaction is still active
         if (!$transaction->isActive()) {
-            return response()->json(['error' => 'Cannot chat on closed transactions'], 400);
+            return $this->jsonMessage(Auth::user(), 'cannotChatOnClosed', [], 400, false);
         }
 
         // Redirect to the conversation

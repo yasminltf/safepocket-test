@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\DisputeMessage;
 use App\TransactionStatus;
 use App\Traits\NotificationService;
+use App\Traits\MessageHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +24,7 @@ use Illuminate\Support\Facades\Mail;
 
 class DisputeController extends Controller
 {
-    use NotificationService;
+    use NotificationService, MessageHelper;
     /**
      * Show the dispute chat page
      */
@@ -78,7 +79,7 @@ class DisputeController extends Controller
         // Add transaction history as system messages
         $historyService = new TransactionHistoryMessageService();
         $historyMessages = $historyService->convertHistoryToSystemMessages($transaction);
-        
+
         // Merge and sort all messages by creation time
         $allMessages = collect($messages)->concat($historyMessages)
             ->sortBy('created_at')
@@ -135,10 +136,7 @@ class DisputeController extends Controller
 
         // Check if user is part of this transaction
         if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
-            return response()->json([
-                'success' => false,
-                'message' => 'You are not authorized to open a dispute for this transaction.'
-            ], 403);
+            return $this->jsonMessage(Auth::user(), 'unauthorizedDisputeAccess', [], 403, false);
         }
 
         // Check if transaction is in a state where disputes can be opened
@@ -174,10 +172,7 @@ class DisputeController extends Controller
 
         // Check if dispute already exists and is active (not cancelled)
         if ($transaction->dispute && ($transaction->dispute->status !== 'cancelled' && $transaction->dispute->status !== 'resolved')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'A dispute already exists for this transaction.'
-            ], 400);
+            return $this->jsonMessage(Auth::user(), 'disputeAlreadyExists', [], 400, false);
         }
 
         try {
@@ -237,7 +232,7 @@ class DisputeController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Dispute opened successfully.',
+                'message' => $this->getMessage(Auth::user(), 'disputeOpenedSuccessfully'),
                 'dispute_id' => $dispute->id,
                 'chat_url' => route('dispute.show', $transaction->id),
             ]);
@@ -586,7 +581,7 @@ class DisputeController extends Controller
         // Add transaction history as system messages
         $historyService = new TransactionHistoryMessageService();
         $historyMessages = $historyService->convertHistoryToSystemMessages($transaction);
-        
+
         // Merge and sort all messages by creation time
         $allMessages = collect($messages)->concat($historyMessages)
             ->sortBy('created_at')
@@ -919,7 +914,7 @@ class DisputeController extends Controller
             ->map(function ($message) use ($userLocale) {
                 // Get the translation for the user's locale, fallback to default title/content
                 $translation = $message->translations->first();
-                
+
                 return [
                     'id' => $message->id,
                     'title' => $translation ? $translation->title : $message->title,

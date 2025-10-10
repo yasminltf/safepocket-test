@@ -2770,5 +2770,79 @@ export default {
         viewDetails: "Vaata üksikasju",
         viewService: "Vaata teenust",
         startService: "Alusta teenust"
+    },
+    messages: {
+        // Transaction messages
+        transactionCreated: "Tehing loodud edukalt",
+        transactionUpdated: "Tehing uuendatud edukalt",
+        transactionNotFound: "Tehingut ei leitud",
+        unauthorizedTransaction: "Lubamatu juurdepääs tehingule",
+        transactionNotEditable: "Tehing ei ole redigeeritavas olekus",
+        transactionNotPayable: "Tehing ei ole maksmiseks sobivas olekus",
+        onlyBuyerCanPay: "Ainult ostja saab selle tehingu eest maksta.",
+        onlyBuyerCanCreateInvoice: "Ainult ostja saab selle tehingu jaoks arvet luua.",
+        paymentAmountMismatch: "Makse summa ei ühti oodatud kogusummaga.",
+        insufficientWalletBalance: "Ebapiisav rahakoti saldo.",
+        paymentProcessed: "Makse töödeldud edukalt.",
+        paymentInitiated: "Makse käivitatud edukalt",
+        paymentFailed: "Makse käivitamine ebaõnnestus. Palun proovige uuesti.",
+        paymentError: "Makse töötlemisel tekkis viga.",
+        maxTransactionsReached: "Olete saavutanud maksimaalse arvu avatud tehingute ({maxTransactions}). Teil on praegu {currentCount} avatud tehingut. Palun lõpetage kõigepealt olemasolevad tehingud.",
+        maxTransactionsReachedConfirm: "Olete saavutanud maksimaalse arvu avatud tehingute ({maxTransactions}). Palun lõpetage kõigepealt olemasolevad tehingud.",
+        notEligibleForTransactions: "Teil pole õigust tehinguid luua. Palun täitke kõigepealt oma profiil ja kinnitamise nõuded.",
+        timeToConfirmRequired: "Kinnitamise aeg on nõutav privaatsete tehingute jaoks.",
+        timeToJoinRequired: "Liitumise aeg on nõutav avalike tehingute jaoks.",
+        deliveryAddressRequired: "Tarne aadress on nõutav.",
+        paymentDeadlineRequired: "Makse tähtaeg on nõutav.",
+        transactionAmountExceedsLimit: "Tehingu summa ületab teie limiiti. Maksimaalne lubatud: €{maxAmount}",
+        notAuthorizedToConfirm: "Teil pole õigust seda tehingut kinnitada.",
+        
+        // Chat messages
+        cannotSendMessagesToClosed: "Suletud tehingutele ei saa sõnumeid saata",
+        cannotSendFilesToClosed: "Suletud tehingutele ei saa faile saata",
+        cannotChatOnClosed: "Suletud tehingutel ei saa vestelda",
+        
+        // Dispute messages
+        unauthorizedDisputeAccess: "Teil pole õigust selle tehingu jaoks vaidlust avada.",
+        disputeAlreadyExists: "Selle tehingu jaoks on juba olemas vaidlus.",
+        disputeOpenedSuccessfully: "Vaidlus avatud edukalt.",
+        disputeCancelledSuccessfully: "Vaidlus tühistatud edukalt.",
+        noDisputeFound: "Selle tehingu jaoks ei leitud vaidlust.",
+        onlyDisputeOpenerCanCancel: "Ainult vaidluse avaja saab selle tühistada.",
+        onlyOpenDisputesCanBeCancelled: "Ainult avatud vaidlused saab tühistada.",
+        unauthorizedDisputeChat: "Lubamatu juurdepääs vaidluse vestlusele.",
+        disputeMessageError: "Sõnumi saatmisel tekkis viga.",
+        disputeFileError: "Failide saatmisel tekkis viga.",
+        unauthorizedDisputeMessages: "Teil pole õigust vaadata selle tehingu vaidluse sõnumeid.",
+        disputeError: "Vaidluse avamisel tekkis viga.",
+        disputeCancelError: "Vaidluse tühistamisel tekkis viga.",
+        
+        // Support messages
+        supportTicketCreated: "Toetuse pilet loodud edukalt",
+        
+        // Wallet messages
+        depositSuccessful: "Sissemakse edukas!",
+        withdrawalSubmitted: "Väljamakse taotlus esitatud edukalt!",
+        pinRequiredForWithdrawal: "Väljamaksete jaoks on vajalik PIN-kood. Palun seadistage kõigepealt oma PIN-kood.",
+        invalidBankAccount: "Valitud panga konto on kehtetu",
+        insufficientBalanceForWithdrawal: "Ebapiisav saldo väljamakseks",
+        invoiceCreatedAndSent: "Arve loodud ja saadetud edukalt",
+        invoiceCreatedEmailFailed: "Arve loodud edukalt, kuid e-posti kohaletoimetamine ebaõnnestus",
+        invoiceCreationFailed: "Arve loomine ebaõnnestus. Palun proovige uuesti.",
+        biometricVerification: "biomeetriline verifitseerimine",
+        addressVerification: "aadressi verifitseerimine",
+        withdrawalRequiresVerificationSingle: "Väljamakse nõuab kõrgemat verifitseerimise taset. Palun lõpeta oma {requirement} väljamaksete kasutamiseks.",
+        withdrawalRequiresVerificationMultiple: "Väljamakse nõuab kõrgemat verifitseerimise taset. Palun lõpeta oma {requirements} väljamaksete kasutamiseks.",
+        withdrawalRequiresUpgrade: "Väljamakse nõuab kõrgemat verifitseerimise taset. Palun uuenda oma kontot väljamaksete tegemiseks.",
+        
+        // General messages
+        validationFailed: "Kinnitamine ebaõnnestus",
+        errorOccurred: "Tekkis viga. Palun proovige uuesti.",
+        success: "Edukas",
+        error: "Viga",
+        unauthorized: "Lubamatu",
+        forbidden: "Keelatud",
+        notFound: "Ei leitud",
+        serverError: "Sisemine serveri viga"
     }
 };

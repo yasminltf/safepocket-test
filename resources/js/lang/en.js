@@ -3101,5 +3101,79 @@ export default {
         viewDetails: "View Details",
         viewService: "View Service",
         startService: "Start Service"
+    },
+    messages: {
+        // Transaction messages
+        transactionCreated: "Transaction created successfully",
+        transactionUpdated: "Transaction updated successfully",
+        transactionNotFound: "Transaction not found",
+        unauthorizedTransaction: "Unauthorized access to transaction",
+        transactionNotEditable: "Transaction is not in an editable state",
+        transactionNotPayable: "Transaction is not in a payable state",
+        onlyBuyerCanPay: "Only the buyer can make payment for this transaction.",
+        onlyBuyerCanCreateInvoice: "Only the buyer can create payment invoice for this transaction.",
+        paymentAmountMismatch: "Payment amount does not match expected total.",
+        insufficientWalletBalance: "Insufficient wallet balance.",
+        paymentProcessed: "Payment processed successfully.",
+        paymentInitiated: "Payment initiated successfully",
+        paymentFailed: "Failed to initiate payment. Please try again.",
+        paymentError: "An error occurred while processing the payment.",
+        maxTransactionsReached: "You have reached your maximum number of open transactions ({maxTransactions}). You currently have {currentCount} open transactions. Please complete existing transactions first.",
+        maxTransactionsReachedConfirm: "You have reached your maximum number of open transactions ({maxTransactions}). Please complete existing transactions first.",
+        notEligibleForTransactions: "You are not eligible to create transactions. Please complete your profile and verification requirements first.",
+        timeToConfirmRequired: "Time to confirm is required for private transactions.",
+        timeToJoinRequired: "Time to join is required for public transactions.",
+        deliveryAddressRequired: "Delivery address is required.",
+        paymentDeadlineRequired: "Payment deadline is required.",
+        transactionAmountExceedsLimit: "Transaction amount exceeds your limit. Maximum allowed: €{maxAmount}",
+        notAuthorizedToConfirm: "You are not authorized to confirm this transaction.",
+        
+        // Chat messages
+        cannotSendMessagesToClosed: "Cannot send messages to closed transactions",
+        cannotSendFilesToClosed: "Cannot send files to closed transactions",
+        cannotChatOnClosed: "Cannot chat on closed transactions",
+        
+        // Dispute messages
+        unauthorizedDisputeAccess: "You are not authorized to open a dispute for this transaction.",
+        disputeAlreadyExists: "A dispute already exists for this transaction.",
+        disputeOpenedSuccessfully: "Dispute opened successfully.",
+        disputeCancelledSuccessfully: "Dispute cancelled successfully.",
+        noDisputeFound: "No dispute found for this transaction.",
+        onlyDisputeOpenerCanCancel: "Only the person who opened the dispute can cancel it.",
+        onlyOpenDisputesCanBeCancelled: "Only open disputes can be cancelled.",
+        unauthorizedDisputeChat: "Unauthorized access to dispute chat.",
+        disputeMessageError: "An error occurred while sending the message.",
+        disputeFileError: "An error occurred while sending the files.",
+        unauthorizedDisputeMessages: "You are not authorized to view dispute messages for this transaction.",
+        disputeError: "An error occurred while opening the dispute.",
+        disputeCancelError: "An error occurred while cancelling the dispute.",
+        
+        // Support messages
+        supportTicketCreated: "Support ticket created successfully",
+        
+        // Wallet messages
+        depositSuccessful: "Deposit successful!",
+        withdrawalSubmitted: "Withdrawal request submitted successfully!",
+        pinRequiredForWithdrawal: "PIN code is required for withdrawals. Please set up your PIN code first.",
+        invalidBankAccount: "Invalid bank account selected",
+        insufficientBalanceForWithdrawal: "Insufficient balance for withdrawal",
+        invoiceCreatedAndSent: "Invoice created and sent successfully",
+        invoiceCreatedEmailFailed: "Invoice created successfully but email delivery failed",
+        invoiceCreationFailed: "Failed to create invoice. Please try again.",
+        biometricVerification: "biometric verification",
+        addressVerification: "address verification",
+        withdrawalRequiresVerificationSingle: "Withdrawal requires advanced verification level. Please complete your {requirement} to access withdrawals.",
+        withdrawalRequiresVerificationMultiple: "Withdrawal requires advanced verification level. Please complete your {requirements} to access withdrawals.",
+        withdrawalRequiresUpgrade: "Withdrawal requires advanced verification level. Please upgrade your account to withdraw funds.",
+        
+        // General messages
+        validationFailed: "Validation failed",
+        errorOccurred: "An error occurred. Please try again.",
+        success: "Success",
+        error: "Error",
+        unauthorized: "Unauthorized",
+        forbidden: "Forbidden",
+        notFound: "Not found",
+        serverError: "Internal server error"
     }
 };

@@ -2735,5 +2735,79 @@ export default {
         viewDetails: "Просмотреть детали",
         viewService: "Просмотреть услугу",
         startService: "Начать услугу"
+    },
+    messages: {
+        // Transaction messages
+        transactionCreated: "Транзакция создана успешно",
+        transactionUpdated: "Транзакция обновлена успешно",
+        transactionNotFound: "Транзакция не найдена",
+        unauthorizedTransaction: "Неавторизованный доступ к транзакции",
+        transactionNotEditable: "Транзакция не находится в редактируемом состоянии",
+        transactionNotPayable: "Транзакция не находится в состоянии для оплаты",
+        onlyBuyerCanPay: "Только покупатель может произвести оплату за эту транзакцию.",
+        onlyBuyerCanCreateInvoice: "Только покупатель может создать счет для этой транзакции.",
+        paymentAmountMismatch: "Сумма платежа не соответствует ожидаемой общей сумме.",
+        insufficientWalletBalance: "Недостаточно средств в кошельке.",
+        paymentProcessed: "Платеж обработан успешно.",
+        paymentInitiated: "Платеж инициирован успешно",
+        paymentFailed: "Не удалось инициировать платеж. Пожалуйста, попробуйте снова.",
+        paymentError: "Произошла ошибка при обработке платежа.",
+        maxTransactionsReached: "Вы достигли максимального количества открытых транзакций ({maxTransactions}). У вас сейчас {currentCount} открытых транзакций. Пожалуйста, сначала завершите существующие транзакции.",
+        maxTransactionsReachedConfirm: "Вы достигли максимального количества открытых транзакций ({maxTransactions}). Пожалуйста, сначала завершите существующие транзакции.",
+        notEligibleForTransactions: "Вы не имеете права создавать транзакции. Пожалуйста, сначала заполните свой профиль и требования верификации.",
+        timeToConfirmRequired: "Время подтверждения требуется для частных транзакций.",
+        timeToJoinRequired: "Время присоединения требуется для публичных транзакций.",
+        deliveryAddressRequired: "Адрес доставки обязателен.",
+        paymentDeadlineRequired: "Срок платежа обязателен.",
+        transactionAmountExceedsLimit: "Сумма транзакции превышает ваш лимит. Максимально разрешено: €{maxAmount}",
+        notAuthorizedToConfirm: "Вы не авторизованы для подтверждения этой транзакции.",
+        
+        // Chat messages
+        cannotSendMessagesToClosed: "Нельзя отправлять сообщения в закрытые транзакции",
+        cannotSendFilesToClosed: "Нельзя отправлять файлы в закрытые транзакции",
+        cannotChatOnClosed: "Нельзя общаться в закрытых транзакциях",
+        
+        // Dispute messages
+        unauthorizedDisputeAccess: "Вы не авторизованы для открытия спора по этой транзакции.",
+        disputeAlreadyExists: "Спор уже существует для этой транзакции.",
+        disputeOpenedSuccessfully: "Спор открыт успешно.",
+        disputeCancelledSuccessfully: "Спор отменен успешно.",
+        noDisputeFound: "Спор не найден для этой транзакции.",
+        onlyDisputeOpenerCanCancel: "Только тот, кто открыл спор, может его отменить.",
+        onlyOpenDisputesCanBeCancelled: "Только открытые споры могут быть отменены.",
+        unauthorizedDisputeChat: "Неавторизованный доступ к чату спора.",
+        disputeMessageError: "Произошла ошибка при отправке сообщения.",
+        disputeFileError: "Произошла ошибка при отправке файлов.",
+        unauthorizedDisputeMessages: "Вы не авторизованы для просмотра сообщений спора по этой транзакции.",
+        disputeError: "Произошла ошибка при открытии спора.",
+        disputeCancelError: "Произошла ошибка при отмене спора.",
+        
+        // Support messages
+        supportTicketCreated: "Тикет поддержки создан успешно",
+        
+        // Wallet messages
+        depositSuccessful: "Депозит успешен!",
+        withdrawalSubmitted: "Запрос на вывод средств подан успешно!",
+        pinRequiredForWithdrawal: "PIN-код требуется для вывода средств. Пожалуйста, сначала настройте свой PIN-код.",
+        invalidBankAccount: "Выбранный банковский счет недействителен",
+        insufficientBalanceForWithdrawal: "Недостаточно средств для вывода",
+        invoiceCreatedAndSent: "Счет создан и отправлен успешно",
+        invoiceCreatedEmailFailed: "Счет создан успешно, но доставка по электронной почте не удалась",
+        invoiceCreationFailed: "Не удалось создать счет. Пожалуйста, попробуйте снова.",
+        biometricVerification: "биометрическая верификация",
+        addressVerification: "верификация адреса",
+        withdrawalRequiresVerificationSingle: "Вывод средств требует продвинутого уровня верификации. Пожалуйста, завершите вашу {requirement} для доступа к выводу средств.",
+        withdrawalRequiresVerificationMultiple: "Вывод средств требует продвинутого уровня верификации. Пожалуйста, завершите ваши {requirements} для доступа к выводу средств.",
+        withdrawalRequiresUpgrade: "Вывод средств требует продвинутого уровня верификации. Пожалуйста, обновите свой аккаунт для вывода средств.",
+        
+        // General messages
+        validationFailed: "Валидация не удалась",
+        errorOccurred: "Произошла ошибка. Пожалуйста, попробуйте снова.",
+        success: "Успех",
+        error: "Ошибка",
+        unauthorized: "Неавторизован",
+        forbidden: "Запрещено",
+        notFound: "Не найдено",
+        serverError: "Внутренняя ошибка сервера"
     }
 };

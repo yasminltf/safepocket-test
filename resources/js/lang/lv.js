@@ -2711,5 +2711,79 @@ export default {
         viewDetails: "Skatīt detaļas",
         viewService: "Skatīt pakalpojumu",
         startService: "Sākt pakalpojumu"
+    },
+    messages: {
+        // Transaction messages
+        transactionCreated: "Darījums izveidots veiksmīgi",
+        transactionUpdated: "Darījums atjaunots veiksmīgi",
+        transactionNotFound: "Darījums nav atrasts",
+        unauthorizedTransaction: "Neautorizēta piekļuve darījumam",
+        transactionNotEditable: "Darījums nav rediģējamā stāvoklī",
+        transactionNotPayable: "Darījums nav maksājuma stāvoklī",
+        onlyBuyerCanPay: "Tikai pircējs var veikt maksājumu par šo darījumu.",
+        onlyBuyerCanCreateInvoice: "Tikai pircējs var izveidot rēķinu šim darījumam.",
+        paymentAmountMismatch: "Maksājuma summa neatbilst paredzētajai kopējai summai.",
+        insufficientWalletBalance: "Nepietiekams makšķerēšanas atlikums.",
+        paymentProcessed: "Maksājums apstrādāts veiksmīgi.",
+        paymentInitiated: "Maksājums iniciēts veiksmīgi",
+        paymentFailed: "Neizdevās iniciēt maksājumu. Lūdzu, mēģiniet vēlreiz.",
+        paymentError: "Maksājuma apstrādē radās kļūda.",
+        maxTransactionsReached: "Jūs esat sasniedzis maksimālo atvērto darījumu skaitu ({maxTransactions}). Jums pašlaik ir {currentCount} atvērti darījumi. Lūdzu, vispirms pabeidziet esošos darījumus.",
+        maxTransactionsReachedConfirm: "Jūs esat sasniedzis maksimālo atvērto darījumu skaitu ({maxTransactions}). Lūdzu, vispirms pabeidziet esošos darījumus.",
+        notEligibleForTransactions: "Jums nav tiesību izveidot darījumus. Lūdzu, vispirms aizpildiet savu profilu un verifikācijas prasības.",
+        timeToConfirmRequired: "Apstiprināšanas laiks ir nepieciešams privātiem darījumiem.",
+        timeToJoinRequired: "Pievienošanās laiks ir nepieciešams publiskiem darījumiem.",
+        deliveryAddressRequired: "Piegādes adrese ir obligāta.",
+        paymentDeadlineRequired: "Maksājuma termiņš ir obligāts.",
+        transactionAmountExceedsLimit: "Darījuma summa pārsniedz jūsu limitu. Maksimāli atļauts: €{maxAmount}",
+        notAuthorizedToConfirm: "Jums nav tiesību apstiprināt šo darījumu.",
+        
+        // Chat messages
+        cannotSendMessagesToClosed: "Nevar sūtīt ziņojumus slēgtiem darījumiem",
+        cannotSendFilesToClosed: "Nevar sūtīt failus slēgtiem darījumiem",
+        cannotChatOnClosed: "Nevar sarunāties slēgtos darījumos",
+        
+        // Dispute messages
+        unauthorizedDisputeAccess: "Jums nav tiesību atvērt strīdu par šo darījumu.",
+        disputeAlreadyExists: "Šim darījumam jau eksistē strīds.",
+        disputeOpenedSuccessfully: "Strīds atvērts veiksmīgi.",
+        disputeCancelledSuccessfully: "Strīds atcelts veiksmīgi.",
+        noDisputeFound: "Šim darījumam nav atrasts strīds.",
+        onlyDisputeOpenerCanCancel: "Tikai tas, kurš atvēra strīdu, var to atcelt.",
+        onlyOpenDisputesCanBeCancelled: "Tikai atvērtus strīdus var atcelt.",
+        unauthorizedDisputeChat: "Neautorizēta piekļuve strīda sarunai.",
+        disputeMessageError: "Ziņojuma sūtīšanā radās kļūda.",
+        disputeFileError: "Failu sūtīšanā radās kļūda.",
+        unauthorizedDisputeMessages: "Jums nav tiesību skatīt šī darījuma strīda ziņojumus.",
+        disputeError: "Strīda atvēršanā radās kļūda.",
+        disputeCancelError: "Strīda atcelšanā radās kļūda.",
+        
+        // Support messages
+        supportTicketCreated: "Atbalsta biļete izveidota veiksmīgi",
+        
+        // Wallet messages
+        depositSuccessful: "Iemaksa veiksmīga!",
+        withdrawalSubmitted: "Izņemšanas pieprasījums iesniegts veiksmīgi!",
+        pinRequiredForWithdrawal: "PIN kods ir nepieciešams izņemšanai. Lūdzu, vispirms iestatiet savu PIN kodu.",
+        invalidBankAccount: "Izvēlētais bankas konts ir nederīgs",
+        insufficientBalanceForWithdrawal: "Nepietiekams atlikums izņemšanai",
+        invoiceCreatedAndSent: "Rēķins izveidots un nosūtīts veiksmīgi",
+        invoiceCreatedEmailFailed: "Rēķins izveidots veiksmīgi, bet e-pasta piegāde neizdevās",
+        invoiceCreationFailed: "Neizdevās izveidot rēķinu. Lūdzu, mēģiniet vēlreiz.",
+        biometricVerification: "biometriskā verifikācija",
+        addressVerification: "adreses verifikācija",
+        withdrawalRequiresVerificationSingle: "Izņemšana prasa augstāku verifikācijas līmeni. Lūdzu, pabeidziet savu {requirement}, lai piekļūtu izņemšanai.",
+        withdrawalRequiresVerificationMultiple: "Izņemšana prasa augstāku verifikācijas līmeni. Lūdzu, pabeidziet savas {requirements}, lai piekļūtu izņemšanai.",
+        withdrawalRequiresUpgrade: "Izņemšana prasa augstāku verifikācijas līmeni. Lūdzu, jauniniet savu kontu izņemšanai.",
+        
+        // General messages
+        validationFailed: "Validācija neizdevās",
+        errorOccurred: "Radās kļūda. Lūdzu, mēģiniet vēlreiz.",
+        success: "Veiksmīgi",
+        error: "Kļūda",
+        unauthorized: "Neautorizēts",
+        forbidden: "Aizliegts",
+        notFound: "Nav atrasts",
+        serverError: "Iekšēja servera kļūda"
     }
 };
