@@ -3015,6 +3015,16 @@ export default {
             title: "Withdrawal Rejected",
             message: "Your withdrawal request for €{amount} has been rejected. The amount has been refunded to your wallet."
         },
+        
+        // Invoice messages
+        invoicePaymentConfirmed: {
+            title: "Payment Confirmed",
+            message: "Your invoice payment of €{amount} has been confirmed and credited to your wallet."
+        },
+        invoicePaymentDenied: {
+            title: "Payment Denied",
+            message: "Your invoice payment of €{amount} has been denied. Please contact support if you have any questions."
+        },
         transactionConfirmed: {
             title: "Transaction Confirmed",
             messageBuyer: "{confirmerName} has confirmed the transaction. Please make the payment to proceed.",

@@ -15,13 +15,14 @@ class WithdrawalRequestMail extends Mailable
     use Queueable, SerializesModels;
 
     public $withdrawal;
-
+    public $locale;
     /**
      * Create a new message instance.
      */
     public function __construct(WalletTransaction $withdrawal)
     {
         $this->withdrawal = $withdrawal;
+        $this->locale = $withdrawal->user->locale;
     }
 
     /**
@@ -44,6 +45,7 @@ class WithdrawalRequestMail extends Mailable
             with: [
                 'user' => $this->withdrawal->user,
                 'withdrawal' => $this->withdrawal,
+                'locale' => $this->locale,
             ],
         );
     }

@@ -15,6 +15,7 @@ class WithdrawalApprovedMail extends Mailable
     use Queueable, SerializesModels;
 
     public $withdrawal;
+    public $locale;
 
     /**
      * Create a new message instance.
@@ -22,6 +23,7 @@ class WithdrawalApprovedMail extends Mailable
     public function __construct(WalletTransaction $withdrawal)
     {
         $this->withdrawal = $withdrawal;
+        $this->locale = $withdrawal->user->locale;
     }
 
     /**
@@ -44,6 +46,7 @@ class WithdrawalApprovedMail extends Mailable
             with: [
                 'user' => $this->withdrawal->user,
                 'withdrawal' => $this->withdrawal,
+                'locale' => $this->locale,
             ],
         );
     }

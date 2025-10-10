@@ -2625,6 +2625,16 @@ export default {
             title: "Izņemšana noraidīta",
             message: "Jūsu izņemšanas pieprasījums €{amount} apmērā ir noraidīts. Summa ir atgriezta jūsu makšķerēšanā."
         },
+        
+        // Invoice messages
+        invoicePaymentConfirmed: {
+            title: "Maksājums apstiprināts",
+            message: "Jūsu rēķina maksājums €{amount} apmērā ir apstiprināts un kredītēts jūsu makšķerēšanā."
+        },
+        invoicePaymentDenied: {
+            title: "Maksājums noraidīts",
+            message: "Jūsu rēķina maksājums €{amount} apmērā ir noraidīts. Lūdzu, sazinieties ar atbalstu, ja jums ir jautājumi."
+        },
         transactionConfirmed: {
             title: "Darījums apstiprināts",
             messageBuyer: "{confirmerName} ir apstiprinājis darījumu. Lūdzu, veiciet maksājumu, lai turpinātu.",

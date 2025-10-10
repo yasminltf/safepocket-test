@@ -2684,6 +2684,16 @@ export default {
             title: "Väljamakse tagasi lükatud",
             message: "Teie väljamakse taotlus €{amount} eest on tagasi lükatud. Summa on tagastatud teie rahakotti."
         },
+        
+        // Invoice messages
+        invoicePaymentConfirmed: {
+            title: "Maksmine kinnitatud",
+            message: "Teie arve maksmine €{amount} eest on kinnitatud ja krediteeritud teie rahakotti."
+        },
+        invoicePaymentDenied: {
+            title: "Maksmine keeldutud",
+            message: "Teie arve maksmine €{amount} eest on keeldutud. Palun võtke ühendust tugiteenindusega, kui teil on küsimusi."
+        },
         transactionConfirmed: {
             title: "Tehing kinnitatud",
             messageBuyer: "{confirmerName} on tehingu kinnitanud. Palun tehke makse jätkamiseks.",

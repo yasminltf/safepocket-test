@@ -1091,6 +1091,70 @@ trait NotificationService
     }
 
     /**
+     * Create an invoice payment confirmed notification
+     */
+    public function createInvoicePaymentConfirmedNotification(User $user, $invoice): Notification
+    {
+        return $this->createNotification($user, [
+            'type' => Notification::TYPE_WALLET_CREDIT,
+            'title' => $this->getNotificationTranslation($user, 'invoicePaymentConfirmed.title'),
+            'message' => $this->getNotificationTranslation($user, 'invoicePaymentConfirmed.message', [
+                'amount' => number_format($invoice->amount, 2)
+            ]),
+            'icon' => 'tick-circle',
+            'target_link' => route('wallet.index'),
+            'action_buttons' => [
+                [
+                    'text' => $this->getNotificationTranslation($user, 'actionButtons.viewWallet'),
+                    'action' => 'navigate',
+                    'route' => 'wallet.index',
+                    'params' => [],
+                    'style' => 'primary',
+                    'icon' => 'wallet'
+                ]
+            ],
+            'metadata' => [
+                'invoice_id' => $invoice->id,
+                'invoice_number' => $invoice->invoice_number,
+                'amount' => $invoice->amount,
+                'payment_method' => 'invoice',
+            ]
+        ]);
+    }
+
+    /**
+     * Create an invoice payment denied notification
+     */
+    public function createInvoicePaymentDeniedNotification(User $user, $invoice): Notification
+    {
+        return $this->createNotification($user, [
+            'type' => 'invoice_payment_denied',
+            'title' => $this->getNotificationTranslation($user, 'invoicePaymentDenied.title'),
+            'message' => $this->getNotificationTranslation($user, 'invoicePaymentDenied.message', [
+                'amount' => number_format($invoice->amount, 2)
+            ]),
+            'icon' => 'close-circle',
+            'target_link' => route('wallet.index'),
+            'action_buttons' => [
+                [
+                    'text' => $this->getNotificationTranslation($user, 'actionButtons.viewWallet'),
+                    'action' => 'navigate',
+                    'route' => 'wallet.index',
+                    'params' => [],
+                    'style' => 'primary',
+                    'icon' => 'wallet'
+                ]
+            ],
+            'metadata' => [
+                'invoice_id' => $invoice->id,
+                'invoice_number' => $invoice->invoice_number,
+                'amount' => $invoice->amount,
+                'status' => 'cancelled',
+            ]
+        ]);
+    }
+
+    /**
      * Create a support ticket reply notification
      */
     public function createSupportTicketReplyNotification(User $user, \App\Models\SupportTicket $ticket, $message, $adminName): Notification

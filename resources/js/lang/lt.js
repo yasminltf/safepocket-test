@@ -2626,6 +2626,16 @@ export default {
             title: "Pinigų išėmimas atmestas",
             message: "Jūsų pinigų išėmimo užklausa €{amount} suma atmesta. Suma grąžinta į jūsų piniginę."
         },
+        
+        // Invoice messages
+        invoicePaymentConfirmed: {
+            title: "Mokėjimas patvirtintas",
+            message: "Jūsų sąskaitos mokėjimas €{amount} suma patvirtintas ir kredituotas į jūsų piniginę."
+        },
+        invoicePaymentDenied: {
+            title: "Mokėjimas atmestas",
+            message: "Jūsų sąskaitos mokėjimas €{amount} suma atmestas. Prašome susisiekti su palaikymu, jei turite klausimų."
+        },
         transactionConfirmed: {
             title: "Sandoris patvirtintas",
             messageBuyer: "{confirmerName} patvirtino sandorį. Prašome atlikti mokėjimą, kad tęstumėte.",

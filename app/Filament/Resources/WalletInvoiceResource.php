@@ -212,22 +212,7 @@ class WalletInvoiceResource extends Resource
                                     use NotificationService;
                                 };
 
-                                $notificationService->createCustomNotification(
-                                    $record->user,
-                                    [
-                                        'type' => \App\Models\Notification::TYPE_WALLET_CREDIT,
-                                        'title' => 'Payment Confirmed',
-                                        'message' => 'Your invoice payment of €' . number_format($record->amount, 2) . ' has been confirmed and credited to your wallet.',
-                                        'icon' => 'tick-circle',
-                                        'target_link' => route('wallet.index'),
-                                        'metadata' => [
-                                            'invoice_id' => $record->id,
-                                            'invoice_number' => $record->invoice_number,
-                                            'amount' => $record->amount,
-                                            'payment_method' => 'invoice',
-                                        ]
-                                    ]
-                                );
+                                $notificationService->createInvoicePaymentConfirmedNotification($record->user, $record);
 
                                 Notification::make()
                                     ->title('Payment Confirmed')
@@ -260,22 +245,7 @@ class WalletInvoiceResource extends Resource
                                 use NotificationService;
                             };
 
-                            $notificationService->createCustomNotification(
-                                $record->user,
-                                [
-                                    'type' => 'invoice_payment_denied',
-                                    'title' => 'Payment Denied',
-                                    'message' => 'Your invoice payment of €' . number_format($record->amount, 2) . ' has been denied. Please contact support if you have any questions.',
-                                    'icon' => 'close-circle',
-                                    'target_link' => route('wallet.index'),
-                                    'metadata' => [
-                                        'invoice_id' => $record->id,
-                                        'invoice_number' => $record->invoice_number,
-                                        'amount' => $record->amount,
-                                        'status' => 'cancelled',
-                                    ]
-                                ]
-                            );
+                            $notificationService->createInvoicePaymentDeniedNotification($record->user, $record);
                             
                             Notification::make()
                                 ->title('Payment Denied')
@@ -366,22 +336,7 @@ class WalletInvoiceResource extends Resource
                                         $record->user->increment('balance', $record->amount);
 
                                         // Send notification to user
-                                        $notificationService->createCustomNotification(
-                                            $record->user,
-                                            [
-                                                'type' => \App\Models\Notification::TYPE_WALLET_CREDIT,
-                                                'title' => 'Payment Confirmed',
-                                                'message' => 'Your invoice payment of €' . number_format($record->amount, 2) . ' has been confirmed and credited to your wallet.',
-                                                'icon' => 'tick-circle',
-                                                'target_link' => route('wallet.index'),
-                                                'metadata' => [
-                                                    'invoice_id' => $record->id,
-                                                    'invoice_number' => $record->invoice_number,
-                                                    'amount' => $record->amount,
-                                                    'payment_method' => 'invoice',
-                                                ]
-                                            ]
-                                        );
+                                        $notificationService->createInvoicePaymentConfirmedNotification($record->user, $record);
 
                                         $count++;
                                     } catch (\Exception $e) {
@@ -416,22 +371,7 @@ class WalletInvoiceResource extends Resource
                                         $record->update(['status' => 'cancelled']);
                                         
                                         // Send notification to user
-                                        $notificationService->createCustomNotification(
-                                            $record->user,
-                                            [
-                                                'type' => 'invoice_payment_denied',
-                                                'title' => 'Payment Denied',
-                                                'message' => 'Your invoice payment of €' . number_format($record->amount, 2) . ' has been denied. Please contact support if you have any questions.',
-                                                'icon' => 'close-circle',
-                                                'target_link' => route('wallet.index'),
-                                                'metadata' => [
-                                                    'invoice_id' => $record->id,
-                                                    'invoice_number' => $record->invoice_number,
-                                                    'amount' => $record->amount,
-                                                    'status' => 'cancelled',
-                                                ]
-                                            ]
-                                        );
+                                        $notificationService->createInvoicePaymentDeniedNotification($record->user, $record);
                                         
                                         $count++;
                                     } catch (\Exception $e) {

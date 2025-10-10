@@ -16,6 +16,7 @@ class WithdrawalRejectedMail extends Mailable
 
     public $withdrawal;
     public $rejectionReason;
+    public $locale;
 
     /**
      * Create a new message instance.
@@ -24,6 +25,7 @@ class WithdrawalRejectedMail extends Mailable
     {
         $this->withdrawal = $withdrawal;
         $this->rejectionReason = $rejectionReason;
+        $this->locale = $withdrawal->user->locale;
     }
 
     /**
@@ -47,6 +49,7 @@ class WithdrawalRejectedMail extends Mailable
                 'user' => $this->withdrawal->user,
                 'withdrawal' => $this->withdrawal,
                 'rejectionReason' => $this->rejectionReason,
+                'locale' => $this->locale,
             ],
         );
     }
