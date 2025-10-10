@@ -2694,6 +2694,25 @@ export default {
             title: "Maksmine keeldutud",
             message: "Teie arve maksmine €{amount} eest on keeldutud. Palun võtke ühendust tugiteenindusega, kui teil on küsimusi."
         },
+        
+        // Verification messages
+        verificationApproved: {
+            title: "Kinnitamine heaks kiidetud",
+            message: "Teie kinnitamine on heaks kiidetud! Teie kasutaja tase on tõstetud tasemele {levelName}."
+        },
+        verificationRejected: {
+            title: "Kinnitamine tagasi lükatud",
+            message: "Teie kinnitamine on tagasi lükatud. Saate proovida uuesti, külastades oma kinnitamise lehte.",
+            messageWithReason: "Teie kinnitamine on tagasi lükatud. Põhjus: {reason}. Saate proovida uuesti, külastades oma kinnitamise lehte."
+        },
+        addressVerificationApproved: {
+            title: "Aadressi kinnitamine heaks kiidetud",
+            message: "Teie aadressi kinnitamine on heaks kiidetud! See võib avada uusi funktsioone ja suurendada teie tehingute limiite."
+        },
+        addressVerificationRejected: {
+            title: "Aadressi kinnitamine tagasi lükatud",
+            message: "Teie aadressi kinnitamine on tagasi lükatud. Palun vaadake tagasisidet üle ja esitage uuesti õige teabega."
+        },
         transactionConfirmed: {
             title: "Tehing kinnitatud",
             messageBuyer: "{confirmerName} on tehingu kinnitanud. Palun tehke makse jätkamiseks.",
@@ -2796,6 +2815,8 @@ export default {
         viewDetails: "Vaata üksikasju",
         viewService: "Vaata teenust",
         viewTicket: "Vaata piletit",
+        viewProfile: "Vaata profiili",
+        tryAgain: "Proovi uuesti",
         startService: "Alusta teenust"
     },
     messages: {

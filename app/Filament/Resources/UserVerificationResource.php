@@ -1005,27 +1005,7 @@ class UserVerificationResource extends Resource
                     $record->updateUserLevel();
                     $newLevel = $record->user->fresh()->user_level;
                     
-                    $record->createCustomNotification($record->user, [
-                        'type' => 'address_verification_approved',
-                        'title' => 'Address Verification Approved',
-                        'message' => 'Your address verification has been approved! This may unlock new features and increase your transaction limits.',
-                        'icon' => 'tick-circle',
-                        'action_buttons' => [
-                            [
-                                'text' => 'View Profile',
-                                'action' => 'navigate',
-                                'route' => 'profile.level',
-                                'style' => 'primary'
-                            ]
-                        ],
-                        'metadata' => [
-                            'verification_type' => 'address',
-                            'old_level' => $oldLevel,
-                            'new_level' => $newLevel,
-                            'approved_at' => now()->toISOString(),
-                            'admin_id' => \Illuminate\Support\Facades\Auth::id()
-                        ]
-                    ]);
+                    $record->createAddressVerificationApprovedNotification($record->user, $record, $oldLevel, $newLevel);
                     
                     \Filament\Notifications\Notification::make()
                         ->title('Address verification approved successfully')
@@ -1063,26 +1043,7 @@ class UserVerificationResource extends Resource
                     
                     $record->updateUserLevel();
                     
-                    $record->createCustomNotification($record->user, [
-                        'type' => 'address_verification_rejected',
-                        'title' => 'Address Verification Rejected',
-                        'message' => 'Your address verification has been rejected. Please review the feedback and resubmit with correct information.',
-                        'icon' => 'close-circle',
-                        'action_buttons' => [
-                            [
-                                'text' => 'View Profile',
-                                'action' => 'navigate',
-                                'route' => 'profile.level',
-                                'style' => 'secondary'
-                            ]
-                        ],
-                        'metadata' => [
-                            'verification_type' => 'address',
-                            'rejection_reason' => $data['rejection_reason'],
-                            'rejected_at' => now()->toISOString(),
-                            'admin_id' => \Illuminate\Support\Facades\Auth::id()
-                        ]
-                    ]);
+                    $record->createAddressVerificationRejectedNotification($record->user, $record, $data['rejection_reason']);
                     
                     \Filament\Notifications\Notification::make()
                         ->title('Address verification rejected successfully')

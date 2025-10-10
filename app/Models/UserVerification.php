@@ -160,38 +160,7 @@ class UserVerification extends Model
      */
     public function sendVerificationApprovedNotification()
     {
-        $user = $this->user;
-        $newLevel = $user->calculateUserLevel();
-        
-        // Get user-friendly level name
-        $levelName = match($newLevel) {
-            'starter' => 'Starter',
-            'intermediate' => 'Intermediate',
-            'advanced' => 'Advanced',
-            'trusted_merchant' => 'Trusted Merchant',
-            default => 'Starter'
-        };
-        
-        $this->createCustomNotification($user, [
-            'type' => 'verification_approved',
-            'title' => 'Verification Approved',
-            'message' => "Your verification has been approved! Your user level has been upgraded to {$levelName}.",
-            'icon' => 'tick-circle',
-            'action_buttons' => [
-                [
-                    'text' => 'View Profile',
-                    'action' => 'navigate',
-                    'route' => 'profile.index',
-                    'style' => 'primary'
-                ]
-            ],
-            'metadata' => [
-                'verification_id' => $this->id,
-                'new_user_level' => $newLevel,
-                'verification_method' => $this->verification_method,
-                'approved_at' => now()->toISOString()
-            ]
-        ]);
+        $this->createVerificationApprovedNotification($this->user, $this);
     }
     
     /**
@@ -199,32 +168,6 @@ class UserVerification extends Model
      */
     public function sendVerificationRejectedNotification($rejectionReason = null)
     {
-        $user = $this->user;
-        
-        $message = "Your verification has been rejected.";
-        if ($rejectionReason) {
-            $message .= " Reason: " . $rejectionReason;
-        }
-        $message .= " You can try again by visiting your verification page.";
-        
-        $this->createCustomNotification($user, [
-            'type' => 'verification_rejected',
-            'title' => 'Verification Rejected',
-            'message' => $message,
-            'icon' => 'close-circle',
-            'action_buttons' => [
-                [
-                    'text' => 'Try Again',
-                    'action' => 'navigate',
-                    'route' => 'profile.verification',
-                    'style' => 'primary'
-                ]
-            ],
-            'metadata' => [
-                'verification_id' => $this->id,
-                'rejection_reason' => $rejectionReason,
-                'rejected_at' => now()->toISOString()
-            ]
-        ]);
+        $this->createVerificationRejectedNotification($this->user, $this, $rejectionReason);
     }
 } 

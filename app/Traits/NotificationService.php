@@ -1155,6 +1155,147 @@ trait NotificationService
     }
 
     /**
+     * Create a verification approved notification
+     */
+    public function createVerificationApprovedNotification(User $user, $verification): Notification
+    {
+        $newLevel = $user->calculateUserLevel();
+        
+        // Get user-friendly level name
+        $levelName = match($newLevel) {
+            'starter' => 'Starter',
+            'intermediate' => 'Intermediate',
+            'advanced' => 'Advanced',
+            'trusted_merchant' => 'Trusted Merchant',
+            default => 'Starter'
+        };
+        
+        return $this->createNotification($user, [
+            'type' => 'verification_approved',
+            'title' => $this->getNotificationTranslation($user, 'verificationApproved.title'),
+            'message' => $this->getNotificationTranslation($user, 'verificationApproved.message', [
+                'levelName' => $levelName
+            ]),
+            'icon' => 'tick-circle',
+            'target_link' => route('profile.index'),
+            'action_buttons' => [
+                [
+                    'text' => $this->getNotificationTranslation($user, 'actionButtons.viewProfile'),
+                    'action' => 'navigate',
+                    'route' => 'profile.index',
+                    'params' => [],
+                    'style' => 'primary',
+                    'icon' => 'user'
+                ]
+            ],
+            'metadata' => [
+                'verification_id' => $verification->id,
+                'new_user_level' => $newLevel,
+                'verification_method' => $verification->verification_method,
+                'approved_at' => now()->toISOString()
+            ]
+        ]);
+    }
+
+    /**
+     * Create a verification rejected notification
+     */
+    public function createVerificationRejectedNotification(User $user, $verification, $rejectionReason = null): Notification
+    {
+        $messageKey = 'verificationRejected.message';
+        $replacements = [];
+        
+        if ($rejectionReason) {
+            $messageKey = 'verificationRejected.messageWithReason';
+            $replacements['reason'] = $rejectionReason;
+        }
+        
+        return $this->createNotification($user, [
+            'type' => 'verification_rejected',
+            'title' => $this->getNotificationTranslation($user, 'verificationRejected.title'),
+            'message' => $this->getNotificationTranslation($user, $messageKey, $replacements),
+            'icon' => 'close-circle',
+            'target_link' => route('profile.verification'),
+            'action_buttons' => [
+                [
+                    'text' => $this->getNotificationTranslation($user, 'actionButtons.tryAgain'),
+                    'action' => 'navigate',
+                    'route' => 'profile.verification',
+                    'params' => [],
+                    'style' => 'primary',
+                    'icon' => 'refresh'
+                ]
+            ],
+            'metadata' => [
+                'verification_id' => $verification->id,
+                'rejection_reason' => $rejectionReason,
+                'rejected_at' => now()->toISOString()
+            ]
+        ]);
+    }
+
+    /**
+     * Create an address verification approved notification
+     */
+    public function createAddressVerificationApprovedNotification(User $user, $verification, $oldLevel, $newLevel): Notification
+    {
+        return $this->createNotification($user, [
+            'type' => 'address_verification_approved',
+            'title' => $this->getNotificationTranslation($user, 'addressVerificationApproved.title'),
+            'message' => $this->getNotificationTranslation($user, 'addressVerificationApproved.message'),
+            'icon' => 'tick-circle',
+            'target_link' => route('profile.level'),
+            'action_buttons' => [
+                [
+                    'text' => $this->getNotificationTranslation($user, 'actionButtons.viewProfile'),
+                    'action' => 'navigate',
+                    'route' => 'profile.level',
+                    'params' => [],
+                    'style' => 'primary',
+                    'icon' => 'user'
+                ]
+            ],
+            'metadata' => [
+                'verification_type' => 'address',
+                'old_level' => $oldLevel,
+                'new_level' => $newLevel,
+                'approved_at' => now()->toISOString(),
+                'admin_id' => \Illuminate\Support\Facades\Auth::id()
+            ]
+        ]);
+    }
+
+    /**
+     * Create an address verification rejected notification
+     */
+    public function createAddressVerificationRejectedNotification(User $user, $verification, $rejectionReason): Notification
+    {
+        return $this->createNotification($user, [
+            'type' => 'address_verification_rejected',
+            'title' => $this->getNotificationTranslation($user, 'addressVerificationRejected.title'),
+            'message' => $this->getNotificationTranslation($user, 'addressVerificationRejected.message'),
+            'icon' => 'close-circle',
+            'target_link' => route('profile.level'),
+            'action_buttons' => [
+                [
+                    'text' => $this->getNotificationTranslation($user, 'actionButtons.viewProfile'),
+                    'action' => 'navigate',
+                    'route' => 'profile.level',
+                    'params' => [],
+                    'style' => 'secondary',
+                    'icon' => 'user'
+                ]
+            ],
+            'metadata' => [
+                'verification_type' => 'address',
+                'rejection_reason' => $rejectionReason,
+                'rejected_at' => now()->toISOString(),
+                'admin_id' => \Illuminate\Support\Facades\Auth::id()
+            ]
+        ]);
+    }
+
+    /**
      * Create a support ticket reply notification
      */
     public function createSupportTicketReplyNotification(User $user, \App\Models\SupportTicket $ticket, $message, $adminName): Notification

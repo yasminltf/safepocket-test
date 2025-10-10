@@ -2636,6 +2636,25 @@ export default {
             title: "Mokėjimas atmestas",
             message: "Jūsų sąskaitos mokėjimas €{amount} suma atmestas. Prašome susisiekti su palaikymu, jei turite klausimų."
         },
+        
+        // Verification messages
+        verificationApproved: {
+            title: "Patvirtinimas patvirtintas",
+            message: "Jūsų patvirtinimas patvirtintas! Jūsų vartotojo lygis pakeltas iki {levelName}."
+        },
+        verificationRejected: {
+            title: "Patvirtinimas atmestas",
+            message: "Jūsų patvirtinimas atmestas. Galite bandyti dar kartą, apsilankydami savo patvirtinimo puslapyje.",
+            messageWithReason: "Jūsų patvirtinimas atmestas. Priežastis: {reason}. Galite bandyti dar kartą, apsilankydami savo patvirtinimo puslapyje."
+        },
+        addressVerificationApproved: {
+            title: "Adreso patvirtinimas patvirtintas",
+            message: "Jūsų adreso patvirtinimas patvirtintas! Tai gali atrakinti naujų funkcijų ir padidinti jūsų sandorių limitus."
+        },
+        addressVerificationRejected: {
+            title: "Adreso patvirtinimas atmestas",
+            message: "Jūsų adreso patvirtinimas atmestas. Prašome peržiūrėti atsiliepimus ir pateikti dar kartą su teisinga informacija."
+        },
         transactionConfirmed: {
             title: "Sandoris patvirtintas",
             messageBuyer: "{confirmerName} patvirtino sandorį. Prašome atlikti mokėjimą, kad tęstumėte.",
@@ -2738,6 +2757,8 @@ export default {
         viewDetails: "Peržiūrėti detales",
         viewService: "Peržiūrėti paslaugą",
         viewTicket: "Peržiūrėti bilietą",
+        viewProfile: "Peržiūrėti profilį",
+        tryAgain: "Bandyti dar kartą",
         startService: "Pradėti paslaugą"
     },
     messages: {

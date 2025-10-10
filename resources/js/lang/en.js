@@ -3025,6 +3025,25 @@ export default {
             title: "Payment Denied",
             message: "Your invoice payment of €{amount} has been denied. Please contact support if you have any questions."
         },
+        
+        // Verification messages
+        verificationApproved: {
+            title: "Verification Approved",
+            message: "Your verification has been approved! Your user level has been upgraded to {levelName}."
+        },
+        verificationRejected: {
+            title: "Verification Rejected",
+            message: "Your verification has been rejected. You can try again by visiting your verification page.",
+            messageWithReason: "Your verification has been rejected. Reason: {reason}. You can try again by visiting your verification page."
+        },
+        addressVerificationApproved: {
+            title: "Address Verification Approved",
+            message: "Your address verification has been approved! This may unlock new features and increase your transaction limits."
+        },
+        addressVerificationRejected: {
+            title: "Address Verification Rejected",
+            message: "Your address verification has been rejected. Please review the feedback and resubmit with correct information."
+        },
         transactionConfirmed: {
             title: "Transaction Confirmed",
             messageBuyer: "{confirmerName} has confirmed the transaction. Please make the payment to proceed.",
@@ -3127,6 +3146,8 @@ export default {
         viewDetails: "View Details",
         viewService: "View Service",
         viewTicket: "View Ticket",
+        viewProfile: "View Profile",
+        tryAgain: "Try Again",
         startService: "Start Service"
     },
     messages: {

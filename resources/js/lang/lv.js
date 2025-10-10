@@ -2635,6 +2635,25 @@ export default {
             title: "Maksājums noraidīts",
             message: "Jūsu rēķina maksājums €{amount} apmērā ir noraidīts. Lūdzu, sazinieties ar atbalstu, ja jums ir jautājumi."
         },
+        
+        // Verification messages
+        verificationApproved: {
+            title: "Verificēšana apstiprināta",
+            message: "Jūsu verificēšana ir apstiprināta! Jūsu lietotāja līmenis ir paaugstināts līdz {levelName}."
+        },
+        verificationRejected: {
+            title: "Verificēšana noraidīta",
+            message: "Jūsu verificēšana ir noraidīta. Jūs varat mēģināt vēlreiz, apmeklējot savu verificēšanas lapu.",
+            messageWithReason: "Jūsu verificēšana ir noraidīta. Iemesls: {reason}. Jūs varat mēģināt vēlreiz, apmeklējot savu verificēšanas lapu."
+        },
+        addressVerificationApproved: {
+            title: "Adreses verificēšana apstiprināta",
+            message: "Jūsu adreses verificēšana ir apstiprināta! Tas var atbloķēt jaunas funkcijas un palielināt jūsu darījumu ierobežojumus."
+        },
+        addressVerificationRejected: {
+            title: "Adreses verificēšana noraidīta",
+            message: "Jūsu adreses verificēšana ir noraidīta. Lūdzu, pārskatiet atsauksmes un iesniedziet vēlreiz ar pareizu informāciju."
+        },
         transactionConfirmed: {
             title: "Darījums apstiprināts",
             messageBuyer: "{confirmerName} ir apstiprinājis darījumu. Lūdzu, veiciet maksājumu, lai turpinātu.",
@@ -2737,6 +2756,8 @@ export default {
         viewDetails: "Skatīt detaļas",
         viewService: "Skatīt pakalpojumu",
         viewTicket: "Skatīt biļeti",
+        viewProfile: "Skatīt profilu",
+        tryAgain: "Mēģināt vēlreiz",
         startService: "Sākt pakalpojumu"
     },
     messages: {
