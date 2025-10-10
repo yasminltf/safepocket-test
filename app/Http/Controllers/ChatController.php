@@ -319,12 +319,6 @@ class ChatController extends Controller
     public function sendMessage(Request $request, $transactionId)
     {
         $user = Auth::user();
-
-        return response()->json([
-            'success' => false,
-            'message' => 'asdasdasd',
-            'message_id' => null
-        ], 422);
         
         $transaction = Transaction::findOrFail($transactionId);
 
