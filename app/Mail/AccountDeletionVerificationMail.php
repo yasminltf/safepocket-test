@@ -14,13 +14,17 @@ class AccountDeletionVerificationMail extends Mailable
 {
     use Queueable, SerializesModels;
 
+
+    public $locale;
     /**
      * Create a new message instance.
      */
     public function __construct(
         public User $user,
-        public string $code
-    ) {}
+        public string $code,
+    ) {
+        $this->locale = $user->locale;
+    }
 
     /**
      * Get the message envelope.
@@ -42,6 +46,7 @@ class AccountDeletionVerificationMail extends Mailable
             with: [
                 'user' => $this->user,
                 'code' => $this->code,
+                'locale' => $this->locale,
             ],
         );
     }

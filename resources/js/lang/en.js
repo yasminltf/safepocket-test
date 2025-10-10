@@ -2845,6 +2845,24 @@ export default {
             visitSafePocket: "Visit SafePocket",
             contactSupport: "Contact Support",
             copyright: "© :year SafePocket. All rights reserved."
+        },
+        accountDeletionVerification: {
+            title: "Account Deletion Verification",
+            subtitle: "Please enter the verification code below to confirm your account deletion request",
+            verificationCode: "Verification Code",
+            expires: "This code expires in 10 minutes",
+            warningTitle: "Important Warning",
+            warningDescription: "This action will permanently delete your account and all associated data. This process cannot be undone once completed. Your account will be scheduled for deletion in 14 days, during which time you can cancel the request by logging in.",
+            infoTitle: "What happens next?",
+            infoPoint1: "You can cancel this request at any time by logging into your account",
+            infoPoint2: "You will receive a confirmation email once the deletion is complete",
+            infoPoint3: "All your data will be permanently removed from our systems",
+            infoPoint4: "If you did not request this account deletion, please ignore this email and consider changing your password for security.",
+            footerTitle: "If you have any questions, please contact our support team",
+            footerDescription: "This email was sent to :email",
+            footerEmail: "This email was sent to :email",
+            footerSupport: "If you have any questions, please contact our support team",
+            footerCopyright: "© :year SafePocket. All rights reserved."
         }
     },
     pdfs: {
@@ -2963,5 +2981,8 @@ export default {
             invoiceGenerated: "This invoice was generated automatically by",
             copyright: "All rights reserved."
         }
+    },
+    notifications: {
+        payment
     }
 };

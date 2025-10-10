@@ -2514,6 +2514,24 @@ export default {
             securityNotice: "Turvalisuse teatis",
             securityMessage: "Kui te ei autoriseerinud seda sisselogimist, palun võtke kohe ühendust meie tugimeeskonna, et turvalisust tagada. Teie konto turvalisus on meie prioriteet.",
             automatedMessage: "See on automaatne turvalisuse teatis SafePocket'ist. Palun ärge vastake sellele e-kirjale."
+        },
+        accountDeletionVerification: {
+            title: "Konto kustutamise kinnituskood",
+            subtitle: "Palun sisestage allpool oleva kinnituskoodi, et kinnitada oma konto kustutamise taotlus",
+            verificationCode: "Kinnituskood",
+            expires: "Kood aegub 10 minutiga",
+            warningTitle: "Oluline hoiatus",
+            warningDescription: "See toiming kustutab jäädavalt teie konto ja kõik sellega seotud andmed. Seda protsessi ei saa pärast lõpuleviimist tagasi võtta. Teie konto kustutamine on planeeritud, mille jooksul saate taotluse tühistada sisse logides.",
+            infoTitle: "Mis juhtub edasi?",
+            infoPoint1: "Saate selle taotluse tühistada igal ajal sisse logides",
+            infoPoint2: "Saate kinnitusmeili, kui kustutamine on lõpule viidud",
+            infoPoint3: "Kõik teie andmed kustutatakse jäädavalt meie süsteemidest",
+            infoPoint4: "Kui te ei soovinud seda konto kustutamist, palun ignoreeri seda e-kirja ja mõtle muutmiseks parooli turvalisuseks.",
+            footerTitle: "Kui teil on küsimusi, palun võtke ühendust meie tugimeeskonnaga",
+            footerDescription: "See e-kiri saadeti aadressile :email",
+            footerEmail: "See e-kiri saadeti aadressile :email",
+            footerSupport: "Kui teil on küsimusi, palun võtke ühendust meie tugimeeskonnaga",
+            footerCopyright: "© :year SafePocket. Kõik õigused kaitstud."
         }
     },
     pdfs: {
