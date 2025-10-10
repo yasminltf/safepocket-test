@@ -2924,6 +2924,26 @@ export default {
         translationUpdatedSuccessfully: "Tõlge uuendatud edukalt",
         cacheClearedSuccessfully: "Vahemälu tühjendatud edukalt",
         
+        // Transaction messages (additional)
+        notAuthorizedToConfirm: "Teil pole õigust seda tehingut kinnitada.",
+        transactionRefusedSuccessfully: "Tehing keeldutud edukalt.",
+        errorRefusingTransaction: "Tehingu keeldumisel tekkis viga.",
+        notAuthorizedToRefuse: "Teil pole õigust seda tehingut keelduda.",
+        transactionNotRefusable: "Tehing ei ole keeldumiseks sobivas olekus.",
+        cannotRefuseOwnTransaction: "Te ei saa keelduda tehingust, mille te lõite.",
+        transactionCancelledSuccessfully: "Tehing tühistatud edukalt.",
+        errorCancellingTransaction: "Tehingu tühistamisel tekkis viga.",
+        transactionNotCancellable: "Tehingut ei saa selles etapis tühistada. Ainult makseid ootavad tehingud saavad tühistada.",
+        transactionReportedSuccessfully: "Tehing raporteeritud edukalt. Meie tugimeeskond vaatab probleemi üle.",
+        
+        // Transaction creation messages
+        notEligibleToCreateTransactions: "Te ei ole kvalifitseeritud tehinguid looma. Palun lõpetage oma profiil ja verifitseerimise nõuded kõigepealt.",
+        timeToConfirmRequired: "Kinnitamise aeg on nõutav eraisikute tehingute jaoks.",
+        timeToJoinRequired: "Liitumise aeg on nõutav avalike tehingute jaoks.",
+        deliveryAddressRequired: "Tarne aadress on nõutav.",
+        paymentDeadlineRequired: "Makse tähtaeg on nõutav.",
+        onlyBuyerCanCancel: "Ainult ostja saab tehingut makse ajal tühistada.",
+        
         // General messages
         validationFailed: "Kinnitamine ebaõnnestus",
         errorOccurred: "Tekkis viga. Palun proovige uuesti.",

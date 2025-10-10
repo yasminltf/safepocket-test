@@ -2889,6 +2889,26 @@ export default {
         translationUpdatedSuccessfully: "Перевод успешно обновлен",
         cacheClearedSuccessfully: "Кэш успешно очищен",
         
+        // Transaction messages (additional)
+        notAuthorizedToConfirm: "У вас нет права подтверждать эту транзакцию.",
+        transactionRefusedSuccessfully: "Транзакция успешно отклонена.",
+        errorRefusingTransaction: "Произошла ошибка при отклонении транзакции.",
+        notAuthorizedToRefuse: "У вас нет права отклонять эту транзакцию.",
+        transactionNotRefusable: "Транзакция не находится в состоянии, подлежащем отклонению.",
+        cannotRefuseOwnTransaction: "Вы не можете отклонять транзакцию, которую создали.",
+        transactionCancelledSuccessfully: "Транзакция успешно отменена.",
+        errorCancellingTransaction: "Произошла ошибка при отмене транзакции.",
+        transactionNotCancellable: "Транзакцию нельзя отменить на этом этапе. Только транзакции, ожидающие оплаты, могут быть отменены.",
+        transactionReportedSuccessfully: "Транзакция успешно сообщена. Наша команда поддержки рассмотрит проблему.",
+        
+        // Transaction creation messages
+        notEligibleToCreateTransactions: "Вы не имеете права создавать транзакции. Пожалуйста, завершите требования профиля и верификации сначала.",
+        timeToConfirmRequired: "Время подтверждения требуется для частных транзакций.",
+        timeToJoinRequired: "Время присоединения требуется для публичных транзакций.",
+        deliveryAddressRequired: "Адрес доставки обязателен.",
+        paymentDeadlineRequired: "Срок оплаты обязателен.",
+        onlyBuyerCanCancel: "Только покупатель может отменить транзакцию во время оплаты.",
+        
         // General messages
         validationFailed: "Валидация не удалась",
         errorOccurred: "Произошла ошибка. Пожалуйста, попробуйте снова.",

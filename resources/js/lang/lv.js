@@ -2865,6 +2865,26 @@ export default {
         translationUpdatedSuccessfully: "Tulkojums veiksmīgi atjaunināts",
         cacheClearedSuccessfully: "Kešatmiņa veiksmīgi notīrīta",
         
+        // Transaction messages (additional)
+        notAuthorizedToConfirm: "Jums nav tiesību apstiprināt šo darījumu.",
+        transactionRefusedSuccessfully: "Darījums veiksmīgi noraidīts.",
+        errorRefusingTransaction: "Radās kļūda, noraidot darījumu.",
+        notAuthorizedToRefuse: "Jums nav tiesību noraidīt šo darījumu.",
+        transactionNotRefusable: "Darījums nav noraidīšanas stāvoklī.",
+        cannotRefuseOwnTransaction: "Jūs nevarat noraidīt darījumu, ko izveidojāt.",
+        transactionCancelledSuccessfully: "Darījums veiksmīgi atcelts.",
+        errorCancellingTransaction: "Radās kļūda, atceļot darījumu.",
+        transactionNotCancellable: "Darījumu nevar atcelt šajā posmā. Tikai darījumi, kas gaida maksājumu, var tikt atcelti.",
+        transactionReportedSuccessfully: "Darījums veiksmīgi ziņots. Mūsu atbalsta komanda pārskatīs problēmu.",
+        
+        // Transaction creation messages
+        notEligibleToCreateTransactions: "Jūs neesat tiesīgs izveidot darījumus. Lūdzu, vispirms pabeidziet savu profilu un verifikācijas prasības.",
+        timeToConfirmRequired: "Apstiprināšanas laiks ir nepieciešams privātiem darījumiem.",
+        timeToJoinRequired: "Pievienošanās laiks ir nepieciešams publiskiem darījumiem.",
+        deliveryAddressRequired: "Piegādes adrese ir obligāta.",
+        paymentDeadlineRequired: "Maksājuma termiņš ir obligāts.",
+        onlyBuyerCanCancel: "Tikai pircējs var atcelt darījumu maksājuma laikā.",
+        
         // General messages
         validationFailed: "Validācija neizdevās",
         errorOccurred: "Radās kļūda. Lūdzu, mēģiniet vēlreiz.",

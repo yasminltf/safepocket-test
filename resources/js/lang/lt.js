@@ -2866,6 +2866,26 @@ export default {
         translationUpdatedSuccessfully: "Vertimas sėkmingai atnaujintas",
         cacheClearedSuccessfully: "Talpykla sėkmingai išvalyta",
         
+        // Transaction messages (additional)
+        notAuthorizedToConfirm: "Neturite teisės patvirtinti šio sandorio.",
+        transactionRefusedSuccessfully: "Sandoris sėkmingai atmestas.",
+        errorRefusingTransaction: "Įvyko klaida atmesdamas sandorį.",
+        notAuthorizedToRefuse: "Neturite teisės atmesti šio sandorio.",
+        transactionNotRefusable: "Sandoris nėra atmetimo būsenoje.",
+        cannotRefuseOwnTransaction: "Negalite atmesti sandorio, kurį sukūrėte.",
+        transactionCancelledSuccessfully: "Sandoris sėkmingai atšauktas.",
+        errorCancellingTransaction: "Įvyko klaida atšaukdamas sandorį.",
+        transactionNotCancellable: "Sandorio negalima atšaukti šiame etape. Tik sandoriai, kurie laukia mokėjimo, gali būti atšaukti.",
+        transactionReportedSuccessfully: "Sandoris sėkmingai praneštas. Mūsų pagalbos komanda peržiūrės problemą.",
+        
+        // Transaction creation messages
+        notEligibleToCreateTransactions: "Neturite teisės kurti sandorių. Prašome pirmiausia užbaigti savo profilį ir patikrinimo reikalavimus.",
+        timeToConfirmRequired: "Patvirtinimo laikas reikalingas privatiems sandoriams.",
+        timeToJoinRequired: "Prisijungimo laikas reikalingas viešiesiems sandoriams.",
+        deliveryAddressRequired: "Pristatymo adresas yra privalomas.",
+        paymentDeadlineRequired: "Mokėjimo terminas yra privalomas.",
+        onlyBuyerCanCancel: "Tik pirkėjas gali atšaukti sandorį mokėjimo metu.",
+        
         // General messages
         validationFailed: "Patikrinimas nepavyko",
         errorOccurred: "Įvyko klaida. Prašome bandyti dar kartą.",

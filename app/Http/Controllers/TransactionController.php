@@ -124,7 +124,7 @@ class TransactionController extends Controller
                 }
 
                 if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'], 403);
+                    return $this->jsonMessage(Auth::user(), 'notEligibleToCreateTransactions', [], 403, false);
                 }
                 return back()->withErrors([
                     'general' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'
@@ -134,7 +134,7 @@ class TransactionController extends Controller
             // Check if user can create transaction
             if (!$user->canCreateTransaction()) {
                 if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'], 403);
+                    return $this->jsonMessage(Auth::user(), 'notEligibleToCreateTransactions', [], 403, false);
                 }
                 return back()->withErrors([
                     'general' => 'You are not eligible to create transactions. Please complete your profile and verification requirements first.'
@@ -224,20 +224,20 @@ class TransactionController extends Controller
                 // timeToConfirm is required for non-public product transactions
                 if (!$validated['parties']['isPublic'] && empty($validated['delivery']['timeToConfirm'])) {
                     if ($request->expectsJson()) {
-                        return response()->json(['success' => false, 'message' => 'Time to confirm is required for private transactions.'], 422);
+                        return $this->jsonMessage(Auth::user(), 'timeToConfirmRequired', [], 422, false);
                     }
                     return back()->withErrors([
-                        'general' => 'Time to confirm is required for private transactions.'
+                        'general' => $this->getMessage(Auth::user(), 'timeToConfirmRequired')
                     ]);
                 }
 
                 // timeToJoin is required for public product transactions
                 if ($validated['parties']['isPublic'] && empty($validated['delivery']['timeToJoin'])) {
                     if ($request->expectsJson()) {
-                        return response()->json(['success' => false, 'message' => 'Time to join is required for public transactions.'], 422);
+                        return $this->jsonMessage(Auth::user(), 'timeToJoinRequired', [], 422, false);
                     }
                     return back()->withErrors([
-                        'general' => 'Time to join is required for public transactions.'
+                        'general' => $this->getMessage(Auth::user(), 'timeToJoinRequired')
                     ]);
                 }
 
@@ -245,10 +245,10 @@ class TransactionController extends Controller
                 $addressRequired = !$validated['parties']['isPublic'] || $validated['parties']['role'] === 'buyer';
                 if ($addressRequired && empty($validated['delivery']['address'])) {
                     if ($request->expectsJson()) {
-                        return response()->json(['success' => false, 'message' => 'Delivery address is required.'], 422);
+                        return $this->jsonMessage(Auth::user(), 'deliveryAddressRequired', [], 422, false);
                     }
                     return back()->withErrors([
-                        'general' => 'Delivery address is required.'
+                        'general' => $this->getMessage(Auth::user(), 'deliveryAddressRequired')
                     ]);
                 }
             }
@@ -256,10 +256,10 @@ class TransactionController extends Controller
             // Payment deadline is required for both buyer and seller
             if (empty($validated['delivery']['paymentDeadline'])) {
                 if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => 'Payment deadline is required.'], 422);
+                    return $this->jsonMessage(Auth::user(), 'paymentDeadlineRequired', [], 422, false);
                 }
                 return back()->withErrors([
-                    'general' => 'Payment deadline is required.'
+                    'general' => $this->getMessage(Auth::user(), 'paymentDeadlineRequired')
                 ]);
             }
 
@@ -268,10 +268,10 @@ class TransactionController extends Controller
             if (!$user->canCreateTransactionWithAmount($transactionAmount)) {
                 $maxAmount = $user->getMaxTransactionAmount();
                 if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => "Transaction amount exceeds your limit. Maximum allowed: €{$maxAmount}"], 403);
+                    return $this->jsonMessage(Auth::user(), 'transactionAmountExceedsLimit', ['maxAmount' => $maxAmount], 403, false);
                 }
                 return back()->withErrors([
-                    'general' => "Transaction amount exceeds your limit. Maximum allowed: €{$maxAmount}"
+                    'general' => $this->getMessage(Auth::user(), 'transactionAmountExceedsLimit', ['maxAmount' => $maxAmount])
                 ]);
             }
 
@@ -1813,10 +1813,10 @@ class TransactionController extends Controller
 
             if (!$isPartOfTransaction && !$canJoinPublicTransaction) {
                 if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => 'You are not authorized to confirm this transaction.'], 403);
+                    return $this->jsonMessage(Auth::user(), 'notAuthorizedToConfirm', [], 403, false);
                 }
                 return back()->withErrors([
-                    'general' => 'You are not authorized to confirm this transaction.'
+                    'general' => $this->getMessage(Auth::user(), 'notAuthorizedToConfirm')
                 ]);
             }
 
@@ -2304,7 +2304,7 @@ class TransactionController extends Controller
                 ]);
             }
 
-            return back()->with('success', 'Transaction reported successfully. Our support team will review the issue.');
+            return back()->with('success', $this->getMessage(Auth::user(), 'transactionReportedSuccessfully'));
 
         } catch (\Illuminate\Validation\ValidationException $e) {
             if ($request->expectsJson()) {
@@ -2341,30 +2341,30 @@ class TransactionController extends Controller
             // Check if user is part of this transaction
             if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
                 if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => 'You are not authorized to refuse this transaction.'], 403);
+                    return $this->jsonMessage(Auth::user(), 'notAuthorizedToRefuse', [], 403, false);
                 }
                 return back()->withErrors([
-                    'general' => 'You are not authorized to refuse this transaction.'
+                    'general' => $this->getMessage(Auth::user(), 'notAuthorizedToRefuse')
                 ]);
             }
 
             // Check if transaction is in the right status
             if ($transaction->status !== \App\TransactionStatus::WAITING_CONFIRMATION->value) {
                 if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => 'Transaction is not in a refusable state.'], 400);
+                    return $this->jsonMessage(Auth::user(), 'transactionNotRefusable', [], 400, false);
                 }
                 return back()->withErrors([
-                    'general' => 'Transaction is not in a refusable state.'
+                    'general' => $this->getMessage(Auth::user(), 'transactionNotRefusable')
                 ]);
             }
 
             // Check if user is not the creator
             if ($transaction->created_by_user_id === $user->id) {
                 if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => 'You cannot refuse a transaction you created.'], 400);
+                    return $this->jsonMessage(Auth::user(), 'cannotRefuseOwnTransaction', [], 400, false);
                 }
                 return back()->withErrors([
-                    'general' => 'You cannot refuse a transaction you created.'
+                    'general' => $this->getMessage(Auth::user(), 'cannotRefuseOwnTransaction')
                 ]);
             }
 
@@ -2382,17 +2382,17 @@ class TransactionController extends Controller
             );
 
             if ($request->expectsJson()) {
-                return response()->json(['success' => true, 'message' => 'Transaction refused successfully.']);
+                return $this->jsonMessage(Auth::user(), 'transactionRefusedSuccessfully');
             }
-            return back()->with('success', 'Transaction refused successfully.');
+            return back()->with('success', $this->getMessage(Auth::user(), 'transactionRefusedSuccessfully'));
 
         } catch (\Exception $e) {
             Log::error('Transaction refusal failed: ' . $e->getMessage());
             if ($request->expectsJson()) {
-                return response()->json(['success' => false, 'message' => 'An error occurred while refusing the transaction.'], 500);
+                return $this->jsonMessage(Auth::user(), 'errorRefusingTransaction', [], 500, false);
             }
             return back()->withErrors([
-                'general' => 'An error occurred while refusing the transaction.'
+                'general' => $this->getMessage(Auth::user(), 'errorRefusingTransaction')
             ]);
         }
     }
@@ -2406,20 +2406,20 @@ class TransactionController extends Controller
             // Check if user is the buyer of this transaction
             if ($transaction->buyer_id !== $user->id) {
                 if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => 'Only the buyer can cancel the transaction during payment.'], 403);
+                    return $this->jsonMessage(Auth::user(), 'onlyBuyerCanCancel', [], 403, false);
                 }
                 return back()->withErrors([
-                    'general' => 'Only the buyer can cancel the transaction during payment.'
+                    'general' => $this->getMessage(Auth::user(), 'onlyBuyerCanCancel')
                 ]);
             }
 
             // Check if transaction is in the right status (waiting for payment)
             if ($transaction->status !== \App\TransactionStatus::ACCEPTED->value) {
                 if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => 'Transaction is not in a cancellable state. Only transactions waiting for payment can be cancelled.'], 400);
+                    return $this->jsonMessage(Auth::user(), 'transactionNotCancellable', [], 400, false);
                 }
                 return back()->withErrors([
-                    'general' => 'Transaction is not in a cancellable state. Only transactions waiting for payment can be cancelled.'
+                    'general' => $this->getMessage(Auth::user(), 'transactionNotCancellable')
                 ]);
             }
 
@@ -2430,17 +2430,17 @@ class TransactionController extends Controller
             TransactionHistoryService::recordCancelled($transaction, 'Cancelled by buyer', $user, $request);
 
             if ($request->expectsJson()) {
-                return response()->json(['success' => true, 'message' => 'Transaction cancelled successfully.']);
+                return $this->jsonMessage(Auth::user(), 'transactionCancelledSuccessfully');
             }
-            return back()->with('success', 'Transaction cancelled successfully.');
+            return back()->with('success', $this->getMessage(Auth::user(), 'transactionCancelledSuccessfully'));
 
         } catch (\Exception $e) {
             Log::error('Transaction cancellation failed: ' . $e->getMessage());
             if ($request->expectsJson()) {
-                return response()->json(['success' => false, 'message' => 'An error occurred while cancelling the transaction.'], 500);
+                return $this->jsonMessage(Auth::user(), 'errorCancellingTransaction', [], 500, false);
             }
             return back()->withErrors([
-                'general' => 'An error occurred while cancelling the transaction.'
+                'general' => $this->getMessage(Auth::user(), 'errorCancellingTransaction')
             ]);
         }
     }

@@ -3255,6 +3255,26 @@ export default {
         translationUpdatedSuccessfully: "Translation updated successfully",
         cacheClearedSuccessfully: "Cache cleared successfully",
         
+        // Transaction messages (additional)
+        notAuthorizedToConfirm: "You are not authorized to confirm this transaction.",
+        transactionRefusedSuccessfully: "Transaction refused successfully.",
+        errorRefusingTransaction: "An error occurred while refusing the transaction.",
+        notAuthorizedToRefuse: "You are not authorized to refuse this transaction.",
+        transactionNotRefusable: "Transaction is not in a refusable state.",
+        cannotRefuseOwnTransaction: "You cannot refuse a transaction you created.",
+        transactionCancelledSuccessfully: "Transaction cancelled successfully.",
+        errorCancellingTransaction: "An error occurred while cancelling the transaction.",
+        transactionNotCancellable: "Transaction is not in a cancellable state. Only transactions waiting for payment can be cancelled.",
+        transactionReportedSuccessfully: "Transaction reported successfully. Our support team will review the issue.",
+        
+        // Transaction creation messages
+        notEligibleToCreateTransactions: "You are not eligible to create transactions. Please complete your profile and verification requirements first.",
+        timeToConfirmRequired: "Time to confirm is required for private transactions.",
+        timeToJoinRequired: "Time to join is required for public transactions.",
+        deliveryAddressRequired: "Delivery address is required.",
+        paymentDeadlineRequired: "Payment deadline is required.",
+        onlyBuyerCanCancel: "Only the buyer can cancel the transaction during payment.",
+        
         // General messages
         validationFailed: "Validation failed",
         errorOccurred: "An error occurred. Please try again.",
