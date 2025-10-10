@@ -199,21 +199,7 @@ class WalletWithdrawalResource extends Resource
                                         use NotificationService;
                                     };
 
-                                    $notificationService->createCustomNotification(
-                                        $record->user,
-                                        [
-                                            'type' => \App\Models\Notification::TYPE_WITHDRAWAL_APPROVED,
-                                            'title' => 'Withdrawal Approved',
-                                            'message' => 'Your withdrawal request for €' . number_format($record->amount, 2) . ' has been approved and will be processed within 1-3 business days.',
-                                            'icon' => 'tick-circle',
-                                            'metadata' => [
-                                                'withdrawal_id' => $record->id,
-                                                'amount' => $record->amount,
-                                                'bank_name' => $record->metadata['bank_name'] ?? 'N/A',
-                                                'iban' => $record->metadata['iban'] ?? 'N/A',
-                                            ]
-                                        ]
-                                    );
+                                    $notificationService->createWithdrawalApprovedNotification($record->user, $record);
                                 });
 
                                 Notification::make()
@@ -302,20 +288,7 @@ class WalletWithdrawalResource extends Resource
                                         use NotificationService;
                                     };
 
-                                    $notificationService->createCustomNotification(
-                                        $user,
-                                        [
-                                            'type' => \App\Models\Notification::TYPE_WITHDRAWAL_REJECTED,
-                                            'title' => 'Withdrawal Rejected',
-                                            'message' => 'Your withdrawal request for €' . number_format($record->amount, 2) . ' has been rejected. The amount has been refunded to your wallet.',
-                                            'icon' => 'close-circle',
-                                            'metadata' => [
-                                                'withdrawal_id' => $record->id,
-                                                'amount' => $record->amount,
-                                                'rejection_reason' => $data['rejection_reason'] ?? 'Rejected by admin',
-                                            ]
-                                        ]
-                                    );
+                                    $notificationService->createWithdrawalRejectedNotification($user, $record, $data['rejection_reason'] ?? 'Rejected by admin');
                                 });
 
                                 Notification::make()

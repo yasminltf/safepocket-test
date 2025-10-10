@@ -2616,6 +2616,16 @@ export default {
             title: "Pagalbos bilieto atsakymas",
             message: "Gavote naują atsakymą į savo pagalbos bilietą: {ticketTitle}"
         },
+        
+        // Withdrawal messages
+        withdrawalApproved: {
+            title: "Pinigų išėmimas patvirtintas",
+            message: "Jūsų pinigų išėmimo užklausa €{amount} suma patvirtinta ir bus apdorota per 1-3 darbo dienas."
+        },
+        withdrawalRejected: {
+            title: "Pinigų išėmimas atmestas",
+            message: "Jūsų pinigų išėmimo užklausa €{amount} suma atmesta. Suma grąžinta į jūsų piniginę."
+        },
         transactionConfirmed: {
             title: "Sandoris patvirtintas",
             messageBuyer: "{confirmerName} patvirtino sandorį. Prašome atlikti mokėjimą, kad tęstumėte.",

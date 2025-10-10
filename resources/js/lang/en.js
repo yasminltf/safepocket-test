@@ -3005,6 +3005,16 @@ export default {
             title: "Support Ticket Reply",
             message: "You have received a new reply to your support ticket: {ticketTitle}"
         },
+        
+        // Withdrawal messages
+        withdrawalApproved: {
+            title: "Withdrawal Approved",
+            message: "Your withdrawal request for €{amount} has been approved and will be processed within 1-3 business days."
+        },
+        withdrawalRejected: {
+            title: "Withdrawal Rejected",
+            message: "Your withdrawal request for €{amount} has been rejected. The amount has been refunded to your wallet."
+        },
         transactionConfirmed: {
             title: "Transaction Confirmed",
             messageBuyer: "{confirmerName} has confirmed the transaction. Please make the payment to proceed.",

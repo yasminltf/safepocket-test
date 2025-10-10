@@ -2615,6 +2615,16 @@ export default {
             title: "Atbalsta biļetes atbilde",
             message: "Jūs esat saņēmis jaunu atbildi uz savu atbalsta biļeti: {ticketTitle}"
         },
+        
+        // Withdrawal messages
+        withdrawalApproved: {
+            title: "Izņemšana apstiprināta",
+            message: "Jūsu izņemšanas pieprasījums €{amount} apmērā ir apstiprināts un tiks apstrādāts 1-3 darba dienu laikā."
+        },
+        withdrawalRejected: {
+            title: "Izņemšana noraidīta",
+            message: "Jūsu izņemšanas pieprasījums €{amount} apmērā ir noraidīts. Summa ir atgriezta jūsu makšķerēšanā."
+        },
         transactionConfirmed: {
             title: "Darījums apstiprināts",
             messageBuyer: "{confirmerName} ir apstiprinājis darījumu. Lūdzu, veiciet maksājumu, lai turpinātu.",

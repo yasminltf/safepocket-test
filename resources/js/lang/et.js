@@ -2674,6 +2674,16 @@ export default {
             title: "Tugi piletile vastus",
             message: "Olete saanud uue vastuse oma tugi piletile: {ticketTitle}"
         },
+        
+        // Withdrawal messages
+        withdrawalApproved: {
+            title: "Väljamakse kinnitatud",
+            message: "Teie väljamakse taotlus €{amount} eest on kinnitatud ja töödeldakse 1-3 tööpäeva jooksul."
+        },
+        withdrawalRejected: {
+            title: "Väljamakse tagasi lükatud",
+            message: "Teie väljamakse taotlus €{amount} eest on tagasi lükatud. Summa on tagastatud teie rahakotti."
+        },
         transactionConfirmed: {
             title: "Tehing kinnitatud",
             messageBuyer: "{confirmerName} on tehingu kinnitanud. Palun tehke makse jätkamiseks.",

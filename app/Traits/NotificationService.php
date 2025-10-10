@@ -1028,6 +1028,69 @@ trait NotificationService
     }
 
     /**
+     * Create a withdrawal approved notification
+     */
+    public function createWithdrawalApprovedNotification(User $user, $withdrawal): Notification
+    {
+        return $this->createNotification($user, [
+            'type' => Notification::TYPE_WITHDRAWAL_APPROVED,
+            'title' => $this->getNotificationTranslation($user, 'withdrawalApproved.title'),
+            'message' => $this->getNotificationTranslation($user, 'withdrawalApproved.message', [
+                'amount' => number_format($withdrawal->amount, 2)
+            ]),
+            'icon' => 'tick-circle',
+            'target_link' => route('wallet.index'),
+            'action_buttons' => [
+                [
+                    'text' => $this->getNotificationTranslation($user, 'actionButtons.viewWallet'),
+                    'action' => 'navigate',
+                    'route' => 'wallet.index',
+                    'params' => [],
+                    'style' => 'primary',
+                    'icon' => 'wallet'
+                ]
+            ],
+            'metadata' => [
+                'withdrawal_id' => $withdrawal->id,
+                'amount' => $withdrawal->amount,
+                'bank_name' => $withdrawal->metadata['bank_name'] ?? 'N/A',
+                'iban' => $withdrawal->metadata['iban'] ?? 'N/A',
+            ]
+        ]);
+    }
+
+    /**
+     * Create a withdrawal rejected notification
+     */
+    public function createWithdrawalRejectedNotification(User $user, $withdrawal, $rejectionReason): Notification
+    {
+        return $this->createNotification($user, [
+            'type' => Notification::TYPE_WITHDRAWAL_REJECTED,
+            'title' => $this->getNotificationTranslation($user, 'withdrawalRejected.title'),
+            'message' => $this->getNotificationTranslation($user, 'withdrawalRejected.message', [
+                'amount' => number_format($withdrawal->amount, 2)
+            ]),
+            'icon' => 'close-circle',
+            'target_link' => route('wallet.index'),
+            'action_buttons' => [
+                [
+                    'text' => $this->getNotificationTranslation($user, 'actionButtons.viewWallet'),
+                    'action' => 'navigate',
+                    'route' => 'wallet.index',
+                    'params' => [],
+                    'style' => 'primary',
+                    'icon' => 'wallet'
+                ]
+            ],
+            'metadata' => [
+                'withdrawal_id' => $withdrawal->id,
+                'amount' => $withdrawal->amount,
+                'rejection_reason' => $rejectionReason,
+            ]
+        ]);
+    }
+
+    /**
      * Create a support ticket reply notification
      */
     public function createSupportTicketReplyNotification(User $user, \App\Models\SupportTicket $ticket, $message, $adminName): Notification
