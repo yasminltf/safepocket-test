@@ -2981,5 +2981,114 @@ export default {
             invoiceGenerated: "This invoice was generated automatically by",
             copyright: "All rights reserved."
         }
+    },
+    notifications: {
+        paymentApproved: {
+            title: "Payment Approved",
+            message: "Your invoice for transaction #{referenceCode} has been approved."
+        },
+        paymentReceived: {
+            title: "Payment Received",
+            message: "Buyer has paid for transaction #{referenceCode}."
+        },
+        transactionInvoiceRefunded: {
+            title: "Transaction Invoice Refunded",
+            message: "Your transaction #{referenceCode} has been refunded via invoice. Please check your wallet."
+        },
+        newTransactionRequest: {
+            title: "New Transaction Request",
+            message: "{creatorName} has created a transaction for {productName}. Please confirm within {deadlineText}."
+        },
+        transactionConfirmed: {
+            title: "Transaction Confirmed",
+            messageBuyer: "{confirmerName} has confirmed the transaction. Please make the payment to proceed.",
+            messageSeller: "{confirmerName} has confirmed the transaction. Transaction is now active."
+        },
+        invoiceIssued: {
+            title: "Invoice Issued",
+            message: "An invoice has been issued for transaction #{referenceCode}. Please check your email for payment instructions."
+        },
+        walletPayment: {
+            title: "Wallet Payment",
+            messageProduct: "€{totalAmount} has been deducted from your wallet for transaction #{referenceCode}. Please wait for the seller to ship the item.",
+            messageService: "€{totalAmount} has been deducted from your wallet for transaction #{referenceCode}. Please wait for the service provider to start the service."
+        },
+        paymentReceivedSeller: {
+            title: "Payment Received",
+            messageProduct: "{buyerName} has paid €{totalPaid} for transaction #{referenceCode}. Please ship the item.",
+            messageService: "{buyerName} has paid €{totalPaid} for service transaction #{referenceCode}. You can now start working on the service. Payment will be released after client confirmation."
+        },
+        itemShipped: {
+            title: "Item Shipped",
+            message: "{sellerName} has shipped your item for transaction #{referenceCode}. Please make sure to carefully inspect the package before accepting it from the courier. If the package appears damaged or shows signs of impact, do not accept it. When receiving the package, we strongly recommend recording a video that clearly shows the shipping label, package condition, and time of delivery. Additionally, please film the unpacking process. This documentation will serve as essential evidence in case of any dispute. If no video is provided, SafePocket may not be able to assist, and the risk will lie with the buyer."
+        },
+        deliveryConfirmed: {
+            title: "Delivery Confirmed",
+            message: "{buyerName} has confirmed receipt of the item for transaction #{referenceCode}. Please leave a review."
+        },
+        leaveReview: {
+            title: "Leave a Review",
+            message: "Your transaction with {otherPartyName} has been completed. Please leave a review to help other users."
+        },
+        walletCredited: {
+            title: "Wallet Credited",
+            messageWithShippingAndFee: "€{creditedAmount} has been credited to your wallet for completed transaction #{referenceCode} (€{productPrice} product + €{shippingCost} shipping - €{sellerCommission} platform fee).",
+            messageWithShipping: "€{creditedAmount} has been credited to your wallet for completed transaction #{referenceCode} (€{productPrice} product + €{shippingCost} shipping).",
+            messageWithFee: "€{creditedAmount} has been credited to your wallet for completed transaction #{referenceCode} (€{productPrice} product - €{sellerCommission} platform fee).",
+            message: "€{creditedAmount} has been credited to your wallet for completed transaction #{referenceCode}."
+        },
+        walletCreditAmount: {
+            title: "Payment Received",
+            message: "€{formattedAmount} has been credited to your wallet for transaction #{referenceCode} with {buyerName}."
+        },
+        buyRequest: {
+            title: "Buy Request",
+            messageProduct: "{creatorName} wants to buy {productTitle} from you. Please confirm within {deadlineText}.",
+            messageService: "{creatorName} wants you to do {productTitle} for them. Please confirm within {deadlineText}."
+        },
+        sellRequest: {
+            title: "Sell Request",
+            messageProduct: "{creatorName} wants to sell {productTitle} to you. Please confirm within {deadlineText}.",
+            messageService: "{creatorName} wants to do {productTitle} for you. Please confirm within {deadlineText}."
+        },
+        publicTransactionJoin: {
+            title: "Someone Joined Your Transaction",
+            messageSellerJoin: "{joinerName} has joined your public transaction as seller. Please make payment to proceed.",
+            messageBuyerJoin: "{joinerName} has joined your public transaction as buyer. The transaction is now active.",
+            messageDefault: "{joinerName} has joined your public transaction as {joinerRole}. The transaction is now confirmed and active."
+        },
+        successfulTransaction: {
+            title: "Successful Transaction",
+            message: "Your Transaction Was Successfully Completed."
+        },
+        chatMessage: {
+            title: "New message from {senderName}",
+            message: "{message} - {productName}"
+        },
+        reviewRequest: {
+            title: "Review Request",
+            message: "Your transaction with {otherPartyName} has been completed. Please leave a review to help other users."
+        },
+        serviceCompleted: {
+            title: "Service Completed",
+            message: "{serviceProviderName} has marked the service as completed for transaction #{referenceCode}. Please review the work and confirm if you're satisfied."
+        },
+        serviceDeliveryConfirmed: {
+            title: "Service Delivery Confirmed",
+            message: "{clientName} has confirmed the service delivery for transaction #{referenceCode}. Payment will be released to your wallet."
+        },
+        newServiceRequest: {
+            title: "New Service Request",
+            messageClient: "{creatorName} wants to hire you for {serviceTitle}. Please confirm within {deadlineText}.",
+            messageProvider: "{creatorName} wants to provide {serviceTitle} service for you. Please confirm within {deadlineText}."
+        },
+        servicePaymentProcessed: {
+            title: "Service Payment Processed",
+            message: "€{totalAmount} has been deducted from your wallet for service transaction #{referenceCode}. {serviceProviderName} can now start working on your service."
+        },
+        servicePaymentReceived: {
+            title: "Service Payment Received",
+            message: "{clientName} has paid €{totalPaid} for service transaction #{referenceCode}. You can now start working on the service. Payment will be released after client confirmation."
+        }
     }
 };

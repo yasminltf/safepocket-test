@@ -5,6 +5,7 @@ namespace App\Traits;
 use App\Models\Notification;
 use App\Models\User;
 use App\Models\Transaction;
+use App\Models\Translation;
 use App\Services\CommissionService;
 use App\TransactionStatus;
 use Illuminate\Support\Facades\Mail;
@@ -12,16 +13,44 @@ use Illuminate\Support\Facades\Log;
 
 trait NotificationService
 {
+    /**
+     * Get translation for notification
+     */
+    protected function getNotificationTranslation(User $user, string $key, array $replacements = []): string
+    {
+        $locale = $user->locale ?? 'en';
+        $translation = Translation::get($locale, "notifications.{$key}");
+
+        if (!$translation) {
+            // Fallback to English if translation not found
+            $translation = Translation::get('en', "notifications.{$key}");
+        }
+
+        if (!$translation) {
+            // Final fallback to key itself
+            return $key;
+        }
+
+        // Replace placeholders
+        foreach ($replacements as $placeholder => $value) {
+            $translation = str_replace("{{$placeholder}}", $value, $translation);
+        }
+
+        return $translation;
+    }
 
     /**
      * Create a transaction invoice approved notification for buyer (when buyer is approved via invoice)
      */
     public function createTransactionInvoiceApprovedNotificationForBuyer(Transaction $transaction, $amount): Notification
     {
-        return $this->createNotification($transaction->buyer, [
+        $user = $transaction->buyer;
+        return $this->createNotification($user, [
             'type' => Notification::TYPE_PAYMENT_SUCCESS,
-            'title' => 'Payment Approved',
-            'message' => "Your invoice for transaction #{$transaction->reference_code} has been approved.",
+            'title' => $this->getNotificationTranslation($user, 'paymentApproved.title'),
+            'message' => $this->getNotificationTranslation($user, 'paymentApproved.message', [
+                'referenceCode' => $transaction->reference_code
+            ]),
             'icon' => 'tick-circle',
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
             'metadata' => [
@@ -37,10 +66,13 @@ trait NotificationService
      */
     public function createTransactionInvoiceApprovedNotificationForSeller(Transaction $transaction, $amount): Notification
     {
-        return $this->createNotification($transaction->seller, [
+        $user = $transaction->seller;
+        return $this->createNotification($user, [
             'type' => Notification::TYPE_PAYMENT_SUCCESS,
-            'title' => 'Payment Received',
-            'message' => "Buyer has paid for transaction #{$transaction->reference_code}.",
+            'title' => $this->getNotificationTranslation($user, 'paymentReceived.title'),
+            'message' => $this->getNotificationTranslation($user, 'paymentReceived.message', [
+                'referenceCode' => $transaction->reference_code
+            ]),
             'icon' => 'tick-circle',
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
             'metadata' => [
@@ -54,13 +86,13 @@ trait NotificationService
      * Create a transaction invoice refund notification (when buyer is refunded via invoice)
      */
     public function createTransactionInvoiceRefundNotification(User $buyer, Transaction $transaction, $refundAmount): Notification
-    {   
-        $message = "Your transaction #{$transaction->reference_code} has been refunded via invoice. Please check your wallet.";
-        
+    {
         return $this->createNotification($buyer, [
             'type' => Notification::TYPE_TRANSACTION_REFUND,
-            'title' => 'Transaction Invoice Refunded',
-            'message' => $message,
+            'title' => $this->getNotificationTranslation($buyer, 'transactionInvoiceRefunded.title'),
+            'message' => $this->getNotificationTranslation($buyer, 'transactionInvoiceRefunded.message', [
+                'referenceCode' => $transaction->reference_code
+            ]),
             'icon' => 'refresh-ccw',
             'target_link' => route('wallet.index'),
             'metadata' => [
@@ -80,8 +112,12 @@ trait NotificationService
 
         return $this->createNotification($recipient, [
             'type' => Notification::TYPE_TRANSACTION_REQUEST,
-            'title' => 'New Transaction Request',
-            'message' => "{$creator->name} has created a transaction for {$transaction->product->name}. Please confirm within {$deadlineText}.",
+            'title' => $this->getNotificationTranslation($recipient, 'newTransactionRequest.title'),
+            'message' => $this->getNotificationTranslation($recipient, 'newTransactionRequest.message', [
+                'creatorName' => $creator->name,
+                'productName' => $transaction->product->name,
+                'deadlineText' => $deadlineText
+            ]),
             'icon' => 'box-tick',
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
             'metadata' => [
@@ -108,10 +144,14 @@ trait NotificationService
         // Different messages based on creator role
         if ($creatorRole === 'buyer') {
             // Creator is buyer - they need to make payment
-            $message = "{$confirmer->name} has confirmed the transaction. Please make the payment to proceed.";
+            $message = $this->getNotificationTranslation($creator, 'transactionConfirmed.messageBuyer', [
+                'confirmerName' => $confirmer->name
+            ]);
         } else {
             // Creator is seller - they need to wait for payment or just acknowledge confirmation
-            $message = "{$confirmer->name} has confirmed the transaction. Transaction is now active.";
+            $message = $this->getNotificationTranslation($creator, 'transactionConfirmed.messageSeller', [
+                'confirmerName' => $confirmer->name
+            ]);
         }
 
         // Determine action buttons based on transaction status and creator role
@@ -141,7 +181,7 @@ trait NotificationService
 
         return $this->createNotification($creator, [
             'type' => Notification::TYPE_TRANSACTION_REQUEST,
-            'title' => 'Transaction Confirmed',
+            'title' => $this->getNotificationTranslation($creator, 'transactionConfirmed.title'),
             'message' => $message,
             'icon' => 'tick-circle',
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
@@ -170,8 +210,10 @@ trait NotificationService
     {
         return $this->createNotification($buyer, [
             'type' => Notification::TYPE_PAYMENT_SUCCESS,
-            'title' => 'Invoice Issued',
-            'message' => "An invoice has been issued for transaction #{$transaction->reference_code}. Please check your email for payment instructions.",
+            'title' => $this->getNotificationTranslation($buyer, 'invoiceIssued.title'),
+            'message' => $this->getNotificationTranslation($buyer, 'invoiceIssued.message', [
+                'referenceCode' => $transaction->reference_code
+            ]),
             'icon' => 'document',
             'target_link' => route('wallet.index'),
             'action_buttons' => [
@@ -209,12 +251,15 @@ trait NotificationService
 
         $totalAmount = number_format($paymentBreakdown['total'], 2);
 
-        $message = $transaction->isServiceTransaction() ? "€{$totalAmount} has been deducted from your wallet for transaction #{$transaction->reference_code}. Please wait for the service provider to start the service." : "€{$totalAmount} has been deducted from your wallet for transaction #{$transaction->reference_code}. Please wait for the seller to ship the item.";
-
+        $messageKey = $transaction->isServiceTransaction() ? 'walletPayment.messageService' : 'walletPayment.messageProduct';
+        $message = $this->getNotificationTranslation($buyer, $messageKey, [
+            'totalAmount' => $totalAmount,
+            'referenceCode' => $transaction->reference_code
+        ]);
 
         return $this->createNotification($buyer, [
             'type' => Notification::TYPE_PAYMENT_SUCCESS,
-            'title' => 'Wallet Payment',
+            'title' => $this->getNotificationTranslation($buyer, 'walletPayment.title'),
             'message' => $message,
             'icon' => 'Wallet',
             'target_link' => route('wallet.index'),
@@ -248,11 +293,16 @@ trait NotificationService
         $totalPaid = number_format($paymentBreakdown['total'], 2);
         $sellerAmount = number_format($paymentBreakdown['productPrice'] - $paymentBreakdown['sellerCommission'], 2);
 
-        $message = $transaction->isServiceTransaction() ? "{$buyer->name} has paid €{$totalPaid} for service transaction #{$transaction->reference_code}. You can now start working on the service. Payment will be released after client confirmation." : "{$buyer->name} has paid €{$totalPaid} for transaction #{$transaction->reference_code}. Please ship the item.";
+        $messageKey = $transaction->isServiceTransaction() ? 'paymentReceivedSeller.messageService' : 'paymentReceivedSeller.messageProduct';
+        $message = $this->getNotificationTranslation($seller, $messageKey, [
+            'buyerName' => $buyer->name,
+            'totalPaid' => $totalPaid,
+            'referenceCode' => $transaction->reference_code
+        ]);
 
         return $this->createNotification($seller, [
             'type' => Notification::TYPE_PAYMENT_SUCCESS,
-            'title' => 'Payment Received',
+            'title' => $this->getNotificationTranslation($seller, 'paymentReceivedSeller.title'),
             'message' => $message,
             'icon' => 'Wallet',
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
@@ -280,8 +330,11 @@ trait NotificationService
 
         return $this->createNotification($buyer, [
             'type' => Notification::TYPE_TRANSACTION_SUCCESS,
-            'title' => 'Item Shipped',
-            'message' => "{$seller->name} has shipped your item for transaction #{$transaction->reference_code}. Please make sure to carefully inspect the package before accepting it from the courier. If the package appears damaged or shows signs of impact, do not accept it. When receiving the package, we strongly recommend recording a video that clearly shows the shipping label, package condition, and time of delivery. Additionally, please film the unpacking process. This documentation will serve as essential evidence in case of any dispute. If no video is provided, SafePocket may not be able to assist, and the risk will lie with the buyer.",
+            'title' => $this->getNotificationTranslation($buyer, 'itemShipped.title'),
+            'message' => $this->getNotificationTranslation($buyer, 'itemShipped.message', [
+                'sellerName' => $seller->name,
+                'referenceCode' => $transaction->reference_code
+            ]),
             'icon' => 'truck-time',
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
             'metadata' => [
@@ -304,8 +357,11 @@ trait NotificationService
 
         return $this->createNotification($seller, [
             'type' => Notification::TYPE_TRANSACTION_SUCCESS,
-            'title' => 'Delivery Confirmed',
-            'message' => "{$buyer->name} has confirmed receipt of the item for transaction #{$transaction->reference_code}. Please leave a review.",
+            'title' => $this->getNotificationTranslation($seller, 'deliveryConfirmed.title'),
+            'message' => $this->getNotificationTranslation($seller, 'deliveryConfirmed.message', [
+                'buyerName' => $buyer->name,
+                'referenceCode' => $transaction->reference_code
+            ]),
             'icon' => 'tick',
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
             'metadata' => [
@@ -327,8 +383,10 @@ trait NotificationService
 
         return $this->createNotification($buyer, [
             'type' => Notification::TYPE_REVIEW_REQUEST,
-            'title' => 'Leave a Review',
-            'message' => "Your transaction with {$seller->name} has been completed. Please leave a review to help other users.",
+            'title' => $this->getNotificationTranslation($buyer, 'leaveReview.title'),
+            'message' => $this->getNotificationTranslation($buyer, 'leaveReview.message', [
+                'otherPartyName' => $seller->name
+            ]),
             'icon' => 'Star',
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
             'action_buttons' => [
@@ -363,8 +421,10 @@ trait NotificationService
 
         return $this->createNotification($seller, [
             'type' => Notification::TYPE_REVIEW_REQUEST,
-            'title' => 'Leave a Review',
-            'message' => "Your transaction with {$buyer->name} has been completed. Please leave a review to help other users.",
+            'title' => $this->getNotificationTranslation($seller, 'leaveReview.title'),
+            'message' => $this->getNotificationTranslation($seller, 'leaveReview.message', [
+                'otherPartyName' => $buyer->name
+            ]),
             'icon' => 'Star',
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
             'action_buttons' => [
@@ -405,21 +465,29 @@ trait NotificationService
         // Create message based on shipping responsibility and commission
         if ($shippingPaidBy === 'buyer' && $shippingCost > 0) {
             if ($sellerCommission > 0) {
-                $message = "€{$creditedAmount} has been credited to your wallet for completed transaction #{$transaction->reference_code} (€{$productPrice} product + €{$shippingCost} shipping - €{$sellerCommission} platform fee).";
+                $messageKey = 'walletCredited.messageWithShippingAndFee';
             } else {
-                $message = "€{$creditedAmount} has been credited to your wallet for completed transaction #{$transaction->reference_code} (€{$productPrice} product + €{$shippingCost} shipping).";
+                $messageKey = 'walletCredited.messageWithShipping';
             }
         } else {
             if ($sellerCommission > 0) {
-                $message = "€{$creditedAmount} has been credited to your wallet for completed transaction #{$transaction->reference_code} (€{$productPrice} product - €{$sellerCommission} platform fee).";
+                $messageKey = 'walletCredited.messageWithFee';
             } else {
-                $message = "€{$creditedAmount} has been credited to your wallet for completed transaction #{$transaction->reference_code}.";
+                $messageKey = 'walletCredited.message';
             }
         }
 
+        $message = $this->getNotificationTranslation($seller, $messageKey, [
+            'creditedAmount' => $creditedAmount,
+            'referenceCode' => $transaction->reference_code,
+            'productPrice' => $productPrice,
+            'shippingCost' => $shippingCost,
+            'sellerCommission' => $sellerCommission
+        ]);
+
         return $this->createNotification($seller, [
             'type' => Notification::TYPE_WALLET_CREDIT,
-            'title' => 'Wallet Credited',
+            'title' => $this->getNotificationTranslation($seller, 'walletCredited.title'),
             'message' => $message,
             'icon' => 'Wallet',
             'target_link' => route('wallet.index'),
@@ -445,8 +513,12 @@ trait NotificationService
 
         return $this->createNotification($seller, [
             'type' => Notification::TYPE_WALLET_CREDIT,
-            'title' => 'Payment Received',
-            'message' => "€{$formattedAmount} has been credited to your wallet for transaction #{$transaction->reference_code} with {$buyer->name}.",
+            'title' => $this->getNotificationTranslation($seller, 'walletCreditAmount.title'),
+            'message' => $this->getNotificationTranslation($seller, 'walletCreditAmount.message', [
+                'formattedAmount' => $formattedAmount,
+                'referenceCode' => $transaction->reference_code,
+                'buyerName' => $buyer->name
+            ]),
             'icon' => 'Wallet',
             'target_link' => route('wallet.index'),
             'action_buttons' => [
@@ -479,11 +551,16 @@ trait NotificationService
         $creator = $transaction->creator;
         $deadlineText = $confirmation_deadline ? $confirmation_deadline->diffForHumans() : '48 hours';
 
-        $message = $transaction->isServiceTransaction() ? "{$creator->name} wants you to do {$transaction->product->title} for them. Please confirm within {$deadlineText}." : "{$creator->name} wants to buy {$transaction->product->title} from you. Please confirm within {$deadlineText}.";
+        $messageKey = $transaction->isServiceTransaction() ? 'buyRequest.messageService' : 'buyRequest.messageProduct';
+        $message = $this->getNotificationTranslation($recipient, $messageKey, [
+            'creatorName' => $creator->name,
+            'productTitle' => $transaction->product->title,
+            'deadlineText' => $deadlineText
+        ]);
 
         return $this->createNotification($recipient, [
             'type' => Notification::TYPE_BUY_REQUEST,
-            'title' => 'Buy Request',
+            'title' => $this->getNotificationTranslation($recipient, 'buyRequest.title'),
             'message' => $message,
             'icon' => 'shopping-cart',
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
@@ -509,11 +586,16 @@ trait NotificationService
         $creator = $transaction->creator;
         $deadlineText = $confirmation_deadline ? $confirmation_deadline->diffForHumans() : '48 hours';
 
-        $message = $transaction->isServiceTransaction() ? "{$creator->name} wants to do {$transaction->product->title} for you. Please confirm within {$deadlineText}." : "{$creator->name} wants to sell {$transaction->product->title} to you. Please confirm within {$deadlineText}.";
+        $messageKey = $transaction->isServiceTransaction() ? 'sellRequest.messageService' : 'sellRequest.messageProduct';
+        $message = $this->getNotificationTranslation($recipient, $messageKey, [
+            'creatorName' => $creator->name,
+            'productTitle' => $transaction->product->title,
+            'deadlineText' => $deadlineText
+        ]);
 
         return $this->createNotification($recipient, [
             'type' => Notification::TYPE_TRANSACTION_REQUEST,
-            'title' => 'Sell Request',
+            'title' => $this->getNotificationTranslation($recipient, 'sellRequest.title'),
             'message' => $message,
             'icon' => 'box-tick',
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
@@ -542,14 +624,19 @@ trait NotificationService
         // Different messages based on the roles
         if ($joinerRole === 'seller' && $creatorRole === 'buyer') {
             // Seller joined, creator is buyer - needs to make payment
-            $message = "{$joiner->name} has joined your public transaction as seller. Please make payment to proceed.";
+            $messageKey = 'publicTransactionJoin.messageSellerJoin';
         } elseif ($joinerRole === 'buyer' && $creatorRole === 'seller') {
             // Buyer joined, creator is seller - just view/wait for payment
-            $message = "{$joiner->name} has joined your public transaction as buyer. The transaction is now active.";
+            $messageKey = 'publicTransactionJoin.messageBuyerJoin';
         } else {
             // Default message
-            $message = "{$joiner->name} has joined your public transaction as {$joinerRole}. The transaction is now confirmed and active.";
+            $messageKey = 'publicTransactionJoin.messageDefault';
         }
+
+        $message = $this->getNotificationTranslation($creator, $messageKey, [
+            'joinerName' => $joiner->name,
+            'joinerRole' => $joinerRole
+        ]);
 
         // Determine action buttons based on transaction status and creator role
         $actionButtons = [];
@@ -579,7 +666,7 @@ trait NotificationService
         // Create the notification
         $notification = $this->createNotification($creator, [
             'type' => Notification::TYPE_TRANSACTION_REQUEST,
-            'title' => 'Someone Joined Your Transaction',
+            'title' => $this->getNotificationTranslation($creator, 'publicTransactionJoin.title'),
             'message' => $message,
             'icon' => 'tick-circle',
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
@@ -635,8 +722,8 @@ trait NotificationService
     {
         return $this->createNotification($user, [
             'type' => Notification::TYPE_TRANSACTION_SUCCESS,
-            'title' => 'Successful Transaction',
-            'message' => 'Your Transaction Was Successfully Completed.',
+            'title' => $this->getNotificationTranslation($user, 'successfulTransaction.title'),
+            'message' => $this->getNotificationTranslation($user, 'successfulTransaction.message'),
             'target_link' => $metadata['transaction_reference'] ?? null ? route('transaction.show', ['referenceCode' => $metadata['transaction_reference']]) : null,
             'metadata' => $metadata
         ]);
@@ -653,8 +740,13 @@ trait NotificationService
 
         return $this->createNotification($user, [
             'type' => Notification::TYPE_CHAT_MESSAGE,
-            'title' => "New message from {$senderName}",
-            'message' => "{$message} - {$productName}",
+            'title' => $this->getNotificationTranslation($user, 'chatMessage.title', [
+                'senderName' => $senderName
+            ]),
+            'message' => $this->getNotificationTranslation($user, 'chatMessage.message', [
+                'message' => $message,
+                'productName' => $productName
+            ]),
             'icon' => 'message-text-1',
             'target_link' => isset($metadata['conversation_id']) ? route('chat.show', ['transactionId' => $metadata['conversation_id']]) : null,
             'action_buttons' => [
@@ -677,8 +769,10 @@ trait NotificationService
     {
         return $this->createNotification($user, [
             'type' => Notification::TYPE_REVIEW_REQUEST,
-            'title' => 'Review Request',
-            'message' => 'Your transaction with ' . ($metadata['other_party_name'] ?? 'User') . ' has been completed. Please leave a review to help other users.',
+            'title' => $this->getNotificationTranslation($user, 'reviewRequest.title'),
+            'message' => $this->getNotificationTranslation($user, 'reviewRequest.message', [
+                'otherPartyName' => $metadata['other_party_name'] ?? 'User'
+            ]),
             'target_link' => isset($metadata['transaction_reference']) ? route('transaction.show', ['referenceCode' => $metadata['transaction_reference']]) : null,
             'metadata' => $metadata
         ]);
@@ -701,8 +795,11 @@ trait NotificationService
 
         return $this->createNotification($client, [
             'type' => Notification::TYPE_TRANSACTION_SUCCESS,
-            'title' => 'Service Completed',
-            'message' => "{$serviceProvider->name} has marked the service as completed for transaction #{$transaction->reference_code}. Please review the work and confirm if you're satisfied.",
+            'title' => $this->getNotificationTranslation($client, 'serviceCompleted.title'),
+            'message' => $this->getNotificationTranslation($client, 'serviceCompleted.message', [
+                'serviceProviderName' => $serviceProvider->name,
+                'referenceCode' => $transaction->reference_code
+            ]),
             'icon' => 'tick-circle',
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
             'action_buttons' => [
@@ -736,8 +833,11 @@ trait NotificationService
 
         return $this->createNotification($serviceProvider, [
             'type' => Notification::TYPE_TRANSACTION_SUCCESS,
-            'title' => 'Service Delivery Confirmed',
-            'message' => "{$client->name} has confirmed the service delivery for transaction #{$transaction->reference_code}. Payment will be released to your wallet.",
+            'title' => $this->getNotificationTranslation($serviceProvider, 'serviceDeliveryConfirmed.title'),
+            'message' => $this->getNotificationTranslation($serviceProvider, 'serviceDeliveryConfirmed.message', [
+                'clientName' => $client->name,
+                'referenceCode' => $transaction->reference_code
+            ]),
             'icon' => 'tick-circle',
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
             'action_buttons' => [
@@ -779,13 +879,16 @@ trait NotificationService
         $creatorRole = $transaction->buyer_id === $creator->id ? 'client' : 'service provider';
         $recipientRole = $transaction->buyer_id === $recipient->id ? 'client' : 'service provider';
 
-        $message = $creatorRole === 'client'
-            ? "{$creator->name} wants to hire you for {$transaction->product->title}. Please confirm within {$deadlineText}."
-            : "{$creator->name} wants to provide {$transaction->product->title} service for you. Please confirm within {$deadlineText}.";
+        $messageKey = $creatorRole === 'client' ? 'newServiceRequest.messageClient' : 'newServiceRequest.messageProvider';
+        $message = $this->getNotificationTranslation($recipient, $messageKey, [
+            'creatorName' => $creator->name,
+            'serviceTitle' => $transaction->product->title,
+            'deadlineText' => $deadlineText
+        ]);
 
         return $this->createNotification($recipient, [
             'type' => Notification::TYPE_TRANSACTION_REQUEST,
-            'title' => 'New Service Request',
+            'title' => $this->getNotificationTranslation($recipient, 'newServiceRequest.title'),
             'message' => $message,
             'icon' => 'briefcase',
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
@@ -833,8 +936,12 @@ trait NotificationService
 
         return $this->createNotification($client, [
             'type' => Notification::TYPE_PAYMENT_SUCCESS,
-            'title' => 'Service Payment Processed',
-            'message' => "€{$totalAmount} has been deducted from your wallet for service transaction #{$transaction->reference_code}. {$serviceProvider->name} can now start working on your service.",
+            'title' => $this->getNotificationTranslation($client, 'servicePaymentProcessed.title'),
+            'message' => $this->getNotificationTranslation($client, 'servicePaymentProcessed.message', [
+                'totalAmount' => $totalAmount,
+                'referenceCode' => $transaction->reference_code,
+                'serviceProviderName' => $serviceProvider->name
+            ]),
             'icon' => 'Wallet',
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
             'action_buttons' => [
@@ -882,8 +989,12 @@ trait NotificationService
 
         return $this->createNotification($serviceProvider, [
             'type' => Notification::TYPE_PAYMENT_SUCCESS,
-            'title' => 'Service Payment Received',
-            'message' => "{$client->name} has paid €{$totalPaid} for service transaction #{$transaction->reference_code}. You can now start working on the service. Payment will be released after client confirmation.",
+            'title' => $this->getNotificationTranslation($serviceProvider, 'servicePaymentReceived.title'),
+            'message' => $this->getNotificationTranslation($serviceProvider, 'servicePaymentReceived.message', [
+                'clientName' => $client->name,
+                'totalPaid' => $totalPaid,
+                'referenceCode' => $transaction->reference_code
+            ]),
             'icon' => 'Wallet',
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
             'action_buttons' => [

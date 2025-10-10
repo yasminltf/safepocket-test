@@ -2650,5 +2650,114 @@ export default {
             invoiceGenerated: "See kviitung genereeriti automaatselt",
             copyright: "Kõik õigused kaitstud."
         }
+    },
+    notifications: {
+        paymentApproved: {
+            title: "Makse kinnitatud",
+            message: "Teie kviitung tehingu #{referenceCode} jaoks on kinnitatud."
+        },
+        paymentReceived: {
+            title: "Makse saadud",
+            message: "Ostja on maksnud tehingu #{referenceCode} eest."
+        },
+        transactionInvoiceRefunded: {
+            title: "Tehingu kviitung tagastatud",
+            message: "Teie tehing #{referenceCode} on kviitungi kaudu tagastatud. Palun kontrollige oma rahakotti."
+        },
+        newTransactionRequest: {
+            title: "Uus tehingu taotlus",
+            message: "{creatorName} on loonud tehingu {productName} jaoks. Palun kinnitage {deadlineText} jooksul."
+        },
+        transactionConfirmed: {
+            title: "Tehing kinnitatud",
+            messageBuyer: "{confirmerName} on tehingu kinnitanud. Palun tehke makse jätkamiseks.",
+            messageSeller: "{confirmerName} on tehingu kinnitanud. Tehing on nüüd aktiivne."
+        },
+        invoiceIssued: {
+            title: "Kviitung väljastatud",
+            message: "Tehingu #{referenceCode} jaoks on kviitung väljastatud. Palun kontrollige oma e-posti maksejuhiste jaoks."
+        },
+        walletPayment: {
+            title: "Rahakoti makse",
+            messageProduct: "€{totalAmount} on teie rahakotist maha arvatud tehingu #{referenceCode} eest. Palun oodake, kuni müüja kauba saadab.",
+            messageService: "€{totalAmount} on teie rahakotist maha arvatud tehingu #{referenceCode} eest. Palun oodake, kuni teenuse osutaja teenust alustab."
+        },
+        paymentReceivedSeller: {
+            title: "Makse saadud",
+            messageProduct: "{buyerName} on maksnud €{totalPaid} tehingu #{referenceCode} eest. Palun saatke kaup.",
+            messageService: "{buyerName} on maksnud €{totalPaid} teenuse tehingu #{referenceCode} eest. Nüüd saate teenust alustada. Makse vabastatakse pärast kliendi kinnitust."
+        },
+        itemShipped: {
+            title: "Kaup saadetud",
+            message: "{sellerName} on teie kauba tehingu #{referenceCode} jaoks saadetud. Palun veenduge, et kontrollite paketti hoolikalt enne kullerilt vastuvõtmist. Kui pakett näib kahjustatud või näitab löögi märke, ärge võtke seda vastu. Paketi vastuvõtmisel soovitame tungivalt salvestada video, mis näitab selgelt saatmise sildi, pakendi seisundit ja kohaletoimetamise aega. Lisaks palun filmige lahtipakkimise protsess. See dokumentatsioon on oluline tõend vaidluse korral. Kui videot ei esitata, ei pruugi SafePocket aidata ja risk jääb ostja kanda."
+        },
+        deliveryConfirmed: {
+            title: "Kohaletoimetamine kinnitatud",
+            message: "{buyerName} on kinnitanud kauba vastuvõtmise tehingu #{referenceCode} jaoks. Palun jätke arvustus."
+        },
+        leaveReview: {
+            title: "Jätke arvustus",
+            message: "Teie tehing {otherPartyName}ga on lõpetatud. Palun jätke arvustus, et aidata teisi kasutajaid."
+        },
+        walletCredited: {
+            title: "Rahakott krediteeritud",
+            messageWithShippingAndFee: "€{creditedAmount} on teie rahakotti krediteeritud lõpetatud tehingu #{referenceCode} eest (€{productPrice} toode + €{shippingCost} saatmine - €{sellerCommission} platvormi tasu).",
+            messageWithShipping: "€{creditedAmount} on teie rahakotti krediteeritud lõpetatud tehingu #{referenceCode} eest (€{productPrice} toode + €{shippingCost} saatmine).",
+            messageWithFee: "€{creditedAmount} on teie rahakotti krediteeritud lõpetatud tehingu #{referenceCode} eest (€{productPrice} toode - €{sellerCommission} platvormi tasu).",
+            message: "€{creditedAmount} on teie rahakotti krediteeritud lõpetatud tehingu #{referenceCode} eest."
+        },
+        walletCreditAmount: {
+            title: "Makse saadud",
+            message: "€{formattedAmount} on teie rahakotti krediteeritud tehingu #{referenceCode} eest {buyerName}ga."
+        },
+        buyRequest: {
+            title: "Ostu taotlus",
+            messageProduct: "{creatorName} tahab teilt {productTitle} osta. Palun kinnitage {deadlineText} jooksul.",
+            messageService: "{creatorName} tahab, et teeksite neile {productTitle}. Palun kinnitage {deadlineText} jooksul."
+        },
+        sellRequest: {
+            title: "Müügi taotlus",
+            messageProduct: "{creatorName} tahab teile {productTitle} müüa. Palun kinnitage {deadlineText} jooksul.",
+            messageService: "{creatorName} tahab teile {productTitle} teenust osutada. Palun kinnitage {deadlineText} jooksul."
+        },
+        publicTransactionJoin: {
+            title: "Keegi liitus teie tehinguga",
+            messageSellerJoin: "{joinerName} liitus teie avaliku tehinguga müüjana. Palun tehke makse jätkamiseks.",
+            messageBuyerJoin: "{joinerName} liitus teie avaliku tehinguga ostjana. Tehing on nüüd aktiivne.",
+            messageDefault: "{joinerName} liitus teie avaliku tehinguga {joinerRole}na. Tehing on nüüd kinnitatud ja aktiivne."
+        },
+        successfulTransaction: {
+            title: "Edukas tehing",
+            message: "Teie tehing lõpetati edukalt."
+        },
+        chatMessage: {
+            title: "Uus sõnum {senderName}lt",
+            message: "{message} - {productName}"
+        },
+        reviewRequest: {
+            title: "Arvustuse taotlus",
+            message: "Teie tehing {otherPartyName}ga on lõpetatud. Palun jätke arvustus, et aidata teisi kasutajaid."
+        },
+        serviceCompleted: {
+            title: "Teenus lõpetatud",
+            message: "{serviceProviderName} on märkinud teenuse lõpetatuks tehingu #{referenceCode} jaoks. Palun vaadake tööd üle ja kinnitage, kas olete rahul."
+        },
+        serviceDeliveryConfirmed: {
+            title: "Teenuse kohaletoimetamine kinnitatud",
+            message: "{clientName} on kinnitanud teenuse kohaletoimetamise tehingu #{referenceCode} jaoks. Makse vabastatakse teie rahakotti."
+        },
+        newServiceRequest: {
+            title: "Uus teenuse taotlus",
+            messageClient: "{creatorName} tahab teid {serviceTitle} jaoks palgata. Palun kinnitage {deadlineText} jooksul.",
+            messageProvider: "{creatorName} tahab teile {serviceTitle} teenust osutada. Palun kinnitage {deadlineText} jooksul."
+        },
+        servicePaymentProcessed: {
+            title: "Teenuse makse töödeldud",
+            message: "€{totalAmount} on teie rahakotist maha arvatud teenuse tehingu #{referenceCode} eest. {serviceProviderName} saab nüüd teie teenust alustada."
+        },
+        servicePaymentReceived: {
+            title: "Teenuse makse saadud",
+            message: "{clientName} on maksnud €{totalPaid} teenuse tehingu #{referenceCode} eest. Nüüd saate teenust alustada. Makse vabastatakse pärast kliendi kinnitust."
+        }
     }
 };

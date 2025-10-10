@@ -2591,5 +2591,114 @@ export default {
             invoiceGenerated: "Šis rēķins tika ģenerēts automātiski",
             copyright: "Visas tiesības aizsargātas."
         }
+    },
+    notifications: {
+        paymentApproved: {
+            title: "Maksājums apstiprināts",
+            message: "Jūsu rēķins darījumam #{referenceCode} ir apstiprināts."
+        },
+        paymentReceived: {
+            title: "Maksājums saņemts",
+            message: "Pircējs ir samaksājis par darījumu #{referenceCode}."
+        },
+        transactionInvoiceRefunded: {
+            title: "Darījuma rēķins atmaksāts",
+            message: "Jūsu darījums #{referenceCode} ir atmaksāts caur rēķinu. Lūdzu, pārbaudiet savu makšķerēšanu."
+        },
+        newTransactionRequest: {
+            title: "Jauns darījuma pieprasījums",
+            message: "{creatorName} ir izveidojis darījumu {productName}. Lūdzu, apstipriniet {deadlineText} laikā."
+        },
+        transactionConfirmed: {
+            title: "Darījums apstiprināts",
+            messageBuyer: "{confirmerName} ir apstiprinājis darījumu. Lūdzu, veiciet maksājumu, lai turpinātu.",
+            messageSeller: "{confirmerName} ir apstiprinājis darījumu. Darījums tagad ir aktīvs."
+        },
+        invoiceIssued: {
+            title: "Rēķins izsniegts",
+            message: "Rēķins darījumam #{referenceCode} ir izsniegts. Lūdzu, pārbaudiet savu e-pastu maksājuma instrukcijām."
+        },
+        walletPayment: {
+            title: "Maksājums no makšķerēšanas",
+            messageProduct: "€{totalAmount} ir norakstīts no jūsu makšķerēšanas par darījumu #{referenceCode}. Lūdzu, gaidiet, kamēr pārdevējs nosūtīs preci.",
+            messageService: "€{totalAmount} ir norakstīts no jūsu makšķerēšanas par darījumu #{referenceCode}. Lūdzu, gaidiet, kamēr pakalpojuma sniedzējs sāks pakalpojumu."
+        },
+        paymentReceivedSeller: {
+            title: "Maksājums saņemts",
+            messageProduct: "{buyerName} ir samaksājis €{totalPaid} par darījumu #{referenceCode}. Lūdzu, nosūtiet preci.",
+            messageService: "{buyerName} ir samaksājis €{totalPaid} par pakalpojuma darījumu #{referenceCode}. Tagad varat sākt strādāt pie pakalpojuma. Maksājums tiks atbrīvots pēc klienta apstiprinājuma."
+        },
+        itemShipped: {
+            title: "Prece nosūtīta",
+            message: "{sellerName} ir nosūtījis jūsu preci darījumam #{referenceCode}. Lūdzu, pārliecinieties, ka rūpīgi pārbaudāt iepakojumu pirms pieņemšanas no kurjera. Ja iepakojums izskatās bojāts vai rāda trieciena pazīmes, nepieņemiet to. Saņemot iepakojumu, mēs stingri iesakām ierakstīt video, kas skaidri rāda sūtīšanas etiķeti, iepakojuma stāvokli un piegādes laiku. Turklāt, lūdzu, filmējiet atvēršanas procesu. Šī dokumentācija kalpos kā būtisks pierādījums strīda gadījumā. Ja video netiek sniegts, SafePocket var nevarēt palīdzēt, un risks paliks pircējam."
+        },
+        deliveryConfirmed: {
+            title: "Piegāde apstiprināta",
+            message: "{buyerName} ir apstiprinājis preces saņemšanu darījumam #{referenceCode}. Lūdzu, atstājiet atsauksmi."
+        },
+        leaveReview: {
+            title: "Atstāt atsauksmi",
+            message: "Jūsu darījums ar {otherPartyName} ir pabeigts. Lūdzu, atstājiet atsauksmi, lai palīdzētu citiem lietotājiem."
+        },
+        walletCredited: {
+            title: "Makšķerēšana kreditēta",
+            messageWithShippingAndFee: "€{creditedAmount} ir kreditēts jūsu makšķerēšanai par pabeigto darījumu #{referenceCode} (€{productPrice} produkts + €{shippingCost} sūtīšana - €{sellerCommission} platformas maksa).",
+            messageWithShipping: "€{creditedAmount} ir kreditēts jūsu makšķerēšanai par pabeigto darījumu #{referenceCode} (€{productPrice} produkts + €{shippingCost} sūtīšana).",
+            messageWithFee: "€{creditedAmount} ir kreditēts jūsu makšķerēšanai par pabeigto darījumu #{referenceCode} (€{productPrice} produkts - €{sellerCommission} platformas maksa).",
+            message: "€{creditedAmount} ir kreditēts jūsu makšķerēšanai par pabeigto darījumu #{referenceCode}."
+        },
+        walletCreditAmount: {
+            title: "Maksājums saņemts",
+            message: "€{formattedAmount} ir kreditēts jūsu makšķerēšanai par darījumu #{referenceCode} ar {buyerName}."
+        },
+        buyRequest: {
+            title: "Pirkšanas pieprasījums",
+            messageProduct: "{creatorName} vēlas no jums nopirkt {productTitle}. Lūdzu, apstipriniet {deadlineText} laikā.",
+            messageService: "{creatorName} vēlas, lai jūs viņiem izdarītu {productTitle}. Lūdzu, apstipriniet {deadlineText} laikā."
+        },
+        sellRequest: {
+            title: "Pārdošanas pieprasījums",
+            messageProduct: "{creatorName} vēlas jums pārdot {productTitle}. Lūdzu, apstipriniet {deadlineText} laikā.",
+            messageService: "{creatorName} vēlas jums sniegt {productTitle} pakalpojumu. Lūdzu, apstipriniet {deadlineText} laikā."
+        },
+        publicTransactionJoin: {
+            title: "Kāds pievienojās jūsu darījumam",
+            messageSellerJoin: "{joinerName} pievienojās jūsu publiskajam darījumam kā pārdevējs. Lūdzu, veiciet maksājumu, lai turpinātu.",
+            messageBuyerJoin: "{joinerName} pievienojās jūsu publiskajam darījumam kā pircējs. Darījums tagad ir aktīvs.",
+            messageDefault: "{joinerName} pievienojās jūsu publiskajam darījumam kā {joinerRole}. Darījums tagad ir apstiprināts un aktīvs."
+        },
+        successfulTransaction: {
+            title: "Veiksmīgs darījums",
+            message: "Jūsu darījums tika veiksmīgi pabeigts."
+        },
+        chatMessage: {
+            title: "Jauna ziņa no {senderName}",
+            message: "{message} - {productName}"
+        },
+        reviewRequest: {
+            title: "Atsauksmes pieprasījums",
+            message: "Jūsu darījums ar {otherPartyName} ir pabeigts. Lūdzu, atstājiet atsauksmi, lai palīdzētu citiem lietotājiem."
+        },
+        serviceCompleted: {
+            title: "Pakalpojums pabeigts",
+            message: "{serviceProviderName} ir atzīmējis pakalpojumu kā pabeigtu darījumam #{referenceCode}. Lūdzu, pārskatiet darbu un apstipriniet, vai esat apmierināts."
+        },
+        serviceDeliveryConfirmed: {
+            title: "Pakalpojuma piegāde apstiprināta",
+            message: "{clientName} ir apstiprinājis pakalpojuma piegādi darījumam #{referenceCode}. Maksājums tiks atbrīvots jūsu makšķerēšanai."
+        },
+        newServiceRequest: {
+            title: "Jauns pakalpojuma pieprasījums",
+            messageClient: "{creatorName} vēlas jūs nolīgt {serviceTitle}. Lūdzu, apstipriniet {deadlineText} laikā.",
+            messageProvider: "{creatorName} vēlas jums sniegt {serviceTitle} pakalpojumu. Lūdzu, apstipriniet {deadlineText} laikā."
+        },
+        servicePaymentProcessed: {
+            title: "Pakalpojuma maksājums apstrādāts",
+            message: "€{totalAmount} ir norakstīts no jūsu makšķerēšanas par pakalpojuma darījumu #{referenceCode}. {serviceProviderName} tagad var sākt strādāt pie jūsu pakalpojuma."
+        },
+        servicePaymentReceived: {
+            title: "Pakalpojuma maksājums saņemts",
+            message: "{clientName} ir samaksājis €{totalPaid} par pakalpojuma darījumu #{referenceCode}. Tagad varat sākt strādāt pie pakalpojuma. Maksājums tiks atbrīvots pēc klienta apstiprinājuma."
+        }
     }
 };

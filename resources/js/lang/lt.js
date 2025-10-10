@@ -2592,5 +2592,114 @@ export default {
             invoiceGenerated: "Ši sąskaita buvo sugeneruota automatiškai",
             copyright: "Visos teisės saugomos."
         }
+    },
+    notifications: {
+        paymentApproved: {
+            title: "Mokėjimas patvirtintas",
+            message: "Jūsų sąskaita sandoriui #{referenceCode} buvo patvirtinta."
+        },
+        paymentReceived: {
+            title: "Mokėjimas gautas",
+            message: "Pirkėjas sumokėjo už sandorį #{referenceCode}."
+        },
+        transactionInvoiceRefunded: {
+            title: "Sandorio sąskaita grąžinta",
+            message: "Jūsų sandoris #{referenceCode} buvo grąžintas per sąskaitą. Prašome patikrinti savo piniginę."
+        },
+        newTransactionRequest: {
+            title: "Naujas sandorio prašymas",
+            message: "{creatorName} sukūrė sandorį {productName}. Prašome patvirtinti per {deadlineText}."
+        },
+        transactionConfirmed: {
+            title: "Sandoris patvirtintas",
+            messageBuyer: "{confirmerName} patvirtino sandorį. Prašome atlikti mokėjimą, kad tęstumėte.",
+            messageSeller: "{confirmerName} patvirtino sandorį. Sandoris dabar yra aktyvus."
+        },
+        invoiceIssued: {
+            title: "Sąskaita išduota",
+            message: "Sandoriui #{referenceCode} buvo išduota sąskaita. Prašome patikrinti savo el. paštą mokėjimo instrukcijoms."
+        },
+        walletPayment: {
+            title: "Mokėjimas iš piniginės",
+            messageProduct: "€{totalAmount} buvo nurašyta iš jūsų piniginės už sandorį #{referenceCode}. Prašome palaukti, kol pardavėjas išsiųs prekę.",
+            messageService: "€{totalAmount} buvo nurašyta iš jūsų piniginės už sandorį #{referenceCode}. Prašome palaukti, kol paslaugų teikėjas pradės teikti paslaugą."
+        },
+        paymentReceivedSeller: {
+            title: "Mokėjimas gautas",
+            messageProduct: "{buyerName} sumokėjo €{totalPaid} už sandorį #{referenceCode}. Prašome išsiųsti prekę.",
+            messageService: "{buyerName} sumokėjo €{totalPaid} už paslaugos sandorį #{referenceCode}. Dabar galite pradėti dirbti su paslauga. Mokėjimas bus išleistas po kliento patvirtinimo."
+        },
+        itemShipped: {
+            title: "Prekė išsiųsta",
+            message: "{sellerName} išsiuntė jūsų prekę sandoriui #{referenceCode}. Prašome įsitikinti, kad kruopščiai patikrinsite pakuotę prieš priimdami iš kurjerio. Jei pakuotė atrodo pažeista ar rodo smūgio ženklus, nepriimkite jos. Gavus pakuotę, stipriai rekomenduojame įrašyti vaizdo įrašą, kuris aiškiai rodo siuntimo etiketę, pakuotės būklę ir pristatymo laiką. Be to, prašome filmuoti atidarymo procesą. Ši dokumentacija bus svarbus įrodymas ginčo atveju. Jei vaizdo įrašas nebus pateiktas, SafePocket gali nepadėti, o rizika liks pirkėjui."
+        },
+        deliveryConfirmed: {
+            title: "Pristatymas patvirtintas",
+            message: "{buyerName} patvirtino prekės gavimą sandoriui #{referenceCode}. Prašome palikti atsiliepimą."
+        },
+        leaveReview: {
+            title: "Palikti atsiliepimą",
+            message: "Jūsų sandoris su {otherPartyName} baigtas. Prašome palikti atsiliepimą, kad padėtumėte kitiems vartotojams."
+        },
+        walletCredited: {
+            title: "Piniginė papildyta",
+            messageWithShippingAndFee: "€{creditedAmount} buvo pridėta į jūsų piniginę už baigtą sandorį #{referenceCode} (€{productPrice} prekė + €{shippingCost} siuntimas - €{sellerCommission} platformos mokestis).",
+            messageWithShipping: "€{creditedAmount} buvo pridėta į jūsų piniginę už baigtą sandorį #{referenceCode} (€{productPrice} prekė + €{shippingCost} siuntimas).",
+            messageWithFee: "€{creditedAmount} buvo pridėta į jūsų piniginę už baigtą sandorį #{referenceCode} (€{productPrice} prekė - €{sellerCommission} platformos mokestis).",
+            message: "€{creditedAmount} buvo pridėta į jūsų piniginę už baigtą sandorį #{referenceCode}."
+        },
+        walletCreditAmount: {
+            title: "Mokėjimas gautas",
+            message: "€{formattedAmount} buvo pridėta į jūsų piniginę už sandorį #{referenceCode} su {buyerName}."
+        },
+        buyRequest: {
+            title: "Pirkimo prašymas",
+            messageProduct: "{creatorName} nori nusipirkti {productTitle} iš jūsų. Prašome patvirtinti per {deadlineText}.",
+            messageService: "{creatorName} nori, kad jūs jiems atliktumėte {productTitle}. Prašome patvirtinti per {deadlineText}."
+        },
+        sellRequest: {
+            title: "Pardavimo prašymas",
+            messageProduct: "{creatorName} nori jums parduoti {productTitle}. Prašome patvirtinti per {deadlineText}.",
+            messageService: "{creatorName} nori jums teikti {productTitle} paslaugą. Prašome patvirtinti per {deadlineText}."
+        },
+        publicTransactionJoin: {
+            title: "Kažkas prisijungė prie jūsų sandorio",
+            messageSellerJoin: "{joinerName} prisijungė prie jūsų viešo sandorio kaip pardavėjas. Prašome atlikti mokėjimą, kad tęstumėte.",
+            messageBuyerJoin: "{joinerName} prisijungė prie jūsų viešo sandorio kaip pirkėjas. Sandoris dabar yra aktyvus.",
+            messageDefault: "{joinerName} prisijungė prie jūsų viešo sandorio kaip {joinerRole}. Sandoris dabar yra patvirtintas ir aktyvus."
+        },
+        successfulTransaction: {
+            title: "Sėkmingas sandoris",
+            message: "Jūsų sandoris buvo sėkmingai baigtas."
+        },
+        chatMessage: {
+            title: "Nauja žinutė nuo {senderName}",
+            message: "{message} - {productName}"
+        },
+        reviewRequest: {
+            title: "Atsiliepimo prašymas",
+            message: "Jūsų sandoris su {otherPartyName} baigtas. Prašome palikti atsiliepimą, kad padėtumėte kitiems vartotojams."
+        },
+        serviceCompleted: {
+            title: "Paslauga baigta",
+            message: "{serviceProviderName} pažymėjo paslaugą kaip baigtą sandoriui #{referenceCode}. Prašome peržiūrėti darbą ir patvirtinti, jei esate patenkinti."
+        },
+        serviceDeliveryConfirmed: {
+            title: "Paslaugos pristatymas patvirtintas",
+            message: "{clientName} patvirtino paslaugos pristatymą sandoriui #{referenceCode}. Mokėjimas bus išleistas į jūsų piniginę."
+        },
+        newServiceRequest: {
+            title: "Naujas paslaugos prašymas",
+            messageClient: "{creatorName} nori jūsų samdyti {serviceTitle}. Prašome patvirtinti per {deadlineText}.",
+            messageProvider: "{creatorName} nori jums teikti {serviceTitle} paslaugą. Prašome patvirtinti per {deadlineText}."
+        },
+        servicePaymentProcessed: {
+            title: "Paslaugos mokėjimas apdorotas",
+            message: "€{totalAmount} buvo nurašyta iš jūsų piniginės už paslaugos sandorį #{referenceCode}. {serviceProviderName} dabar gali pradėti dirbti su jūsų paslauga."
+        },
+        servicePaymentReceived: {
+            title: "Paslaugos mokėjimas gautas",
+            message: "{clientName} sumokėjo €{totalPaid} už paslaugos sandorį #{referenceCode}. Dabar galite pradėti dirbti su paslauga. Mokėjimas bus išleistas po kliento patvirtinimo."
+        }
     }
 };

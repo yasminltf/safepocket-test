@@ -2615,5 +2615,114 @@ export default {
             invoiceGenerated: "Этот счет был сгенерирован автоматически",
             copyright: "Все права защищены."
         }
+    },
+    notifications: {
+        paymentApproved: {
+            title: "Платеж одобрен",
+            message: "Ваш счет для транзакции #{referenceCode} был одобрен."
+        },
+        paymentReceived: {
+            title: "Платеж получен",
+            message: "Покупатель оплатил транзакцию #{referenceCode}."
+        },
+        transactionInvoiceRefunded: {
+            title: "Счет транзакции возвращен",
+            message: "Ваша транзакция #{referenceCode} была возвращена через счет. Пожалуйста, проверьте ваш кошелек."
+        },
+        newTransactionRequest: {
+            title: "Новый запрос транзакции",
+            message: "{creatorName} создал транзакцию для {productName}. Пожалуйста, подтвердите в течение {deadlineText}."
+        },
+        transactionConfirmed: {
+            title: "Транзакция подтверждена",
+            messageBuyer: "{confirmerName} подтвердил транзакцию. Пожалуйста, произведите платеж для продолжения.",
+            messageSeller: "{confirmerName} подтвердил транзакцию. Транзакция теперь активна."
+        },
+        invoiceIssued: {
+            title: "Счет выдан",
+            message: "Счет для транзакции #{referenceCode} был выдан. Пожалуйста, проверьте вашу электронную почту для инструкций по оплате."
+        },
+        walletPayment: {
+            title: "Платеж с кошелька",
+            messageProduct: "€{totalAmount} было списано с вашего кошелька за транзакцию #{referenceCode}. Пожалуйста, дождитесь, пока продавец отправит товар.",
+            messageService: "€{totalAmount} было списано с вашего кошелька за транзакцию #{referenceCode}. Пожалуйста, дождитесь, пока поставщик услуг начнет предоставление услуги."
+        },
+        paymentReceivedSeller: {
+            title: "Платеж получен",
+            messageProduct: "{buyerName} оплатил €{totalPaid} за транзакцию #{referenceCode}. Пожалуйста, отправьте товар.",
+            messageService: "{buyerName} оплатил €{totalPaid} за транзакцию услуги #{referenceCode}. Теперь вы можете начать работу над услугой. Платеж будет освобожден после подтверждения клиентом."
+        },
+        itemShipped: {
+            title: "Товар отправлен",
+            message: "{sellerName} отправил ваш товар для транзакции #{referenceCode}. Пожалуйста, убедитесь, что тщательно осматриваете упаковку перед принятием от курьера. Если упаковка выглядит поврежденной или показывает признаки удара, не принимайте ее. При получении упаковки мы настоятельно рекомендуем записать видео, которое четко показывает этикетку доставки, состояние упаковки и время доставки. Кроме того, пожалуйста, снимите процесс распаковки. Эта документация будет служить важным доказательством в случае спора. Если видео не предоставлено, SafePocket может не помочь, и риск ляжет на покупателя."
+        },
+        deliveryConfirmed: {
+            title: "Доставка подтверждена",
+            message: "{buyerName} подтвердил получение товара для транзакции #{referenceCode}. Пожалуйста, оставьте отзыв."
+        },
+        leaveReview: {
+            title: "Оставить отзыв",
+            message: "Ваша транзакция с {otherPartyName} завершена. Пожалуйста, оставьте отзыв, чтобы помочь другим пользователям."
+        },
+        walletCredited: {
+            title: "Кошелек пополнен",
+            messageWithShippingAndFee: "€{creditedAmount} было зачислено на ваш кошелек за завершенную транзакцию #{referenceCode} (€{productPrice} товар + €{shippingCost} доставка - €{sellerCommission} комиссия платформы).",
+            messageWithShipping: "€{creditedAmount} было зачислено на ваш кошелек за завершенную транзакцию #{referenceCode} (€{productPrice} товар + €{shippingCost} доставка).",
+            messageWithFee: "€{creditedAmount} было зачислено на ваш кошелек за завершенную транзакцию #{referenceCode} (€{productPrice} товар - €{sellerCommission} комиссия платформы).",
+            message: "€{creditedAmount} было зачислено на ваш кошелек за завершенную транзакцию #{referenceCode}."
+        },
+        walletCreditAmount: {
+            title: "Платеж получен",
+            message: "€{formattedAmount} было зачислено на ваш кошелек за транзакцию #{referenceCode} с {buyerName}."
+        },
+        buyRequest: {
+            title: "Запрос на покупку",
+            messageProduct: "{creatorName} хочет купить {productTitle} у вас. Пожалуйста, подтвердите в течение {deadlineText}.",
+            messageService: "{creatorName} хочет, чтобы вы выполнили {productTitle} для них. Пожалуйста, подтвердите в течение {deadlineText}."
+        },
+        sellRequest: {
+            title: "Запрос на продажу",
+            messageProduct: "{creatorName} хочет продать {productTitle} вам. Пожалуйста, подтвердите в течение {deadlineText}.",
+            messageService: "{creatorName} хочет предоставить услугу {productTitle} для вас. Пожалуйста, подтвердите в течение {deadlineText}."
+        },
+        publicTransactionJoin: {
+            title: "Кто-то присоединился к вашей транзакции",
+            messageSellerJoin: "{joinerName} присоединился к вашей публичной транзакции как продавец. Пожалуйста, произведите платеж для продолжения.",
+            messageBuyerJoin: "{joinerName} присоединился к вашей публичной транзакции как покупатель. Транзакция теперь активна.",
+            messageDefault: "{joinerName} присоединился к вашей публичной транзакции как {joinerRole}. Транзакция теперь подтверждена и активна."
+        },
+        successfulTransaction: {
+            title: "Успешная транзакция",
+            message: "Ваша транзакция была успешно завершена."
+        },
+        chatMessage: {
+            title: "Новое сообщение от {senderName}",
+            message: "{message} - {productName}"
+        },
+        reviewRequest: {
+            title: "Запрос на отзыв",
+            message: "Ваша транзакция с {otherPartyName} завершена. Пожалуйста, оставьте отзыв, чтобы помочь другим пользователям."
+        },
+        serviceCompleted: {
+            title: "Услуга завершена",
+            message: "{serviceProviderName} отметил услугу как завершенную для транзакции #{referenceCode}. Пожалуйста, просмотрите работу и подтвердите, если вы удовлетворены."
+        },
+        serviceDeliveryConfirmed: {
+            title: "Доставка услуги подтверждена",
+            message: "{clientName} подтвердил доставку услуги для транзакции #{referenceCode}. Платеж будет освобожден на ваш кошелек."
+        },
+        newServiceRequest: {
+            title: "Новый запрос услуги",
+            messageClient: "{creatorName} хочет нанять вас для {serviceTitle}. Пожалуйста, подтвердите в течение {deadlineText}.",
+            messageProvider: "{creatorName} хочет предоставить услугу {serviceTitle} для вас. Пожалуйста, подтвердите в течение {deadlineText}."
+        },
+        servicePaymentProcessed: {
+            title: "Платеж за услугу обработан",
+            message: "€{totalAmount} было списано с вашего кошелька за транзакцию услуги #{referenceCode}. {serviceProviderName} теперь может начать работу над вашей услугой."
+        },
+        servicePaymentReceived: {
+            title: "Платеж за услугу получен",
+            message: "{clientName} оплатил €{totalPaid} за транзакцию услуги #{referenceCode}. Теперь вы можете начать работу над услугой. Платеж будет освобожден после подтверждения клиентом."
+        }
     }
 };
