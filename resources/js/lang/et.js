@@ -2759,5 +2759,16 @@ export default {
             title: "Teenuse makse saadud",
             message: "{clientName} on maksnud €{totalPaid} teenuse tehingu #{referenceCode} eest. Nüüd saate teenust alustada. Makse vabastatakse pärast kliendi kinnitust."
         }
+    },
+    actionButtons: {
+        makePayment: "Tee makse",
+        viewTransaction: "Vaata tehingut",
+        leaveReview: "Jäta arvustus",
+        viewWallet: "Vaata rahakotti",
+        viewChat: "Vaata vestlust",
+        reviewConfirm: "Ülevaade ja kinnita",
+        viewDetails: "Vaata üksikasju",
+        viewService: "Vaata teenust",
+        startService: "Alusta teenust"
     }
 };

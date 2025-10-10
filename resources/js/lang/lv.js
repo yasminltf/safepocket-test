@@ -2700,5 +2700,16 @@ export default {
             title: "Pakalpojuma maksājums saņemts",
             message: "{clientName} ir samaksājis €{totalPaid} par pakalpojuma darījumu #{referenceCode}. Tagad varat sākt strādāt pie pakalpojuma. Maksājums tiks atbrīvots pēc klienta apstiprinājuma."
         }
+    },
+    actionButtons: {
+        makePayment: "Veikt maksājumu",
+        viewTransaction: "Skatīt darījumu",
+        leaveReview: "Atstāt atsauksmi",
+        viewWallet: "Skatīt makskājumu",
+        viewChat: "Skatīt sarunu",
+        reviewConfirm: "Pārskatīt un apstiprināt",
+        viewDetails: "Skatīt detaļas",
+        viewService: "Skatīt pakalpojumu",
+        startService: "Sākt pakalpojumu"
     }
 };

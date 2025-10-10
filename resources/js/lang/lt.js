@@ -2701,5 +2701,16 @@ export default {
             title: "Paslaugos mokėjimas gautas",
             message: "{clientName} sumokėjo €{totalPaid} už paslaugos sandorį #{referenceCode}. Dabar galite pradėti dirbti su paslauga. Mokėjimas bus išleistas po kliento patvirtinimo."
         }
+    },
+    actionButtons: {
+        makePayment: "Atlikti mokėjimą",
+        viewTransaction: "Peržiūrėti sandorį",
+        leaveReview: "Palikti atsiliepimą",
+        viewWallet: "Peržiūrėti piniginę",
+        viewChat: "Peržiūrėti pokalbį",
+        reviewConfirm: "Peržiūrėti ir patvirtinti",
+        viewDetails: "Peržiūrėti detales",
+        viewService: "Peržiūrėti paslaugą",
+        startService: "Pradėti paslaugą"
     }
 };

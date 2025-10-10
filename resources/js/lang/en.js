@@ -3090,5 +3090,16 @@ export default {
             title: "Service Payment Received",
             message: "{clientName} has paid €{totalPaid} for service transaction #{referenceCode}. You can now start working on the service. Payment will be released after client confirmation."
         }
+    },
+    actionButtons: {
+        makePayment: "Make Payment",
+        viewTransaction: "View Transaction",
+        leaveReview: "Leave Review",
+        viewWallet: "View Wallet",
+        viewChat: "View Chat",
+        reviewConfirm: "Review & Confirm",
+        viewDetails: "View Details",
+        viewService: "View Service",
+        startService: "Start Service"
     }
 };

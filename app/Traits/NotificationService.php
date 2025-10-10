@@ -18,12 +18,14 @@ trait NotificationService
      */
     protected function getNotificationTranslation(User $user, string $key, array $replacements = []): string
     {
+        $isActionButton = str_starts_with($key, 'actionButtons.');
+
         $locale = $user->locale ?? 'en';
-        $translation = Translation::get($locale, "notifications.{$key}");
+        $translation = Translation::get($locale, $isActionButton?$key:"notifications.{$key}");
 
         if (!$translation) {
             // Fallback to English if translation not found
-            $translation = Translation::get('en', "notifications.{$key}");
+            $translation = Translation::get('en', $isActionButton?$key:"notifications.{$key}");
         }
 
         if (!$translation) {
@@ -161,7 +163,7 @@ trait NotificationService
             if ($creatorRole === 'buyer') {
                 // Creator is buyer - they need to make payment
                 $actionButtons[] = [
-                    'text' => 'Make Payment',
+                    'text' => $this->getNotificationTranslation($creator, 'actionButtons.makePayment'),
                     'action' => 'payment',
                     'style' => 'primary',
                     'icon' => 'wallet'
@@ -171,7 +173,7 @@ trait NotificationService
 
         // Always add view transaction button
         $actionButtons[] = [
-            'text' => 'View Transaction',
+            'text' => $this->getNotificationTranslation($creator, 'actionButtons.viewTransaction'),
             'action' => 'navigate',
             'route' => 'transaction.show',
             'params' => ['referenceCode' => $transaction->reference_code],
@@ -218,7 +220,7 @@ trait NotificationService
             'target_link' => route('wallet.index'),
             'action_buttons' => [
                 [
-                    'text' => 'View Transaction',
+                    'text' => $this->getNotificationTranslation($buyer, 'actionButtons.viewTransaction'),
                     'action' => 'navigate',
                     'route' => 'transaction.show',
                     'params' => ['referenceCode' => $transaction->reference_code],
@@ -391,7 +393,7 @@ trait NotificationService
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
             'action_buttons' => [
                 [
-                    'text' => 'Leave Review',
+                    'text' => $this->getNotificationTranslation($buyer, 'actionButtons.leaveReview'),
                     'action' => 'navigate',
                     'route' => 'transaction.show',
                     'params' => ['referenceCode' => $transaction->reference_code],
@@ -429,7 +431,7 @@ trait NotificationService
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
             'action_buttons' => [
                 [
-                    'text' => 'Leave Review',
+                    'text' => $this->getNotificationTranslation($seller, 'actionButtons.leaveReview'),
                     'action' => 'navigate',
                     'route' => 'transaction.show',
                     'params' => ['referenceCode' => $transaction->reference_code],
@@ -523,7 +525,7 @@ trait NotificationService
             'target_link' => route('wallet.index'),
             'action_buttons' => [
                 [
-                    'text' => 'View Wallet',
+                    'text' => $this->getNotificationTranslation($seller, 'actionButtons.viewWallet'),
                     'action' => 'navigate',
                     'route' => 'wallet.index',
                     'params' => [],
@@ -645,7 +647,7 @@ trait NotificationService
             if ($creatorRole === 'buyer') {
                 // Creator is buyer - they need to make payment
                 $actionButtons[] = [
-                    'text' => 'Make Payment',
+                    'text' => $this->getNotificationTranslation($creator, 'actionButtons.makePayment'),
                     'action' => 'payment',
                     'style' => 'primary',
                     'icon' => 'wallet'
@@ -655,7 +657,7 @@ trait NotificationService
 
         // Always add view transaction button
         $actionButtons[] = [
-            'text' => 'View Transaction',
+            'text' => $this->getNotificationTranslation($creator, 'actionButtons.viewTransaction'),
             'action' => 'navigate',
             'route' => 'transaction.show',
             'params' => ['referenceCode' => $transaction->reference_code],
@@ -751,7 +753,7 @@ trait NotificationService
             'target_link' => isset($metadata['conversation_id']) ? route('chat.show', ['transactionId' => $metadata['conversation_id']]) : null,
             'action_buttons' => [
                 [
-                    'text' => 'View Chat',
+                    'text' => $this->getNotificationTranslation($user, 'actionButtons.viewChat'),
                     'action' => 'navigate',
                     'route' => 'chat.show',
                     'params' => ['transactionId' => $metadata['conversation_id'] ?? null],
@@ -804,7 +806,7 @@ trait NotificationService
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
             'action_buttons' => [
                 [
-                    'text' => 'Review & Confirm',
+                    'text' => $this->getNotificationTranslation($client, 'actionButtons.reviewConfirm'),
                     'action' => 'navigate',
                     'route' => 'transaction.show',
                     'params' => ['referenceCode' => $transaction->reference_code],
@@ -842,7 +844,7 @@ trait NotificationService
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
             'action_buttons' => [
                 [
-                    'text' => 'View Transaction',
+                    'text' => $this->getNotificationTranslation($serviceProvider, 'actionButtons.viewTransaction'),
                     'action' => 'navigate',
                     'route' => 'transaction.show',
                     'params' => ['referenceCode' => $transaction->reference_code],
@@ -850,7 +852,7 @@ trait NotificationService
                     'icon' => 'eye'
                 ],
                 [
-                    'text' => 'Leave Review',
+                    'text' => $this->getNotificationTranslation($serviceProvider, 'actionButtons.leaveReview'),
                     'action' => 'navigate',
                     'route' => 'transaction.show',
                     'params' => ['referenceCode' => $transaction->reference_code],
@@ -894,7 +896,7 @@ trait NotificationService
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
             'action_buttons' => [
                 [
-                    'text' => 'View Details',
+                    'text' => $this->getNotificationTranslation($recipient, 'actionButtons.viewDetails'),
                     'action' => 'navigate',
                     'route' => 'transaction.show',
                     'params' => ['referenceCode' => $transaction->reference_code],
@@ -946,7 +948,7 @@ trait NotificationService
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
             'action_buttons' => [
                 [
-                    'text' => 'View Service',
+                    'text' => $this->getNotificationTranslation($client, 'actionButtons.viewService'),
                     'action' => 'navigate',
                     'route' => 'transaction.show',
                     'params' => ['referenceCode' => $transaction->reference_code],
@@ -999,7 +1001,7 @@ trait NotificationService
             'target_link' => route('transaction.show', ['referenceCode' => $transaction->reference_code]),
             'action_buttons' => [
                 [
-                    'text' => 'Start Service',
+                    'text' => $this->getNotificationTranslation($serviceProvider, 'actionButtons.startService'),
                     'action' => 'navigate',
                     'route' => 'transaction.show',
                     'params' => ['referenceCode' => $transaction->reference_code],

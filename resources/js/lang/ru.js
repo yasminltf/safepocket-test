@@ -2724,5 +2724,16 @@ export default {
             title: "Платеж за услугу получен",
             message: "{clientName} оплатил €{totalPaid} за транзакцию услуги #{referenceCode}. Теперь вы можете начать работу над услугой. Платеж будет освобожден после подтверждения клиентом."
         }
+    },
+    actionButtons: {
+        makePayment: "Сделать платеж",
+        viewTransaction: "Просмотреть транзакцию",
+        leaveReview: "Оставить отзыв",
+        viewWallet: "Просмотреть кошелек",
+        viewChat: "Просмотреть чат",
+        reviewConfirm: "Просмотреть и подтвердить",
+        viewDetails: "Просмотреть детали",
+        viewService: "Просмотреть услугу",
+        startService: "Начать услугу"
     }
 };
