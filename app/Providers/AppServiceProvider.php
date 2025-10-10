@@ -34,8 +34,6 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
-        Gate::policy(SupportTicket::class, SupportTicketPolicy::class);
-
         // Register model observers
         Notification::observe(NotificationObserver::class);
         // Language::observe(LanguageObserver::class);

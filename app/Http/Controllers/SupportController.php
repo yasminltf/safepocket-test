@@ -95,6 +95,8 @@ class SupportController extends Controller
 
     public function store(Request $request)
     {
+        $this->authorize('create', SupportTicket::class);
+        
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'content' => 'required|string',
@@ -129,6 +131,8 @@ class SupportController extends Controller
 
     public function update(Request $request, SupportTicket $ticket)
     {
+        $this->authorize('update', $ticket);
+        
         $validated = $request->validate([
             'status' => 'required|in:pending,completed,closed'
         ]);
@@ -140,6 +144,8 @@ class SupportController extends Controller
 
     public function reply(Request $request, SupportTicket $ticket)
     {
+        $this->authorize('view', $ticket);
+        
         $validated = $request->validate([
             'content' => 'required|string'
         ]);

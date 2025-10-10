@@ -23,7 +23,8 @@ class SupportTicketPolicy
      */
     public function view(User $user, SupportTicket $supportTicket): bool
     {
-        return $user->can('view_support::ticket');
+        // Allow users to view their own tickets or admin users with permission
+        return $supportTicket->user_id === $user->id || $user->can('view_support::ticket');
     }
 
     /**
@@ -31,7 +32,8 @@ class SupportTicketPolicy
      */
     public function create(User $user): bool
     {
-        return $user->can('create_support::ticket');
+        // Allow all authenticated users to create support tickets
+        return true;
     }
 
     /**
@@ -39,7 +41,8 @@ class SupportTicketPolicy
      */
     public function update(User $user, SupportTicket $supportTicket): bool
     {
-        return $user->can('update_support::ticket');
+        // Allow users to update their own tickets or admin users with permission
+        return $supportTicket->user_id === $user->id || $user->can('update_support::ticket');
     }
 
     /**

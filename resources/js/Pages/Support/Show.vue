@@ -2,7 +2,7 @@
     <AppLayout hide-bottom-nav="true">
         <div class="flex flex-col h-screen bg-ex-gray1 dark:bg-dark-ex-gray1">
             <!-- Header -->
-             <div class="dark:bg-dark-ex-white bg-ex-black flex items-center justify-between mt-12 px-6 pb-4 pt-4 border-b dark:border-dark-ex-gray2 border-ex-black1">
+             <div class="dark:bg-dark-ex-white bg-ex-black flex items-center justify-between mt-2 px-6 pb-4 pt-4 border-b dark:border-dark-ex-gray2 border-ex-black1">
                 <div class="flex items-center">
                     <Link :href="route('support.index')" class="mr-4">
                         <div class="text-gray-400 dark:text-dark-ex-gray5">
@@ -18,9 +18,6 @@
                             <p v-if="isExistingTicket" class="text-xs text-ex-gray4 dark:text-dark-ex-gray5">{{ currentTicket.category.name }}</p>
                         </div>
                     </div>
-                </div>
-                <div class="text-ex-black1 dark:text-dark-ex-black1">
-                    <Icon name="more-square" size="xl" />
                 </div>
             </div>
 
@@ -41,8 +38,8 @@
             <div class="flex-1 overflow-y-auto p-6 space-y-4">
                 <!-- New Ticket Prompt / Conversation -->
                 <div v-if="!isExistingTicket" class="flex justify-center">
-                     <div class="bg-ex-black1 border border-dashed border-dark-600 rounded-lg p-4 text-center text-sm max-w-sm">
-                        <p class="text-gray-400">{{ $t('support.new_ticket_prompt') }}</p>
+                     <div class="bg-ex-info dark:bg-dark-ex-info border border-dashed border-ex-gray2 dark:border-dark-ex-gray2 rounded-lg p-4 text-center text-sm max-w-sm">
+                        <p class="text-ex-white dark:text-dark-ex-white">{{ $t('support.new_ticket_prompt') }}</p>
                     </div>
                 </div>
                 <div v-else class="space-y-6">
@@ -71,7 +68,7 @@
                                 {{ message.is_mine ? message.user.name : 'Safepocket Agent' }}
                             </span>
                          </div>
-                        <div :class="['max-w-[70%] rounded-2xl p-4 flex flex-col', message.is_mine ? 'bg-primary rounded-br-none' : 'bg-ex-black1 dark:bg-dark-ex-white rounded-bl-none']">
+                        <div :class="['max-w-[70%] rounded-2xl p-4 flex flex-col', message.is_mine ? 'bg-ex-gray2 dark:bg-dark-ex-gray2 rounded-tr-none' : 'bg-ex-success dark:bg-dark-ex-success rounded-tl-none']">
                             <div :class="message.is_mine ? 'text-ex-black1 dark:text-dark-ex-black3' : 'text-ex-black1 dark:text-dark-ex-black3'">{{ message.content }}</div>
                             <div class="text-xs text-right mt-1" :class="[message.is_mine ? 'text-ex-black1 dark:text-dark-ex-black3' : 'text-ex-black1 dark:text-dark-ex-black3']">
                                 {{ formattedTime(message.created_at) }}
@@ -140,7 +137,16 @@ const props = defineProps({
 const showCreateTicketModal = ref(false);
 
 const isExistingTicket = computed(() => !!props.ticket);
-const headerTitle = computed(() => isExistingTicket.value ? t('support.waiting_for_supporter_title') : t('support.create_new_ticket'));
+const headerTitle = computed(() => {
+    if (props.ticket?.title) {
+        return props.ticket.title;
+    }
+    if (isExistingTicket.value) {
+        return t('support.waiting_for_supporter_title');
+    } else {
+        return t('support.create_new_ticket');
+    }
+});
 
 const replyForm = useForm({
     content: '',

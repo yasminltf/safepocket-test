@@ -18,9 +18,9 @@ const props = defineProps({
 })
 
 const statusClasses = {
-  pending: 'bg-yellow-900/50 text-yellow-500',
-  completed: 'bg-green-900/50 text-green-500',
-  closed: 'bg-gray-700/50 text-gray-400',
-  default: 'bg-gray-700/50 text-gray-400'
+  pending: 'bg-ex-warning text-white',
+  completed: 'bg-ex-success text-white',
+  closed: 'bg-ex-error text-white',
+  default: 'bg-ex-gray4 text-white'
 }
 </script> 

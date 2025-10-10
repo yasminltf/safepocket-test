@@ -32,13 +32,12 @@
         <div class="flex flex-col items-end justify-between">
             <div class="flex items-center gap-3 text-ex-gray4 dark:text-dark-ex-gray5">
                 <StatusBadge :status="ticket.status.toLowerCase()" />
-                <i class="icon-more text-xl"></i>
             </div>
             <div class="flex items-center gap-1 text-xs text-ex-gray4 dark:text-dark-ex-gray5">
                 <i class="icon-check text-base"></i>
                 <span class="font-semibold">{{ formattedTime(ticket.latest_message.created_at) }}</span>
             </div>
-            <span class="text-ex-gray4 dark:text-dark-ex-gray5 font-semibold mt-2">{{ ticket.priority.name }}</span>
+            <span :class="ticket.priority.name === 'High' ? 'text-ex-error dark:text-dark-ex-error' : 'text-ex-gray4 dark:text-dark-ex-gray5'" class="font-semibold mt-2">{{ ticket.priority.name }}</span>
         </div>
     </div>
 </template>
