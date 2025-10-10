@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Traits\MessageHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
@@ -13,6 +14,7 @@ use Inertia\Inertia;
 
 class SecurityController extends Controller
 {
+    use MessageHelper;
     public function showPassword()
     {
         $user = Auth::user();
@@ -77,7 +79,7 @@ class SecurityController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $hasPassword ? 'Password updated successfully' : 'Password created successfully'
+            'message' => $this->getMessage(Auth::user(), $hasPassword ? 'passwordUpdatedSuccessfully' : 'passwordCreatedSuccessfully')
         ]);
     }
 
@@ -119,13 +121,13 @@ class SecurityController extends Controller
         } catch (\Exception $e) {
             \Log::error('Failed to send 2FA verification email: ' . $e->getMessage());
             return response()->json([
-                'message' => 'Failed to send verification code. Please try again.'
+                'message' => $this->getMessage(Auth::user(), 'failedToSendVerificationCode')
             ], 500);
         }
 
         return response()->json([
             'success' => true,
-            'message' => 'Verification code sent successfully'
+            'message' => $this->getMessage(Auth::user(), 'verificationCodeSentSuccessfully')
         ]);
     }
 
@@ -154,7 +156,7 @@ class SecurityController extends Controller
             now()->isAfter(session('2fa_code_expires')) ||
             session('2fa_user_id') !== $user->id) {
             return response()->json([
-                'message' => 'Verification code has expired or is invalid. Please request a new code.'
+                'message' => $this->getMessage(Auth::user(), 'verificationCodeExpiredOrInvalid')
             ], 422);
         }
 
@@ -171,7 +173,7 @@ class SecurityController extends Controller
             ]);
             
             return response()->json([
-                'message' => 'Invalid verification code. Please try again.'
+                'message' => $this->getMessage(Auth::user(), 'invalidVerificationCodeTryAgain')
             ], 422);
         }
 
@@ -186,7 +188,7 @@ class SecurityController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => '2-step verification enabled successfully'
+            'message' => $this->getMessage(Auth::user(), 'twoStepVerificationEnabledSuccessfully')
         ]);
     }
 
@@ -212,7 +214,7 @@ class SecurityController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'PIN set successfully'
+            'message' => $this->getMessage(Auth::user(), 'pinSetSuccessfully')
         ]);
     }
 
@@ -224,17 +226,17 @@ class SecurityController extends Controller
 
         $user = Auth::user();
         if (Hash::check($request->pin, $user->pin)) {
-            return response()->json(['message' => 'PIN validated successfully']);
+            return response()->json(['message' => $this->getMessage(Auth::user(), 'pinValidatedSuccessfully')]);
         }
 
-        return response()->json(['message' => 'Invalid PIN'], 422);
+        return response()->json(['message' => $this->getMessage(Auth::user(), 'invalidPin')], 422);
     }
 
     public function createForgotPinTicket(Request $request)
     {
         // TODO: Implement actual ticket creation logic
         // For now, just return success response
-        return response()->json(['message' => 'Support ticket created successfully']);
+        return response()->json(['message' => $this->getMessage(Auth::user(), 'supportTicketCreatedSuccessfully')]);
     }
 
     public function index()

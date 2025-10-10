@@ -2835,6 +2835,95 @@ export default {
         withdrawalRequiresVerificationMultiple: "Väljamakse nõuab kõrgemat verifitseerimise taset. Palun lõpeta oma {requirements} väljamaksete kasutamiseks.",
         withdrawalRequiresUpgrade: "Väljamakse nõuab kõrgemat verifitseerimise taset. Palun uuenda oma kontot väljamaksete tegemiseks.",
         
+        // Bank Account messages
+        bankAccountAddedSuccessfully: "Panga konto lisatud edukalt",
+        bankAccountDeletedSuccessfully: "Panga konto kustutatud edukalt",
+        
+        // Discount Code messages
+        codeNotFoundOrAccessDenied: "Koodi ei leitud või juurdepääs keelatud",
+        
+        // Dispute messages (additional)
+        disputesCanOnlyBeOpenedService: "Strīdusid saab avada alles pärast seda, kui mõlemad osapooled on teenuse kinnitanud ja enne kui klient kinnitab teenuse kohaletoimetamise.",
+        disputesCanOnlyBeOpenedProduct: "Strīdusid saab avada alles pärast seda, kui mõlemad osapooled on tehingu kinnitanud ja enne kui ostja kinnitab vastuvõtu.",
+        
+        // Profile messages
+        personalInformationUpdatedSuccessfully: "Isikuandmed uuendatud edukalt",
+        profileImageUpdatedSuccessfully: "Profiilipilt uuendatud edukalt",
+        addressCreatedSuccessfully: "Aadress loodud edukalt",
+        addressUpdatedSuccessfully: "Aadress uuendatud edukalt",
+        verificationAddressSubmittedSuccessfully: "Verifitseerimise aadress esitatud edukalt",
+        userTypeSwitchBlocked: "Te ei saa kasutajatüüpi vahetada, kui teie konto on verifitseeritud",
+        deviceSessionTerminatedSuccessfully: "Seadme sessioon lõpetatud edukalt",
+        deviceSessionTerminationFailed: "Seadme sessiooni lõpetamine ebaõnnestus. Seadet ei leitud või see on praegune seade.",
+        deviceSessionsTerminatedSuccessfully: "Lõpetatud {count} seadme sessioon(i) edukalt",
+        accountDeletionRequestSubmittedSuccessfully: "Konto kustutamise taotlus esitatud edukalt. Teie konto kustutatakse 14 päeva pärast, kui te taotlust ei tühista.",
+        accountDeletionRequestCancelledSuccessfully: "Konto kustutamise taotlus tühistatud edukalt.",
+        noDeletionRequestFound: "Kustutamise taotlust ei leitud.",
+        openTransactionsMustBeCompleted: "Teil on avatud tehingud, mis tuleb enne konto kustutamist lõpetada.",
+        withdrawAllFundsBeforeDeletion: "Te peate enne konto kustutamist kõik vahendid oma rahakotist välja võtma.",
+        verificationCodeSentToEmail: "Verifitseerimise kood saadetud teie e-postile.",
+        verificationCodeExpired: "Verifitseerimise kood on aegunud. Palun taotlege uut koodi.",
+        invalidVerificationCode: "Vale verifitseerimise kood. Palun proovige uuesti.",
+        failedToSendVerificationEmail: "Verifitseerimise e-kirja saatmine ebaõnnestus. Palun proovige uuesti.",
+        
+        // Security messages
+        passwordUpdatedSuccessfully: "Parool uuendatud edukalt",
+        passwordCreatedSuccessfully: "Parool loodud edukalt",
+        verificationCodeSentSuccessfully: "Verifitseerimise kood saadetud edukalt",
+        verificationCodeExpiredOrInvalid: "Verifitseerimise kood on aegunud või vale. Palun taotlege uut koodi.",
+        invalidVerificationCodeTryAgain: "Vale verifitseerimise kood. Palun proovige uuesti.",
+        twoStepVerificationEnabledSuccessfully: "2-sammuline verifitseerimine lubatud edukalt",
+        pinSetSuccessfully: "PIN seadistatud edukalt",
+        pinValidatedSuccessfully: "PIN kinnitatud edukalt",
+        invalidPin: "Vale PIN",
+        supportTicketCreatedSuccessfully: "Toetuse pilet loodud edukalt",
+        failedToSendVerificationCode: "Verifitseerimise koodi saatmine ebaõnnestus. Palun proovige uuesti.",
+        
+        // Terms messages
+        termsAcceptedSuccessfully: "Tingimused ja reeglid aktsepteeritud edukalt.",
+        mustScrollToBottom: "Tingimuste ja reeglite aktsepteerimiseks peate kerima lehe lõppu.",
+        
+        // User Verification messages
+        phoneNumberUpdatedSuccessfully: "Telefoninumber uuendatud edukalt",
+        addressUpdatedSuccessfully: "Aadress uuendatud edukalt",
+        passportVerificationSubmittedSuccessfully: "Passi verifitseerimine esitatud edukalt",
+        nationalIdVerificationSubmittedSuccessfully: "Isikutunnistuse verifitseerimine esitatud edukalt",
+        driverLicenseVerificationSubmittedSuccessfully: "Juhiloa verifitseerimine esitatud edukalt",
+        phoneVerificationCodeSentSuccessfully: "Telefoni verifitseerimise kood saadetud edukalt",
+        phoneVerificationCodeVerifiedSuccessfully: "Telefoni verifitseerimise kood kinnitatud edukalt",
+        phoneVerificationCodeExpired: "Telefoni verifitseerimise kood on aegunud. Palun taotlege uut koodi.",
+        invalidPhoneVerificationCode: "Vale telefoni verifitseerimise kood. Palun proovige uuesti.",
+        phoneAlreadyVerified: "Telefoninumber on juba verifitseeritud",
+        phoneVerificationFailed: "Telefoni verifitseerimine ebaõnnestus. Palun proovige uuesti.",
+        companyPhoneVerificationCodeSentSuccessfully: "Ettevõtte telefoni verifitseerimise kood saadetud edukalt",
+        companyPhoneVerificationCodeVerifiedSuccessfully: "Ettevõtte telefoni verifitseerimise kood kinnitatud edukalt",
+        companyPhoneVerificationCodeExpired: "Ettevõtte telefoni verifitseerimise kood on aegunud. Palun taotlege uut koodi.",
+        invalidCompanyPhoneVerificationCode: "Vale ettevõtte telefoni verifitseerimise kood. Palun proovige uuesti.",
+        companyPhoneAlreadyVerified: "Ettevõtte telefoninumber on juba verifitseeritud",
+        companyPhoneVerificationFailed: "Ettevõtte telefoni verifitseerimine ebaõnnestus. Palun proovige uuesti.",
+        
+        // Transaction messages (additional)
+        maxTransactionsReached: "Te olete saavutanud maksimaalse arvu avatud tehinguid ({maxTransactions}). Palun lõpetage olemasolevad tehingud kõigepealt.",
+        notEligibleToJoinTransactions: "Te ei ole kvalifitseeritud tehingutesse liitumiseks. Palun lõpetage oma verifitseerimise nõuded kõigepealt.",
+        unableToVerifyEligibility: "Teie kvalifitseerimise kontrollimine ebaõnnestus. Palun proovige uuesti või võtke ühendust toega.",
+        transactionAmountExceedsLimit: "Tehingu summa ületab teie limiiti. Maksimaalne lubatud: €{maxAmount}",
+        unableToVerifyAmountLimits: "Tehingu summa limiitide kontrollimine ebaõnnestus. Palun proovige uuesti või võtke ühendust toega.",
+        transactionNotConfirmable: "Tehing ei ole kinnitamiseks sobivas olekus.",
+        alreadyConfirmedTransaction: "Te olete selle tehingu juba kinnitanud.",
+        confirmationDeadlinePassed: "Kinnitamise tähtaeg on möödunud. Tehing on aegunud.",
+        errorCheckingDeadline: "Tehingu tähtaja kontrollimisel tekkis viga. Palun proovige uuesti.",
+        transactionConfirmedSuccessfully: "Tehing kinnitatud edukalt.",
+        errorConfirmingTransaction: "Tehingu kinnitamisel tekkis viga. Palun proovige uuesti.",
+        onlyCreatorCanClose: "Ainult tehingu looja saab selle sulgeda.",
+        transactionCannotBeClosed: "Tehingut ei saa selles etapis sulgeda. Ainult ootel või kinnitust ootavad tehingud saavad sulgeda.",
+        transactionClosedSuccessfully: "Tehing suletud edukalt.",
+        errorClosingTransaction: "Tehingu sulgemisel tekkis viga.",
+        notAuthorizedToReport: "Teil pole õigust seda tehingut raporteerida.",
+        
+        // Translation API messages
+        translationUpdatedSuccessfully: "Tõlge uuendatud edukalt",
+        cacheClearedSuccessfully: "Vahemälu tühjendatud edukalt",
+        
         // General messages
         validationFailed: "Kinnitamine ebaõnnestus",
         errorOccurred: "Tekkis viga. Palun proovige uuesti.",

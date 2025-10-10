@@ -8,6 +8,7 @@ use App\Models\PhoneVerification;
 use App\Models\User;
 use App\Models\UserVerification;
 use App\Services\SmsService;
+use App\Traits\MessageHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -17,6 +18,7 @@ use Inertia\Inertia;
 
 class UserVerificationController extends Controller
 {
+    use MessageHelper;
     public function showUserLevel()
     {
         $user = Auth::user();
@@ -77,7 +79,7 @@ class UserVerificationController extends Controller
         // Update user level
         $verification->updateUserLevel();
 
-        return back()->with('success', 'Phone number verified successfully');
+        return back()->with('success', $this->getMessage(Auth::user(), 'phoneNumberUpdatedSuccessfully'));
     }
 
     public function updateAddress(Request $request)
@@ -105,7 +107,7 @@ class UserVerificationController extends Controller
         // Update user level
         $verification->updateUserLevel();
 
-        return back()->with('success', 'Address verified successfully');
+        return back()->with('success', $this->getMessage(Auth::user(), 'addressUpdatedSuccessfully'));
     }
 
     public function submitPassportVerification(Request $request)
@@ -162,7 +164,7 @@ class UserVerificationController extends Controller
                 'trace' => $e->getTraceAsString(),
             ]);
 
-            return back()->withErrors(['error' => 'Verification submission failed: '.$e->getMessage()]);
+            return back()->withErrors(['error' => $this->getMessage(Auth::user(), 'errorOccurred')]);
         }
     }
 
@@ -205,7 +207,7 @@ class UserVerificationController extends Controller
         ]);
 
         return redirect()->route('profile.index')
-            ->with('success', 'National ID verification submitted successfully. Waiting for admin approval.');
+            ->with('success', $this->getMessage(Auth::user(), 'nationalIdVerificationSubmittedSuccessfully'));
     }
 
     public function submitDriverLicenseVerification(Request $request)
@@ -247,7 +249,7 @@ class UserVerificationController extends Controller
         ]);
 
         return redirect()->route('profile.index')
-            ->with('success', 'Driver License verification submitted successfully. Waiting for admin approval.');
+            ->with('success', $this->getMessage(Auth::user(), 'driverLicenseVerificationSubmittedSuccessfully'));
     }
 
     public function getVerificationStatus()
@@ -348,7 +350,7 @@ class UserVerificationController extends Controller
             'sent_at' => now(),
         ]);
 
-        return response()->json(['message' => 'Verification code sent successfully']);
+        return response()->json(['message' => $this->getMessage(Auth::user(), 'phoneVerificationCodeSentSuccessfully')]);
     }
 
     /**
@@ -520,7 +522,7 @@ class UserVerificationController extends Controller
             'sent_at' => now(),
         ]);
 
-        return response()->json(['message' => 'Verification code sent successfully']);
+        return response()->json(['message' => $this->getMessage(Auth::user(), 'companyPhoneVerificationCodeSentSuccessfully')]);
     }
 
     /**

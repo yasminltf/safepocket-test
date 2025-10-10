@@ -3166,6 +3166,95 @@ export default {
         withdrawalRequiresVerificationMultiple: "Withdrawal requires advanced verification level. Please complete your {requirements} to access withdrawals.",
         withdrawalRequiresUpgrade: "Withdrawal requires advanced verification level. Please upgrade your account to withdraw funds.",
         
+        // Bank Account messages
+        bankAccountAddedSuccessfully: "Bank account added successfully",
+        bankAccountDeletedSuccessfully: "Bank account deleted successfully",
+        
+        // Discount Code messages
+        codeNotFoundOrAccessDenied: "Code not found or access denied",
+        
+        // Dispute messages (additional)
+        disputesCanOnlyBeOpenedService: "Disputes can only be opened after both parties have confirmed the service and before the client confirms service delivery.",
+        disputesCanOnlyBeOpenedProduct: "Disputes can only be opened after both parties have confirmed the transaction and before the buyer confirms receipt.",
+        
+        // Profile messages
+        personalInformationUpdatedSuccessfully: "Personal information updated successfully",
+        profileImageUpdatedSuccessfully: "Profile image updated successfully",
+        addressCreatedSuccessfully: "Address created successfully",
+        addressUpdatedSuccessfully: "Address updated successfully",
+        verificationAddressSubmittedSuccessfully: "Verification address submitted successfully",
+        userTypeSwitchBlocked: "You cannot switch user type while your account is verified",
+        deviceSessionTerminatedSuccessfully: "Device session terminated successfully",
+        deviceSessionTerminationFailed: "Failed to terminate device session. Device not found or is current device.",
+        deviceSessionsTerminatedSuccessfully: "Terminated {count} device session(s) successfully",
+        accountDeletionRequestSubmittedSuccessfully: "Account deletion request submitted successfully. Your account will be deleted in 14 days unless you cancel the request.",
+        accountDeletionRequestCancelledSuccessfully: "Account deletion request cancelled successfully.",
+        noDeletionRequestFound: "No deletion request found.",
+        openTransactionsMustBeCompleted: "You have open transactions that must be completed before deleting your account.",
+        withdrawAllFundsBeforeDeletion: "You must withdraw all funds from your wallet before deleting your account.",
+        verificationCodeSentToEmail: "Verification code sent to your email.",
+        verificationCodeExpired: "Verification code has expired. Please request a new one.",
+        invalidVerificationCode: "Invalid verification code. Please try again.",
+        failedToSendVerificationEmail: "Failed to send verification email. Please try again.",
+        
+        // Security messages
+        passwordUpdatedSuccessfully: "Password updated successfully",
+        passwordCreatedSuccessfully: "Password created successfully",
+        verificationCodeSentSuccessfully: "Verification code sent successfully",
+        verificationCodeExpiredOrInvalid: "Verification code has expired or is invalid. Please request a new code.",
+        invalidVerificationCodeTryAgain: "Invalid verification code. Please try again.",
+        twoStepVerificationEnabledSuccessfully: "2-step verification enabled successfully",
+        pinSetSuccessfully: "PIN set successfully",
+        pinValidatedSuccessfully: "PIN validated successfully",
+        invalidPin: "Invalid PIN",
+        supportTicketCreatedSuccessfully: "Support ticket created successfully",
+        failedToSendVerificationCode: "Failed to send verification code. Please try again.",
+        
+        // Terms messages
+        termsAcceptedSuccessfully: "Terms and conditions accepted successfully.",
+        mustScrollToBottom: "You must scroll to the bottom of the terms and conditions to accept them.",
+        
+        // User Verification messages
+        phoneNumberUpdatedSuccessfully: "Phone number updated successfully",
+        addressUpdatedSuccessfully: "Address updated successfully",
+        passportVerificationSubmittedSuccessfully: "Passport verification submitted successfully",
+        nationalIdVerificationSubmittedSuccessfully: "National ID verification submitted successfully",
+        driverLicenseVerificationSubmittedSuccessfully: "Driver license verification submitted successfully",
+        phoneVerificationCodeSentSuccessfully: "Phone verification code sent successfully",
+        phoneVerificationCodeVerifiedSuccessfully: "Phone verification code verified successfully",
+        phoneVerificationCodeExpired: "Phone verification code has expired. Please request a new one.",
+        invalidPhoneVerificationCode: "Invalid phone verification code. Please try again.",
+        phoneAlreadyVerified: "Phone number is already verified",
+        phoneVerificationFailed: "Phone verification failed. Please try again.",
+        companyPhoneVerificationCodeSentSuccessfully: "Company phone verification code sent successfully",
+        companyPhoneVerificationCodeVerifiedSuccessfully: "Company phone verification code verified successfully",
+        companyPhoneVerificationCodeExpired: "Company phone verification code has expired. Please request a new one.",
+        invalidCompanyPhoneVerificationCode: "Invalid company phone verification code. Please try again.",
+        companyPhoneAlreadyVerified: "Company phone number is already verified",
+        companyPhoneVerificationFailed: "Company phone verification failed. Please try again.",
+        
+        // Transaction messages (additional)
+        maxTransactionsReached: "You have reached your maximum number of open transactions ({maxTransactions}). Please complete existing transactions first.",
+        notEligibleToJoinTransactions: "You are not eligible to join transactions. Please complete your verification requirements first.",
+        unableToVerifyEligibility: "Unable to verify your eligibility. Please try again or contact support.",
+        transactionAmountExceedsLimit: "Transaction amount exceeds your limit. Maximum allowed: €{maxAmount}",
+        unableToVerifyAmountLimits: "Unable to verify transaction amount limits. Please try again or contact support.",
+        transactionNotConfirmable: "Transaction is not in a confirmable state.",
+        alreadyConfirmedTransaction: "You have already confirmed this transaction.",
+        confirmationDeadlinePassed: "Confirmation deadline has passed. Transaction has been expired.",
+        errorCheckingDeadline: "Error checking transaction deadline. Please try again.",
+        transactionConfirmedSuccessfully: "Transaction confirmed successfully.",
+        errorConfirmingTransaction: "An error occurred while confirming the transaction. Please try again.",
+        onlyCreatorCanClose: "Only the creator of the transaction can close it.",
+        transactionCannotBeClosed: "Transaction cannot be closed at this stage. Only transactions that are pending or waiting for confirmation can be closed.",
+        transactionClosedSuccessfully: "Transaction closed successfully.",
+        errorClosingTransaction: "An error occurred while closing the transaction.",
+        notAuthorizedToReport: "You are not authorized to report this transaction.",
+        
+        // Translation API messages
+        translationUpdatedSuccessfully: "Translation updated successfully",
+        cacheClearedSuccessfully: "Cache cleared successfully",
+        
         // General messages
         validationFailed: "Validation failed",
         errorOccurred: "An error occurred. Please try again.",

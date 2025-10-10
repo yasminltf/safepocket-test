@@ -160,14 +160,11 @@ class DisputeController extends Controller
         }
 
         if (!$canOpenDispute) {
-            $message = $transaction->transaction_type === 'service'
-                ? 'Disputes can only be opened after both parties have confirmed the service and before the client confirms service delivery.'
-                : 'Disputes can only be opened after both parties have confirmed the transaction and before the buyer confirms receipt.';
+            $messageKey = $transaction->transaction_type === 'service'
+                ? 'disputesCanOnlyBeOpenedService'
+                : 'disputesCanOnlyBeOpenedProduct';
 
-            return response()->json([
-                'success' => false,
-                'message' => $message
-            ], 400);
+            return $this->jsonMessage(Auth::user(), $messageKey, [], 400, false);
         }
 
         // Check if dispute already exists and is active (not cancelled)
@@ -241,10 +238,7 @@ class DisputeController extends Controller
             DB::rollBack();
             Log::error('Error opening dispute: ' . $e->getMessage());
 
-            return response()->json([
-                'success' => false,
-                'message' => 'An error occurred while opening the dispute.'
-            ], 500);
+            return $this->jsonMessage(Auth::user(), 'disputeError', [], 500, false);
         }
     }
 
@@ -258,26 +252,17 @@ class DisputeController extends Controller
 
         $dispute = $transaction->dispute;
         if (!$dispute) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No dispute found for this transaction.'
-            ], 404);
+            return $this->jsonMessage(Auth::user(), 'noDisputeFound', [], 404, false);
         }
 
         // Check if user is the one who opened the dispute
         if ($dispute->initiated_by !== $user->id) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Only the person who opened the dispute can cancel it.'
-            ], 403);
+            return $this->jsonMessage(Auth::user(), 'onlyDisputeOpenerCanCancel', [], 403, false);
         }
 
         // Check if dispute can be cancelled
         if ($dispute->status !== 'open') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Only open disputes can be cancelled.'
-            ], 400);
+            return $this->jsonMessage(Auth::user(), 'onlyOpenDisputesCanBeCancelled', [], 400, false);
         }
 
         try {
@@ -317,17 +302,14 @@ class DisputeController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Dispute cancelled successfully.',
+                'message' => $this->getMessage(Auth::user(), 'disputeCancelledSuccessfully'),
             ]);
 
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error cancelling dispute: ' . $e->getMessage());
 
-            return response()->json([
-                'success' => false,
-                'message' => 'An error occurred while cancelling the dispute.'
-            ], 500);
+            return $this->jsonMessage(Auth::user(), 'disputeCancelError', [], 500, false);
         }
     }
 
@@ -348,10 +330,7 @@ class DisputeController extends Controller
         $isAdmin = $user->is_admin;
 
         if (!$isPartOfTransaction && !$isAdmin) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthorized access to dispute chat.'
-            ], 403);
+            return $this->jsonMessage(Auth::user(), 'unauthorizedDisputeChat', [], 403, false);
         }
 
         $dispute = $transaction->dispute;

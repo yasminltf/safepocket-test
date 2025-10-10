@@ -11,6 +11,7 @@ use App\Models\Country;
 use App\Models\Address;
 use App\Models\Transaction;
 use App\TransactionStatus;
+use App\Traits\MessageHelper;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,6 +26,7 @@ use App\Services\DeviceService;
 
 class ProfileController extends Controller
 {
+    use MessageHelper;
     /**
      * Display the user's profile form.
      */
@@ -221,7 +223,7 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         if ($user->verification && $user->verification->verification_status === 'approved') {
-            return back()->with('error', 'You cannot switch user type while your account is verified');
+            return back()->with('error', $this->getMessage($user, 'userTypeSwitchBlocked'));
         }
 
         if ($user->user_type === 'company') {
@@ -382,7 +384,7 @@ class ProfileController extends Controller
             }
         }
 
-        return back()->with('success', 'Personal information updated successfully');
+        return back()->with('success', $this->getMessage(Auth::user(), 'personalInformationUpdatedSuccessfully'));
     }
 
     public function updateProfileImage(Request $request)
@@ -407,7 +409,7 @@ class ProfileController extends Controller
         ]);
 
         return back()->with([
-            'success' => 'Profile image updated successfully',
+            'success' => $this->getMessage(Auth::user(), 'profileImageUpdatedSuccessfully'),
             'profileImage' => '/storage/' . $imagePath
         ]);
     }
@@ -616,7 +618,7 @@ class ProfileController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Address created successfully',
+            'message' => $this->getMessage(Auth::user(), 'addressCreatedSuccessfully'),
             'address' => $address
         ]);
     }
@@ -645,7 +647,7 @@ class ProfileController extends Controller
 
         $verification->updateUserLevel();
 
-        return back()->with('success', 'Address updated successfully');
+        return back()->with('success', $this->getMessage(Auth::user(), 'addressUpdatedSuccessfully'));
     }
 
     public function addressDetail($id)
@@ -739,7 +741,7 @@ class ProfileController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Verification address submitted successfully',
+            'message' => $this->getMessage(Auth::user(), 'verificationAddressSubmittedSuccessfully'),
             'data' => $verificationAddress
         ]);
     }
@@ -837,12 +839,12 @@ class ProfileController extends Controller
         if ($success) {
             return response()->json([
                 'success' => true,
-                'message' => 'Device session terminated successfully'
+                'message' => $this->getMessage(Auth::user(), 'deviceSessionTerminatedSuccessfully')
             ]);
         } else {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to terminate device session. Device not found or is current device.'
+                'message' => $this->getMessage(Auth::user(), 'deviceSessionTerminationFailed')
             ], 400);
         }
     }
@@ -854,7 +856,7 @@ class ProfileController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Terminated {$terminatedCount} device session(s) successfully"
+            'message' => $this->getMessage(Auth::user(), 'deviceSessionsTerminatedSuccessfully', ['count' => $terminatedCount])
         ]);
     }
 
@@ -938,7 +940,7 @@ class ProfileController extends Controller
         if ($openTransactions > 0) {
             return response()->json([
                 'success' => false,
-                'message' => 'You have open transactions that must be completed before deleting your account.'
+                'message' => $this->getMessage(Auth::user(), 'openTransactionsMustBeCompleted')
             ], 400);
         }
 
@@ -946,7 +948,7 @@ class ProfileController extends Controller
         if (($user->balance ?? 0) > 0) {
             return response()->json([
                 'success' => false,
-                'message' => 'You must withdraw all funds from your wallet before deleting your account.'
+                'message' => $this->getMessage(Auth::user(), 'withdrawAllFundsBeforeDeletion')
             ], 400);
         }
 
@@ -969,13 +971,13 @@ class ProfileController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to send verification email. Please try again.'
+                'message' => $this->getMessage(Auth::user(), 'failedToSendVerificationEmail')
             ], 500);
         }
 
         return response()->json([
             'success' => true,
-            'message' => 'Verification code sent to your email.'
+            'message' => $this->getMessage(Auth::user(), 'verificationCodeSentToEmail')
         ]);
     }
 
@@ -997,14 +999,14 @@ class ProfileController extends Controller
         if (!$storedCode || !$codeExpires || now()->isAfter($codeExpires)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Verification code has expired. Please request a new one.'
+                'message' => $this->getMessage(Auth::user(), 'verificationCodeExpired')
             ], 400);
         }
 
         if ($request->code !== $storedCode) {
             return response()->json([
                 'success' => false,
-                'message' => 'Invalid verification code. Please try again.'
+                'message' => $this->getMessage(Auth::user(), 'invalidVerificationCode')
             ], 400);
         }
 
@@ -1023,14 +1025,14 @@ class ProfileController extends Controller
         if ($openTransactions > 0) {
             return response()->json([
                 'success' => false,
-                'message' => 'You have open transactions that must be completed before deleting your account.'
+                'message' => $this->getMessage(Auth::user(), 'openTransactionsMustBeCompleted')
             ], 400);
         }
 
         if (($user->balance ?? 0) > 0) {
             return response()->json([
                 'success' => false,
-                'message' => 'You must withdraw all funds from your wallet before deleting your account.'
+                'message' => $this->getMessage(Auth::user(), 'withdrawAllFundsBeforeDeletion')
             ], 400);
         }
 
@@ -1043,7 +1045,7 @@ class ProfileController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Account deletion request submitted successfully. Your account will be deleted in 14 days unless you cancel the request.'
+            'message' => $this->getMessage(Auth::user(), 'accountDeletionRequestSubmittedSuccessfully')
         ]);
     }
 
@@ -1057,7 +1059,7 @@ class ProfileController extends Controller
         if (!$user->deletion_requested_at) {
             return response()->json([
                 'success' => false,
-                'message' => 'No deletion request found.'
+                'message' => $this->getMessage(Auth::user(), 'noDeletionRequestFound')
             ], 400);
         }
 
@@ -1067,7 +1069,7 @@ class ProfileController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Account deletion request cancelled successfully.'
+            'message' => $this->getMessage(Auth::user(), 'accountDeletionRequestCancelledSuccessfully')
         ]);
     }
 }

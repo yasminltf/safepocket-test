@@ -2800,6 +2800,95 @@ export default {
         withdrawalRequiresVerificationMultiple: "Вывод средств требует продвинутого уровня верификации. Пожалуйста, завершите ваши {requirements} для доступа к выводу средств.",
         withdrawalRequiresUpgrade: "Вывод средств требует продвинутого уровня верификации. Пожалуйста, обновите свой аккаунт для вывода средств.",
         
+        // Bank Account messages
+        bankAccountAddedSuccessfully: "Банковский счет добавлен успешно",
+        bankAccountDeletedSuccessfully: "Банковский счет удален успешно",
+        
+        // Discount Code messages
+        codeNotFoundOrAccessDenied: "Код не найден или доступ запрещен",
+        
+        // Dispute messages (additional)
+        disputesCanOnlyBeOpenedService: "Споры можно открывать только после того, как обе стороны подтвердили услугу и до того, как клиент подтвердит доставку услуги.",
+        disputesCanOnlyBeOpenedProduct: "Споры можно открывать только после того, как обе стороны подтвердили транзакцию и до того, как покупатель подтвердит получение.",
+        
+        // Profile messages
+        personalInformationUpdatedSuccessfully: "Личная информация обновлена успешно",
+        profileImageUpdatedSuccessfully: "Изображение профиля обновлено успешно",
+        addressCreatedSuccessfully: "Адрес создан успешно",
+        addressUpdatedSuccessfully: "Адрес обновлен успешно",
+        verificationAddressSubmittedSuccessfully: "Адрес для верификации отправлен успешно",
+        userTypeSwitchBlocked: "Вы не можете изменить тип пользователя, пока ваш аккаунт верифицирован",
+        deviceSessionTerminatedSuccessfully: "Сессия устройства завершена успешно",
+        deviceSessionTerminationFailed: "Не удалось завершить сессию устройства. Устройство не найдено или является текущим устройством.",
+        deviceSessionsTerminatedSuccessfully: "Завершено {count} сессий устройств успешно",
+        accountDeletionRequestSubmittedSuccessfully: "Запрос на удаление аккаунта отправлен успешно. Ваш аккаунт будет удален через 14 дней, если вы не отмените запрос.",
+        accountDeletionRequestCancelledSuccessfully: "Запрос на удаление аккаунта отменен успешно.",
+        noDeletionRequestFound: "Запрос на удаление не найден.",
+        openTransactionsMustBeCompleted: "У вас есть открытые транзакции, которые должны быть завершены перед удалением аккаунта.",
+        withdrawAllFundsBeforeDeletion: "Вы должны вывести все средства из своего кошелька перед удалением аккаунта.",
+        verificationCodeSentToEmail: "Код верификации отправлен на вашу электронную почту.",
+        verificationCodeExpired: "Код верификации истек. Пожалуйста, запросите новый код.",
+        invalidVerificationCode: "Неверный код верификации. Пожалуйста, попробуйте снова.",
+        failedToSendVerificationEmail: "Не удалось отправить письмо с кодом верификации. Пожалуйста, попробуйте снова.",
+        
+        // Security messages
+        passwordUpdatedSuccessfully: "Пароль обновлен успешно",
+        passwordCreatedSuccessfully: "Пароль создан успешно",
+        verificationCodeSentSuccessfully: "Код верификации отправлен успешно",
+        verificationCodeExpiredOrInvalid: "Код верификации истек или неверен. Пожалуйста, запросите новый код.",
+        invalidVerificationCodeTryAgain: "Неверный код верификации. Пожалуйста, попробуйте снова.",
+        twoStepVerificationEnabledSuccessfully: "Двухэтапная верификация включена успешно",
+        pinSetSuccessfully: "PIN-код установлен успешно",
+        pinValidatedSuccessfully: "PIN-код подтвержден успешно",
+        invalidPin: "Неверный PIN-код",
+        supportTicketCreatedSuccessfully: "Тикет поддержки создан успешно",
+        failedToSendVerificationCode: "Не удалось отправить код верификации. Пожалуйста, попробуйте снова.",
+        
+        // Terms messages
+        termsAcceptedSuccessfully: "Условия и положения приняты успешно.",
+        mustScrollToBottom: "Вы должны прокрутить до конца условий и положений, чтобы принять их.",
+        
+        // User Verification messages
+        phoneNumberUpdatedSuccessfully: "Номер телефона обновлен успешно",
+        addressUpdatedSuccessfully: "Адрес обновлен успешно",
+        passportVerificationSubmittedSuccessfully: "Верификация паспорта отправлена успешно",
+        nationalIdVerificationSubmittedSuccessfully: "Верификация национального удостоверения личности отправлена успешно",
+        driverLicenseVerificationSubmittedSuccessfully: "Верификация водительских прав отправлена успешно",
+        phoneVerificationCodeSentSuccessfully: "Код верификации телефона отправлен успешно",
+        phoneVerificationCodeVerifiedSuccessfully: "Код верификации телефона подтвержден успешно",
+        phoneVerificationCodeExpired: "Код верификации телефона истек. Пожалуйста, запросите новый код.",
+        invalidPhoneVerificationCode: "Неверный код верификации телефона. Пожалуйста, попробуйте снова.",
+        phoneAlreadyVerified: "Номер телефона уже верифицирован",
+        phoneVerificationFailed: "Верификация телефона не удалась. Пожалуйста, попробуйте снова.",
+        companyPhoneVerificationCodeSentSuccessfully: "Код верификации корпоративного телефона отправлен успешно",
+        companyPhoneVerificationCodeVerifiedSuccessfully: "Код верификации корпоративного телефона подтвержден успешно",
+        companyPhoneVerificationCodeExpired: "Код верификации корпоративного телефона истек. Пожалуйста, запросите новый код.",
+        invalidCompanyPhoneVerificationCode: "Неверный код верификации корпоративного телефона. Пожалуйста, попробуйте снова.",
+        companyPhoneAlreadyVerified: "Корпоративный номер телефона уже верифицирован",
+        companyPhoneVerificationFailed: "Верификация корпоративного телефона не удалась. Пожалуйста, попробуйте снова.",
+        
+        // Transaction messages (additional)
+        maxTransactionsReached: "Вы достигли максимального количества открытых транзакций ({maxTransactions}). Пожалуйста, завершите существующие транзакции сначала.",
+        notEligibleToJoinTransactions: "Вы не имеете права участвовать в транзакциях. Пожалуйста, завершите требования верификации сначала.",
+        unableToVerifyEligibility: "Не удалось проверить ваше право. Пожалуйста, попробуйте снова или обратитесь в поддержку.",
+        transactionAmountExceedsLimit: "Сумма транзакции превышает ваш лимит. Максимально разрешено: €{maxAmount}",
+        unableToVerifyAmountLimits: "Не удалось проверить лимиты суммы транзакции. Пожалуйста, попробуйте снова или обратитесь в поддержку.",
+        transactionNotConfirmable: "Транзакция не находится в состоянии, подлежащем подтверждению.",
+        alreadyConfirmedTransaction: "Вы уже подтвердили эту транзакцию.",
+        confirmationDeadlinePassed: "Срок подтверждения истек. Транзакция была отменена.",
+        errorCheckingDeadline: "Ошибка при проверке срока транзакции. Пожалуйста, попробуйте снова.",
+        transactionConfirmedSuccessfully: "Транзакция успешно подтверждена.",
+        errorConfirmingTransaction: "Произошла ошибка при подтверждении транзакции. Пожалуйста, попробуйте снова.",
+        onlyCreatorCanClose: "Только создатель транзакции может закрыть её.",
+        transactionCannotBeClosed: "Транзакцию нельзя закрыть на этом этапе. Только транзакции, которые находятся в ожидании или ожидают подтверждения, могут быть закрыты.",
+        transactionClosedSuccessfully: "Транзакция успешно закрыта.",
+        errorClosingTransaction: "Произошла ошибка при закрытии транзакции.",
+        notAuthorizedToReport: "У вас нет права сообщать об этой транзакции.",
+        
+        // Translation API messages
+        translationUpdatedSuccessfully: "Перевод успешно обновлен",
+        cacheClearedSuccessfully: "Кэш успешно очищен",
+        
         // General messages
         validationFailed: "Валидация не удалась",
         errorOccurred: "Произошла ошибка. Пожалуйста, попробуйте снова.",

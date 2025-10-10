@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Traits\MessageHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class TermsController extends Controller
 {
+    use MessageHelper;
     /**
      * Show the terms and conditions page
      */
@@ -35,7 +37,7 @@ class TermsController extends Controller
         $request->validate([
             'scrolled_to_bottom' => 'required|boolean|accepted',
         ], [
-            'scrolled_to_bottom.accepted' => 'You must scroll to the bottom of the terms and conditions to accept them.',
+            'scrolled_to_bottom.accepted' => $this->getMessage(Auth::user(), 'mustScrollToBottom'),
         ]);
 
         $user = Auth::user();
@@ -50,11 +52,11 @@ class TermsController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Terms and conditions accepted successfully.'
+                'message' => $this->getMessage(Auth::user(), 'termsAcceptedSuccessfully')
             ]);
         }
 
         // Return redirect for non-AJAX requests
-        return redirect()->intended('/dashboard')->with('success', 'Terms and conditions accepted successfully.');
+        return redirect()->intended('/dashboard')->with('success', $this->getMessage(Auth::user(), 'termsAcceptedSuccessfully'));
     }
 }

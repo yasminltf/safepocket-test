@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Translation;
+use App\Traits\MessageHelper;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
 class TranslationController extends Controller
 {
+    use MessageHelper;
     /**
      * Get all translations for a specific locale
      */
@@ -61,7 +63,7 @@ class TranslationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Translation updated successfully'
+            'message' => $this->getMessageFromLocale($locale, 'translationUpdatedSuccessfully')
         ]);
     }
 
@@ -75,7 +77,7 @@ class TranslationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Cache cleared successfully'
+            'message' => $this->getMessageFromLocale($locale, 'cacheClearedSuccessfully')
         ]);
     }
 }

@@ -2776,6 +2776,95 @@ export default {
         withdrawalRequiresVerificationMultiple: "Izņemšana prasa augstāku verifikācijas līmeni. Lūdzu, pabeidziet savas {requirements}, lai piekļūtu izņemšanai.",
         withdrawalRequiresUpgrade: "Izņemšana prasa augstāku verifikācijas līmeni. Lūdzu, jauniniet savu kontu izņemšanai.",
         
+        // Bank Account messages
+        bankAccountAddedSuccessfully: "Bankas konts pievienots veiksmīgi",
+        bankAccountDeletedSuccessfully: "Bankas konts dzēsts veiksmīgi",
+        
+        // Discount Code messages
+        codeNotFoundOrAccessDenied: "Kods nav atrasts vai piekļuve liegta",
+        
+        // Dispute messages (additional)
+        disputesCanOnlyBeOpenedService: "Strīdus var atvērt tikai pēc tam, kad abas puses ir apstiprinājušas pakalpojumu un pirms klients apstiprina pakalpojuma piegādi.",
+        disputesCanOnlyBeOpenedProduct: "Strīdus var atvērt tikai pēc tam, kad abas puses ir apstiprinājušas darījumu un pirms pircējs apstiprina saņemšanu.",
+        
+        // Profile messages
+        personalInformationUpdatedSuccessfully: "Personīgā informācija atjaunināta veiksmīgi",
+        profileImageUpdatedSuccessfully: "Profa attēls atjaunināts veiksmīgi",
+        addressCreatedSuccessfully: "Adrese izveidota veiksmīgi",
+        addressUpdatedSuccessfully: "Adrese atjaunināta veiksmīgi",
+        verificationAddressSubmittedSuccessfully: "Verifikācijas adrese iesniegta veiksmīgi",
+        userTypeSwitchBlocked: "Jūs nevarat mainīt lietotāja tipu, kamēr jūsu konts ir verifitēts",
+        deviceSessionTerminatedSuccessfully: "Ierīces sesija pārtraukta veiksmīgi",
+        deviceSessionTerminationFailed: "Neizdevās pārtraukt ierīces sesiju. Ierīce nav atrasta vai ir pašreizējā ierīce.",
+        deviceSessionsTerminatedSuccessfully: "Pārtrauktas {count} ierīces sesijas veiksmīgi",
+        accountDeletionRequestSubmittedSuccessfully: "Konta dzēšanas pieprasījums iesniegts veiksmīgi. Jūsu konts tiks dzēsts pēc 14 dienām, ja jūs neatsauksiet pieprasījumu.",
+        accountDeletionRequestCancelledSuccessfully: "Konta dzēšanas pieprasījums atcelts veiksmīgi.",
+        noDeletionRequestFound: "Dzēšanas pieprasījums nav atrasts.",
+        openTransactionsMustBeCompleted: "Jums ir atvērti darījumi, kas jāpabeidz pirms konta dzēšanas.",
+        withdrawAllFundsBeforeDeletion: "Jums jāizņem visi līdzekļi no sava makā pirms konta dzēšanas.",
+        verificationCodeSentToEmail: "Verifikācijas kods nosūtīts uz jūsu e-pastu.",
+        verificationCodeExpired: "Verifikācijas kods ir beidzies. Lūdzu, pieprasiet jaunu kodu.",
+        invalidVerificationCode: "Nederīgs verifikācijas kods. Lūdzu, mēģiniet vēlreiz.",
+        failedToSendVerificationEmail: "Neizdevās nosūtīt verifikācijas e-pastu. Lūdzu, mēģiniet vēlreiz.",
+        
+        // Security messages
+        passwordUpdatedSuccessfully: "Parole atjaunināta veiksmīgi",
+        passwordCreatedSuccessfully: "Parole izveidota veiksmīgi",
+        verificationCodeSentSuccessfully: "Verifikācijas kods nosūtīts veiksmīgi",
+        verificationCodeExpiredOrInvalid: "Verifikācijas kods ir beidzies vai ir nederīgs. Lūdzu, pieprasiet jaunu kodu.",
+        invalidVerificationCodeTryAgain: "Nederīgs verifikācijas kods. Lūdzu, mēģiniet vēlreiz.",
+        twoStepVerificationEnabledSuccessfully: "2-soļu verifikācija iespējota veiksmīgi",
+        pinSetSuccessfully: "PIN iestatīts veiksmīgi",
+        pinValidatedSuccessfully: "PIN apstiprināts veiksmīgi",
+        invalidPin: "Nederīgs PIN",
+        supportTicketCreatedSuccessfully: "Atbalsta biļete izveidota veiksmīgi",
+        failedToSendVerificationCode: "Neizdevās nosūtīt verifikācijas kodu. Lūdzu, mēģiniet vēlreiz.",
+        
+        // Terms messages
+        termsAcceptedSuccessfully: "Noteikumi un nosacījumi pieņemti veiksmīgi.",
+        mustScrollToBottom: "Jums jāritina līdz lapas beigām, lai pieņemtu noteikumus un nosacījumus.",
+        
+        // User Verification messages
+        phoneNumberUpdatedSuccessfully: "Tālruņa numurs atjaunināts veiksmīgi",
+        addressUpdatedSuccessfully: "Adrese atjaunināta veiksmīgi",
+        passportVerificationSubmittedSuccessfully: "Pases verifikācija iesniegta veiksmīgi",
+        nationalIdVerificationSubmittedSuccessfully: "Personas koda verifikācija iesniegta veiksmīgi",
+        driverLicenseVerificationSubmittedSuccessfully: "Vadītāja apliecības verifikācija iesniegta veiksmīgi",
+        phoneVerificationCodeSentSuccessfully: "Tālruņa verifikācijas kods nosūtīts veiksmīgi",
+        phoneVerificationCodeVerifiedSuccessfully: "Tālruņa verifikācijas kods apstiprināts veiksmīgi",
+        phoneVerificationCodeExpired: "Tālruņa verifikācijas kods ir beidzies. Lūdzu, pieprasiet jaunu kodu.",
+        invalidPhoneVerificationCode: "Nederīgs tālruņa verifikācijas kods. Lūdzu, mēģiniet vēlreiz.",
+        phoneAlreadyVerified: "Tālruņa numurs jau ir verifitēts",
+        phoneVerificationFailed: "Tālruņa verifikācija neizdevās. Lūdzu, mēģiniet vēlreiz.",
+        companyPhoneVerificationCodeSentSuccessfully: "Uzņēmuma tālruņa verifikācijas kods nosūtīts veiksmīgi",
+        companyPhoneVerificationCodeVerifiedSuccessfully: "Uzņēmuma tālruņa verifikācijas kods apstiprināts veiksmīgi",
+        companyPhoneVerificationCodeExpired: "Uzņēmuma tālruņa verifikācijas kods ir beidzies. Lūdzu, pieprasiet jaunu kodu.",
+        invalidCompanyPhoneVerificationCode: "Nederīgs uzņēmuma tālruņa verifikācijas kods. Lūdzu, mēģiniet vēlreiz.",
+        companyPhoneAlreadyVerified: "Uzņēmuma tālruņa numurs jau ir verifitēts",
+        companyPhoneVerificationFailed: "Uzņēmuma tālruņa verifikācija neizdevās. Lūdzu, mēģiniet vēlreiz.",
+        
+        // Transaction messages (additional)
+        maxTransactionsReached: "Jūs esat sasniedzis maksimālo atvērto darījumu skaitu ({maxTransactions}). Lūdzu, vispirms pabeidziet esošos darījumus.",
+        notEligibleToJoinTransactions: "Jūs neesat tiesīgs piedalīties darījumos. Lūdzu, vispirms pabeidziet savas verifikācijas prasības.",
+        unableToVerifyEligibility: "Neizdevās pārbaudīt jūsu tiesības. Lūdzu, mēģiniet vēlreiz vai sazinieties ar atbalstu.",
+        transactionAmountExceedsLimit: "Darījuma summa pārsniedz jūsu limitu. Maksimāli atļauts: €{maxAmount}",
+        unableToVerifyAmountLimits: "Neizdevās pārbaudīt darījuma summas ierobežojumus. Lūdzu, mēģiniet vēlreiz vai sazinieties ar atbalstu.",
+        transactionNotConfirmable: "Darījums nav apstiprināšanas stāvoklī.",
+        alreadyConfirmedTransaction: "Jūs jau esat apstiprinājis šo darījumu.",
+        confirmationDeadlinePassed: "Apstiprināšanas termiņš ir beidzies. Darījums ir beidzies.",
+        errorCheckingDeadline: "Kļūda, pārbaudot darījuma termiņu. Lūdzu, mēģiniet vēlreiz.",
+        transactionConfirmedSuccessfully: "Darījums veiksmīgi apstiprināts.",
+        errorConfirmingTransaction: "Radās kļūda, apstiprinot darījumu. Lūdzu, mēģiniet vēlreiz.",
+        onlyCreatorCanClose: "Tikai darījuma izveidotājs var to slēgt.",
+        transactionCannotBeClosed: "Darījumu nevar slēgt šajā posmā. Tikai darījumi, kas gaida vai gaida apstiprinājumu, var tikt slēgti.",
+        transactionClosedSuccessfully: "Darījums veiksmīgi slēgts.",
+        errorClosingTransaction: "Radās kļūda, slēdzot darījumu.",
+        notAuthorizedToReport: "Jums nav tiesību ziņot par šo darījumu.",
+        
+        // Translation API messages
+        translationUpdatedSuccessfully: "Tulkojums veiksmīgi atjaunināts",
+        cacheClearedSuccessfully: "Kešatmiņa veiksmīgi notīrīta",
+        
         // General messages
         validationFailed: "Validācija neizdevās",
         errorOccurred: "Radās kļūda. Lūdzu, mēģiniet vēlreiz.",

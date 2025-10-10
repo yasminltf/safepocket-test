@@ -1869,10 +1869,10 @@ class TransactionController extends Controller
                 // If this transaction is not in their open transactions, they can't confirm it
                 if (!$isCurrentTransactionOpen) {
                     if ($request->expectsJson()) {
-                        return response()->json(['success' => false, 'message' => "You have reached your maximum number of open transactions ({$maxTransactions}). Please complete existing transactions first."], 403);
+                        return $this->jsonMessage(Auth::user(), 'maxTransactionsReached', ['maxTransactions' => $maxTransactions], 403, false);
                     }
                     return back()->withErrors([
-                        'general' => "You have reached your maximum number of open transactions ({$maxTransactions}). Please complete existing transactions first."
+                        'general' => $this->getMessage(Auth::user(), 'maxTransactionsReached', ['maxTransactions' => $maxTransactions])
                     ]);
                 }
                 // If this transaction is already in their open transactions, they can confirm it
@@ -1887,19 +1887,19 @@ class TransactionController extends Controller
 
                 if (!$user->canJoinTransaction()) {
                     if ($request->expectsJson()) {
-                        return response()->json(['success' => false, 'message' => 'You are not eligible to join transactions. Please complete your verification requirements first.'], 403);
+                        return $this->jsonMessage(Auth::user(), 'notEligibleToJoinTransactions', [], 403, false);
                     }
                     return back()->withErrors([
-                        'general' => 'You are not eligible to join transactions. Please complete your verification requirements first.'
+                        'general' => $this->getMessage(Auth::user(), 'notEligibleToJoinTransactions')
                     ]);
                 }
             } catch (\Exception $e) {
                 Log::error('Error checking canJoinTransaction: ' . $e->getMessage());
                 if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => 'Unable to verify your eligibility. Please try again or contact support.'], 500);
+                    return $this->jsonMessage(Auth::user(), 'unableToVerifyEligibility', [], 500, false);
                 }
                 return back()->withErrors([
-                    'general' => 'Unable to verify your eligibility. Please try again or contact support.'
+                    'general' => $this->getMessage(Auth::user(), 'unableToVerifyEligibility')
                 ]);
             }
 
@@ -1920,10 +1920,10 @@ class TransactionController extends Controller
                     $maxAmount = $user->getMaxTransactionAmount();
                     Log::info('Max amount: ' . $maxAmount);
                     if ($request->expectsJson()) {
-                        return response()->json(['success' => false, 'message' => "Transaction amount exceeds your limit. Maximum allowed: €{$maxAmount}"], 403);
+                        return $this->jsonMessage(Auth::user(), 'transactionAmountExceedsLimit', ['maxAmount' => $maxAmount], 403, false);
                     }
                     return back()->withErrors([
-                        'general' => "Transaction amount exceeds your limit. Maximum allowed: €{$maxAmount}"
+                        'general' => $this->getMessage(Auth::user(), 'transactionAmountExceedsLimit', ['maxAmount' => $maxAmount])
                     ]);
                 }
                 Log::info('Transaction amount check passed');
@@ -1931,10 +1931,10 @@ class TransactionController extends Controller
                 Log::error('Error checking transaction amount limits: ' . $e->getMessage());
                 Log::error('Error stack trace: ' . $e->getTraceAsString());
                 if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => 'Unable to verify transaction amount limits. Please try again or contact support.'], 500);
+                    return $this->jsonMessage(Auth::user(), 'unableToVerifyAmountLimits', [], 500, false);
                 }
                 return back()->withErrors([
-                    'general' => 'Unable to verify transaction amount limits. Please try again or contact support.'
+                    'general' => $this->getMessage(Auth::user(), 'unableToVerifyAmountLimits')
                 ]);
             }
 
@@ -1951,10 +1951,10 @@ class TransactionController extends Controller
 
             if (!in_array($transaction->status, $allowedStatuses)) {
                 if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => 'Transaction is not in a confirmable state.'], 400);
+                    return $this->jsonMessage(Auth::user(), 'transactionNotConfirmable', [], 400, false);
                 }
                 return back()->withErrors([
-                    'general' => 'Transaction is not in a confirmable state.'
+                    'general' => $this->getMessage(Auth::user(), 'transactionNotConfirmable')
                 ]);
             }
 
@@ -1962,10 +1962,10 @@ class TransactionController extends Controller
             Log::info('Creator check - Created by: ' . $transaction->created_by_user_id . ', Current user: ' . $user->id);
             if ($transaction->created_by_user_id === $user->id) {
                 if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => 'You have already confirmed this transaction.'], 400);
+                    return $this->jsonMessage(Auth::user(), 'alreadyConfirmedTransaction', [], 400, false);
                 }
                 return back()->withErrors([
-                    'general' => 'You have already confirmed this transaction.'
+                    'general' => $this->getMessage(Auth::user(), 'alreadyConfirmedTransaction')
                 ]);
             }
 
@@ -1976,19 +1976,19 @@ class TransactionController extends Controller
                     Log::info('Deadline has passed - updating transaction status to EXPIRED');
                     $transaction->update(['status' => \App\TransactionStatus::EXPIRED->value]);
                     if ($request->expectsJson()) {
-                        return response()->json(['success' => false, 'message' => 'Confirmation deadline has passed. Transaction has been expired.'], 400);
+                        return $this->jsonMessage(Auth::user(), 'confirmationDeadlinePassed', [], 400, false);
                     }
                     return back()->withErrors([
-                        'general' => 'Confirmation deadline has passed. Transaction has been expired.'
+                        'general' => $this->getMessage(Auth::user(), 'confirmationDeadlinePassed')
                     ]);
                 }
             } catch (\Exception $e) {
                 Log::error('Error checking deadline: ' . $e->getMessage());
                 if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => 'Error checking transaction deadline. Please try again.'], 500);
+                    return $this->jsonMessage(Auth::user(), 'errorCheckingDeadline', [], 500, false);
                 }
                 return back()->withErrors([
-                    'general' => 'Error checking transaction deadline. Please try again.'
+                    'general' => $this->getMessage(Auth::user(), 'errorCheckingDeadline')
                 ]);
             }
 
@@ -2096,18 +2096,18 @@ class TransactionController extends Controller
             }
 
             if ($request->expectsJson()) {
-                return response()->json(['success' => true, 'message' => 'Transaction confirmed successfully.']);
+                return $this->jsonMessage(Auth::user(), 'transactionConfirmedSuccessfully');
             }
-            return back()->with('success', 'Transaction confirmed successfully.');
+            return back()->with('success', $this->getMessage(Auth::user(), 'transactionConfirmedSuccessfully'));
 
         } catch (\Exception $e) {
             Log::error('Transaction confirmation failed: ' . $e->getMessage());
             Log::error('Transaction confirmation failed - Stack trace: ' . $e->getTraceAsString());
             if ($request->expectsJson()) {
-                return response()->json(['success' => false, 'message' => 'An error occurred while confirming the transaction. Please try again.'], 500);
+                return $this->jsonMessage(Auth::user(), 'errorConfirmingTransaction', [], 500, false);
             }
             return back()->withErrors([
-                'general' => 'An error occurred while confirming the transaction. Please try again.'
+                'general' => $this->getMessage(Auth::user(), 'errorConfirmingTransaction')
             ]);
         }
     }
@@ -2124,13 +2124,10 @@ class TransactionController extends Controller
             // Check if user is the creator of this transaction
             if ($transaction->created_by_user_id !== $user->id) {
                 if ($request->expectsJson()) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Only the creator of the transaction can close it.'
-                    ], 403);
+                    return $this->jsonMessage(Auth::user(), 'onlyCreatorCanClose', [], 403, false);
                 }
                 return back()->withErrors([
-                    'general' => 'Only the creator of the transaction can close it.'
+                    'general' => $this->getMessage(Auth::user(), 'onlyCreatorCanClose')
                 ]);
             }
 
@@ -2142,13 +2139,10 @@ class TransactionController extends Controller
 
             if (!in_array($transaction->status, $closableStatuses)) {
                 if ($request->expectsJson()) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Transaction cannot be closed at this stage. Only transactions that are pending or waiting for confirmation can be closed.'
-                    ], 400);
+                    return $this->jsonMessage(Auth::user(), 'transactionCannotBeClosed', [], 400, false);
                 }
                 return back()->withErrors([
-                    'general' => 'Transaction cannot be closed at this stage. Only transactions that are pending or waiting for confirmation can be closed.'
+                    'general' => $this->getMessage(Auth::user(), 'transactionCannotBeClosed')
                 ]);
             }
 
@@ -2159,24 +2153,18 @@ class TransactionController extends Controller
             TransactionHistoryService::recordClosed($transaction, $user, $request);
 
             if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Transaction closed successfully.'
-                ]);
+                return $this->jsonMessage(Auth::user(), 'transactionClosedSuccessfully');
             }
 
-            return back()->with('success', 'Transaction closed successfully.');
+            return back()->with('success', $this->getMessage(Auth::user(), 'transactionClosedSuccessfully'));
 
         } catch (\Exception $e) {
             Log::error('Transaction close failed: ' . $e->getMessage());
             if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'An error occurred while closing the transaction.'
-                ], 500);
+                return $this->jsonMessage(Auth::user(), 'errorClosingTransaction', [], 500, false);
             }
             return back()->withErrors([
-                'general' => 'An error occurred while closing the transaction.'
+                'general' => $this->getMessage(Auth::user(), 'errorClosingTransaction')
             ]);
         }
     }
@@ -2203,13 +2191,10 @@ class TransactionController extends Controller
             // Check if user is part of this transaction
             if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
                 if ($request->expectsJson()) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'You are not authorized to report this transaction.'
-                    ], 403);
+                    return $this->jsonMessage(Auth::user(), 'notAuthorizedToReport', [], 403, false);
                 }
                 return back()->withErrors([
-                    'general' => 'You are not authorized to report this transaction.'
+                    'general' => $this->getMessage(Auth::user(), 'notAuthorizedToReport')
                 ]);
             }
 

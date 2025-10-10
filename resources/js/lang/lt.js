@@ -2777,6 +2777,95 @@ export default {
         withdrawalRequiresVerificationMultiple: "Išėmimas reikalauja aukštesnio patikrinimo lygio. Prašome užbaigti savo {requirements} išėmimo prieigai.",
         withdrawalRequiresUpgrade: "Išėmimas reikalauja aukštesnio patikrinimo lygio. Prašome atnaujinti savo sąskaitą išėmimui.",
         
+        // Bank Account messages
+        bankAccountAddedSuccessfully: "Banko sąskaita pridėta sėkmingai",
+        bankAccountDeletedSuccessfully: "Banko sąskaita ištrinta sėkmingai",
+        
+        // Discount Code messages
+        codeNotFoundOrAccessDenied: "Kodas nerastas arba prieiga uždrausta",
+        
+        // Dispute messages (additional)
+        disputesCanOnlyBeOpenedService: "Ginčai gali būti atidaromi tik po to, kai abi šalys patvirtino paslaugą ir prieš tai, kai klientas patvirtina paslaugos pristatymą.",
+        disputesCanOnlyBeOpenedProduct: "Ginčai gali būti atidaromi tik po to, kai abi šalys patvirtino sandorį ir prieš tai, kai pirkėjas patvirtina gavimą.",
+        
+        // Profile messages
+        personalInformationUpdatedSuccessfully: "Asmeninė informacija atnaujinta sėkmingai",
+        profileImageUpdatedSuccessfully: "Profilio nuotrauka atnaujinta sėkmingai",
+        addressCreatedSuccessfully: "Adresas sukurtas sėkmingai",
+        addressUpdatedSuccessfully: "Adresas atnaujintas sėkmingai",
+        verificationAddressSubmittedSuccessfully: "Patikrinimo adresas pateiktas sėkmingai",
+        userTypeSwitchBlocked: "Negalite keisti naudotojo tipo, kol jūsų sąskaita yra patikrinta",
+        deviceSessionTerminatedSuccessfully: "Įrenginio sesija nutraukta sėkmingai",
+        deviceSessionTerminationFailed: "Nepavyko nutraukti įrenginio sesijos. Įrenginys nerastas arba yra dabartinis įrenginys.",
+        deviceSessionsTerminatedSuccessfully: "Nutrauktos {count} įrenginių sesijos sėkmingai",
+        accountDeletionRequestSubmittedSuccessfully: "Sąskaitos ištrynimo užklausa pateikta sėkmingai. Jūsų sąskaita bus ištrinta per 14 dienų, jei neatšauksite užklausos.",
+        accountDeletionRequestCancelledSuccessfully: "Sąskaitos ištrynimo užklausa atšaukta sėkmingai.",
+        noDeletionRequestFound: "Ištrynimo užklausa nerasta.",
+        openTransactionsMustBeCompleted: "Turite atvirų sandorių, kurie turi būti užbaigti prieš trinant sąskaitą.",
+        withdrawAllFundsBeforeDeletion: "Turite išimti visus lėšas iš savo piniginės prieš trinant sąskaitą.",
+        verificationCodeSentToEmail: "Patikrinimo kodas išsiųstas į jūsų el. paštą.",
+        verificationCodeExpired: "Patikrinimo kodas pasibaigė. Prašome užsakyti naują kodą.",
+        invalidVerificationCode: "Neteisingas patikrinimo kodas. Prašome bandyti dar kartą.",
+        failedToSendVerificationEmail: "Nepavyko išsiųsti patikrinimo el. laiško. Prašome bandyti dar kartą.",
+        
+        // Security messages
+        passwordUpdatedSuccessfully: "Slaptažodis atnaujintas sėkmingai",
+        passwordCreatedSuccessfully: "Slaptažodis sukurtas sėkmingai",
+        verificationCodeSentSuccessfully: "Patikrinimo kodas išsiųstas sėkmingai",
+        verificationCodeExpiredOrInvalid: "Patikrinimo kodas pasibaigė arba neteisingas. Prašome užsakyti naują kodą.",
+        invalidVerificationCodeTryAgain: "Neteisingas patikrinimo kodas. Prašome bandyti dar kartą.",
+        twoStepVerificationEnabledSuccessfully: "2 žingsnių patikrinimas įjungtas sėkmingai",
+        pinSetSuccessfully: "PIN nustatytas sėkmingai",
+        pinValidatedSuccessfully: "PIN patvirtintas sėkmingai",
+        invalidPin: "Neteisingas PIN",
+        supportTicketCreatedSuccessfully: "Palaikymo bilietas sukurtas sėkmingai",
+        failedToSendVerificationCode: "Nepavyko išsiųsti patikrinimo kodo. Prašome bandyti dar kartą.",
+        
+        // Terms messages
+        termsAcceptedSuccessfully: "Sąlygos ir taisyklės priimtos sėkmingai.",
+        mustScrollToBottom: "Turite slinkti iki puslapio pabaigos, kad priimtumėte sąlygas ir taisykles.",
+        
+        // User Verification messages
+        phoneNumberUpdatedSuccessfully: "Telefono numeris atnaujintas sėkmingai",
+        addressUpdatedSuccessfully: "Adresas atnaujintas sėkmingai",
+        passportVerificationSubmittedSuccessfully: "Pasas patikrinimas pateiktas sėkmingai",
+        nationalIdVerificationSubmittedSuccessfully: "Asmens dokumento patikrinimas pateiktas sėkmingai",
+        driverLicenseVerificationSubmittedSuccessfully: "Vairuotojo pažymėjimo patikrinimas pateiktas sėkmingai",
+        phoneVerificationCodeSentSuccessfully: "Telefono patikrinimo kodas išsiųstas sėkmingai",
+        phoneVerificationCodeVerifiedSuccessfully: "Telefono patikrinimo kodas patvirtintas sėkmingai",
+        phoneVerificationCodeExpired: "Telefono patikrinimo kodas pasibaigė. Prašome užsakyti naują kodą.",
+        invalidPhoneVerificationCode: "Neteisingas telefono patikrinimo kodas. Prašome bandyti dar kartą.",
+        phoneAlreadyVerified: "Telefono numeris jau patikrintas",
+        phoneVerificationFailed: "Telefono patikrinimas nepavyko. Prašome bandyti dar kartą.",
+        companyPhoneVerificationCodeSentSuccessfully: "Įmonės telefono patikrinimo kodas išsiųstas sėkmingai",
+        companyPhoneVerificationCodeVerifiedSuccessfully: "Įmonės telefono patikrinimo kodas patvirtintas sėkmingai",
+        companyPhoneVerificationCodeExpired: "Įmonės telefono patikrinimo kodas pasibaigė. Prašome užsakyti naują kodą.",
+        invalidCompanyPhoneVerificationCode: "Neteisingas įmonės telefono patikrinimo kodas. Prašome bandyti dar kartą.",
+        companyPhoneAlreadyVerified: "Įmonės telefono numeris jau patikrintas",
+        companyPhoneVerificationFailed: "Įmonės telefono patikrinimas nepavyko. Prašome bandyti dar kartą.",
+        
+        // Transaction messages (additional)
+        maxTransactionsReached: "Pasiekėte maksimalų atvirų sandorių skaičių ({maxTransactions}). Prašome pirmiausia užbaigti esamus sandorius.",
+        notEligibleToJoinTransactions: "Neturite teisės dalyvauti sandoriuose. Prašome pirmiausia užbaigti savo patikrinimo reikalavimus.",
+        unableToVerifyEligibility: "Nepavyko patikrinti jūsų teisių. Prašome bandyti dar kartą arba kreiptis į pagalbą.",
+        transactionAmountExceedsLimit: "Sandorio suma viršija jūsų limitą. Maksimaliai leidžiama: €{maxAmount}",
+        unableToVerifyAmountLimits: "Nepavyko patikrinti sandorio sumos limitų. Prašome bandyti dar kartą arba kreiptis į pagalbą.",
+        transactionNotConfirmable: "Sandoris nėra patvirtinimo būsenoje.",
+        alreadyConfirmedTransaction: "Jūs jau patvirtinote šį sandorį.",
+        confirmationDeadlinePassed: "Patvirtinimo terminas praėjo. Sandoris buvo atšauktas.",
+        errorCheckingDeadline: "Klaida tikrinant sandorio terminą. Prašome bandyti dar kartą.",
+        transactionConfirmedSuccessfully: "Sandoris sėkmingai patvirtintas.",
+        errorConfirmingTransaction: "Įvyko klaida patvirtinant sandorį. Prašome bandyti dar kartą.",
+        onlyCreatorCanClose: "Tik sandorio kūrėjas gali jį uždaryti.",
+        transactionCannotBeClosed: "Sandorio negalima uždaryti šiame etape. Tik sandoriai, kurie laukia arba laukia patvirtinimo, gali būti uždaryti.",
+        transactionClosedSuccessfully: "Sandoris sėkmingai uždarytas.",
+        errorClosingTransaction: "Įvyko klaida uždarydamas sandorį.",
+        notAuthorizedToReport: "Neturite teisės pranešti apie šį sandorį.",
+        
+        // Translation API messages
+        translationUpdatedSuccessfully: "Vertimas sėkmingai atnaujintas",
+        cacheClearedSuccessfully: "Talpykla sėkmingai išvalyta",
+        
         // General messages
         validationFailed: "Patikrinimas nepavyko",
         errorOccurred: "Įvyko klaida. Prašome bandyti dar kartą.",

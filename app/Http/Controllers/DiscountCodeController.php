@@ -5,12 +5,15 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Services\DiscountService;
 use App\Models\User;
+use App\Traits\MessageHelper;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 
 class DiscountCodeController extends Controller
 {
+    use MessageHelper;
+    
     protected $discountService;
 
     public function __construct(DiscountService $discountService)
@@ -88,7 +91,7 @@ class DiscountCodeController extends Controller
             ->first();
 
         if (!$code) {
-            return response()->json(['error' => 'Code not found or access denied'], 404);
+            return $this->jsonMessage(Auth::user(), 'codeNotFoundOrAccessDenied', [], 404, false);
         }
 
         $usages = \App\Models\DiscountCodeUsage::where('discount_code_id', $codeId)

@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\BankAccount;
+use App\Traits\MessageHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class BankAccountController extends Controller
 {
+    use MessageHelper;
     /**
      * Get all bank accounts for the authenticated user
      */
@@ -37,7 +39,7 @@ class BankAccountController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Bank account added successfully',
+            'message' => $this->getMessage(Auth::user(), 'bankAccountAddedSuccessfully'),
             'data' => $bankAccount
         ], 201);
     }
@@ -49,17 +51,14 @@ class BankAccountController extends Controller
     {
         // Ensure the bank account belongs to the authenticated user
         if ($bankAccount->user_id !== Auth::id()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthorized'
-            ], 403);
+            return $this->jsonMessage(Auth::user(), 'unauthorized', [], 403, false);
         }
 
         $bankAccount->delete();
 
         return response()->json([
             'success' => true,
-            'message' => 'Bank account deleted successfully'
+            'message' => $this->getMessage(Auth::user(), 'bankAccountDeletedSuccessfully')
         ]);
     }
 }
