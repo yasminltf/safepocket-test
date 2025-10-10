@@ -2999,6 +2999,12 @@ export default {
             title: "New Transaction Request",
             message: "{creatorName} has created a transaction for {productName}. Please confirm within {deadlineText}."
         },
+        
+        // Support messages
+        supportTicketReply: {
+            title: "Support Ticket Reply",
+            message: "You have received a new reply to your support ticket: {ticketTitle}"
+        },
         transactionConfirmed: {
             title: "Transaction Confirmed",
             messageBuyer: "{confirmerName} has confirmed the transaction. Please make the payment to proceed.",
@@ -3100,6 +3106,7 @@ export default {
         reviewConfirm: "Review & Confirm",
         viewDetails: "View Details",
         viewService: "View Service",
+        viewTicket: "View Ticket",
         startService: "Start Service"
     },
     messages: {

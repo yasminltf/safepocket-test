@@ -2609,6 +2609,12 @@ export default {
             title: "Jauns darījuma pieprasījums",
             message: "{creatorName} ir izveidojis darījumu {productName}. Lūdzu, apstipriniet {deadlineText} laikā."
         },
+        
+        // Support messages
+        supportTicketReply: {
+            title: "Atbalsta biļetes atbilde",
+            message: "Jūs esat saņēmis jaunu atbildi uz savu atbalsta biļeti: {ticketTitle}"
+        },
         transactionConfirmed: {
             title: "Darījums apstiprināts",
             messageBuyer: "{confirmerName} ir apstiprinājis darījumu. Lūdzu, veiciet maksājumu, lai turpinātu.",
@@ -2710,6 +2716,7 @@ export default {
         reviewConfirm: "Pārskatīt un apstiprināt",
         viewDetails: "Skatīt detaļas",
         viewService: "Skatīt pakalpojumu",
+        viewTicket: "Skatīt biļeti",
         startService: "Sākt pakalpojumu"
     },
     messages: {

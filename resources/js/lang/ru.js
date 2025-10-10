@@ -2633,6 +2633,12 @@ export default {
             title: "Новый запрос транзакции",
             message: "{creatorName} создал транзакцию для {productName}. Пожалуйста, подтвердите в течение {deadlineText}."
         },
+        
+        // Support messages
+        supportTicketReply: {
+            title: "Ответ на тикет поддержки",
+            message: "Вы получили новый ответ на ваш тикет поддержки: {ticketTitle}"
+        },
         transactionConfirmed: {
             title: "Транзакция подтверждена",
             messageBuyer: "{confirmerName} подтвердил транзакцию. Пожалуйста, произведите платеж для продолжения.",
@@ -2734,6 +2740,7 @@ export default {
         reviewConfirm: "Просмотреть и подтвердить",
         viewDetails: "Просмотреть детали",
         viewService: "Просмотреть услугу",
+        viewTicket: "Просмотреть тикет",
         startService: "Начать услугу"
     },
     messages: {

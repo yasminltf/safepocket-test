@@ -12,12 +12,15 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\SupportMessage;
 use App\Models\Notification;
 use App\Mail\SupportTicketReplyMail;
+use App\Traits\NotificationService;
 use Filament\Support\Enums\FontWeight;
 use Illuminate\Support\Facades\Mail;
 use Filament\Notifications\Notification as FilamentNotification;
 
 class MessagesRelationManager extends RelationManager
 {
+    use NotificationService;
+    
     protected static string $relationship = 'messages';
 
     protected static ?string $title = 'Messages & Replies';
@@ -170,20 +173,13 @@ class MessagesRelationManager extends RelationManager
         ]);
 
         try {
-            // Send in-app notification
-            $notification = Notification::create([
-                'user_id' => $ticket->user_id,
-                'title' => 'Support Ticket Reply',
-                'message' => "You have received a new reply to your support ticket: {$ticket->title}",
-                'type' => 'support',
-                'icon' => 'info-circle',
-                'metadata' => [
-                    'ticket_id' => $ticket->id,
-                    'message_id' => $message->id,
-                    'admin_name' => filament()->auth()->user()->name,
-                ],
-                'read_at' => null,
-            ]);
+            // Send in-app notification using NotificationService
+            $notification = $this->createSupportTicketReplyNotification(
+                $ticket->user,
+                $ticket,
+                $message,
+                filament()->auth()->user()->name
+            );
 
             \Log::info('Notification created', ['notification_id' => $notification->id]);
 

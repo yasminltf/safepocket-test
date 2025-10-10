@@ -2668,6 +2668,12 @@ export default {
             title: "Uus tehingu taotlus",
             message: "{creatorName} on loonud tehingu {productName} jaoks. Palun kinnitage {deadlineText} jooksul."
         },
+        
+        // Support messages
+        supportTicketReply: {
+            title: "Tugi piletile vastus",
+            message: "Olete saanud uue vastuse oma tugi piletile: {ticketTitle}"
+        },
         transactionConfirmed: {
             title: "Tehing kinnitatud",
             messageBuyer: "{confirmerName} on tehingu kinnitanud. Palun tehke makse jätkamiseks.",
@@ -2769,6 +2775,7 @@ export default {
         reviewConfirm: "Ülevaade ja kinnita",
         viewDetails: "Vaata üksikasju",
         viewService: "Vaata teenust",
+        viewTicket: "Vaata piletit",
         startService: "Alusta teenust"
     },
     messages: {

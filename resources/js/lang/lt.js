@@ -2610,6 +2610,12 @@ export default {
             title: "Naujas sandorio prašymas",
             message: "{creatorName} sukūrė sandorį {productName}. Prašome patvirtinti per {deadlineText}."
         },
+        
+        // Support messages
+        supportTicketReply: {
+            title: "Pagalbos bilieto atsakymas",
+            message: "Gavote naują atsakymą į savo pagalbos bilietą: {ticketTitle}"
+        },
         transactionConfirmed: {
             title: "Sandoris patvirtintas",
             messageBuyer: "{confirmerName} patvirtino sandorį. Prašome atlikti mokėjimą, kad tęstumėte.",
@@ -2711,6 +2717,7 @@ export default {
         reviewConfirm: "Peržiūrėti ir patvirtinti",
         viewDetails: "Peržiūrėti detales",
         viewService: "Peržiūrėti paslaugą",
+        viewTicket: "Peržiūrėti bilietą",
         startService: "Pradėti paslaugą"
     },
     messages: {

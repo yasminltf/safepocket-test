@@ -1028,6 +1028,39 @@ trait NotificationService
     }
 
     /**
+     * Create a support ticket reply notification
+     */
+    public function createSupportTicketReplyNotification(User $user, \App\Models\SupportTicket $ticket, $message, $adminName): Notification
+    {
+        return $this->createNotification($user, [
+            'type' => Notification::TYPE_SUPPORT,
+            'title' => $this->getNotificationTranslation($user, 'supportTicketReply.title'),
+            'message' => $this->getNotificationTranslation($user, 'supportTicketReply.message', [
+                'ticketTitle' => $ticket->title,
+                'adminName' => $adminName
+            ]),
+            'icon' => 'info-circle',
+            'target_link' => route('support.show', $ticket),
+            // 'action_buttons' => [
+            //     [
+            //         'text' => $this->getNotificationTranslation($user, 'actionButtons.viewTicket'),
+            //         'action' => 'navigate',
+            //         'route' => 'support.show',
+            //         'params' => ['ticket' => $ticket],
+            //         'style' => 'primary',
+            //         'icon' => 'eye'
+            //     ]
+            // ],
+            'metadata' => [
+                'ticket_id' => $ticket->id,
+                'message_id' => $message->id,
+                'admin_name' => $adminName,
+                'ticket_title' => $ticket->title
+            ]
+        ]);
+    }
+
+    /**
      * Base method to create a notification
      */
     protected function createNotification(User $user, array $data): Notification
