@@ -18,6 +18,7 @@ class DisputeOpenedMail extends Mailable
     public Dispute $dispute;
     public Transaction $transaction;
     public User $initiator;
+    public $locale;
 
     /**
      * Create a new message instance.
@@ -28,6 +29,7 @@ class DisputeOpenedMail extends Mailable
         $this->dispute = $dispute;
         $this->transaction = $transaction;
         $this->initiator = $initiator;
+        $this->locale = $user->locale;
     }
 
     /**
@@ -53,6 +55,7 @@ class DisputeOpenedMail extends Mailable
                 'transaction' => $this->transaction,
                 'initiator' => $this->initiator,
                 'disputeUrl' => route('dispute.show', $this->transaction->id),
+                'locale' => $this->locale,
             ],
         );
     }

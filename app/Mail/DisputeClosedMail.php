@@ -19,6 +19,7 @@ class DisputeClosedMail extends Mailable
     public Transaction $transaction;
     public User $admin;
     public string $reason;
+    public $locale;
 
     /**
      * Create a new message instance.
@@ -30,6 +31,7 @@ class DisputeClosedMail extends Mailable
         $this->transaction = $transaction;
         $this->admin = $admin;
         $this->reason = $reason;
+        $this->locale = $user->locale;
     }
 
     /**
@@ -56,6 +58,7 @@ class DisputeClosedMail extends Mailable
                 'admin' => $this->admin,
                 'reason' => $this->reason,
                 'disputeUrl' => route('dispute.show', $this->transaction->id),
+                'locale' => $this->locale,
             ],
         );
     }

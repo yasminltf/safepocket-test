@@ -175,6 +175,10 @@ const getEventColor = computed(() => {
         return getColorForAction(action);
     }
     
+    if (parsedMetadata.value.event === 'dispute_template') {
+        return 'text-ex-info dark:text-dark-ex-info';
+    }
+    
     return 'text-ex-warning dark:text-dark-ex-warning';
 });
 
