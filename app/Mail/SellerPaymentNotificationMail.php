@@ -19,6 +19,7 @@ class SellerPaymentNotificationMail extends Mailable
     public $buyer;
     public $seller;
     public $paymentBreakdown;
+    public $locale;
 
     /**
      * Create a new message instance.
@@ -29,6 +30,7 @@ class SellerPaymentNotificationMail extends Mailable
         $this->buyer = $buyer;
         $this->seller = $seller;
         $this->paymentBreakdown = $paymentBreakdown;
+        $this->locale = $seller->locale;
     }
 
     /**
@@ -53,6 +55,7 @@ class SellerPaymentNotificationMail extends Mailable
                 'buyer' => $this->buyer,
                 'seller' => $this->seller,
                 'paymentBreakdown' => $this->paymentBreakdown,
+                'locale' => $this->locale,
             ],
         );
     }
