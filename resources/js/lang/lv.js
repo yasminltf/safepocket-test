@@ -3015,5 +3015,56 @@ export default {
         forbidden: "Aizliegts",
         notFound: "Nav atrasts",
         serverError: "Iekšēja servera kļūda"
+    },
+
+    // Transaction History Translations
+    transactionHistory: {
+        created: "Darījums tika izveidots",
+        buyerConfirmed: "Pircējs apstiprināja darījumu",
+        sellerConfirmed: "Pārdevējs apstiprināja darījumu",
+        paymentCompleted: "Maksājums tika veiksmīgi pabeigts",
+        shippingStarted: "Pārdevējs sāka preces nosūtīšanu",
+        shippingCompleted: "Prece tika veiksmīgi nosūtīta",
+        deliveryConfirmed: "Pircējs apstiprināja preces saņemšanu",
+        disputeOpened: "Strīds tika atvērts",
+        disputeResolved: "Strīds tika atrisināts",
+        cancelled: "Darījums tika atcelts",
+        expired: "Darījums beidzās neaktivitātes dēļ",
+        refunded: "Darījums tika atmaksāts",
+        statusChanged: "Statuss mainīts no {{oldStatus}} uz {{newStatus}}",
+        edited: "Darījuma detaļas tika atjauninātas",
+        closed: "Darījums tika slēgts ar izveidotāju",
+        reported: "Darījums tika ziņots atbalsta komandai",
+        refused: "Darījums tika noraidīts lietotāja",
+        serviceCompleted: "Pakalpojumu sniedzējs atzīmēja pakalpojumu kā pabeigtu",
+        serviceDeliveryConfirmed: "Klients apstiprināja pakalpojuma saņemšanu un apstiprināja maksājuma atbrīvošanu"
+    },
+
+    // Transaction Status Translations
+    transactionStatus: {
+        0: "Gaida",
+        1: "Gaida apstiprinājumu",
+        2: "Pieņemts",
+        3: "Noraidīts",
+        4: "Atcelts",
+        5: "Pabeigts",
+        6: "Nosūtīts",
+        7: "Piegādāts",
+        8: "Beidzies",
+        9: "Strīds",
+        10: "Atmaksāts",
+        11: "Atcelts pārdevēja",
+        12: "Atcelts pircēja",
+        13: "Atcelts administratora",
+        14: "Atcelts sistēmas"
+    },
+
+    // Dispute System Messages
+    dispute: {
+        adminJoined: "SafePocket aģents pievienojās sarunai, lai palīdzētu atrisināt strīdu.",
+        disputeOpened: "Strīds atvērts",
+        disputeCancelled: "Strīds atcelts",
+        adminJoinedTitle: "Administrators pievienojās",
+        systemMessage: "Sistēmas ziņojums"
     }
 };

@@ -959,6 +959,7 @@ const getSystemMessageTitle = (message) => {
                             :title="getSystemMessageTitle(message)"
                             :message="message.content || message.message"
                             :metadata="message.metadata"
+                            :user-locale="$page.props.auth.user.locale || 'en'"
                         />
 
                         <!-- Regular Message -->

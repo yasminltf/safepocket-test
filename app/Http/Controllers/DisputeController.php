@@ -78,7 +78,7 @@ class DisputeController extends Controller
 
         // Add transaction history as system messages
         $historyService = new TransactionHistoryMessageService();
-        $historyMessages = $historyService->convertHistoryToSystemMessages($transaction);
+        $historyMessages = $historyService->convertHistoryToSystemMessages($transaction, $user);
 
         // Merge and sort all messages by creation time
         $allMessages = collect($messages)->concat($historyMessages)
@@ -370,14 +370,15 @@ class DisputeController extends Controller
                     'transaction_id' => $transaction->id,
                     'dispute_id' => $dispute->id,
                     'sender_id' => $user->id,
-                    'content' => "SafePocket Agent has joined the chat to assist with dispute resolution.",
+                    'content' => "dispute.adminJoined",
                     'type' => 'system',
                     'is_admin_message' => false,
                     'metadata' => json_encode([
-                        'title' => 'SafePocket Agent Joined',
+                        'title' => 'dispute.adminJoined',
                         'event' => 'admin_joined',
                         'admin_id' => $user->id,
-                        'admin_name' => $user->name
+                        'admin_name' => $user->name,
+                        'is_localized' => true
                     ]),
                 ]);
             }
@@ -559,7 +560,7 @@ class DisputeController extends Controller
 
         // Add transaction history as system messages
         $historyService = new TransactionHistoryMessageService();
-        $historyMessages = $historyService->convertHistoryToSystemMessages($transaction);
+        $historyMessages = $historyService->convertHistoryToSystemMessages($transaction, $user);
 
         // Merge and sort all messages by creation time
         $allMessages = collect($messages)->concat($historyMessages)

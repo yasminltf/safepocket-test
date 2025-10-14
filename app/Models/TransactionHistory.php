@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Http\Request;
+use App\Models\Translation;
 
 class TransactionHistory extends Model
 {
@@ -130,6 +131,105 @@ class TransactionHistory extends Model
         $new = $statusNames[$this->new_status] ?? 'Unknown';
 
         return "Status changed from {$previous} to {$new}";
+    }
+
+    /**
+     * Get localized description for a user's language
+     */
+    public function getLocalizedDescription(?string $locale = null): string
+    {
+        // If description is already a translation key (starts with transactionHistory.)
+        if (str_starts_with($this->description, 'transactionHistory.')) {
+            $locale = $locale ?? 'en';
+
+            // Get the translation
+            $translation = Translation::get($locale, $this->description);
+
+            if ($translation) {
+                // Handle special cases that need metadata replacement
+                return $this->replaceMetadataPlaceholders($translation, $locale);
+            }
+
+            // Fallback to English if translation not found
+            if ($locale !== 'en') {
+                $translation = Translation::get('en', $this->description);
+                if ($translation) {
+                    return $this->replaceMetadataPlaceholders($translation, 'en');
+                }
+            }
+
+            // Final fallback to the key itself
+            return $this->description;
+        }
+
+        // If it's not a translation key, return as-is (for backward compatibility)
+        return $this->description;
+    }
+
+    /**
+     * Replace placeholders in translation with metadata values
+     */
+    private function replaceMetadataPlaceholders(string $translation, string $locale): string
+    {
+        $metadata = $this->metadata ?? [];
+
+        // Handle status changes specially
+        if ($this->action === 'status_changed' && isset($metadata['old_status'], $metadata['new_status'])) {
+            $oldStatusName = $this->getStatusName($metadata['old_status'], $locale);
+            $newStatusName = $this->getStatusName($metadata['new_status'], $locale);
+
+            $translation = str_replace('{{oldStatus}}', $oldStatusName, $translation);
+            $translation = str_replace('{{newStatus}}', $newStatusName, $translation);
+        }
+
+        // Handle other metadata replacements
+        foreach ($metadata as $key => $value) {
+            $translation = str_replace("{{$key}}", $value, $translation);
+        }
+
+        return $translation;
+    }
+
+    /**
+     * Get localized status name
+     */
+    private function getStatusName(int $status, string $locale): string
+    {
+        $statusKey = "transactionStatus.{$status}";
+        $translation = Translation::get($locale, $statusKey);
+
+        if ($translation) {
+            return $translation;
+        }
+
+        // Fallback to English
+        if ($locale !== 'en') {
+            $translation = Translation::get('en', $statusKey);
+            if ($translation) {
+                return $translation;
+            }
+        }
+
+        // Final fallback to hardcoded names
+        $statusNames = [
+            0 => 'Pending',
+            1 => 'Waiting Confirmation',
+            2 => 'Accepted',
+            3 => 'Rejected',
+            4 => 'Cancelled',
+            5 => 'Completed',
+            6 => 'Shipped',
+            7 => 'Delivered',
+            8 => 'Expired',
+            9 => 'Dispute',
+            10 => 'Refunded',
+            11 => 'Cancelled by Seller',
+            12 => 'Cancelled by Buyer',
+            13 => 'Cancelled by Admin',
+            14 => 'Cancelled by System',
+        ];
+
+        return $statusNames[$status] ?? 'Unknown';
     }
 
     /**

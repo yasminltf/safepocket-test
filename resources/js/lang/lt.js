@@ -3016,5 +3016,56 @@ export default {
         forbidden: "Draudžiama",
         notFound: "Nerasta",
         serverError: "Vidinė serverio klaida"
+    },
+
+    // Transaction History Translations
+    transactionHistory: {
+        created: "Sandoris buvo sukurtas",
+        buyerConfirmed: "Pirkėjas patvirtino sandorį",
+        sellerConfirmed: "Pardavėjas patvirtino sandorį",
+        paymentCompleted: "Mokėjimas buvo sėkmingai užbaigtas",
+        shippingStarted: "Pardavėjas pradėjo prekės siuntimą",
+        shippingCompleted: "Prekė buvo sėkmingai išsiųsta",
+        deliveryConfirmed: "Pirkėjas patvirtino prekės gavimą",
+        disputeOpened: "Ginčas buvo atidarytas",
+        disputeResolved: "Ginčas buvo išspręstas",
+        cancelled: "Sandoris buvo atšauktas",
+        expired: "Sandoris baigėsi dėl neveikimo",
+        refunded: "Sandoris buvo grąžintas",
+        statusChanged: "Būsena pakeista iš {{oldStatus}} į {{newStatus}}",
+        edited: "Sandorio detalės buvo atnaujintos",
+        closed: "Sandoris buvo uždarytas kūrėjo",
+        reported: "Sandoris buvo praneštas palaikymo komandai",
+        refused: "Sandoris buvo atmestas vartotojo",
+        serviceCompleted: "Paslaugų teikėjas pažymėjo paslaugą kaip užbaigtą",
+        serviceDeliveryConfirmed: "Klientas patvirtino paslaugos gavimą ir patvirtino mokėjimo išleidimą"
+    },
+
+    // Transaction Status Translations
+    transactionStatus: {
+        0: "Laukiantis",
+        1: "Laukiantis patvirtinimo",
+        2: "Priimtas",
+        3: "Atmestas",
+        4: "Atšauktas",
+        5: "Užbaigtas",
+        6: "Išsiųstas",
+        7: "Pristatytas",
+        8: "Baigėsi",
+        9: "Ginčas",
+        10: "Grąžintas",
+        11: "Atšauktas pardavėjo",
+        12: "Atšauktas pirkėjo",
+        13: "Atšauktas administratoriaus",
+        14: "Atšauktas sistemos"
+    },
+
+    // Dispute System Messages
+    dispute: {
+        adminJoined: "SafePocket agentas prisijungė prie pokalbio, kad padėtų išspręsti ginčą.",
+        disputeOpened: "Ginčas atidarytas",
+        disputeCancelled: "Ginčas atšauktas",
+        adminJoinedTitle: "Administratorius prisijungė",
+        systemMessage: "Sistemos pranešimas"
     }
 };

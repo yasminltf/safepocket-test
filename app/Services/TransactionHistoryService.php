@@ -31,7 +31,7 @@ class TransactionHistoryService
         return self::record(
             $transaction,
             'created',
-            'Transaction was created',
+            'transactionHistory.created',
             ['type' => $transaction->type],
             $user,
             $request
@@ -46,7 +46,7 @@ class TransactionHistoryService
         return self::record(
             $transaction,
             'buyer_confirmed',
-            'Buyer confirmed the transaction',
+            'transactionHistory.buyerConfirmed',
             [],
             $user,
             $request
@@ -61,7 +61,7 @@ class TransactionHistoryService
         return self::record(
             $transaction,
             'seller_confirmed',
-            'Seller confirmed the transaction',
+            'transactionHistory.sellerConfirmed',
             [],
             $user,
             $request
@@ -76,7 +76,7 @@ class TransactionHistoryService
         return self::record(
             $transaction,
             'payment_completed',
-            'Payment was completed successfully',
+            'transactionHistory.paymentCompleted',
             ['amount' => $transaction->price],
             $user,
             $request
@@ -91,7 +91,7 @@ class TransactionHistoryService
         return self::record(
             $transaction,
             'shipping_started',
-            'Seller started shipping the product',
+            'transactionHistory.shippingStarted',
             ['tracking_number' => $transaction->tracking_number],
             $user,
             $request
@@ -106,7 +106,7 @@ class TransactionHistoryService
         return self::record(
             $transaction,
             'shipping_completed',
-            'Product was shipped successfully',
+            'transactionHistory.shippingCompleted',
             ['tracking_number' => $transaction->tracking_number],
             $user,
             $request
@@ -121,7 +121,7 @@ class TransactionHistoryService
         return self::record(
             $transaction,
             'delivery_confirmed',
-            'Buyer confirmed delivery of the product',
+            'transactionHistory.deliveryConfirmed',
             [],
             $user,
             $request
@@ -136,7 +136,7 @@ class TransactionHistoryService
         return self::record(
             $transaction,
             'dispute_opened',
-            'Dispute was opened',
+            'transactionHistory.disputeOpened',
             ['reason' => $reason],
             $user,
             $request
@@ -151,7 +151,7 @@ class TransactionHistoryService
         return self::record(
             $transaction,
             'dispute_resolved',
-            'Dispute was resolved',
+            'transactionHistory.disputeResolved',
             ['resolution' => $resolution],
             $user,
             $request
@@ -166,7 +166,7 @@ class TransactionHistoryService
         return self::record(
             $transaction,
             'cancelled',
-            'Transaction was cancelled',
+            'transactionHistory.cancelled',
             ['reason' => $reason],
             $user,
             $request
@@ -181,7 +181,7 @@ class TransactionHistoryService
         return self::record(
             $transaction,
             'expired',
-            'Transaction expired due to inactivity',
+            'transactionHistory.expired',
             [],
             $user,
             $request
@@ -196,7 +196,7 @@ class TransactionHistoryService
         return self::record(
             $transaction,
             'refunded',
-            'Transaction was refunded',
+            'transactionHistory.refunded',
             ['reason' => $reason],
             $user,
             $request
@@ -208,28 +208,10 @@ class TransactionHistoryService
      */
     public static function recordStatusChanged(Transaction $transaction, int $oldStatus, int $newStatus, ?User $user = null, ?Request $request = null): TransactionHistory
     {
-        $statusNames = [
-            0 => 'Pending',
-            1 => 'Waiting Confirmation',
-            2 => 'Accepted',
-            3 => 'Rejected',
-            4 => 'Cancelled',
-            5 => 'Completed',
-            6 => 'Shipped',
-            7 => 'Delivered',
-            8 => 'Expired',
-            9 => 'Dispute',
-            10 => 'Refunded',
-            11 => 'Cancelled by Seller',
-            12 => 'Cancelled by Buyer',
-            13 => 'Cancelled by Admin',
-            14 => 'Cancelled by System',
-        ];
-
         return self::record(
             $transaction,
             'status_changed',
-            "Status changed from {$statusNames[$oldStatus]} to {$statusNames[$newStatus]}",
+            'transactionHistory.statusChanged',
             ['old_status' => $oldStatus, 'new_status' => $newStatus],
             $user,
             $request
@@ -244,7 +226,7 @@ class TransactionHistoryService
         return self::record(
             $transaction,
             'edited',
-            'Transaction details were updated',
+            'transactionHistory.edited',
             ['changes' => $changes],
             $user,
             $request
@@ -259,7 +241,7 @@ class TransactionHistoryService
         return self::record(
             $transaction,
             'closed',
-            'Transaction was closed by creator',
+            'transactionHistory.closed',
             [],
             $user,
             $request
@@ -274,7 +256,7 @@ class TransactionHistoryService
         return self::record(
             $transaction,
             'reported',
-            'Transaction was reported to support team',
+            'transactionHistory.reported',
             ['reason' => $reason],
             $user,
             $request
@@ -289,7 +271,7 @@ class TransactionHistoryService
         return self::record(
             $transaction,
             'refused',
-            'Transaction was refused by user',
+            'transactionHistory.refused',
             [],
             $user,
             $request
@@ -304,7 +286,7 @@ class TransactionHistoryService
         return self::record(
             $transaction,
             'service_completed',
-            'Service provider marked the service as completed',
+            'transactionHistory.serviceCompleted',
             [
                 'service_start_date' => $transaction->service_start_date,
                 'service_deadline' => $transaction->service_deadline
@@ -322,7 +304,7 @@ class TransactionHistoryService
         return self::record(
             $transaction,
             'service_delivery_confirmed',
-            'Client confirmed service delivery and approved payment release',
+            'transactionHistory.serviceDeliveryConfirmed',
             [],
             $user,
             $request

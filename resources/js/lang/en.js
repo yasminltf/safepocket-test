@@ -3405,5 +3405,56 @@ export default {
         forbidden: "Forbidden",
         notFound: "Not found",
         serverError: "Internal server error"
+    },
+
+    // Transaction History Translations
+    transactionHistory: {
+        created: "Transaction was created",
+        buyerConfirmed: "Buyer confirmed the transaction",
+        sellerConfirmed: "Seller confirmed the transaction",
+        paymentCompleted: "Payment was completed successfully",
+        shippingStarted: "Seller started shipping the product",
+        shippingCompleted: "Product was shipped successfully",
+        deliveryConfirmed: "Buyer confirmed delivery of the product",
+        disputeOpened: "Dispute was opened",
+        disputeResolved: "Dispute was resolved",
+        cancelled: "Transaction was cancelled",
+        expired: "Transaction expired due to inactivity",
+        refunded: "Transaction was refunded",
+        statusChanged: "Status changed from {{oldStatus}} to {{newStatus}}",
+        edited: "Transaction details were updated",
+        closed: "Transaction was closed by creator",
+        reported: "Transaction was reported to support team",
+        refused: "Transaction was refused by user",
+        serviceCompleted: "Service provider marked the service as completed",
+        serviceDeliveryConfirmed: "Client confirmed service delivery and approved payment release"
+    },
+
+    // Transaction Status Translations
+    transactionStatus: {
+        0: "Pending",
+        1: "Waiting Confirmation",
+        2: "Accepted",
+        3: "Rejected",
+        4: "Cancelled",
+        5: "Completed",
+        6: "Shipped",
+        7: "Delivered",
+        8: "Expired",
+        9: "Dispute",
+        10: "Refunded",
+        11: "Cancelled by Seller",
+        12: "Cancelled by Buyer",
+        13: "Cancelled by Admin",
+        14: "Cancelled by System"
+    },
+
+    // Dispute System Messages
+    dispute: {
+        adminJoined: "SafePocket Agent has joined the chat to assist with dispute resolution.",
+        disputeOpened: "Dispute Opened",
+        disputeCancelled: "Dispute Cancelled",
+        adminJoinedTitle: "Admin Joined",
+        systemMessage: "System Message"
     }
 };

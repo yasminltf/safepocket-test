@@ -3320,5 +3320,56 @@ export default {
         forbidden: "Keelatud",
         notFound: "Ei leitud",
         serverError: "Sisemine serveri viga"
+    },
+
+    // Transaction History Translations
+    transactionHistory: {
+        created: "Tehing loodi",
+        buyerConfirmed: "Ostja kinnitas tehingu",
+        sellerConfirmed: "Müüja kinnitas tehingu",
+        paymentCompleted: "Makse viidi edukalt läbi",
+        shippingStarted: "Müüja alustas toote saatmist",
+        shippingCompleted: "Toode saadeti edukalt",
+        deliveryConfirmed: "Ostja kinnitas toote kätte saamise",
+        disputeOpened: "Vaide avati",
+        disputeResolved: "Vaide lahendati",
+        cancelled: "Tehing tühistati",
+        expired: "Tehing aegus tegevusetuse tõttu",
+        refunded: "Tehing tagastati",
+        statusChanged: "Olek muudeti {{oldStatus}} pealt {{newStatus}} peale",
+        edited: "Tehingu üksikasju uuendati",
+        closed: "Tehing suleti looja poolt",
+        reported: "Tehing teatati tugimeeskonna poole",
+        refused: "Tehing lükati tagasi kasutaja poolt",
+        serviceCompleted: "Teenuse pakkuja märkis teenuse lõpetatuks",
+        serviceDeliveryConfirmed: "Klient kinnitas teenuse kätte saamise ja kinnitas makse vabastamise"
+    },
+
+    // Transaction Status Translations
+    transactionStatus: {
+        0: "Ootel",
+        1: "Ootab kinnitust",
+        2: "Vastu võetud",
+        3: "Tagasi lükatud",
+        4: "Tühistatud",
+        5: "Lõpetatud",
+        6: "Saadetud",
+        7: "Kätte antud",
+        8: "Aegunud",
+        9: "Vaide",
+        10: "Tagastatud",
+        11: "Tühistatud müüja poolt",
+        12: "Tühistatud ostja poolt",
+        13: "Tühistatud administraatori poolt",
+        14: "Tühistatud süsteemi poolt"
+    },
+
+    // Dispute System Messages
+    dispute: {
+        adminJoined: "SafePocket Agent liitus vestlusega, et aidata vaidla lahendamisel.",
+        disputeOpened: "Vaide avati",
+        disputeCancelled: "Vaide tühistati",
+        adminJoinedTitle: "Administraator liitus",
+        systemMessage: "Süsteemi sõnum"
     }
 };

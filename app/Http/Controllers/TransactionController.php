@@ -3256,11 +3256,11 @@ class TransactionController extends Controller
                 ->with('user')
                 ->orderBy('created_at', 'desc')
                 ->get()
-                ->map(function ($item) {
+                ->map(function ($item) use ($user) {
                     return [
                         'id' => $item->id,
                         'action' => $item->action,
-                        'description' => $item->description,
+                        'description' => $item->getLocalizedDescription($user->locale ?? 'en'),
                         'user_name' => $item->user_name,
                         // 'ip_address' => $item->ip_address,
                         // 'status_change_description' => $item->status_change_description,

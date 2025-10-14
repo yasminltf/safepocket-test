@@ -17,6 +17,10 @@ const props = defineProps({
     metadata: {
         type: [Object, String],
         default: null
+    },
+    userLocale: {
+        type: String,
+        default: 'en'
     }
 });
 
@@ -123,10 +127,47 @@ const getDisplayTimestamp = computed(() => {
 
 // Get translated title and message with parameters
 const getTranslatedTitle = computed(() => {
+    // If this is a localized transaction history message, use the translation key
+    if (parsedMetadata.value?.is_localized && parsedMetadata.value?.event === 'transaction_history') {
+        const titleKey = parsedMetadata.value.title;
+        
+        // Try to get the translation, fallback to the original title
+        try {
+            // Use the current locale from i18n (which should match user's locale)
+            return t(titleKey) !== titleKey ? t(titleKey) : props.title;
+        } catch (e) {
+            return props.title;
+        }
+    }
+    
+    // Handle dispute-related system messages
+    if (parsedMetadata.value?.is_localized && parsedMetadata.value?.event === 'admin_joined') {
+        try {
+            return t('dispute.adminJoinedTitle') !== 'dispute.adminJoinedTitle' ? t('dispute.adminJoinedTitle') : props.title;
+        } catch (e) {
+            return props.title;
+        }
+    }
+    
     return props.title;
 });
 
 const getTranslatedMessage = computed(() => {
+    // If this is a localized transaction history message, the content is already localized from backend
+    if (parsedMetadata.value?.is_localized && parsedMetadata.value?.event === 'transaction_history') {
+        // The backend now provides localized content directly, so use it as-is
+        return props.message;
+    }
+    
+    // Handle dispute-related system messages
+    if (parsedMetadata.value?.is_localized && parsedMetadata.value?.event === 'admin_joined') {
+        try {
+            return t('dispute.adminJoined') !== 'dispute.adminJoined' ? t('dispute.adminJoined') : props.message;
+        } catch (e) {
+            return props.message;
+        }
+    }
+    
     return props.message;
 });
 

@@ -301,7 +301,7 @@ class ChatController extends Controller
 
         // Add transaction history as system messages
         $historyService = new TransactionHistoryMessageService();
-        $historyMessages = $historyService->convertHistoryToSystemMessages($transaction);
+        $historyMessages = $historyService->convertHistoryToSystemMessages($transaction, $user);
         
         // Merge and sort all messages by creation time
         $allMessages = collect($messages)->concat($historyMessages)
@@ -522,8 +522,18 @@ class ChatController extends Controller
             return $messageData;
         });
 
+        // Add transaction history as system messages
+        $historyService = new TransactionHistoryMessageService();
+        $historyMessages = $historyService->convertHistoryToSystemMessages($transaction, $user);
+        
+        // Merge and sort all messages by creation time
+        $allMessages = collect($messages)->concat($historyMessages)
+            ->sortBy('created_at')
+            ->values()
+            ->toArray();
+
         return response()->json([
-            'messages' => $messages,
+            'messages' => $allMessages,
             'transaction' => $this->formatTransactionForFrontend($transaction, $user)
         ]);
     }

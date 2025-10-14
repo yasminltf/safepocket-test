@@ -12,13 +12,14 @@ class TransactionHistoryMessageService
     /**
      * Convert transaction history records to system messages for chat display
      */
-    public function convertHistoryToSystemMessages(Transaction $transaction): array
+    public function convertHistoryToSystemMessages(Transaction $transaction, ?User $user = null): array
     {
         $historyRecords = $transaction->history()->orderBy('created_at', 'asc')->get();
         $systemMessages = [];
+        $userLocale = $user?->locale ?? 'en';
 
         foreach ($historyRecords as $record) {
-            $messageData = $this->formatHistoryAsSystemMessage($record);
+            $messageData = $this->formatHistoryAsSystemMessage($record, $userLocale);
             if ($messageData) {
                 $systemMessages[] = $messageData;
             }
@@ -30,7 +31,7 @@ class TransactionHistoryMessageService
     /**
      * Format a single history record as a system message
      */
-    protected function formatHistoryAsSystemMessage(TransactionHistory $record): ?array
+    protected function formatHistoryAsSystemMessage(TransactionHistory $record, string $locale = 'en'): ?array
     {
         $action = $record->action;
         $user = $record->user;
@@ -39,17 +40,20 @@ class TransactionHistoryMessageService
         $date = $record->created_at->format('M j, Y');
         $isoTimestamp = $record->created_at->toISOString();
 
-        // Map actions to user-friendly messages
-        $messageConfig = $this->getMessageConfigForAction($action, $record);
+        // Use the localized description from the TransactionHistory model
+        $localizedDescription = $record->getLocalizedDescription($locale);
         
-        if (!$messageConfig) {
-            return null;
-        }
-
+        // Convert action from snake_case to camelCase for translation key
+        $camelCaseAction = str_replace('_', '', ucwords($action, '_'));
+        $camelCaseAction = lcfirst($camelCaseAction);
+        
+        // Get the title from the translation key
+        $titleKey = "transactionHistory.{$camelCaseAction}";
+        
         return [
             'id' => 'history_' . $record->id,
             'type' => 'system',
-            'content' => $messageConfig['content'],
+            'content' => $localizedDescription,
             'sender_id' => null,
             'sender_name' => 'System',
             'time' => $timestamp,
@@ -57,7 +61,7 @@ class TransactionHistoryMessageService
             'is_mine' => false,
             'is_admin_message' => false,
             'metadata' => [
-                'title' => $messageConfig['title'],
+                'title' => $titleKey, // Store translation key instead of hardcoded text
                 'event' => 'transaction_history',
                 'action' => $action,
                 'user_name' => $userName,
@@ -67,8 +71,9 @@ class TransactionHistoryMessageService
                 'created_at' => $isoTimestamp,
                 'previous_status' => $record->previous_status,
                 'new_status' => $record->new_status,
-                'description' => $record->description,
+                'description' => $record->description, // Store the translation key
                 'metadata' => $record->metadata,
+                'is_localized' => true, // Flag to indicate this needs localization
             ]
         ];
     }
@@ -147,27 +152,36 @@ class TransactionHistoryMessageService
     /**
      * Create a system message from a transaction history record
      */
-    public function createSystemMessageFromHistory(TransactionHistory $record): Message
+    public function createSystemMessageFromHistory(TransactionHistory $record, string $locale = 'en'): Message
     {
-        $messageConfig = $this->getMessageConfigForAction($record->action, $record);
+        // Use the localized description from the TransactionHistory model
+        $localizedDescription = $record->getLocalizedDescription($locale);
+        
+        // Convert action from snake_case to camelCase for translation key
+        $camelCaseAction = str_replace('_', '', ucwords($record->action, '_'));
+        $camelCaseAction = lcfirst($camelCaseAction);
+        
+        // Get the title from the translation key
+        $titleKey = "transactionHistory.{$camelCaseAction}";
         
         return Message::create([
             'transaction_id' => $record->transaction_id,
             'sender_id' => null, // System message
-            'content' => $messageConfig['content'],
+            'content' => $localizedDescription,
             'type' => 'system',
             'is_admin_message' => false,
             'metadata' => [
-                'title' => $messageConfig['title'],
+                'title' => $titleKey, // Store translation key instead of hardcoded text
                 'event' => 'transaction_history',
                 'action' => $record->action,
                 'user_name' => $record->user?->name(),
                 'user_id' => $record->user?->id,
                 'previous_status' => $record->previous_status,
                 'new_status' => $record->new_status,
-                'description' => $record->description,
+                'description' => $record->description, // Store the translation key
                 'metadata' => $record->metadata,
                 'created_at' => $record->created_at->toISOString(),
+                'is_localized' => true, // Flag to indicate this needs localization
             ]
         ]);
     }
