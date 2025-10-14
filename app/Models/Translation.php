@@ -15,11 +15,13 @@ class Translation extends Model
         'key',
         'value',
         'metadata',
-        'is_active'
+        'is_active',
+        'is_manual'
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'is_manual' => 'boolean',
         'metadata' => 'array',
     ];
 
@@ -58,13 +60,14 @@ class Translation extends Model
     /**
      * Set a translation
      */
-    public static function set(string $locale, string $key, string $value): void
+    public static function set(string $locale, string $key, string $value, bool $isManual = false): void
     {
         $translation = static::updateOrCreate(
             ['locale' => $locale, 'key' => $key],
             [
                 'value' => $value,
-                'is_active' => true
+                'is_active' => true,
+                'is_manual' => $isManual
             ]
         );
 

@@ -80,6 +80,11 @@ class TranslationResource extends Resource
                             ->label('Active')
                             ->default(true)
                             ->helperText('Inactive translations will not be loaded'),
+
+                        Toggle::make('is_manual')
+                            ->label('Manually Modified')
+                            ->default(false)
+                            ->helperText('Manually modified translations will not be overwritten by imports'),
                     ])
                     ->columns(2),
             ]);
@@ -120,7 +125,10 @@ class TranslationResource extends Resource
                     ->searchable()
                     ->rules(['required', 'max:65535'])
                     ->afterStateUpdated(function (Translation $record, $state) {
-                        $record->update(['value' => $state]);
+                        $record->update([
+                            'value' => $state,
+                            'is_manual' => true // Mark as manually modified
+                        ]);
                         
                         // Clear cache after inline edit
                         Translation::clearCache($record->locale);
@@ -128,7 +136,7 @@ class TranslationResource extends Resource
                         
                         Notification::make()
                             ->title('Translation updated')
-                            ->body('Value updated and cache cleared')
+                            ->body('Value updated and marked as manually modified')
                             ->success()
                             ->send();
                     }),
@@ -137,6 +145,12 @@ class TranslationResource extends Resource
                     ->label('Active')
                     ->boolean()
                     ->sortable(),
+
+                Tables\Columns\IconColumn::make('is_manual')
+                    ->label('Manual')
+                    ->boolean()
+                    ->sortable()
+                    ->tooltip('Indicates if this translation was manually modified and should not be overwritten by imports'),
 
                 Tables\Columns\TextColumn::make('updated_at')
                     ->label('Last Updated')
@@ -156,6 +170,11 @@ class TranslationResource extends Resource
                 Filter::make('is_active')
                     ->label('Active Only')
                     ->query(fn (Builder $query): Builder => $query->where('is_active', true))
+                    ->toggle(),
+
+                Filter::make('is_manual')
+                    ->label('Manually Modified')
+                    ->query(fn (Builder $query): Builder => $query->where('is_manual', true))
                     ->toggle(),
             ])
             ->headerActions([
@@ -185,13 +204,16 @@ class TranslationResource extends Resource
                 ActionGroup::make([
                     Tables\Actions\EditAction::make()
                         ->after(function (Translation $record) {
+                            // Mark as manually modified
+                            $record->update(['is_manual' => true]);
+                            
                             // Clear cache after edit
                             Translation::clearCache($record->locale);
                             Cache::forget("api_translations_{$record->locale}");
 
                             Notification::make()
                                 ->title('Translation updated')
-                                ->body('Cache cleared automatically')
+                                ->body('Translation marked as manually modified')
                                 ->success()
                                 ->send();
                         }),
@@ -321,6 +343,10 @@ class TranslationResource extends Resource
 
                         Infolists\Components\IconEntry::make('is_active')
                             ->label('Active')
+                            ->boolean(),
+
+                        Infolists\Components\IconEntry::make('is_manual')
+                            ->label('Manually Modified')
                             ->boolean(),
 
                         Infolists\Components\TextEntry::make('created_at')

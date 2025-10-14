@@ -14,7 +14,7 @@ class ImportTranslations extends Command
      *
      * @var string
      */
-    protected $signature = 'translations:import {--locale= : Import specific locale only} {--clear : Clear existing translations before import}';
+    protected $signature = 'translations:import {--locale= : Import specific locale only} {--clear : Clear existing translations before import} {--force : Force overwrite manually modified translations}';
 
     /**
      * The console command description.
@@ -201,11 +201,23 @@ class ImportTranslations extends Command
             if (is_array($value)) {
                 $count += $this->importTranslations($locale, $value, $fullKey);
             } else {
+                // Check if translation already exists and is manually modified
+                $existingTranslation = Translation::where('locale', $locale)
+                    ->where('key', $fullKey)
+                    ->first();
+
+                // Skip if translation exists and is manually modified (unless force is used)
+                if ($existingTranslation && $existingTranslation->is_manual && !$this->option('force')) {
+                    $this->line("Skipping manually modified translation: {$fullKey}");
+                    continue;
+                }
+
                 Translation::updateOrCreate(
                     ['locale' => $locale, 'key' => $fullKey],
                     [
                         'value' => $value,
-                        'is_active' => true
+                        'is_active' => true,
+                        'is_manual' => false // Mark as imported from file, not manual
                     ]
                 );
                 $count++;
