@@ -2810,7 +2810,11 @@ export default {
         viewTicket: "Просмотреть тикет",
         viewProfile: "Просмотреть профиль",
         tryAgain: "Попробовать снова",
-        startService: "Начать услугу"
+        startService: "Начать услугу",
+        confirm: "Подтвердить",
+        cancel: "Отменить",
+        shipItem: "Отправить товар",
+        confirmReceipt: "Подтвердить получение"
     },
     messages: {
         // Transaction messages

@@ -3158,7 +3158,11 @@ export default {
         viewTicket: "Vaata piletit",
         viewProfile: "Vaata profiili",
         tryAgain: "Proovi uuesti",
-        startService: "Alusta teenust"
+        startService: "Alusta teenust",
+        confirm: "Kinnita",
+        cancel: "Tühista",
+        shipItem: "Saada ese",
+        confirmReceipt: "Kinnita kättesaamine"
     },
     messages: {
         transactionCreated: "Tehing on edukalt loodud",

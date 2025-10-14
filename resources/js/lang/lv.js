@@ -2786,7 +2786,11 @@ export default {
         viewTicket: "Skatīt biļeti",
         viewProfile: "Skatīt profilu",
         tryAgain: "Mēģināt vēlreiz",
-        startService: "Sākt pakalpojumu"
+        startService: "Sākt pakalpojumu",
+        confirm: "Apstiprināt",
+        cancel: "Atcelt",
+        shipItem: "Nosūtīt preci",
+        confirmReceipt: "Apstiprināt saņemšanu"
     },
     messages: {
         // Transaction messages

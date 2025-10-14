@@ -3176,7 +3176,11 @@ export default {
         viewTicket: "View Ticket",
         viewProfile: "View Profile",
         tryAgain: "Try Again",
-        startService: "Start Service"
+        startService: "Start Service",
+        confirm: "Confirm",
+        cancel: "Cancel",
+        shipItem: "Ship Item",
+        confirmReceipt: "Confirm Receipt"
     },
     messages: {
         // Transaction messages

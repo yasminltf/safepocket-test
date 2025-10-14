@@ -11,8 +11,11 @@ use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 
+use App\Traits\NotificationService;
+
 class NotificationController extends Controller
 {
+    use NotificationService;
     /**
      * Display the notifications page
      */
@@ -406,7 +409,7 @@ class NotificationController extends Controller
         if ($notificationType === 'wallet_credit') {
             return [
                 [
-                    'text' => 'View Wallet',
+                    'text' => $this->getNotificationTranslation(Auth::user(), 'actionButtons.viewWallet'),
                     'action' => 'navigate',
                     'route' => 'wallet.index',
                     'params' => [],
@@ -419,7 +422,7 @@ class NotificationController extends Controller
         if ($notificationType === 'review_request') {
             return [
                 [
-                    'text' => 'Leave Review',
+                    'text' => $this->getNotificationTranslation(Auth::user(), 'actionButtons.leaveReview'),
                     'action' => 'navigate',
                     'route' => 'transaction.show',
                     'params' => ['referenceCode' => $transaction->reference_code],
@@ -444,31 +447,32 @@ class NotificationController extends Controller
     private function getDynamicActionButtons($transaction, $userRole, $isCreator): array
     {
         $buttons = [];
+        $user = Auth::user();
 
         switch ($transaction->status) {
             case \App\TransactionStatus::WAITING_CONFIRMATION->value:
                 if ($userRole === 'buyer' && !$transaction->buyer_confirmed_at) {
                     $buttons[] = [
-                        'text' => 'Confirm',
+                        'text' => $this->getNotificationTranslation($user, 'actionButtons.confirm'),
                         'action' => 'transaction_confirm',
                         'style' => 'primary',
                         'icon' => 'tick-circle'
                     ];
                     $buttons[] = [
-                        'text' => 'Cancel',
+                        'text' => $this->getNotificationTranslation($user, 'actionButtons.cancel'),
                         'action' => 'transaction_cancel',
                         'style' => 'danger',
                         'icon' => 'close-circle'
                     ];
                 } elseif ($userRole === 'seller' && !$transaction->seller_confirmed_at) {
                     $buttons[] = [
-                        'text' => 'Confirm',
+                        'text' => $this->getNotificationTranslation($user, 'actionButtons.confirm'),
                         'action' => 'transaction_confirm',
                         'style' => 'primary',
                         'icon' => 'tick-circle'
                     ];
                     $buttons[] = [
-                        'text' => 'Cancel',
+                        'text' => $this->getNotificationTranslation($user, 'actionButtons.cancel'),
                         'action' => 'transaction_cancel',
                         'style' => 'danger',
                         'icon' => 'close-circle'
@@ -476,7 +480,7 @@ class NotificationController extends Controller
                 } else {
                     // Both parties confirmed, show waiting message
                     $buttons[] = [
-                        'text' => 'View Transaction',
+                        'text' => $this->getNotificationTranslation($user, 'actionButtons.viewTransaction'),
                         'action' => 'navigate',
                         'route' => 'transaction.show',
                         'params' => ['referenceCode' => $transaction->reference_code],
@@ -489,20 +493,20 @@ class NotificationController extends Controller
             case \App\TransactionStatus::ACCEPTED->value:
                 if ($userRole === 'buyer' && !$transaction->payment_completed_at) {
                     $buttons[] = [
-                        'text' => 'Make Payment',
+                        'text' => $this->getNotificationTranslation($user, 'actionButtons.makePayment'),
                         'action' => 'payment',
                         'style' => 'primary',
                         'icon' => 'Wallet'
                     ];
                     $buttons[] = [
-                        'text' => 'Cancel',
+                        'text' => $this->getNotificationTranslation($user, 'actionButtons.cancel'),
                         'action' => 'transaction_cancel',
                         'style' => 'danger',
                         'icon' => 'close-circle'
                     ];
                 } else {
                     $buttons[] = [
-                        'text' => 'View Transaction',
+                        'text' => $this->getNotificationTranslation($user, 'actionButtons.viewTransaction'),
                         'action' => 'navigate',
                         'route' => 'transaction.show',
                         'params' => ['referenceCode' => $transaction->reference_code],
@@ -515,7 +519,7 @@ class NotificationController extends Controller
             case \App\TransactionStatus::COMPLETED->value:
                 if ($userRole === 'seller') {
                     $buttons[] = [
-                        'text' => 'Ship Item',
+                        'text' => $this->getNotificationTranslation($user, 'actionButtons.shipItem'),
                         'action' => 'navigate',
                         'route' => 'transaction.show',
                         'params' => ['referenceCode' => $transaction->reference_code],
@@ -524,7 +528,7 @@ class NotificationController extends Controller
                     ];
                 } else {
                     $buttons[] = [
-                        'text' => 'View Transaction',
+                        'text' => $this->getNotificationTranslation($user, 'actionButtons.viewTransaction'),
                         'action' => 'navigate',
                         'route' => 'transaction.show',
                         'params' => ['referenceCode' => $transaction->reference_code],
@@ -537,7 +541,7 @@ class NotificationController extends Controller
             case \App\TransactionStatus::SHIPPED->value:
                 if ($userRole === 'buyer') {
                     $buttons[] = [
-                        'text' => 'Confirm Receipt',
+                        'text' => $this->getNotificationTranslation($user, 'actionButtons.confirmReceipt'),
                         'action' => 'navigate',
                         'route' => 'transaction.show',
                         'params' => ['referenceCode' => $transaction->reference_code],
@@ -546,7 +550,7 @@ class NotificationController extends Controller
                     ];
                 } else {
                     $buttons[] = [
-                        'text' => 'View Transaction',
+                        'text' => $this->getNotificationTranslation($user, 'actionButtons.viewTransaction'),
                         'action' => 'navigate',
                         'route' => 'transaction.show',
                         'params' => ['referenceCode' => $transaction->reference_code],
@@ -558,7 +562,7 @@ class NotificationController extends Controller
 
             case \App\TransactionStatus::DELIVERED->value:
                 $buttons[] = [
-                    'text' => 'Leave Review',
+                    'text' => $this->getNotificationTranslation($user, 'actionButtons.leaveReview'),
                     'action' => 'navigate',
                     'route' => 'transaction.show',
                     'params' => ['referenceCode' => $transaction->reference_code],
@@ -570,7 +574,7 @@ class NotificationController extends Controller
             default:
                 // For other statuses, just show view transaction button
                 $buttons[] = [
-                    'text' => 'View Transaction',
+                    'text' => $this->getNotificationTranslation($user, 'actionButtons.viewTransaction'),
                     'action' => 'navigate',
                     'route' => 'transaction.show',
                     'params' => ['referenceCode' => $transaction->reference_code],

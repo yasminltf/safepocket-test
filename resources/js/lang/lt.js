@@ -2787,7 +2787,11 @@ export default {
         viewTicket: "Peržiūrėti bilietą",
         viewProfile: "Peržiūrėti profilį",
         tryAgain: "Bandyti dar kartą",
-        startService: "Pradėti paslaugą"
+        startService: "Pradėti paslaugą",
+        confirm: "Patvirtinti",
+        cancel: "Atšaukti",
+        shipItem: "Išsiųsti prekę",
+        confirmReceipt: "Patvirtinti gavimą"
     },
     messages: {
         // Transaction messages
