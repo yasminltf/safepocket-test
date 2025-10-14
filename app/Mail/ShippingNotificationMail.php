@@ -17,6 +17,8 @@ class ShippingNotificationMail extends Mailable
 {
     use Queueable, SerializesModels;
 
+    public $locale;
+
     /**
      * Create a new message instance.
      */
@@ -24,7 +26,9 @@ class ShippingNotificationMail extends Mailable
         public Transaction $transaction,
         public User $buyer,
         public User $seller
-    ) {}
+    ) {
+        $this->locale = $buyer->locale;
+    }
 
     /**
      * Get the message envelope.
@@ -48,6 +52,7 @@ class ShippingNotificationMail extends Mailable
                 'buyer' => $this->buyer,
                 'seller' => $this->seller,
                 'shipping' => $this->transaction->shipping,
+                'locale' => $this->locale,
             ],
         );
     }
