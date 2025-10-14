@@ -17,12 +17,16 @@ class SellerReceiptMail extends Mailable
 {
     use Queueable, SerializesModels;
 
+    public $locale;
+
     /**
      * Create a new message instance.
      */
     public function __construct(
         public TransactionReceipt $receipt
-    ) {}
+    ) {
+        $this->locale = $receipt->user->locale;
+    }
 
     /**
      * Get the message envelope.
@@ -46,6 +50,7 @@ class SellerReceiptMail extends Mailable
                 'user' => $this->receipt->user,
                 'transaction' => $this->receipt->transaction,
                 'walletTransaction' => $this->receipt->walletTransaction,
+                'locale' => $this->locale,
             ],
         );
     }

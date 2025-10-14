@@ -17,6 +17,8 @@ class TransactionNotificationMail extends Mailable
 {
     use Queueable, SerializesModels;
 
+    public $locale;
+
     /**
      * Create a new message instance.
      */
@@ -25,7 +27,9 @@ class TransactionNotificationMail extends Mailable
         public User $recipient,
         public User $creator,
         public string $notificationType
-    ) {}
+    ) {
+        $this->locale = $recipient->locale;
+    }
 
     /**
      * Get the message envelope.
@@ -79,6 +83,7 @@ class TransactionNotificationMail extends Mailable
                 'notificationType' => $this->notificationType,
                 'description' => $description,
                 'files' => $files,
+                'locale' => $this->locale,
                 'lang' => [
                     'transactionDescription' => 'Transaction Description',
                     'attachedFiles' => 'Attached Files',
