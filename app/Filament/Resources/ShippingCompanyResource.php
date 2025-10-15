@@ -68,6 +68,11 @@ class ShippingCompanyResource extends Resource
                     ->label('Countries')
                     ->badge()
                     ->separator(','),
+                Tables\Columns\TextColumn::make('parcelMachines_count')
+                    ->label('Parcel Machines')
+                    ->counts('parcelMachines')
+                    ->badge()
+                    ->color('info'),
                 Tables\Columns\IconColumn::make('requires_address')
                     ->label('Address Required')
                     ->boolean(),
@@ -82,6 +87,12 @@ class ShippingCompanyResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\Action::make('manage_parcel_machines')
+                    ->label('Manage Parcel Machines')
+                    ->icon('heroicon-o-map-pin')
+                    ->color('info')
+                    ->url(fn ($record) => route('filament.admin.resources.shipping-companies.edit', ['record' => $record, 'activeRelationManager' => 1]))
+                    ->openUrlInNewTab(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -94,6 +105,7 @@ class ShippingCompanyResource extends Resource
     {
         return [
             RelationManagers\PackageSizesRelationManager::class,
+            RelationManagers\ParcelMachinesRelationManager::class,
         ];
     }
 
