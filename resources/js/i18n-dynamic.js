@@ -11,6 +11,10 @@ const convertToNested = (translations) => {
             if (index === keys.length - 1) {
                 current[k] = translations[key];
             } else {
+                // If current[k] exists and is not an object, convert it to an object
+                if (current[k] && typeof current[k] !== 'object') {
+                    current[k] = {};
+                }
                 current[k] = current[k] || {};
                 current = current[k];
             }
