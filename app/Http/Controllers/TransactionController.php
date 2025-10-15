@@ -49,6 +49,8 @@ class TransactionController extends Controller
             'shippingPackageSize',
             'shipping',
             'deliveryDetails.shippingCompany',
+            'parcelMachine',
+            'buyerCountry',
             'dispute'
         ])
         ->where(function($query) use ($user) {
@@ -241,8 +243,16 @@ class TransactionController extends Controller
                     ]);
                 }
 
-                // delivery address is required for private transactions and public transactions created by buyers
-                $addressRequired = !$validated['parties']['isPublic'] || $validated['parties']['role'] === 'buyer';
+                // Check if shipping company requires address
+                $shippingProvider = \App\Models\ShippingCompany::find($validated['delivery']['shipping']['provider']['id']);
+                $hasParcelMachine = !empty($validated['delivery']['parcelMachine']['id']);
+                
+                // Address is required if:
+                // 1. Shipping company requires address AND no parcel machine is selected
+                // 2. OR it's a private transaction/public transaction created by buyer AND no parcel machine
+                $addressRequired = ($shippingProvider && $shippingProvider->requires_address && !$hasParcelMachine) || 
+                                  ((!$validated['parties']['isPublic'] || $validated['parties']['role'] === 'buyer') && !$hasParcelMachine);
+                
                 if ($addressRequired && empty($validated['delivery']['address'])) {
                     if ($request->expectsJson()) {
                         return $this->jsonMessage(Auth::user(), 'deliveryAddressRequired', [], 422, false);
@@ -1159,7 +1169,9 @@ class TransactionController extends Controller
             'shippingCompany',
             'shippingPackageSize',
             'shipping',
-            'deliveryDetails.shippingCompany'
+            'deliveryDetails.shippingCompany',
+            'parcelMachine',
+            'buyerCountry'
         ])->where('reference_code', $referenceCode)->firstOrFail();
 
         // Check if user is part of this transaction
@@ -2540,6 +2552,22 @@ class TransactionController extends Controller
                 'sort_order' => $transaction->shippingPackageSize->sort_order,
             ] : null,
             'shipping_cost' => $transaction->shipping_cost,
+            'manual_shipping_cost' => $transaction->manual_shipping_cost,
+            'parcel_machine' => $transaction->parcelMachine ? [
+                'id' => $transaction->parcelMachine->id,
+                'name' => $transaction->parcelMachine->name,
+                'address' => $transaction->parcelMachine->address,
+                'city' => $transaction->parcelMachine->city,
+                'zip' => $transaction->parcelMachine->zip,
+                'x_coordinate' => $transaction->parcelMachine->x_coordinate,
+                'y_coordinate' => $transaction->parcelMachine->y_coordinate,
+                'is_active' => $transaction->parcelMachine->is_active,
+            ] : null,
+            'buyer_country' => $transaction->buyerCountry ? [
+                'id' => $transaction->buyerCountry->id,
+                'name' => $transaction->buyerCountry->name,
+                'country_code' => $transaction->buyerCountry->country_code,
+            ] : null,
             'shipping' => $transaction->shipping ? [
                 'tracking_code' => $transaction->shipping->tracking_code,
                 'website' => $transaction->shipping->website,
@@ -3227,6 +3255,8 @@ class TransactionController extends Controller
             'shippingPackageSize',
             'shipping',
             'deliveryDetails.shippingCompany',
+            'parcelMachine',
+            'buyerCountry',
             'dispute'
         ])->where('reference_code', $referenceCode)->firstOrFail();
 

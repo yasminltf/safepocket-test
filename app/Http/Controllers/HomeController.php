@@ -20,7 +20,7 @@ class HomeController extends Controller
         if ($user->level !== 'starter') {
             // Get user's transactions
             $allTransactions = $user->transactions()
-                ->with(['product.category', 'buyer', 'seller', 'creator', 'deliveryDetails.shippingCompany', 'dispute'])
+                ->with(['product.category', 'buyer', 'seller', 'creator', 'deliveryDetails.shippingCompany', 'parcelMachine', 'buyerCountry', 'dispute'])
                 ->orderBy('created_at', 'desc')
                 ->get();
 

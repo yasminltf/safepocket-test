@@ -244,6 +244,8 @@ class ChatController extends Controller
             'buyer.phoneVerification',
             'seller.phoneVerification',
             'product.category',
+            'parcelMachine',
+            'buyerCountry',
             'messages.sender'
         ])->findOrFail($transactionId);
 

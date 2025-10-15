@@ -3,6 +3,7 @@ import { ref, computed } from 'vue';
 import ProfileLayoutWithTabs from '@/Layouts/ProfileLayoutWithTabs.vue';
 import Icon from '@/Components/Icon.vue';
 import PaymentModal from '@/Components/Modals/PaymentModal.vue';
+import BaseModal from '@/Components/Modals/BaseModal.vue';
 import { router as $inertia } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 
@@ -29,8 +30,8 @@ const tabs = [
 ];
 
 const activeTab = ref('payment');
-
 const showPaymentModal = ref(false);
+const showMapModal = ref(false);
 
 const productPrice = computed(() => {
     return props.transaction.paymentBreakdown?.productPrice || parseFloat(props.transaction.price || 999.00);
@@ -173,6 +174,34 @@ const handlePaymentSuccess = (paymentData) => {
 const formatPrice = (price) => {
     return `€${price.toFixed(2)}`;
 };
+
+// Parcel machine related computed properties
+const hasParcelMachine = computed(() => {
+    return props.transaction.parcel_machine && props.transaction.parcel_machine.id;
+});
+
+const parcelMachine = computed(() => {
+    return props.transaction.parcel_machine;
+});
+
+const showDeliveryAddress = computed(() => {
+    return !hasParcelMachine.value;
+});
+
+const openMapModal = () => {
+    showMapModal.value = true;
+};
+
+const closeMapModal = () => {
+    showMapModal.value = false;
+};
+
+const openGoogleMaps = () => {
+    if (parcelMachine.value && parcelMachine.value.x_coordinate && parcelMachine.value.y_coordinate) {
+        const url = `https://www.google.com/maps?q=${parcelMachine.value.y_coordinate},${parcelMachine.value.x_coordinate}`;
+        window.open(url, '_blank');
+    }
+};
 </script>
 
 <template>
@@ -289,8 +318,8 @@ const formatPrice = (price) => {
                 <div class="h-px bg-ex-gray3 dark:bg-dark-ex-gray3 my-3"></div>
 
                 <div class="space-y-4">
-                    <!-- Delivery Address -->
-                    <div class="flex items-start gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                    <!-- Delivery Address or Parcel Machine -->
+                    <div v-if="showDeliveryAddress" class="flex items-start gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
                             <Icon name="map-gps-navigation-03" size="lg" />
                         </div>
@@ -302,6 +331,29 @@ const formatPrice = (price) => {
                                 {{ transaction.delivery_address }}<br>
                                 {{ transaction.delivery_city }}
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Parcel Machine Details -->
+                    <div v-else class="flex items-start gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                        <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="Location-3" size="lg" />
+                        </div>
+                        <div class="flex-1">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
+                                {{ $t('payment.parcelMachine') }}
+                            </div>
+                            <div class="text-ex-gray5 dark:text-dark-ex-black4 text-sm mb-2">
+                                <div class="font-semibold">{{ parcelMachine.name }}</div>
+                                <div>{{ parcelMachine.address }}</div>
+                                <div>{{ parcelMachine.city }}</div>
+                            </div>
+                            <button 
+                                @click="openMapModal"
+                                class="text-ex-success dark:text-dark-ex-success text-sm font-medium hover:underline"
+                            >
+                                {{ $t('payment.showOnMap') }}
+                            </button>
                         </div>
                     </div>
 
@@ -453,4 +505,40 @@ const formatPrice = (price) => {
             </div>
         </div>
     </ProfileLayoutWithTabs>
+
+    <!-- Map Modal -->
+    <BaseModal
+        :show="showMapModal"
+        :title="$t('payment.parcelMachineLocation')"
+        @close="closeMapModal"
+    >
+        <div class="p-6">
+            <div class="text-center mb-6">
+                <Icon name="Location-3" size="4xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-4" />
+                <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
+                    {{ parcelMachine.name }}
+                </h3>
+                <p class="text-ex-gray4 dark:text-dark-ex-gray5 mb-4">
+                    {{ parcelMachine.address }}<br>
+                    {{ parcelMachine.city }}
+                </p>
+            </div>
+            
+            <div class="flex gap-3">
+                <button
+                    @click="openGoogleMaps"
+                    class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl hover:bg-ex-success/90 transition-all duration-200 flex items-center justify-center gap-2"
+                >
+                    <Icon name="map-gps-navigation-03" size="lg" />
+                    {{ $t('payment.openInGoogleMaps') }}
+                </button>
+                <button
+                    @click="closeMapModal"
+                    class="flex-1 bg-ex-gray2 dark:bg-dark-ex-gray1 text-ex-black1 dark:text-dark-ex-black1 font-semibold py-3 px-4 rounded-xl hover:bg-ex-gray2/90 transition-all duration-200"
+                >
+                    {{ $t('common.close') }}
+                </button>
+            </div>
+        </div>
+    </BaseModal>
 </template>

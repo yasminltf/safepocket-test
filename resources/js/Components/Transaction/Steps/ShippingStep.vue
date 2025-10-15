@@ -33,6 +33,7 @@ const emit = defineEmits(['toggle-expand', 'transaction-updated']);
 const showShippingModal = ref(false);
 const showShippingReceiptModal = ref(false);
 const showAddressModal = ref(false);
+const showMapModal = ref(false);
 
 // Get current user ID
 const currentUserId = computed(() => {
@@ -166,6 +167,22 @@ const openAddressModal = () => {
 
 const closeAddressModal = () => {
     showAddressModal.value = false;
+};
+
+// Handle map modal
+const openMapModal = () => {
+    showMapModal.value = true;
+};
+
+const closeMapModal = () => {
+    showMapModal.value = false;
+};
+
+const openGoogleMaps = () => {
+    if (props.transaction.parcel_machine && props.transaction.parcel_machine.x_coordinate && props.transaction.parcel_machine.y_coordinate) {
+        const url = `https://www.google.com/maps?q=${props.transaction.parcel_machine.y_coordinate},${props.transaction.parcel_machine.x_coordinate}`;
+        window.open(url, '_blank');
+    }
 };
 
 // Get step classes
@@ -426,8 +443,75 @@ const canExpandStep = () => {
                         </p>
                     </div>
 
-                    <!-- Address Details -->
-                    <div class="space-y-4" v-if="transaction.delivery_details">
+                    <!-- Parcel Machine Information (Priority) -->
+                    <div v-if="transaction.parcel_machine" class="space-y-4">
+                        <div class="text-center mb-4">
+                            <div class="text-ex-primary dark:text-dark-ex-primary mb-2">
+                                <Icon name="Location-3" size="3xl" />
+                            </div>
+                            <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-1">
+                                {{ $t('transaction.parcelMachine') }}
+                            </h3>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('transaction.parcelMachine') }}:</span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black1 font-medium">
+                                    {{ transaction.parcel_machine.name }}
+                                </span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('transaction.address') }}:</span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black1 text-sm">
+                                    {{ transaction.parcel_machine.address }}
+                                </span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('transaction.city') }}:</span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black1 text-sm">
+                                    {{ transaction.parcel_machine.city }}
+                                </span>
+                            </div>
+                            <div class="text-center mt-3">
+                                <button 
+                                    @click="openMapModal"
+                                    class="text-ex-success dark:text-dark-ex-success text-sm font-medium hover:underline"
+                                >
+                                    {{ $t('payment.showOnMap') }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Divider -->
+                        <div class="h-px bg-ex-gray2 dark:bg-dark-ex-gray3"></div>
+
+                        <!-- Shipping Information -->
+                        <div class="space-y-3">
+                            <!-- Buyer Country -->
+                            <div v-if="transaction.buyer_country" class="flex justify-between items-center">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('transaction.buyerCountry') }}:</span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black1">
+                                    {{ transaction.buyer_country.name }}
+                                </span>
+                            </div>
+
+                            <div class="flex justify-between items-center">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">
+                                    {{ $t('chat.steps.shippingCost') }}
+                                    <span v-if="transaction.shipping_package_size?.name" class="text-ex-info dark:text-dark-ex-info">
+                                        ({{ transaction.shipping_package_size.name }})
+                                    </span>:
+                                </span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black1">
+                                    €{{ transaction.manual_shipping_cost || transaction.shipping_cost || 0 }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Address Details (Traditional Address) -->
+                    <div v-else-if="transaction.delivery_details" class="space-y-4">
                         <!-- Recipient Information -->
                         <div class="space-y-3">
                             <div class="flex justify-between items-center">
@@ -436,8 +520,6 @@ const canExpandStep = () => {
                                     {{ transaction.delivery_details.recipient_name }}
                                 </span>
                             </div>
-
-
                         </div>
 
                         <!-- Divider -->
@@ -477,28 +559,6 @@ const canExpandStep = () => {
                                 </div>
                             </div>
 
-                            <!-- Parcel Machine Information -->
-                            <div v-if="transaction.parcel_machine" class="space-y-2">
-                                <div class="flex justify-between items-center">
-                                    <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('transaction.parcelMachine') }}:</span>
-                                    <span class="text-ex-black1 dark:text-dark-ex-black1 font-medium">
-                                        {{ transaction.parcel_machine.name }}
-                                    </span>
-                                </div>
-                                <div class="flex justify-between items-center">
-                                    <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('transaction.address') }}:</span>
-                                    <span class="text-ex-black1 dark:text-dark-ex-black1 text-sm">
-                                        {{ transaction.parcel_machine.address }}
-                                    </span>
-                                </div>
-                                <div class="flex justify-between items-center">
-                                    <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('transaction.city') }}:</span>
-                                    <span class="text-ex-black1 dark:text-dark-ex-black1 text-sm">
-                                        {{ transaction.parcel_machine.city }}
-                                    </span>
-                                </div>
-                            </div>
-
                             <!-- Buyer Country -->
                             <div v-if="transaction.buyer_country" class="flex justify-between items-center">
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('transaction.buyerCountry') }}:</span>
@@ -525,8 +585,6 @@ const canExpandStep = () => {
                                     {{ transaction.delivery_details.shipping_cost_on }}
                                 </span>
                             </div>
-
-
 
                             <div class="flex justify-between items-center" v-if="transaction.delivery_details.shipping_company.website">
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('chat.steps.shippingWebsite') }}:</span>
@@ -563,6 +621,42 @@ const canExpandStep = () => {
                 <div class="text-center">
                     <button @click="closeAddressModal"
                             class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
+                        {{ $t('common.close') }}
+                    </button>
+                </div>
+            </div>
+        </BaseModal>
+
+        <!-- Map Modal -->
+        <BaseModal
+            :show="showMapModal"
+            :title="$t('payment.parcelMachineLocation')"
+            @close="closeMapModal"
+        >
+            <div class="p-6">
+                <div class="text-center mb-6">
+                    <Icon name="Location-3" size="4xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-4" />
+                    <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
+                        {{ transaction.parcel_machine.name }}
+                    </h3>
+                    <p class="text-ex-gray4 dark:text-dark-ex-gray5 mb-4">
+                        {{ transaction.parcel_machine.address }}<br>
+                        {{ transaction.parcel_machine.city }}
+                    </p>
+                </div>
+                
+                <div class="flex gap-3">
+                    <button
+                        @click="openGoogleMaps"
+                        class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl hover:bg-ex-success/90 transition-all duration-200 flex items-center justify-center gap-2"
+                    >
+                        <Icon name="map-gps-navigation-03" size="lg" />
+                        {{ $t('payment.openInGoogleMaps') }}
+                    </button>
+                    <button
+                        @click="closeMapModal"
+                        class="flex-1 bg-ex-gray2 dark:bg-dark-ex-gray1 text-ex-black1 dark:text-dark-ex-black1 font-semibold py-3 px-4 rounded-xl hover:bg-ex-gray2/90 transition-all duration-200"
+                    >
                         {{ $t('common.close') }}
                     </button>
                 </div>
