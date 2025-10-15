@@ -66,14 +66,50 @@ const sellerButtonText = computed(() => {
 });
 
 const canProceedToNext = computed(() => {
+    let result = false;
     switch (currentStep.value) {
-        case 1: return selectedCountry.value;
-        case 2: return selectedProvider.value;
-        case 3: return !selectedProvider.value?.packageSizes?.length || selectedPackageSize.value;
-        case 4: return !selectedProvider.value?.requires_address || (selectedProvider.value?.requires_address ? selectedAddress.value : selectedParcelMachine.value);
-        case 5: return manualShippingCost.value && parseFloat(manualShippingCost.value) >= 0 && timeToPostValue.value && timeToPostUnit.value;
-        default: return false;
+        case 1: 
+            result = selectedCountry.value;
+            break;
+        case 2: 
+            result = selectedProvider.value;
+            break;
+        case 3: 
+            // If provider has package sizes, user must select one
+            if (packageSizes.value.length > 0) {
+                result = selectedPackageSize.value;
+            } else {
+                // If no package sizes, can proceed
+                result = true;
+            }
+            break;
+        case 4: 
+            // If provider requires address, user must select address
+            if (selectedProvider.value?.requires_address) {
+                result = selectedAddress.value;
+            } else {
+                // If provider doesn't require address, user must select parcel machine
+                result = selectedParcelMachine.value;
+            }
+            break;
+        case 5: 
+            result = manualShippingCost.value && parseFloat(manualShippingCost.value) >= 0 && timeToPostValue.value && timeToPostUnit.value;
+            break;
+        default: 
+            result = false;
     }
+    
+    // Debug logging
+    if (currentStep.value === 3) {
+        console.log('Step 3 validation:', {
+            hasPackageSizes: packageSizes.value.length > 0,
+            packageSizesLength: packageSizes.value.length,
+            selectedPackageSize: selectedPackageSize.value,
+            result: result
+        });
+    }
+    
+    return result;
 });
 
 const stepTitle = computed(() => {
