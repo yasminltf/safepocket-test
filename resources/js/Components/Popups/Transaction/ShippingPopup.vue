@@ -401,6 +401,9 @@ onMounted(() => {
                                     <p class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">{{ packageSize.dimensions }}</p>
                                 </div>
                                 <div class="text-right">
+                                    <div class="text-xs text-ex-gray4 dark:text-dark-ex-gray5 mb-1">
+                                        {{ t('transaction.shippingPopup.estimatedPrice') }}
+                                    </div>
                                     <div class="text-sm font-medium text-ex-black1 dark:text-dark-ex-black1">
                                         {{ t('currency.euro') }}{{ packageSize.price }}
                                     </div>

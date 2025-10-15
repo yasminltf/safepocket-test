@@ -1348,6 +1348,7 @@ export default {
             "parcelMachine": "Pakiautomaat",
             "selectPackageSize": "Vali Paki Suurus",
             "selectPackageSizeDescription": "Valige oma kaubale sobiv paki suurus.",
+            "estimatedPrice": "Eeldatav Hind",
             "noPackageSizes": "Pakisuurusi Pole Saadaval",
             "noPackageSizesDescription": "Sellel saatmisfirmal pole eelnevalt määratletud pakisuurusi.",
             "addressRequired": "Aadress Nõutav",
