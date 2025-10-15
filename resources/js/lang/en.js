@@ -1380,6 +1380,7 @@ export default {
             subtitle: "Choose a parcel machine location for delivery",
             searchPlaceholder: "Search by name, address, or city",
             allCities: "All Cities",
+            selectCity: "Select City",
             clearFilters: "Clear filters",
             noMachinesFound: "No parcel machines found",
             select: "Select"

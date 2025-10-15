@@ -1376,6 +1376,7 @@ export default {
             "subtitle": "Valige tarnimiseks pakiautomaadi asukoht",
             "searchPlaceholder": "Otsi nime, aadressi või linna järgi",
             "allCities": "Kõik Linnad",
+            "selectCity": "Vali Linn",
             "clearFilters": "Tühjenda filtrid",
             "noMachinesFound": "Pakiautomaate ei leitud",
             "select": "Vali"

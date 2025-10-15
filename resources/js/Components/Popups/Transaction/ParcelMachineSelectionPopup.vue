@@ -3,6 +3,7 @@ import { ref, onMounted, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BaseModal from '@/Components/Modals/BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
+import Dropdown from '@/Components/Dropdown.vue';
 import axios from 'axios';
 import ToastService from '@/Services/ToastService';
 
@@ -28,7 +29,7 @@ const parcelMachines = ref([]);
 const groupedMachines = ref({});
 const isLoading = ref(false);
 const searchQuery = ref('');
-const selectedCity = ref(null);
+const selectedCity = ref('all');
 
 // Computed properties
 const filteredMachines = computed(() => {
@@ -44,7 +45,7 @@ const filteredMachines = computed(() => {
     }
 
     // Filter by city
-    if (selectedCity.value) {
+    if (selectedCity.value && selectedCity.value !== 'all') {
         filtered = filtered.filter(machine => machine.city === selectedCity.value);
     }
 
@@ -67,6 +68,25 @@ const cities = computed(() => {
     return uniqueCities.sort();
 });
 
+const cityOptions = computed(() => {
+    const options = [];
+    
+    cities.value.forEach(city => {
+        options.push({ value: city, label: city });
+    });
+    
+    return options;
+});
+
+const currentCitySelection = computed({
+    get() {
+        return selectedCity.value === 'all' ? '' : selectedCity.value;
+    },
+    set(value) {
+        selectedCity.value = value || 'all';
+    }
+});
+
 // Methods
 const fetchParcelMachines = async () => {
     if (!props.shippingCompanyId || !props.countryId) return;
@@ -84,7 +104,7 @@ const fetchParcelMachines = async () => {
         
         // Reset filters when new data is loaded
         searchQuery.value = '';
-        selectedCity.value = null;
+        selectedCity.value = 'all';
     } catch (error) {
         console.error('Error fetching parcel machines:', error);
         ToastService.error('Failed to load parcel machines');
@@ -107,7 +127,7 @@ const save = () => {
 
 const clearFilters = () => {
     searchQuery.value = '';
-    selectedCity.value = null;
+    selectedCity.value = 'all';
 };
 
 // Watch for prop changes
@@ -117,7 +137,7 @@ watch(() => props.show, (newValue) => {
         // Reset selection
         selectedParcelMachine.value = null;
         searchQuery.value = '';
-        selectedCity.value = null;
+        selectedCity.value = 'all';
     }
 });
 
@@ -150,33 +170,18 @@ onMounted(() => {
                     />
                 </div>
 
-                <!-- City Filter -->
-                <div class="flex gap-2 flex-wrap">
-                    <button
-                        v-for="city in cities"
-                        :key="city"
-                        @click="selectedCity = city"
-                        class="px-3 py-2 rounded-lg text-sm font-medium transition-colors"
-                        :class="selectedCity === city 
-                            ? 'bg-ex-success dark:bg-dark-ex-success text-white' 
-                            : 'bg-ex-gray2 dark:bg-dark-ex-gray1 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray2'"
-                    >
-                        {{ city }}
-                    </button>
-                    <button
-                        @click="selectedCity = null"
-                        class="px-3 py-2 rounded-lg text-sm font-medium transition-colors"
-                        :class="selectedCity === null 
-                            ? 'bg-ex-success dark:bg-dark-ex-success text-white' 
-                            : 'bg-ex-gray2 dark:bg-dark-ex-gray1 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray2'"
-                    >
-                        {{ t('transaction.parcelMachinePopup.allCities') }}
-                    </button>
-                </div>
+                <!-- City Filter Dropdown -->
+                <Dropdown
+                    v-model="currentCitySelection"
+                    :options="cityOptions"
+                    :placeholder="t('transaction.parcelMachinePopup.allCities')"
+                    icon="Location-3"
+                    :label="t('transaction.parcelMachinePopup.selectCity')"
+                />
 
                 <!-- Clear Filters -->
                 <button
-                    v-if="searchQuery || selectedCity !== null"
+                    v-if="searchQuery || selectedCity !== 'all'"
                     @click="clearFilters"
                     class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm hover:text-ex-success dark:hover:text-dark-ex-success transition-colors"
                 >

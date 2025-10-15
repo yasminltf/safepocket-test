@@ -1376,6 +1376,7 @@ export default {
             subtitle: "Выберите местоположение постамата для доставки",
             searchPlaceholder: "Поиск по названию, адресу или городу",
             allCities: "Все города",
+            selectCity: "Выберите город",
             clearFilters: "Очистить фильтры",
             noMachinesFound: "Постаматы не найдены",
             select: "Выбрать"
