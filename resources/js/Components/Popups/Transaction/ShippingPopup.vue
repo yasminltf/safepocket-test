@@ -36,6 +36,22 @@ const emit = defineEmits(['close', 'save']);
 const currentStep = ref(1);
 const totalSteps = ref(5);
 
+// Computed properties for dynamic step management
+const hasPackageSizes = computed(() => {
+    return packageSizes.value.length > 0;
+});
+
+const actualTotalSteps = computed(() => {
+    return hasPackageSizes.value ? 5 : 4;
+});
+
+const getActualStepNumber = computed(() => {
+    if (!hasPackageSizes.value && currentStep.value >= 3) {
+        return currentStep.value - 1;
+    }
+    return currentStep.value;
+});
+
 // Data
 const selectedCountry = ref(null);
 const selectedProvider = ref(null);
@@ -75,12 +91,12 @@ const canProceedToNext = computed(() => {
             result = selectedProvider.value;
             break;
         case 3: 
-            // If provider has package sizes, user must select one
-            if (packageSizes.value.length > 0) {
-                result = selectedPackageSize.value;
-            } else {
-                // If no package sizes, can proceed
+            // If no package sizes, skip to step 4
+            if (!hasPackageSizes.value) {
                 result = true;
+            } else {
+                // If provider has package sizes, user must select one
+                result = selectedPackageSize.value;
             }
             break;
         case 4: 
@@ -102,7 +118,7 @@ const canProceedToNext = computed(() => {
     // Debug logging
     if (currentStep.value === 3) {
         console.log('Step 3 validation:', {
-            hasPackageSizes: packageSizes.value.length > 0,
+            hasPackageSizes: hasPackageSizes.value,
             packageSizesLength: packageSizes.value.length,
             selectedPackageSize: selectedPackageSize.value,
             result: result
@@ -116,8 +132,16 @@ const stepTitle = computed(() => {
     switch (currentStep.value) {
         case 1: return t('transaction.shippingPopup.step1Title');
         case 2: return t('transaction.shippingPopup.step2Title');
-        case 3: return t('transaction.shippingPopup.step3Title');
-        case 4: return t('transaction.shippingPopup.step4Title');
+        case 3: 
+            if (!hasPackageSizes.value) {
+                return t('transaction.shippingPopup.step4Title');
+            }
+            return t('transaction.shippingPopup.step3Title');
+        case 4: 
+            if (!hasPackageSizes.value) {
+                return t('transaction.shippingPopup.step5Title');
+            }
+            return t('transaction.shippingPopup.step4Title');
         case 5: return t('transaction.shippingPopup.step5Title');
         default: return '';
     }
@@ -179,14 +203,24 @@ const selectPackageSize = (packageSize) => {
 };
 
 const nextStep = () => {
-    if (canProceedToNext.value && currentStep.value < totalSteps.value) {
-        currentStep.value++;
+    if (canProceedToNext.value) {
+        if (currentStep.value === 2 && !hasPackageSizes.value) {
+            // Skip step 3 (package size) if no package sizes available
+            currentStep.value = 4;
+        } else if (currentStep.value < actualTotalSteps.value) {
+            currentStep.value++;
+        }
     }
 };
 
 const previousStep = () => {
     if (currentStep.value > 1) {
-        currentStep.value--;
+        if (currentStep.value === 4 && !hasPackageSizes.value) {
+            // Skip step 3 (package size) when going back if no package sizes available
+            currentStep.value = 2;
+        } else {
+            currentStep.value--;
+        }
     }
 };
 
@@ -306,13 +340,13 @@ onMounted(() => {
             <div class="flex items-center justify-between mb-6">
                 <div class="flex items-center gap-2">
                     <span class="text-sm font-medium text-ex-gray4 dark:text-dark-ex-gray5">
-                        {{ t('transaction.shippingPopup.step') }} {{ currentStep }} {{ t('transaction.shippingPopup.of') }} {{ totalSteps }}
+                        {{ t('transaction.shippingPopup.step') }} {{ getActualStepNumber }} {{ t('transaction.shippingPopup.of') }} {{ actualTotalSteps }}
                     </span>
                 </div>
                 <div class="flex gap-1">
-                    <div v-for="step in totalSteps" :key="step" 
+                    <div v-for="step in actualTotalSteps" :key="step" 
                          class="w-2 h-2 rounded-full"
-                         :class="step <= currentStep ? 'bg-ex-success dark:bg-dark-ex-success' : 'bg-ex-gray2 dark:bg-dark-ex-gray2'">
+                         :class="step <= getActualStepNumber ? 'bg-ex-success dark:bg-dark-ex-success' : 'bg-ex-gray2 dark:bg-dark-ex-gray2'">
                     </div>
                 </div>
             </div>
@@ -618,7 +652,7 @@ onMounted(() => {
                 </button>
 
                 <button
-                    v-if="currentStep < totalSteps"
+                    v-if="currentStep < actualTotalSteps"
                     @click="nextStep"
                     class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-bold rounded-xl py-4 flex items-center justify-center gap-2"
                     :disabled="!canProceedToNext"
@@ -629,7 +663,7 @@ onMounted(() => {
                 </button>
 
                 <button
-                    v-if="currentStep === totalSteps"
+                    v-if="currentStep === actualTotalSteps"
                     @click="save"
                     class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-bold rounded-xl py-4 flex items-center justify-center gap-2"
                     :disabled="!canProceedToNext"
