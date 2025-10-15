@@ -6,19 +6,8 @@ import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 
-const processing = ref(false);
-
 const createTicket = () => {
-    processing.value = true;
-    router.post(route('profile.security.forgot-pin-ticket'), {}, {
-        preserveScroll: true,
-        onSuccess: () => {
-            router.visit(route('profile.security'));
-        },
-        onFinish: () => {
-            processing.value = false;
-        },
-    });
+    router.visit(route('support.create'));
 };
 </script>
 
@@ -38,8 +27,7 @@ const createTicket = () => {
                 </div>
 
                 <button @click="createTicket"
-                    class="w-full bg-ex-success flex items-center justify-center gap-2 dark:bg-dark-ex-success text-ex-white dark:text-ex-white rounded-2xl p-4"
-                    :disabled="processing">
+                    class="w-full bg-ex-success flex items-center justify-center gap-2 dark:bg-dark-ex-success text-ex-white dark:text-ex-white rounded-2xl p-4">
                     <Icon name="Message-3" size="xl" />
                     {{ $t('common.ticket') }}
                 </button>
