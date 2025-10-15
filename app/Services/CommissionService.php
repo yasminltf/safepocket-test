@@ -95,7 +95,10 @@ class CommissionService
         $shippingCompany = $transaction->shippingCompany ?? $transaction->deliveryDetails?->shippingCompany;
         $shippingPrice = 0;
 
-        if ($transaction->shippingPackageSize) {
+        // Use manual shipping cost if set, otherwise fall back to package size or company price
+        if ($transaction->manual_shipping_cost) {
+            $shippingPrice = (float)$transaction->manual_shipping_cost;
+        } else if ($transaction->shippingPackageSize) {
             $shippingPrice = (float)$transaction->shippingPackageSize->price;
         } else if ($transaction->shippingCompany && $transaction->shippingCompany->price) {
             $shippingPrice = (float)$transaction->shippingCompany->price;
@@ -301,7 +304,13 @@ class CommissionService
     {
         $productPrice = (float) $transaction->product->price;
         $shippingCompany = $transaction->shippingCompany ?? $transaction->deliveryDetails?->shippingCompany;
-        $shippingPrice = $shippingCompany ? (float) $shippingCompany->price : 0;
+        
+        // Use manual shipping cost if set, otherwise fall back to company price
+        if ($transaction->manual_shipping_cost) {
+            $shippingPrice = (float)$transaction->manual_shipping_cost;
+        } else {
+            $shippingPrice = $shippingCompany ? (float) $shippingCompany->price : 0;
+        }
         $transactionDate = $transaction->created_at;
 
         // Use stored seller discount percentage
@@ -339,7 +348,10 @@ class CommissionService
         $shippingCompany = $transaction->shippingCompany ?? $transaction->deliveryDetails?->shippingCompany;
         $shippingPrice = 0;
 
-        if ($transaction->shippingPackageSize) {
+        // Use manual shipping cost if set, otherwise fall back to package size or company price
+        if ($transaction->manual_shipping_cost) {
+            $shippingPrice = (float)$transaction->manual_shipping_cost;
+        } else if ($transaction->shippingPackageSize) {
             $shippingPrice = (float)$transaction->shippingPackageSize->price;
         } else if ($transaction->shippingCompany && $transaction->shippingCompany->price) {
             $shippingPrice = (float)$transaction->shippingCompany->price;

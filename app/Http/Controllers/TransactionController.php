@@ -196,10 +196,13 @@ class TransactionController extends Controller
                             }
                         },
                     ],
+                    'delivery.buyerCountry' => 'required|exists:countries,id',
                     'delivery.shipping.provider.id' => 'required|exists:shipping_companies,id',
                     'delivery.shipping.packageSize.id' => 'nullable|exists:shipping_package_sizes,id',
                     'delivery.shipping.payer' => 'required|in:buyer,seller',
                     'delivery.shipping.timeToPost' => 'required|string',
+                    'delivery.shipping.manualCost' => 'required|numeric|min:0',
+                    'delivery.parcelMachine.id' => 'nullable|exists:parcel_machines,id',
                     'delivery.timeToConfirm' => 'nullable|string', // Made optional for public transactions
                     'delivery.timeToJoin' => 'nullable|string', // For public transactions
                     'delivery.description' => 'nullable|string',
@@ -445,6 +448,9 @@ class TransactionController extends Controller
                 $transactionData['shipping_package_size_id'] = $validated['delivery']['shipping']['packageSize']['id'] ?? null;
                 $transactionData['shipping_cost_on'] = $validated['delivery']['shipping']['payer'];
                 $transactionData['shipping_time'] = $timeToPostHours;
+                $transactionData['buyer_country_id'] = $validated['delivery']['buyerCountry'];
+                $transactionData['manual_shipping_cost'] = $validated['delivery']['shipping']['manualCost'];
+                $transactionData['parcel_machine_id'] = $validated['delivery']['parcelMachine']['id'] ?? null;
             } else {
                 // Add service-specific fields (no shipping fields needed for services)
                 $transactionData['service_start_date'] = $validated['service']['startDate'];

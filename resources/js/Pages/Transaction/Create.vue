@@ -70,10 +70,15 @@ const partiesData = ref({
 
 const deliveryData = ref({
     address: props.form_data?.deliveryAddress ?? '',
+    buyerCountry: props.form_data?.buyerCountry ?? null,
+    parcelMachine: props.form_data?.parcelMachine ?? null,
+    manualShippingCost: props.form_data?.manualShippingCost ?? '',
     shipping: {
         payer: props.form_data?.shippingPayer ?? 'buyer',
         timeToPost: props.form_data?.timeToPost ?? '2h',
         provider: props.form_data?.shippingProvider ?? null,
+        packageSize: props.form_data?.shippingPackageSize ?? null,
+        manualCost: props.form_data?.manualShippingCost ?? '',
         cost: 0
     },
     timeToConfirm: props.form_data?.timeToConfirm ?? null,
@@ -194,14 +199,19 @@ const validatePartiesStep = () => {
 const validateDeliveryStep = () => {
     const errors = {};
 
-    // For public transactions created by sellers, don't require delivery address
-    const addressRequired = !(partiesData.value.isPublic && partiesData.value.role === 'seller');
-    if (addressRequired && !deliveryData.value.address) {
-        errors.address = true;
-    }
-
+    // Address requirement is now handled in shipping step, not here
+    // Only validate shipping provider and manual cost
     if (!deliveryData.value.shipping.provider) {
         errors.shipping = true;
+    }
+
+    if (!deliveryData.value.manualShippingCost) {
+        errors.manualShippingCost = true;
+    }
+
+    // Check if address is required based on shipping provider
+    if (deliveryData.value.shipping.provider?.requires_address && !deliveryData.value.address) {
+        errors.address = true;
     }
 
     // For public transactions, don't require timeToConfirm (hardcoded to 1 week in backend)
@@ -265,20 +275,23 @@ const canProceed = computed(() => {
                    ((partiesData.value.role === 'buyer' && (partiesData.value.isPublic || partiesData.value.seller)) ||
                     (partiesData.value.role === 'seller' && (partiesData.value.isPublic || partiesData.value.buyer)));
         case 'delivery':
-            // For public transactions created by sellers, don't require delivery address
-            const addressRequired = !(partiesData.value.isPublic && partiesData.value.role === 'seller');
+            // Address requirement is now handled in shipping step
             // For public transactions, don't require timeToConfirm (hardcoded to 1 week in backend)
             const timeToConfirmRequired = !partiesData.value.isPublic;
             // For public transactions, require timeToJoin
             const timeToJoinRequired = partiesData.value.isPublic;
 
-            const baseRequirements = (addressRequired ? deliveryData.value.address : true) &&
-                                   deliveryData.value.shipping.provider &&
+            const baseRequirements = deliveryData.value.shipping.provider &&
+                                   deliveryData.value.manualShippingCost &&
                                    (timeToConfirmRequired ? deliveryData.value.timeToConfirm : true) &&
                                    (timeToJoinRequired ? deliveryData.value.timeToJoin : true);
 
+            // Check if address is required based on shipping provider
+            const addressRequired = deliveryData.value.shipping.provider?.requires_address;
+            const addressValid = !addressRequired || deliveryData.value.address;
+
             // Payment deadline is required for both buyer and seller
-            return baseRequirements && deliveryData.value.paymentDeadline;
+            return baseRequirements && addressValid && deliveryData.value.paymentDeadline;
         case 'details':
             // Service details validation
             return serviceData.value.startDate &&
@@ -536,7 +549,26 @@ const handleBuyerSelect = (data) => {
 };
 
 const handleShippingSelect = (data) => {
-    deliveryData.value.shipping = data;
+    deliveryData.value.shipping = {
+        payer: data.payer,
+        timeToPost: data.timeToPost,
+        provider: data.provider,
+        packageSize: data.packageSize,
+        manualCost: data.manualCost,
+        cost: data.manualCost
+    };
+    
+    // Handle address or parcel machine selection
+    if (data.address) {
+        deliveryData.value.address = data.address;
+        deliveryData.value.parcelMachine = null;
+    } else if (data.parcelMachine) {
+        deliveryData.value.parcelMachine = data.parcelMachine;
+        deliveryData.value.address = null;
+    }
+    
+    deliveryData.value.buyerCountry = data.buyerCountry;
+    deliveryData.value.manualShippingCost = data.manualCost;
 };
 
 const handleAddressSelect = (data) => {
@@ -1134,28 +1166,6 @@ watch(() => serviceData.value.description, (newValue) => {
 
                 <!-- Delivery Step -->
                 <div v-show="isCurrentStep('delivery')" data-tour="delivery-section" class="space-y-4 lg:pb-20">
-                    <!-- Only show delivery address for non-public transactions or when buyer is creating -->
-                    <div v-if="!(partiesData.isPublic && partiesData.role === 'seller')"
-                         data-tour="delivery-address"
-                         class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
-                         :class="validationErrors.delivery.address ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
-                         @click="showDeliveryAddressPopup = true">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-4">
-                                <Icon name="routing" size="2xl" class="text-gray-400" />
-                                <div>
-                                    <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.deliveryAddress') }}</div>
-                                    <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
-                                        {{ deliveryData.address ? (deliveryData.address.title || deliveryData.address) : t('transaction.create.delivery.deliveryAddressDescription') }}
-                                    </div>
-                                </div>
-                            </div>
-                            <div :class="deliveryData.address ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray3'">
-                                <Icon name="Tick-Square" size="2xl" />
-                            </div>
-                        </div>
-                    </div>
-
                     <div data-tour="delivery-shipping" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
                          :class="validationErrors.delivery.shipping ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
                          @click="showShippingPopup = true">
@@ -1408,6 +1418,7 @@ watch(() => serviceData.value.description, (newValue) => {
         :buyer-id="partiesData.buyer?.id"
         :is-current-user-buyer="partiesData.role === 'buyer'"
         :countries="props.countries"
+        :parcel-machine="deliveryData.parcelMachine"
         @close="showDeliveryAddressPopup = false"
         @save="handleAddressSelect"
     />
@@ -1416,6 +1427,8 @@ watch(() => serviceData.value.description, (newValue) => {
         :show="showShippingPopup"
         :initial-data="deliveryData.shipping"
         :role="partiesData.role"
+        :countries="props.countries"
+        :parties-data="partiesData"
         @close="showShippingPopup = false"
         @save="handleShippingSelect"
     />

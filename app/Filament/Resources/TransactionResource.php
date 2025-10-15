@@ -164,6 +164,27 @@ class TransactionResource extends Resource
                             ->searchable()
                             ->preload(),
 
+                        Forms\Components\Select::make('shipping_package_size_id')
+                            ->relationship('shippingPackageSize', 'name')
+                            ->searchable()
+                            ->preload(),
+
+                        Forms\Components\Select::make('parcel_machine_id')
+                            ->relationship('parcelMachine', 'name')
+                            ->searchable()
+                            ->preload(),
+
+                        Forms\Components\Select::make('buyer_country_id')
+                            ->relationship('buyerCountry', 'name')
+                            ->searchable()
+                            ->preload(),
+
+                        Forms\Components\TextInput::make('manual_shipping_cost')
+                            ->label('Manual Shipping Cost')
+                            ->numeric()
+                            ->prefix('€')
+                            ->step(0.01),
+
                         Forms\Components\Select::make('shipping_cost_on')
                             ->options([
                                 'buyer' => 'Buyer',
@@ -442,6 +463,20 @@ class TransactionResource extends Resource
 
                 Tables\Columns\TextColumn::make('shippingCompany.name')
                     ->label('Shipping')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('parcelMachine.name')
+                    ->label('Parcel Machine')
+                    ->limit(30)
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('buyerCountry.name')
+                    ->label('Buyer Country')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('manual_shipping_cost')
+                    ->label('Manual Shipping Cost')
+                    ->money('EUR')
                     ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\TextColumn::make('tracking_number')
@@ -784,6 +819,13 @@ class TransactionResource extends Resource
                             ->schema([
                                 Infolists\Components\TextEntry::make('shippingCompany.name')
                                     ->label('Shipping Company'),
+                                Infolists\Components\TextEntry::make('parcelMachine.name')
+                                    ->label('Parcel Machine'),
+                                Infolists\Components\TextEntry::make('buyerCountry.name')
+                                    ->label('Buyer Country'),
+                                Infolists\Components\TextEntry::make('manual_shipping_cost')
+                                    ->label('Manual Shipping Cost')
+                                    ->money('EUR'),
                                 Infolists\Components\TextEntry::make('shipping_cost_on')
                                     ->label('Shipping Cost Paid By')
                                     ->formatStateUsing(fn ($state) => ucfirst($state)),

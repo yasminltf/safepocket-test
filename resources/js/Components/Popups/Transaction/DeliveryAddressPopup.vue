@@ -19,7 +19,8 @@ const props = defineProps({
     countries: {
         type: Array,
         default: () => []
-    }
+    },
+    parcelMachine: Object // Parcel machine data if selected
 });
 
 const emit = defineEmits(['close', 'save']);
@@ -122,7 +123,11 @@ const handleNewAddressSubmit = async () => {
 };
 
 const save = () => {
-    if (selectedAddress.value) {
+    if (props.parcelMachine) {
+        // If parcel machine is selected, save it as the "address"
+        emit('save', { address: props.parcelMachine });
+        emit('close');
+    } else if (selectedAddress.value) {
         emit('save', { address: selectedAddress.value });
         emit('close');
     }
@@ -144,23 +149,63 @@ onMounted(() => {
         @update:show="$emit('close')"
     >
         <div class="space-y-6">
-            <!-- Tab Navigation - Only show if current user is the buyer -->
-            <div v-if="props.isCurrentUserBuyer" class="flex gap-4 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-1">
-                <button 
-                    class="flex-1 py-3 rounded-xl text-center font-medium transition-all"
-                    :class="activeTab === 'new' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white dark:text-dark-ex-black3' : 'text-ex-gray5 dark:text-dark-ex-gray5'"
-                    @click="activeTab = 'new'"
-                >
-                    {{ t('transaction.deliveryAddressPopup.new_address') }}
-                </button>
-                <button 
-                    class="flex-1 py-3 rounded-xl text-center font-medium transition-all"
-                    :class="activeTab === 'saved' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white dark:text-dark-ex-black3' : 'text-ex-gray5 dark:text-dark-ex-gray5'"
-                    @click="activeTab = 'saved'"
-                >
-                    {{ t('transaction.deliveryAddressPopup.saved_address') }}
-                </button>
+            <!-- Parcel Machine Display -->
+            <div v-if="props.parcelMachine" class="space-y-4">
+                <div class="text-center py-4">
+                    <Icon name="Location-3" size="4xl" class="text-ex-success dark:text-dark-ex-success mb-4" />
+                    <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
+                        {{ t('transaction.deliveryAddressPopup.parcelMachineSelected') }}
+                    </h3>
+                    <p class="text-ex-gray4 dark:text-dark-ex-gray5">
+                        {{ t('transaction.deliveryAddressPopup.parcelMachineDescription') }}
+                    </p>
+                </div>
+
+                <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border border-ex-success dark:border-dark-ex-success">
+                    <div class="flex items-start gap-4">
+                        <Icon name="Tick-Square" size="2xl" class="text-ex-success dark:text-dark-ex-success mt-1" />
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
+                                {{ typeof props.parcelMachine === 'string' ? JSON.parse(props.parcelMachine).name : props.parcelMachine.name }}
+                            </h4>
+                            <div class="space-y-1 text-sm text-ex-gray4 dark:text-dark-ex-gray5">
+                                <p>{{ typeof props.parcelMachine === 'string' ? JSON.parse(props.parcelMachine).address : props.parcelMachine.address }}</p>
+                                <p>{{ typeof props.parcelMachine === 'string' ? JSON.parse(props.parcelMachine).city : props.parcelMachine.city }}</p>
+                                <p v-if="(typeof props.parcelMachine === 'string' ? JSON.parse(props.parcelMachine).zip : props.parcelMachine.zip)">
+                                    {{ typeof props.parcelMachine === 'string' ? JSON.parse(props.parcelMachine).zip : props.parcelMachine.zip }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button @click="$emit('close')" 
+                            class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm hover:text-ex-success dark:hover:text-dark-ex-success transition-colors">
+                        {{ t('transaction.deliveryAddressPopup.changeParcelMachine') }}
+                    </button>
+                </div>
             </div>
+
+            <!-- Address Selection (only show if no parcel machine) -->
+            <div v-else>
+                <!-- Tab Navigation - Only show if current user is the buyer -->
+                <div v-if="props.isCurrentUserBuyer" class="flex gap-4 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-1">
+                    <button 
+                        class="flex-1 py-3 rounded-xl text-center font-medium transition-all"
+                        :class="activeTab === 'new' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white dark:text-dark-ex-black3' : 'text-ex-gray5 dark:text-dark-ex-gray5'"
+                        @click="activeTab = 'new'"
+                    >
+                        {{ t('transaction.deliveryAddressPopup.new_address') }}
+                    </button>
+                    <button 
+                        class="flex-1 py-3 rounded-xl text-center font-medium transition-all"
+                        :class="activeTab === 'saved' ? 'bg-ex-black2 dark:bg-dark-ex-white text-white dark:text-dark-ex-black3' : 'text-ex-gray5 dark:text-dark-ex-gray5'"
+                        @click="activeTab = 'saved'"
+                    >
+                        {{ t('transaction.deliveryAddressPopup.saved_address') }}
+                    </button>
+                </div>
 
             <!-- Loading State -->
             <div v-if="isLoading" class="flex justify-center items-center py-10">
@@ -301,13 +346,14 @@ onMounted(() => {
                     </div>
                 </div>
             </div>
+            </div>
         </div>
 
         <!-- Action Button -->
         <button 
             @click="save"
             class="w-full bg-ex-success dark:bg-dark-ex-success text-white font-bold rounded-2xl py-4 mt-8 flex items-center justify-center text-lg"
-            :disabled="!selectedAddress || isLoading"
+            :disabled="(!props.parcelMachine && !selectedAddress) || isLoading"
         >
             {{ t('transaction.deliveryAddressPopup.done') }}
         </button>

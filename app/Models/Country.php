@@ -35,6 +35,16 @@ class Country extends Model
         return $this->hasMany(TransactionDeliveryDetails::class);
     }
 
+    public function shippingCompanies()
+    {
+        return $this->belongsToMany(ShippingCompany::class, 'country_shipping_company');
+    }
+
+    public function parcelMachines()
+    {
+        return $this->hasMany(ParcelMachine::class)->active();
+    }
+
     // Scopes
     public function scopeActive($query)
     {

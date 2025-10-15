@@ -43,6 +43,16 @@ class ShippingCompanyResource extends Resource
                 Forms\Components\TextInput::make('website'),
                 Forms\Components\Textarea::make('description'),
                 Forms\Components\Toggle::make('is_active')->required(),
+                Forms\Components\Toggle::make('requires_address')
+                    ->label('Requires Address')
+                    ->helperText('If disabled, users will select parcel machines instead of providing addresses')
+                    ->default(true),
+                Forms\Components\Select::make('countries')
+                    ->multiple()
+                    ->relationship('countries', 'name', fn ($query) => $query->active())
+                    ->preload()
+                    ->searchable()
+                    ->helperText('Select countries where this shipping company operates'),
             ]);
     }
 
@@ -54,6 +64,13 @@ class ShippingCompanyResource extends Resource
                 Tables\Columns\TextColumn::make('slug'),
                 Tables\Columns\ImageColumn::make('image')->label('Logo'),
                 Tables\Columns\TextColumn::make('price'),
+                Tables\Columns\TextColumn::make('countries.name')
+                    ->label('Countries')
+                    ->badge()
+                    ->separator(','),
+                Tables\Columns\IconColumn::make('requires_address')
+                    ->label('Address Required')
+                    ->boolean(),
                 Tables\Columns\TextColumn::make('phone'),
                 Tables\Columns\TextColumn::make('email'),
                 Tables\Columns\TextColumn::make('website'),

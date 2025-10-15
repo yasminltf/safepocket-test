@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\TourController;
 use App\Http\Controllers\Api\TranslationController;
+use App\Http\Controllers\Api\ShippingController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\FcmTokenController;
@@ -26,6 +27,15 @@ Route::middleware(['web', 'auth', 'suspended'])->group(function () {
     });
 
     Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+    
+    // Shipping routes
+    Route::prefix('shipping')->group(function () {
+        Route::get('/countries', [ShippingController::class, 'getCountriesWithShippingCompanies'])->name('api.shipping.countries');
+        Route::get('/companies-by-country', [ShippingController::class, 'getShippingCompaniesByCountry'])->name('api.shipping.companies-by-country');
+        Route::get('/parcel-machines', [ShippingController::class, 'getParcelMachines'])->name('api.shipping.parcel-machines');
+        Route::get('/package-sizes', [ShippingController::class, 'getPackageSizes'])->name('api.shipping.package-sizes');
+    });
+    
     Route::get('/transactions', [TransactionController::class, 'apiIndex'])->name('api.transactions.index');
     Route::get('/transactions/recent-users', [TransactionController::class, 'recentUsers'])->name('transactions.recent-users');
     Route::get('/transactions/address/{role}/{partiesId}', [TransactionController::class, 'getAddresses'])->name('transactions.address');

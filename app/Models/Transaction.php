@@ -7,7 +7,7 @@ use App\TransactionStatus;
 
 class Transaction extends Model
 {
-    protected $fillable = ['buyer_id', 'seller_id', 'created_by_user_id', 'product_id', 'type', 'transaction_type', 'status', 'delivery_address', 'shipping_company_id', 'shipping_package_size_id', 'shipping_cost_on', 'shipping_time', 'offer_deadline', 'tracking_number', 'buyer_confirmed_at', 'seller_confirmed_at', 'confirmation_deadline', 'payment_deadline', 'payment_completed_at', 'reference_code', 'buyer_discount_percent', 'seller_discount_percent', 'service_start_date', 'service_deadline', 'service_details'];
+    protected $fillable = ['buyer_id', 'seller_id', 'created_by_user_id', 'product_id', 'type', 'transaction_type', 'status', 'delivery_address', 'shipping_company_id', 'shipping_package_size_id', 'shipping_cost_on', 'shipping_time', 'offer_deadline', 'tracking_number', 'buyer_confirmed_at', 'seller_confirmed_at', 'confirmation_deadline', 'payment_deadline', 'payment_completed_at', 'reference_code', 'buyer_discount_percent', 'seller_discount_percent', 'service_start_date', 'service_deadline', 'service_details', 'parcel_machine_id', 'manual_shipping_cost', 'buyer_country_id'];
 
     protected $casts = [
         'buyer_confirmed_at' => 'datetime',
@@ -19,6 +19,7 @@ class Transaction extends Model
         'seller_discount_percent' => 'decimal:2',
         'service_start_date' => 'date',
         'service_deadline' => 'date',
+        'manual_shipping_cost' => 'decimal:2',
     ];
 
     public function product()
@@ -49,6 +50,16 @@ class Transaction extends Model
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by_user_id');
+    }
+
+    public function parcelMachine()
+    {
+        return $this->belongsTo(ParcelMachine::class);
+    }
+
+    public function buyerCountry()
+    {
+        return $this->belongsTo(Country::class, 'buyer_country_id');
     }
 
 

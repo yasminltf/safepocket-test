@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ShippingCompany extends Model
 {
-    protected $fillable = ['name', 'slug', 'image', 'price', 'phone', 'email', 'website', 'description', 'is_active'];
+    protected $fillable = ['name', 'slug', 'image', 'price', 'phone', 'email', 'website', 'description', 'is_active', 'requires_address'];
 
     public function transactions()
     {
@@ -22,6 +22,21 @@ class ShippingCompany extends Model
     public function allPackageSizes()
     {
         return $this->hasMany(ShippingPackageSize::class)->ordered();
+    }
+
+    public function countries()
+    {
+        return $this->belongsToMany(Country::class, 'country_shipping_company');
+    }
+
+    public function parcelMachines()
+    {
+        return $this->hasMany(ParcelMachine::class)->active();
+    }
+
+    public function allParcelMachines()
+    {
+        return $this->hasMany(ParcelMachine::class);
     }
 
     public function getShippingCostAttribute()

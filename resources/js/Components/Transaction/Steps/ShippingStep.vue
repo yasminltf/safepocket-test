@@ -477,6 +477,36 @@ const canExpandStep = () => {
                                 </div>
                             </div>
 
+                            <!-- Parcel Machine Information -->
+                            <div v-if="transaction.parcel_machine" class="space-y-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('transaction.parcelMachine') }}:</span>
+                                    <span class="text-ex-black1 dark:text-dark-ex-black1 font-medium">
+                                        {{ transaction.parcel_machine.name }}
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('transaction.address') }}:</span>
+                                    <span class="text-ex-black1 dark:text-dark-ex-black1 text-sm">
+                                        {{ transaction.parcel_machine.address }}
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('transaction.city') }}:</span>
+                                    <span class="text-ex-black1 dark:text-dark-ex-black1 text-sm">
+                                        {{ transaction.parcel_machine.city }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Buyer Country -->
+                            <div v-if="transaction.buyer_country" class="flex justify-between items-center">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('transaction.buyerCountry') }}:</span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black1">
+                                    {{ transaction.buyer_country.name }}
+                                </span>
+                            </div>
+
                             <div class="flex justify-between items-center">
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray4">
                                     {{ $t('chat.steps.shippingCost') }}
@@ -485,7 +515,7 @@ const canExpandStep = () => {
                                     </span>:
                                 </span>
                                 <span class="text-ex-black1 dark:text-dark-ex-black1">
-                                    €{{ transaction.shipping_cost || transaction.delivery_details?.shipping_company?.price || 0 }}
+                                    €{{ transaction.manual_shipping_cost || transaction.shipping_cost || transaction.delivery_details?.shipping_company?.price || 0 }}
                                 </span>
                             </div>
 
