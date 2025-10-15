@@ -9,6 +9,8 @@ class ShippingCompany extends Model
 {
     protected $fillable = ['name', 'slug', 'image', 'price', 'phone', 'email', 'website', 'description', 'is_active', 'requires_address'];
 
+    protected $appends = ['logo_url'];
+
     public function transactions()
     {
         return $this->hasMany(Transaction::class);

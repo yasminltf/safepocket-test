@@ -97,6 +97,14 @@ const fetchShippingCompanies = async () => {
             params: { country_id: selectedCountry.value }
         });
         providers.value = response.data.shipping_companies || [];
+        console.log('Shipping companies received:', providers.value);
+        providers.value.forEach(provider => {
+            console.log(`Provider ${provider.name}:`, {
+                logo_url: provider.logo_url,
+                image: provider.image,
+                hasLogoUrl: !!provider.logo_url
+            });
+        });
     } catch (error) {
         console.error('Error fetching shipping companies:', error);
         ToastService.error('Failed to load shipping companies');
@@ -332,15 +340,15 @@ onMounted(() => {
                             >
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
-                            <img v-if="provider.logo_url" :src="provider.logo_url" :alt="provider.name" class="w-8 h-8 object-contain" />
+                            <img v-if="provider.logo_url" :src="provider.logo_url" :alt="provider.name" class="w-8 h-8 object-contain" @error="console.log('Logo failed to load:', provider.logo_url)" />
+                            <div v-else class="w-8 h-8 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded flex items-center justify-center">
+                                <Icon name="truck-time" size="xl" class="text-ex-gray4 dark:text-dark-ex-gray5" />
+                            </div>
                             <div class="flex-1">
                                 <h4 class="font-semibold text-ex-black1 dark:text-dark-ex-black1">{{ provider.name }}</h4>
                                 <p class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">{{ provider.description }}</p>
                             </div>
                             <div class="text-right">
-                                <div class="text-sm font-medium text-ex-black1 dark:text-dark-ex-black1">
-                                    {{ t('currency.euro') }}{{ provider.price }}
-                                </div>
                                 <div class="text-xs text-ex-gray4 dark:text-dark-ex-gray5">
                                     {{ provider.requires_address ? t('transaction.shippingPopup.requiresAddress') : t('transaction.shippingPopup.parcelMachine') }}
                                 </div>
