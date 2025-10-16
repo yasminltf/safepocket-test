@@ -195,7 +195,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
         $personalInfoComplete = $this->isPersonalInfoComplete();
 
         // Get current verification config - use 'starter' as default if user_level is null
-        $userLevel = $this->user_level ?? 'starter';
+        $userLevel = $this->calculateUserLevel() ?? 'starter';
         $config = \App\Models\VerificationConfig::getByLevel($userLevel);
 
         if (!$config || !$config->can_create_transactions) {
