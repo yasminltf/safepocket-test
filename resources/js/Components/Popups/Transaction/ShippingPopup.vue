@@ -44,8 +44,8 @@ const selectedParcelMachine = ref(null);
 const selectedAddress = ref(null);
 const manualShippingCost = ref('');
 const payer = ref('buyer');
-const timeToPostUnit = ref('h');
-const timeToPostValue = ref(2);
+const timeToPostUnit = ref('d');
+const timeToPostValue = ref(7);
 
 // API data
 const providers = ref([]);
@@ -68,13 +68,13 @@ const sellerButtonText = computed(() => {
 const canProceedToNext = computed(() => {
     let result = false;
     switch (currentStep.value) {
-        case 1: 
+        case 1:
             result = selectedCountry.value;
             break;
-        case 2: 
+        case 2:
             result = selectedProvider.value;
             break;
-        case 3: 
+        case 3:
             // If no package sizes available, skip this step
             if (packageSizes.value.length === 0) {
                 result = true;
@@ -83,7 +83,7 @@ const canProceedToNext = computed(() => {
                 result = selectedPackageSize.value;
             }
             break;
-        case 4: 
+        case 4:
             // If provider requires address, user must select address
             if (selectedProvider.value?.requires_address) {
                 result = selectedAddress.value;
@@ -92,13 +92,13 @@ const canProceedToNext = computed(() => {
                 result = selectedParcelMachine.value;
             }
             break;
-        case 5: 
+        case 5:
             result = manualShippingCost.value && parseFloat(manualShippingCost.value) >= 0 && timeToPostValue.value && timeToPostUnit.value;
             break;
-        default: 
+        default:
             result = false;
     }
-    
+
     // Debug logging
     if (currentStep.value === 3) {
         console.log('Step 3 validation:', {
@@ -108,7 +108,7 @@ const canProceedToNext = computed(() => {
             result: result
         });
     }
-    
+
     return result;
 });
 
@@ -224,7 +224,7 @@ const save = () => {
     if (!canProceedToNext.value) return;
 
     const timeToPost = `${timeToPostValue.value}${timeToPostUnit.value}`;
-    
+
     emit('save', {
         payer: payer.value,
         timeToPost: timeToPost,
@@ -246,8 +246,8 @@ const resetForm = () => {
     selectedParcelMachine.value = null;
     manualShippingCost.value = '';
     payer.value = 'buyer';
-    timeToPostUnit.value = 'h';
-    timeToPostValue.value = 2;
+    timeToPostUnit.value = 'd';
+    timeToPostValue.value = 7;
     providers.value = [];
     packageSizes.value = [];
 };
@@ -320,7 +320,7 @@ onMounted(() => {
                     </span>
                 </div>
                 <div class="flex gap-1">
-                    <div v-for="step in totalSteps" :key="step" 
+                    <div v-for="step in totalSteps" :key="step"
                          class="w-2 h-2 rounded-full"
                          :class="step <= currentStep ? 'bg-ex-success dark:bg-dark-ex-success' : 'bg-ex-gray2 dark:bg-dark-ex-gray2'">
                     </div>
@@ -470,7 +470,7 @@ onMounted(() => {
                     <p class="text-ex-gray4 dark:text-dark-ex-gray5 mb-6">
                         {{ t('transaction.shippingPopup.addressRequiredDescription') }}
                     </p>
-                    
+
                     <!-- Show selected address if one is selected -->
                     <div v-if="selectedAddress" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border border-ex-success dark:border-dark-ex-success mb-4">
                         <div class="flex items-center gap-4">
@@ -484,7 +484,7 @@ onMounted(() => {
                             </button>
                         </div>
                     </div>
-                    
+
                     <!-- Show select address button if no address selected -->
                     <button v-else @click="openAddressSelection"
                             class="w-full bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-4 flex items-center gap-4 border-2 border-dashed border-ex-gray3 dark:border-dark-ex-gray2 hover:border-ex-success dark:hover:border-dark-ex-success transition-all">

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ShippingCompany extends Model
 {
-    protected $fillable = ['name', 'slug', 'image', 'price', 'phone', 'email', 'website', 'description', 'is_active', 'requires_address'];
+    protected $fillable = ['name', 'slug', 'image', 'price', 'phone', 'email', 'website', 'description', 'is_active', 'requires_address', 'shipping_fee_required', 'delivery_time_required'];
 
     protected $appends = ['logo_url'];
 

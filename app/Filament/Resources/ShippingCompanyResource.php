@@ -47,6 +47,14 @@ class ShippingCompanyResource extends Resource
                     ->label('Requires Address')
                     ->helperText('If disabled, users will select parcel machines instead of providing addresses')
                     ->default(true),
+                Forms\Components\Toggle::make('shipping_fee_required')
+                    ->label('Shipping Fee Required')
+                    ->helperText('If disabled, shipping fee will default to 0')
+                    ->default(true),
+                Forms\Components\Toggle::make('delivery_time_required')
+                    ->label('Delivery Time Required')
+                    ->helperText('If disabled, users will not need to specify delivery time')
+                    ->default(true),
                 Forms\Components\Select::make('countries')
                     ->multiple()
                     ->relationship('countries', 'name', fn ($query) => $query->active())
@@ -75,6 +83,12 @@ class ShippingCompanyResource extends Resource
                     ->color('info'),
                 Tables\Columns\IconColumn::make('requires_address')
                     ->label('Address Required')
+                    ->boolean(),
+                Tables\Columns\IconColumn::make('shipping_fee_required')
+                    ->label('Fee Required')
+                    ->boolean(),
+                Tables\Columns\IconColumn::make('delivery_time_required')
+                    ->label('Time Required')
                     ->boolean(),
                 Tables\Columns\TextColumn::make('phone'),
                 Tables\Columns\TextColumn::make('email'),
