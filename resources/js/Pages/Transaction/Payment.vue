@@ -43,13 +43,16 @@ const shippingCost = computed(() => {
         return 0;
     }
 
-    // Try different possible sources for shipping cost
-    const cost = props.transaction.paymentBreakdown?.shippingCost ||
-                 props.transaction.shipping_cost ||
-                 props.transaction.delivery_details?.shipping_cost ||
-                 0;
+    // Priority order: manual_shipping_cost (user-entered) > paymentBreakdown > other sources
+    const cost = props.transaction.manual_shipping_cost !== null && props.transaction.manual_shipping_cost !== undefined
+        ? parseFloat(props.transaction.manual_shipping_cost)
+        : props.transaction.paymentBreakdown?.shippingCost ||
+          props.transaction.shipping_cost ||
+          props.transaction.delivery_details?.shipping_cost ||
+          0;
 
     console.log('Payment.vue - Shipping cost:', {
+        manualShippingCost: props.transaction.manual_shipping_cost,
         paymentBreakdown: props.transaction.paymentBreakdown?.shippingCost,
         transactionShippingCost: props.transaction.shipping_cost,
         deliveryDetails: props.transaction.delivery_details?.shipping_cost,
@@ -76,7 +79,23 @@ const discountPercent = computed(() => {
 });
 
 const totalAmount = computed(() => {
-    return props.transaction.paymentBreakdown?.total || (productPrice.value + shippingCost.value + fee.value);
+    // Use paymentBreakdown total if available, otherwise calculate manually
+    if (props.transaction.paymentBreakdown?.total !== undefined) {
+        return props.transaction.paymentBreakdown.total;
+    }
+    
+    // Manual calculation: product price + shipping cost (if user is paying) + fee
+    let total = productPrice.value;
+    
+    // Add shipping cost only if current user is paying for it
+    if (isCurrentUserPayingShipping.value) {
+        total += shippingCost.value;
+    }
+    
+    // Add fee
+    total += fee.value;
+    
+    return total;
 });
 
 const timeLeftToConfirm = computed(() => {
@@ -268,8 +287,8 @@ const openGoogleMaps = () => {
                             </span>
                         </div>
 
-                        <!-- Shipping Cost (Only show if buyer is paying) -->
-                        <div v-if="isCurrentUserPayingShipping" class="flex items-center justify-between">
+                        <!-- Shipping Cost (Only show if buyer is paying AND cost > 0) -->
+                        <div v-if="isCurrentUserPayingShipping && shippingCost > 0" class="flex items-center justify-between">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5">
                                 {{ $t('payment.shippingCost') }}
                                 <span v-if="transaction.shipping_package_size?.name" class="text-ex-info dark:text-dark-ex-info">

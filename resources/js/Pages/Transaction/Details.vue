@@ -157,8 +157,8 @@ const handleTransactionUpdated = async (updatedTransaction = null) => {
         // Update the transaction data in the component
         Object.assign(props.transaction, updatedTransaction);
     } else {
-        // Start temporary polling to catch updates (poll for 1 minute)
-        startTemporaryPolling(60000);
+        // Start temporary polling to catch updates (poll for 2 seconds)
+        startTemporaryPolling(2000);
     }
 };
 

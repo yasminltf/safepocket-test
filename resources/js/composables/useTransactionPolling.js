@@ -43,9 +43,9 @@ export function useTransactionPolling(transactionReferenceCode, onUpdate) {
         pollCount.value = 0;
     };
 
-    const startTemporaryPolling = (duration = 60000) => {
+    const startTemporaryPolling = (duration = 2000) => {
         startPolling();
-        // Stop polling after specified duration (default 1 minute)
+        // Stop polling after specified duration (default 2 seconds)
         setTimeout(() => {
             stopPolling();
         }, duration);
