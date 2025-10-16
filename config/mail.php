@@ -109,8 +109,8 @@ return [
     */
 
     'from' => [
-        'address' => "support@safepocket.com",
-        'name' => env('MAIL_FROM_NAME', 'Example'),
+        'address' => 'support@safepocket.eu',
+        'name' => 'SafePocket',
     ],
 
 ];
