@@ -223,9 +223,20 @@
 
             <div class="message">
                 @if (!$transaction->isServiceTransaction())
-                <p><strong>@trans('emails.sellerPaymentNotification.deliveryAddress'):</strong><br>
-                {{ $transaction->delivery_address ?? trans('emails.sellerPaymentNotification.deliveryAddressText') }}
-                </p>
+                    @if($transaction->parcelMachine)
+                        <p><strong>@trans('emails.sellerPaymentNotification.parcelMachineDetails'):</strong><br>
+                        <strong>@trans('emails.sellerPaymentNotification.parcelMachineName'):</strong> {{ $transaction->parcelMachine->name }}<br>
+                        <strong>@trans('emails.sellerPaymentNotification.parcelMachineAddress'):</strong> {{ $transaction->parcelMachine->address }}, {{ $transaction->parcelMachine->city }} {{ $transaction->parcelMachine->zip }}
+                        </p>
+                    @elseif($transaction->delivery_address)
+                        <p><strong>@trans('emails.sellerPaymentNotification.deliveryAddress'):</strong><br>
+                        {{ $transaction->delivery_address }}
+                        </p>
+                    @else
+                        <p><strong>@trans('emails.sellerPaymentNotification.deliveryAddress'):</strong><br>
+                        @trans('emails.sellerPaymentNotification.deliveryAddressText')
+                        </p>
+                    @endif
                 @endif
                 
                 <p>@trans('emails.sellerPaymentNotification.supportMessage')</p>

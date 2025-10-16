@@ -177,6 +177,30 @@
                     <span class="detail-label">@trans('emails.shippingNotification.shippedDate'):</span>
                     <span class="detail-value">{{ $shipping->shipped_at->format('F j, Y \a\t g:i A') }}</span>
                 </div>
+
+                @if($transaction->parcelMachine)
+                    <div class="detail-row">
+                        <span class="detail-label">@trans('emails.shippingNotification.deliveryMethod'):</span>
+                        <span class="detail-value">@trans('emails.shippingNotification.parcelMachine')</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">@trans('emails.shippingNotification.parcelMachineName'):</span>
+                        <span class="detail-value">{{ $transaction->parcelMachine->name }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">@trans('emails.shippingNotification.parcelMachineAddress'):</span>
+                        <span class="detail-value">{{ $transaction->parcelMachine->address }}, {{ $transaction->parcelMachine->city }}</span>
+                    </div>
+                @elseif($transaction->delivery_address)
+                    <div class="detail-row">
+                        <span class="detail-label">@trans('emails.shippingNotification.deliveryMethod'):</span>
+                        <span class="detail-value">@trans('emails.shippingNotification.homeDelivery')</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">@trans('emails.shippingNotification.deliveryAddress'):</span>
+                        <span class="detail-value">{{ $transaction->delivery_address }}</span>
+                    </div>
+                @endif
             </div>
 
             @if($shipping->tracking_code)

@@ -285,7 +285,17 @@
                     </div>
                 @endif
                 
-                @if($transaction->delivery_address)
+                @if($transaction->parcelMachine)
+                    <div style="margin: 15px 0; padding: 15px; background-color: #e8f5e8; border-radius: 8px; border-left: 4px solid #22D15E;">
+                        <h4 style="margin-top: 0; color: #22D15E;">@trans('emails.transactionNotification.parcelMachineDetails')</h4>
+                        <p style="margin: 5px 0;"><strong>@trans('emails.transactionNotification.parcelMachineName'):</strong> {{ $transaction->parcelMachine->name }}</p>
+                        <p style="margin: 5px 0;"><strong>@trans('emails.transactionNotification.parcelMachineAddress'):</strong> {{ $transaction->parcelMachine->address }}</p>
+                        <p style="margin: 5px 0;"><strong>@trans('emails.transactionNotification.parcelMachineCity'):</strong> {{ $transaction->parcelMachine->city }}</p>
+                        @if($transaction->parcelMachine->zip)
+                            <p style="margin: 5px 0;"><strong>@trans('emails.transactionNotification.parcelMachineZip'):</strong> {{ $transaction->parcelMachine->zip }}</p>
+                        @endif
+                    </div>
+                @elseif($transaction->delivery_address)
                     <p><strong>@trans('emails.transactionNotification.deliveryAddress'):</strong> {{ $transaction->delivery_address }}</p>
                 @endif
                 
