@@ -2800,6 +2800,8 @@ class TransactionController extends Controller
                           ->orWhere('company_name', 'like', '%' . $search . '%')
                           ->orWhere('username', 'like', '%' . $search . '%')
                           ->orWhere('email', 'like', '%' . $search . '%');
+                    })->orWhereHas('phoneVerification', function($q) use ($search) {
+                        $q->where('phone_number', 'like', '%' . $search . '%');
                     });
 
                 $users = $query->limit(10)->get();
