@@ -423,9 +423,9 @@ Route::get('/admin-files/{filename}', function ($filename) {
 
 
 
-Route::get('/offline', function () {
-    return Inertia::render('Offline');
-});
+// Route::get('/offline', function () {
+//     return Inertia::render('Offline');
+// });
 
 Route::get('/admin/files/preview', [PrivateFileController::class, 'show'])
     ->middleware(['auth', 'admin'])
