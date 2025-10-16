@@ -18,6 +18,12 @@ echo "--- Running post-deployment tasks... ---"
 # Wait a moment for the container to be ready
 sleep 10
 
+# Clear all caches first to ensure fresh configuration
+docker compose -f docker-compose.prod.yml exec -T app php artisan config:clear
+docker compose -f docker-compose.prod.yml exec -T app php artisan cache:clear
+docker compose -f docker-compose.prod.yml exec -T app php artisan route:clear
+docker compose -f docker-compose.prod.yml exec -T app php artisan view:clear
+
 # Cache config with proper environment variables
 docker compose -f docker-compose.prod.yml exec -T app php artisan config:cache
 
