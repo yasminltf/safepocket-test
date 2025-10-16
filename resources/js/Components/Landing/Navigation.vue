@@ -20,11 +20,24 @@ const isMobileMenuOpen = ref(false);
 
 const emit = defineEmits(['changeLang', 'jumpToSection', 'mobileMenuClick']);
 
+const flagMap = {
+    en: 'us-flag.svg',
+    et: 'et-flag.svg',
+    ru: 'ru-flag.svg',
+    lv: 'lv-flag.svg',
+    lt: 'lt-flag.svg',
+};
+
 </script>
 
 <template>
     <div id="lang-selector-dropdown" class="cursor-pointer z-[9999999999999999999] hidden md:block fixed right-[20px] top-[105px] p-[15px] bg-[#0B2526]/30 text-white px-5 py-4 rounded-bl-[15px] rounded-tl-[15px] font-mono font-semibold">
         <div class="relative flex items-center justify-center gap-x-2.5">
+            <img
+                :src="`/images/flags/${flagMap[currentLang]}`"
+                :alt="`${lang.name} flag`"
+                class="w-6 h-4 object-cover rounded-sm"
+            />
             <span class="flex items-center justify-between text-[13px]">
                 {{ languages[currentLang].name }}
             </span>
@@ -32,14 +45,24 @@ const emit = defineEmits(['changeLang', 'jumpToSection', 'mobileMenuClick']);
                 <Icon name="chevron-down" class="text-white/60" />
             </span>
         </div>
-        <div id="languages-dropdown-options" class="absolute hidden flex-col gap-y-2.5 bg-[#0B2526] text-white p-2.5 rounded-[7px] font-mono font-semibold">
-            <span class="flex items-center justify-between text-[13px] py-1.5 px-1 rounded-[5px]"
-                  :class="[currentLang == langCode ? 'bg-[#2c62661c]' : 'hover:bg-[#2c62661c]']"
-                  v-for="(langName, langCode) in languages"
-                  :key="langCode"
-                  @click="emit('changeLang', langCode)">
-                {{ langName.name }}
-            </span>
+        <div
+            id="languages-dropdown-options"
+            class="absolute hidden flex-col gap-y-2.5 bg-[#0B2526] text-white p-2.5 rounded-[7px] font-mono font-semibold" >
+            <div
+                v-for="(lang, code) in languages"
+                :key="code"
+                class="flex items-center gap-x-2 py-1.5 px-2 rounded-[5px] cursor-pointer transition"
+                :class="[currentLang === code ? 'bg-[#2c62661c]' : 'hover:bg-[#2c62661c]']"
+                @click="emit('changeLang', code)" >
+                <!-- flags -->
+                <img
+                    :src="`/images/flags/${flagMap[code]}`"
+                    :alt="`${lang.name} flag`"
+                    class="w-6 h-4 object-cover rounded-sm"
+                />
+                <!-- names-->
+                <span class="text-[13px]">{{ lang.name }}</span>
+            </div>
         </div>
     </div>
 
@@ -215,13 +238,21 @@ const emit = defineEmits(['changeLang', 'jumpToSection', 'mobileMenuClick']);
                         </Link>
                     </div>
                     <div class="flex flex-col gap-2.5 mt-8">
-                        <span class="flex items-center text-white font-mono justify-between text-[18px] py-1.5 px-1 relative rounded-[5px]"
-                              :class="{'active-lang': currentLang === langCode}"
-                              v-for="(langName, langCode) in languages"
-                              :key="langCode"
-                              @click="emit('changeLang', langCode);">
-                            {{ langName.name }}
-                        </span>
+                        <div
+                            v-for="(lang, code) in languages"
+                            :key="code"
+                            class="flex items-center text-white font-mono text-[18px] py-1.5 px-1 relative rounded-[5px]"
+                            :class="{'active-lang': currentLang === code}"
+                            @click="emit('changeLang', code)" >
+                            <!-- flags -->
+                            <img
+                                :src="`/images/flags/${flagMap[code]}`"
+                                :alt="`${lang.name} flag`"
+                                class="w-6 h-4 object-cover rounded-sm mr-2"
+                            />
+                            <!-- names-->
+                            <span>{{ lang.name }}</span>
+                        </div>
                     </div>
                 </div>
             </div>

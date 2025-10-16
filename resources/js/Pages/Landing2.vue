@@ -10,7 +10,6 @@ import PaymentMethods from "@/Components/Landing/PaymentMethods.vue";
 import Features from "@/Components/Landing/Features.vue";
 import Faq from "@/Components/Landing/Faq.vue";
 import Final from "@/Components/Landing/Final.vue";
-import useCountryFlags from "@/composables/useCountryFlags.js";
 import {useLanguageLoader} from "@/composables/useLanguageLoader.js";
 
 provide('gsap', gsap);
@@ -45,7 +44,7 @@ let languages = {};
 
 props.languages.forEach((language) => {
     languages[language.key] = {
-        name: useCountryFlags[language.key === 'en' ? 'us' : language.key]+' '+language.name,
+        name: language.name,
         active: language.active
     };
 });
