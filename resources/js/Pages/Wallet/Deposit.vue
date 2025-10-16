@@ -135,7 +135,7 @@ const handleNext = async () => {
 <template>
     <AppLayout :hideBottomNav="true">
         <ProfileLayout :title="$t('wallet.deposit.title')" backRoute="wallet.index">
-            <div class="p-2 space-y-6 pb-24">
+            <div class="p-2 space-y-2 pb-24">
                 <!-- Deposit Amount Section -->
                 <div class="bg-white dark:bg-dark-ex-white rounded-2xl p-6 space-y-4">
                     <div class="flex items-center space-x-4">
@@ -234,7 +234,7 @@ const handleNext = async () => {
                 </div>
 
                 <!-- Fixed Bottom Button -->
-            <div class="p-4 bg-white dark:bg-dark-ex-white">
+            <div class="p-2 bg-white dark:bg-dark-ex-white rounded-2xl">
                 <button
                     @click="handleNext"
                     class="w-full py-4 rounded-xl font-medium text-lg transition-all duration-200 flex items-center justify-center"
