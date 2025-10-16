@@ -1359,6 +1359,7 @@ export default {
             selectParcelMachineDescription: "Izvēlieties pakomāta atrašanās vietu piegādei.",
             enterShippingCost: "Ievadiet sūtīšanas izmaksas",
             enterShippingCostDescription: "Ievadiet sūtīšanas izmaksas manuāli.",
+            shippingCostOptional: "Sūtīšanas izmaksas nav obligātas šai sūtīšanas uzņēmumam. Jūs varat atstāt tukšu vai iestatīt uz 0.",
             shippingCostLabel: "Sūtīšanas izmaksas",
             shippingCostPlaceholder: "Ievadiet sūtīšanas izmaksas",
             whoPaysShipping: "Kas maksā par sūtīšanu?",

@@ -75,7 +75,7 @@ const deliveryData = ref({
     manualShippingCost: props.form_data?.manualShippingCost ?? '',
     shipping: {
         payer: props.form_data?.shippingPayer ?? 'buyer',
-        timeToPost: props.form_data?.timeToPost ?? '2h',
+        timeToPost: props.form_data?.timeToPost ?? '7d',
         provider: props.form_data?.shippingProvider ?? null,
         packageSize: props.form_data?.shippingPackageSize ?? null,
         manualCost: props.form_data?.manualShippingCost ?? '',
@@ -205,8 +205,17 @@ const validateDeliveryStep = () => {
         errors.shipping = true;
     }
 
-    if (!deliveryData.value.manualShippingCost) {
-        errors.manualShippingCost = true;
+    // Check if shipping cost is required based on shipping provider
+    if (deliveryData.value.shipping.provider?.shipping_fee_required) {
+        // If shipping fee is required, validate that manual cost is provided and > 0
+        if (!deliveryData.value.manualShippingCost || parseFloat(deliveryData.value.manualShippingCost) <= 0) {
+            errors.manualShippingCost = true;
+        }
+    } else {
+        // If shipping fee is not required, allow 0 or empty (will default to 0)
+        if (deliveryData.value.manualShippingCost && parseFloat(deliveryData.value.manualShippingCost) < 0) {
+            errors.manualShippingCost = true;
+        }
     }
 
     // Check if address is required based on shipping provider
@@ -282,7 +291,9 @@ const canProceed = computed(() => {
             const timeToJoinRequired = partiesData.value.isPublic;
 
             const baseRequirements = deliveryData.value.shipping.provider &&
-                                   deliveryData.value.manualShippingCost &&
+                                   (deliveryData.value.shipping.provider?.shipping_fee_required 
+                                       ? deliveryData.value.manualShippingCost && parseFloat(deliveryData.value.manualShippingCost) > 0
+                                       : true) &&
                                    (timeToConfirmRequired ? deliveryData.value.timeToConfirm : true) &&
                                    (timeToJoinRequired ? deliveryData.value.timeToJoin : true);
 
@@ -754,6 +765,16 @@ watch(() => deliveryData.value.address, (newValue) => {
 watch(() => deliveryData.value.shipping.provider, (newValue) => {
     if (newValue && validationErrors.value.delivery.shipping) {
         delete validationErrors.value.delivery.shipping;
+    }
+});
+
+watch(() => deliveryData.value.manualShippingCost, (newValue) => {
+    if (validationErrors.value.delivery.manualShippingCost) {
+        // Clear the error if shipping fee is not required or if it's a valid positive value
+        const provider = deliveryData.value.shipping.provider;
+        if (!provider?.shipping_fee_required || (newValue && parseFloat(newValue) > 0)) {
+            delete validationErrors.value.delivery.manualShippingCost;
+        }
     }
 });
 

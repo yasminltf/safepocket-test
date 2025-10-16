@@ -93,7 +93,12 @@ const canProceedToNext = computed(() => {
             }
             break;
         case 5:
-            result = manualShippingCost.value && parseFloat(manualShippingCost.value) >= 0 && timeToPostValue.value && timeToPostUnit.value;
+            // If shipping fee is not required, allow empty or 0 value
+            if (selectedProvider.value && !selectedProvider.value.shipping_fee_required) {
+                result = (manualShippingCost.value === '' || parseFloat(manualShippingCost.value) >= 0) && timeToPostValue.value && timeToPostUnit.value;
+            } else {
+                result = manualShippingCost.value && parseFloat(manualShippingCost.value) >= 0 && timeToPostValue.value && timeToPostUnit.value;
+            }
             break;
         default:
             result = false;
@@ -121,6 +126,10 @@ const stepTitle = computed(() => {
         case 5: return t('transaction.shippingPopup.step5Title');
         default: return '';
     }
+});
+
+const isShippingFeeRequired = computed(() => {
+    return selectedProvider.value?.shipping_fee_required !== false;
 });
 
 // Methods
@@ -260,11 +269,19 @@ watch(() => props.show, (newValue) => {
         if (props.initialData) {
             payer.value = props.initialData.payer || 'buyer';
             if (props.initialData.timeToPost) {
-                const match = props.initialData.timeToPost.match(/^(\d+)([hd])$/);
+                const match = props.initialData.timeToPost.match(/^(\d+)([hdw])$/);
                 if (match) {
                     timeToPostValue.value = parseInt(match[1]);
                     timeToPostUnit.value = match[2];
+                } else {
+                    // If timeToPost format is invalid, use default 7 days
+                    timeToPostValue.value = 7;
+                    timeToPostUnit.value = 'd';
                 }
+            } else {
+                // If no timeToPost provided, use default 7 days
+                timeToPostValue.value = 7;
+                timeToPostUnit.value = 'd';
             }
             if (props.initialData.provider) {
                 selectedProvider.value = props.initialData.provider;
@@ -294,6 +311,10 @@ watch(selectedCountry, () => {
 watch(selectedProvider, () => {
     if (selectedProvider.value) {
         fetchPackageSizes();
+        // Set default shipping cost to 0 if fee is not required
+        if (!selectedProvider.value.shipping_fee_required && !manualShippingCost.value) {
+            manualShippingCost.value = '0';
+        }
     }
 });
 
@@ -554,11 +575,21 @@ onMounted(() => {
                     </p>
                 </div>
 
+                <!-- Optional shipping cost text -->
+                <div v-if="!isShippingFeeRequired" class="bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-3 border border-ex-gray3 dark:border-dark-ex-gray2">
+                    <div class="flex items-center gap-2">
+                        <Icon name="info-circle" size="lg" class="text-ex-gray4 dark:text-dark-ex-gray5" />
+                        <p class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">
+                            {{ t('transaction.shippingPopup.shippingCostOptional') }}
+                        </p>
+                    </div>
+                </div>
+
                 <PriceInput
                     v-model="manualShippingCost"
                     :label="t('transaction.shippingPopup.shippingCostLabel')"
                     :placeholder="t('transaction.shippingPopup.shippingCostPlaceholder')"
-                    required
+                    :required="isShippingFeeRequired"
                 />
 
                 <!-- Payer Selection -->

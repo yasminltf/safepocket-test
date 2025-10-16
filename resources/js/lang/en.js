@@ -1363,6 +1363,7 @@ export default {
             selectParcelMachineDescription: "Choose a parcel machine location for delivery.",
             enterShippingCost: "Enter Shipping Cost",
             enterShippingCostDescription: "Enter the shipping cost manually.",
+            shippingCostOptional: "Shipping cost is not required for this shipping company. You can leave it empty or set it to 0.",
             shippingCostLabel: "Shipping Cost",
             shippingCostPlaceholder: "Enter shipping cost",
             whoPaysShipping: "Who pays for shipping?",

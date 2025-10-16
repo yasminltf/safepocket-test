@@ -1359,6 +1359,7 @@ export default {
             selectParcelMachineDescription: "Pasirinkite paštomato vietą pristatymui.",
             enterShippingCost: "Įveskite siuntimo kainą",
             enterShippingCostDescription: "Įveskite siuntimo kainą rankiniu būdu.",
+            shippingCostOptional: "Siuntimo kaina nėra privaloma šiai siuntimo įmonei. Galite palikti tuščią arba nustatyti 0.",
             shippingCostLabel: "Siuntimo kaina",
             shippingCostPlaceholder: "Įveskite siuntimo kainą",
             whoPaysShipping: "Kas apmoka siuntimą?",

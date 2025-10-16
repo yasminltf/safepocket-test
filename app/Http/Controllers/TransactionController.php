@@ -203,7 +203,7 @@ class TransactionController extends Controller
                     'delivery.shipping.packageSize.id' => 'nullable|exists:shipping_package_sizes,id',
                     'delivery.shipping.payer' => 'required|in:buyer,seller',
                     'delivery.shipping.timeToPost' => 'required|string',
-                    'delivery.shipping.manualCost' => 'required|numeric|min:0',
+                    'delivery.shipping.manualCost' => 'nullable|numeric|min:0',
                     'delivery.parcelMachine.id' => 'nullable|exists:parcel_machines,id',
                     'delivery.timeToConfirm' => 'nullable|string', // Made optional for public transactions
                     'delivery.timeToJoin' => 'nullable|string', // For public transactions
@@ -260,6 +260,21 @@ class TransactionController extends Controller
                     return back()->withErrors([
                         'general' => $this->getMessage(Auth::user(), 'deliveryAddressRequired')
                     ]);
+                }
+
+                // Check if shipping cost is required based on shipping company settings
+                if ($shippingProvider && $shippingProvider->shipping_fee_required && empty($validated['delivery']['shipping']['manualCost'])) {
+                    if ($request->expectsJson()) {
+                        return $this->jsonMessage(Auth::user(), 'shippingCostRequired', [], 422, false);
+                    }
+                    return back()->withErrors([
+                        'general' => $this->getMessage(Auth::user(), 'shippingCostRequired')
+                    ]);
+                }
+
+                // Set default shipping cost to 0 if not required and not provided
+                if ($shippingProvider && !$shippingProvider->shipping_fee_required && empty($validated['delivery']['shipping']['manualCost'])) {
+                    $validated['delivery']['shipping']['manualCost'] = 0;
                 }
             }
 

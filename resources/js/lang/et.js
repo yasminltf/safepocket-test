@@ -1359,6 +1359,7 @@ export default {
             "selectParcelMachineDescription": "Valige tarnimiseks pakiautomaadi asukoht.",
             "enterShippingCost": "Sisesta Saatmiskulu",
             "enterShippingCostDescription": "Sisestage saatmiskulu käsitsi.",
+            "shippingCostOptional": "Saatmiskulu ei ole selle saatmisfirma puhul kohustuslik. Võite jätta tühjaks või seada 0-le.",
             "shippingCostLabel": "Saatmiskulu",
             "shippingCostPlaceholder": "Sisesta saatmiskulu",
             "whoPaysShipping": "Kes maksab saatmise eest?",

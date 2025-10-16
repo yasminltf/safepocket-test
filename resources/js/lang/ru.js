@@ -1359,6 +1359,7 @@ export default {
             selectParcelMachineDescription: "Выберите местоположение постамата для доставки.",
             enterShippingCost: "Введите стоимость доставки",
             enterShippingCostDescription: "Введите стоимость доставки вручную.",
+            shippingCostOptional: "Стоимость доставки не обязательна для этой транспортной компании. Вы можете оставить пустым или установить 0.",
             shippingCostLabel: "Стоимость доставки",
             shippingCostPlaceholder: "Введите стоимость доставки",
             whoPaysShipping: "Кто оплачивает доставку?",
