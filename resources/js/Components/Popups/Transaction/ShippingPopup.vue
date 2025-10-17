@@ -356,55 +356,53 @@ onMounted(() => {
 
                 <div v-else class="space-y-2">
                     <div v-for="provider in providers" :key="provider.id"
-                         class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-3 cursor-pointer border-2 transition-all"
+                         class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl border-2 transition-all"
                          :class="{
                              'border-ex-success dark:border-dark-ex-success': selectedProvider?.id === provider.id,
                              'border-ex-gray2 dark:border-dark-ex-gray2 hover:border-ex-gray3 dark:hover:border-dark-ex-gray3': selectedProvider?.id !== provider.id
                          }"
-                         @click="selectProvider(provider)"
                     >
-                        <div class="flex items-center gap-3">
-                            <div class="w-5 h-5 flex items-center justify-center"
-                                :class="selectedProvider?.id === provider.id ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray5'"
-                            >
-                                <Icon name="Tick-Square" size="lg" />
-                            </div>
-                            <img v-if="provider.logo_url" :src="provider.logo_url" :alt="provider.name" class="w-6 h-6 object-contain"/>
-                            <div v-else class="w-6 h-6 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded flex items-center justify-center">
-                                <Icon name="truck-time" size="sm" class="text-ex-gray4 dark:text-dark-ex-gray5" />
-                            </div>
-                            <div class="flex-1">
-                                <h4 class="text-sm font-semibold text-ex-black1 dark:text-dark-ex-black1">{{ provider.name }}</h4>
-                            </div>
-                            <div class="text-right">
-                                <div class="text-xs text-ex-gray4 dark:text-dark-ex-gray5">
-                                    {{ provider.requires_address ? t('transaction.shippingPopup.requiresAddress') : t('transaction.shippingPopup.parcelMachine') }}
+                        <!-- Provider Selection -->
+                        <div class="p-3 cursor-pointer" @click="selectProvider(provider)">
+                            <div class="flex items-center gap-3">
+                                <div class="w-5 h-5 flex items-center justify-center"
+                                    :class="selectedProvider?.id === provider.id ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray5'"
+                                >
+                                    <Icon name="Tick-Square" size="lg" />
                                 </div>
+                                <img v-if="provider.logo_url" :src="provider.logo_url" :alt="provider.name" class="w-6 h-6 object-contain"/>
+                                <div v-else class="w-6 h-6 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded flex items-center justify-center">
+                                    <Icon name="truck-time" size="sm" class="text-ex-gray4 dark:text-dark-ex-gray5" />
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="text-sm font-semibold text-ex-black1 dark:text-dark-ex-black1">{{ provider.name }}</h4>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-xs text-ex-gray4 dark:text-dark-ex-gray5">
+                                        {{ provider.requires_address ? t('transaction.shippingPopup.requiresAddress') : t('transaction.shippingPopup.parcelMachine') }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Package Size Selection (if provider is selected and has package sizes) -->
+                        <div v-if="selectedProvider?.id === provider.id && packageSizes.length > 0" class="px-3 pb-3 border-t border-ex-gray2 dark:border-dark-ex-gray2" @click.stop>
+                            <div class="pt-3 space-y-2">
+                                <p class="text-xs text-ex-gray4 dark:text-dark-ex-gray5">
+                                    {{ t('transaction.shippingPopup.selectPackageSizeDescription') }}
+                                </p>
+                                <Dropdown
+                                    v-model="selectedPackageSize"
+                                    :options="packageSizes.map(size => ({ value: size, label: size.name }))"
+                                    :placeholder="t('transaction.shippingPopup.packageSizePlaceholder')"
+                                    icon="box-tick"
+                                    :required="packageSizes.length > 0"
+                                />
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Package Size Selection (if available) -->
-                <div v-if="selectedProvider && packageSizes.length > 0" class="space-y-2">
-                    <div class="text-center">
-                        <!-- <Icon name="box-tick" size="2xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-2" /> -->
-                        <!-- <h4 class="text-sm font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-1">
-                            {{ t('transaction.shippingPopup.selectPackageSize') }}
-                        </h4> -->
-                        <p class="text-xs text-ex-gray4 dark:text-dark-ex-gray5">
-                            {{ t('transaction.shippingPopup.selectPackageSizeDescription') }}
-                        </p>
-                    </div>
-
-                    <Dropdown
-                        v-model="selectedPackageSize"
-                        :options="packageSizes.map(size => ({ value: size, label: size.name }))"
-                        :placeholder="t('transaction.shippingPopup.packageSizePlaceholder')"
-                        icon="box-tick"
-                        :required="packageSizes.length > 0"
-                    />
-                </div>
             </div>
 
 
