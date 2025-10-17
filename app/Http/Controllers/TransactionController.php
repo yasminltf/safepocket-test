@@ -2795,19 +2795,49 @@ class TransactionController extends Controller
             // If there's a search query, search all users
             if ($search && strlen($search) > 0) {
                 $query = User::where('id', '!=', $currentUser->id)
+                    ->where('is_admin', false)
                     ->where(function($q) use ($search) {
                         $q->where('name', 'like', '%' . $search . '%')
                           ->orWhere('company_name', 'like', '%' . $search . '%')
                           ->orWhere('username', 'like', '%' . $search . '%')
-                          ->orWhere('email', 'like', '%' . $search . '%');
-                    })->orWhereHas('phoneVerification', function($q) use ($search) {
-                        $q->where('phone_number', 'like', '%' . $search . '%');
+                          ->orWhere('email', 'like', '%' . $search . '%')
+                          ->orWhereHas('phoneVerification', function($phoneQ) use ($search) {
+                              $hasPlus = strpos($search, '+') !== false;
+                              if ($hasPlus) {
+                                  $searchWithoutPlus = str_replace('+', '', $search);
+                                  
+                                  // Try to extract country code and phone number
+                                  // For formats like +37212345, try to match country codes 1-4 digits
+                                  $matched = false;
+                                  for ($i = 1; $i <= 4 && !$matched; $i++) {
+                                      $possibleCountryCode = substr($searchWithoutPlus, 0, $i);
+                                      $possiblePhoneNumber = substr($searchWithoutPlus, $i);
+                                      
+                                      if (strlen($possiblePhoneNumber) >= 3) { // Minimum phone number length
+                                          $phoneQ->orWhere(function($subQ) use ($possibleCountryCode, $possiblePhoneNumber) {
+                                              $subQ->where('country_code', $possibleCountryCode)
+                                                   ->where('phone_number', 'like', '%' . $possiblePhoneNumber . '%');
+                                          });
+                                          $matched = true;
+                                      }
+                                  }
+                                  
+                                  // Also search for the full number without plus in both fields
+                                  $phoneQ->orWhere('country_code', 'like', '%' . $searchWithoutPlus . '%')
+                                        ->orWhere('phone_number', 'like', '%' . $searchWithoutPlus . '%');
+                              } else {
+                                  $phoneQ->where('phone_number', 'like', '%' . $search . '%');
+                              }
+                          });
                     });
 
                 $users = $query->limit(10)->get();
             } else {
                 // Only show recent transaction partners when no search
-                $users = User::whereIn('id', $recentTransactionUserIds)->limit(10)->get();
+                $users = User::whereIn('id', $recentTransactionUserIds)
+                    ->where('is_admin', false)
+                    ->limit(10)
+                    ->get();
             }
 
             $result = [];
