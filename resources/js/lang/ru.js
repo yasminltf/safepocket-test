@@ -1348,6 +1348,8 @@ export default {
             parcelMachine: "Постамат",
             selectPackageSize: "Выберите размер посылки",
             selectPackageSizeDescription: "Выберите подходящий размер посылки для вашего товара.",
+            packageSizePlaceholder: "Выберите размер посылки",
+            packageSizeLabel: "Размер посылки",
             estimatedPrice: "Предполагаемая цена",
             noPackageSizes: "Нет доступных размеров посылок",
             noPackageSizesDescription: "У этой транспортной компании нет предопределенных размеров посылок.",

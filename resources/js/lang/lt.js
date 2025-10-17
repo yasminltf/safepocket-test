@@ -1348,6 +1348,8 @@ export default {
             parcelMachine: "Paštomatas",
             selectPackageSize: "Pasirinkite pakuotės dydį",
             selectPackageSizeDescription: "Pasirinkite tinkamą pakuotės dydį savo prekei.",
+            packageSizePlaceholder: "Pasirinkite pakuotės dydį",
+            packageSizeLabel: "Pakuotės dydis",
             estimatedPrice: "Numatoma kaina",
             noPackageSizes: "Nėra pakuočių dydžių",
             noPackageSizesDescription: "Ši siuntimo įmonė neturi iš anksto nustatytų pakuočių dydžių.",

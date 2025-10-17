@@ -1348,6 +1348,8 @@ export default {
             parcelMachine: "Pakomāts",
             selectPackageSize: "Izvēlieties pakas izmēru",
             selectPackageSizeDescription: "Izvēlieties piemērotu pakas izmēru savai precei.",
+            packageSizePlaceholder: "Izvēlieties pakas izmēru",
+            packageSizeLabel: "Pakas izmērs",
             estimatedPrice: "Paredzamā cena",
             noPackageSizes: "Nav pieejami paku izmēri",
             noPackageSizesDescription: "Šim piegādes uzņēmumam nav iepriekš definētu paku izmēru.",

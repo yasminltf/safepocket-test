@@ -1352,6 +1352,8 @@ export default {
             parcelMachine: "Parcel Machine",
             selectPackageSize: "Select Package Size",
             selectPackageSizeDescription: "Choose the appropriate package size for your item.",
+            packageSizePlaceholder: "Select package size",
+            packageSizeLabel: "Package Size",
             estimatedPrice: "Estimated Price",
             noPackageSizes: "No Package Sizes Available",
             noPackageSizesDescription: "This shipping company doesn't have predefined package sizes.",
