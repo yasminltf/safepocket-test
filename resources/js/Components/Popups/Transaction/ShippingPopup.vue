@@ -34,7 +34,7 @@ const emit = defineEmits(['close', 'save']);
 
 // Step management
 const currentStep = ref(1);
-const totalSteps = ref(5);
+const totalSteps = ref(4);
 
 // Data
 const selectedCountry = ref(null);
@@ -72,18 +72,9 @@ const canProceedToNext = computed(() => {
             result = selectedCountry.value;
             break;
         case 2:
-            result = selectedProvider.value;
+            result = selectedProvider.value && (packageSizes.value.length === 0 || selectedPackageSize.value);
             break;
         case 3:
-            // If no package sizes available, skip this step
-            if (packageSizes.value.length === 0) {
-                result = true;
-            } else {
-                // If provider has package sizes, user must select one
-                result = selectedPackageSize.value;
-            }
-            break;
-        case 4:
             // If provider requires address, user must select address
             if (selectedProvider.value?.requires_address) {
                 result = selectedAddress.value;
@@ -92,7 +83,7 @@ const canProceedToNext = computed(() => {
                 result = selectedParcelMachine.value;
             }
             break;
-        case 5:
+        case 4:
             // If shipping fee is not required, allow empty or 0 value
             if (selectedProvider.value && !selectedProvider.value.shipping_fee_required) {
                 result = (manualShippingCost.value === '' || parseFloat(manualShippingCost.value) >= 0) && timeToPostValue.value && timeToPostUnit.value;
@@ -104,7 +95,6 @@ const canProceedToNext = computed(() => {
             result = false;
     }
 
-
     return result;
 });
 
@@ -112,9 +102,8 @@ const stepTitle = computed(() => {
     switch (currentStep.value) {
         case 1: return t('transaction.shippingPopup.step1Title');
         case 2: return t('transaction.shippingPopup.step2Title');
-        case 3: return t('transaction.shippingPopup.step3Title');
-        case 4: return t('transaction.shippingPopup.step4Title');
-        case 5: return t('transaction.shippingPopup.step5Title');
+        case 3: return t('transaction.shippingPopup.step4Title');
+        case 4: return t('transaction.shippingPopup.step5Title');
         default: return '';
     }
 });
@@ -172,23 +161,13 @@ const selectPackageSize = (packageSize) => {
 
 const nextStep = () => {
     if (canProceedToNext.value && currentStep.value < totalSteps.value) {
-        // If we're at step 2 and no package sizes available, skip step 3
-        if (currentStep.value === 2 && packageSizes.value.length === 0) {
-            currentStep.value = 4; // Skip to step 4 (delivery method)
-        } else {
-            currentStep.value++;
-        }
+        currentStep.value++;
     }
 };
 
 const previousStep = () => {
     if (currentStep.value > 1) {
-        // If we're at step 4 and no package sizes available, go back to step 2
-        if (currentStep.value === 4 && packageSizes.value.length === 0) {
-            currentStep.value = 2; // Skip step 3 when going back
-        } else {
-            currentStep.value--;
-        }
+        currentStep.value--;
     }
 };
 
@@ -319,26 +298,26 @@ onMounted(() => {
             <!-- Step Progress -->
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <span class="text-sm font-medium text-ex-gray4 dark:text-dark-ex-gray5">
+                    <span class="text-xs font-medium text-ex-gray4 dark:text-dark-ex-gray5">
                         {{ t('transaction.shippingPopup.step') }} {{ currentStep }} {{ t('transaction.shippingPopup.of') }} {{ totalSteps }}
                     </span>
                 </div>
                 <div class="flex gap-1">
                     <div v-for="step in totalSteps" :key="step"
-                         class="w-2 h-2 rounded-full"
+                         class="w-1.5 h-1.5 rounded-full"
                          :class="step <= currentStep ? 'bg-ex-success dark:bg-dark-ex-success' : 'bg-ex-gray2 dark:bg-dark-ex-gray2'">
                     </div>
                 </div>
             </div>
 
             <!-- Step 1: Select Country -->
-            <div v-if="currentStep === 1" class="space-y-4">
-                <div class="text-center py-4">
-                    <Icon name="Location-3" size="4xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-4" />
-                    <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
+            <div v-if="currentStep === 1" class="space-y-3">
+                <div class="text-center py-3">
+                    <Icon name="Location-3" size="3xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-3" />
+                    <h3 class="text-base font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
                         {{ t('transaction.shippingPopup.selectBuyerCountry') }}
                     </h3>
-                    <p class="text-ex-gray4 dark:text-dark-ex-gray5">
+                    <p class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">
                         {{ t('transaction.shippingPopup.selectBuyerCountryDescription') }}
                     </p>
                 </div>
@@ -354,49 +333,48 @@ onMounted(() => {
             </div>
 
             <!-- Step 2: Select Shipping Company -->
-            <div v-if="currentStep === 2" class="space-y-4">
+            <div v-if="currentStep === 2" class="space-y-3">
                 <div class="text-center">
-                    <Icon name="truck-time" size="4xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-4" />
-                    <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
+                    <Icon name="truck-time" size="3xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-3" />
+                    <h3 class="text-base font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
                         {{ t('transaction.shippingPopup.selectShippingCompany') }}
                     </h3>
-                    <p class="text-ex-gray4 dark:text-dark-ex-gray5">
+                    <p class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">
                         {{ t('transaction.shippingPopup.selectShippingCompanyDescription') }}
                     </p>
                 </div>
 
-                <div v-if="isLoading" class="flex justify-center py-8">
-                    <div class="w-8 h-8 border-4 border-ex-success dark:border-dark-ex-success border-t-transparent rounded-full animate-spin"></div>
+                <div v-if="isLoading" class="flex justify-center py-6">
+                    <div class="w-6 h-6 border-4 border-ex-success dark:border-dark-ex-success border-t-transparent rounded-full animate-spin"></div>
                 </div>
 
-                <div v-else-if="providers.length === 0" class="text-center py-8">
-                    <p class="text-ex-gray4 dark:text-dark-ex-gray5">
+                <div v-else-if="providers.length === 0" class="text-center py-6">
+                    <p class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">
                         {{ t('transaction.shippingPopup.noShippingCompanies') }}
                     </p>
                 </div>
 
-                <div v-else class="space-y-3">
+                <div v-else class="space-y-2">
                     <div v-for="provider in providers" :key="provider.id"
-                         class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border-2 transition-all"
+                         class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-3 cursor-pointer border-2 transition-all"
                          :class="{
                              'border-ex-success dark:border-dark-ex-success': selectedProvider?.id === provider.id,
                              'border-ex-gray2 dark:border-dark-ex-gray2 hover:border-ex-gray3 dark:hover:border-dark-ex-gray3': selectedProvider?.id !== provider.id
                          }"
                          @click="selectProvider(provider)"
                     >
-                        <div class="flex items-center gap-4">
-                            <div class="w-6 h-6 flex items-center justify-center"
+                        <div class="flex items-center gap-3">
+                            <div class="w-5 h-5 flex items-center justify-center"
                                 :class="selectedProvider?.id === provider.id ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray5'"
                             >
-                                <Icon name="Tick-Square" size="2xl" />
+                                <Icon name="Tick-Square" size="lg" />
                             </div>
-                            <img v-if="provider.logo_url" :src="provider.logo_url" :alt="provider.name" class="w-8 h-8 object-contain"/>
-                            <div v-else class="w-8 h-8 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded flex items-center justify-center">
-                                <Icon name="truck-time" size="xl" class="text-ex-gray4 dark:text-dark-ex-gray5" />
+                            <img v-if="provider.logo_url" :src="provider.logo_url" :alt="provider.name" class="w-6 h-6 object-contain"/>
+                            <div v-else class="w-6 h-6 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded flex items-center justify-center">
+                                <Icon name="truck-time" size="sm" class="text-ex-gray4 dark:text-dark-ex-gray5" />
                             </div>
                             <div class="flex-1">
-                                <h4 class="font-semibold text-ex-black1 dark:text-dark-ex-black1">{{ provider.name }}</h4>
-                                <!-- <p class="text-sm sm:hidden xs:hidden md:block text-ex-gray4 dark:text-dark-ex-gray5">{{ provider.description }}</p> -->
+                                <h4 class="text-sm font-semibold text-ex-black1 dark:text-dark-ex-black1">{{ provider.name }}</h4>
                             </div>
                             <div class="text-right">
                                 <div class="text-xs text-ex-gray4 dark:text-dark-ex-gray5">
@@ -406,154 +384,120 @@ onMounted(() => {
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Step 3: Select Package Size (if available) -->
-            <div v-if="currentStep === 3" class="space-y-2">
-                <div v-if="packageSizes.length === 0" class="text-center">
-                    <Icon name="box-tick" size="4xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-4" />
-                    <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
-                        {{ t('transaction.shippingPopup.noPackageSizes') }}
-                    </h3>
-                    <p class="text-ex-gray4 dark:text-dark-ex-gray5">
-                        {{ t('transaction.shippingPopup.noPackageSizesDescription') }}
-                    </p>
-                </div>
-
-                <div v-else>
+                <!-- Package Size Selection (if available) -->
+                <div v-if="selectedProvider && packageSizes.length > 0" class="space-y-2">
                     <div class="text-center">
-                        <Icon name="box-tick" size="4xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-4" />
-                        <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
+                        <!-- <Icon name="box-tick" size="2xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-2" /> -->
+                        <!-- <h4 class="text-sm font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-1">
                             {{ t('transaction.shippingPopup.selectPackageSize') }}
-                        </h3>
-                        <p class="text-ex-gray4 dark:text-dark-ex-gray5">
+                        </h4> -->
+                        <p class="text-xs text-ex-gray4 dark:text-dark-ex-gray5">
                             {{ t('transaction.shippingPopup.selectPackageSizeDescription') }}
                         </p>
                     </div>
 
-                    <div class="space-y-3">
-                        <div v-for="packageSize in packageSizes" :key="packageSize.id"
-                             class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border-2 transition-all"
-                             :class="{
-                                 'border-ex-success dark:border-dark-ex-success': selectedPackageSize?.id === packageSize.id,
-                                 'border-ex-gray2 dark:border-dark-ex-gray2 hover:border-ex-gray3 dark:hover:border-dark-ex-gray3': selectedPackageSize?.id !== packageSize.id
-                             }"
-                             @click="selectPackageSize(packageSize)"
-                        >
-                            <div class="flex items-center gap-4">
-                                <div class="w-6 h-6 flex items-center justify-center"
-                                    :class="selectedPackageSize?.id === packageSize.id ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray5'"
-                                >
-                                    <Icon name="Tick-Square" size="2xl" />
-                                </div>
-                                <div class="flex-1">
-                                    <h4 class="font-semibold text-ex-black1 dark:text-dark-ex-black1">{{ packageSize.name }}</h4>
-                                    <p class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">{{ packageSize.dimensions }}</p>
-                                </div>
-                                <div class="text-right">
-                                    <div class="text-xs text-ex-gray4 dark:text-dark-ex-gray5 mb-1">
-                                        {{ t('transaction.shippingPopup.estimatedPrice') }}
-                                    </div>
-                                    <div class="text-sm font-medium text-ex-black1 dark:text-dark-ex-black1">
-                                        {{ t('currency.euro') }}{{ packageSize.price }}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <Dropdown
+                        v-model="selectedPackageSize"
+                        :options="packageSizes.map(size => ({ value: size, label: size.name }))"
+                        :placeholder="t('transaction.shippingPopup.packageSizePlaceholder')"
+                        icon="box-tick"
+                        :required="packageSizes.length > 0"
+                    />
                 </div>
             </div>
 
-            <!-- Step 4: Select Address or Parcel Machine -->
-            <div v-if="currentStep === 4" class="space-y-4">
-                <div v-if="selectedProvider?.requires_address" class="text-center py-4">
-                    <Icon name="Location-3" size="4xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-4" />
-                    <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
+
+            <!-- Step 3: Select Address or Parcel Machine -->
+            <div v-if="currentStep === 3" class="space-y-3">
+                <div v-if="selectedProvider?.requires_address" class="text-center py-3">
+                    <Icon name="Location-3" size="3xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-3" />
+                    <h3 class="text-base font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
                         {{ t('transaction.shippingPopup.addressRequired') }}
                     </h3>
-                    <p class="text-ex-gray4 dark:text-dark-ex-gray5 mb-6">
+                    <p class="text-sm text-ex-gray4 dark:text-dark-ex-gray5 mb-4">
                         {{ t('transaction.shippingPopup.addressRequiredDescription') }}
                     </p>
 
                     <!-- Show selected address if one is selected -->
-                    <div v-if="selectedAddress" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border border-ex-success dark:border-dark-ex-success mb-4">
-                        <div class="flex items-center gap-4">
-                            <Icon name="Tick-Square" size="2xl" class="text-ex-success dark:text-dark-ex-success" />
+                    <div v-if="selectedAddress" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-3 border border-ex-success dark:border-dark-ex-success mb-3">
+                        <div class="flex items-center gap-3">
+                            <Icon name="Tick-Square" size="lg" class="text-ex-success dark:text-dark-ex-success" />
                             <div class="flex-1">
-                                <h4 class="font-semibold text-ex-black1 dark:text-dark-ex-black1">{{ selectedAddress.title }}</h4>
-                                <p class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">{{ selectedAddress.street_line }}</p>
+                                <h4 class="text-sm font-semibold text-ex-black1 dark:text-dark-ex-black1">{{ selectedAddress.title }}</h4>
+                                <p class="text-xs text-ex-gray4 dark:text-dark-ex-gray5">{{ selectedAddress.street_line }}</p>
                             </div>
                             <button @click="openAddressSelection" class="text-ex-success dark:text-dark-ex-success">
-                                <Icon name="Edit-Square-3" size="xl" />
+                                <Icon name="Edit-Square-3" size="sm" />
                             </button>
                         </div>
                     </div>
 
                     <!-- Show select address button if no address selected -->
                     <button v-else @click="openAddressSelection"
-                            class="w-full bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-4 flex items-center gap-4 border-2 border-dashed border-ex-gray3 dark:border-dark-ex-gray2 hover:border-ex-success dark:hover:border-dark-ex-success transition-all">
-                        <Icon name="Location-3" size="2xl" class="text-ex-gray4 dark:text-dark-ex-gray5" />
+                            class="w-full bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-3 flex items-center gap-3 border-2 border-dashed border-ex-gray3 dark:border-dark-ex-gray2 hover:border-ex-success dark:hover:border-dark-ex-success transition-all">
+                        <Icon name="Location-3" size="lg" class="text-ex-gray4 dark:text-dark-ex-gray5" />
                         <div class="flex-1 text-left">
-                            <div class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
+                            <div class="text-ex-black1 dark:text-dark-ex-black1 font-semibold text-sm">
                                 {{ t('transaction.shippingPopup.selectAddress') }}
                             </div>
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-xs">
                                 {{ t('transaction.shippingPopup.selectAddressDescription') }}
                             </div>
                         </div>
-                        <Icon name="Plus-Square" size="2xl" class="text-ex-success dark:text-dark-ex-success" />
+                        <Icon name="Plus-Square" size="lg" class="text-ex-success dark:text-dark-ex-success" />
                     </button>
                 </div>
 
                 <div v-else>
-                    <div class="text-center py-4">
-                        <Icon name="Location-3" size="4xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-4" />
-                        <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
+                    <div class="text-center py-3">
+                        <Icon name="Location-3" size="3xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-3" />
+                        <h3 class="text-base font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
                             {{ t('transaction.shippingPopup.selectParcelMachine') }}
                         </h3>
-                        <p class="text-ex-gray4 dark:text-dark-ex-gray5">
+                        <p class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">
                             {{ t('transaction.shippingPopup.selectParcelMachineDescription') }}
                         </p>
                     </div>
 
-                    <div v-if="selectedParcelMachine" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border border-ex-success dark:border-dark-ex-success">
-                        <div class="flex items-center gap-4">
-                            <Icon name="Tick-Square" size="2xl" class="text-ex-success dark:text-dark-ex-success" />
+                    <div v-if="selectedParcelMachine" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-3 border border-ex-success dark:border-dark-ex-success">
+                        <div class="flex items-center gap-3">
+                            <Icon name="Tick-Square" size="lg" class="text-ex-success dark:text-dark-ex-success" />
                             <div class="flex-1">
-                                <h4 class="font-semibold text-ex-black1 dark:text-dark-ex-black1">{{ selectedParcelMachine.name }}</h4>
-                                <p class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">{{ selectedParcelMachine.address }}</p>
+                                <h4 class="text-sm font-semibold text-ex-black1 dark:text-dark-ex-black1">{{ selectedParcelMachine.name }}</h4>
+                                <p class="text-xs text-ex-gray4 dark:text-dark-ex-gray5">{{ selectedParcelMachine.address }}</p>
                                 <p class="text-xs text-ex-gray5 dark:text-dark-ex-gray5">{{ selectedParcelMachine.city }}</p>
                             </div>
                             <button @click="openParcelMachinePopup" class="text-ex-success dark:text-dark-ex-success">
-                                <Icon name="Edit-Square-3" size="xl" />
+                                <Icon name="Edit-Square-3" size="sm" />
                             </button>
                         </div>
                     </div>
 
                     <button v-else @click="openParcelMachinePopup"
-                            class="w-full bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-4 flex items-center gap-4 border-2 border-dashed border-ex-gray3 dark:border-dark-ex-gray2 hover:border-ex-success dark:hover:border-dark-ex-success transition-all">
-                        <Icon name="Location-3" size="2xl" class="text-ex-gray4 dark:text-dark-ex-gray5" />
+                            class="w-full bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-3 flex items-center gap-3 border-2 border-dashed border-ex-gray3 dark:border-dark-ex-gray2 hover:border-ex-success dark:hover:border-dark-ex-success transition-all">
+                        <Icon name="Location-3" size="lg" class="text-ex-gray4 dark:text-dark-ex-gray5" />
                         <div class="flex-1 text-left">
-                            <div class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
+                            <div class="text-ex-black1 dark:text-dark-ex-black1 font-semibold text-sm">
                                 {{ t('transaction.shippingPopup.selectParcelMachine') }}
                             </div>
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-xs">
                                 {{ t('transaction.shippingPopup.selectParcelMachineDescription') }}
                             </div>
                         </div>
-                        <Icon name="Plus-Square" size="2xl" class="text-ex-success dark:text-dark-ex-success" />
+                        <Icon name="Plus-Square" size="lg" class="text-ex-success dark:text-dark-ex-success" />
                     </button>
                 </div>
             </div>
 
-            <!-- Step 5: Enter Manual Shipping Cost -->
-            <div v-if="currentStep === 5" class="space-y-4">
+            <!-- Step 4: Enter Manual Shipping Cost -->
+            <div v-if="currentStep === 4" class="space-y-3">
                 <div class="text-center">
-                    <Icon name="money" size="4xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-4" />
-                    <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
+                    <Icon name="money" size="3xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-3" />
+                    <h3 class="text-base font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
                         {{ t('transaction.shippingPopup.enterShippingCost') }}
                     </h3>
-                    <p class="text-ex-gray4 dark:text-dark-ex-gray5">
+                    <p class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">
                         {{ t('transaction.shippingPopup.enterShippingCostDescription') }}
                     </p>
                 </div>
@@ -561,8 +505,8 @@ onMounted(() => {
                 <!-- Optional shipping cost text -->
                 <div v-if="!isShippingFeeRequired" class="bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-3 border border-ex-gray3 dark:border-dark-ex-gray2">
                     <div class="flex items-center gap-2">
-                        <Icon name="info-circle" size="lg" class="text-ex-gray4 dark:text-dark-ex-gray5" />
-                        <p class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">
+                        <Icon name="info-circle" size="sm" class="text-ex-gray4 dark:text-dark-ex-gray5" />
+                        <p class="text-xs text-ex-gray4 dark:text-dark-ex-gray5">
                             {{ t('transaction.shippingPopup.shippingCostOptional') }}
                         </p>
                     </div>
@@ -576,20 +520,20 @@ onMounted(() => {
                 />
 
                 <!-- Payer Selection -->
-                <div class="space-y-3">
-                    <h4 class="font-semibold text-ex-black1 dark:text-dark-ex-black1">
+                <div class="space-y-2">
+                    <h4 class="text-sm font-semibold text-ex-black1 dark:text-dark-ex-black1">
                         {{ t('transaction.shippingPopup.whoPaysShipping') }}
                     </h4>
-                    <div class="flex gap-4 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-1">
+                    <div class="flex gap-3 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-1">
                         <button
-                            class="flex-1 py-3 rounded-xl text-center font-medium transition-all"
+                            class="flex-1 py-2 rounded-xl text-center font-medium transition-all text-sm"
                             :class="payer === 'buyer' ? 'bg-ex-black1 dark:bg-dark-ex-success text-white' : 'text-ex-gray4 dark:text-dark-ex-gray5'"
                             @click="payer = 'buyer'"
                         >
                             {{ buyerButtonText }}
                         </button>
                         <button
-                            class="flex-1 py-3 rounded-xl text-center font-medium transition-all"
+                            class="flex-1 py-2 rounded-xl text-center font-medium transition-all text-sm"
                             :class="payer === 'seller' ? 'bg-ex-black1 dark:bg-dark-ex-success text-white' : 'text-ex-gray4 dark:text-dark-ex-gray5'"
                             @click="payer = 'seller'"
                         >
@@ -599,11 +543,11 @@ onMounted(() => {
                 </div>
 
                 <!-- Time to Post Selection -->
-                <div class="space-y-3">
-                    <h4 class="font-semibold text-ex-black1 dark:text-dark-ex-black1">
+                <div class="space-y-2">
+                    <h4 class="text-sm font-semibold text-ex-black1 dark:text-dark-ex-black1">
                         {{ t('transaction.shippingPopup.shippingDeliveryTime') }}
                     </h4>
-                    <div class="flex gap-3">
+                    <div class="flex gap-2">
                         <div class="flex-1">
                             <Dropdown
                                 v-model="timeToPostUnit"
@@ -631,31 +575,31 @@ onMounted(() => {
             </div>
 
             <!-- Navigation Buttons -->
-            <div class="flex gap-4">
+            <div class="flex gap-3">
                 <button
                     v-if="currentStep > 1"
                     @click="previousStep"
-                    class="flex-1 bg-ex-gray2 dark:bg-dark-ex-gray1 text-ex-black1 dark:text-dark-ex-black1 font-bold rounded-xl py-4 flex items-center justify-center gap-2"
+                    class="flex-1 bg-ex-gray2 dark:bg-dark-ex-gray1 text-ex-black1 dark:text-dark-ex-black1 font-bold rounded-xl py-3 flex items-center justify-center gap-2 text-sm"
                 >
-                    <Icon name="arrow-left" size="xl" />
+                    <Icon name="arrow-left" size="sm" />
                     {{ t('transaction.shippingPopup.previous') }}
                 </button>
 
                 <button
                     v-if="currentStep < totalSteps"
                     @click="nextStep"
-                    class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-bold rounded-xl py-4 flex items-center justify-center gap-2"
+                    class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-bold rounded-xl py-3 flex items-center justify-center gap-2 text-sm"
                     :disabled="!canProceedToNext"
                     :class="{ 'opacity-50 cursor-not-allowed': !canProceedToNext }"
                 >
                     {{ t('transaction.shippingPopup.next') }}
-                    <Icon name="arrow-right-1" size="xl" />
+                    <Icon name="arrow-right-1" size="sm" />
                 </button>
 
                 <button
                     v-if="currentStep === totalSteps"
                     @click="save"
-                    class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-bold rounded-xl py-4 flex items-center justify-center gap-2"
+                    class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-bold rounded-xl py-3 flex items-center justify-center gap-2 text-sm"
                     :disabled="!canProceedToNext"
                     :class="{ 'opacity-50 cursor-not-allowed': !canProceedToNext }"
                 >
