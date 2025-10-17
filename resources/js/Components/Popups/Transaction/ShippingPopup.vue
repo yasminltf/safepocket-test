@@ -104,15 +104,6 @@ const canProceedToNext = computed(() => {
             result = false;
     }
 
-    // Debug logging
-    if (currentStep.value === 3) {
-        console.log('Step 3 validation:', {
-            hasPackageSizes: packageSizes.value.length > 0,
-            packageSizesLength: packageSizes.value.length,
-            selectedPackageSize: selectedPackageSize.value,
-            result: result
-        });
-    }
 
     return result;
 });
@@ -142,14 +133,6 @@ const fetchShippingCompanies = async () => {
             params: { country_id: selectedCountry.value }
         });
         providers.value = response.data.shipping_companies || [];
-        console.log('Shipping companies received:', providers.value);
-        providers.value.forEach(provider => {
-            console.log(`Provider ${provider.name}:`, {
-                logo_url: provider.logo_url,
-                image: provider.image,
-                hasLogoUrl: !!provider.logo_url
-            });
-        });
     } catch (error) {
         console.error('Error fetching shipping companies:', error);
         ToastService.error('Failed to load shipping companies');
@@ -332,9 +315,9 @@ onMounted(() => {
         :subtitle="stepTitle"
         @update:show="$emit('close')"
     >
-        <div class="space-y-6">
+        <div class="space-y-2">
             <!-- Step Progress -->
-            <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <span class="text-sm font-medium text-ex-gray4 dark:text-dark-ex-gray5">
                         {{ t('transaction.shippingPopup.step') }} {{ currentStep }} {{ t('transaction.shippingPopup.of') }} {{ totalSteps }}
@@ -372,7 +355,7 @@ onMounted(() => {
 
             <!-- Step 2: Select Shipping Company -->
             <div v-if="currentStep === 2" class="space-y-4">
-                <div class="text-center py-4">
+                <div class="text-center">
                     <Icon name="truck-time" size="4xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-4" />
                     <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
                         {{ t('transaction.shippingPopup.selectShippingCompany') }}
@@ -407,7 +390,7 @@ onMounted(() => {
                             >
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
-                            <img v-if="provider.logo_url" :src="provider.logo_url" :alt="provider.name" class="w-8 h-8 object-contain" @error="console.log('Logo failed to load:', provider.logo_url)" />
+                            <img v-if="provider.logo_url" :src="provider.logo_url" :alt="provider.name" class="w-8 h-8 object-contain"/>
                             <div v-else class="w-8 h-8 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded flex items-center justify-center">
                                 <Icon name="truck-time" size="xl" class="text-ex-gray4 dark:text-dark-ex-gray5" />
                             </div>
@@ -426,8 +409,8 @@ onMounted(() => {
             </div>
 
             <!-- Step 3: Select Package Size (if available) -->
-            <div v-if="currentStep === 3" class="space-y-4">
-                <div v-if="packageSizes.length === 0" class="text-center py-4">
+            <div v-if="currentStep === 3" class="space-y-2">
+                <div v-if="packageSizes.length === 0" class="text-center">
                     <Icon name="box-tick" size="4xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-4" />
                     <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
                         {{ t('transaction.shippingPopup.noPackageSizes') }}
@@ -438,7 +421,7 @@ onMounted(() => {
                 </div>
 
                 <div v-else>
-                    <div class="text-center py-4">
+                    <div class="text-center">
                         <Icon name="box-tick" size="4xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-4" />
                         <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
                             {{ t('transaction.shippingPopup.selectPackageSize') }}
@@ -565,7 +548,7 @@ onMounted(() => {
 
             <!-- Step 5: Enter Manual Shipping Cost -->
             <div v-if="currentStep === 5" class="space-y-4">
-                <div class="text-center py-4">
+                <div class="text-center">
                     <Icon name="money" size="4xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-4" />
                     <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
                         {{ t('transaction.shippingPopup.enterShippingCost') }}
@@ -648,7 +631,7 @@ onMounted(() => {
             </div>
 
             <!-- Navigation Buttons -->
-            <div class="flex gap-4 pt-6">
+            <div class="flex gap-4">
                 <button
                     v-if="currentStep > 1"
                     @click="previousStep"

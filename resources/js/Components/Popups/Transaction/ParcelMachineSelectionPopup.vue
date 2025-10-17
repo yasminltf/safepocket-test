@@ -205,7 +205,7 @@ onMounted(() => {
             </div>
 
             <!-- Parcel Machines List -->
-            <div v-else class="space-y-4 max-h-96 overflow-y-auto">
+            <div v-else class="space-y-2 max-h-96 overflow-y-auto">
                 <div v-for="(machines, city) in groupedFilteredMachines" :key="city" class="space-y-3">
                     <!-- City Header -->
                     <div class="sticky top-0 bg-ex-gray1 dark:bg-dark-ex-white py-2">
@@ -249,12 +249,16 @@ onMounted(() => {
         </div>
 
         <!-- Action Button -->
-        <button
-            @click="save"
-            class="w-full bg-ex-success dark:bg-dark-ex-success text-white font-bold rounded-2xl py-4 mt-8 flex items-center justify-center text-lg"
-            :disabled="!selectedParcelMachine || isLoading"
-        >
-            {{ t('transaction.parcelMachinePopup.select') }}
-        </button>
+        <div class="mt-2 absolute bottom-0 left-0 right-0">
+            <div class="flex items-center justify-center p-2">
+                <button
+                @click="save"
+                class="w-full bg-ex-success dark:bg-dark-ex-success text-white font-bold rounded-2xl py-4 flex items-center justify-center text-lg"
+                :disabled="!selectedParcelMachine || isLoading"
+            >
+                {{ t('transaction.parcelMachinePopup.select') }}
+            </button>
+            </div>
+        </div>
     </BaseModal>
 </template>
