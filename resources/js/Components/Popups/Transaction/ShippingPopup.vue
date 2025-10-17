@@ -396,7 +396,7 @@ onMounted(() => {
                             </div>
                             <div class="flex-1">
                                 <h4 class="font-semibold text-ex-black1 dark:text-dark-ex-black1">{{ provider.name }}</h4>
-                                <p class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">{{ provider.description }}</p>
+                                <!-- <p class="text-sm sm:hidden xs:hidden md:block text-ex-gray4 dark:text-dark-ex-gray5">{{ provider.description }}</p> -->
                             </div>
                             <div class="text-right">
                                 <div class="text-xs text-ex-gray4 dark:text-dark-ex-gray5">
