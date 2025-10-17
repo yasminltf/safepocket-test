@@ -22,6 +22,10 @@ use App\Models\WalletTransaction;
 use App\Services\CommissionService;
 use App\Traits\NotificationService;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
+use App\Mail\TransactionReceiptMail;
+use App\Models\TransactionReceipt;
+use App\Services\TransactionHistoryService;
 
 class TransactionInvoiceResource extends Resource
 {
@@ -239,7 +243,7 @@ class TransactionInvoiceResource extends Resource
 
                                         $buyerBalanceBefore = $transaction->buyer->balance ?? 0;
                                         $buyerBalanceAfter = $buyerBalanceBefore + $record->amount;
-                                        WalletTransaction::create([
+                                        $walletTransaction = WalletTransaction::create([
                                             'user_id' => $transaction->buyer_id,
                                             'type' => 'transaction_payment',
                                             'amount' => $record->amount,
@@ -256,9 +260,99 @@ class TransactionInvoiceResource extends Resource
                                             ]
                                         ]);
 
+                                        // Generate transaction receipt for invoice payment
+                                        $receipt = TransactionReceipt::create([
+                                            'user_id' => $transaction->buyer_id,
+                                            'transaction_id' => $transaction->id,
+                                            'wallet_transaction_id' => $walletTransaction->id,
+                                            'amount' => $record->amount,
+                                            'receipt_number' => TransactionReceipt::generateReceiptNumber(),
+                                            'payment_method' => 'invoice',
+                                            'generated_at' => now(),
+                                            'sent_at' => now(),
+                                            'metadata' => [
+                                                'invoice_id' => $record->id,
+                                                'buyer_name' => $transaction->buyer->name(),
+                                                'seller_name' => $transaction->seller->name(),
+                                                'product_title' => $transaction->product->title ?? 'Service',
+                                                'payment_method' => 'invoice',
+                                            ]
+                                        ]);
+
+                                        // Send receipt email to buyer
+                                        try {
+                                            Mail::to($transaction->buyer->email)->send(new TransactionReceiptMail($receipt));
+                                        } catch (\Exception $e) {
+                                            Log::error('Failed to send transaction receipt email for invoice payment', [
+                                                'user_id' => $transaction->buyer_id,
+                                                'receipt_number' => $receipt->receipt_number,
+                                                'invoice_id' => $record->id,
+                                                'error' => $e->getMessage()
+                                            ]);
+                                        }
+
+                                        // Calculate payment breakdown for seller notification
+                                        $paymentBreakdown = CommissionService::calculatePaymentBreakdown($transaction, $transaction->buyer);
+
+                                        // Send payment notification email to seller
+                                        try {
+                                            Mail::to($transaction->seller->email)->send(new \App\Mail\SellerPaymentNotificationMail(
+                                                $transaction,
+                                                $transaction->buyer,
+                                                $transaction->seller,
+                                                $paymentBreakdown
+                                            ));
+                                        } catch (\Exception $e) {
+                                            Log::error('Failed to send seller payment notification email for invoice payment', [
+                                                'seller_id' => $transaction->seller->id,
+                                                'transaction_id' => $transaction->id,
+                                                'invoice_id' => $record->id,
+                                                'error' => $e->getMessage()
+                                            ]);
+                                        }
+
                                         // Create invoice approved notification to Buyer
                                         $notificationService->createTransactionInvoiceApprovedNotificationForBuyer($transaction, $record->amount);
                                         $notificationService->createTransactionInvoiceApprovedNotificationForSeller($transaction, $record->amount);
+
+                                        // Record payment completion in history
+                                        TransactionHistoryService::recordPaymentCompleted($transaction, $transaction->buyer, null);
+
+                                        // Record discount code usage if a discount was applied
+                                        if (isset($paymentBreakdown['currentUserDiscount']) &&
+                                        $paymentBreakdown['currentUserDiscount']['type'] === 'code' &&
+                                        $paymentBreakdown['currentUserDiscount']['discount_code']) {
+
+                                            $discountCode = $paymentBreakdown['currentUserDiscount']['discount_code'];
+                                            $originalCommission = $paymentBreakdown['originalBuyerCommission'];
+                                            $finalCommission = $paymentBreakdown['buyerCommission'];
+                                            $discountAmount = $originalCommission - $finalCommission;
+
+                                            // Create discount code usage record
+                                            \App\Models\DiscountCodeUsage::create([
+                                                'discount_code_id' => $discountCode['id'],
+                                                'user_id' => $transaction->buyer->id,
+                                                'transaction_id' => $transaction->id,
+                                                'discount_amount' => $discountAmount,
+                                                'original_amount' => $originalCommission,
+                                                'final_amount' => $finalCommission,
+                                                'used_at' => now(),
+                                                'metadata' => [
+                                                    'payment_breakdown' => $paymentBreakdown,
+                                                    'discount_code_details' => $discountCode,
+                                                    'transaction_reference' => $transaction->reference_code
+                                                ]
+                                            ]);
+
+                                            // Increment usage count for count-based discount codes
+                                            if ($discountCode['type'] === 'count_based') {
+                                                $discountCodeModel = \App\Models\DiscountCode::find($discountCode['id']);
+                                                if ($discountCodeModel) {
+                                                    $discountCodeModel->increment('current_usage_count');
+                                                }
+                                            }
+                                        }
+
                                         Notification::make()
                                             ->title('Payment Confirmed')
                                             ->body('Invoice has been marked as paid and transaction status updated to "waiting for shipping".')
