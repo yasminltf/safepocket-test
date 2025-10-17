@@ -135,36 +135,39 @@ const handleNext = async () => {
 <template>
     <AppLayout :hideBottomNav="true">
         <ProfileLayout :title="$t('wallet.deposit.title')" backRoute="wallet.index">
-            <div class="p-2 space-y-2 pb-24">
-                <!-- Deposit Amount Section -->
-                <div class="bg-white dark:bg-dark-ex-white rounded-2xl p-6 space-y-4">
-                    <div class="flex items-center space-x-4">
-                        <div class="text-ex-gray5 dark:text-ex-gray0">
-                            <Icon :name="depositAmount ? 'money' : 'Edit-Square-3'" size="2xl" />
+            <!-- Main Content Area -->
+            <div class="flex flex-col h-screen max-h-screen">
+                <!-- Scrollable Content -->
+                <div class="flex-1 overflow-y-auto p-2 space-y-2 pb-20">
+                    <!-- Deposit Amount Section -->
+                    <div class="bg-white dark:bg-dark-ex-white rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center space-x-3">
+                            <div class="text-ex-gray5 dark:text-ex-gray0">
+                                <Icon :name="depositAmount ? 'money' : 'Edit-Square-3'" size="xl" />
+                            </div>
+                            <div>
+                                <h2 class="text-ex-black1 dark:text-ex-white text-base font-medium">{{ $t('wallet.deposit.amount') }}</h2>
+                                <p class="text-ex-gray5 dark:text-ex-gray5 text-xs">{{ $t('wallet.deposit.amountDescription') }}</p>
+                            </div>
                         </div>
-                        <div>
-                            <h2 class="text-ex-black1 dark:text-ex-white text-lg font-medium">{{ $t('wallet.deposit.amount') }}</h2>
-                            <p class="text-ex-gray5 dark:text-ex-gray5 text-sm">{{ $t('wallet.deposit.amountDescription') }}</p>
-                        </div>
+                        <textInput
+                            v-model="depositAmount"
+                            type="text"
+                            icon="euro"
+                            :label="$t('wallet.deposit.amount')"
+                            :placeholder="$t('wallet.deposit.amount')"
+                            class="text-base"
+                        />
                     </div>
-                    <textInput
-                        v-model="depositAmount"
-                        type="text"
-                        icon="euro"
-                        :label="$t('wallet.deposit.amount')"
-                        :placeholder="$t('wallet.deposit.amount')"
-                        class="text-lg"
-                    />
-                </div>
 
-                <!-- Payment Method Section -->
-                <div class="bg-white dark:bg-dark-ex-white rounded-2xl p-6 space-y-4">
-                    <h2 class="text-ex-black1 dark:text-ex-white text-lg font-medium">{{ $t('wallet.deposit.paymentMethod') }}</h2>
-                    <div class="space-y-4">
-                        <div
-                            v-for="method in paymentMethods"
-                            :key="method.id"
-                            class="flex items-center justify-between p-4 rounded-xl border border-ex-gray2 dark:border-ex-black2 transition-all duration-200"
+                    <!-- Payment Method Section -->
+                    <div class="bg-white dark:bg-dark-ex-white rounded-2xl p-4 space-y-3">
+                        <h2 class="text-ex-black1 dark:text-ex-white text-base font-medium">{{ $t('wallet.deposit.paymentMethod') }}</h2>
+                        <div class="space-y-3">
+                            <div
+                                v-for="method in paymentMethods"
+                                :key="method.id"
+                                class="flex items-center justify-between p-3 rounded-xl border border-ex-gray2 dark:border-ex-black2 transition-all duration-200"
                             :class="{
                                 'border-ex-success dark:border-dark-ex-success': selectedPaymentMethod === method.id && !method.disabled,
                                 'bg-white dark:bg-dark-ex-white hover:bg-ex-gray1 dark:hover:bg-dark-ex-gray1 cursor-pointer': !method.disabled,
@@ -172,83 +175,75 @@ const handleNext = async () => {
                             }"
                             @click="!method.disabled && (selectedPaymentMethod = method.id)"
                         >
-                            <div class="flex items-center space-x-4 flex-1">
+                            <div class="flex items-center space-x-3 flex-1">
                                 <div :class="{
                                     'text-ex-gray5 dark:text-ex-gray0': selectedPaymentMethod !== method.id && !method.disabled,
                                     'text-ex-success dark:text-dark-ex-success': selectedPaymentMethod === method.id && !method.disabled && !method.comingSoon,
                                     'text-ex-warning dark:text-dark-ex-warning': selectedPaymentMethod === method.id && method.comingSoon,
                                     'text-ex-gray4 dark:text-dark-ex-gray4': method.disabled
                                 }">
-                                    <Icon :name="method.icon" size="2xl" />
+                                    <Icon :name="method.icon" size="xl" />
                                 </div>
                                 <div class="flex flex-col flex-1">
                                     <span :class="{
                                         'text-ex-black1 dark:text-ex-white': !method.disabled,
                                         'text-ex-gray4 dark:text-dark-ex-gray4': method.disabled
-                                    }">{{ $t(method.name) }}</span>
-                                    <span v-if="method.comingSoon" class="text-ex-warning dark:text-dark-ex-warning text-sm">{{ $t('wallet.deposit.comingSoon') }}</span>
-                                    <span v-else class="text-ex-warning dark:text-dark-ex-warning text-sm">{{ $t(method.subtitle) }}</span>
+                                    }" class="text-sm">{{ $t(method.name) }}</span>
+                                    <span v-if="method.comingSoon" class="text-ex-warning dark:text-dark-ex-warning text-xs">{{ $t('wallet.deposit.comingSoon') }}</span>
+                                    <span v-else class="text-ex-warning dark:text-dark-ex-warning text-xs">{{ $t(method.subtitle) }}</span>
                                     
-                                    <!-- Fee display for mobile only -->
-                                    <div class="flex items-center space-x-2 mt-2 md:hidden">
-                                        <span class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm">{{ $t('wallet.deposit.fee') }}</span>
-                                        <span v-if="Number(method.feeBefore) !== 0" class="text-ex-gray5 dark:text-dark-ex-gray5 line-through text-sm">{{ $t('currency.euro') }}{{ method.feeBefore }}</span>
-                                        <span class="text-sm" :class="{
+                                    <!-- Fee display -->
+                                    <div class="flex items-center space-x-2 mt-1">
+                                        <span class="text-ex-gray5 dark:text-dark-ex-gray5 text-xs">{{ $t('wallet.deposit.fee') }}</span>
+                                        <span v-if="Number(method.feeBefore) !== 0" class="text-ex-gray5 dark:text-dark-ex-gray5 line-through text-xs">{{ $t('currency.euro') }}{{ method.feeBefore }}</span>
+                                        <span class="text-xs" :class="{
                                             'text-ex-gray5 dark:text-dark-ex-black3': !method.disabled,
                                             'text-ex-gray4 dark:text-dark-ex-gray4': method.disabled
                                         }">{{ $t('currency.euro') }}{{ method.feeAfter }}</span>
                                     </div>
                                 </div>
                             </div>
-                            <div class="flex items-center space-x-2">
-                                <!-- Fee display for desktop only -->
-                                <div class="hidden md:flex items-center space-x-2 mr-2">
-                                    <span class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm">{{ $t('wallet.deposit.fee') }}</span>
-                                    <span v-if="Number(method.feeBefore) !== 0" class="text-ex-gray5 dark:text-dark-ex-gray5 line-through">{{ $t('currency.euro') }}{{ method.feeBefore }}</span>
-                                    <span :class="{
-                                        'text-ex-gray5 dark:text-dark-ex-black3': !method.disabled,
-                                        'text-ex-gray4 dark:text-dark-ex-gray4': method.disabled
-                                    }">{{ $t('currency.euro') }}{{ method.feeAfter }}</span>
-                                </div>
-                                <div
-                                    class="w-6 h-6 rounded-full border-2 flex items-center justify-center"
-                                    :class="{
-                                        'border-ex-success dark:border-dark-ex-success': selectedPaymentMethod === method.id && !method.disabled,
-                                        'border-ex-warning dark:border-dark-ex-warning': selectedPaymentMethod === method.id && method.comingSoon,
-                                        'border-ex-gray2 dark:border-ex-black2': selectedPaymentMethod !== method.id || method.disabled,
-                                        'border-ex-gray4 dark:border-dark-ex-gray4': method.disabled
-                                    }"
-                                >
+                                <div class="flex items-center">
                                     <div
-                                        v-if="selectedPaymentMethod === method.id && !method.disabled && !method.comingSoon"
-                                        class="w-3 h-3 rounded-full bg-ex-success dark:bg-dark-ex-success"
-                                    ></div>
-                                    <div
-                                        v-if="selectedPaymentMethod === method.id && method.comingSoon"
-                                        class="w-3 h-3 rounded-full bg-ex-warning dark:bg-dark-ex-warning"
-                                    ></div>
+                                        class="w-5 h-5 rounded-full border-2 flex items-center justify-center"
+                                        :class="{
+                                            'border-ex-success dark:border-dark-ex-success': selectedPaymentMethod === method.id && !method.disabled,
+                                            'border-ex-warning dark:border-dark-ex-warning': selectedPaymentMethod === method.id && method.comingSoon,
+                                            'border-ex-gray2 dark:border-ex-black2': selectedPaymentMethod !== method.id || method.disabled,
+                                            'border-ex-gray4 dark:border-dark-ex-gray4': method.disabled
+                                        }"
+                                    >
+                                        <div
+                                            v-if="selectedPaymentMethod === method.id && !method.disabled && !method.comingSoon"
+                                            class="w-2.5 h-2.5 rounded-full bg-ex-success dark:bg-dark-ex-success"
+                                        ></div>
+                                        <div
+                                            v-if="selectedPaymentMethod === method.id && method.comingSoon"
+                                            class="w-2.5 h-2.5 rounded-full bg-ex-warning dark:bg-dark-ex-warning"
+                                        ></div>
+                                    </div>
                                 </div>
-                            </div>
                         </div>
                     </div>
                 </div>
+                </div>
 
                 <!-- Fixed Bottom Button -->
-            <div class="p-2 bg-white dark:bg-dark-ex-white rounded-2xl">
-                <button
-                    @click="handleNext"
-                    class="w-full py-4 rounded-xl font-medium text-lg transition-all duration-200 flex items-center justify-center"
-                    :class="{
-                        'bg-ex-success dark:bg-dark-ex-success text-white': depositAmount && selectedPaymentMethod && !isLoading && !paymentMethods.find(m => m.id === selectedPaymentMethod)?.comingSoon,
-                        'bg-ex-warning dark:bg-dark-ex-warning text-white': depositAmount && selectedPaymentMethod && !isLoading && paymentMethods.find(m => m.id === selectedPaymentMethod)?.comingSoon,
-                        'bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray5 dark:text-ex-gray0': !depositAmount || !selectedPaymentMethod || isLoading
-                    }"
-                    :disabled="!depositAmount || !selectedPaymentMethod || isLoading"
-                >
-                    <div v-if="isLoading" class="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full mr-2"></div>
-                    {{ isLoading ? t('common.loading') : buttonText }}
-                </button>
-            </div>
+                <div class="fixed bottom-0 left-0 right-0 p-2 bg-white dark:bg-dark-ex-white border-t border-ex-gray2 dark:border-ex-black2">
+                    <button
+                        @click="handleNext"
+                        class="w-full py-3 rounded-xl font-medium text-base transition-all duration-200 flex items-center justify-center"
+                        :class="{
+                            'bg-ex-success dark:bg-dark-ex-success text-white': depositAmount && selectedPaymentMethod && !isLoading && !paymentMethods.find(m => m.id === selectedPaymentMethod)?.comingSoon,
+                            'bg-ex-warning dark:bg-dark-ex-warning text-white': depositAmount && selectedPaymentMethod && !isLoading && paymentMethods.find(m => m.id === selectedPaymentMethod)?.comingSoon,
+                            'bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray5 dark:text-ex-gray0': !depositAmount || !selectedPaymentMethod || isLoading
+                        }"
+                        :disabled="!depositAmount || !selectedPaymentMethod || isLoading"
+                    >
+                        <div v-if="isLoading" class="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></div>
+                        {{ isLoading ? t('common.loading') : buttonText }}
+                    </button>
+                </div>
             </div>
 
 
