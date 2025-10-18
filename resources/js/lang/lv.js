@@ -2506,6 +2506,28 @@ export default {
                 title: "Atbalsta centrs",
                 description: "Iegūstiet pieeju klientu atbalstam, lai saņemtu palīdzību ar savu kontu, darījumiem vai jebkuriem jautājumiem par SafePocket."
             }
+        },
+        chatConversation: {
+            chatHeader: {
+                title: "Čata galvene",
+                description: "Skatiet otras puses informāciju, ieskaitot vārdu, lomu (pircējs/pārdevējs) un tālruņa numuru. Izmantojiet izvēlnes pogu, lai piekļūtu papildu opcijām, piemēram, problēmu ziņošanai vai strīdu atvēršanai."
+            },
+            productInfo: {
+                title: "Produkta informācija",
+                description: "Skatiet produkta detaļas un cenu šim darījumam. Noklikšķiniet uz produkta nosaukuma, lai skatītu pilnu darījuma informāciju, vai noklikšķiniet uz rediģēšanas ikonas, lai modificētu darījumu."
+            },
+            chatMessages: {
+                title: "Čata ziņojumi",
+                description: "Skatiet savu sarunu vēsturi ar otru pusi. Ziņojumi tiek rādīti reāllaikā, un jūs varat redzēt sistēmas ziņojumus par darījuma atjauninājumiem."
+            },
+            progressSteps: {
+                title: "Darījuma progress",
+                description: "Sekojiet savam darījuma progresam caur šiem soļiem: Apstiprināšana, Maksājums, Nosūtīšana un Saņemšana. Noklikšķiniet uz aktīvajiem soļiem, lai veiktu nepieciešamās darbības."
+            },
+            messageInput: {
+                title: "Ziņojuma ievade",
+                description: "Ierakstiet savus ziņojumus šeit un nospiediet Enter, lai nosūtītu. Izmantojiet pielikuma pogu, lai nosūtītu failus, attēlus vai dokumentus otrai pusei."
+            }
         }
     },
     discountCodes: {

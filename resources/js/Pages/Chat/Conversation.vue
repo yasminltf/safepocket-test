@@ -16,6 +16,7 @@ import WaitForShippingPopup from '@/Components/Chat/Popups/WaitForShippingPopup.
 import CloseTransactionPopup from '@/Components/Chat/Popups/CloseTransactionPopup.vue';
 import FileUploadModal from '@/Components/Modals/FileUploadModal.vue';
 import OpenDisputeModal from '@/Components/Modals/OpenDisputeModal.vue';
+import OnboardingTour from '@/Components/OnboardingTour.vue';
 import { useI18n } from 'vue-i18n';
 import ChatOptionsTooltip from "@/Components/Chat/ChatOptionsTooltip.vue";
 import axios from 'axios';
@@ -889,6 +890,35 @@ const getSystemMessageTitle = (message) => {
     
     return 'System Message';
 };
+
+// Tour steps for Chat Conversation page
+const chatConversationTourSteps = [
+    {
+        key: 'chatHeader',
+        selector: '.chat-header',
+        position: 'bottom'
+    },
+    {
+        key: 'productInfo',
+        selector: '.product-info',
+        position: 'bottom'
+    },
+    {
+        key: 'chatMessages',
+        selector: '.chat-messages',
+        position: 'top'
+    },
+    {
+        key: 'progressSteps',
+        selector: '.progress-steps',
+        position: 'top'
+    },
+    {
+        key: 'messageInput',
+        selector: '.message-input',
+        position: 'top'
+    }
+];
 </script>
 
 <template>
@@ -897,7 +927,7 @@ const getSystemMessageTitle = (message) => {
             <!-- Wrapper for entire content -->
             <div class="flex flex-col h-screen bg-ex-black dark:bg-dark-ex-white">
                 <!-- Header -->
-                <div class="dark:bg-dark-ex-white bg-ex-black flex items-center justify-between mt-12 px-6 pb-4 pt-4 border-b dark:border-dark-ex-gray2 border-ex-black1">
+                <div class="chat-header dark:bg-dark-ex-white bg-ex-black flex items-center justify-between mt-12 px-6 pb-4 pt-4 border-b dark:border-dark-ex-gray2 border-ex-black1">
                     <div class="flex items-center">
                         <Link :href="route('chat.index')" class="mr-4">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5">
@@ -931,7 +961,7 @@ const getSystemMessageTitle = (message) => {
                 </div>
 
                 <!-- Product Info -->
-                <div class="bg-ex-black dark:bg-dark-ex-white px-6 py-2">
+                <div class="product-info bg-ex-black dark:bg-dark-ex-white px-6 py-2">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3 cursor-pointer" @click="navigateToTransactionDetails">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5">
@@ -951,7 +981,7 @@ const getSystemMessageTitle = (message) => {
                 </div>
 
                 <!-- Chat Messages Area -->
-                <div ref="messagesContainer" class="flex-1 overflow-y-auto px-6 py-4 bg-ex-gray1 dark:bg-dark-ex-gray1">
+                <div ref="messagesContainer" class="chat-messages flex-1 overflow-y-auto px-6 py-4 bg-ex-gray1 dark:bg-dark-ex-gray1">
                     <template v-for="message in currentMessages" :key="message.id">
                         <!-- System Message -->
                         <SystemMessage
@@ -1142,7 +1172,7 @@ const getSystemMessageTitle = (message) => {
                 <!-- Fixed Bottom Sections -->
                 <div class="bg-ex-black dark:bg-dark-ex-gray1 mt-auto">
                     <!-- Progress Steps -->
-                    <div class="px-6 py-4 border-t dark:border-dark-ex-gray2 border-ex-black">
+                    <div class="progress-steps px-6 py-4 border-t dark:border-dark-ex-gray2 border-ex-black">
                         <div class="overflow-x-auto scrollbar-hide">
                             <div class="flex items-center min-w-max gap-2">
                                 <template v-for="(step, index) in steps" :key="index">
@@ -1202,7 +1232,7 @@ const getSystemMessageTitle = (message) => {
                     </div>
 
                     <!-- Message Input -->
-                    <div class="px-6 py-4 border-t dark:border-dark-ex-gray2 border-ex-black">
+                    <div class="message-input px-6 py-4 border-t dark:border-dark-ex-gray2 border-ex-black">
                         <div class="flex items-center gap-4">
                             <div class="relative flex-1">
                                 <input
@@ -1399,6 +1429,16 @@ const getSystemMessageTitle = (message) => {
                 </Transition>
             </div>
         </Transition>
+
+        <!-- Chat Conversation Tour -->
+        <OnboardingTour
+            tour-name="chatConversation"
+            :steps="chatConversationTourSteps"
+            :auto-start="true"
+            @tour-completed="() => console.log('Chat conversation tour completed')"
+            @tour-skipped="() => console.log('Chat conversation tour skipped')"
+            @tour-closed="() => console.log('Chat conversation tour closed')"
+        />
     </AppLayout>
 </template>
 

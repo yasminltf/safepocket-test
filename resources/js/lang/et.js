@@ -2506,6 +2506,28 @@ export default {
                 "title": "Tugi keskus",
                 "description": "Saage juurdepääs klienditoele, et saada abi oma kontoga, tehingutega või küsimustega SafePocket kohta."
             }
+        },
+        "chatConversation": {
+            "chatHeader": {
+                "title": "Vestluse päis",
+                "description": "Vaadake teise osapoole teavet, sealhulgas nime, rolli (ostja/müüja) ja telefoninumbrit. Kasutage menüü nuppu, et pääseda juurde täiendavatele valikutele, nagu probleemide teatamine või vaidluste avamine."
+            },
+            "productInfo": {
+                "title": "Toote teave",
+                "description": "Vaadake selle tehingu toote detaile ja hinda. Klõpsake toote nimele, et vaadata täielikku tehingu teavet, või klõpsake redigeerimise ikoonile, et muuta tehingut."
+            },
+            "chatMessages": {
+                "title": "Vestluse sõnumid",
+                "description": "Vaadake oma vestluse ajalugu teise osapoolega. Sõnumid kuvatakse reaalajas ja näete süsteemsõnumeid tehingu värskenduste kohta."
+            },
+            "progressSteps": {
+                "title": "Tehingu progress",
+                "description": "Jälgige oma tehingu edenemist läbi nende sammude: Kinnitamine, Makse, Saatmine ja Vastuvõtmine. Klõpsake aktiivsetel sammudel, et teha vajalikke toiminguid."
+            },
+            "messageInput": {
+                "title": "Sõnumi sisestamine",
+                "description": "Sisestage oma sõnumid siia ja vajutage Enter, et saata. Kasutage manuse nuppu, et saata faile, pilte või dokumente teisele osapoolele."
+            }
         }
     },
     "discountCodes": {

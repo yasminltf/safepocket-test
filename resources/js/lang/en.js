@@ -2512,6 +2512,28 @@ export default {
                 title: "Support Center",
                 description: "Access customer support for help with your account, transactions, or any questions you may have about SafePocket."
             }
+        },
+        chatConversation: {
+            chatHeader: {
+                title: "Chat Header",
+                description: "View the other party's information including name, role (buyer/seller), and phone number. Use the menu button to access additional options like reporting problems or opening disputes."
+            },
+            productInfo: {
+                title: "Product Information",
+                description: "See the product details and price for this transaction. Click on the product name to view full transaction details, or click the edit icon to modify the transaction."
+            },
+            chatMessages: {
+                title: "Chat Messages",
+                description: "View your conversation history with the other party. Messages are displayed in real-time, and you can see system messages about transaction updates."
+            },
+            progressSteps: {
+                title: "Transaction Progress",
+                description: "Track your transaction's progress through these steps: Confirmation, Payment, Shipping, and Delivery. Click on active steps to take required actions."
+            },
+            messageInput: {
+                title: "Message Input",
+                description: "Type your messages here and press Enter to send. Use the attachment button to send files, images, or documents to the other party."
+            }
         }
     },
     discountCodes: {

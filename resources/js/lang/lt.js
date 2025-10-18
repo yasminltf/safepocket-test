@@ -2506,6 +2506,28 @@ export default {
                 title: "Palaikymo centras",
                 description: "Gaukite prieigą prie klientų palaikymo, kad gautumėte pagalbos su savo paskyra, sandoriais ar bet kokiais klausimais apie SafePocket."
             }
+        },
+        chatConversation: {
+            chatHeader: {
+                title: "Pokalbio antraštė",
+                description: "Peržiūrėkite kitos šalies informaciją, įskaitant vardą, vaidmenį (pirkėjas/pardavėjas) ir telefono numerį. Naudokite meniu mygtuką, kad pasiektumėte papildomų funkcijų, tokių kaip problemų pranešimas ar ginčų atidarymas."
+            },
+            productInfo: {
+                title: "Produkto informacija",
+                description: "Peržiūrėkite produkto detales ir kainą šiam sandoriui. Spustelėkite produkto pavadinimą, kad peržiūrėtumėte pilną sandorio informaciją, arba spustelėkite redagavimo piktogramą, kad modifikuotumėte sandorį."
+            },
+            chatMessages: {
+                title: "Pokalbio žinutės",
+                description: "Peržiūrėkite savo pokalbio istoriją su kita šalimi. Žinutės rodomos realiuoju laiku, ir galite matyti sistemos žinutes apie sandorio atnaujinimus."
+            },
+            progressSteps: {
+                title: "Sandorio progresas",
+                description: "Sekite savo sandorio eigą per šiuos žingsnius: Patvirtinimas, Mokėjimas, Siuntimas ir Gavimas. Spustelėkite aktyvius žingsnius, kad atliktumėte reikalingus veiksmus."
+            },
+            messageInput: {
+                title: "Žinutės įvedimas",
+                description: "Įveskite savo žinutes čia ir paspauskite Enter, kad išsiųstumėte. Naudokite priedų mygtuką, kad išsiųstumėte failus, vaizdus ar dokumentus kitai šaliai."
+            }
         }
     },
     discountCodes: {
