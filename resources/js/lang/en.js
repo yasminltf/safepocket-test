@@ -1382,8 +1382,8 @@ export default {
             title: "Select Parcel Machine",
             subtitle: "Choose a parcel machine location for delivery",
             searchPlaceholder: "Search by name, address, or city",
-            allCities: "All Cities",
-            selectCity: "Select City",
+            allCities: "All Municipalities",
+            selectCity: "Select Municipality",
             clearFilters: "Clear filters",
             noMachinesFound: "No parcel machines found",
             select: "Select"

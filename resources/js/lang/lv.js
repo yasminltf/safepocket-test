@@ -1378,8 +1378,8 @@ export default {
             title: "Izvēlieties pakomātu",
             subtitle: "Izvēlieties pakomāta atrašanās vietu piegādei",
             searchPlaceholder: "Meklēt pēc nosaukuma, adreses vai pilsētas",
-            allCities: "Visas pilsētas",
-            selectCity: "Izvēlēties pilsētu",
+            allCities: "Visas pilsētas savivaldybēs",
+            selectCity: "Izvēlēties pilsētas savivaldybę",
             clearFilters: "Notīrīt filtrus",
             noMachinesFound: "Nav atrasts neviens pakomāts",
             select: "Izvēlēties"

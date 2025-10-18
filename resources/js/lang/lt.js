@@ -1378,8 +1378,8 @@ export default {
             title: "Pasirinkti paštomatą",
             subtitle: "Pasirinkite paštomato vietą pristatymui",
             searchPlaceholder: "Ieškoti pagal pavadinimą, adresą ar miestą",
-            allCities: "Visi miestai",
-            selectCity: "Pasirinkti miestą",
+            allCities: "Visi miestų savivaldybės",
+            selectCity: "Pasirinkti miestų savivaldybę",
             clearFilters: "Išvalyti filtrus",
             noMachinesFound: "Nerasta paštomatų",
             select: "Pasirinkti"
