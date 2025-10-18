@@ -2442,6 +2442,36 @@ export default {
                 "title": "Kinnitamise staatus",
                 "description": "Jälgige oma kinnitamise edenemist. Enamik kinnitusi töödeldakse 24-48 tunni jooksul."
             }
+        },
+        "settings": {
+            "darkMode": {
+                "title": "Tumedarežiimi lüliti",
+                "description": "Lülitage vaheldumisi heleda ja tumeda teema vahel, et kohandada oma vaatamiskogemust. Tumedarežiim vähendab silmade pinget halva valgustuse tingimustes."
+            },
+            "language": {
+                "title": "Keele valik",
+                "description": "Valige oma eelistatud keel kogu rakendusele. See muudab kogu teksti, menüüd ja liidese elemendid teie valitud keelele."
+            },
+            "security": {
+                "title": "Turvalisuse seaded",
+                "description": "Saage juurdepääs oma konto turvalisuse seadetele, sealhulgas paroolide haldamine, PIN-koodi seadistamine ja kahefaktoriline autentimine konto turvalisuse säilitamiseks."
+            },
+            "devices": {
+                "title": "Seadmete haldamine",
+                "description": "Vaadake ja hallake kõiki seadmeid, millel on juurdepääs teie kontole. Näete aktiivseid seansse ja saate lõpetada kõik kahtlased või soovimatud seadme juurdepääsud."
+            },
+            "discountCodes": {
+                "title": "Sooduskoodid",
+                "description": "Hallake oma sooduskoode ja vaadake kasutusajalugu. Saate ka taotleda uusi sooduskoode ja jälgida nende kehtivusaegu."
+            },
+            "inviteFriend": {
+                "title": "Kutsu sõber",
+                "description": "Saadke kutseid sõpradele SafePocketiga liitumiseks. Aidake kasvatada kogukonda ja teenige potentsiaalselt tasu edukate soovituste eest."
+            },
+            "deleteAccount": {
+                "title": "Kustuta konto",
+                "description": "Kustutage oma SafePocket konto jäädavalt. Seda toimingut ei saa tagasi võtta ja see kustutab kõik teie andmed, tehingud ja konto ajaloo."
+            }
         }
     },
     "discountCodes": {

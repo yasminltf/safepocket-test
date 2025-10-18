@@ -2442,6 +2442,36 @@ export default {
                 title: "Patvirtinimo būsena",
                 description: "Stebėkite savo patvirtinimo eigą. Dauguma patvirtinimų apdorojami per 24-48 valandas."
             }
+        },
+        settings: {
+            darkMode: {
+                title: "Tamsaus režimo perjungimas",
+                description: "Perjunkite tarp šviesios ir tamsios temos, kad pritaikytumėte savo peržiūros patirtį. Tamsus režimas sumažina akių įtampą esant prastam apšvietimui."
+            },
+            language: {
+                title: "Kalbos pasirinkimas",
+                description: "Pasirinkite pageidaujamą kalbą visai programai. Tai pakeis visą tekstą, meniu ir sąsajos elementus į jūsų pasirinktą kalbą."
+            },
+            security: {
+                title: "Saugumo nustatymai",
+                description: "Gaukite prieigą prie savo paskyros saugumo nustatymų, įskaitant slaptažodžių valdymą, PIN kodo nustatymą ir dvifaktorinį autentifikavimą, kad išlaikytumėte paskyros saugumą."
+            },
+            devices: {
+                title: "Įrenginių valdymas",
+                description: "Peržiūrėkite ir valdykite visus įrenginius, kurie turi prieigą prie jūsų paskyros. Galite matyti aktyvias sesijas ir nutraukti bet kokį įtartiną ar nepageidaujamą įrenginio prieigą."
+            },
+            discountCodes: {
+                title: "Nuolaidų kodai",
+                description: "Valdykite savo nuolaidų kodus ir peržiūrėkite naudojimo istoriją. Taip pat galite reikalauti naujų nuolaidų kodų ir sekti jų galiojimo laikotarpius."
+            },
+            inviteFriend: {
+                title: "Pakviesti draugą",
+                description: "Siųskite kvietimus draugams prisijungti prie SafePocket. Padėkite auginti bendruomenę ir potencialiai uždirbkite atlygį už sėkmingus rekomendavimus."
+            },
+            deleteAccount: {
+                title: "Ištrinti paskyrą",
+                description: "Visam laikui ištrinkite savo SafePocket paskyrą. Šio veiksmo negalima atšaukti ir jis ištrins visus jūsų duomenis, sandorius ir paskyros istoriją."
+            }
         }
     },
     discountCodes: {

@@ -2448,6 +2448,36 @@ export default {
                 title: "Verification Status",
                 description: "Track the progress of your verification. Most verifications are processed within 24-48 hours."
             }
+        },
+        settings: {
+            darkMode: {
+                title: "Dark Mode Toggle",
+                description: "Switch between light and dark themes to customize your viewing experience. The dark mode reduces eye strain in low-light conditions."
+            },
+            language: {
+                title: "Language Selection",
+                description: "Choose your preferred language for the entire application. This will change all text, menus, and interface elements to your selected language."
+            },
+            security: {
+                title: "Security Settings",
+                description: "Access your account security settings including password management, PIN code setup, and two-factor authentication to keep your account secure."
+            },
+            devices: {
+                title: "Device Management",
+                description: "View and manage all devices that have access to your account. You can see active sessions and terminate any suspicious or unwanted device access."
+            },
+            discountCodes: {
+                title: "Discount Codes",
+                description: "Manage your discount codes and view usage history. You can also claim new discount codes and track their validity periods."
+            },
+            inviteFriend: {
+                title: "Invite a Friend",
+                description: "Send invitations to friends to join SafePocket. Help grow the community and potentially earn rewards for successful referrals."
+            },
+            deleteAccount: {
+                title: "Delete Account",
+                description: "Permanently delete your SafePocket account. This action cannot be undone and will remove all your data, transactions, and account history."
+            }
         }
     },
     discountCodes: {

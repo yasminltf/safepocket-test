@@ -2442,6 +2442,36 @@ export default {
                 title: "Verifikācijas statuss",
                 description: "Sekojiet līdzi savas verifikācijas progresam. Lielākā daļa verifikāciju tiek apstrādātas 24-48 stundu laikā."
             }
+        },
+        settings: {
+            darkMode: {
+                title: "Tumšā režīma pārslēgs",
+                description: "Pārslēdzieties starp gaišo un tumšo tēmu, lai pielāgotu savu skatīšanas pieredzi. Tumšais režīms samazina acu slodzi zemā apgaismojumā."
+            },
+            language: {
+                title: "Valodas izvēle",
+                description: "Izvēlieties savu vēlamo valodu visai lietotnei. Tas mainīs visu tekstu, izvēlnes un saskarnes elementus uz jūsu izvēlēto valodu."
+            },
+            security: {
+                title: "Drošības iestatījumi",
+                description: "Iegūstiet pieeju saviem konta drošības iestatījumiem, ieskaitot paroļu pārvaldību, PIN koda iestatīšanu un divfaktoru autentifikāciju, lai saglabātu konta drošību."
+            },
+            devices: {
+                title: "Ierīču pārvaldība",
+                description: "Skatiet un pārvaldiet visas ierīces, kurām ir pieeja jūsu kontam. Jūs varat redzēt aktīvās sesijas un pārtraukt jebkuru aizdomīgu vai nevēlamu ierīces pieeju."
+            },
+            discountCodes: {
+                title: "Atlaides kodi",
+                description: "Pārvaldiet savus atlaides kodus un skatiet izmantošanas vēsturi. Jūs varat arī pieprasīt jaunus atlaides kodus un sekot to derīguma periodiem."
+            },
+            inviteFriend: {
+                title: "Ielūgt draugu",
+                description: "Nosūtiet ielūgumus draugiem pievienoties SafePocket. Palīdziet izveidot kopienu un potenciāli nopelniet atlīdzības par veiksmīgām ieteikšanām."
+            },
+            deleteAccount: {
+                title: "Dzēst kontu",
+                description: "Permanenti dzēsiet savu SafePocket kontu. Šo darbību nevar atsaukt, un tā dzēsīs visus jūsu datus, darījumus un konta vēsturi."
+            }
         }
     },
     discountCodes: {
