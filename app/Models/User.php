@@ -6,6 +6,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Mail;
@@ -830,6 +831,27 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
     public function receivedFeedbacks()
     {
         return $this->hasMany(UserFeedback::class, 'reviewed_user_id');
+    }
+
+    /**
+     * @return HasOne
+     * Get User Google2fa information
+     */
+    public function google2fa(): HasOne
+    {
+
+        return $this->hasOne(Google2faSetting::class);
+    }
+
+    /**
+     * @return bool
+     *
+     * get google 2fa is active
+     */
+    public function google2faEnabled(): bool
+    {
+
+        return $this->google2fa?->is_enabled ?? false;
     }
 
     /**
