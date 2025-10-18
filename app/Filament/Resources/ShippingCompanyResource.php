@@ -38,6 +38,11 @@ class ShippingCompanyResource extends Resource
                     ->numeric()
                     ->label('Base Price (€)')
                     ->helperText('Base price when no package size is selected'),
+                Forms\Components\TextInput::make('sort_order')
+                    ->numeric()
+                    ->label('Sort Order')
+                    ->helperText('Lower numbers appear first')
+                    ->default(1),
                 Forms\Components\TextInput::make('phone'),
                 Forms\Components\TextInput::make('email'),
                 Forms\Components\TextInput::make('website'),
@@ -70,6 +75,9 @@ class ShippingCompanyResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('name')->searchable(),
                 Tables\Columns\TextColumn::make('slug'),
+                Tables\Columns\TextColumn::make('sort_order')
+                    ->label('Sort Order')
+                    ->sortable(),
                 Tables\Columns\ImageColumn::make('image')->label('Logo'),
                 Tables\Columns\TextColumn::make('price'),
                 Tables\Columns\TextColumn::make('countries.name')
@@ -96,6 +104,7 @@ class ShippingCompanyResource extends Resource
                 Tables\Columns\TextColumn::make('description')->limit(30),
                 Tables\Columns\IconColumn::make('is_active')->boolean(),
             ])
+            ->defaultSort('sort_order')
             ->filters([
                 //
             ])

@@ -28,6 +28,7 @@ class ShippingController extends Controller
 
         $shippingCompanies = $country->shippingCompanies()
             ->where('is_active', true)
+            ->ordered()
             ->with(['packageSizes', 'countries'])
             ->get();
 
@@ -87,7 +88,7 @@ class ShippingController extends Controller
     {
         $countries = Country::where('is_active', true)
             ->with(['shippingCompanies' => function ($query) {
-                $query->where('is_active', true);
+                $query->where('is_active', true)->ordered();
             }])
             ->get();
 

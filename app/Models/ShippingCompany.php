@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ShippingCompany extends Model
 {
-    protected $fillable = ['name', 'slug', 'image', 'price', 'phone', 'email', 'website', 'description', 'is_active', 'requires_address', 'shipping_fee_required', 'delivery_time_required'];
+    protected $fillable = ['name', 'slug', 'image', 'price', 'phone', 'email', 'website', 'description', 'is_active', 'requires_address', 'shipping_fee_required', 'delivery_time_required', 'sort_order'];
 
     protected $appends = ['logo_url'];
 
@@ -69,6 +69,11 @@ class ShippingCompany extends Model
         }
         
         return null;
+    }
+
+    public function scopeOrdered($query)
+    {
+        return $query->orderBy('sort_order')->orderBy('name');
     }
     
 }

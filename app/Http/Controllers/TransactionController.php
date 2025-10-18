@@ -2880,7 +2880,7 @@ class TransactionController extends Controller
      */
     public function getShippingProviders()
     {
-        $shippingProviders = ShippingCompany::where('is_active', true)->with('packageSizes')->get()->map(function($provider) {
+        $shippingProviders = ShippingCompany::where('is_active', true)->ordered()->with('packageSizes')->get()->map(function($provider) {
             return [
                 'id' => $provider->id,
                 'name' => $provider->name,
