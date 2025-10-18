@@ -379,7 +379,7 @@ onMounted(() => {
                                     <h4 class="text-base font-semibold text-ex-black1 dark:text-dark-ex-black1">{{ provider.name }}</h4>
                                 </div>
                                 <div class="text-right">
-                                    <div class="text-base text-ex-gray4 dark:text-dark-ex-gray5">
+                                    <div class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">
                                         {{ provider.requires_address ? t('transaction.shippingPopup.requiresAddress') : t('transaction.shippingPopup.parcelMachine') }}
                                     </div>
                                 </div>
@@ -389,7 +389,7 @@ onMounted(() => {
                         <!-- Package Size Selection (if provider is selected and has package sizes) -->
                         <div v-if="selectedProvider?.id === provider.id && packageSizes.length > 0" class="px-3 pb-3 border-t border-ex-gray2 dark:border-dark-ex-gray2" @click.stop>
                             <div class="pt-3 space-y-2">
-                                <p class="text-base text-ex-gray4 dark:text-dark-ex-gray5">
+                                <p class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">
                                     {{ t('transaction.shippingPopup.selectPackageSizeDescription') }}
                                 </p>
                                 <Dropdown
