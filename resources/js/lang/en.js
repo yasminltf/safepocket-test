@@ -2552,6 +2552,28 @@ export default {
                 title: "Complete Deposit",
                 description: "Click here to proceed with your deposit after entering the amount and selecting a payment method. The total amount including fees will be displayed on the button."
             }
+        },
+        walletWithdraw: {
+            withdrawAmount: {
+                title: "Withdrawal Amount",
+                description: "Enter the amount you want to withdraw from your wallet. You can see your current balance, the withdrawal fee, and the final amount you'll receive after fees."
+            },
+            amountBreakdown: {
+                title: "Amount Breakdown",
+                description: "Review the withdrawal details including your current balance, requested amount, withdrawal fee, and the final amount you'll receive in your bank account."
+            },
+            bankAccount: {
+                title: "Bank Account Selection",
+                description: "Choose the bank account where you want to receive your withdrawal. You can add new bank accounts if you don't have any set up yet."
+            },
+            bankOptions: {
+                title: "Available Bank Accounts",
+                description: "Select from your saved bank accounts or add a new one. Each account shows the bank name, account holder, and IBAN for easy identification."
+            },
+            withdrawButton: {
+                title: "Confirm Withdrawal",
+                description: "Click here to proceed with your withdrawal after entering the amount and selecting a bank account. The final amount you'll receive will be displayed on the button."
+            }
         }
     },
     discountCodes: {

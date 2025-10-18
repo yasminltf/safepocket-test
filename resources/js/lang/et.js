@@ -2546,6 +2546,28 @@ export default {
                 "title": "Lõpeta sissemakse",
                 "description": "Klõpsake siin, et jätkata sissemakset pärast summa sisestamist ja makseviisi valimist. Kogusumma koos tasudega kuvatakse nupul."
             }
+        },
+        "walletWithdraw": {
+            "withdrawAmount": {
+                "title": "Väljamakse summa",
+                "description": "Sisestage summa, mida soovite oma rahakotist välja võtta. Näete oma praegust saldot, väljamakse tasu ja lõplikku summat, mida saate tasude järel."
+            },
+            "amountBreakdown": {
+                "title": "Summa üksikasjad",
+                "description": "Vaadake üle väljamakse üksikasjad, sealhulgas oma praegune saldo, taotletud summa, väljamakse tasu ja lõplik summa, mida saate oma pangakontole."
+            },
+            "bankAccount": {
+                "title": "Pangakonto valik",
+                "description": "Valige pangakonto, kuhu soovite väljamakse saada. Saate lisada uusi pangakontosid, kui teil pole veel ühtegi seadistatud."
+            },
+            "bankOptions": {
+                "title": "Saadaolevad pangakontod",
+                "description": "Valige oma salvestatud pangakontode hulgast või lisage uus. Iga konto näitab panga nime, konto omanikku ja IBAN-i lihtsaks identifitseerimiseks."
+            },
+            "withdrawButton": {
+                "title": "Kinnita väljamakse",
+                "description": "Klõpsake siin, et jätkata väljamakset pärast summa sisestamist ja pangakonto valimist. Lõplik summa, mida saate, kuvatakse nupul."
+            }
         }
     },
     "discountCodes": {

@@ -2546,6 +2546,28 @@ export default {
                 title: "Pabeigt depozītu",
                 description: "Noklikšķiniet šeit, lai turpinātu depozītu pēc summas ievadīšanas un maksājuma veida izvēles. Kopējā summa, ieskaitot komisijas, tiks parādīta uz pogas."
             }
+        },
+        walletWithdraw: {
+            withdrawAmount: {
+                title: "Izņemšanas summa",
+                description: "Ievadiet summu, ko vēlaties izņemt no sava maciņa. Jūs varat redzēt savu pašreizējo bilanci, izņemšanas komisiju un galīgo summu, ko saņemsiet pēc komisijām."
+            },
+            amountBreakdown: {
+                title: "Summas sadalījums",
+                description: "Pārskatiet izņemšanas detaļas, ieskaitot savu pašreizējo bilanci, pieprasīto summu, izņemšanas komisiju un galīgo summu, ko saņemsiet savā bankas kontā."
+            },
+            bankAccount: {
+                title: "Bankas konta izvēle",
+                description: "Izvēlieties bankas kontu, uz kuru vēlaties saņemt izņemšanu. Jūs varat pievienot jaunus bankas kontus, ja jums to vēl nav iestatīts."
+            },
+            bankOptions: {
+                title: "Pieejamie bankas konti",
+                description: "Izvēlieties no saviem saglabātajiem bankas kontiem vai pievienojiet jaunu. Katrs konts parāda bankas nosaukumu, konta īpašnieku un IBAN vieglai identifikācijai."
+            },
+            withdrawButton: {
+                title: "Apstiprināt izņemšanu",
+                description: "Noklikšķiniet šeit, lai turpinātu izņemšanu pēc summas ievadīšanas un bankas konta izvēles. Galīgā summa, ko saņemsiet, tiks parādīta uz pogas."
+            }
         }
     },
     discountCodes: {

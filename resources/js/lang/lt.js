@@ -2546,6 +2546,28 @@ export default {
                 title: "Užbaigti indėlį",
                 description: "Spustelėkite čia, kad tęstumėte indėlį įvedę sumą ir pasirinkę mokėjimo būdą. Bendroji suma su mokesčiais bus rodoma mygtuke."
             }
+        },
+        walletWithdraw: {
+            withdrawAmount: {
+                title: "Išėmimo suma",
+                description: "Įveskite sumą, kurią norite išimti iš savo piniginės. Galite matyti savo dabartinį balansą, išėmimo mokestį ir galutinę sumą, kurią gausite po mokesčių."
+            },
+            amountBreakdown: {
+                title: "Sumos išskaidymas",
+                description: "Peržiūrėkite išėmimo detales, įskaitant savo dabartinį balansą, prašomą sumą, išėmimo mokestį ir galutinę sumą, kurią gausite savo banko sąskaitoje."
+            },
+            bankAccount: {
+                title: "Banko sąskaitos pasirinkimas",
+                description: "Pasirinkite banko sąskaitą, į kurią norite gauti išėmimą. Galite pridėti naujų banko sąskaitų, jei dar neturite jų nustatyta."
+            },
+            bankOptions: {
+                title: "Galimos banko sąskaitos",
+                description: "Pasirinkite iš savo išsaugotų banko sąskaitų arba pridėkite naują. Kiekviena sąskaita rodo banko pavadinimą, sąskaitos savininką ir IBAN lengvam identifikavimui."
+            },
+            withdrawButton: {
+                title: "Patvirtinti išėmimą",
+                description: "Spustelėkite čia, kad tęstumėte išėmimą įvedę sumą ir pasirinkę banko sąskaitą. Galutinė suma, kurią gausite, bus rodoma mygtuke."
+            }
         }
     },
     discountCodes: {
