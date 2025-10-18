@@ -106,39 +106,13 @@ const props = defineProps({
     chat: {
         type: Object,
         default: () => ({
-            id: 1,
-            name: 'Arash',
-            role: 'Buyer',
-            phone: '+989336670092',
-            avatar: 'https://i.pravatar.cc/150?img=1',
-            product: 'MacBook Air 13-Inch With M2 Chip',
-            price: '999.00',
-            status: 'pending'
+            
         })
     },
     messages: {
         type: Array,
         default: () => [
-            {
-                id: 1,
-                type: 'system',
-                title: 'Do you accept the transaction?',
-                message: 'You Have Until 16:50 To Confirm The Transaction. Otherwise, The Transaction Will Be Automatically Canceled After The Specified Time.'
-            },
-            {
-                id: 2,
-                type: 'message',
-                content: 'Hi Arash! Please Confirm The Transaction.',
-                sender_id: 2,
-                time: '16:50'
-            },
-            {
-                id: 3,
-                type: 'message',
-                content: 'Hi David! Okay, I\'ll Confirm Now.',
-                sender_id: 1,
-                time: '16:50'
-            }
+            
         ]
     },
     transaction: {
@@ -293,38 +267,77 @@ const getStepClass = (step) => {
 
 const steps = computed(() => {
     const status = currentTransaction.value.status;
-    return [
-        {
-            key: 'confirmation',
-            title: t('chat.steps.confirmation'),
-            active: status === 'waiting_confirmation',
-            completed: !['pending_join', 'waiting_confirmation'].includes(status)
-        },
-        {
-            key: 'payment',
-            title: t('chat.steps.buyerPayment'),
-            active: status === 'waiting_payment',
-            completed: !['pending_join', 'waiting_confirmation', 'waiting_payment'].includes(status)
-        },
-        {
-            key: 'shipping',
-            title: t('chat.steps.sellerSend'),
-            active: status === 'waiting_shipping',
-            completed: ['shipped', 'delivered', 'successful'].includes(status)
-        },
-        {
-            key: 'delivery',
-            title: t('chat.steps.buyerReceive'),
-            active: status === 'shipped',
-            completed: ['delivered', 'successful'].includes(status)
-        },
-        {
-            key: 'completed',
-            title: t('chat.steps.completed'),
-            active: false,
-            completed: status === 'delivered' || status === 'successful',
-        }
-    ];
+    const isService = currentTransaction.value.transaction_type === 'service';
+    
+    if (isService) {
+        // Service transaction steps
+        return [
+            {
+                key: 'confirmation',
+                title: t('chat.steps.confirmation'),
+                active: status === 'waiting_confirmation',
+                completed: !['pending_join', 'waiting_confirmation'].includes(status)
+            },
+            {
+                key: 'payment',
+                title: t('chat.steps.clientPayment'),
+                active: status === 'waiting_payment',
+                completed: !['pending_join', 'waiting_confirmation', 'waiting_payment'].includes(status)
+            },
+            {
+                key: 'serviceExecution',
+                title: t('chat.steps.serviceExecution.title'),
+                active: status === 'waiting_shipping',
+                completed: ['shipped', 'delivered', 'successful'].includes(status)
+            },
+            {
+                key: 'serviceDeliveryConfirmation',
+                title: t('chat.steps.serviceDeliveryConfirmation.title'),
+                active: status === 'shipped',
+                completed: ['delivered', 'successful'].includes(status)
+            },
+            {
+                key: 'completed',
+                title: t('chat.steps.completed'),
+                active: false,
+                completed: status === 'delivered' || status === 'successful',
+            }
+        ];
+    } else {
+        // Product transaction steps (original)
+        return [
+            {
+                key: 'confirmation',
+                title: t('chat.steps.confirmation'),
+                active: status === 'waiting_confirmation',
+                completed: !['pending_join', 'waiting_confirmation'].includes(status)
+            },
+            {
+                key: 'payment',
+                title: t('chat.steps.buyerPayment'),
+                active: status === 'waiting_payment',
+                completed: !['pending_join', 'waiting_confirmation', 'waiting_payment'].includes(status)
+            },
+            {
+                key: 'shipping',
+                title: t('chat.steps.sellerSend'),
+                active: status === 'waiting_shipping',
+                completed: ['shipped', 'delivered', 'successful'].includes(status)
+            },
+            {
+                key: 'delivery',
+                title: t('chat.steps.buyerReceive'),
+                active: status === 'shipped',
+                completed: ['delivered', 'successful'].includes(status)
+            },
+            {
+                key: 'completed',
+                title: t('chat.steps.completed'),
+                active: false,
+                completed: status === 'delivered' || status === 'successful',
+            }
+        ];
+    }
 });
 
 const isStepDisabled = (step) => {
@@ -332,6 +345,8 @@ const isStepDisabled = (step) => {
     if (currentTransaction.value.status === 'canceled') {
         return true;
     }
+
+    const isService = currentTransaction.value.transaction_type === 'service';
 
     switch (step.key) {
         case 'confirmation':
@@ -346,9 +361,11 @@ const isStepDisabled = (step) => {
             if (step.completed) {
                 return true;
             }
-            // If step is active, only buyer can interact
+            // If step is active, only buyer/client can interact
             return !isBuyer.value;
         case 'shipping':
+            // This is for product transactions only
+            if (isService) return true;
             const isShippingCompletedOrActive = step.completed || step.active;
             if (!isShippingCompletedOrActive) {
                 return true; // Future steps are disabled
@@ -359,7 +376,22 @@ const isStepDisabled = (step) => {
             }
             // If step is active, only seller can interact
             return isBuyer.value;
+        case 'serviceExecution':
+            // This is for service transactions only
+            if (!isService) return true;
+            const isServiceExecutionCompletedOrActive = step.completed || step.active;
+            if (!isServiceExecutionCompletedOrActive) {
+                return true; // Future steps are disabled
+            }
+            // If step is completed, disable for everyone (can't take action on completed step)
+            if (step.completed) {
+                return true;
+            }
+            // If step is active, only service provider can interact
+            return isBuyer.value;
         case 'delivery':
+            // This is for product transactions only
+            if (isService) return true;
             const isDeliveryCompletedOrActive = step.completed || step.active;
             if (!isDeliveryCompletedOrActive) {
                 return true; // Future steps are disabled
@@ -369,6 +401,19 @@ const isStepDisabled = (step) => {
                 return true;
             }
             // If step is active, only buyer can interact
+            return !isBuyer.value;
+        case 'serviceDeliveryConfirmation':
+            // This is for service transactions only
+            if (!isService) return true;
+            const isServiceDeliveryCompletedOrActive = step.completed || step.active;
+            if (!isServiceDeliveryCompletedOrActive) {
+                return true; // Future steps are disabled
+            }
+            // If step is completed, disable for everyone (can't take action on completed step)
+            if (step.completed) {
+                return true;
+            }
+            // If step is active, only client can interact
             return !isBuyer.value;
         case 'completed':
             return true; // Always disabled
@@ -420,26 +465,52 @@ const canShowConfirmationPopup = computed(() => {
 const handleStepClick = (step) => {
     if (isStepDisabled(step) && !step.active) return;
     if (step.key === 'confirmation' && !canShowConfirmationPopup.value) return;
+    
+    const isService = currentTransaction.value.transaction_type === 'service';
+    
     switch (step.key) {
         case 'confirmation':
             modalState.value.confirmation = true;
             break;
         case 'payment':
             if (isBuyer.value && step.active) {
-                modalState.value.buyerPayment = true; // Show buyer payment popup
+                modalState.value.buyerPayment = true; // Show buyer/client payment popup
             } else {
                 modalState.value.payment = true; // Show details/status
             }
             break;
         case 'shipping':
-            if (!isBuyer.value && step.active) {
-                modalState.value.shipping = true; // Seller opens shipping form
-            } else {
-                modalState.value.waitForShipping = true; // Buyer sees wait message
+            // This is for product transactions only
+            if (!isService) {
+                if (!isBuyer.value && step.active) {
+                    modalState.value.shipping = true; // Seller opens shipping form
+                } else {
+                    modalState.value.waitForShipping = true; // Buyer sees wait message
+                }
+            }
+            break;
+        case 'serviceExecution':
+            // This is for service transactions only
+            if (isService) {
+                if (!isBuyer.value && step.active) {
+                    // Service provider marks service as completed
+                    // You might want to add a specific modal for this
+                    modalState.value.shipping = true; // Reuse shipping modal for now
+                } else {
+                    // Client waits for service completion
+                    modalState.value.waitForShipping = true; // Reuse wait modal for now
+                }
             }
             break;
         case 'delivery':
-             if (isBuyer.value && step.active) {
+            // This is for product transactions only
+            if (!isService && isBuyer.value && step.active) {
+                modalState.value.deliveryConfirmation = true;
+            }
+            break;
+        case 'serviceDeliveryConfirmation':
+            // This is for service transactions only
+            if (isService && isBuyer.value && step.active) {
                 modalState.value.deliveryConfirmation = true;
             }
             break;

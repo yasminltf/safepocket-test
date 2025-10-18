@@ -38,12 +38,12 @@ const emit = defineEmits(['close', 'pay', 'refuse']);
         @close="emit('close')"
     >
         <div class="flex flex-col gap-6">
-            <p class="text-ex-black dark:text-dark-ex-black text-center">{{ message }}</p>
+    <p class="text-ex-gray4 dark:text-dark-ex-gray4 text-center">{{ message }}</p>
             
             <div class="flex items-center justify-center gap-4">
                 <button
                     @click="emit('refuse')"
-                    class="px-6 py-3 rounded-xl bg-ex-black1 dark:bg-dark-ex-gray1 text-ex-gray4 dark:text-dark-ex-gray5 text-sm font-medium transition-colors hover:bg-opacity-80"
+                    class="px-6 py-3 rounded-xl bg-ex-gray4 dark:bg-dark-ex-gray4 text-ex-black3 dark:text-dark-ex-black3 text-sm font-medium transition-colors hover:bg-opacity-80"
                 >
                     {{ refuseText }}
                 </button>

@@ -35,7 +35,7 @@ const emit = defineEmits(['pay', 'refuse', 'close']);
         @close="emit('close')"
     >
         <template #default>
-            <p class="font-medium text-white text-[15px]">
+            <p class="font-medium text-ex-gray4 dark:text-dark-ex-gray4 text-[15px]">
                 {{ t('chat.popups.buyerPayment.message', { price: price, time: paymentDeadline }) }}
             </p>
         </template>

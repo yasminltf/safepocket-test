@@ -558,6 +558,7 @@ class ChatController extends Controller
             'buyer_id' => $transaction->buyer_id,
             'seller_id' => $transaction->seller_id,
             'type' => $transaction->type === 'public' ? 'public' : ($isBuyer ? 'buy' : 'sell'),
+            'transaction_type' => $transaction->transaction_type ?? 'product', // Add transaction type
             'status' => $this->mapTransactionStatus($transaction->status),
             'price' => number_format($transaction->product->price, 2),
             'created_at' => $transaction->created_at->format('Y-m-d H:i'),
