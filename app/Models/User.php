@@ -452,6 +452,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
                 'phone' => $this->user_type === 'company' ? ($this->companyPhoneVerification && $this->companyPhoneVerification->verified) : ($this->phoneVerification && $this->phoneVerification->verified),
                 'personal_info' => $this->user_type === 'company' ? true : $this->isPersonalInfoComplete(),
                 'company_info' => $this->user_type === 'company' ? $this->isCompanyInfoComplete() : true,
+                'biometric' => $this->isVerificationApproved(),
             ]
         ];
 
@@ -477,6 +478,15 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
             }
             if (!$requirements['verification_status']['company_info']) {
                 $requirements['missing_requirements'][] = 'company_info';
+            }
+            
+            // Check for biometric verification requirement
+            $userLevel = $this->calculateUserLevel() ?? 'starter';
+            $config = \App\Models\VerificationConfig::getByLevel($userLevel);
+            
+            // If the config requires biometric verification and user doesn't have it
+            if ($config && $config->requires_biometric && !$this->isVerificationApproved()) {
+                $requirements['missing_requirements'][] = 'biometric_verification';
             }
         }
 

@@ -57,6 +57,24 @@ const missingBasicRequirements = computed(() => {
             !transactionLimitInfo.value.verification_status.personal_info);
 });
 
+// Check if user needs verification (biometric verification)
+const needsVerification = computed(() => {
+    return transactionLimitInfo.value && 
+           !transactionLimitInfo.value.verification_status.biometric;
+});
+
+// Check if user needs email verification
+const needsEmailVerification = computed(() => {
+    return transactionLimitInfo.value && 
+           !transactionLimitInfo.value.verification_status.email;
+});
+
+// Check if user needs phone verification
+const needsPhoneVerification = computed(() => {
+    return transactionLimitInfo.value && 
+           !transactionLimitInfo.value.verification_status.phone;
+});
+
 onMounted(() => {
     if (props.show) {
         fetchTransactionLimitInfo();
@@ -117,17 +135,49 @@ watch(() => props.show, (newValue) => {
                         </div>
                     </div>
 
+                    <!-- Needs Verification (Biometric) -->
+                    <div v-else-if="needsVerification" class="space-y-4">
+                        <h3 class="text-ex-error dark:text-ex-error text-2xl font-bold">{{ t('transaction.verificationRequired') }}</h3>
+                        <p class="text-ex-black1 dark:text-white text-lg">
+                            {{ t('transaction.verificationRequiredMessage') }}
+                        </p>
+                        <div class="bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-4 text-center">
+                            <div class="text-ex-warning dark:text-dark-ex-warning text-lg font-bold mb-2">
+                                {{ t('transaction.verificationStatus') }}
+                            </div>
+                            <div class="text-ex-gray5 dark:text-ex-gray5 text-sm">
+                                {{ t('transaction.verificationRequiredDescription') }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Needs Email Verification -->
+                    <div v-else-if="needsEmailVerification" class="space-y-4">
+                        <h3 class="text-ex-error dark:text-ex-error text-2xl font-bold">{{ t('transaction.emailVerificationRequired') }}</h3>
+                        <p class="text-ex-black1 dark:text-white text-lg">
+                            {{ t('transaction.emailVerificationRequiredMessage') }}
+                        </p>
+                    </div>
+
+                    <!-- Needs Phone Verification -->
+                    <div v-else-if="needsPhoneVerification" class="space-y-4">
+                        <h3 class="text-ex-error dark:text-ex-error text-2xl font-bold">{{ t('transaction.phoneVerificationRequired') }}</h3>
+                        <p class="text-ex-black1 dark:text-white text-lg">
+                            {{ t('transaction.phoneVerificationRequiredMessage') }}
+                        </p>
+                    </div>
+
                     <!-- Missing Basic Requirements -->
                     <div v-else-if="missingBasicRequirements" class="space-y-4">
-                        <h3 class="text-ex-error dark:text-ex-error text-2xl font-bold">You Cannot Create A Transaction</h3>
+                        <h3 class="text-ex-error dark:text-ex-error text-2xl font-bold">{{ t('transaction.personalInfoRequired') }}</h3>
                         <p class="text-ex-black1 dark:text-white text-lg">
-                            To create a transaction, you must first complete your personal information.
+                            {{ t('transaction.personalInfoRequiredMessage') }}
                         </p>
                     </div>
 
                     <!-- Fallback for unknown state -->
                     <div v-else class="space-y-4">
-                        <h3 class="text-ex-error dark:text-ex-error text-2xl font-bold">You Cannot Create A Transaction</h3>
+                        <h3 class="text-ex-error dark:text-ex-error text-2xl font-bold">{{ t('transaction.cannotCreateTransaction') }}</h3>
                         <p class="text-ex-black1 dark:text-white text-lg">
                             {{ t('transaction.profileRequirementsMessage') }}
                         </p>
@@ -143,11 +193,32 @@ watch(() => props.show, (newValue) => {
                             {{ t('transaction.viewMyTransactions') }}
                         </Link>
                         <Link
+                            v-else-if="needsVerification"
+                            href="/profile/verification"
+                            class="block w-full py-4 px-6 bg-ex-success hover:bg-[#1ea34d] dark:bg-ex-success dark:hover:bg-[#1ea34d] text-white text-xl font-bold rounded-2xl transition-colors duration-200"
+                        >
+                            {{ t('transaction.startVerification') }}
+                        </Link>
+                        <Link
+                            v-else-if="needsEmailVerification"
+                            href="/profile/personal-information"
+                            class="block w-full py-4 px-6 bg-ex-success hover:bg-[#1ea34d] dark:bg-ex-success dark:hover:bg-[#1ea34d] text-white text-xl font-bold rounded-2xl transition-colors duration-200"
+                        >
+                            {{ t('transaction.verifyEmail') }}
+                        </Link>
+                        <Link
+                            v-else-if="needsPhoneVerification"
+                            href="/profile/personal-information"
+                            class="block w-full py-4 px-6 bg-ex-success hover:bg-[#1ea34d] dark:bg-ex-success dark:hover:bg-[#1ea34d] text-white text-xl font-bold rounded-2xl transition-colors duration-200"
+                        >
+                            {{ t('transaction.verifyPhone') }}
+                        </Link>
+                        <Link
                             v-else-if="missingBasicRequirements"
                             href="/profile/personal-information"
                             class="block w-full py-4 px-6 bg-ex-success hover:bg-[#1ea34d] dark:bg-ex-success dark:hover:bg-[#1ea34d] text-white text-xl font-bold rounded-2xl transition-colors duration-200"
                         >
-                            Personal Information
+                            {{ t('transaction.completePersonalInfo') }}
                         </Link>
                         <Link
                             v-else
@@ -164,7 +235,7 @@ watch(() => props.show, (newValue) => {
                     <div class="w-32 h-32 mx-auto mb-8">
                         <img src="/images/lock.png" alt="Lock Icon" class="w-full h-full">
                     </div>
-                    <h3 class="text-ex-error dark:text-ex-error text-2xl font-bold">You Cannot Create A Transaction</h3>
+                    <h3 class="text-ex-error dark:text-ex-error text-2xl font-bold">{{ t('transaction.cannotCreateTransaction') }}</h3>
                     <p class="text-ex-black1 dark:text-white text-lg mb-12">
                         {{ t('transaction.profileRequirementsMessage') }}
                     </p>
