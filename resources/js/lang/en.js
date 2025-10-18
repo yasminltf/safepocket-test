@@ -2478,6 +2478,40 @@ export default {
                 title: "Delete Account",
                 description: "Permanently delete your SafePocket account. This action cannot be undone and will remove all your data, transactions, and account history."
             }
+        },
+        profileIndex: {
+            profileHeader: {
+                title: "Profile Information",
+                description: "View your profile details including avatar, name, email, and user ID. This is your main profile information displayed to other users."
+            },
+            transactionStats: {
+                title: "Transaction Statistics",
+                description: "See your transaction statistics including completed transactions, total transactions, and your average rating from other users."
+            },
+            personalInfo: {
+                title: "Personal Information",
+                description: "Manage your personal or company information. Complete this section to increase your transaction limits and build trust with other users."
+            },
+            userLevel: {
+                title: "User Level",
+                description: "View your current user level which determines your transaction limits and available features. Higher levels unlock more capabilities."
+            },
+            verification: {
+                title: "Identity Verification",
+                description: "Verify your identity to unlock higher transaction limits and gain trust from other users. This is essential for secure transactions."
+            },
+            address: {
+                title: "Address Information",
+                description: "Set up your address information for delivery and verification purposes. This helps with transaction completion and account security."
+            },
+            bank: {
+                title: "Bank Information",
+                description: "Add your bank details for withdrawals and payments. This information is securely stored and used for financial transactions."
+            },
+            support: {
+                title: "Support Center",
+                description: "Access customer support for help with your account, transactions, or any questions you may have about SafePocket."
+            }
         }
     },
     discountCodes: {

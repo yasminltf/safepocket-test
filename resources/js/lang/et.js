@@ -2472,6 +2472,40 @@ export default {
                 "title": "Kustuta konto",
                 "description": "Kustutage oma SafePocket konto jäädavalt. Seda toimingut ei saa tagasi võtta ja see kustutab kõik teie andmed, tehingud ja konto ajaloo."
             }
+        },
+        "profileIndex": {
+            "profileHeader": {
+                "title": "Profiili teave",
+                "description": "Vaadake oma profiili üksikasju, sealhulgas avatari, nime, e-posti ja kasutaja ID-d. See on teie peamine profiili teave, mis kuvatakse teistele kasutajatele."
+            },
+            "transactionStats": {
+                "title": "Tehingute statistika",
+                "description": "Vaadake oma tehingute statistikat, sealhulgas lõpetatud tehinguid, tehingute koguarvu ja keskmist hinnangut teistelt kasutajatelt."
+            },
+            "personalInfo": {
+                "title": "Isikuandmed",
+                "description": "Hallake oma isiku- või ettevõtte teavet. Täitke see sektsioon, et suurendada tehingute limiite ja luua usaldust teiste kasutajate seas."
+            },
+            "userLevel": {
+                "title": "Kasutaja tase",
+                "description": "Vaadake oma praegust kasutaja taset, mis määrab tehingute limiidid ja saadaolevad funktsioonid. Kõrgemad tasemed avavad rohkem võimalusi."
+            },
+            "verification": {
+                "title": "Identiteedi kinnitamine",
+                "description": "Kinnitage oma identiteet, et avada kõrgemad tehingute limiidid ja saada usaldust teistelt kasutajatelt. See on vajalik turvaliste tehingute jaoks."
+            },
+            "address": {
+                "title": "Aadressi teave",
+                "description": "Seadistage oma aadressi teave tarneks ja kinnitamiseks. See aitab tehingute lõpetamisel ja konto turvalisuse tagamisel."
+            },
+            "bank": {
+                "title": "Panga teave",
+                "description": "Lisage oma pangandusandmed väljamakete ja maksete jaoks. See teave säilitatakse turvaliselt ja kasutatakse finantstehingute jaoks."
+            },
+            "support": {
+                "title": "Tugi keskus",
+                "description": "Saage juurdepääs klienditoele, et saada abi oma kontoga, tehingutega või küsimustega SafePocket kohta."
+            }
         }
     },
     "discountCodes": {

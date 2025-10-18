@@ -2472,6 +2472,40 @@ export default {
                 title: "Ištrinti paskyrą",
                 description: "Visam laikui ištrinkite savo SafePocket paskyrą. Šio veiksmo negalima atšaukti ir jis ištrins visus jūsų duomenis, sandorius ir paskyros istoriją."
             }
+        },
+        profileIndex: {
+            profileHeader: {
+                title: "Profilio informacija",
+                description: "Peržiūrėkite savo profilio detales, įskaitant avatarą, vardą, el. paštą ir vartotojo ID. Tai yra jūsų pagrindinė profilio informacija, rodoma kitiems vartotojams."
+            },
+            transactionStats: {
+                title: "Sandorių statistika",
+                description: "Peržiūrėkite savo sandorių statistiką, įskaitant užbaigtus sandorius, bendrą sandorių skaičių ir vidutinį įvertinimą iš kitų vartotojų."
+            },
+            personalInfo: {
+                title: "Asmeninė informacija",
+                description: "Tvarkykite savo asmeninę ar įmonės informaciją. Užpildykite šį skyrių, kad padidintumėte sandorių limitus ir sukurtumėte pasitikėjimą kitiems vartotojams."
+            },
+            userLevel: {
+                title: "Vartotojo lygis",
+                description: "Peržiūrėkite savo dabartinį vartotojo lygį, kuris nustato sandorių limitus ir prieinamas funkcijas. Aukštesni lygiai atrakina daugiau galimybių."
+            },
+            verification: {
+                title: "Tapatybės patvirtinimas",
+                description: "Patvirtinkite savo tapatybę, kad atrakintumėte aukštesnius sandorių limitus ir įgytumėte pasitikėjimą iš kitų vartotojų. Tai būtina saugiems sandoriams."
+            },
+            address: {
+                title: "Adreso informacija",
+                description: "Nustatykite savo adreso informaciją pristatymui ir patvirtinimui. Tai padeda užbaigti sandorius ir užtikrina paskyros saugumą."
+            },
+            bank: {
+                title: "Banko informacija",
+                description: "Pridėkite savo banko duomenis išėmimams ir mokėjimams. Ši informacija saugiai saugoma ir naudojama finansiniams sandoriams."
+            },
+            support: {
+                title: "Palaikymo centras",
+                description: "Gaukite prieigą prie klientų palaikymo, kad gautumėte pagalbos su savo paskyra, sandoriais ar bet kokiais klausimais apie SafePocket."
+            }
         }
     },
     discountCodes: {

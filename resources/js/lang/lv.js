@@ -2472,6 +2472,40 @@ export default {
                 title: "Dzēst kontu",
                 description: "Permanenti dzēsiet savu SafePocket kontu. Šo darbību nevar atsaukt, un tā dzēsīs visus jūsu datus, darījumus un konta vēsturi."
             }
+        },
+        profileIndex: {
+            profileHeader: {
+                title: "Profila informācija",
+                description: "Skatiet savu profila detaļas, ieskaitot avatāru, vārdu, e-pastu un lietotāja ID. Šī ir jūsu galvenā profila informācija, kas tiek parādīta citiem lietotājiem."
+            },
+            transactionStats: {
+                title: "Darījumu statistika",
+                description: "Skatiet savu darījumu statistiku, ieskaitot pabeigtos darījumus, kopējo darījumu skaitu un vidējo vērtējumu no citiem lietotājiem."
+            },
+            personalInfo: {
+                title: "Personīgā informācija",
+                description: "Pārvaldiet savu personīgo vai uzņēmuma informāciju. Aizpildiet šo sadaļu, lai palielinātu darījumu ierobežojumus un izveidotu uzticību citiem lietotājiem."
+            },
+            userLevel: {
+                title: "Lietotāja līmenis",
+                description: "Skatiet savu pašreizējo lietotāja līmeni, kas nosaka darījumu ierobežojumus un pieejamās funkcijas. Augstāki līmeņi atbloķē vairāk iespēju."
+            },
+            verification: {
+                title: "Identitātes verifikācija",
+                description: "Verificējiet savu identitāti, lai atbloķētu augstākus darījumu ierobežojumus un iegūtu uzticību no citiem lietotājiem. Tas ir nepieciešams drošiem darījumiem."
+            },
+            address: {
+                title: "Adreses informācija",
+                description: "Iestatiet savu adreses informāciju piegādei un verifikācijai. Tas palīdz ar darījumu pabeigšanu un konta drošību."
+            },
+            bank: {
+                title: "Bankas informācija",
+                description: "Pievienojiet savus bankas datus izņemšanai un maksājumiem. Šī informācija tiek droši glabāta un izmantota finanšu darījumiem."
+            },
+            support: {
+                title: "Atbalsta centrs",
+                description: "Iegūstiet pieeju klientu atbalstam, lai saņemtu palīdzību ar savu kontu, darījumiem vai jebkuriem jautājumiem par SafePocket."
+            }
         }
     },
     discountCodes: {
