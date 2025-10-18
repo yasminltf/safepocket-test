@@ -147,12 +147,13 @@ const handleNext = async () => {
                             </div>
                             <div>
                                 <h2 class="text-ex-black1 dark:text-ex-white text-base font-medium">{{ $t('wallet.deposit.amount') }}</h2>
-                                <p class="text-ex-gray5 dark:text-ex-gray5 text-xs">{{ $t('wallet.deposit.amountDescription') }}</p>
+                                <p class="text-ex-gray5 dark:text-ex-gray5 text-base">{{ $t('wallet.deposit.amountDescription') }}</p>
                             </div>
                         </div>
                         <textInput
                             v-model="depositAmount"
-                            type="text"
+                            type="number"
+                            step="0.01"
                             icon="euro"
                             :label="$t('wallet.deposit.amount')"
                             :placeholder="$t('wallet.deposit.amount')"
@@ -188,9 +189,9 @@ const handleNext = async () => {
                                     <span :class="{
                                         'text-ex-black1 dark:text-ex-white': !method.disabled,
                                         'text-ex-gray4 dark:text-dark-ex-gray4': method.disabled
-                                    }" class="text-sm">{{ $t(method.name) }}</span>
-                                    <span v-if="method.comingSoon" class="text-ex-warning dark:text-dark-ex-warning text-xs">{{ $t('wallet.deposit.comingSoon') }}</span>
-                                    <span v-else class="text-ex-warning dark:text-dark-ex-warning text-xs">{{ $t(method.subtitle) }}</span>
+                                    }" class="text-base">{{ $t(method.name) }}</span>
+                                    <span v-if="method.comingSoon" class="text-ex-warning dark:text-dark-ex-warning text-base">{{ $t('wallet.deposit.comingSoon') }}</span>
+                                    <span v-else class="text-ex-warning dark:text-dark-ex-warning text-base">{{ $t(method.subtitle) }}</span>
                                     
                                     <!-- Fee display -->
                                     <div class="flex items-center space-x-2 mt-1">
