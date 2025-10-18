@@ -293,8 +293,9 @@ onMounted(() => {
         :title="t('transaction.shippingPopup.title')"
         :subtitle="stepTitle"
         @update:show="$emit('close')"
+        :biggerHeight="true"
     >
-        <div class="space-y-2">
+        <div class="space-y-2 pb-20">
             <!-- Step Progress -->
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
@@ -333,7 +334,7 @@ onMounted(() => {
             </div>
 
             <!-- Step 2: Select Shipping Company -->
-            <div v-if="currentStep === 2" class="space-y-3">
+            <div v-if="currentStep === 2" class="space-y-4">
                 <div class="text-center">
                     <Icon name="truck-time" size="3xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-3" />
                     <h3 class="text-base font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
@@ -370,15 +371,15 @@ onMounted(() => {
                                 >
                                     <Icon name="Tick-Square" size="lg" />
                                 </div>
-                                <img v-if="provider.logo_url" :src="provider.logo_url" :alt="provider.name" class="w-6 h-6 object-contain"/>
-                                <div v-else class="w-6 h-6 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded flex items-center justify-center">
+                                <img v-if="provider.logo_url" :src="provider.logo_url" :alt="provider.name" class="w-8 h-8 object-contain"/>
+                                <div v-else class="w-8 h-8 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded flex items-center justify-center">
                                     <Icon name="truck-time" size="sm" class="text-ex-gray4 dark:text-dark-ex-gray5" />
                                 </div>
                                 <div class="flex-1">
-                                    <h4 class="text-sm font-semibold text-ex-black1 dark:text-dark-ex-black1">{{ provider.name }}</h4>
+                                    <h4 class="text-base font-semibold text-ex-black1 dark:text-dark-ex-black1">{{ provider.name }}</h4>
                                 </div>
                                 <div class="text-right">
-                                    <div class="text-xs text-ex-gray4 dark:text-dark-ex-gray5">
+                                    <div class="text-base text-ex-gray4 dark:text-dark-ex-gray5">
                                         {{ provider.requires_address ? t('transaction.shippingPopup.requiresAddress') : t('transaction.shippingPopup.parcelMachine') }}
                                     </div>
                                 </div>
@@ -388,7 +389,7 @@ onMounted(() => {
                         <!-- Package Size Selection (if provider is selected and has package sizes) -->
                         <div v-if="selectedProvider?.id === provider.id && packageSizes.length > 0" class="px-3 pb-3 border-t border-ex-gray2 dark:border-dark-ex-gray2" @click.stop>
                             <div class="pt-3 space-y-2">
-                                <p class="text-xs text-ex-gray4 dark:text-dark-ex-gray5">
+                                <p class="text-base text-ex-gray4 dark:text-dark-ex-gray5">
                                     {{ t('transaction.shippingPopup.selectPackageSizeDescription') }}
                                 </p>
                                 <Dropdown
@@ -489,13 +490,13 @@ onMounted(() => {
             </div>
 
             <!-- Step 4: Enter Manual Shipping Cost -->
-            <div v-if="currentStep === 4" class="space-y-3">
+            <div v-if="currentStep === 4" class="space-y-8">
                 <div class="text-center">
                     <Icon name="money" size="3xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-3" />
                     <h3 class="text-base font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
                         {{ t('transaction.shippingPopup.enterShippingCost') }}
                     </h3>
-                    <p class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">
+                    <p class="text-base text-ex-gray4 dark:text-dark-ex-gray5">
                         {{ t('transaction.shippingPopup.enterShippingCostDescription') }}
                     </p>
                 </div>
@@ -504,7 +505,7 @@ onMounted(() => {
                 <div v-if="!isShippingFeeRequired" class="bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-3 border border-ex-gray3 dark:border-dark-ex-gray2">
                     <div class="flex items-center gap-2">
                         <Icon name="info-circle" size="sm" class="text-ex-gray4 dark:text-dark-ex-gray5" />
-                        <p class="text-xs text-ex-gray4 dark:text-dark-ex-gray5">
+                        <p class="text-base text-ex-gray4 dark:text-dark-ex-gray5">
                             {{ t('transaction.shippingPopup.shippingCostOptional') }}
                         </p>
                     </div>
@@ -522,7 +523,7 @@ onMounted(() => {
 
                 <!-- Payer Selection -->
                 <div class="space-y-2">
-                    <h4 class="text-sm font-semibold text-ex-black1 dark:text-dark-ex-black1">
+                    <h4 class="text-base font-semibold text-ex-black1 dark:text-dark-ex-black1">
                         {{ t('transaction.shippingPopup.whoPaysShipping') }}
                     </h4>
                     <div class="flex gap-3 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-1">
@@ -544,8 +545,8 @@ onMounted(() => {
                 </div>
 
                 <!-- Time to Post Selection -->
-                <div class="space-y-2">
-                    <h4 class="text-sm font-semibold text-ex-black1 dark:text-dark-ex-black1">
+                <div class="space-y-4">
+                    <h4 class="text-base font-semibold text-ex-black1 dark:text-dark-ex-black1">
                         {{ t('transaction.shippingPopup.shippingDeliveryTime') }}
                     </h4>
                     <div class="flex gap-2">
@@ -553,6 +554,7 @@ onMounted(() => {
                             <Dropdown
                                 v-model="timeToPostUnit"
                                 :label="t('transaction.shippingPopup.timeUnit')"
+                                icon="clock"
                                 :options="[
                                     { value: 'h', label: t('transaction.shippingPopup.hours') },
                                     { value: 'd', label: t('transaction.shippingPopup.days') },
@@ -576,7 +578,7 @@ onMounted(() => {
             </div>
 
             <!-- Navigation Buttons -->
-            <div class="flex gap-3">
+            <div class="flex gap-3 bottom-0 left-0 right-0 absolute p-2 bg-white dark:bg-dark-ex-black1 border-t border-ex-gray2 dark:border-dark-ex-gray2">
                 <button
                     v-if="currentStep > 1"
                     @click="previousStep"
@@ -611,8 +613,9 @@ onMounted(() => {
 
         <!-- Parcel Machine Selection Popup -->
         <ParcelMachineSelectionPopup
+            v-if="selectedProvider?.id && selectedCountry"
             :show="showParcelMachinePopup"
-            :shipping-company-id="selectedProvider?.id"
+            :shipping-company-id="selectedProvider.id"
             :country-id="selectedCountry"
             @close="showParcelMachinePopup = false"
             @save="handleParcelMachineSelect"

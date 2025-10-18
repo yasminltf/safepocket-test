@@ -13,11 +13,11 @@ const props = defineProps({
     show: Boolean,
     shippingCompanyId: {
         type: [String, Number],
-        required: true
+        required: false
     },
     countryId: {
         type: [String, Number],
-        required: true
+        required: false
     },
     initialData: Object
 });
@@ -89,7 +89,10 @@ const currentCitySelection = computed({
 
 // Methods
 const fetchParcelMachines = async () => {
-    if (!props.shippingCompanyId || !props.countryId) return;
+    if (!props.shippingCompanyId || !props.countryId) {
+        console.warn('Missing required props for parcel machines fetch');
+        return;
+    }
 
     try {
         isLoading.value = true;
@@ -155,6 +158,7 @@ onMounted(() => {
         :title="t('transaction.parcelMachinePopup.title')"
         :subtitle="t('transaction.parcelMachinePopup.subtitle')"
         @update:show="$emit('close')"
+        :biggerHeight="true"
     >
         <div class="space-y-6">
             <!-- Search and Filter Controls -->
@@ -249,16 +253,14 @@ onMounted(() => {
         </div>
 
         <!-- Action Button -->
-        <div class="mt-2 absolute bottom-0 left-0 right-0">
-            <div class="flex items-center justify-center p-2">
-                <button
+        <div class="mt-2 absolute bottom-0 left-0 right-0 p-2 mt-2">
+            <button
                 @click="save"
                 class="w-full bg-ex-success dark:bg-dark-ex-success text-white font-bold rounded-2xl py-4 flex items-center justify-center text-lg"
                 :disabled="!selectedParcelMachine || isLoading"
             >
                 {{ t('transaction.parcelMachinePopup.select') }}
             </button>
-            </div>
         </div>
     </BaseModal>
 </template>

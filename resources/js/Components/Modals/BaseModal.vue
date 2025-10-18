@@ -18,7 +18,11 @@ const props = defineProps({
     scrollable: {
         type: Boolean,
         default: true
-    }
+    },
+    biggerHeight: {
+        type: Boolean,
+        default: false
+    },
 });
 
 const emit = defineEmits(['close', 'update:show']);
@@ -51,7 +55,7 @@ const close = () => {
                 leave-from-class="translate-y-0"
                 leave-to-class="translate-y-full"
             >
-                <div class="fixed lg:w-[40%] mx-auto bottom-0 left-0 right-0 bg-white dark:bg-dark-ex-white rounded-t-[32px] p-6">
+                <div class="fixed lg:w-[40%] mx-auto bottom-0 left-0 right-0 bg-white dark:bg-dark-ex-white rounded-t-[32px] p-6" :class="{ 'h-[80vh]': biggerHeight }">
                     <!-- Header -->
                     <div class="flex justify-between items-center mb-6">
                         <div class="flex flex-col">
