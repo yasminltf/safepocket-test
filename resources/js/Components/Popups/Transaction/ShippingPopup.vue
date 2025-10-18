@@ -337,7 +337,7 @@ onMounted(() => {
             <div v-if="currentStep === 2" class="space-y-4">
                 <div class="text-center">
                     <Icon name="truck-time" size="3xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-3" />
-                    <h3 class="text-base font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
+                    <h3 class="text-base font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-1">
                         {{ t('transaction.shippingPopup.selectShippingCompany') }}
                     </h3>
                     <p class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">
