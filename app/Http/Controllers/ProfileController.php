@@ -809,6 +809,7 @@ class ProfileController extends Controller
             'twoFactorEnabled' => $user->two_factor_enabled,
             'pinEnabled' => $user->pin_enabled,
             'userEmail' => $user->email,
+            'googleTwoFactorEnabled' => $user->google2faEnabled()
         ]);
     }
 

@@ -42,6 +42,7 @@ export default {
         withdrawalRequestSubmitted: "Запрос на вывод средств успешно отправлен! Проверьте вашу электронную почту для подтверждения.",
         withdrawalRequestEmailSent: "Письмо с подтверждением отправлено на ваш зарегистрированный адрес электронной почты.",
         allowNotification: "Теперь вы будете получать важные уведомления от нас.",
+        google2faDisabled: "Двухэтапная аутентификация успешно отключена."
     },
     withdrawal: {
         requirements: {
@@ -99,7 +100,16 @@ export default {
         forgotPincode: "Забыли PIN-код",
         forgotPinDescription: "Если вы забыли свой PIN-код и хотите получить новый, пожалуйста, свяжитесь со службой поддержки.",
         twoFactorDescription: "Для активации двухфакторной аутентификации на ваш адрес электронной почты будет отправлена ссылка",
-        twoFactorDescription2: "и вы должны нажать на ссылку, чтобы активировать двухфакторную аутентификацию."
+        twoFactorDescription2: "и вы должны нажать на ссылку, чтобы активировать двухфакторную аутентификацию.",
+        enableGoogle2fa: "Включить проверку Google Authenticator",
+        email2fa: "Подтверждение по электронной почте",
+        google2fa: "Google Authenticator",
+        disableEmail2faConfirm: "Вы уверены, что хотите отключить 2FA по электронной почте? Это снизит безопасность вашей учётной записи.",
+        disableGoogle2faConfirm: "Вы уверены, что хотите отключить 2FA Google Authenticator? Это снизит безопасность вашей учётной записи.",
+        google2faSetupDescription: "Защитите свою учётную запись с помощью Google Authenticator. Каждый раз при входе будет создаваться уникальный код.",
+        scanQrOrEnterCode: "Отсканируйте QR-код или введите код вручную",
+        google2faEnabled: "Google Authenticator успешно включён.",
+        google2faEnabledDescription: "Ваша учётная запись теперь защищена с помощью Google Authenticator. Каждый раз при входе необходимо вводить код из приложения.",
     },
     profile: {
         title: "Профиль",
@@ -691,7 +701,8 @@ export default {
         sending: "Отправка...",
         verify: "Подтвердить",
         verifying: "Проверка...",
-        validating: "Валидация..."
+        validating: "Валидация...",
+        enable: "Включить"
     },
     auth: {
         login: "Войти",

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\GoogleTwoFactorController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WalletController;
@@ -310,6 +311,14 @@ Route::middleware(['auth', 'terms.accepted', 'suspended'])->group(function () {
             ->name('validate-pin');
         Route::post('/forgot-pin-ticket', [SecurityController::class, 'createForgotPinTicket'])
             ->name('forgot-pin-ticket');
+
+        Route::post('/setup-google-2fa', [GoogleTwoFactorController::class, 'setup'])
+            ->name('setup-google-2fa');
+        Route::post('/verify-google-2fa', [GoogleTwoFactorController::class, 'verify'])
+            ->name('verify-google-2fa');
+        Route::post('/disable-google-2fa', [GoogleTwoFactorController::class, 'disable'])
+            ->name('disable-google-2fa');
+
     });
 
     // Support routes

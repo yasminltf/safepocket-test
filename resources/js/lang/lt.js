@@ -41,7 +41,8 @@ export default {
         transactionClosed: "Sandoris sėkmingai uždarytas",
         withdrawalRequestSubmitted: "Išėmimo prašymas sėkmingai pateiktas! Patikrinkite savo el. paštą dėl patvirtinimo.",
         withdrawalRequestEmailSent: "Patvirtinimo el. laiškas išsiųstas jūsų registruotu el. pašto adresu.",
-        allowNotification: "Dabar gausite svarbius pranešimus iš mūsų."
+        allowNotification: "Dabar gausite svarbius pranešimus iš mūsų.",
+        google2faDisabled: "Dvigubas prisijungimas sėkmingai išjungtas."
     },
     withdrawal: {
         requirements: {
@@ -99,7 +100,16 @@ export default {
         forgotPincode: "Pamiršote PIN kodą",
         forgotPinDescription: "Jei pamiršote savo PIN kodą ir norite gauti naują, susisiekite su palaikymo komanda.",
         twoFactorDescription: "Norint aktyvuoti dviejų faktorių autentifikavimą, į el. pašto adresą bus išsiųsta nuoroda",
-        twoFactorDescription2: "ir turite spustelėti nuorodą, kad aktyvuotumėte dviejų faktorių autentifikavimą."
+        twoFactorDescription2: "ir turite spustelėti nuorodą, kad aktyvuotumėte dviejų faktorių autentifikavimą.",
+        enableGoogle2fa: "Įjungti Google Authenticator patvirtinimą",
+        email2fa: "El. pašto patvirtinimas",
+        google2fa: "Google Authenticator",
+        disableEmail2faConfirm: "Ar tikrai norite išjungti el. pašto 2FA? Tai sumažins jūsų paskyros saugumą.",
+        disableGoogle2faConfirm: "Ar tikrai norite išjungti Google Authenticator 2FA? Tai sumažins jūsų paskyros saugumą.",
+        google2faSetupDescription: "Apsaugokite savo paskyrą naudodami Google Authenticator. Kiekvieną kartą prisijungiant bus sugeneruotas unikalus kodas.",
+        scanQrOrEnterCode: "Nuskaitykite QR kodą arba įveskite kodą rankiniu būdu",
+        google2faEnabled: "Google Authenticator sėkmingai įjungtas.",
+        google2faEnabledDescription: "Jūsų paskyra dabar apsaugota naudojant Google Authenticator. Kiekvieną kartą prisijungiant turėsite įvesti programos kodą."
     },
     profile: {
         title: "Profilis",
@@ -691,7 +701,8 @@ export default {
         sending: "Siunčiama...",
         verify: "Patvirtinti",
         verifying: "Tikrinama...",
-        validating: "Patvirtinama..."
+        validating: "Patvirtinama...",
+        enable: "Įjungti"
     },
     auth: {
         login: "Prisijungti",

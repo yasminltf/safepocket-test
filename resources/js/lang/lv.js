@@ -41,7 +41,8 @@ export default {
         transactionClosed: "Darījums veiksmīgi slēgts",
         withdrawalRequestSubmitted: "Izmaksas pieprasījums veiksmīgi iesniegts! Pārbaudiet savu e-pastu, lai saņemtu apstiprinājumu.",
         withdrawalRequestEmailSent: "Apstiprinājuma e-pasts nosūtīts uz jūsu reģistrēto e-pasta adresi.",
-        allowNotification: "Tagad jūs saņemsiet no mums svarīgus paziņojumus."
+        allowNotification: "Tagad jūs saņemsiet no mums svarīgus paziņojumus.",
+        google2faDisabled: "Divu soļu pieteikšanās veiksmīgi atspējota."
     },
     withdrawal: {
         requirements: {
@@ -99,7 +100,16 @@ export default {
         forgotPincode: "Aizmirsāt PIN kodu",
         forgotPinDescription: "Ja aizmirstat savu PIN kodu un vēlaties saņemt jaunu PIN kodu, lūdzu, sazinieties ar atbalsta dienestu.",
         twoFactorDescription: "Lai aktivizētu divu faktoru autentifikāciju, uz e-pasta adresi tiks nosūtīta saite",
-        twoFactorDescription2: "un jums būs jānoklikšķina uz saites, lai aktivizētu divu faktoru autentifikāciju."
+        twoFactorDescription2: "un jums būs jānoklikšķina uz saites, lai aktivizētu divu faktoru autentifikāciju.",
+        enableGoogle2fa: "Iespējot Google Authenticator verifikāciju",
+        email2fa: "E-pasta verifikācija",
+        google2fa: "Google Authenticator",
+        disableEmail2faConfirm: "Vai tiešām vēlaties atspējot e-pasta 2FA? Tas padarīs jūsu kontu mazāk drošu.",
+        disableGoogle2faConfirm: "Vai tiešām vēlaties atspējot Google Authenticator 2FA? Tas padarīs jūsu kontu mazāk drošu.",
+        google2faSetupDescription: "Aizsargājiet savu kontu ar Google Authenticator. Katru reizi piesakoties tiks ģenerēts unikāls kods.",
+        scanQrOrEnterCode: "Skenējiet QR kodu vai ievadiet kodu manuāli",
+        google2faEnabled: "Google Authenticator veiksmīgi aktivizēts.",
+        google2faEnabledDescription: "Jūsu konts tagad ir aizsargāts ar Google Authenticator. Katru reizi piesakoties būs jāievada kods no lietotnes."
     },
     profile: {
         title: "Profils",
@@ -691,7 +701,8 @@ export default {
         sending: "Sūta...",
         verify: "Verificēt",
         verifying: "Verificē...",
-        validating: "Pārbauda..."
+        validating: "Pārbauda...",
+        enable: "Iespējot"
     },
     auth: {
         login: "Pieteikties",

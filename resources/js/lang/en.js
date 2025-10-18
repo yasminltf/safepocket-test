@@ -42,6 +42,7 @@ export default {
         withdrawalRequestSubmitted: "Withdrawal request submitted successfully! Check your email for confirmation.",
         withdrawalRequestEmailSent: "Confirmation email sent to your registered email address.",
         allowNotification: "You’ll now receive important notifications from us.",
+        google2faDisabled: "Two-step login successfully disabled.",
     },
     withdrawal: {
         requirements: {
@@ -80,6 +81,15 @@ export default {
         passwordUpdatedSuccess: "Password updated successfully",
         twoFactor: "2 Step Verification",
         enableTwoFactor: "Enable 2-Step Verification",
+        enableGoogle2fa: "Enable Google Authenticator Verification",
+        email2fa: "Email verification",
+        google2fa: "Google Authenticator",
+        disableEmail2faConfirm: "Are you sure you want to disable Email 2FA? This will make your account less secure.",
+        disableGoogle2faConfirm: "Are you sure you want to disable Google Authenticator 2FA? This will make your account less secure.",
+        google2faSetupDescription: "Protect your account with Google Authenticator. A unique code will be generated each time you want sign in.",
+        scanQrOrEnterCode: "Scan the QR code or enter the code manually",
+        google2faEnabled: "Google Authenticator successfully enabled.",
+        google2faEnabledDescription: "Your account is now protected with Google Authenticator. You’ll need to enter a code from the app each time you sign in.",
         twoFactorSetupDescription: "Add an extra layer of security to your account by enabling 2-step verification.",
         verificationCodeWillBeSent: "A verification code will be sent to your email address",
         codeSent: "Code Sent!",
@@ -694,7 +704,8 @@ export default {
         sending: "Sending...",
         verify: "Verify",
         verifying: "Verifying...",
-        validating: "Validating..."
+        validating: "Validating...",
+        enable: "Enable",
     },
     auth: {
         login: "Login",
@@ -998,7 +1009,7 @@ export default {
             transactionCreatedBy: "Transaction was created by {userName}",
             buyerConfirmed: "Buyer Confirmed",
             buyerConfirmedTransaction: "Buyer confirmed the transaction",
-            sellerConfirmed: "Seller Confirmed", 
+            sellerConfirmed: "Seller Confirmed",
             sellerConfirmedTransaction: "Seller confirmed the transaction",
             paymentCompleted: "Payment Completed",
             paymentCompletedEscrow: "Payment has been completed and funds are held in escrow",
@@ -3127,13 +3138,13 @@ export default {
             title: "New Transaction Request",
             message: "{creatorName} has created a transaction for {productName}. Please confirm within {deadlineText}."
         },
-        
+
         // Support messages
         supportTicketReply: {
             title: "Support Ticket Reply",
             message: "You have received a new reply to your support ticket: {ticketTitle}"
         },
-        
+
         // Withdrawal messages
         withdrawalApproved: {
             title: "Withdrawal Approved",
@@ -3143,7 +3154,7 @@ export default {
             title: "Withdrawal Rejected",
             message: "Your withdrawal request for €{amount} has been rejected. The amount has been refunded to your wallet."
         },
-        
+
         // Invoice messages
         invoicePaymentConfirmed: {
             title: "Payment Confirmed",
@@ -3153,7 +3164,7 @@ export default {
             title: "Payment Denied",
             message: "Your invoice payment of €{amount} has been denied. Please contact support if you have any questions."
         },
-        
+
         // Verification messages
         verificationApproved: {
             title: "Verification Approved",
@@ -3307,12 +3318,12 @@ export default {
         paymentDeadlineRequired: "Payment deadline is required.",
         transactionAmountExceedsLimit: "Transaction amount exceeds your limit. Maximum allowed: €{maxAmount}",
         notAuthorizedToConfirm: "You are not authorized to confirm this transaction.",
-        
+
         // Chat messages
         cannotSendMessagesToClosed: "Cannot send messages to closed transactions",
         cannotSendFilesToClosed: "Cannot send files to closed transactions",
         cannotChatOnClosed: "Cannot chat on closed transactions",
-        
+
         // Dispute messages
         unauthorizedDisputeAccess: "You are not authorized to open a dispute for this transaction.",
         disputeAlreadyExists: "A dispute already exists for this transaction.",
@@ -3327,10 +3338,10 @@ export default {
         unauthorizedDisputeMessages: "You are not authorized to view dispute messages for this transaction.",
         disputeError: "An error occurred while opening the dispute.",
         disputeCancelError: "An error occurred while cancelling the dispute.",
-        
+
         // Support messages
         supportTicketCreated: "Support ticket created successfully",
-        
+
         // Wallet messages
         depositSuccessful: "Deposit successful!",
         withdrawalSubmitted: "Withdrawal request submitted successfully!",
@@ -3345,18 +3356,18 @@ export default {
         withdrawalRequiresVerificationSingle: "Withdrawal requires advanced verification level. Please complete your {requirement} to access withdrawals.",
         withdrawalRequiresVerificationMultiple: "Withdrawal requires advanced verification level. Please complete your {requirements} to access withdrawals.",
         withdrawalRequiresUpgrade: "Withdrawal requires advanced verification level. Please upgrade your account to withdraw funds.",
-        
+
         // Bank Account messages
         bankAccountAddedSuccessfully: "Bank account added successfully",
         bankAccountDeletedSuccessfully: "Bank account deleted successfully",
-        
+
         // Discount Code messages
         codeNotFoundOrAccessDenied: "Code not found or access denied",
-        
+
         // Dispute messages (additional)
         disputesCanOnlyBeOpenedService: "Disputes can only be opened after both parties have confirmed the service and before the client confirms service delivery.",
         disputesCanOnlyBeOpenedProduct: "Disputes can only be opened after both parties have confirmed the transaction and before the buyer confirms receipt.",
-        
+
         // Profile messages
         personalInformationUpdatedSuccessfully: "Personal information updated successfully",
         profileImageUpdatedSuccessfully: "Profile image updated successfully",
@@ -3376,7 +3387,7 @@ export default {
         verificationCodeExpired: "Verification code has expired. Please request a new one.",
         invalidVerificationCode: "Invalid verification code. Please try again.",
         failedToSendVerificationEmail: "Failed to send verification email. Please try again.",
-        
+
         // Security messages
         passwordUpdatedSuccessfully: "Password updated successfully",
         passwordCreatedSuccessfully: "Password created successfully",
@@ -3389,11 +3400,11 @@ export default {
         invalidPin: "Invalid PIN",
         supportTicketCreatedSuccessfully: "Support ticket created successfully",
         failedToSendVerificationCode: "Failed to send verification code. Please try again.",
-        
+
         // Terms messages
         termsAcceptedSuccessfully: "Terms and conditions accepted successfully.",
         mustScrollToBottom: "You must scroll to the bottom of the terms and conditions to accept them.",
-        
+
         // User Verification messages
         phoneNumberUpdatedSuccessfully: "Phone number updated successfully",
         addressUpdatedSuccessfully: "Address updated successfully",
@@ -3412,7 +3423,7 @@ export default {
         invalidCompanyPhoneVerificationCode: "Invalid company phone verification code. Please try again.",
         companyPhoneAlreadyVerified: "Company phone number is already verified",
         companyPhoneVerificationFailed: "Company phone verification failed. Please try again.",
-        
+
         // Transaction messages (additional)
         maxTransactionsReached: "You have reached your maximum number of open transactions ({maxTransactions}). Please complete existing transactions first.",
         notEligibleToJoinTransactions: "You are not eligible to join transactions. Please complete your verification requirements first.",
@@ -3430,11 +3441,11 @@ export default {
         transactionClosedSuccessfully: "Transaction closed successfully.",
         errorClosingTransaction: "An error occurred while closing the transaction.",
         notAuthorizedToReport: "You are not authorized to report this transaction.",
-        
+
         // Translation API messages
         translationUpdatedSuccessfully: "Translation updated successfully",
         cacheClearedSuccessfully: "Cache cleared successfully",
-        
+
         // Transaction messages (additional)
         notAuthorizedToConfirm: "You are not authorized to confirm this transaction.",
         transactionRefusedSuccessfully: "Transaction refused successfully.",
@@ -3446,7 +3457,7 @@ export default {
         errorCancellingTransaction: "An error occurred while cancelling the transaction.",
         transactionNotCancellable: "Transaction is not in a cancellable state. Only transactions waiting for payment can be cancelled.",
         transactionReportedSuccessfully: "Transaction reported successfully. Our support team will review the issue.",
-        
+
         // Transaction creation messages
         notEligibleToCreateTransactions: "You are not eligible to create transactions. Please complete your profile and verification requirements first.",
         timeToConfirmRequired: "Time to confirm is required for private transactions.",
@@ -3454,16 +3465,16 @@ export default {
         deliveryAddressRequired: "Delivery address is required.",
         paymentDeadlineRequired: "Payment deadline is required.",
         onlyBuyerCanCancel: "Only the buyer can cancel the transaction during payment.",
-        
+
         // Transaction state messages
         transactionCannotBeReported: "Transaction cannot be reported in its current state.",
         errorReportingTransaction: "An error occurred while reporting the transaction.",
-        
+
         // Transaction edit messages
         unauthorizedAccessToTransaction: "Unauthorized access to transaction",
         transactionNotEditable: "Transaction is not in an editable state",
         transactionUpdatedSuccessfully: "Transaction updated successfully",
-        
+
         // Payment messages
         onlyBuyerCanMakePayment: "Only the buyer can make payment for this transaction.",
         transactionNotPayable: "Transaction is not in a payable state.",
@@ -3475,7 +3486,7 @@ export default {
         errorProcessingPayment: "An error occurred while processing the payment.",
         onlyBuyerCanCreateInvoice: "Only the buyer can create payment invoice for this transaction.",
         failedToCreateInvoice: "Failed to create invoice. Please try again.",
-        
+
         // Service messages
         onlyServiceProviderCanMarkCompleted: "Only the service provider can mark the service as completed.",
         actionOnlyForServiceTransactions: "This action is only available for service transactions.",
@@ -3486,20 +3497,20 @@ export default {
         serviceDeliveryCanOnlyBeConfirmedWhenCompleted: "Service delivery can only be confirmed when the service is completed.",
         serviceDeliveryConfirmedSuccessfully: "Service delivery confirmed successfully.",
         errorConfirmingServiceDelivery: "An error occurred while confirming service delivery.",
-        
+
         // Transaction limit messages
         transactionLimitReached: "You have reached your maximum number of open transactions ({maxTransactions}). You currently have {currentCount} open transactions. Please complete existing transactions first.",
-        
+
         // Transaction update error messages
         errorUpdatingTransaction: "An error occurred while updating the transaction",
         invalidTimeFormat: "Invalid time format. Please use formats like \"2h\", \"24h\", \"3d\", etc.",
         requiredFieldMissing: "Required field is missing. Please fill in all required fields.",
         shippingProviderRequired: "Please select a shipping provider.",
-        
+
         // Invoice messages
         invoiceCreatedAndSentSuccessfully: "Invoice created and sent successfully",
         invoiceCreatedButEmailFailed: "Invoice created successfully but email delivery failed",
-        
+
         // General messages
         validationFailed: "Validation failed",
         errorOccurred: "An error occurred. Please try again.",

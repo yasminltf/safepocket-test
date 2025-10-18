@@ -41,7 +41,9 @@ export default {
         "transactionClosed": "Tehing on edukalt suletud",
         "withdrawalRequestSubmitted": "Väljamaksetaotlus on edukalt esitatud! Kontrollige oma e-posti kinnituse saamiseks.",
         "withdrawalRequestEmailSent": "Kinnituskiri saadeti teie registreeritud e-posti aadressile.",
-        "allowNotification": "Nüüd saate meilt olulisi teavitusi."
+        "allowNotification": "Nüüd saate meilt olulisi teavitusi.",
+        "google2faDisabled": "Kaheastmeline sisselogimine on edukalt keelatud."
+
     },
     "withdrawal": {
         "requirements": {
@@ -99,7 +101,16 @@ export default {
         "forgotPincode": "Unustasid Pin-koodi",
         "forgotPinDescription": "Kui unustate oma PIN-koodi ja soovite uut PIN-koodi, võtke ühendust toega.",
         "twoFactorDescription": "Kaheastmelise autentimise aktiveerimiseks saadetakse link teie e-posti aadressile",
-        "twoFactorDescription2": "ja kaheastmelise autentimise aktiveerimiseks peate klõpsama lingil."
+        "twoFactorDescription2": "ja kaheastmelise autentimise aktiveerimiseks peate klõpsama lingil.",
+        "enableGoogle2fa": "Luba Google Authenticatori kinnitamine",
+        "email2fa": "E-posti kinnitamine",
+        "google2fa": "Google Authenticator",
+        "disableEmail2faConfirm": "Kas olete kindel, et soovite e-posti 2FA keelata? See muudab teie konto vähem turvaliseks.",
+        "disableGoogle2faConfirm": "Kas olete kindel, et soovite Google Authenticatori 2FA keelata? See muudab teie konto vähem turvaliseks.",
+        "google2faSetupDescription": "Kaitske oma kontot Google Authenticatoriga. Iga sisselogimise korral luuakse ainulaadne kood.",
+        "scanQrOrEnterCode": "Skaneerige QR-kood või sisestage kood käsitsi",
+        "google2faEnabled": "Google Authenticator on edukalt lubatud.",
+        "google2faEnabledDescription": "Teie konto on nüüd kaitstud Google Authenticatoriga. Iga sisselogimise korral peate sisestama rakenduse koodi.",
     },
     "profile": {
         "title": "Profiil",
@@ -691,7 +702,8 @@ export default {
         "sending": "Saatmine...",
         "verify": "Kinnita",
         "verifying": "Kinnitamine...",
-        "validating": "Valideerimine..."
+        "validating": "Valideerimine...",
+        "enable": "Luba"
     },
     "auth": {
         "login": "Logi sisse",
