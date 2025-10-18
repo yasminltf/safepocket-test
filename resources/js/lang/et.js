@@ -2259,21 +2259,156 @@ export default {
             }
         },
         "transactionDetail": {
-            "status": {
-                "title": "Tehingu staatus",
-                "description": "Jälgige oma tehingu praegust staatust ja vaadake, millised toimingud on järgmisena vajalikud."
+            // Product/Service Tab Tour
+            productTab: {
+                transactionInfo: {
+                    title: "Tehingu teave",
+                    description: "Siin saate näha tehingu ID-d, toote/teenuse nime, tüüpi, kategooria ja loomise kuupäeva. See on teie tehingu põhiteave."
+                },
+                chatButton: {
+                    title: "Chati teiste osapooltega",
+                    description: "Klõpsake siin, et turvaliselt suhtlema ostja või müüjaga meie sisseehitatud sõnumisüsteemi abil. Chat on saadaval tehingu käigus."
+                },
+                priceInfo: {
+                    title: "Hind teave",
+                    description: "Vaadake tehingu hinnat ja makse lahjendust, sealhulgas toote hind, saatmise kulud ja kõik rakendatavad tasud."
+                },
+                paymentBreakdown: {
+                    title: "Makse lahjendus",
+                    description: "Vaadake üksikasjalikku makse teavet, sealhulgas toote hind, saatmise kulud, tasud ja kogusumma. See aitab teil täpselt mõista, mida saate maksma või saada."
+                },
+                transactionSteps: {
+                    title: "Tehingu edenemise sammud",
+                    description: "Jälgige tehingu edenemist nende visual sammudega: Kinnitamine, Makse, Saatmine ja Tarne. Iga samm näitab praegset olekut ja, mida on vaja järgmisena."
+                },
+                stepConfirmation: {
+                    title: "Kinnitamise samm",
+                    description: "See samm näitab, kui mõlemad osapooled on tehingu kinnitanud. Klõpsake laiendamiseks ja näha kinnituse üksikasjad ja tähtajad."
+                },
+                stepPayment: {
+                    title: "Makse samm",
+                    description: "Jälgige makse olekut siin. Ostjatele näitab makse võimalusi ja tähtajaid. Müüjatele näitab, kui makse on saadud."
+                },
+                stepShipping: {
+                    title: "Saatmise samm",
+                    description: "See samm jälgib, kui müüja saadab toote. See sisaldab saatmise üksikasju, jälgimise teavet ja tarne ajakava."
+                },
+                stepDelivery: {
+                    title: "Tarne samm",
+                    description: "Viimane samm näitab tarne kinnitust. Ostjad saavad kinnitada saamise siin, mis lõpetab tehingu ja vabastab makse."
+                },
+                filesButton: {
+                    title: "Vaata failid",
+                    description: "Klõpsake siin, et vaadata tehingu seotud failid, sealhulgas toote pildid, dokumentid või täiendav teave."
+                },
+                reviewSection: {
+                    title: "Arvustuse sektsioon",
+                    description: "Pärast tehingu lõpuleviimist saate jätta arvustuse teist osapoolele. See aitab kogukonna usalduse ehitada."
+                },
+                disputeSection: {
+                    title: "Vaidlus sektsioon",
+                    description: "Kui teil on probleeme, saate avada vaidlus. See peatab tehingu ja annab SafePocketi tugiteenuse abil probleemi lahendada."
+                },
+                disputeWarning: {
+                    title: "Vaidlus hoiatus",
+                    description: "Kui tehing on vaidlusega, näete seda hoiatusteema, mis sisaldab teavet vaidlusest ja järgmised sammud."
+                }
             },
-            "chat": {
-                "title": "Vestle teise osapoolega",
-                "description": "Suhelge turvaliselt ostja või müüjaga meie sisseehitatud sõnumside süsteemi kaudu."
+            // Parties Tab Tour
+            partiesTab: {
+                partiesTab: {
+                    title: "Osapooled teave",
+                    description: "Vaadake teavet tehingus osalemate osapooledest: ostja/klient ja müüja/teenusepakkuja. Vaadake nende profiile ja kontaktiteave."
+                },
+                buyerInfo: {
+                    title: "Ostja/klient teave",
+                    description: "Vaadake ostja profiili teavet, sealhulgas nimi, kasutaja ID ja avatar. See aitab teil määrata, kellega te tehingute."
+                },
+                sellerInfo: {
+                    title: "Müüja/teenusepakkuja teave",
+                    description: "Vaadake müüja profiili teavet, sealhulgas nimi, kasutaja ID ja avatar. See aitab teil määrata, kellega te tehingute."
+                }
             },
-            "timeline": {
-                "title": "Tehingu ajaskaala",
-                "description": "Jälgige oma tehingu samm-sammulist edenemist alates kinnitamisest kuni lõpuleviimiseni."
+            // Delivery Tab Tour
+            deliveryTab: {
+                deliveryTab: {
+                    title: "Tarne teave",
+                    description: "Vaadake üksikasjalikku tarne teavet, sealhulgas saaja üksikasjad, saatmise aadress ja saatmisfirma teave."
+                },
+                deliveryAddress: {
+                    title: "Tarneaadress",
+                    description: "Vaadake täielikku tarneaadressi, sealhulgas saaja nimi, telefoninumber, riik, maakond, linn, postiindeks ja tänav."
+                },
+                shippingInfo: {
+                    title: "Saatmisfirma teave",
+                    description: "Vaadake saatmisfirma teavet, sealhulgas tarne aja hinnangud ja saatmise kulu teave. See aitab teil jälgida oma pakki."
+                },
+                confirmationDeadline: {
+                    title: "Kinnitamise tähtaeg",
+                    description: "Vaadake tehingu kinnitamiseks jäänud aega. See tähtaeg tagab tehingu protsessi ajakohase lõpetamise."
+                }
             },
-            "actions": {
-                "title": "Tehingu toimingud",
-                "description": "Kasutage neid nuppe maksete kinnitamiseks, kaupade saadetuks märkimiseks või tarne kinnitamiseks."
+            // Service Tab Tour (same as productTab but for service transactions)
+            serviceTab: {
+                transactionInfo: {
+                    title: "Teenuse teave",
+                    description: "Siin saate näha tehingu ID-d, teenuse nime, tüüpi, kategooria ja loomise kuupäeva. See on teie teenuse tehingu põhiteave."
+                },
+                chatButton: {
+                    title: "Chati teiste osapooltega",
+                    description: "Klõpsake siin, et turvaliselt suhtlema klient või teenusepakkuja meie sisseehitatud sõnumisüsteemi abil. Chat on saadaval tehingu käigus."
+                },
+                priceInfo: {
+                    title: "Teenuse hind teave",
+                    description: "Vaadake teenuse hindat ja makse lahjendust, sealhulgas teenuse kulu ja kõik rakendatavad tasud."
+                },
+                paymentBreakdown: {
+                    title: "Makse lahjendus",
+                    description: "Vaadake üksikasjalikku makse teavet, sealhulgas teenuse hind, tasud ja kogusumma. See aitab teil täpselt mõista, mida saate maksma või saada."
+                },
+                transactionSteps: {
+                    title: "Teenuse edenemise sammud",
+                    description: "Jälgige teenuse tehingu edenemist nende visual sammudega: Kinnitamine, Makse, Teenuse Täitmine ja Tarne kinnitamine. Iga samm näitab praegset olekut ja, mida on vaja järgmisena."
+                },
+                stepConfirmation: {
+                    title: "Kinnitamise samm",
+                    description: "See samm näitab, kui mõlemad osapooled on teenuse tehingu kinnitanud. Klõpsake laiendamiseks ja näha kinnituse üksikasjad ja tähtajad."
+                },
+                stepPayment: {
+                    title: "Makse samm",
+                    description: "Jälgige makse olekut siin. Klientidele näitab makse võimalusi ja tähtajaid. Teenusepakkujatele näitab, kui makse on saadud."
+                },
+                stepShipping: {
+                    title: "Teenuse täitmine samm",
+                    description: "See samm jälgib, kui teenusepakkuja alustab teenuse täitmist. See sisaldab teenuse üksikasju ja täitmist ajakava."
+                },
+                stepDelivery: {
+                    title: "Tarne kinnitamine samm",
+                    description: "Viimane samm näitab teenuse lõpetamise kinnitust. Klientid saavad teenuse tarnimise kinnitada siin, mis lõpetab tehingu ja vabastab makse."
+                },
+                filesButton: {
+                    title: "Vaata failid",
+                    description: "Klõpsake siin, et vaadata teenuse tehingu seotud failid, sealhulgas teenuse dokumentid, nõuded või täiendav teave."
+                },
+                reviewSection: {
+                    title: "Arvustuse sektsioon",
+                    description: "Pärast teenuse lõpuleviimist saate jätta arvustuse teist osapoolele. See aitab kogukonna usalduse ehitada."
+                },
+                disputeSection: {
+                    title: "Vaidlus sektsioon",
+                    description: "Kui teil on probleeme teenusega, saate avada vaidlus. See peatab tehingu ja annab SafePocketi tugiteenuse abil probleemi lahendada."
+                },
+                disputeWarning: {
+                    title: "Vaidlus hoiatus",
+                    description: "Kui teenuse tehing on vaidlusega, näete seda hoiatusteema, mis sisaldab teavet vaidlusest ja järgmised sammud."
+                }
+            },
+            // Service Details Tab Tour
+            serviceDetailsTab: {
+                serviceDetails: {
+                    title: "Teenuse üksikasjad",
+                    description: "Teenuse tehingute puhul vaadake üksikasjalikku teenuse nõudeid, alguskuupäeva, tähtajat ja konkreetset teenuse teavet."
+                }
             }
         },
         "profile": {

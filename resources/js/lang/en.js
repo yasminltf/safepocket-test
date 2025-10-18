@@ -2265,21 +2265,156 @@ export default {
             }
         },
         transactionDetail: {
-            status: {
-                title: "Transaction Status",
-                description: "Track the current status of your transaction and see what actions are needed next."
+            // Product/Service Tab Tour
+            productTab: {
+                transactionInfo: {
+                    title: "Transaction Information",
+                    description: "Here you can see the transaction ID, product/service name, type, category, and creation date. This is your transaction's basic information."
+                },
+                chatButton: {
+                    title: "Chat with Other Party",
+                    description: "Click here to communicate securely with the buyer or seller through our built-in messaging system. Chat is available throughout the transaction process."
+                },
+                priceInfo: {
+                    title: "Price Information",
+                    description: "View the transaction price and payment breakdown including product price, shipping costs, and any applicable fees."
+                },
+                paymentBreakdown: {
+                    title: "Payment Breakdown",
+                    description: "See detailed payment information including product price, shipping costs, fees, and total amount. This helps you understand exactly what you're paying or receiving."
+                },
+                transactionSteps: {
+                    title: "Transaction Progress Steps",
+                    description: "Track your transaction's progress through these visual steps: Confirmation, Payment, Shipping, and Delivery. Each step shows the current status and what's needed next."
+                },
+                stepConfirmation: {
+                    title: "Confirmation Step",
+                    description: "This step shows when both parties have confirmed the transaction. Click to expand and see confirmation details and deadlines."
+                },
+                stepPayment: {
+                    title: "Payment Step",
+                    description: "Track payment status here. For buyers, this shows payment options and deadlines. For sellers, it shows when payment is received."
+                },
+                stepShipping: {
+                    title: "Shipping Step",
+                    description: "This step tracks when the seller ships the product. It includes shipping details, tracking information, and delivery timeline."
+                },
+                stepDelivery: {
+                    title: "Delivery Step",
+                    description: "The final step shows delivery confirmation. Buyers can confirm receipt here, which completes the transaction and releases payment."
+                },
+                filesButton: {
+                    title: "View Files",
+                    description: "Click here to view any files attached to the transaction, such as product images, documents, or additional information."
+                },
+                reviewSection: {
+                    title: "Review Section",
+                    description: "After transaction completion, you can leave a review for the other party. This helps build trust in the community."
+                },
+                disputeSection: {
+                    title: "Dispute Section",
+                    description: "If you encounter issues, you can open a dispute. This pauses the transaction and allows SafePocket support to help resolve the matter."
+                },
+                disputeWarning: {
+                    title: "Dispute Warning",
+                    description: "If the transaction is in dispute, you'll see this warning banner with information about the dispute and next steps."
+                }
             },
-            chat: {
-                title: "Chat with Other Party",
-                description: "Communicate securely with the buyer or seller through our built-in messaging system."
+            // Parties Tab Tour
+            partiesTab: {
+                partiesTab: {
+                    title: "Parties Information",
+                    description: "View information about both parties involved in the transaction: buyer/client and seller/service provider. See their profiles and contact details."
+                },
+                buyerInfo: {
+                    title: "Buyer/Client Information",
+                    description: "View the buyer's profile information including name, user ID, and avatar. This helps you identify who you're transacting with."
+                },
+                sellerInfo: {
+                    title: "Seller/Service Provider Information",
+                    description: "View the seller's profile information including name, user ID, and avatar. This helps you identify who you're transacting with."
+                }
             },
-            timeline: {
-                title: "Transaction Timeline",
-                description: "Follow the step-by-step progress of your transaction from confirmation to completion."
+            // Delivery Tab Tour
+            deliveryTab: {
+                deliveryTab: {
+                    title: "Delivery Information",
+                    description: "Access detailed delivery information including recipient details, shipping address, and shipping provider information."
+                },
+                deliveryAddress: {
+                    title: "Delivery Address",
+                    description: "View the complete delivery address including recipient name, phone number, country, state, city, zip code, and street address."
+                },
+                shippingInfo: {
+                    title: "Shipping Information",
+                    description: "See shipping provider details, delivery time estimates, and shipping cost information. This helps track your package."
+                },
+                confirmationDeadline: {
+                    title: "Confirmation Deadline",
+                    description: "View the time remaining for transaction confirmation. This deadline ensures timely completion of the transaction process."
+                }
             },
-            actions: {
-                title: "Transaction Actions",
-                description: "Use these buttons to confirm payments, mark items as shipped, or confirm delivery."
+            // Service Tab Tour (same as productTab but for service transactions)
+            serviceTab: {
+                transactionInfo: {
+                    title: "Service Information",
+                    description: "Here you can see the transaction ID, service name, type, category, and creation date. This is your service transaction's basic information."
+                },
+                chatButton: {
+                    title: "Chat with Other Party",
+                    description: "Click here to communicate securely with the client or service provider through our built-in messaging system. Chat is available throughout the transaction process."
+                },
+                priceInfo: {
+                    title: "Service Price Information",
+                    description: "View the service price and payment breakdown including service cost and any applicable fees."
+                },
+                paymentBreakdown: {
+                    title: "Payment Breakdown",
+                    description: "See detailed payment information including service price, fees, and total amount. This helps you understand exactly what you're paying or receiving."
+                },
+                transactionSteps: {
+                    title: "Service Progress Steps",
+                    description: "Track your service transaction's progress through these visual steps: Confirmation, Payment, Service Execution, and Delivery Confirmation. Each step shows the current status and what's needed next."
+                },
+                stepConfirmation: {
+                    title: "Confirmation Step",
+                    description: "This step shows when both parties have confirmed the service transaction. Click to expand and see confirmation details and deadlines."
+                },
+                stepPayment: {
+                    title: "Payment Step",
+                    description: "Track payment status here. For clients, this shows payment options and deadlines. For service providers, it shows when payment is received."
+                },
+                stepShipping: {
+                    title: "Service Execution Step",
+                    description: "This step tracks when the service provider starts working on the service. It includes service details and execution timeline."
+                },
+                stepDelivery: {
+                    title: "Service Delivery Confirmation Step",
+                    description: "The final step shows service completion confirmation. Clients can confirm service delivery here, which completes the transaction and releases payment."
+                },
+                filesButton: {
+                    title: "View Files",
+                    description: "Click here to view any files attached to the service transaction, such as service documents, requirements, or additional information."
+                },
+                reviewSection: {
+                    title: "Review Section",
+                    description: "After service completion, you can leave a review for the other party. This helps build trust in the community."
+                },
+                disputeSection: {
+                    title: "Dispute Section",
+                    description: "If you encounter issues with the service, you can open a dispute. This pauses the transaction and allows SafePocket support to help resolve the matter."
+                },
+                disputeWarning: {
+                    title: "Dispute Warning",
+                    description: "If the service transaction is in dispute, you'll see this warning banner with information about the dispute and next steps."
+                }
+            },
+            // Service Details Tab Tour
+            serviceDetailsTab: {
+                serviceDetails: {
+                    title: "Service Details",
+                    description: "For service transactions, view detailed service requirements, start date, deadline, and specific service information."
+                }
             }
         },
         profile: {

@@ -61,44 +61,6 @@ const handleFilter = (filters) => {
 const pendingTransactions = props.transactions.filter(tx => tx.status === 'pending');
 const completedTransactions = props.transactions.filter(tx => tx.status === 'completed');
 
-// const pendingTransactions = [
-//     {
-//         id: 1,
-//         name: 'Arsin',
-//         phone: '+989336670092',
-//         date: '2024 29 December 21:54',
-//         amount: '450',
-//         type: 'deposit'
-//     },
-//     {
-//         id: 2,
-//         name: 'Arash',
-//         phone: '+989336670092',
-//         date: '2024 29 December 21:54',
-//         amount: '360',
-//         type: 'withdraw'
-//     }
-// ];
-
-// const completedTransactions = [
-//     {
-//         id: 3,
-//         name: 'Ariyan',
-//         phone: '+989336670092',
-//         date: '2024 29 December 21:54',
-//         amount: '650',
-//         type: 'deposit'
-//     },
-//     {
-//         id: 4,
-//         name: 'Arash',
-//         phone: '+989336670092',
-//         date: '2024 29 December 21:54',
-//         amount: '999',
-//         type: 'withdraw'
-//     }
-// ];
-
 const toggleFilters = () => {
     showFilters.value = !showFilters.value;
 };

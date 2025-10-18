@@ -2259,21 +2259,156 @@ export default {
             }
         },
         transactionDetail: {
-            status: {
-                title: "Darījuma statuss",
-                description: "Sekojiet līdzi sava darījuma pašreizējam statusam un skatiet, kādas darbības ir nepieciešamas tālāk."
+            // Product/Service Tab Tour
+            productTab: {
+                transactionInfo: {
+                    title: "Darījuma informācija",
+                    description: "Šeit varat redzēt darījuma ID, produkta/pakalpojuma nosaukumu, tipu, kategoriju un izveides datumu. Šī ir jūsu darījuma pamata informācija."
+                },
+                chatButton: {
+                    title: "Saziņa ar citu pusēm",
+                    description: "Spustelējiet šeit, lai droši sazinātos ar pircēju vai pārdevēju, izmantojot mūsu iebūvēto ziņojumu sistēmu. Saziņa ir pieejama visā darījuma procesā."
+                },
+                priceInfo: {
+                    title: "Cenas informācija",
+                    description: "Redziet darījuma cenu un maksājuma sadalījumu, ieskaitot produkta cenu, piegādes izmaksas un jebkuras piemērotās maksu."
+                },
+                paymentBreakdown: {
+                    title: "Maksājuma sadalījums",
+                    description: "Redziet ieslēgto maksājuma informāciju, ieskaitot produkta cenu, piegādes izmaksas, maksu un kopējo summu. Šī palīdz jums saprast precīzi, kas jūs maksājat vai saņemat."
+                },
+                transactionSteps: {
+                    title: "Darījuma progresas stāvoklis",
+                    description: "Sekojiet savam darījuma progresam, izmantojot šos vizuālus posmus: Apstiprinājums, Maksājums, Piegāde un Piegāde. Katrs posms parāda pašreizējo stāvokli un to, kas ir nepieciešams tālāk."
+                },
+                stepConfirmation: {
+                    title: "Apstiprinājuma posms",
+                    description: "Šis posms parāda, kad abi pusēs ir apstiprināts darījums. Spustelējiet, lai paplašinātu un redzētu apstiprinājuma detaļas un termiņus."
+                },
+                stepPayment: {
+                    title: "Maksājuma posms",
+                    description: "Sekojiet maksājuma stāvoklim šeit. Pircējiem parāda maksājuma iespējas un termiņus. Pārdevējiem parāda, kad maksājums ir saņemts."
+                },
+                stepShipping: {
+                    title: "Piegādes posms",
+                    description: "Šis posms seko, kad pārdevējs nosūta produktu. Tas ietver piegādes detaļas, sekošanas informāciju un piegādes grafiku."
+                },
+                stepDelivery: {
+                    title: "Piegādes apstiprinājuma posms",
+                    description: "Pēdējais posms parāda piegādes apstiprinājumu. Pircējiem var apstiprināt saņemšanu šeit, kas pabeidz darījumu un atbrīvo maksājumu."
+                },
+                filesButton: {
+                    title: "Skatīt failus",
+                    description: "Spustelējiet šeit, lai skatītu jebkurus failus, kas ir pievienoti darījumam, piemēram, produkta attēlus, dokumentus vai papildu informāciju."
+                },
+                reviewSection: {
+                    title: "Atsauksmju sekcija",
+                    description: "Pēc darījuma pabeigšanas varat atstāt atsauksmi otrai pusei. Šī palīdz izveidot uzticību kopienā."
+                },
+                disputeSection: {
+                    title: "Diskusijas sekcija",
+                    description: "Ja sastopat problēmas, varat atvērt diskusiju. Šī pausē darījumu un ļauj SafePocket atbalsta tēmu palīdzēt izprast problēmu."
+                },
+                disputeWarning: {
+                    title: "Diskusijas brīdinājums",
+                    description: "Ja darījums ir diskusijā, jūs redzēsiet šo brīdinājuma baneru ar informāciju par diskusiju un nākamo soli."
+                }
             },
-            chat: {
-                title: "Tērzēšana ar otru pusi",
-                description: "Droši sazinieties ar pircēju vai pārdevēju, izmantojot mūsu iebūvēto ziņojumapmaiņas sistēmu."
+            // Parties Tab Tour
+            partiesTab: {
+                partiesTab: {
+                    title: "Puses informācija",
+                    description: "Redziet informāciju par abām pusēm, kas iesaistīti darījumā: pircēju/klientu un pārdevēju/pakalpojumu sniedzēju. Skatiet tos profilus un kontaktinformāciju."
+                },
+                buyerInfo: {
+                    title: "Pircēja/klienta informācija",
+                    description: "Redziet pircēja profila informāciju, ieskaitot vārdu, lietotāja ID un avatar. Šī palīdz jums noteikt, kuru pusē jūs darāt darījumu."
+                },
+                sellerInfo: {
+                    title: "Pārdevēja/pakalpojumu sniedzēja informācija",
+                    description: "Redziet pārdevēja profila informāciju, ieskaitot vārdu, lietotāja ID un avatar. Šī palīdz jums noteikt, kuru pusē jūs darāt darījumu."
+                }
             },
-            timeline: {
-                title: "Darījuma laika līnija",
-                description: "Sekojiet līdzi sava darījuma progresam soli pa solim no apstiprināšanas līdz pabeigšanai."
+            // Delivery Tab Tour
+            deliveryTab: {
+                deliveryTab: {
+                    title: "Piegādes informācija",
+                    description: "Piekļūstiet detalizētai piegādes informācijai, ieskaitot saņēmēja detaļas, sūtīšanas adresi un sūtīšanas nodrošinātāja informāciju."
+                },
+                deliveryAddress: {
+                    title: "Piegādes adrese",
+                    description: "Redziet pilnu piegādes adresi, ieskaitot saņēmēja vārdu, tālruņa numuru, valsti, reģionu, pilsētu, pasta indeksu un ielu adresi."
+                },
+                shippingInfo: {
+                    title: "Sūtīšanas informācija",
+                    description: "Redziet sūtīšanas nodrošinātāja detaļas, piegādes laika novērtējumus un sūtīšanas izmaksu informāciju. Šī palīdz jums sekot savam pakotnei."
+                },
+                confirmationDeadline: {
+                    title: "Apstiprinājuma termiņš",
+                    description: "Redziet atlikušo laiku darījuma apstiprināšanai. Šis termiņš nodrošina darījuma procesa laikmīgu pabeigšanu."
+                }
             },
-            actions: {
-                title: "Darījuma darbības",
-                description: "Izmantojiet šīs pogas, lai apstiprinātu maksājumus, atzīmētu preces kā nosūtītas vai apstiprinātu piegādi."
+            // Service Tab Tour (same as productTab but for service transactions)
+            serviceTab: {
+                transactionInfo: {
+                    title: "Pakalpojuma informācija",
+                    description: "Šeit varat redzēt darījuma ID, pakalpojuma nosaukumu, tipu, kategoriju un izveides datumu. Šī ir jūsu pakalpojuma darījuma pamata informācija."
+                },
+                chatButton: {
+                    title: "Saziņa ar citu pusēm",
+                    description: "Spustelējiet šeit, lai droši sazinātos ar klientu vai pakalpojumu sniedzēju, izmantojot mūsu iebūvēto ziņojumu sistēmu. Saziņa ir pieejama visā darījuma procesā."
+                },
+                priceInfo: {
+                    title: "Pakalpojuma cena informācija",
+                    description: "Redziet pakalpojuma cenu un maksājuma sadalījumu, ieskaitot pakalpojuma izmaksas un jebkuras piemērotās maksu."
+                },
+                paymentBreakdown: {
+                    title: "Maksājuma sadalījums",
+                    description: "Redziet ieslēgto maksājuma informāciju, ieskaitot pakalpojuma cenu, maksu un kopējo summu. Šī palīdz jums saprast precīzi, kas jūs maksājat vai saņemat."
+                },
+                transactionSteps: {
+                    title: "Pakalpojuma progresas stāvoklis",
+                    description: "Sekojiet savam pakalpojuma darījuma progresam, izmantojot šos vizuālus posmus: Apstiprinājums, Maksājums, Pakalpojuma veikšana un Piegādes apstiprinājums. Katrs posms parāda pašreizējo stāvokli un to, kas ir nepieciešams tālāk."
+                },
+                stepConfirmation: {
+                    title: "Apstiprinājuma posms",
+                    description: "Šis posms parāda, kad abi pusēs ir apstiprināts pakalpojuma darījums. Spustelējiet, lai paplašinātu un redzētu apstiprinājuma detaļas un termiņus."
+                },
+                stepPayment: {
+                    title: "Maksājuma posms",
+                    description: "Sekojiet maksājuma stāvoklim šeit. Klientiem parāda maksājuma iespējas un termiņus. Pakalpojumu sniedzējiem parāda, kad maksājums ir saņemts."
+                },
+                stepShipping: {
+                    title: "Pakalpojuma veikšanas posms",
+                    description: "Šis posms seko, kad pakalpojumu sniedzējs sāk darboties ar pakalpojumu. Tas ietver pakalpojuma detaļas un veikšanas grafiku."
+                },
+                stepDelivery: {
+                    title: "Piegādes apstiprinājuma posms",
+                    description: "Pēdējais posms parāda pakalpojuma pabeigšanas apstiprinājumu. Klientiem var apstiprināt pakalpojuma piegādi šeit, kas pabeidz darījumu un atbrīvo maksājumu."
+                },
+                filesButton: {
+                    title: "Skatīt failus",
+                    description: "Spustelējiet šeit, lai skatītu jebkurus failus, kas ir pievienoti pakalpojuma darījumam, piemēram, pakalpojuma dokumentus, nūdes vai papildu informāciju."
+                },
+                reviewSection: {
+                    title: "Atsauksmju sekcija",
+                    description: "Pēc pakalpojuma pabeigšanas varat atstāt atsauksmi otrai pusei. Šī palīdz izveidot uzticību kopienā."
+                },
+                disputeSection: {
+                    title: "Diskusijas sekcija",
+                    description: "Ja sastopat problēmas ar pakalpojumu, varat atvērt diskusiju. Šī pausē darījumu un ļauj SafePocket atbalsta tēmu palīdzēt izprast problēmu."
+                },
+                disputeWarning: {
+                    title: "Diskusijas brīdinājums",
+                    description: "Ja pakalpojuma darījums ir diskusijā, jūs redzēsiet šo brīdinājuma baneru ar informāciju par diskusiju un nākamo soli."
+                }
+            },
+            // Service Details Tab Tour
+            serviceDetailsTab: {
+                serviceDetails: {
+                    title: "Pakalpojuma detaļas",
+                    description: "Pakalpojuma darījumiem skatiet detalizētus pakalpojuma prasījumus, sākuma datumu, termiņu un konkrētu pakalpojuma informāciju."
+                }
             }
         },
         profile: {
