@@ -45,7 +45,7 @@ const selectedAddress = ref(null);
 const manualShippingCost = ref('');
 const payer = ref('buyer');
 const timeToPostUnit = ref('d');
-const timeToPostValue = ref(7);
+const timeToPostValue = ref(2);
 
 // API data
 const providers = ref([]);
@@ -218,7 +218,7 @@ const resetForm = () => {
     manualShippingCost.value = '';
     payer.value = 'buyer';
     timeToPostUnit.value = 'd';
-    timeToPostValue.value = 7;
+    timeToPostValue.value = 2;
     providers.value = [];
     packageSizes.value = [];
 };
@@ -236,13 +236,13 @@ watch(() => props.show, (newValue) => {
                     timeToPostValue.value = parseInt(match[1]);
                     timeToPostUnit.value = match[2];
                 } else {
-                    // If timeToPost format is invalid, use default 7 days
-                    timeToPostValue.value = 7;
+                    // If timeToPost format is invalid, use default 2 days
+                    timeToPostValue.value = 2;
                     timeToPostUnit.value = 'd';
                 }
             } else {
-                // If no timeToPost provided, use default 7 days
-                timeToPostValue.value = 7;
+                // If no timeToPost provided, use default 2 days
+                timeToPostValue.value = 2;
                 timeToPostUnit.value = 'd';
             }
             if (props.initialData.provider) {
