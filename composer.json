@@ -18,6 +18,8 @@
         "laravel/socialite": "^5.18",
         "laravel/tinker": "^2.9",
         "league/flysystem-aws-s3-v3": "^3.29",
+        "pragmarx/google2fa-laravel": "^2.3",
+        "pragmarx/google2fa-qrcode": "^3.0",
         "predis/predis": "^2.0",
         "stephenjude/filament-two-factor-authentication": "^2.0",
         "stevebauman/location": "^7.5",
