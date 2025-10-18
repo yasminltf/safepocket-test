@@ -510,8 +510,11 @@ onMounted(() => {
                     </div>
                 </div>
 
-                <PriceInput
+                <TextInput
                     v-model="manualShippingCost"
+                    type="number"
+                    step="0.01"
+                    icon="euro"
                     :label="t('transaction.shippingPopup.shippingCostLabel')"
                     :placeholder="t('transaction.shippingPopup.shippingCostPlaceholder')"
                     :required="isShippingFeeRequired"
