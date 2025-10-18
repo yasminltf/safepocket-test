@@ -2568,6 +2568,110 @@ export default {
                 title: "Patvirtinti išėmimą",
                 description: "Spustelėkite čia, kad tęstumėte išėmimą įvedę sumą ir pasirinkę banko sąskaitą. Galutinė suma, kurią gausite, bus rodoma mygtuke."
             }
+        },
+        transactionCreate: {
+            productTab: {
+                transactionType: {
+                    title: "Sandorio tipo pasirinkimas",
+                    description: "Pasirinkite tarp produkto ar paslaugos sandorio. Produktai yra fiziniai daiktai, kuriems reikia pristatymo, o paslaugos yra skaitmeninis darbas ar užduotys."
+                },
+                productTitle: {
+                    title: "Produkto pavadinimas",
+                    description: "Įveskite aiškų ir aprašomą pavadinimą savo produktui. Tai padeda pirkėjams suprasti, ką jie perka."
+                },
+                productCategory: {
+                    title: "Produkto kategorija",
+                    description: "Pasirinkite tinkamą kategoriją savo produktui. Tai padeda pirkėjams rasti jūsų skelbimą ir užtikrina tinkamą klasifikaciją."
+                },
+                productLink: {
+                    title: "Produkto nuoroda",
+                    description: "Neprivalomai pridėkite nuorodą į produktą (pvz., Amazon, eBay ir kt.). Tai padeda pirkėjams pamatyti daugiau detalių apie prekę."
+                },
+                productPrice: {
+                    title: "Produkto kaina",
+                    description: "Nustatykite kainą savo produktui. Tai suma, kurią mokės pirkėjas, išskyrus papildomus mokesčius."
+                },
+                productCondition: {
+                    title: "Produkto būklė",
+                    description: "Nurodykite, ar jūsų produktas yra naujas, ar naudotas. Tai paveiks pirkėjų lūkesčius ir kainodarą."
+                }
+            },
+            serviceTab: {
+                transactionType: {
+                    title: "Sandorio tipo pasirinkimas",
+                    description: "Pasirinkite tarp produkto ar paslaugos sandorio. Produktai yra fiziniai daiktai, kuriems reikia pristatymo, o paslaugos yra skaitmeninis darbas ar užduotys."
+                },
+                serviceTitle: {
+                    title: "Paslaugos pavadinimas",
+                    description: "Įveskite aiškų ir aprašomą pavadinimą savo paslaugai. Tai padeda klientams suprasti, kokią paslaugą siūlote."
+                },
+                serviceCategory: {
+                    title: "Paslaugos kategorija",
+                    description: "Pasirinkite tinkamą kategoriją savo paslaugai. Tai padeda klientams rasti jūsų skelbimą ir užtikrina tinkamą klasifikaciją."
+                },
+                servicePrice: {
+                    title: "Paslaugos kaina",
+                    description: "Nustatykite kainą savo paslaugai. Tai suma, kurią mokės klientas, išskyrus papildomus mokesčius."
+                }
+            },
+            partiesTab: {
+                roleSelection: {
+                    title: "Jūsų vaidmuo",
+                    description: "Pasirinkite, ar esate pirkėjas/klientas, ar pardavėjas/paslaugų teikėjas šiame sandoryje. Tai nustato jūsų atsakomybes."
+                },
+                currentUser: {
+                    title: "Jūsų profilis",
+                    description: "Čia rodoma informacija apie jūsų profilį ir vaidmenį sandoryje. Čia galite pamatyti patvirtinimo statusą."
+                },
+                otherParty: {
+                    title: "Kita šalis",
+                    description: "Pasirinkite kitą asmenį, dalyvaujantį šiame sandoryje. Galite ieškoti ir pridėti vartotojus arba palikti viešą visiems."
+                },
+                publicAccess: {
+                    title: "Viešas prieiga",
+                    description: "Įjunkite tai, kad leistumėte bet kam prisijungti prie jūsų sandorio. Kai tai išjungta, turite pasirinkti konkretų asmenį."
+                }
+            },
+            deliveryTab: {
+                shipping: {
+                    title: "Pristatymo variantai",
+                    description: "Konfigūruokite pristatymo detales, įskaitant pristatymo laiką, pristatymo paslaugų teikėją, pakuotės dydį ir kas moka už pristatymo išlaidas."
+                },
+                timeToConfirm: {
+                    title: "Patvirtinimo terminas",
+                    description: "Nustatykite, kiek laiko pirkėjas turi patvirtinti sandorį. Rodoma tik privatiems sandoriams."
+                },
+                timeToJoin: {
+                    title: "Prisijungimo terminas",
+                    description: "Nustatykite, kiek laiko žmonės turi prisijungti prie jūsų viešo sandorio. Rodoma tik viešiems sandoriams."
+                },
+                paymentDeadline: {
+                    title: "Mokėjimo terminas",
+                    description: "Nustatykite, kiek laiko pirkėjas turi atlikti mokėjimą po patvirtinimo. Taikoma produktų ir paslaugų sandoriams."
+                },
+                description: {
+                    title: "Sandorio aprašymas",
+                    description: "Pridėkite papildomas detales, pastabas ar failus apie savo sandorį. Tai padeda išsiaiškinti sąlygas ir lūkesčius."
+                }
+            },
+            detailsTab: {
+                serviceStartDate: {
+                    title: "Paslaugos pradžios data",
+                    description: "Nustatykite, kada paslauga prasidės. Tai padeda abiem šalims planuoti ir koordinuoti darbo laiko grafiką."
+                },
+                serviceDeadline: {
+                    title: "Paslaugos atlikimo terminas",
+                    description: "Nustatykite, kada paslauga turi būti baigta. Tai sukuria aiškų laiko grafiką paslaugos teikimui."
+                },
+                servicePaymentDeadline: {
+                    title: "Mokėjimo terminas",
+                    description: "Nustatykite, kiek laiko klientas turi atlikti mokėjimą po patvirtinimo. Tai atskirai nuo paslaugos atlikimo termino."
+                },
+                serviceDescription: {
+                    title: "Paslaugos aprašymas",
+                    description: "Pateikite detalų informaciją apie paslaugą, reikalavimus, rezultatus ir bet kokius failus ar specifikacijas."
+                }
+            }
         }
     },
     discountCodes: {

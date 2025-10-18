@@ -2574,6 +2574,110 @@ export default {
                 title: "Confirm Withdrawal",
                 description: "Click here to proceed with your withdrawal after entering the amount and selecting a bank account. The final amount you'll receive will be displayed on the button."
             }
+        },
+        transactionCreate: {
+            productTab: {
+                transactionType: {
+                    title: "Transaction Type Selection",
+                    description: "Choose between Product or Service transaction. Products are physical items that need shipping, while Services are digital work or tasks."
+                },
+                productTitle: {
+                    title: "Product Title",
+                    description: "Enter a clear and descriptive title for your product. This helps buyers understand what they're purchasing."
+                },
+                productCategory: {
+                    title: "Product Category",
+                    description: "Select the appropriate category for your product. This helps buyers find your listing and ensures proper classification."
+                },
+                productLink: {
+                    title: "Product Link",
+                    description: "Optionally add a link to the product (like Amazon, eBay, etc.). This helps buyers see more details about the item."
+                },
+                productPrice: {
+                    title: "Product Price",
+                    description: "Set the price for your product. This is the amount the buyer will pay, excluding any additional fees."
+                },
+                productCondition: {
+                    title: "Product Condition",
+                    description: "Specify whether your product is new or used. This affects buyer expectations and pricing."
+                }
+            },
+            serviceTab: {
+                transactionType: {
+                    title: "Transaction Type Selection",
+                    description: "Choose between Product or Service transaction. Products are physical items that need shipping, while Services are digital work or tasks."
+                },
+                serviceTitle: {
+                    title: "Service Title",
+                    description: "Enter a clear and descriptive title for your service. This helps clients understand what service you're offering."
+                },
+                serviceCategory: {
+                    title: "Service Category",
+                    description: "Select the appropriate category for your service. This helps clients find your listing and ensures proper classification."
+                },
+                servicePrice: {
+                    title: "Service Price",
+                    description: "Set the price for your service. This is the amount the client will pay, excluding any additional fees."
+                }
+            },
+            partiesTab: {
+                roleSelection: {
+                    title: "Your Role",
+                    description: "Choose whether you're the buyer/client or seller/service provider in this transaction. This determines your responsibilities."
+                },
+                currentUser: {
+                    title: "Your Profile",
+                    description: "This shows your profile information and role in the transaction. You can see your verification status here."
+                },
+                otherParty: {
+                    title: "Other Party",
+                    description: "Select the other person involved in this transaction. You can search and add users or leave it public for anyone to join."
+                },
+                publicAccess: {
+                    title: "Public Access",
+                    description: "Enable this to allow anyone to join your transaction. When disabled, you must select a specific person."
+                }
+            },
+            deliveryTab: {
+                shipping: {
+                    title: "Shipping Options",
+                    description: "Configure shipping details including delivery time, shipping provider, package size, and who pays for shipping costs."
+                },
+                timeToConfirm: {
+                    title: "Confirmation Deadline",
+                    description: "Set how long the buyer has to confirm the transaction. This is only shown for private transactions."
+                },
+                timeToJoin: {
+                    title: "Join Deadline",
+                    description: "Set how long people have to join your public transaction. This is only shown for public transactions."
+                },
+                paymentDeadline: {
+                    title: "Payment Deadline",
+                    description: "Set how long the buyer has to make payment after confirmation. This applies to both product and service transactions."
+                },
+                description: {
+                    title: "Transaction Description",
+                    description: "Add additional details, notes, or files about your transaction. This helps clarify terms and expectations."
+                }
+            },
+            detailsTab: {
+                serviceStartDate: {
+                    title: "Service Start Date",
+                    description: "Set when the service will begin. This helps both parties plan and coordinate the work timeline."
+                },
+                serviceDeadline: {
+                    title: "Service Deadline",
+                    description: "Set when the service must be completed. This creates a clear timeline for service delivery."
+                },
+                servicePaymentDeadline: {
+                    title: "Payment Deadline",
+                    description: "Set how long the client has to make payment after confirmation. This is separate from the service completion deadline."
+                },
+                serviceDescription: {
+                    title: "Service Description",
+                    description: "Provide detailed information about the service, requirements, deliverables, and any files or specifications."
+                }
+            }
         }
     },
     discountCodes: {

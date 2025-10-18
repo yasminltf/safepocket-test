@@ -2568,6 +2568,110 @@ export default {
                 "title": "Kinnita väljamakse",
                 "description": "Klõpsake siin, et jätkata väljamakset pärast summa sisestamist ja pangakonto valimist. Lõplik summa, mida saate, kuvatakse nupul."
             }
+        },
+        "transactionCreate": {
+            "productTab": {
+                "transactionType": {
+                    "title": "Tehingu tüübi valik",
+                    "description": "Valige toote või teenuse tehingu vahel. Tooted on füüsilised esemed, mis vajavad kohaletoimetamist, teenused on digitaalne töö või ülesanded."
+                },
+                "productTitle": {
+                    "title": "Toote pealkiri",
+                    "description": "Sisestage selge ja kirjeldav pealkiri oma tootele. See aitab ostjatel mõista, mida nad ostavad."
+                },
+                "productCategory": {
+                    "title": "Toote kategooria",
+                    "description": "Valige sobiv kategooria oma tootele. See aitab ostjatel leida teie kuulutuse ja tagab õige klassifitseerimise."
+                },
+                "productLink": {
+                    "title": "Toote link",
+                    "description": "Valikuliselt lisage link tootele (näiteks Amazon, eBay jne). See aitab ostjatel näha rohkem detaile kaubast."
+                },
+                "productPrice": {
+                    "title": "Toote hind",
+                    "description": "Määrake hind oma tootele. See on summa, mida maksab ostja, välja arvatud lisatasud."
+                },
+                "productCondition": {
+                    "title": "Toote seisund",
+                    "description": "Määrake, kas teie toode on uus või kasutatud. See mõjutab ostjate ootusi ja hinna määramist."
+                }
+            },
+            "serviceTab": {
+                "transactionType": {
+                    "title": "Tehingu tüübi valik",
+                    "description": "Valige toote või teenuse tehingu vahel. Tooted on füüsilised esemed, mis vajavad kohaletoimetamist, teenused on digitaalne töö või ülesanded."
+                },
+                "serviceTitle": {
+                    "title": "Teenuse pealkiri",
+                    "description": "Sisestage selge ja kirjeldav pealkiri oma teenusele. See aitab klientidel mõista, millist teenust pakute."
+                },
+                "serviceCategory": {
+                    "title": "Teenuse kategooria",
+                    "description": "Valige sobiv kategooria oma teenusele. See aitab klientidel leida teie kuulutuse ja tagab õige klassifitseerimise."
+                },
+                "servicePrice": {
+                    "title": "Teenuse hind",
+                    "description": "Määrake hind oma teenusele. See on summa, mida maksab klient, välja arvatud lisatasud."
+                }
+            },
+            "partiesTab": {
+                "roleSelection": {
+                    "title": "Teie roll",
+                    "description": "Valige, kas olete ostja/klient või müüja/teenuse pakkuja selles tehingus. See määrab teie vastutused."
+                },
+                "currentUser": {
+                    "title": "Teie profiil",
+                    "description": "Siin kuvatakse teie profiili ja rolli tehingus. Siin saate näha kinnitamise staatust."
+                },
+                "otherParty": {
+                    "title": "Teine osapool",
+                    "description": "Valige teine isik, kes on selles tehingus kaasatud. Saate otsida ja lisada kasutajaid või jätta avalikuks kõigile."
+                },
+                "publicAccess": {
+                    "title": "Avalik juurdepääs",
+                    "description": "Lubage see, et kõik saaksid teie tehinguga liituda. Kui see on välja lülitatud, peate valima konkreetse isiku."
+                }
+            },
+            "deliveryTab": {
+                "shipping": {
+                    "title": "Kohaletoimetamise valikud",
+                    "description": "Konfigureerige kohaletoimetamise üksikasjad, sealhulgas kohaletoimetamise aeg, kohaletoimetamise teenuse pakkuja, pakendi suurus ja kes maksab kohaletoimetamise kulud."
+                },
+                "timeToConfirm": {
+                    "title": "Kinnitamise tähtaeg",
+                    "description": "Määrake, kui kaua ostjal on aega tehingut kinnitada. Kuvatakse ainult privaatsete tehingute puhul."
+                },
+                "timeToJoin": {
+                    "title": "Liitumise tähtaeg",
+                    "description": "Määrake, kui kaua inimestel on aega teie avaliku tehinguga liituda. Kuvatakse ainult avalike tehingute puhul."
+                },
+                "paymentDeadline": {
+                    "title": "Makse tähtaeg",
+                    "description": "Määrake, kui kaua ostjal on aega makset teha pärast kinnitamist. Kehtib nii toote kui ka teenuse tehingute puhul."
+                },
+                "description": {
+                    "title": "Tehingu kirjeldus",
+                    "description": "Lisage täiendavaid üksikasju, märkmeid või faile oma tehingu kohta. See aitab selgitada tingimusi ja ootusi."
+                }
+            },
+            "detailsTab": {
+                "serviceStartDate": {
+                    "title": "Teenuse alguskuupäev",
+                    "description": "Määrake, millal teenus algab. See aitab mõlemal osapoolel planeerida ja koordineerida tööaja graafikut."
+                },
+                "serviceDeadline": {
+                    "title": "Teenuse täitmise tähtaeg",
+                    "description": "Määrake, millal teenus peab olema valmis. See loob selge ajagraafiku teenuse osutamiseks."
+                },
+                "servicePaymentDeadline": {
+                    "title": "Makse tähtaeg",
+                    "description": "Määrake, kui kaua klientel on aega makset teha pärast kinnitamist. See on eraldi teenuse täitmise tähtajast."
+                },
+                "serviceDescription": {
+                    "title": "Teenuse kirjeldus",
+                    "description": "Esitage detailne teave teenuse, nõuete, tulemuste ja mis tahes failide või spetsifikatsioonide kohta."
+                }
+            }
         }
     },
     "discountCodes": {

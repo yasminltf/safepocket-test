@@ -2568,6 +2568,110 @@ export default {
                 title: "Apstiprināt izņemšanu",
                 description: "Noklikšķiniet šeit, lai turpinātu izņemšanu pēc summas ievadīšanas un bankas konta izvēles. Galīgā summa, ko saņemsiet, tiks parādīta uz pogas."
             }
+        },
+        transactionCreate: {
+            productTab: {
+                transactionType: {
+                    title: "Darījuma veida izvēle",
+                    description: "Izvēlieties starp produkta vai pakalpojuma darījumu. Produkti ir fiziski priekšmeti, kuriem nepieciešama piegāde, bet pakalpojumi ir digitāls darbs vai uzdevumi."
+                },
+                productTitle: {
+                    title: "Produkta nosaukums",
+                    description: "Ievadiet skaidru un aprakstošu nosaukumu savam produktam. Tas palīdz pircējiem saprast, ko viņi pērk."
+                },
+                productCategory: {
+                    title: "Produkta kategorija",
+                    description: "Izvēlieties atbilstošu kategoriju savam produktam. Tas palīdz pircējiem atrast jūsu sludinājumu un nodrošina pareizu klasifikāciju."
+                },
+                productLink: {
+                    title: "Produkta saite",
+                    description: "Neobligāti pievienojiet saiti uz produktu (piemēram, Amazon, eBay utt.). Tas palīdz pircējiem redzēt vairāk detaļu par preci."
+                },
+                productPrice: {
+                    title: "Produkta cena",
+                    description: "Iestatiet cenu savam produktam. Šī ir summa, ko maksās pircējs, izņemot papildu maksas."
+                },
+                productCondition: {
+                    title: "Produkta stāvoklis",
+                    description: "Norādiet, vai jūsu produkts ir jauns vai lietots. Tas ietekmē pircēju cerības un cenu noteikšanu."
+                }
+            },
+            serviceTab: {
+                transactionType: {
+                    title: "Darījuma veida izvēle",
+                    description: "Izvēlieties starp produkta vai pakalpojuma darījumu. Produkti ir fiziski priekšmeti, kuriem nepieciešama piegāde, bet pakalpojumi ir digitāls darbs vai uzdevumi."
+                },
+                serviceTitle: {
+                    title: "Pakalpojuma nosaukums",
+                    description: "Ievadiet skaidru un aprakstošu nosaukumu savam pakalpojumam. Tas palīdz klientiem saprast, kādu pakalpojumu jūs piedāvājat."
+                },
+                serviceCategory: {
+                    title: "Pakalpojuma kategorija",
+                    description: "Izvēlieties atbilstošu kategoriju savam pakalpojumam. Tas palīdz klientiem atrast jūsu sludinājumu un nodrošina pareizu klasifikāciju."
+                },
+                servicePrice: {
+                    title: "Pakalpojuma cena",
+                    description: "Iestatiet cenu savam pakalpojumam. Šī ir summa, ko maksās klients, izņemot papildu maksas."
+                }
+            },
+            partiesTab: {
+                roleSelection: {
+                    title: "Jūsu loma",
+                    description: "Izvēlieties, vai esat pircējs/klients vai pārdevējs/pakalpojumu sniedzējs šajā darījumā. Tas nosaka jūsu atbildības."
+                },
+                currentUser: {
+                    title: "Jūsu profils",
+                    description: "Šeit parādīta informācija par jūsu profilu un lomu darījumā. Šeit varat redzēt verifikācijas statusu."
+                },
+                otherParty: {
+                    title: "Otrā puse",
+                    description: "Izvēlieties citu personu, kas iesaistīta šajā darījumā. Varat meklēt un pievienot lietotājus vai atstāt publisku visiem."
+                },
+                publicAccess: {
+                    title: "Publiska piekļuve",
+                    description: "Iespējojiet šo, lai ļautu ikvienam pievienoties jūsu darījumam. Kad tas ir izslēgts, jums jāizvēlas konkrēta persona."
+                }
+            },
+            deliveryTab: {
+                shipping: {
+                    title: "Piegādes iespējas",
+                    description: "Konfigurējiet piegādes detaļas, ieskaitot piegādes laiku, piegādes pakalpojumu sniedzēju, pakas izmēru un kas maksā par piegādes izmaksām."
+                },
+                timeToConfirm: {
+                    title: "Apstiprinājuma termiņš",
+                    description: "Iestatiet, cik ilgi pircējam ir laiks apstiprināt darījumu. Parādās tikai privātiem darījumiem."
+                },
+                timeToJoin: {
+                    title: "Pievienošanās termiņš",
+                    description: "Iestatiet, cik ilgi cilvēkiem ir laiks pievienoties jūsu publiskajam darījumam. Parādās tikai publiskiem darījumiem."
+                },
+                paymentDeadline: {
+                    title: "Maksājuma termiņš",
+                    description: "Iestatiet, cik ilgi pircējam ir laiks veikt maksājumu pēc apstiprinājuma. Attiecas uz produktu un pakalpojumu darījumiem."
+                },
+                description: {
+                    title: "Darījuma apraksts",
+                    description: "Pievienojiet papildu detaļas, piezīmes vai failus par savu darījumu. Tas palīdz noskaidrot nosacījumus un cerības."
+                }
+            },
+            detailsTab: {
+                serviceStartDate: {
+                    title: "Pakalpojuma sākuma datums",
+                    description: "Iestatiet, kad pakalpojums sāksies. Tas palīdz abām pusēm plānot un koordinēt darba laika grafiku."
+                },
+                serviceDeadline: {
+                    title: "Pakalpojuma izpildes termiņš",
+                    description: "Iestatiet, kad pakalpojums ir jāpabeidz. Tas rada skaidru laika grafiku pakalpojuma sniegšanai."
+                },
+                servicePaymentDeadline: {
+                    title: "Maksājuma termiņš",
+                    description: "Iestatiet, cik ilgi klientam ir laiks veikt maksājumu pēc apstiprinājuma. Tas ir atsevišķi no pakalpojuma pabeigšanas termiņa."
+                },
+                serviceDescription: {
+                    title: "Pakalpojuma apraksts",
+                    description: "Sniedziet detalizētu informāciju par pakalpojumu, prasījumiem, rezultātiem un jebkuriem failiem vai specifikācijām."
+                }
+            }
         }
     },
     discountCodes: {

@@ -15,7 +15,7 @@ import DescriptionPopup from '@/Components/Popups/Transaction/DescriptionPopup.v
 import ServiceStartDatePopup from '@/Components/Popups/Transaction/ServiceStartDatePopup.vue';
 import ServiceDeadlinePopup from '@/Components/Popups/Transaction/ServiceDeadlinePopup.vue';
 import ServiceDescriptionPopup from '@/Components/Popups/Transaction/ServiceDescriptionPopup.vue';
-// import OnboardingTour from '@/Components/OnboardingTour.vue';
+import OnboardingTour from '@/Components/OnboardingTour.vue';
 import { router } from '@inertiajs/vue3';
 import axios from 'axios';
 import { useI18n } from 'vue-i18n';
@@ -631,9 +631,194 @@ const formatPrice = () => {
 // Update the current user data
 const currentUser = ref(props.user);
 
-// Tour configuration - disabled
-// const tourSteps = computed(() => { ... });
-// const tourName = computed(() => `transaction-${currentStep.value}`);
+// Tour configuration
+const productTabTourSteps = computed(() => {
+    const steps = [
+        {
+            key: 'transactionType',
+            selector: '.transaction-type-selection',
+            position: 'bottom'
+        },
+        {
+            key: 'productTitle',
+            selector: '.product-title',
+            position: 'bottom'
+        },
+        {
+            key: 'productCategory',
+            selector: '.product-category',
+            position: 'bottom'
+        },
+        {
+            key: 'productLink',
+            selector: '.product-link',
+            position: 'bottom'
+        },
+        {
+            key: 'productPrice',
+            selector: '.product-price',
+            position: 'bottom'
+        },
+        {
+            key: 'productCondition',
+            selector: '.product-condition',
+            position: 'bottom'
+        }
+    ];
+    return steps;
+});
+
+const serviceTabTourSteps = computed(() => {
+    const steps = [
+        {
+            key: 'transactionType',
+            selector: '.transaction-type-selection',
+            position: 'bottom'
+        },
+        {
+            key: 'serviceTitle',
+            selector: '.service-title',
+            position: 'bottom'
+        },
+        {
+            key: 'serviceCategory',
+            selector: '.service-category',
+            position: 'bottom'
+        },
+        {
+            key: 'servicePrice',
+            selector: '.service-price',
+            position: 'bottom'
+        }
+    ];
+    return steps;
+});
+
+const partiesTabTourSteps = computed(() => {
+    return [
+        {
+            key: 'roleSelection',
+            selector: '.role-selection',
+            position: 'bottom'
+        },
+        {
+            key: 'currentUser',
+            selector: '.current-user',
+            position: 'right'
+        },
+        {
+            key: 'otherParty',
+            selector: '.other-party',
+            position: 'right'
+        },
+        {
+            key: 'publicAccess',
+            selector: '.public-access',
+            position: 'right'
+        }
+    ];
+});
+
+const deliveryTabTourSteps = computed(() => {
+    const steps = [
+        {
+            key: 'shipping',
+            selector: '.shipping',
+            position: 'bottom'
+        }
+    ];
+
+    // Add conditional steps based on transaction type
+    if (!partiesData.value.isPublic) {
+        steps.push({
+            key: 'timeToConfirm',
+            selector: '.time-to-confirm',
+            position: 'bottom'
+        });
+    } else {
+        steps.push({
+            key: 'timeToJoin',
+            selector: '.time-to-join',
+            position: 'bottom'
+        });
+    }
+
+    steps.push(
+        {
+            key: 'paymentDeadline',
+            selector: '.payment-deadline',
+            position: 'bottom'
+        },
+        {
+            key: 'description',
+            selector: '.description',
+            position: 'bottom'
+        }
+    );
+
+    return steps;
+});
+
+const detailsTabTourSteps = computed(() => {
+    return [
+        {
+            key: 'serviceStartDate',
+            selector: '.service-start-date',
+            position: 'bottom'
+        },
+        {
+            key: 'serviceDeadline',
+            selector: '.service-deadline',
+            position: 'bottom'
+        },
+        {
+            key: 'servicePaymentDeadline',
+            selector: '.service-payment-deadline',
+            position: 'bottom'
+        },
+        {
+            key: 'serviceDescription',
+            selector: '.service-description',
+            position: 'bottom'
+        }
+    ];
+});
+
+// Get current tour steps based on current step
+const currentTourSteps = computed(() => {
+    switch (currentStep.value) {
+        case 'product':
+            return productTabTourSteps.value;
+        case 'service':
+            return serviceTabTourSteps.value;
+        case 'parties':
+            return partiesTabTourSteps.value;
+        case 'delivery':
+            return deliveryTabTourSteps.value;
+        case 'details':
+            return detailsTabTourSteps.value;
+        default:
+            return productTabTourSteps.value;
+    }
+});
+
+// Get current tour name based on current step
+const currentTourName = computed(() => {
+    switch (currentStep.value) {
+        case 'product':
+            return 'transactionCreate.productTab';
+        case 'service':
+            return 'transactionCreate.serviceTab';
+        case 'parties':
+            return 'transactionCreate.partiesTab';
+        case 'delivery':
+            return 'transactionCreate.deliveryTab';
+        case 'details':
+            return 'transactionCreate.detailsTab';
+        default:
+            return 'transactionCreate.productTab';
+    }
+});
 
 
 
@@ -835,7 +1020,7 @@ watch(() => serviceData.value.description, (newValue) => {
             <!-- Content -->
             <div class="p-4 pb-32 lg:pb-20">
                 <!-- Transaction Type Selection (appears before first step) -->
-                <div v-if="!isReplicating && (currentStep === 'product' || currentStep === 'service')" class="mb-6">
+                <div v-if="!isReplicating && (currentStep === 'product' || currentStep === 'service')" class="transaction-type-selection mb-6">
                     <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
                         <h3 class="text-lg font-semibold mb-4 text-ex-black1 dark:text-dark-ex-black1">{{ t('transaction.create.selectType') }}</h3>
                         <div class="flex gap-4">
@@ -871,7 +1056,7 @@ watch(() => serviceData.value.description, (newValue) => {
 
                 <!-- Product Step -->
                 <div v-show="isCurrentStep('product')" data-tour="product-section" class="space-y-4 lg:pb-20">
-                    <div data-tour="product-title" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
+                    <div data-tour="product-title" class="product-title bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
                          :class="validationErrors.product.title ? 'border-red-500 dark:border-red-500' : 'border-transparent'">
                         <div class="flex items-center justify-between mb-4">
                             <div class="flex items-center gap-4">
@@ -920,7 +1105,7 @@ watch(() => serviceData.value.description, (newValue) => {
                         </div>
                     </div>
 
-                    <div data-tour="product-category" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border cursor-pointer transition-colors duration-200"
+                    <div data-tour="product-category" class="product-category bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border cursor-pointer transition-colors duration-200"
                          :class="validationErrors.product.category ? 'border-red-500 dark:border-red-500' : 'border-ex-black1 dark:border-dark-ex-gray4'"
                          @click="showCategoryModal = true">
                         <div class="flex items-center justify-between">
@@ -937,7 +1122,7 @@ watch(() => serviceData.value.description, (newValue) => {
                         </div>
                     </div>
 
-                    <div data-tour="product-link" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
+                    <div data-tour="product-link" class="product-link bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
                          :class="validationErrors.product.productLink ? 'border-red-500 dark:border-red-500' : 'border-transparent'">
                         <div class="flex items-center justify-between mb-4">
                             <div class="flex items-center gap-4">
@@ -959,7 +1144,7 @@ watch(() => serviceData.value.description, (newValue) => {
                         />
                     </div>
 
-                    <div data-tour="product-price" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
+                    <div data-tour="product-price" class="product-price bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
                          :class="validationErrors.product.price ? 'border-red-500 dark:border-red-500' : 'border-transparent'">
                         <div class="flex items-center justify-between mb-4">
                             <div class="flex items-center gap-4">
@@ -983,7 +1168,7 @@ watch(() => serviceData.value.description, (newValue) => {
 
                 <!-- Service Step -->
                 <div v-show="isCurrentStep('service')" data-tour="service-section" class="space-y-4 lg:pb-20">
-                    <div data-tour="service-title" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
+                    <div data-tour="service-title" class="service-title bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
                          :class="validationErrors.service.title ? 'border-red-500 dark:border-red-500' : 'border-transparent'">
                         <div class="flex items-center justify-between mb-4">
                             <div class="flex items-center gap-4">
@@ -1005,7 +1190,7 @@ watch(() => serviceData.value.description, (newValue) => {
                         />
                     </div>
 
-                    <div data-tour="service-category" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border cursor-pointer transition-colors duration-200"
+                    <div data-tour="service-category" class="service-category bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border cursor-pointer transition-colors duration-200"
                          :class="validationErrors.service.category ? 'border-red-500 dark:border-red-500' : 'border-ex-black1 dark:border-dark-ex-gray4'"
                          @click="showCategoryModal = true">
                         <div class="flex items-center justify-between">
@@ -1022,7 +1207,7 @@ watch(() => serviceData.value.description, (newValue) => {
                         </div>
                     </div>
 
-                    <div data-tour="service-price" class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
+                    <div data-tour="service-price" class="service-price bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
                          :class="validationErrors.service.price ? 'border-red-500 dark:border-red-500' : 'border-transparent'">
                         <div class="flex items-center justify-between mb-4">
                             <div class="flex items-center gap-4">
@@ -1046,7 +1231,7 @@ watch(() => serviceData.value.description, (newValue) => {
 
                 <!-- Parties Step -->
                 <div v-show="isCurrentStep('parties')" data-tour="parties-section" class="space-y-4 lg:pb-20">
-                    <div class="space-y-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
+                    <div class="role-selection space-y-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border transition-colors duration-200"
                          :class="validationErrors.parties.role ? 'border-red-500 dark:border-red-500' : 'border-transparent'">
                         <h2 class="text-sm font-semibold">{{ t('transaction.create.parties.myRole') }}</h2>
                         <div class="flex gap-4 bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-1">
@@ -1069,7 +1254,7 @@ watch(() => serviceData.value.description, (newValue) => {
                         <div class="w-full h-[1px] bg-ex-gray2 dark:bg-dark-ex-gray2"></div>
 
                         <!-- Current User Section -->
-                        <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-3xl p-4 border border-ex-gray3 dark:border-dark-ex-gray2">
+                        <div class="current-user bg-ex-gray1 dark:bg-dark-ex-white rounded-3xl p-4 border border-ex-gray3 dark:border-dark-ex-gray2">
                             <div class="flex items-center gap-4">
                                 <img :src="partiesData.role === 'buyer' ? partiesData.buyer?.avatar : partiesData.seller?.avatar"
                                     :alt="partiesData.role === 'buyer' ? partiesData.buyer?.name : partiesData.seller?.name"
@@ -1101,7 +1286,7 @@ watch(() => serviceData.value.description, (newValue) => {
                             </div>
 
                             <!-- Other Party Section -->
-                            <div class="flex items-center gap-4 flex-col rounded-3xl border border-ex-gray3 dark:border-dark-ex-gray2 pt-4 mt-4">
+                            <div class="other-party flex items-center gap-4 flex-col rounded-3xl border border-ex-gray3 dark:border-dark-ex-gray2 pt-4 mt-4">
                                 <!-- Only show other party section if public access is not selected -->
                                 <div class="w-full" v-if="!partiesData.isPublic">
                                     <div v-if="partiesData.role === 'buyer' ? partiesData.seller : partiesData.buyer"
@@ -1164,7 +1349,7 @@ watch(() => serviceData.value.description, (newValue) => {
                                     <div class="w-[90%] h-[1px] bg-ex-gray2 dark:bg-dark-ex-gray2 mx-auto"></div>
                                 </div>
 
-                                <div class="flex gap-4 w-full items-center justify-center bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
+                                <div class="public-access flex gap-4 w-full items-center justify-center bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4">
                                     <button
                                         class="w-12 h-6 rounded-full relative"
                                         :class="partiesData.isPublic ? 'bg-ex-success dark:bg-dark-ex-success' : 'bg-ex-black2 dark:bg-dark-ex-gray1'"
@@ -1187,7 +1372,7 @@ watch(() => serviceData.value.description, (newValue) => {
 
                 <!-- Delivery Step -->
                 <div v-show="isCurrentStep('delivery')" data-tour="delivery-section" class="space-y-4 lg:pb-20">
-                    <div data-tour="delivery-shipping" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                    <div data-tour="delivery-shipping" class="shipping bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
                          :class="validationErrors.delivery.shipping ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
                          @click="showShippingPopup = true">
                         <div class="flex items-center justify-between">
@@ -1210,7 +1395,7 @@ watch(() => serviceData.value.description, (newValue) => {
                     <!-- Only show time to confirm for non-public transactions -->
                     <div v-if="!partiesData.isPublic"
                          data-tour="delivery-time-confirm"
-                         class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                         class="time-to-confirm bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
                          :class="validationErrors.delivery.timeToConfirm ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
                          @click="showTimeToConfirmPopup = true">
                         <div class="flex items-center justify-between">
@@ -1232,7 +1417,7 @@ watch(() => serviceData.value.description, (newValue) => {
                     <!-- Show time to join for public transactions -->
                     <div v-if="partiesData.isPublic"
                          data-tour="delivery-time-to-join"
-                         class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                         class="time-to-join bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
                          :class="validationErrors.delivery.timeToJoin ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
                          @click="showTimeToJoinPopup = true">
                         <div class="flex items-center justify-between">
@@ -1252,7 +1437,7 @@ watch(() => serviceData.value.description, (newValue) => {
                     </div>
 
                     <!-- Payment Deadline - Available for both buyer and seller -->
-                    <div data-tour="delivery-payment-deadline" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                    <div data-tour="delivery-payment-deadline" class="payment-deadline bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
                          :class="validationErrors.delivery.paymentDeadline ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
                          @click="showPaymentDeadlinePopup = true">
                         <div class="flex items-center justify-between">
@@ -1271,7 +1456,7 @@ watch(() => serviceData.value.description, (newValue) => {
                         </div>
                     </div>
 
-                    <div data-tour="delivery-description" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                    <div data-tour="delivery-description" class="description bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
                          :class="validationErrors.delivery.description ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
                          @click="showDescriptionPopup = true">
                         <div class="flex items-center justify-between">
@@ -1293,7 +1478,7 @@ watch(() => serviceData.value.description, (newValue) => {
 
                 <!-- Service Details Step (for service transactions) -->
                 <div v-show="isCurrentStep('details')" data-tour="details-section" class="space-y-4 lg:pb-20">
-                    <div data-tour="service-start-date" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                    <div data-tour="service-start-date" class="service-start-date bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
                          :class="validationErrors.details.startDate ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
                          @click="showServiceStartDatePopup = true">
                         <div class="flex items-center justify-between">
@@ -1312,7 +1497,7 @@ watch(() => serviceData.value.description, (newValue) => {
                         </div>
                     </div>
 
-                    <div data-tour="service-deadline" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                    <div data-tour="service-deadline" class="service-deadline bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
                          :class="validationErrors.details.deadline ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
                          @click="showServiceDeadlinePopup = true">
                         <div class="flex items-center justify-between">
@@ -1332,7 +1517,7 @@ watch(() => serviceData.value.description, (newValue) => {
                     </div>
 
                     <!-- Payment Deadline - Required for service transactions -->
-                    <div data-tour="service-payment-deadline" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                    <div data-tour="service-payment-deadline" class="service-payment-deadline bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
                          :class="validationErrors.details.paymentDeadline ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
                          @click="showPaymentDeadlinePopup = true">
                         <div class="flex items-center justify-between">
@@ -1351,7 +1536,7 @@ watch(() => serviceData.value.description, (newValue) => {
                         </div>
                     </div>
 
-                    <div data-tour="service-description" class="bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
+                    <div data-tour="service-description" class="service-description bg-ex-gray2 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border transition-colors duration-200"
                          :class="validationErrors.details.description ? 'border-red-500 dark:border-red-500' : 'border-transparent'"
                          @click="showServiceDescriptionPopup = true">
                         <div class="flex items-center justify-between">
@@ -1405,12 +1590,16 @@ watch(() => serviceData.value.description, (newValue) => {
             </div>
         </div>
         
-        <!-- Onboarding Tour - Disabled -->
-        <!-- <OnboardingTour
-            :tour-name="tourName"
-            :steps="tourSteps"
-            :key="tourName"
-        /> -->
+        <!-- Onboarding Tour -->
+        <OnboardingTour
+            :key="currentTourName"
+            :tour-name="currentTourName"
+            :steps="currentTourSteps"
+            :auto-start="true"
+            @tour-completed="() => console.log('Transaction create tour completed')"
+            @tour-skipped="() => console.log('Transaction create tour skipped')"
+            @tour-closed="() => console.log('Transaction create tour closed')"
+        />
     </ProfileLayoutWithTabs>
 
     <!-- Modals -->
