@@ -2534,6 +2534,24 @@ export default {
                 title: "Message Input",
                 description: "Type your messages here and press Enter to send. Use the attachment button to send files, images, or documents to the other party."
             }
+        },
+        walletDeposit: {
+            depositAmount: {
+                title: "Deposit Amount",
+                description: "Enter the amount you want to deposit into your wallet. You can deposit any amount above the minimum limit to fund your SafePocket account."
+            },
+            paymentMethod: {
+                title: "Payment Method Selection",
+                description: "Choose your preferred payment method for the deposit. Each method has different fees and processing times - select the one that works best for you."
+            },
+            paymentOptions: {
+                title: "Payment Options",
+                description: "Review the available payment methods including fees and processing times. Online Banking is instant, while Invoice payments may take longer to process."
+            },
+            depositButton: {
+                title: "Complete Deposit",
+                description: "Click here to proceed with your deposit after entering the amount and selecting a payment method. The total amount including fees will be displayed on the button."
+            }
         }
     },
     discountCodes: {

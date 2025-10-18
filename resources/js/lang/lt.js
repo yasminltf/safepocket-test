@@ -2528,6 +2528,24 @@ export default {
                 title: "Žinutės įvedimas",
                 description: "Įveskite savo žinutes čia ir paspauskite Enter, kad išsiųstumėte. Naudokite priedų mygtuką, kad išsiųstumėte failus, vaizdus ar dokumentus kitai šaliai."
             }
+        },
+        walletDeposit: {
+            depositAmount: {
+                title: "Indėlio suma",
+                description: "Įveskite sumą, kurią norite įnešti į savo piniginę. Galite įnešti bet kokią sumą virš minimalaus limito, kad finansuotumėte savo SafePocket sąskaitą."
+            },
+            paymentMethod: {
+                title: "Mokėjimo būdo pasirinkimas",
+                description: "Pasirinkite pageidaujamą mokėjimo būdą indėliui. Kiekvienas metodas turi skirtingus mokesčius ir apdorojimo laiką - pasirinkite tą, kuris jums labiausiai tinka."
+            },
+            paymentOptions: {
+                title: "Mokėjimo variantai",
+                description: "Peržiūrėkite galimus mokėjimo būdus, įskaitant mokesčius ir apdorojimo laiką. Internetinis bankininkystė yra momentinis, o mokėjimai sąskaita faktūra gali užtrukti ilgiau."
+            },
+            depositButton: {
+                title: "Užbaigti indėlį",
+                description: "Spustelėkite čia, kad tęstumėte indėlį įvedę sumą ir pasirinkę mokėjimo būdą. Bendroji suma su mokesčiais bus rodoma mygtuke."
+            }
         }
     },
     discountCodes: {

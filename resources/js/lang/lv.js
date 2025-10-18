@@ -2528,6 +2528,24 @@ export default {
                 title: "Ziņojuma ievade",
                 description: "Ierakstiet savus ziņojumus šeit un nospiediet Enter, lai nosūtītu. Izmantojiet pielikuma pogu, lai nosūtītu failus, attēlus vai dokumentus otrai pusei."
             }
+        },
+        walletDeposit: {
+            depositAmount: {
+                title: "Depozīta summa",
+                description: "Ievadiet summu, ko vēlaties iemaksāt savā maciņā. Jūs varat iemaksāt jebkuru summu virs minimālā limita, lai finansētu savu SafePocket kontu."
+            },
+            paymentMethod: {
+                title: "Maksājuma veida izvēle",
+                description: "Izvēlieties vēlamo maksājuma veidu depozītam. Katram metodes ir dažādas komisijas un apstrādes laiks - izvēlieties to, kas jums vislabāk der."
+            },
+            paymentOptions: {
+                title: "Maksājuma iespējas",
+                description: "Pārskatiet pieejamos maksājuma veidus, ieskaitot komisijas un apstrādes laiku. Tiešsaistes bankas maksājumi ir tūlītēji, bet maksājumi ar rēķinu var aizņemt ilgāku laiku."
+            },
+            depositButton: {
+                title: "Pabeigt depozītu",
+                description: "Noklikšķiniet šeit, lai turpinātu depozītu pēc summas ievadīšanas un maksājuma veida izvēles. Kopējā summa, ieskaitot komisijas, tiks parādīta uz pogas."
+            }
         }
     },
     discountCodes: {

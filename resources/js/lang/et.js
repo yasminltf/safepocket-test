@@ -2528,6 +2528,24 @@ export default {
                 "title": "Sõnumi sisestamine",
                 "description": "Sisestage oma sõnumid siia ja vajutage Enter, et saata. Kasutage manuse nuppu, et saata faile, pilte või dokumente teisele osapoolele."
             }
+        },
+        "walletDeposit": {
+            "depositAmount": {
+                "title": "Sissemakse summa",
+                "description": "Sisestage summa, mida soovite oma rahakotti sisse maksta. Saate sisse maksta mis tahes summa miinimumlimiidi kohal, et finantseerida oma SafePocket kontot."
+            },
+            "paymentMethod": {
+                "title": "Makseviisi valik",
+                "description": "Valige oma eelistatud makseviis sissemakseks. Igal meetodil on erinevad tasud ja töötlemisaeg - valige see, mis teile kõige paremini sobib."
+            },
+            "paymentOptions": {
+                "title": "Maksevalikud",
+                "description": "Vaadake üle saadaolevad makseviisid, sealhulgas tasud ja töötlemisaeg. Internetipangandus on kohene, samas kui arve maksed võivad võtta kauem aega."
+            },
+            "depositButton": {
+                "title": "Lõpeta sissemakse",
+                "description": "Klõpsake siin, et jätkata sissemakset pärast summa sisestamist ja makseviisi valimist. Kogusumma koos tasudega kuvatakse nupul."
+            }
         }
     },
     "discountCodes": {
