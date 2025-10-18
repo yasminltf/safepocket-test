@@ -210,6 +210,11 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
         return $this->verification && $this->verification->verification_status === 'approved';
     }
 
+    public function isVerificationPending()
+    {
+        return $this->verification && $this->verification->verification_status === 'pending';
+    }
+
     public function calculateUserLevel()
     {
         $emailVerified = $this->email_verified_at !== null;
@@ -453,6 +458,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
                 'personal_info' => $this->user_type === 'company' ? true : $this->isPersonalInfoComplete(),
                 'company_info' => $this->user_type === 'company' ? $this->isCompanyInfoComplete() : true,
                 'biometric' => $this->isVerificationApproved(),
+                'biometric_pending' => $this->isVerificationPending(),
             ]
         ];
 
@@ -479,11 +485,11 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
             if (!$requirements['verification_status']['company_info']) {
                 $requirements['missing_requirements'][] = 'company_info';
             }
-            
+
             // Check for biometric verification requirement
             $userLevel = $this->calculateUserLevel() ?? 'starter';
             $config = \App\Models\VerificationConfig::getByLevel($userLevel);
-            
+
             // If the config requires biometric verification and user doesn't have it
             if ($config && $config->requires_biometric && !$this->isVerificationApproved()) {
                 $requirements['missing_requirements'][] = 'biometric_verification';

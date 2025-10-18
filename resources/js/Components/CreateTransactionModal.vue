@@ -60,7 +60,14 @@ const missingBasicRequirements = computed(() => {
 // Check if user needs verification (biometric verification)
 const needsVerification = computed(() => {
     return transactionLimitInfo.value && 
-           !transactionLimitInfo.value.verification_status.biometric;
+           !transactionLimitInfo.value.verification_status.biometric &&
+           !transactionLimitInfo.value.verification_status.biometric_pending;
+});
+
+// Check if user has verification pending
+const verificationPending = computed(() => {
+    return transactionLimitInfo.value && 
+           transactionLimitInfo.value.verification_status.biometric_pending;
 });
 
 // Check if user needs email verification
@@ -135,6 +142,22 @@ watch(() => props.show, (newValue) => {
                         </div>
                     </div>
 
+                    <!-- Verification Pending -->
+                    <div v-else-if="verificationPending" class="space-y-4">
+                        <h3 class="text-ex-warning dark:text-ex-warning text-2xl font-bold">{{ t('transaction.verificationPending') }}</h3>
+                        <p class="text-ex-black1 dark:text-white text-lg">
+                            {{ t('transaction.verificationPendingMessage') }}
+                        </p>
+                        <div class="bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-4 text-center">
+                            <div class="text-ex-warning dark:text-dark-ex-warning text-lg font-bold mb-2">
+                                {{ t('transaction.verificationPendingStatus') }}
+                            </div>
+                            <div class="text-ex-gray5 dark:text-ex-gray5 text-sm">
+                                {{ t('transaction.verificationPendingDescription') }}
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Needs Verification (Biometric) -->
                     <div v-else-if="needsVerification" class="space-y-4">
                         <h3 class="text-ex-error dark:text-ex-error text-2xl font-bold">{{ t('transaction.verificationRequired') }}</h3>
@@ -192,6 +215,12 @@ watch(() => props.show, (newValue) => {
                         >
                             {{ t('transaction.viewMyTransactions') }}
                         </Link>
+                        <div
+                            v-else-if="verificationPending"
+                            class="block w-full py-4 px-6 bg-ex-gray3 dark:bg-dark-ex-gray3 text-ex-gray5 dark:text-ex-gray5 text-xl font-bold rounded-2xl cursor-not-allowed"
+                        >
+                            {{ t('transaction.verificationPendingButton') }}
+                        </div>
                         <Link
                             v-else-if="needsVerification"
                             href="/profile/verification"
