@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Models\Invitation;
+use PragmaRX\Google2FA\Google2FA;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -101,68 +102,12 @@ class AuthenticatedSessionController extends Controller
         }
 
         // Check if user has 2FA enabled
-        if ($user->two_factor_enabled) {
-            // Generate verification code
-            $code = (string) mt_rand(100000, 999999);
+        if ($user->google2faEnabled()) {
 
-            // Store code in session with expiration (10 minutes)
-            if (session('login_2fa_code') &&
-                session('login_2fa_expires') &&
-                now()->isBefore(session('login_2fa_expires')))
-            {
-                session([
-                    'login_2fa_code_2' => $code,
-                    'login_2fa_expires_2' => now()->addMinutes(10),
-                    'login_2fa_user_id_2' => $user->id,
-                    'login_2fa_email_2' => $user->email
-                ]);
-
-                // Debug logging
-                \Log::info('User had a 2fa code and a new Login 2FA Code generated', [
-                    'user_id' => $user->id,
-                    'email' => $user->email,
-                    'new_code' => $code,
-                    'old_code' => session('login_2fa_code'),
-                    'code_type' => gettype($code),
-                    'new_expires_at' => now()->addMinutes(10),
-                    'old_expires_at' => session('login_2fa_expires')
-                ]);
-            }
-
-            else
-            {
-                session([
-                    'login_2fa_code' => $code,
-                    'login_2fa_expires' => now()->addMinutes(10),
-                    'login_2fa_user_id' => $user->id,
-                    'login_2fa_email' => $user->email
-                ]);
-
-                // Debug logging
-                \Log::info('Login 2FA Code generated', [
-                    'user_id' => $user->id,
-                    'email' => $user->email,
-                    'code' => $code,
-                    'code_type' => gettype($code),
-                    'expires_at' => now()->addMinutes(10)
-                ]);
-            }
-
-            // Send verification code via email
-            try {
-                Mail::raw("Your login verification code is: {$code}\n\nThis code will expire in 10 minutes.", function($message) use ($user) {
-                    $message->to($user->email)
-                           ->subject('Login Verification Code - SafePocket');
-                });
-
-                \Log::info('Login 2FA verification email sent', [
-                    'user_id' => $user->id,
-                    'email' => $user->email
-                ]);
-            } catch (\Exception $e) {
-                \Log::error('Failed to send login 2FA verification email: ' . $e->getMessage());
-                // Continue with login even if email fails
-            }
+            session([
+                'login_2fa_user_id' => $user->id,
+                'login_2fa_email'   => $user->email
+            ]);
 
             // Logout the user temporarily
             Auth::logout();
@@ -257,11 +202,11 @@ class AuthenticatedSessionController extends Controller
     public function show2FA(): Response
     {
         // Check if we have 2FA session data
-        if (!session('login_2fa_code') || !session('login_2fa_email')) {
+        if (!session('login_2fa_user_id')) {
             return redirect()->route('login');
         }
 
-        return Inertia::render('Auth/TwoFactorVerification', [
+        return Inertia::render('Auth/Google2FactorVerification', [
             'email' => session('login_2fa_email'),
         ]);
     }
@@ -351,86 +296,9 @@ class AuthenticatedSessionController extends Controller
     public function verify2FA(Request $request): RedirectResponse|JsonResponse
     {
         $request->validate([
-            'code' => ['required', 'string', 'size:6'],
+            'code'     => ['required', 'string', 'size:6'],
             'language' => ['sometimes', 'string', 'in:en,et,ru,lv,lt'],
         ]);
-
-        // Debug logging
-        \Log::info('Login 2FA Verification attempt', [
-            'provided_code' => $request->code,
-            'session_code' => session('login_2fa_code'),
-            'session_expires' => session('login_2fa_expires'),
-            'session_user_id' => session('login_2fa_user_id'),
-            'session_email' => session('login_2fa_email'),
-            'current_time' => now(),
-            'code_expired' => session('login_2fa_expires') ? now()->isAfter(session('login_2fa_expires')) : true
-        ]);
-
-        $validCodes = [];
-
-        // Check code 1
-        if (session('login_2fa_code') &&
-            session('login_2fa_expires') &&
-            now()->isBefore(session('login_2fa_expires')))
-        {
-            $validCodes[1] = (string) session('login_2fa_code');
-        } else {
-            \Log::warning('Login 2FA code 1 expired or missing', [
-                'has_code_1'   => !empty(session('login_2fa_code')),
-                'has_expires_1'=> !empty(session('login_2fa_expires')),
-                'is_expired_1' => session('login_2fa_expires') ? now()->isAfter(session('login_2fa_expires')) : true,
-            ]);
-        }
-
-        // Check code 2
-        if (session('login_2fa_code_2') &&
-            session('login_2fa_expires_2') &&
-            now()->isBefore(session('login_2fa_expires_2')))
-        {
-            $validCodes[2] = (string) session('login_2fa_code_2');
-        } else {
-            \Log::warning('Login 2FA code 2 expired or missing', [
-                'has_code_2'   => !empty(session('login_2fa_code_2')),
-                'has_expires_2'=> !empty(session('login_2fa_expires_2')),
-                'is_expired_2' => session('login_2fa_expires_2') ? now()->isAfter(session('login_2fa_expires_2')) : true,
-            ]);
-        }
-
-        // If no codes are valid at all
-        if (empty($validCodes)) {
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'message' => 'Verification code has expired. Please login again.'
-                ], 422);
-            }
-
-            return back()->withErrors([
-                'code' => 'Verification code has expired. Please login again.',
-            ]);
-        }
-
-        // Verify the code - convert both to strings for comparison
-        $providedCode = (string) $request->code;
-
-        if (!in_array($providedCode, $validCodes)) {
-            \Log::warning('Login 2FA Code mismatch', [
-                'provided_code' => $providedCode,
-                'session_code_1' => $validCodes[1] ?? 'undefined',
-                'session_code_2' => $validCodes[2] ?? 'undefined',
-                'provided_type' => gettype($request->code),
-                'session_type' => gettype(session('login_2fa_code'))
-            ]);
-
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'message' => 'Invalid verification code. Please try again.'
-                ], 422);
-            }
-
-            return back()->withErrors([
-                'code' => 'Invalid verification code. Please try again.',
-            ]);
-        }
 
         // Get user and login
         $user = User::find(session('login_2fa_user_id'));
@@ -450,21 +318,37 @@ class AuthenticatedSessionController extends Controller
             ]);
         }
 
-        // Check if user is suspended
-        // if ($user->isSuspended()) {
-        //     \Log::warning('Suspended user attempted 2FA login', [
-        //         'user_id' => $user->id,
-        //         'email' => $user->email
-        //     ]);
+        $google2fa = new Google2FA();
 
-        //     if ($request->expectsJson()) {
-        //         return response()->json([
-        //             'message' => 'Your account has been suspended. Please contact support for assistance.'
-        //         ], 422);
-        //     }
+        $secret = $user->google2fa?->google2fa_secret;
 
-        //     return redirect()->route('login')->with('status', 'account-suspended');
-        // }
+        if (!$secret) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'invalid secret key.'
+                ], 419);
+            }
+
+            return back()->withErrors([
+                'code' => 'invalid secret key.',
+            ]);
+        }
+
+        $valid = $google2fa->verifyKey($secret, $request->code);
+
+
+        if (!$valid) {
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Invalid verification code. Please try again.'
+                ], 422);
+            }
+
+            return back()->withErrors([
+                'code' => 'Invalid verification code. Please try again.',
+            ]);
+        }
 
         // Login the user
         Auth::login($user);
@@ -477,7 +361,7 @@ class AuthenticatedSessionController extends Controller
         }
 
         // Clear the 2FA session data
-        session()->forget(['login_2fa_code', 'login_2fa_expires', 'login_2fa_user_id', 'login_2fa_email']);
+        session()->forget(['login_2fa_user_id', 'login_2fa_email']);
 
         // Track user device
         $deviceService = app(DeviceService::class);
@@ -485,14 +369,14 @@ class AuthenticatedSessionController extends Controller
 
         \Log::info('Login 2FA successful', [
             'user_id' => $user->id,
-            'email' => $user->email
+            'email'   => $user->email
         ]);
 
         // If it's an AJAX request, return JSON with redirect URL
         if ($request->expectsJson()) {
             $redirectUrl = session('url.intended') ?: RouteServiceProvider::HOME;
             return response()->json([
-                'success' => true,
+                'success'  => true,
                 'redirect' => $redirectUrl
             ]);
         }

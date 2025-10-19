@@ -3,6 +3,8 @@ import {ref, watch} from 'vue';
 import BaseModal from './BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import axios from 'axios';
+import { useI18n } from 'vue-i18n';
+const { t } = useI18n();
 
 const props = defineProps({
     show: {
@@ -60,7 +62,7 @@ const verifyGoogleCode = async () => {
             step.value = 'success';
             emit('confirm');
         } else {
-            errorMessage.value = 'Invalid code. Please try again.';
+            errorMessage.value = t('messages.invalidVerificationCodeTryAgain');
         }
     } catch (error) {
         errorMessage.value = error.response?.data?.message || 'Network error. Please try again.';

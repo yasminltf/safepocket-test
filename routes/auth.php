@@ -43,8 +43,8 @@ Route::middleware('guest')->group(function () {
         ->name('login.2fa');
     Route::post('login/2fa', [AuthenticatedSessionController::class, 'verify2FA'])
         ->name('login.2fa.verify');
-    Route::post('login/2fa/regenerate', [AuthenticatedSessionController::class, 'regenerate2FA'])
-        ->name('login.2fa.regenerate');
+//    Route::post('login/2fa/regenerate', [AuthenticatedSessionController::class, 'regenerate2FA'])
+//        ->name('login.2fa.regenerate');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');

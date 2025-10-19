@@ -299,12 +299,12 @@ Route::middleware(['auth', 'terms.accepted', 'suspended'])->group(function () {
         // API endpoints
         Route::post('/update-password', [SecurityController::class, 'updatePassword'])
             ->name('update-password');
-        Route::post('/enable-2fa', [SecurityController::class, 'enable2FA'])
-            ->name('enable-2fa');
-        Route::post('/verify-2fa', [SecurityController::class, 'verify2FA'])
-            ->name('verify-2fa');
-        Route::post('/disable-2fa', [SecurityController::class, 'disable2FA'])
-            ->name('disable-2fa');
+//        Route::post('/enable-2fa', [SecurityController::class, 'enable2FA'])
+//            ->name('enable-2fa');
+//        Route::post('/verify-2fa', [SecurityController::class, 'verify2FA'])
+//            ->name('verify-2fa');
+//        Route::post('/disable-2fa', [SecurityController::class, 'disable2FA'])
+//            ->name('disable-2fa');
         Route::post('/set-pin', [SecurityController::class, 'setPin'])
             ->name('set-pin');
         Route::post('/validate-pin', [SecurityController::class, 'validatePin'])
