@@ -2,6 +2,7 @@
 import {ref, computed, watch, onMounted} from 'vue';
 import ProfileLayoutWithTabs from '@/Layouts/ProfileLayoutWithTabs.vue';
 import Icon from '@/Components/Icon.vue';
+import OnboardingTour from '@/Components/OnboardingTour.vue';
 import ConfirmationStep from '@/Components/Transaction/Steps/ConfirmationStep.vue';
 import PaymentStep from '@/Components/Transaction/Steps/PaymentStep.vue';
 import ShippingStep from '@/Components/Transaction/Steps/ShippingStep.vue';
@@ -145,6 +146,7 @@ const showFilesPopup = ref(false);
 const showOpenDisputeModal = ref(false);
 const reviewSubjects = ref([]);
 const otherPartyForReview = ref(null);
+
 
 // Toggle step expansion - fix the step number handling
 const toggleStepExpand = (stepNumber) => {
@@ -520,21 +522,243 @@ const {
     countdownClass: confirmationCountdownClassForDelivery,
     isExpired: isConfirmationExpiredForDelivery
 } = useCountdown(confirmationDeadlineForDelivery, originalConfirmationDurationForDelivery);
+
+// Tour configuration for each tab
+const productTabTourSteps = computed(() => {
+    const steps = [
+        {
+            key: 'transactionInfo',
+            selector: '.transaction-info-block',
+            position: 'bottom'
+        },
+        {
+            key: 'chatButton',
+            selector: '.chat-button',
+            position: 'bottom'
+        },
+        {
+            key: 'priceInfo',
+            selector: '.price-section',
+            position: 'bottom'
+        },
+        {
+            key: 'paymentBreakdown',
+            selector: '.payment-breakdown',
+            position: 'bottom'
+        }
+    ];
+
+    // Add transaction steps based on transaction type
+    if (isServiceTransaction.value) {
+        steps.push(
+            {
+                key: 'transactionSteps',
+                selector: '.transaction-steps-service',
+                position: 'bottom'
+            },
+            {
+                key: 'stepConfirmation',
+                selector: '.confirmation-step',
+                position: 'right'
+            },
+            {
+                key: 'stepPayment',
+                selector: '.payment-step',
+                position: 'right'
+            },
+            {
+                key: 'stepShipping',
+                selector: '.service-execution-step',
+                position: 'right'
+            },
+            {
+                key: 'stepDelivery',
+                selector: '.service-delivery-confirmation-step',
+                position: 'right'
+            }
+        );
+    } else {
+        steps.push(
+            {
+                key: 'transactionSteps',
+                selector: '.transaction-steps-product',
+                position: 'bottom'
+            },
+            {
+                key: 'stepConfirmation',
+                selector: '.confirmation-step',
+                position: 'right'
+            },
+            {
+                key: 'stepPayment',
+                selector: '.payment-step',
+                position: 'right'
+            },
+            {
+                key: 'stepShipping',
+                selector: '.shipping-step',
+                position: 'right'
+            },
+            {
+                key: 'stepDelivery',
+                selector: '.delivery-step',
+                position: 'right'
+            }
+        );
+    }
+
+    // Add conditional steps
+    if (hasFiles.value) {
+        steps.push({
+            key: 'filesButton',
+            selector: '.files-button',
+            position: 'bottom'
+        });
+    }
+
+    if (props.transaction.status === 'dispute' && props.transaction.dispute) {
+        steps.push({
+            key: 'disputeWarning',
+            selector: '.dispute-warning',
+            position: 'bottom'
+        });
+    }
+
+    if (props.transaction.status === 'delivered' || props.transaction.status === 'successful') {
+        steps.push({
+            key: 'reviewSection',
+            selector: '.review-section',
+            position: 'bottom'
+        });
+    }
+
+    if (canOpenDispute.value) {
+        steps.push({
+            key: 'disputeSection',
+            selector: '.dispute-section',
+            position: 'bottom'
+        });
+    }
+
+    return steps;
+});
+
+const partiesTabTourSteps = computed(() => {
+    return [
+        {
+            key: 'partiesTab',
+            selector: '.parties-tab-content',
+            position: 'bottom'
+        },
+        {
+            key: 'buyerInfo',
+            selector: '.buyer-info',
+            position: 'right'
+        },
+        {
+            key: 'sellerInfo',
+            selector: '.seller-info',
+            position: 'right'
+        }
+    ];
+});
+
+const deliveryTabTourSteps = computed(() => {
+    return [
+        {
+            key: 'deliveryTab',
+            selector: '.delivery-tab-content',
+            position: 'bottom'
+        },
+        {
+            key: 'deliveryAddress',
+            selector: '.delivery-address',
+            position: 'right'
+        },
+        {
+            key: 'shippingInfo',
+            selector: '.shipping-info',
+            position: 'right'
+        },
+        {
+            key: 'confirmationDeadline',
+            selector: '.confirmation-deadline',
+            position: 'right'
+        }
+    ];
+});
+
+const serviceDetailsTabTourSteps = computed(() => {
+    return [
+        {
+            key: 'serviceDetails',
+            selector: '.service-details',
+            position: 'bottom'
+        }
+    ];
+});
+
+// Get current tour steps based on active tab
+const currentTourSteps = computed(() => {
+    switch (activeTab.value) {
+        case 'product':
+        case 'service':
+            return productTabTourSteps.value;
+        case 'parties':
+            return partiesTabTourSteps.value;
+        case 'delivery':
+            return deliveryTabTourSteps.value;
+        case 'details':
+            return serviceDetailsTabTourSteps.value;
+        default:
+            return productTabTourSteps.value;
+    }
+});
+
+// Get current tour name based on active tab
+const currentTourName = computed(() => {
+    switch (activeTab.value) {
+        case 'product':
+            return 'transactionDetail.productTab';
+        case 'service':
+            return 'transactionDetail.serviceTab';
+        case 'parties':
+            return 'transactionDetail.partiesTab';
+        case 'delivery':
+            return 'transactionDetail.deliveryTab';
+        case 'details':
+            return 'transactionDetail.serviceDetailsTab';
+        default:
+            return 'transactionDetail.productTab';
+    }
+});
 </script>
 
 <template>
-    <ProfileLayoutWithTabs
-        :title="$t('transaction.details')"
-        :tabs="tabs"
-        :active-tab="activeTab"
-        :back-button-route="route('transaction.index')"
-        :clickable-tabs="true"
-        @tab-change="handleTabChange"
-    >
+    <div class="transaction-details-page">
+        <!-- Onboarding Tour -->
+        <OnboardingTour
+            :key="currentTourName"
+            :tour-name="currentTourName"
+            :steps="currentTourSteps"
+            :auto-start="true"
+            @tour-completed="() => console.log('Transaction details tour completed')"
+            @tour-skipped="() => console.log('Transaction details tour skipped')"
+            @tour-closed="() => console.log('Transaction details tour closed')"
+        />
+
+        <ProfileLayoutWithTabs
+            :title="$t('transaction.details')"
+            :tabs="tabs"
+            :active-tab="activeTab"
+            :back-button-route="route('transaction.index')"
+            :clickable-tabs="true"
+            @tab-change="handleTabChange"
+        >
         <!-- Product Tab Content -->
         <div v-if="activeTab === 'product'" class="space-y-4">
             <!-- Transaction Info Block -->
-            <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+            <div class="transaction-info-block bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <!-- Transaction ID -->
                 <div class="flex flex-row flex-wrap gap-2 w-full justify-center items-center mb-3">
                     <div class="text-ex-success dark:text-dark-ex-success text-sm font-medium">
@@ -544,7 +768,7 @@ const {
                     <button
                         v-if="otherPartyName && canChat"
                         @click="router.visit(route('chat.show', transaction.id))"
-                        class="flex items-center gap-2 px-3 py-2 rounded-lg bg-ex-info dark:bg-ex-info text-white hover:bg-opacity-90 transition-colors duration-200 text-sm"
+                        class="chat-button flex items-center gap-2 px-3 py-2 rounded-lg bg-ex-info dark:bg-ex-info text-white hover:bg-opacity-90 transition-colors duration-200 text-sm"
                     >
                         <div class="flex items-center justify-center">
                             <Icon name="Chat-3" size="sm"/>
@@ -596,7 +820,7 @@ const {
                         <button
                             v-if="hasFiles"
                             @click="showFilesPopup = true"
-                            class="flex items-center gap-1 px-2 py-1 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors text-xs"
+                            class="files-button flex items-center gap-1 px-2 py-1 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors text-xs"
                             :title="$t('transaction.files.viewFiles')"
                         >
                             <Icon name="Document" size="xs"/>
@@ -606,7 +830,7 @@ const {
                 </div>
 
                 <!-- Price -->
-                <div class="border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-4">
+                <div class="price-section border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-4">
                     <div class="flex items-center justify-between">
                         <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
                             {{ $t('transaction.price') }}:
@@ -618,7 +842,7 @@ const {
                 </div>
 
                 <!-- Payment Summary (For buyers and sellers when shipping is paid by buyer) -->
-                <div v-if="paymentBreakdown" class="border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-4 mt-4">
+                <div v-if="paymentBreakdown" class="payment-breakdown border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-4 mt-4">
                     <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm font-semibold mb-3">
                         {{ isBuyer ? $t('payment.paymentSummary') : $t('payment.receiptSummary') }}
                     </div>
@@ -664,7 +888,7 @@ const {
             </div>
 
             <!-- Dispute Warning (only shown when transaction is in dispute) -->
-            <div v-if="transaction.status === 'dispute' && transaction.dispute" class="bg-ex-warning bg-opacity-10 dark:bg-ex-warning dark:bg-opacity-10 border-2 border-ex-warning border-opacity-50 p-4 rounded-xl mb-4">
+            <div v-if="transaction.status === 'dispute' && transaction.dispute" class="dispute-warning bg-ex-warning bg-opacity-10 dark:bg-ex-warning dark:bg-opacity-10 border-2 border-ex-warning border-opacity-50 p-4 rounded-xl mb-4">
                 <div class="flex items-start gap-3">
                     <div class="flex items-center justify-center text-ex-warning dark:text-ex-warning mt-1">
                         <Icon name="warning-2" size="lg"/>
@@ -681,7 +905,7 @@ const {
             </div>
 
             <!-- Transaction Status Steps (only for product transactions) -->
-            <div v-if="!isServiceTransaction" class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+            <div v-if="!isServiceTransaction" class="transaction-steps-product bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="text-ex-black1 dark:text-dark-ex-black4 font-semibold text-lg mb-4">
                     {{ $t('transaction.status.latestTransactionStatus') }}
                 </div>
@@ -699,6 +923,7 @@ const {
                             :step-status="getStepStatus(1)"
                             :is-expanded="expandedSteps[1]"
                             :is-in-dispute="isInDispute"
+                            class="confirmation-step"
                             @toggle-expand="() => !isInDispute && toggleStepExpand(1)"
                             @transaction-updated="handleTransactionUpdated"
                         />
@@ -709,6 +934,7 @@ const {
                             :step-status="getStepStatus(2)"
                             :is-expanded="expandedSteps[2]"
                             :is-in-dispute="isInDispute"
+                            class="payment-step"
                             @toggle-expand="() => !isInDispute && toggleStepExpand(2)"
                         />
 
@@ -718,6 +944,7 @@ const {
                             :step-status="getStepStatus(3)"
                             :is-expanded="expandedSteps[3]"
                             :is-in-dispute="isInDispute"
+                            class="shipping-step"
                             @toggle-expand="() => !isInDispute && toggleStepExpand(3)"
                             @transaction-updated="handleTransactionUpdated"
                         />
@@ -728,6 +955,7 @@ const {
                             :step-status="getStepStatus(4)"
                             :is-expanded="expandedSteps[4]"
                             :is-in-dispute="isInDispute"
+                            class="delivery-step"
                             @toggle-expand="() => !isInDispute && toggleStepExpand(4)"
                             @transaction-updated="handleTransactionUpdated"
                             @show-delivery-confirmation="showDeliveryConfirmation = true"
@@ -738,7 +966,7 @@ const {
 
             <!-- Review Button for Completed Transactions -->
             <div v-if="transaction.status === 'delivered' || transaction.status === 'successful'"
-                 class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+                 class="review-section bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="text-ex-black1 dark:text-dark-ex-black4 font-semibold text-lg mb-4">
                     {{ $t('review.title') }}
                 </div>
@@ -767,7 +995,7 @@ const {
             </div>
 
             <!-- Open Dispute Button -->
-            <div v-if="canOpenDispute" class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+            <div v-if="canOpenDispute" class="dispute-section bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="text-ex-black1 dark:text-dark-ex-black4 font-semibold text-lg mb-4">
                     {{ $t('dispute.title') }}
                 </div>
@@ -796,7 +1024,7 @@ const {
         <!-- Service Tab Content -->
         <div v-if="activeTab === 'service'" class="space-y-4">
             <!-- Service Info Block -->
-            <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+            <div class="transaction-info-block bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <!-- Transaction ID -->
                 <div class="flex flex-row flex-wrap gap-2 w-full justify-center items-center mb-3">
                     <div class="text-ex-success dark:text-dark-ex-success text-sm font-medium">
@@ -806,7 +1034,7 @@ const {
                     <button
                         v-if="otherPartyName && canChat"
                         @click="router.visit(route('chat.show', transaction.id))"
-                        class="flex items-center gap-2 px-3 py-2 rounded-lg bg-ex-info dark:bg-ex-info text-white hover:bg-opacity-90 transition-colors duration-200 text-sm"
+                        class="chat-button flex items-center gap-2 px-3 py-2 rounded-lg bg-ex-info dark:bg-ex-info text-white hover:bg-opacity-90 transition-colors duration-200 text-sm"
                     >
                         <div class="flex items-center justify-center">
                             <Icon name="Chat-3" size="sm"/>
@@ -858,7 +1086,7 @@ const {
                         <button
                             v-if="hasFiles"
                             @click="showFilesPopup = true"
-                            class="flex items-center gap-1 px-2 py-1 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors text-xs"
+                            class="files-button flex items-center gap-1 px-2 py-1 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors text-xs"
                             :title="$t('transaction.files.viewFiles')"
                         >
                             <Icon name="Document" size="xs"/>
@@ -882,7 +1110,7 @@ const {
 
 
                 <!-- Price -->
-                <div class="border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-4">
+                <div class="price-section border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-4">
                     <div class="flex items-center justify-between">
                         <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
                             {{ $t('transaction.price') }}:
@@ -894,7 +1122,7 @@ const {
                 </div>
 
                 <!-- Payment Summary (For clients and service providers when applicable) -->
-                <div v-if="paymentBreakdown" class="border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-4 mt-4">
+                <div v-if="paymentBreakdown" class="payment-breakdown border-t border-ex-gray3 dark:border-dark-ex-gray3 pt-4 mt-4">
                     <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm font-semibold mb-3">
                         {{ isBuyer ? $t('payment.paymentSummary') : $t('payment.receiptSummary') }}
                     </div>
@@ -926,7 +1154,7 @@ const {
             </div>
 
             <!-- Dispute Warning (only shown when transaction is in dispute) -->
-            <div v-if="transaction.status === 'dispute' && transaction.dispute" class="bg-ex-warning bg-opacity-10 dark:bg-ex-warning dark:bg-opacity-10 border-2 border-ex-warning border-opacity-50 p-4 rounded-xl mb-4">
+            <div v-if="transaction.status === 'dispute' && transaction.dispute" class="dispute-warning bg-ex-warning bg-opacity-10 dark:bg-ex-warning dark:bg-opacity-10 border-2 border-ex-warning border-opacity-50 p-4 rounded-xl mb-4">
                 <div class="flex items-start gap-3">
                     <div class="flex items-center justify-center text-ex-warning dark:text-ex-warning mt-1">
                         <Icon name="warning-2" size="lg"/>
@@ -943,7 +1171,7 @@ const {
             </div>
 
             <!-- Transaction Status Steps (only for service transactions) -->
-            <div v-if="isServiceTransaction" class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+            <div v-if="isServiceTransaction" class="transaction-steps-service bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="text-ex-black1 dark:text-dark-ex-black4 font-semibold text-lg mb-4">
                     {{ $t('transaction.status.latestTransactionStatus') }}
                 </div>
@@ -961,6 +1189,7 @@ const {
                             :step-status="getStepStatus(1)"
                             :is-expanded="expandedSteps[1]"
                             :is-in-dispute="isInDispute"
+                            class="confirmation-step"
                             @toggle-expand="() => !isInDispute && toggleStepExpand(1)"
                             @transaction-updated="handleTransactionUpdated"
                         />
@@ -971,6 +1200,7 @@ const {
                             :step-status="getStepStatus(2)"
                             :is-expanded="expandedSteps[2]"
                             :is-in-dispute="isInDispute"
+                            class="payment-step"
                             @toggle-expand="() => !isInDispute && toggleStepExpand(2)"
                         />
 
@@ -980,6 +1210,7 @@ const {
                             :step-status="getStepStatus(3)"
                             :is-expanded="expandedSteps[3]"
                             :is-in-dispute="isInDispute"
+                            class="service-execution-step"
                             @toggle-expand="() => !isInDispute && toggleStepExpand(3)"
                             @transaction-updated="handleTransactionUpdated"
                         />
@@ -990,6 +1221,7 @@ const {
                             :step-status="getStepStatus(4)"
                             :is-expanded="expandedSteps[4]"
                             :is-in-dispute="isInDispute"
+                            class="service-delivery-confirmation-step"
                             @toggle-expand="() => !isInDispute && toggleStepExpand(4)"
                             @transaction-updated="handleTransactionUpdated"
                         />
@@ -999,7 +1231,7 @@ const {
 
             <!-- Review Button for Completed Transactions -->
             <div v-if="transaction.status === 'delivered' || transaction.status === 'successful'"
-                 class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+                 class="review-section bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="text-ex-black1 dark:text-dark-ex-black4 font-semibold text-lg mb-4">
                     {{ $t('review.title') }}
                 </div>
@@ -1028,7 +1260,7 @@ const {
             </div>
 
             <!-- Open Dispute Button -->
-            <div v-if="canOpenDispute" class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+            <div v-if="canOpenDispute" class="dispute-section bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="text-ex-black1 dark:text-dark-ex-black4 font-semibold text-lg mb-4">
                     {{ $t('dispute.title') }}
                 </div>
@@ -1055,9 +1287,9 @@ const {
         </div>
 
         <!-- Parties Tab Content -->
-        <div v-if="activeTab === 'parties'" class="space-y-4">
+        <div v-if="activeTab === 'parties'" class="parties-tab-content space-y-4">
             <!-- Buyer/Client Section -->
-            <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+            <div class="buyer-info bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
                         <Icon name="Edit-Square-3" size="lg"/>
@@ -1111,7 +1343,7 @@ const {
             </div>
 
             <!-- Seller/Service Provider Section -->
-            <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+            <div class="seller-info bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
                         <Icon name="Edit-Square-3" size="lg"/>
@@ -1168,7 +1400,7 @@ const {
         <!-- Details Tab Content (for service transactions) -->
         <div v-if="activeTab === 'details'" class="space-y-4">
             <!-- Service Details -->
-            <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+            <div class="service-details bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
                         <Icon name="document-text" size="lg"/>
@@ -1236,9 +1468,9 @@ const {
         </div>
 
         <!-- Delivery Tab Content -->
-        <div v-if="activeTab === 'delivery'" class="space-y-4">
+        <div v-if="activeTab === 'delivery'" class="delivery-tab-content space-y-4">
             <!-- Delivery Address -->
-            <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+            <div class="delivery-address bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
                         <Icon name="truck-time" size="lg"/>
@@ -1365,7 +1597,7 @@ const {
             </div>
 
             <!-- Time Left To Confirm Invitation - Hide for public transactions -->
-            <div v-if="transaction.type !== 'public'" class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+            <div v-if="transaction.type !== 'public'" class="confirmation-deadline bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
@@ -1382,7 +1614,7 @@ const {
             </div>
 
             <!-- Shipping/Post -->
-            <div class="bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+            <div class="shipping-info bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
                         <Icon name="truck-time" size="lg"/>
@@ -1479,5 +1711,6 @@ const {
             @close="showOpenDisputeModal = false"
             @submit="handleOpenDispute"
         />
-    </ProfileLayoutWithTabs>
+        </ProfileLayoutWithTabs>
+    </div>
 </template>

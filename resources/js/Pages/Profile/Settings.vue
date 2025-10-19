@@ -4,6 +4,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import LanguageModal from '@/Components/Modals/LanguageModal.vue';
+import OnboardingTour from '@/Components/OnboardingTour.vue';
 import { useDarkMode } from '@/composables/useDarkMode';
 import { usePage } from '@inertiajs/vue3';
 import { router } from '@inertiajs/vue3';
@@ -90,6 +91,45 @@ const sendInvite = async () => {
         inviteLoading.value = false;
     }
 };
+
+// Tour steps for Settings page
+const settingsTourSteps = [
+    {
+        key: 'darkMode',
+        selector: '.dark-mode-toggle',
+        position: 'bottom'
+    },
+    {
+        key: 'language',
+        selector: '.language-selection',
+        position: 'bottom'
+    },
+    {
+        key: 'security',
+        selector: '.security-settings',
+        position: 'bottom'
+    },
+    {
+        key: 'devices',
+        selector: '.device-management',
+        position: 'bottom'
+    },
+    {
+        key: 'discountCodes',
+        selector: '.discount-codes',
+        position: 'bottom'
+    },
+    {
+        key: 'inviteFriend',
+        selector: '.invite-friend',
+        position: 'bottom'
+    },
+    {
+        key: 'deleteAccount',
+        selector: '.delete-account',
+        position: 'bottom'
+    }
+];
 </script>
 
 <template>
@@ -98,7 +138,7 @@ const sendInvite = async () => {
             <ProfileLayout :title="$t('menu.settings')">
                 <div class="space-y-4">
                     <!-- Dark Mode Toggle -->
-                    <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4">
+                    <div class="dark-mode-toggle dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
                                 <div class="text-ex-gray4">
@@ -117,7 +157,7 @@ const sendInvite = async () => {
                     </div>
 
                     <!-- Language Selection -->
-                    <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
+                    <div class="language-selection dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
                         @click="showLanguageModal = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
@@ -134,7 +174,7 @@ const sendInvite = async () => {
                     </div>
 
                     <!-- Security -->
-                    <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
+                    <div class="security-settings dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
                         @click="goToSecurity">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
@@ -148,7 +188,7 @@ const sendInvite = async () => {
                     </div>
 
                     <!-- Devices -->
-                    <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
+                    <div class="device-management dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
                         @click="goToDevices">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
@@ -162,7 +202,7 @@ const sendInvite = async () => {
                     </div>
 
                     <!-- Discount Codes -->
-                    <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
+                    <div class="discount-codes dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
                         @click="goToDiscountCodes">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
@@ -176,7 +216,7 @@ const sendInvite = async () => {
                     </div>
 
                     <!-- Invite a Friend -->
-                    <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
+                    <div class="invite-friend dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
                         @click="showInviteModal = true">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
@@ -190,7 +230,7 @@ const sendInvite = async () => {
                     </div>
 
                     <!-- Delete Account -->
-                    <div class="dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
+                    <div class="delete-account dark:bg-dark-ex-white bg-ex-white rounded-2xl p-4 cursor-pointer"
                         @click="goToDeleteAccount">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-4">
@@ -255,6 +295,16 @@ const sendInvite = async () => {
                 :languages="languages"
                 :current-language="currentLanguage"
                 @select="handleLanguageChange"
+            />
+
+            <!-- Settings Tour -->
+            <OnboardingTour
+                tour-name="settings"
+                :steps="settingsTourSteps"
+                :auto-start="true"
+                @tour-completed="() => console.log('Settings tour completed')"
+                @tour-skipped="() => console.log('Settings tour skipped')"
+                @tour-closed="() => console.log('Settings tour closed')"
             />
         </div>
     </AppLayout>

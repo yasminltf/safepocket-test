@@ -2271,21 +2271,156 @@ export default {
             }
         },
         "transactionDetail": {
-            "status": {
-                "title": "Tehingu staatus",
-                "description": "Jälgige oma tehingu praegust staatust ja vaadake, millised toimingud on järgmisena vajalikud."
+            // Product/Service Tab Tour
+            productTab: {
+                transactionInfo: {
+                    title: "Tehingu teave",
+                    description: "Siin saate näha tehingu ID-d, toote/teenuse nime, tüüpi, kategooria ja loomise kuupäeva. See on teie tehingu põhiteave."
+                },
+                chatButton: {
+                    title: "Chati teiste osapooltega",
+                    description: "Klõpsake siin, et turvaliselt suhtlema ostja või müüjaga meie sisseehitatud sõnumisüsteemi abil. Chat on saadaval tehingu käigus."
+                },
+                priceInfo: {
+                    title: "Hind teave",
+                    description: "Vaadake tehingu hinnat ja makse lahjendust, sealhulgas toote hind, saatmise kulud ja kõik rakendatavad tasud."
+                },
+                paymentBreakdown: {
+                    title: "Makse lahjendus",
+                    description: "Vaadake üksikasjalikku makse teavet, sealhulgas toote hind, saatmise kulud, tasud ja kogusumma. See aitab teil täpselt mõista, mida saate maksma või saada."
+                },
+                transactionSteps: {
+                    title: "Tehingu edenemise sammud",
+                    description: "Jälgige tehingu edenemist nende visual sammudega: Kinnitamine, Makse, Saatmine ja Tarne. Iga samm näitab praegset olekut ja, mida on vaja järgmisena."
+                },
+                stepConfirmation: {
+                    title: "Kinnitamise samm",
+                    description: "See samm näitab, kui mõlemad osapooled on tehingu kinnitanud. Klõpsake laiendamiseks ja näha kinnituse üksikasjad ja tähtajad."
+                },
+                stepPayment: {
+                    title: "Makse samm",
+                    description: "Jälgige makse olekut siin. Ostjatele näitab makse võimalusi ja tähtajaid. Müüjatele näitab, kui makse on saadud."
+                },
+                stepShipping: {
+                    title: "Saatmise samm",
+                    description: "See samm jälgib, kui müüja saadab toote. See sisaldab saatmise üksikasju, jälgimise teavet ja tarne ajakava."
+                },
+                stepDelivery: {
+                    title: "Tarne samm",
+                    description: "Viimane samm näitab tarne kinnitust. Ostjad saavad kinnitada saamise siin, mis lõpetab tehingu ja vabastab makse."
+                },
+                filesButton: {
+                    title: "Vaata failid",
+                    description: "Klõpsake siin, et vaadata tehingu seotud failid, sealhulgas toote pildid, dokumentid või täiendav teave."
+                },
+                reviewSection: {
+                    title: "Arvustuse sektsioon",
+                    description: "Pärast tehingu lõpuleviimist saate jätta arvustuse teist osapoolele. See aitab kogukonna usalduse ehitada."
+                },
+                disputeSection: {
+                    title: "Vaidlus sektsioon",
+                    description: "Kui teil on probleeme, saate avada vaidlus. See peatab tehingu ja annab SafePocketi tugiteenuse abil probleemi lahendada."
+                },
+                disputeWarning: {
+                    title: "Vaidlus hoiatus",
+                    description: "Kui tehing on vaidlusega, näete seda hoiatusteema, mis sisaldab teavet vaidlusest ja järgmised sammud."
+                }
             },
-            "chat": {
-                "title": "Vestle teise osapoolega",
-                "description": "Suhelge turvaliselt ostja või müüjaga meie sisseehitatud sõnumside süsteemi kaudu."
+            // Parties Tab Tour
+            partiesTab: {
+                partiesTab: {
+                    title: "Osapooled teave",
+                    description: "Vaadake teavet tehingus osalemate osapooledest: ostja/klient ja müüja/teenusepakkuja. Vaadake nende profiile ja kontaktiteave."
+                },
+                buyerInfo: {
+                    title: "Ostja/klient teave",
+                    description: "Vaadake ostja profiili teavet, sealhulgas nimi, kasutaja ID ja avatar. See aitab teil määrata, kellega te tehingute."
+                },
+                sellerInfo: {
+                    title: "Müüja/teenusepakkuja teave",
+                    description: "Vaadake müüja profiili teavet, sealhulgas nimi, kasutaja ID ja avatar. See aitab teil määrata, kellega te tehingute."
+                }
             },
-            "timeline": {
-                "title": "Tehingu ajaskaala",
-                "description": "Jälgige oma tehingu samm-sammulist edenemist alates kinnitamisest kuni lõpuleviimiseni."
+            // Delivery Tab Tour
+            deliveryTab: {
+                deliveryTab: {
+                    title: "Tarne teave",
+                    description: "Vaadake üksikasjalikku tarne teavet, sealhulgas saaja üksikasjad, saatmise aadress ja saatmisfirma teave."
+                },
+                deliveryAddress: {
+                    title: "Tarneaadress",
+                    description: "Vaadake täielikku tarneaadressi, sealhulgas saaja nimi, telefoninumber, riik, maakond, linn, postiindeks ja tänav."
+                },
+                shippingInfo: {
+                    title: "Saatmisfirma teave",
+                    description: "Vaadake saatmisfirma teavet, sealhulgas tarne aja hinnangud ja saatmise kulu teave. See aitab teil jälgida oma pakki."
+                },
+                confirmationDeadline: {
+                    title: "Kinnitamise tähtaeg",
+                    description: "Vaadake tehingu kinnitamiseks jäänud aega. See tähtaeg tagab tehingu protsessi ajakohase lõpetamise."
+                }
             },
-            "actions": {
-                "title": "Tehingu toimingud",
-                "description": "Kasutage neid nuppe maksete kinnitamiseks, kaupade saadetuks märkimiseks või tarne kinnitamiseks."
+            // Service Tab Tour (same as productTab but for service transactions)
+            serviceTab: {
+                transactionInfo: {
+                    title: "Teenuse teave",
+                    description: "Siin saate näha tehingu ID-d, teenuse nime, tüüpi, kategooria ja loomise kuupäeva. See on teie teenuse tehingu põhiteave."
+                },
+                chatButton: {
+                    title: "Chati teiste osapooltega",
+                    description: "Klõpsake siin, et turvaliselt suhtlema klient või teenusepakkuja meie sisseehitatud sõnumisüsteemi abil. Chat on saadaval tehingu käigus."
+                },
+                priceInfo: {
+                    title: "Teenuse hind teave",
+                    description: "Vaadake teenuse hindat ja makse lahjendust, sealhulgas teenuse kulu ja kõik rakendatavad tasud."
+                },
+                paymentBreakdown: {
+                    title: "Makse lahjendus",
+                    description: "Vaadake üksikasjalikku makse teavet, sealhulgas teenuse hind, tasud ja kogusumma. See aitab teil täpselt mõista, mida saate maksma või saada."
+                },
+                transactionSteps: {
+                    title: "Teenuse edenemise sammud",
+                    description: "Jälgige teenuse tehingu edenemist nende visual sammudega: Kinnitamine, Makse, Teenuse Täitmine ja Tarne kinnitamine. Iga samm näitab praegset olekut ja, mida on vaja järgmisena."
+                },
+                stepConfirmation: {
+                    title: "Kinnitamise samm",
+                    description: "See samm näitab, kui mõlemad osapooled on teenuse tehingu kinnitanud. Klõpsake laiendamiseks ja näha kinnituse üksikasjad ja tähtajad."
+                },
+                stepPayment: {
+                    title: "Makse samm",
+                    description: "Jälgige makse olekut siin. Klientidele näitab makse võimalusi ja tähtajaid. Teenusepakkujatele näitab, kui makse on saadud."
+                },
+                stepShipping: {
+                    title: "Teenuse täitmine samm",
+                    description: "See samm jälgib, kui teenusepakkuja alustab teenuse täitmist. See sisaldab teenuse üksikasju ja täitmist ajakava."
+                },
+                stepDelivery: {
+                    title: "Tarne kinnitamine samm",
+                    description: "Viimane samm näitab teenuse lõpetamise kinnitust. Klientid saavad teenuse tarnimise kinnitada siin, mis lõpetab tehingu ja vabastab makse."
+                },
+                filesButton: {
+                    title: "Vaata failid",
+                    description: "Klõpsake siin, et vaadata teenuse tehingu seotud failid, sealhulgas teenuse dokumentid, nõuded või täiendav teave."
+                },
+                reviewSection: {
+                    title: "Arvustuse sektsioon",
+                    description: "Pärast teenuse lõpuleviimist saate jätta arvustuse teist osapoolele. See aitab kogukonna usalduse ehitada."
+                },
+                disputeSection: {
+                    title: "Vaidlus sektsioon",
+                    description: "Kui teil on probleeme teenusega, saate avada vaidlus. See peatab tehingu ja annab SafePocketi tugiteenuse abil probleemi lahendada."
+                },
+                disputeWarning: {
+                    title: "Vaidlus hoiatus",
+                    description: "Kui teenuse tehing on vaidlusega, näete seda hoiatusteema, mis sisaldab teavet vaidlusest ja järgmised sammud."
+                }
+            },
+            // Service Details Tab Tour
+            serviceDetailsTab: {
+                serviceDetails: {
+                    title: "Teenuse üksikasjad",
+                    description: "Teenuse tehingute puhul vaadake üksikasjalikku teenuse nõudeid, alguskuupäeva, tähtajat ja konkreetset teenuse teavet."
+                }
             }
         },
         "profile": {
@@ -2318,6 +2453,236 @@ export default {
             "status": {
                 "title": "Kinnitamise staatus",
                 "description": "Jälgige oma kinnitamise edenemist. Enamik kinnitusi töödeldakse 24-48 tunni jooksul."
+            }
+        },
+        "settings": {
+            "darkMode": {
+                "title": "Tumedarežiimi lüliti",
+                "description": "Lülitage vaheldumisi heleda ja tumeda teema vahel, et kohandada oma vaatamiskogemust. Tumedarežiim vähendab silmade pinget halva valgustuse tingimustes."
+            },
+            "language": {
+                "title": "Keele valik",
+                "description": "Valige oma eelistatud keel kogu rakendusele. See muudab kogu teksti, menüüd ja liidese elemendid teie valitud keelele."
+            },
+            "security": {
+                "title": "Turvalisuse seaded",
+                "description": "Saage juurdepääs oma konto turvalisuse seadetele, sealhulgas paroolide haldamine, PIN-koodi seadistamine ja kahefaktoriline autentimine konto turvalisuse säilitamiseks."
+            },
+            "devices": {
+                "title": "Seadmete haldamine",
+                "description": "Vaadake ja hallake kõiki seadmeid, millel on juurdepääs teie kontole. Näete aktiivseid seansse ja saate lõpetada kõik kahtlased või soovimatud seadme juurdepääsud."
+            },
+            "discountCodes": {
+                "title": "Sooduskoodid",
+                "description": "Hallake oma sooduskoode ja vaadake kasutusajalugu. Saate ka taotleda uusi sooduskoode ja jälgida nende kehtivusaegu."
+            },
+            "inviteFriend": {
+                "title": "Kutsu sõber",
+                "description": "Saadke kutseid sõpradele SafePocketiga liitumiseks. Aidake kasvatada kogukonda ja teenige potentsiaalselt tasu edukate soovituste eest."
+            },
+            "deleteAccount": {
+                "title": "Kustuta konto",
+                "description": "Kustutage oma SafePocket konto jäädavalt. Seda toimingut ei saa tagasi võtta ja see kustutab kõik teie andmed, tehingud ja konto ajaloo."
+            }
+        },
+        "profileIndex": {
+            "profileHeader": {
+                "title": "Profiili teave",
+                "description": "Vaadake oma profiili üksikasju, sealhulgas avatari, nime, e-posti ja kasutaja ID-d. See on teie peamine profiili teave, mis kuvatakse teistele kasutajatele."
+            },
+            "transactionStats": {
+                "title": "Tehingute statistika",
+                "description": "Vaadake oma tehingute statistikat, sealhulgas lõpetatud tehinguid, tehingute koguarvu ja keskmist hinnangut teistelt kasutajatelt."
+            },
+            "personalInfo": {
+                "title": "Isikuandmed",
+                "description": "Hallake oma isiku- või ettevõtte teavet. Täitke see sektsioon, et suurendada tehingute limiite ja luua usaldust teiste kasutajate seas."
+            },
+            "userLevel": {
+                "title": "Kasutaja tase",
+                "description": "Vaadake oma praegust kasutaja taset, mis määrab tehingute limiidid ja saadaolevad funktsioonid. Kõrgemad tasemed avavad rohkem võimalusi."
+            },
+            "verification": {
+                "title": "Identiteedi kinnitamine",
+                "description": "Kinnitage oma identiteet, et avada kõrgemad tehingute limiidid ja saada usaldust teistelt kasutajatelt. See on vajalik turvaliste tehingute jaoks."
+            },
+            "address": {
+                "title": "Aadressi teave",
+                "description": "Seadistage oma aadressi teave tarneks ja kinnitamiseks. See aitab tehingute lõpetamisel ja konto turvalisuse tagamisel."
+            },
+            "bank": {
+                "title": "Panga teave",
+                "description": "Lisage oma pangandusandmed väljamakete ja maksete jaoks. See teave säilitatakse turvaliselt ja kasutatakse finantstehingute jaoks."
+            },
+            "support": {
+                "title": "Tugi keskus",
+                "description": "Saage juurdepääs klienditoele, et saada abi oma kontoga, tehingutega või küsimustega SafePocket kohta."
+            }
+        },
+        "chatConversation": {
+            "chatHeader": {
+                "title": "Vestluse päis",
+                "description": "Vaadake teise osapoole teavet, sealhulgas nime, rolli (ostja/müüja) ja telefoninumbrit. Kasutage menüü nuppu, et pääseda juurde täiendavatele valikutele, nagu probleemide teatamine või vaidluste avamine."
+            },
+            "productInfo": {
+                "title": "Toote teave",
+                "description": "Vaadake selle tehingu toote detaile ja hinda. Klõpsake toote nimele, et vaadata täielikku tehingu teavet, või klõpsake redigeerimise ikoonile, et muuta tehingut."
+            },
+            "chatMessages": {
+                "title": "Vestluse sõnumid",
+                "description": "Vaadake oma vestluse ajalugu teise osapoolega. Sõnumid kuvatakse reaalajas ja näete süsteemsõnumeid tehingu värskenduste kohta."
+            },
+            "progressSteps": {
+                "title": "Tehingu progress",
+                "description": "Jälgige oma tehingu edenemist läbi nende sammude: Kinnitamine, Makse, Saatmine ja Vastuvõtmine. Klõpsake aktiivsetel sammudel, et teha vajalikke toiminguid."
+            },
+            "messageInput": {
+                "title": "Sõnumi sisestamine",
+                "description": "Sisestage oma sõnumid siia ja vajutage Enter, et saata. Kasutage manuse nuppu, et saata faile, pilte või dokumente teisele osapoolele."
+            }
+        },
+        "walletDeposit": {
+            "depositAmount": {
+                "title": "Sissemakse summa",
+                "description": "Sisestage summa, mida soovite oma rahakotti sisse maksta. Saate sisse maksta mis tahes summa miinimumlimiidi kohal, et finantseerida oma SafePocket kontot."
+            },
+            "paymentMethod": {
+                "title": "Makseviisi valik",
+                "description": "Valige oma eelistatud makseviis sissemakseks. Igal meetodil on erinevad tasud ja töötlemisaeg - valige see, mis teile kõige paremini sobib."
+            },
+            "paymentOptions": {
+                "title": "Maksevalikud",
+                "description": "Vaadake üle saadaolevad makseviisid, sealhulgas tasud ja töötlemisaeg. Internetipangandus on kohene, samas kui arve maksed võivad võtta kauem aega."
+            },
+            "depositButton": {
+                "title": "Lõpeta sissemakse",
+                "description": "Klõpsake siin, et jätkata sissemakset pärast summa sisestamist ja makseviisi valimist. Kogusumma koos tasudega kuvatakse nupul."
+            }
+        },
+        "walletWithdraw": {
+            "withdrawAmount": {
+                "title": "Väljamakse summa",
+                "description": "Sisestage summa, mida soovite oma rahakotist välja võtta. Näete oma praegust saldot, väljamakse tasu ja lõplikku summat, mida saate tasude järel."
+            },
+            "amountBreakdown": {
+                "title": "Summa üksikasjad",
+                "description": "Vaadake üle väljamakse üksikasjad, sealhulgas oma praegune saldo, taotletud summa, väljamakse tasu ja lõplik summa, mida saate oma pangakontole."
+            },
+            "bankAccount": {
+                "title": "Pangakonto valik",
+                "description": "Valige pangakonto, kuhu soovite väljamakse saada. Saate lisada uusi pangakontosid, kui teil pole veel ühtegi seadistatud."
+            },
+            "bankOptions": {
+                "title": "Saadaolevad pangakontod",
+                "description": "Valige oma salvestatud pangakontode hulgast või lisage uus. Iga konto näitab panga nime, konto omanikku ja IBAN-i lihtsaks identifitseerimiseks."
+            },
+            "withdrawButton": {
+                "title": "Kinnita väljamakse",
+                "description": "Klõpsake siin, et jätkata väljamakset pärast summa sisestamist ja pangakonto valimist. Lõplik summa, mida saate, kuvatakse nupul."
+            }
+        },
+        "transactionCreate": {
+            "productTab": {
+                "transactionType": {
+                    "title": "Tehingu tüübi valik",
+                    "description": "Valige toote või teenuse tehingu vahel. Tooted on füüsilised esemed, mis vajavad kohaletoimetamist, teenused on digitaalne töö või ülesanded."
+                },
+                "productTitle": {
+                    "title": "Toote pealkiri",
+                    "description": "Sisestage selge ja kirjeldav pealkiri oma tootele. See aitab ostjatel mõista, mida nad ostavad."
+                },
+                "productCategory": {
+                    "title": "Toote kategooria",
+                    "description": "Valige sobiv kategooria oma tootele. See aitab ostjatel leida teie kuulutuse ja tagab õige klassifitseerimise."
+                },
+                "productLink": {
+                    "title": "Toote link",
+                    "description": "Valikuliselt lisage link tootele (näiteks Amazon, eBay jne). See aitab ostjatel näha rohkem detaile kaubast."
+                },
+                "productPrice": {
+                    "title": "Toote hind",
+                    "description": "Määrake hind oma tootele. See on summa, mida maksab ostja, välja arvatud lisatasud."
+                },
+                "productCondition": {
+                    "title": "Toote seisund",
+                    "description": "Määrake, kas teie toode on uus või kasutatud. See mõjutab ostjate ootusi ja hinna määramist."
+                }
+            },
+            "serviceTab": {
+                "transactionType": {
+                    "title": "Tehingu tüübi valik",
+                    "description": "Valige toote või teenuse tehingu vahel. Tooted on füüsilised esemed, mis vajavad kohaletoimetamist, teenused on digitaalne töö või ülesanded."
+                },
+                "serviceTitle": {
+                    "title": "Teenuse pealkiri",
+                    "description": "Sisestage selge ja kirjeldav pealkiri oma teenusele. See aitab klientidel mõista, millist teenust pakute."
+                },
+                "serviceCategory": {
+                    "title": "Teenuse kategooria",
+                    "description": "Valige sobiv kategooria oma teenusele. See aitab klientidel leida teie kuulutuse ja tagab õige klassifitseerimise."
+                },
+                "servicePrice": {
+                    "title": "Teenuse hind",
+                    "description": "Määrake hind oma teenusele. See on summa, mida maksab klient, välja arvatud lisatasud."
+                }
+            },
+            "partiesTab": {
+                "roleSelection": {
+                    "title": "Teie roll",
+                    "description": "Valige, kas olete ostja/klient või müüja/teenuse pakkuja selles tehingus. See määrab teie vastutused."
+                },
+                "currentUser": {
+                    "title": "Teie profiil",
+                    "description": "Siin kuvatakse teie profiili ja rolli tehingus. Siin saate näha kinnitamise staatust."
+                },
+                "otherParty": {
+                    "title": "Teine osapool",
+                    "description": "Valige teine isik, kes on selles tehingus kaasatud. Saate otsida ja lisada kasutajaid või jätta avalikuks kõigile."
+                },
+                "publicAccess": {
+                    "title": "Avalik juurdepääs",
+                    "description": "Lubage see, et kõik saaksid teie tehinguga liituda. Kui see on välja lülitatud, peate valima konkreetse isiku."
+                }
+            },
+            "deliveryTab": {
+                "shipping": {
+                    "title": "Kohaletoimetamise valikud",
+                    "description": "Konfigureerige kohaletoimetamise üksikasjad, sealhulgas kohaletoimetamise aeg, kohaletoimetamise teenuse pakkuja, pakendi suurus ja kes maksab kohaletoimetamise kulud."
+                },
+                "timeToConfirm": {
+                    "title": "Kinnitamise tähtaeg",
+                    "description": "Määrake, kui kaua ostjal on aega tehingut kinnitada. Kuvatakse ainult privaatsete tehingute puhul."
+                },
+                "timeToJoin": {
+                    "title": "Liitumise tähtaeg",
+                    "description": "Määrake, kui kaua inimestel on aega teie avaliku tehinguga liituda. Kuvatakse ainult avalike tehingute puhul."
+                },
+                "paymentDeadline": {
+                    "title": "Makse tähtaeg",
+                    "description": "Määrake, kui kaua ostjal on aega makset teha pärast kinnitamist. Kehtib nii toote kui ka teenuse tehingute puhul."
+                },
+                "description": {
+                    "title": "Tehingu kirjeldus",
+                    "description": "Lisage täiendavaid üksikasju, märkmeid või faile oma tehingu kohta. See aitab selgitada tingimusi ja ootusi."
+                }
+            },
+            "detailsTab": {
+                "serviceStartDate": {
+                    "title": "Teenuse alguskuupäev",
+                    "description": "Määrake, millal teenus algab. See aitab mõlemal osapoolel planeerida ja koordineerida tööaja graafikut."
+                },
+                "serviceDeadline": {
+                    "title": "Teenuse täitmise tähtaeg",
+                    "description": "Määrake, millal teenus peab olema valmis. See loob selge ajagraafiku teenuse osutamiseks."
+                },
+                "servicePaymentDeadline": {
+                    "title": "Makse tähtaeg",
+                    "description": "Määrake, kui kaua klientel on aega makset teha pärast kinnitamist. See on eraldi teenuse täitmise tähtajast."
+                },
+                "serviceDescription": {
+                    "title": "Teenuse kirjeldus",
+                    "description": "Esitage detailne teave teenuse, nõuete, tulemuste ja mis tahes failide või spetsifikatsioonide kohta."
+                }
             }
         }
     },

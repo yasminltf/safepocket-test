@@ -5,6 +5,7 @@ import Icon from '@/Components/Icon.vue';
 import { Link, router } from '@inertiajs/vue3';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import textInput from '@/Components/TextInput.vue';
+import OnboardingTour from '@/Components/OnboardingTour.vue';
 import { useI18n } from 'vue-i18n';
 import WithdrawVerificationModal from '@/Components/Modals/WithdrawVerificationModal.vue';
 import { useToast } from '@/composables/useToast.js';
@@ -128,6 +129,35 @@ const handleVerification = () => {
 const handleAddBankAccount = () => {
     router.get(route('profile.bank'));
 };
+
+// Tour steps for Wallet Withdraw page
+const walletWithdrawTourSteps = [
+    {
+        key: 'withdrawAmount',
+        selector: '.withdraw-amount',
+        position: 'bottom'
+    },
+    {
+        key: 'amountBreakdown',
+        selector: '.amount-breakdown',
+        position: 'top'
+    },
+    {
+        key: 'bankAccount',
+        selector: '.bank-account',
+        position: 'bottom'
+    },
+    {
+        key: 'bankOptions',
+        selector: '.bank-options',
+        position: 'top'
+    },
+    {
+        key: 'withdrawButton',
+        selector: '.withdraw-button',
+        position: 'top'
+    }
+];
 </script>
 
 <template>
@@ -135,7 +165,7 @@ const handleAddBankAccount = () => {
         <ProfileLayout :title="$t('wallet.withdraw.title')" :backRoute="'wallet.index'">
             <div class="p-2 space-y-6 pb-24">
                 <!-- Withdraw Amount Section -->
-                <div class="bg-white dark:bg-dark-ex-white rounded-2xl p-4 space-y-4">
+                <div class="withdraw-amount bg-white dark:bg-dark-ex-white rounded-2xl p-4 space-y-4">
                     <div class="flex items-center space-x-4">
                         <div class="text-ex-gray5 dark:text-ex-gray0">
                             <Icon :name="withdrawAmount ? 'money' : 'Edit-Square-3'" size="2xl" />
@@ -154,7 +184,7 @@ const handleAddBankAccount = () => {
                         class="text-lg"
                     />
                     <!-- Your Balance -->
-                    <div class="flex items-center justify-between text-sm">
+                    <div class="amount-breakdown flex items-center justify-between text-sm">
                         <div class="flex items-center space-x-4 text-ex-gray5 dark:text-ex-gray5">
                             <Icon name="Wallet-3" size="xl" />
                             <span>{{ $t('wallet.withdraw.yourBalance') }}</span>
@@ -204,7 +234,7 @@ const handleAddBankAccount = () => {
                 </div>
 
                 <!-- Bank Account Section -->
-                <div class="bg-white dark:bg-dark-ex-white rounded-2xl p-4 space-y-4">
+                <div class="bank-account bg-white dark:bg-dark-ex-white rounded-2xl p-4 space-y-4">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center space-x-4">
                             <div class="text-ex-gray5 dark:text-ex-gray0">
@@ -217,7 +247,7 @@ const handleAddBankAccount = () => {
                         </div>
                     </div>
 
-                    <div class="space-y-1">
+                    <div class="bank-options space-y-1">
                         <div
                             v-if="loading"
                             class="flex items-center justify-center p-4 rounded-xl border border-ex-gray2 dark:border-ex-black2"
@@ -288,7 +318,7 @@ const handleAddBankAccount = () => {
             <div v-if="withdrawAmount && selectedBankAccount" class="fixed bottom-0 left-0 right-0 p-4 bg-white dark:bg-dark-ex-white">
                 <button
                     @click="handleContinue"
-                    class="w-full py-4 rounded-xl font-medium text-lg transition-all duration-200"
+                    class="withdraw-button w-full py-4 rounded-xl font-medium text-lg transition-all duration-200"
                     :class="{
                         'bg-ex-success dark:bg-dark-ex-success text-white': withdrawAmount && selectedBankAccount,
                         'bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray5 dark:text-ex-gray0': !withdrawAmount || !selectedBankAccount
@@ -299,6 +329,16 @@ const handleAddBankAccount = () => {
                 </button>
             </div>
         </ProfileLayout>
+
+        <!-- Wallet Withdraw Tour -->
+        <OnboardingTour
+            tour-name="walletWithdraw"
+            :steps="walletWithdrawTourSteps"
+            :auto-start="true"
+            @tour-completed="() => console.log('Wallet withdraw tour completed')"
+            @tour-skipped="() => console.log('Wallet withdraw tour skipped')"
+            @tour-closed="() => console.log('Wallet withdraw tour closed')"
+        />
 
         <!-- Verification Modal - Disabled for now -->
         <!-- <WithdrawVerificationModal

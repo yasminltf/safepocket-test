@@ -2276,21 +2276,156 @@ export default {
             }
         },
         transactionDetail: {
-            status: {
-                title: "Transaction Status",
-                description: "Track the current status of your transaction and see what actions are needed next."
+            // Product/Service Tab Tour
+            productTab: {
+                transactionInfo: {
+                    title: "Transaction Information",
+                    description: "Here you can see the transaction ID, product/service name, type, category, and creation date. This is your transaction's basic information."
+                },
+                chatButton: {
+                    title: "Chat with Other Party",
+                    description: "Click here to communicate securely with the buyer or seller through our built-in messaging system. Chat is available throughout the transaction process."
+                },
+                priceInfo: {
+                    title: "Price Information",
+                    description: "View the transaction price and payment breakdown including product price, shipping costs, and any applicable fees."
+                },
+                paymentBreakdown: {
+                    title: "Payment Breakdown",
+                    description: "See detailed payment information including product price, shipping costs, fees, and total amount. This helps you understand exactly what you're paying or receiving."
+                },
+                transactionSteps: {
+                    title: "Transaction Progress Steps",
+                    description: "Track your transaction's progress through these visual steps: Confirmation, Payment, Shipping, and Delivery. Each step shows the current status and what's needed next."
+                },
+                stepConfirmation: {
+                    title: "Confirmation Step",
+                    description: "This step shows when both parties have confirmed the transaction. Click to expand and see confirmation details and deadlines."
+                },
+                stepPayment: {
+                    title: "Payment Step",
+                    description: "Track payment status here. For buyers, this shows payment options and deadlines. For sellers, it shows when payment is received."
+                },
+                stepShipping: {
+                    title: "Shipping Step",
+                    description: "This step tracks when the seller ships the product. It includes shipping details, tracking information, and delivery timeline."
+                },
+                stepDelivery: {
+                    title: "Delivery Step",
+                    description: "The final step shows delivery confirmation. Buyers can confirm receipt here, which completes the transaction and releases payment."
+                },
+                filesButton: {
+                    title: "View Files",
+                    description: "Click here to view any files attached to the transaction, such as product images, documents, or additional information."
+                },
+                reviewSection: {
+                    title: "Review Section",
+                    description: "After transaction completion, you can leave a review for the other party. This helps build trust in the community."
+                },
+                disputeSection: {
+                    title: "Dispute Section",
+                    description: "If you encounter issues, you can open a dispute. This pauses the transaction and allows SafePocket support to help resolve the matter."
+                },
+                disputeWarning: {
+                    title: "Dispute Warning",
+                    description: "If the transaction is in dispute, you'll see this warning banner with information about the dispute and next steps."
+                }
             },
-            chat: {
-                title: "Chat with Other Party",
-                description: "Communicate securely with the buyer or seller through our built-in messaging system."
+            // Parties Tab Tour
+            partiesTab: {
+                partiesTab: {
+                    title: "Parties Information",
+                    description: "View information about both parties involved in the transaction: buyer/client and seller/service provider. See their profiles and contact details."
+                },
+                buyerInfo: {
+                    title: "Buyer/Client Information",
+                    description: "View the buyer's profile information including name, user ID, and avatar. This helps you identify who you're transacting with."
+                },
+                sellerInfo: {
+                    title: "Seller/Service Provider Information",
+                    description: "View the seller's profile information including name, user ID, and avatar. This helps you identify who you're transacting with."
+                }
             },
-            timeline: {
-                title: "Transaction Timeline",
-                description: "Follow the step-by-step progress of your transaction from confirmation to completion."
+            // Delivery Tab Tour
+            deliveryTab: {
+                deliveryTab: {
+                    title: "Delivery Information",
+                    description: "Access detailed delivery information including recipient details, shipping address, and shipping provider information."
+                },
+                deliveryAddress: {
+                    title: "Delivery Address",
+                    description: "View the complete delivery address including recipient name, phone number, country, state, city, zip code, and street address."
+                },
+                shippingInfo: {
+                    title: "Shipping Information",
+                    description: "See shipping provider details, delivery time estimates, and shipping cost information. This helps track your package."
+                },
+                confirmationDeadline: {
+                    title: "Confirmation Deadline",
+                    description: "View the time remaining for transaction confirmation. This deadline ensures timely completion of the transaction process."
+                }
             },
-            actions: {
-                title: "Transaction Actions",
-                description: "Use these buttons to confirm payments, mark items as shipped, or confirm delivery."
+            // Service Tab Tour (same as productTab but for service transactions)
+            serviceTab: {
+                transactionInfo: {
+                    title: "Service Information",
+                    description: "Here you can see the transaction ID, service name, type, category, and creation date. This is your service transaction's basic information."
+                },
+                chatButton: {
+                    title: "Chat with Other Party",
+                    description: "Click here to communicate securely with the client or service provider through our built-in messaging system. Chat is available throughout the transaction process."
+                },
+                priceInfo: {
+                    title: "Service Price Information",
+                    description: "View the service price and payment breakdown including service cost and any applicable fees."
+                },
+                paymentBreakdown: {
+                    title: "Payment Breakdown",
+                    description: "See detailed payment information including service price, fees, and total amount. This helps you understand exactly what you're paying or receiving."
+                },
+                transactionSteps: {
+                    title: "Service Progress Steps",
+                    description: "Track your service transaction's progress through these visual steps: Confirmation, Payment, Service Execution, and Delivery Confirmation. Each step shows the current status and what's needed next."
+                },
+                stepConfirmation: {
+                    title: "Confirmation Step",
+                    description: "This step shows when both parties have confirmed the service transaction. Click to expand and see confirmation details and deadlines."
+                },
+                stepPayment: {
+                    title: "Payment Step",
+                    description: "Track payment status here. For clients, this shows payment options and deadlines. For service providers, it shows when payment is received."
+                },
+                stepShipping: {
+                    title: "Service Execution Step",
+                    description: "This step tracks when the service provider starts working on the service. It includes service details and execution timeline."
+                },
+                stepDelivery: {
+                    title: "Service Delivery Confirmation Step",
+                    description: "The final step shows service completion confirmation. Clients can confirm service delivery here, which completes the transaction and releases payment."
+                },
+                filesButton: {
+                    title: "View Files",
+                    description: "Click here to view any files attached to the service transaction, such as service documents, requirements, or additional information."
+                },
+                reviewSection: {
+                    title: "Review Section",
+                    description: "After service completion, you can leave a review for the other party. This helps build trust in the community."
+                },
+                disputeSection: {
+                    title: "Dispute Section",
+                    description: "If you encounter issues with the service, you can open a dispute. This pauses the transaction and allows SafePocket support to help resolve the matter."
+                },
+                disputeWarning: {
+                    title: "Dispute Warning",
+                    description: "If the service transaction is in dispute, you'll see this warning banner with information about the dispute and next steps."
+                }
+            },
+            // Service Details Tab Tour
+            serviceDetailsTab: {
+                serviceDetails: {
+                    title: "Service Details",
+                    description: "For service transactions, view detailed service requirements, start date, deadline, and specific service information."
+                }
             }
         },
         profile: {
@@ -2323,6 +2458,236 @@ export default {
             status: {
                 title: "Verification Status",
                 description: "Track the progress of your verification. Most verifications are processed within 24-48 hours."
+            }
+        },
+        settings: {
+            darkMode: {
+                title: "Dark Mode Toggle",
+                description: "Switch between light and dark themes to customize your viewing experience. The dark mode reduces eye strain in low-light conditions."
+            },
+            language: {
+                title: "Language Selection",
+                description: "Choose your preferred language for the entire application. This will change all text, menus, and interface elements to your selected language."
+            },
+            security: {
+                title: "Security Settings",
+                description: "Access your account security settings including password management, PIN code setup, and two-factor authentication to keep your account secure."
+            },
+            devices: {
+                title: "Device Management",
+                description: "View and manage all devices that have access to your account. You can see active sessions and terminate any suspicious or unwanted device access."
+            },
+            discountCodes: {
+                title: "Discount Codes",
+                description: "Manage your discount codes and view usage history. You can also claim new discount codes and track their validity periods."
+            },
+            inviteFriend: {
+                title: "Invite a Friend",
+                description: "Send invitations to friends to join SafePocket. Help grow the community and potentially earn rewards for successful referrals."
+            },
+            deleteAccount: {
+                title: "Delete Account",
+                description: "Permanently delete your SafePocket account. This action cannot be undone and will remove all your data, transactions, and account history."
+            }
+        },
+        profileIndex: {
+            profileHeader: {
+                title: "Profile Information",
+                description: "View your profile details including avatar, name, email, and user ID. This is your main profile information displayed to other users."
+            },
+            transactionStats: {
+                title: "Transaction Statistics",
+                description: "See your transaction statistics including completed transactions, total transactions, and your average rating from other users."
+            },
+            personalInfo: {
+                title: "Personal Information",
+                description: "Manage your personal or company information. Complete this section to increase your transaction limits and build trust with other users."
+            },
+            userLevel: {
+                title: "User Level",
+                description: "View your current user level which determines your transaction limits and available features. Higher levels unlock more capabilities."
+            },
+            verification: {
+                title: "Identity Verification",
+                description: "Verify your identity to unlock higher transaction limits and gain trust from other users. This is essential for secure transactions."
+            },
+            address: {
+                title: "Address Information",
+                description: "Set up your address information for delivery and verification purposes. This helps with transaction completion and account security."
+            },
+            bank: {
+                title: "Bank Information",
+                description: "Add your bank details for withdrawals and payments. This information is securely stored and used for financial transactions."
+            },
+            support: {
+                title: "Support Center",
+                description: "Access customer support for help with your account, transactions, or any questions you may have about SafePocket."
+            }
+        },
+        chatConversation: {
+            chatHeader: {
+                title: "Chat Header",
+                description: "View the other party's information including name, role (buyer/seller), and phone number. Use the menu button to access additional options like reporting problems or opening disputes."
+            },
+            productInfo: {
+                title: "Product Information",
+                description: "See the product details and price for this transaction. Click on the product name to view full transaction details, or click the edit icon to modify the transaction."
+            },
+            chatMessages: {
+                title: "Chat Messages",
+                description: "View your conversation history with the other party. Messages are displayed in real-time, and you can see system messages about transaction updates."
+            },
+            progressSteps: {
+                title: "Transaction Progress",
+                description: "Track your transaction's progress through these steps: Confirmation, Payment, Shipping, and Delivery. Click on active steps to take required actions."
+            },
+            messageInput: {
+                title: "Message Input",
+                description: "Type your messages here and press Enter to send. Use the attachment button to send files, images, or documents to the other party."
+            }
+        },
+        walletDeposit: {
+            depositAmount: {
+                title: "Deposit Amount",
+                description: "Enter the amount you want to deposit into your wallet. You can deposit any amount above the minimum limit to fund your SafePocket account."
+            },
+            paymentMethod: {
+                title: "Payment Method Selection",
+                description: "Choose your preferred payment method for the deposit. Each method has different fees and processing times - select the one that works best for you."
+            },
+            paymentOptions: {
+                title: "Payment Options",
+                description: "Review the available payment methods including fees and processing times. Online Banking is instant, while Invoice payments may take longer to process."
+            },
+            depositButton: {
+                title: "Complete Deposit",
+                description: "Click here to proceed with your deposit after entering the amount and selecting a payment method. The total amount including fees will be displayed on the button."
+            }
+        },
+        walletWithdraw: {
+            withdrawAmount: {
+                title: "Withdrawal Amount",
+                description: "Enter the amount you want to withdraw from your wallet. You can see your current balance, the withdrawal fee, and the final amount you'll receive after fees."
+            },
+            amountBreakdown: {
+                title: "Amount Breakdown",
+                description: "Review the withdrawal details including your current balance, requested amount, withdrawal fee, and the final amount you'll receive in your bank account."
+            },
+            bankAccount: {
+                title: "Bank Account Selection",
+                description: "Choose the bank account where you want to receive your withdrawal. You can add new bank accounts if you don't have any set up yet."
+            },
+            bankOptions: {
+                title: "Available Bank Accounts",
+                description: "Select from your saved bank accounts or add a new one. Each account shows the bank name, account holder, and IBAN for easy identification."
+            },
+            withdrawButton: {
+                title: "Confirm Withdrawal",
+                description: "Click here to proceed with your withdrawal after entering the amount and selecting a bank account. The final amount you'll receive will be displayed on the button."
+            }
+        },
+        transactionCreate: {
+            productTab: {
+                transactionType: {
+                    title: "Transaction Type Selection",
+                    description: "Choose between Product or Service transaction. Products are physical items that need shipping, while Services are digital work or tasks."
+                },
+                productTitle: {
+                    title: "Product Title",
+                    description: "Enter a clear and descriptive title for your product. This helps buyers understand what they're purchasing."
+                },
+                productCategory: {
+                    title: "Product Category",
+                    description: "Select the appropriate category for your product. This helps buyers find your listing and ensures proper classification."
+                },
+                productLink: {
+                    title: "Product Link",
+                    description: "Optionally add a link to the product (like Amazon, eBay, etc.). This helps buyers see more details about the item."
+                },
+                productPrice: {
+                    title: "Product Price",
+                    description: "Set the price for your product. This is the amount the buyer will pay, excluding any additional fees."
+                },
+                productCondition: {
+                    title: "Product Condition",
+                    description: "Specify whether your product is new or used. This affects buyer expectations and pricing."
+                }
+            },
+            serviceTab: {
+                transactionType: {
+                    title: "Transaction Type Selection",
+                    description: "Choose between Product or Service transaction. Products are physical items that need shipping, while Services are digital work or tasks."
+                },
+                serviceTitle: {
+                    title: "Service Title",
+                    description: "Enter a clear and descriptive title for your service. This helps clients understand what service you're offering."
+                },
+                serviceCategory: {
+                    title: "Service Category",
+                    description: "Select the appropriate category for your service. This helps clients find your listing and ensures proper classification."
+                },
+                servicePrice: {
+                    title: "Service Price",
+                    description: "Set the price for your service. This is the amount the client will pay, excluding any additional fees."
+                }
+            },
+            partiesTab: {
+                roleSelection: {
+                    title: "Your Role",
+                    description: "Choose whether you're the buyer/client or seller/service provider in this transaction. This determines your responsibilities."
+                },
+                currentUser: {
+                    title: "Your Profile",
+                    description: "This shows your profile information and role in the transaction. You can see your verification status here."
+                },
+                otherParty: {
+                    title: "Other Party",
+                    description: "Select the other person involved in this transaction. You can search and add users or leave it public for anyone to join."
+                },
+                publicAccess: {
+                    title: "Public Access",
+                    description: "Enable this to allow anyone to join your transaction. When disabled, you must select a specific person."
+                }
+            },
+            deliveryTab: {
+                shipping: {
+                    title: "Shipping Options",
+                    description: "Configure shipping details including delivery time, shipping provider, package size, and who pays for shipping costs."
+                },
+                timeToConfirm: {
+                    title: "Confirmation Deadline",
+                    description: "Set how long the buyer has to confirm the transaction. This is only shown for private transactions."
+                },
+                timeToJoin: {
+                    title: "Join Deadline",
+                    description: "Set how long people have to join your public transaction. This is only shown for public transactions."
+                },
+                paymentDeadline: {
+                    title: "Payment Deadline",
+                    description: "Set how long the buyer has to make payment after confirmation. This applies to both product and service transactions."
+                },
+                description: {
+                    title: "Transaction Description",
+                    description: "Add additional details, notes, or files about your transaction. This helps clarify terms and expectations."
+                }
+            },
+            detailsTab: {
+                serviceStartDate: {
+                    title: "Service Start Date",
+                    description: "Set when the service will begin. This helps both parties plan and coordinate the work timeline."
+                },
+                serviceDeadline: {
+                    title: "Service Deadline",
+                    description: "Set when the service must be completed. This creates a clear timeline for service delivery."
+                },
+                servicePaymentDeadline: {
+                    title: "Payment Deadline",
+                    description: "Set how long the client has to make payment after confirmation. This is separate from the service completion deadline."
+                },
+                serviceDescription: {
+                    title: "Service Description",
+                    description: "Provide detailed information about the service, requirements, deliverables, and any files or specifications."
+                }
             }
         }
     },

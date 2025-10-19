@@ -5,6 +5,7 @@ import Icon from '@/Components/Icon.vue';
 import { Link } from '@inertiajs/vue3';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import textInput from '@/Components/TextInput.vue';
+import OnboardingTour from '@/Components/OnboardingTour.vue';
 import { useI18n } from 'vue-i18n';
 import { useToast } from '@/composables/useToast';
 
@@ -130,6 +131,30 @@ const handleNext = async () => {
         isLoading.value = false;
     }
 };
+
+// Tour steps for Wallet Deposit page
+const walletDepositTourSteps = [
+    {
+        key: 'depositAmount',
+        selector: '.deposit-amount',
+        position: 'bottom'
+    },
+    {
+        key: 'paymentMethod',
+        selector: '.payment-method',
+        position: 'bottom'
+    },
+    {
+        key: 'paymentOptions',
+        selector: '.payment-options',
+        position: 'top'
+    },
+    {
+        key: 'depositButton',
+        selector: '.deposit-button',
+        position: 'top'
+    }
+];
 </script>
 
 <template>
@@ -140,7 +165,7 @@ const handleNext = async () => {
                 <!-- Scrollable Content -->
                 <div class="flex-1 overflow-y-auto p-2 space-y-2 pb-20">
                     <!-- Deposit Amount Section -->
-                    <div class="bg-white dark:bg-dark-ex-white rounded-2xl p-4 space-y-3">
+                    <div class="deposit-amount bg-white dark:bg-dark-ex-white rounded-2xl p-4 space-y-3">
                         <div class="flex items-center space-x-3">
                             <div class="text-ex-gray5 dark:text-ex-gray0">
                                 <Icon :name="depositAmount ? 'money' : 'Edit-Square-3'" size="xl" />
@@ -162,9 +187,9 @@ const handleNext = async () => {
                     </div>
 
                     <!-- Payment Method Section -->
-                    <div class="bg-white dark:bg-dark-ex-white rounded-2xl p-4 space-y-3">
+                    <div class="payment-method bg-white dark:bg-dark-ex-white rounded-2xl p-4 space-y-3">
                         <h2 class="text-ex-black1 dark:text-ex-white text-base font-medium">{{ $t('wallet.deposit.paymentMethod') }}</h2>
-                        <div class="space-y-3">
+                        <div class="payment-options space-y-3">
                             <div
                                 v-for="method in paymentMethods"
                                 :key="method.id"
@@ -233,7 +258,7 @@ const handleNext = async () => {
                 <div class="fixed bottom-0 left-0 right-0 p-2 bg-white dark:bg-dark-ex-white border-t border-ex-gray2 dark:border-ex-black2">
                     <button
                         @click="handleNext"
-                        class="w-full py-3 rounded-xl font-medium text-base transition-all duration-200 flex items-center justify-center"
+                        class="deposit-button w-full py-3 rounded-xl font-medium text-base transition-all duration-200 flex items-center justify-center"
                         :class="{
                             'bg-ex-success dark:bg-dark-ex-success text-white': depositAmount && selectedPaymentMethod && !isLoading && !paymentMethods.find(m => m.id === selectedPaymentMethod)?.comingSoon,
                             'bg-ex-warning dark:bg-dark-ex-warning text-white': depositAmount && selectedPaymentMethod && !isLoading && paymentMethods.find(m => m.id === selectedPaymentMethod)?.comingSoon,
@@ -247,6 +272,15 @@ const handleNext = async () => {
                 </div>
             </div>
 
+            <!-- Wallet Deposit Tour -->
+            <OnboardingTour
+                tour-name="walletDeposit"
+                :steps="walletDepositTourSteps"
+                :auto-start="true"
+                @tour-completed="() => console.log('Wallet deposit tour completed')"
+                @tour-skipped="() => console.log('Wallet deposit tour skipped')"
+                @tour-closed="() => console.log('Wallet deposit tour closed')"
+            />
 
         </ProfileLayout>
     </AppLayout>

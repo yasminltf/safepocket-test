@@ -2270,21 +2270,156 @@ export default {
             }
         },
         transactionDetail: {
-            status: {
-                title: "Sandorio būsena",
-                description: "Stebėkite dabartinę savo sandorio būseną ir sužinokite, kokie veiksmai reikalingi toliau."
+            // Product/Service Tab Tour
+            productTab: {
+                transactionInfo: {
+                    title: "Sandorio informacija",
+                    description: "Čia galite matyti sandorio ID, prekės/paslaugos pavadinimą, tipą, kategoriją ir sukūrimo datą. Tai yra jūsų sandorio pagrindinė informacija."
+                },
+                chatButton: {
+                    title: "Susisiekite su kitos šalies nariais",
+                    description: "Spustelėkite čia, kad saugiai susisiektumėte su pirkėju ar pardavėju per mūsų įskiepį žinutės sistemos. Chat galima per visą sandorio procesą."
+                },
+                priceInfo: {
+                    title: "Kainos informacija",
+                    description: "Peržiūrėkite sandorio kainą ir mokėjimo detales, įskaitant prekės kainą, siuntimo išlaidas ir bet kokias taikomus mokesčius."
+                },
+                paymentBreakdown: {
+                    title: "Mokėjimo detalės",
+                    description: "Peržiūrėkite išsamesnę mokėjimo informaciją, įskaitant prekės kainą, siuntimo išlaidas, mokesčius ir bendrą sumą. Tai padės jums suprasti tiksliai, ką mokate ar gavote."
+                },
+                transactionSteps: {
+                    title: "Sandorio eigos žingsniai",
+                    description: "Sekite savo sandorio eigą per šiuos vizualius žingsnius: Patvirtinimas, Mokėjimas, Siuntimas ir Pristatymas. Kiekvienas žingsnis rodo dabartinę būseną ir ką reikia kitam žingsniui."
+                },
+                stepConfirmation: {
+                    title: "Patvirtinimo žingsnis",
+                    description: "Šis žingsnis rodo, kai abi šalys patvirtina sandorį. Spustelėkite, kad išplėstumėte ir peržiūrėtumėte patvirtinimo detales ir terminus."
+                },
+                stepPayment: {
+                    title: "Mokėjimo žingsnis",
+                    description: "Sekite mokėjimo būseną čia. Pirkiams rodomos mokėjimo galimybės ir terminai. Pardavėjams rodomas, kai mokėjimas gautas."
+                },
+                stepShipping: {
+                    title: "Siuntimo žingsnis",
+                    description: "Šis žingsnis seka, kada pardavėjas išsiunčia prekę. Tai įskaito siuntimo detales, sekimo informaciją ir pristatymo laiko grafiką."
+                },
+                stepDelivery: {
+                    title: "Pristatymo žingsnis",
+                    description: "Paskutinis žingsnis rodo pristatymo patvirtinimą. Pirkiams galima patvirtinti gavimą čia, kas užbaigia sandorį ir išleidžia mokėjimą."
+                },
+                filesButton: {
+                    title: "Peržiūrėti failus",
+                    description: "Spustelėkite čia, kad peržiūrėtumėte bet kokius failus, susijusius su sandoriu, įskaitant prekės nuotraukas, dokumentus ar papildomą informaciją."
+                },
+                reviewSection: {
+                    title: "Atsiliepimo sekcija",
+                    description: "Po sandorio užbaigimo galite palikti atsiliepimą kitai šaliai. Tai padeda kultūros pasitikėjimui užtikrinti."
+                },
+                disputeSection: {
+                    title: "Dispute sekcija",
+                    description: "Jei susiduriate su problemomis, galite atverti diskusiją. Tai sustabdo sandorį ir leidžia SafePocket pagalbos tarnybai padėti išspręsti problemą."
+                },
+                disputeWarning: {
+                    title: "Diskusijos įspėjimas",
+                    description: "Jei sandoris yra diskusijoje, matysite šį įspėjimo ženklą su informacija apie diskusiją ir tolesnius žingsnius."
+                }
             },
-            chat: {
-                title: "Bendraukite su kita šalimi",
-                description: "Saugiai bendraukite su pirkėju ar pardavėju per mūsų integruotą žinučių sistemą."
+            // Parties Tab Tour
+            partiesTab: {
+                partiesTab: {
+                    title: "Šalys informacija",
+                    description: "Peržiūrėkite informaciją apie abi šalys, susijusias su sandoriu: pirkėjas/klientas ir pardavėjas/paslaugos tiekėjas. Peržiūrėkite jų profilius ir kontaktą."
+                },
+                buyerInfo: {
+                    title: "Pirkėjas/klientas informacija",
+                    description: "Peržiūrėkite pirkėjo profilį informaciją, įskaitant vardą, naudotojo ID ir avatarą. Tai padės jums nustatyti, su kuo jūs transakcionuojate."
+                },
+                sellerInfo: {
+                    title: "Pardavėjas/paslaugos tiekėjas informacija",
+                    description: "Peržiūrėkite pardavėjo profilį informaciją, įskaitant vardą, naudotojo ID ir avatarą. Tai padės jums nustatyti, su kuo jūs transakcionuojate."
+                }
             },
-            timeline: {
-                title: "Sandorio laiko juosta",
-                description: "Sekite žingsnis po žingsnio savo sandorio eigą nuo patvirtinimo iki užbaigimo."
+            // Delivery Tab Tour
+            deliveryTab: {
+                deliveryTab: {
+                    title: "Pristatymo informacija",
+                    description: "Prieiga išsamesnei pristatymo informacijai, įskaitant gavėjo detales, siuntimo adresą ir siuntimo tiekėjo informaciją."
+                },
+                deliveryAddress: {
+                    title: "Pristatymo adresas",
+                    description: "Peržiūrėkite pilną pristatymo adresą, įskaitant gavėjo vardą, telefoną, šalį, valstiją, miestą, pašto kodą ir gatvę."
+                },
+                shippingInfo: {
+                    title: "Siuntimo informacija",
+                    description: "Peržiūrėkite siuntimo tiekėjo detales, pristatymo laiko įvertinimus ir siuntimo kainos informaciją. Tai padeda sekti jūsų paketą."
+                },
+                confirmationDeadline: {
+                    title: "Patvirtinimo terminas",
+                    description: "Peržiūrėkite likusį laiką sandorio patvirtinimui. Šis terminas užtikrina laiku užbaigiant sandorio procesą."
+                }
             },
-            actions: {
-                title: "Sandorio veiksmai",
-                description: "Naudokite šiuos mygtukus, kad patvirtintumėte mokėjimus, pažymėtumėte prekes kaip išsiųstas ar patvirtintumėte pristatymą."
+            // Service Tab Tour (same as productTab but for service transactions)
+            serviceTab: {
+                transactionInfo: {
+                    title: "Paslaugos informacija",
+                    description: "Čia galite matyti sandorio ID, paslaugos pavadinimą, tipą, kategoriją ir sukūrimo datą. Tai yra jūsų paslaugos sandorio pagrindinė informacija."
+                },
+                chatButton: {
+                    title: "Susisiekite su kitos šalies nariais",
+                    description: "Spustelėkite čia, kad saugiai susisiektumėte su klientu ar paslaugos tiekėju per mūsų įskiepį žinutės sistemos. Chat galima per visą sandorio procesą."
+                },
+                priceInfo: {
+                    title: "Paslaugos kainos informacija",
+                    description: "Peržiūrėkite paslaugos kainą ir mokėjimo detales, įskaitant paslaugos kainą ir bet kokias taikomus mokesčius."
+                },
+                paymentBreakdown: {
+                    title: "Mokėjimo detalės",
+                    description: "Peržiūrėkite išsamesnę mokėjimo informaciją, įskaitant paslaugos kainą, mokesčius ir bendrą sumą. Tai padės jums suprasti tiksliai, ką mokate ar gavote."
+                },
+                transactionSteps: {
+                    title: "Paslaugos eigos žingsniai",
+                    description: "Sekite savo paslaugos sandorio eigą per šiuos vizualius žingsnius: Patvirtinimas, Mokėjimas, Paslaugos Vykdymas ir Pristatymo patvirtinimas. Kiekvienas žingsnis rodo dabartinę būseną ir ką reikia kitam žingsniui."
+                },
+                stepConfirmation: {
+                    title: "Patvirtinimo žingsnis",
+                    description: "Šis žingsnis rodo, kai abi šalys patvirtina paslaugos sandorį. Spustelėkite, kad išplėstumėte ir peržiūrėtumėte patvirtinimo detales ir terminus."
+                },
+                stepPayment: {
+                    title: "Mokėjimo žingsnis",
+                    description: "Sekite mokėjimo būseną čia. Klientams rodomos mokėjimo galimybės ir terminai. Paslaugos tiekėjams rodomas, kai mokėjimas gautas."
+                },
+                stepShipping: {
+                    title: "Paslaugos vykdymo žingsnis",
+                    description: "Šis žingsnis seka, kada paslaugos tiekėjas pradėja dirbti paslaugą. Tai įskaito paslaugos detales ir vykdymo laiko grafiką."
+                },
+                stepDelivery: {
+                    title: "Pristatymo patvirtinimo žingsnis",
+                    description: "Paskutinis žingsnis rodo paslaugos užbaigimo patvirtinimą. Klientams galima patvirtinti paslaugos pristatymą čia, kas užbaigia sandorį ir išleidžia mokėjimą."
+                },
+                filesButton: {
+                    title: "Peržiūrėti failus",
+                    description: "Spustelėkite čia, kad peržiūrėtumėte bet kokius failus, susijusius su paslaugos sandoriu, įskaitant paslaugos dokumentus, reikalavimus ar papildomą informaciją."
+                },
+                reviewSection: {
+                    title: "Atsiliepimo sekcija",
+                    description: "Po paslaugos užbaigimo galite palikti atsiliepimą kitai šaliai. Tai padeda kultūros pasitikėjimui užtikrinti."
+                },
+                disputeSection: {
+                    title: "Diskusijos sekcija",
+                    description: "Jei susiduriate su problemomis su paslauga, galite atverti diskusiją. Tai sustabdo sandorį ir leidžia SafePocket pagalbos tarnybai padėti išspręsti problemą."
+                },
+                disputeWarning: {
+                    title: "Diskusijos įspėjimas",
+                    description: "Jei paslaugos sandoris yra diskusijoje, matysite šį įspėjimo ženklą su informacija apie diskusiją ir tolesnius žingsnius."
+                }
+            },
+            // Service Details Tab Tour
+            serviceDetailsTab: {
+                serviceDetails: {
+                    title: "Paslaugos informacija",
+                    description: "Peržiūrėkite išsamesnę paslaugos reikalavimų, pradžios datos, termino ir konkrečios paslaugos informaciją."
+                }
             }
         },
         profile: {
@@ -2317,6 +2452,236 @@ export default {
             status: {
                 title: "Patvirtinimo būsena",
                 description: "Stebėkite savo patvirtinimo eigą. Dauguma patvirtinimų apdorojami per 24-48 valandas."
+            }
+        },
+        settings: {
+            darkMode: {
+                title: "Tamsaus režimo perjungimas",
+                description: "Perjunkite tarp šviesios ir tamsios temos, kad pritaikytumėte savo peržiūros patirtį. Tamsus režimas sumažina akių įtampą esant prastam apšvietimui."
+            },
+            language: {
+                title: "Kalbos pasirinkimas",
+                description: "Pasirinkite pageidaujamą kalbą visai programai. Tai pakeis visą tekstą, meniu ir sąsajos elementus į jūsų pasirinktą kalbą."
+            },
+            security: {
+                title: "Saugumo nustatymai",
+                description: "Gaukite prieigą prie savo paskyros saugumo nustatymų, įskaitant slaptažodžių valdymą, PIN kodo nustatymą ir dvifaktorinį autentifikavimą, kad išlaikytumėte paskyros saugumą."
+            },
+            devices: {
+                title: "Įrenginių valdymas",
+                description: "Peržiūrėkite ir valdykite visus įrenginius, kurie turi prieigą prie jūsų paskyros. Galite matyti aktyvias sesijas ir nutraukti bet kokį įtartiną ar nepageidaujamą įrenginio prieigą."
+            },
+            discountCodes: {
+                title: "Nuolaidų kodai",
+                description: "Valdykite savo nuolaidų kodus ir peržiūrėkite naudojimo istoriją. Taip pat galite reikalauti naujų nuolaidų kodų ir sekti jų galiojimo laikotarpius."
+            },
+            inviteFriend: {
+                title: "Pakviesti draugą",
+                description: "Siųskite kvietimus draugams prisijungti prie SafePocket. Padėkite auginti bendruomenę ir potencialiai uždirbkite atlygį už sėkmingus rekomendavimus."
+            },
+            deleteAccount: {
+                title: "Ištrinti paskyrą",
+                description: "Visam laikui ištrinkite savo SafePocket paskyrą. Šio veiksmo negalima atšaukti ir jis ištrins visus jūsų duomenis, sandorius ir paskyros istoriją."
+            }
+        },
+        profileIndex: {
+            profileHeader: {
+                title: "Profilio informacija",
+                description: "Peržiūrėkite savo profilio detales, įskaitant avatarą, vardą, el. paštą ir vartotojo ID. Tai yra jūsų pagrindinė profilio informacija, rodoma kitiems vartotojams."
+            },
+            transactionStats: {
+                title: "Sandorių statistika",
+                description: "Peržiūrėkite savo sandorių statistiką, įskaitant užbaigtus sandorius, bendrą sandorių skaičių ir vidutinį įvertinimą iš kitų vartotojų."
+            },
+            personalInfo: {
+                title: "Asmeninė informacija",
+                description: "Tvarkykite savo asmeninę ar įmonės informaciją. Užpildykite šį skyrių, kad padidintumėte sandorių limitus ir sukurtumėte pasitikėjimą kitiems vartotojams."
+            },
+            userLevel: {
+                title: "Vartotojo lygis",
+                description: "Peržiūrėkite savo dabartinį vartotojo lygį, kuris nustato sandorių limitus ir prieinamas funkcijas. Aukštesni lygiai atrakina daugiau galimybių."
+            },
+            verification: {
+                title: "Tapatybės patvirtinimas",
+                description: "Patvirtinkite savo tapatybę, kad atrakintumėte aukštesnius sandorių limitus ir įgytumėte pasitikėjimą iš kitų vartotojų. Tai būtina saugiems sandoriams."
+            },
+            address: {
+                title: "Adreso informacija",
+                description: "Nustatykite savo adreso informaciją pristatymui ir patvirtinimui. Tai padeda užbaigti sandorius ir užtikrina paskyros saugumą."
+            },
+            bank: {
+                title: "Banko informacija",
+                description: "Pridėkite savo banko duomenis išėmimams ir mokėjimams. Ši informacija saugiai saugoma ir naudojama finansiniams sandoriams."
+            },
+            support: {
+                title: "Palaikymo centras",
+                description: "Gaukite prieigą prie klientų palaikymo, kad gautumėte pagalbos su savo paskyra, sandoriais ar bet kokiais klausimais apie SafePocket."
+            }
+        },
+        chatConversation: {
+            chatHeader: {
+                title: "Pokalbio antraštė",
+                description: "Peržiūrėkite kitos šalies informaciją, įskaitant vardą, vaidmenį (pirkėjas/pardavėjas) ir telefono numerį. Naudokite meniu mygtuką, kad pasiektumėte papildomų funkcijų, tokių kaip problemų pranešimas ar ginčų atidarymas."
+            },
+            productInfo: {
+                title: "Produkto informacija",
+                description: "Peržiūrėkite produkto detales ir kainą šiam sandoriui. Spustelėkite produkto pavadinimą, kad peržiūrėtumėte pilną sandorio informaciją, arba spustelėkite redagavimo piktogramą, kad modifikuotumėte sandorį."
+            },
+            chatMessages: {
+                title: "Pokalbio žinutės",
+                description: "Peržiūrėkite savo pokalbio istoriją su kita šalimi. Žinutės rodomos realiuoju laiku, ir galite matyti sistemos žinutes apie sandorio atnaujinimus."
+            },
+            progressSteps: {
+                title: "Sandorio progresas",
+                description: "Sekite savo sandorio eigą per šiuos žingsnius: Patvirtinimas, Mokėjimas, Siuntimas ir Gavimas. Spustelėkite aktyvius žingsnius, kad atliktumėte reikalingus veiksmus."
+            },
+            messageInput: {
+                title: "Žinutės įvedimas",
+                description: "Įveskite savo žinutes čia ir paspauskite Enter, kad išsiųstumėte. Naudokite priedų mygtuką, kad išsiųstumėte failus, vaizdus ar dokumentus kitai šaliai."
+            }
+        },
+        walletDeposit: {
+            depositAmount: {
+                title: "Indėlio suma",
+                description: "Įveskite sumą, kurią norite įnešti į savo piniginę. Galite įnešti bet kokią sumą virš minimalaus limito, kad finansuotumėte savo SafePocket sąskaitą."
+            },
+            paymentMethod: {
+                title: "Mokėjimo būdo pasirinkimas",
+                description: "Pasirinkite pageidaujamą mokėjimo būdą indėliui. Kiekvienas metodas turi skirtingus mokesčius ir apdorojimo laiką - pasirinkite tą, kuris jums labiausiai tinka."
+            },
+            paymentOptions: {
+                title: "Mokėjimo variantai",
+                description: "Peržiūrėkite galimus mokėjimo būdus, įskaitant mokesčius ir apdorojimo laiką. Internetinis bankininkystė yra momentinis, o mokėjimai sąskaita faktūra gali užtrukti ilgiau."
+            },
+            depositButton: {
+                title: "Užbaigti indėlį",
+                description: "Spustelėkite čia, kad tęstumėte indėlį įvedę sumą ir pasirinkę mokėjimo būdą. Bendroji suma su mokesčiais bus rodoma mygtuke."
+            }
+        },
+        walletWithdraw: {
+            withdrawAmount: {
+                title: "Išėmimo suma",
+                description: "Įveskite sumą, kurią norite išimti iš savo piniginės. Galite matyti savo dabartinį balansą, išėmimo mokestį ir galutinę sumą, kurią gausite po mokesčių."
+            },
+            amountBreakdown: {
+                title: "Sumos išskaidymas",
+                description: "Peržiūrėkite išėmimo detales, įskaitant savo dabartinį balansą, prašomą sumą, išėmimo mokestį ir galutinę sumą, kurią gausite savo banko sąskaitoje."
+            },
+            bankAccount: {
+                title: "Banko sąskaitos pasirinkimas",
+                description: "Pasirinkite banko sąskaitą, į kurią norite gauti išėmimą. Galite pridėti naujų banko sąskaitų, jei dar neturite jų nustatyta."
+            },
+            bankOptions: {
+                title: "Galimos banko sąskaitos",
+                description: "Pasirinkite iš savo išsaugotų banko sąskaitų arba pridėkite naują. Kiekviena sąskaita rodo banko pavadinimą, sąskaitos savininką ir IBAN lengvam identifikavimui."
+            },
+            withdrawButton: {
+                title: "Patvirtinti išėmimą",
+                description: "Spustelėkite čia, kad tęstumėte išėmimą įvedę sumą ir pasirinkę banko sąskaitą. Galutinė suma, kurią gausite, bus rodoma mygtuke."
+            }
+        },
+        transactionCreate: {
+            productTab: {
+                transactionType: {
+                    title: "Sandorio tipo pasirinkimas",
+                    description: "Pasirinkite tarp produkto ar paslaugos sandorio. Produktai yra fiziniai daiktai, kuriems reikia pristatymo, o paslaugos yra skaitmeninis darbas ar užduotys."
+                },
+                productTitle: {
+                    title: "Produkto pavadinimas",
+                    description: "Įveskite aiškų ir aprašomą pavadinimą savo produktui. Tai padeda pirkėjams suprasti, ką jie perka."
+                },
+                productCategory: {
+                    title: "Produkto kategorija",
+                    description: "Pasirinkite tinkamą kategoriją savo produktui. Tai padeda pirkėjams rasti jūsų skelbimą ir užtikrina tinkamą klasifikaciją."
+                },
+                productLink: {
+                    title: "Produkto nuoroda",
+                    description: "Neprivalomai pridėkite nuorodą į produktą (pvz., Amazon, eBay ir kt.). Tai padeda pirkėjams pamatyti daugiau detalių apie prekę."
+                },
+                productPrice: {
+                    title: "Produkto kaina",
+                    description: "Nustatykite kainą savo produktui. Tai suma, kurią mokės pirkėjas, išskyrus papildomus mokesčius."
+                },
+                productCondition: {
+                    title: "Produkto būklė",
+                    description: "Nurodykite, ar jūsų produktas yra naujas, ar naudotas. Tai paveiks pirkėjų lūkesčius ir kainodarą."
+                }
+            },
+            serviceTab: {
+                transactionType: {
+                    title: "Sandorio tipo pasirinkimas",
+                    description: "Pasirinkite tarp produkto ar paslaugos sandorio. Produktai yra fiziniai daiktai, kuriems reikia pristatymo, o paslaugos yra skaitmeninis darbas ar užduotys."
+                },
+                serviceTitle: {
+                    title: "Paslaugos pavadinimas",
+                    description: "Įveskite aiškų ir aprašomą pavadinimą savo paslaugai. Tai padeda klientams suprasti, kokią paslaugą siūlote."
+                },
+                serviceCategory: {
+                    title: "Paslaugos kategorija",
+                    description: "Pasirinkite tinkamą kategoriją savo paslaugai. Tai padeda klientams rasti jūsų skelbimą ir užtikrina tinkamą klasifikaciją."
+                },
+                servicePrice: {
+                    title: "Paslaugos kaina",
+                    description: "Nustatykite kainą savo paslaugai. Tai suma, kurią mokės klientas, išskyrus papildomus mokesčius."
+                }
+            },
+            partiesTab: {
+                roleSelection: {
+                    title: "Jūsų vaidmuo",
+                    description: "Pasirinkite, ar esate pirkėjas/klientas, ar pardavėjas/paslaugų teikėjas šiame sandoryje. Tai nustato jūsų atsakomybes."
+                },
+                currentUser: {
+                    title: "Jūsų profilis",
+                    description: "Čia rodoma informacija apie jūsų profilį ir vaidmenį sandoryje. Čia galite pamatyti patvirtinimo statusą."
+                },
+                otherParty: {
+                    title: "Kita šalis",
+                    description: "Pasirinkite kitą asmenį, dalyvaujantį šiame sandoryje. Galite ieškoti ir pridėti vartotojus arba palikti viešą visiems."
+                },
+                publicAccess: {
+                    title: "Viešas prieiga",
+                    description: "Įjunkite tai, kad leistumėte bet kam prisijungti prie jūsų sandorio. Kai tai išjungta, turite pasirinkti konkretų asmenį."
+                }
+            },
+            deliveryTab: {
+                shipping: {
+                    title: "Pristatymo variantai",
+                    description: "Konfigūruokite pristatymo detales, įskaitant pristatymo laiką, pristatymo paslaugų teikėją, pakuotės dydį ir kas moka už pristatymo išlaidas."
+                },
+                timeToConfirm: {
+                    title: "Patvirtinimo terminas",
+                    description: "Nustatykite, kiek laiko pirkėjas turi patvirtinti sandorį. Rodoma tik privatiems sandoriams."
+                },
+                timeToJoin: {
+                    title: "Prisijungimo terminas",
+                    description: "Nustatykite, kiek laiko žmonės turi prisijungti prie jūsų viešo sandorio. Rodoma tik viešiems sandoriams."
+                },
+                paymentDeadline: {
+                    title: "Mokėjimo terminas",
+                    description: "Nustatykite, kiek laiko pirkėjas turi atlikti mokėjimą po patvirtinimo. Taikoma produktų ir paslaugų sandoriams."
+                },
+                description: {
+                    title: "Sandorio aprašymas",
+                    description: "Pridėkite papildomas detales, pastabas ar failus apie savo sandorį. Tai padeda išsiaiškinti sąlygas ir lūkesčius."
+                }
+            },
+            detailsTab: {
+                serviceStartDate: {
+                    title: "Paslaugos pradžios data",
+                    description: "Nustatykite, kada paslauga prasidės. Tai padeda abiem šalims planuoti ir koordinuoti darbo laiko grafiką."
+                },
+                serviceDeadline: {
+                    title: "Paslaugos atlikimo terminas",
+                    description: "Nustatykite, kada paslauga turi būti baigta. Tai sukuria aiškų laiko grafiką paslaugos teikimui."
+                },
+                servicePaymentDeadline: {
+                    title: "Mokėjimo terminas",
+                    description: "Nustatykite, kiek laiko klientas turi atlikti mokėjimą po patvirtinimo. Tai atskirai nuo paslaugos atlikimo termino."
+                },
+                serviceDescription: {
+                    title: "Paslaugos aprašymas",
+                    description: "Pateikite detalų informaciją apie paslaugą, reikalavimus, rezultatus ir bet kokius failus ar specifikacijas."
+                }
             }
         }
     },

@@ -6,6 +6,7 @@ import { ref, computed } from 'vue';
 import MenuModal from '@/Components/Modals/MenuModal.vue';
 import WaitingConfirmation from './Components/WaitingConfirmation.vue';
 import VerificationSuccess from './Components/VerificationSuccess.vue';
+import OnboardingTour from '@/Components/OnboardingTour.vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
@@ -177,6 +178,50 @@ const handleVerificationClick = () => {
         router.visit(route('profile.verification'));
     }
 };
+
+// Tour steps for Profile page
+const profileTourSteps = [
+    {
+        key: 'profileHeader',
+        selector: '.profile-header',
+        position: 'bottom'
+    },
+    {
+        key: 'transactionStats',
+        selector: '.transaction-stats',
+        position: 'bottom'
+    },
+    {
+        key: 'personalInfo',
+        selector: '.personal-info',
+        position: 'top'
+    },
+    {
+        key: 'userLevel',
+        selector: '.user-level',
+        position: 'top'
+    },
+    {
+        key: 'verification',
+        selector: '.verification',
+        position: 'top'
+    },
+    {
+        key: 'address',
+        selector: '.address',
+        position: 'top'
+    },
+    {
+        key: 'bank',
+        selector: '.bank',
+        position: 'top'
+    },
+    {
+        key: 'support',
+        selector: '.support',
+        position: 'top'
+    }
+];
 </script>
 
 <template>
@@ -203,7 +248,7 @@ const handleVerificationClick = () => {
                 </div>
 
                 <!-- Profile Info -->
-                <div class="flex flex-col items-center mt-4">
+                <div class="profile-header flex flex-col items-center mt-4">
                     <div class="relative">
                         <img
                             :src="user.avatar || 'https://ui-avatars.com/api/?name=' + user.name + '&background=22D15E'"
@@ -216,7 +261,7 @@ const handleVerificationClick = () => {
                 </div>
 
                 <!-- Stats -->
-                <div class="flex flex-row justify-around px-12 mt-4">
+                <div class="transaction-stats flex flex-row justify-around px-12 mt-4">
                     <div class="flex flex-col items-center w-1/3">
                         <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                             <Icon name="lock-7" size="3xl" class="mb-2" />
@@ -246,7 +291,7 @@ const handleVerificationClick = () => {
 
         <!-- Menu Items -->
         <div class="px-4 pt-6 pb-24 bg-ex-gray1 dark:bg-dark-ex-white rounded-t-[32px] -mt-8 relative z-20">
-            <Link :href="route('profile.personal-information')" class="flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2">
+            <Link :href="route('profile.personal-information')" class="personal-info flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2">
                 <div class="flex items-center gap-4">
                     <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                         <Icon name="Document-3" size="2xl" />
@@ -262,7 +307,7 @@ const handleVerificationClick = () => {
                 </div>
             </Link>
 
-            <Link :href="route('profile.level')" class="flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2">
+            <Link :href="route('profile.level')" class="user-level flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2">
                 <div class="flex items-center gap-4">
                     <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                         <Icon name="ranking" size="2xl" />
@@ -277,7 +322,7 @@ const handleVerificationClick = () => {
                 </div>
             </Link>
 
-            <div @click="handleVerificationClick" class="flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2 cursor-pointer">
+            <div @click="handleVerificationClick" class="verification flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2 cursor-pointer">
                 <div class="flex items-center gap-4">
                     <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                         <Icon name="Scan-3" size="2xl" />
@@ -292,7 +337,7 @@ const handleVerificationClick = () => {
                 </div>
             </div>
 
-            <Link :href="route('profile.address')" class="flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2">
+            <Link :href="route('profile.address')" class="address flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2">
                 <div class="flex items-center gap-4">
                     <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                         <Icon name="Location-3" size="2xl" />
@@ -306,7 +351,7 @@ const handleVerificationClick = () => {
                 </div>
             </Link>
 
-            <Link :href="route('profile.bank')" class="flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2">
+            <Link :href="route('profile.bank')" class="bank flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2">
                 <div class="flex items-center gap-4">
                     <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                         <Icon name="bank" size="2xl" />
@@ -321,7 +366,7 @@ const handleVerificationClick = () => {
                 </div>
             </Link>
 
-            <Link :href="route('support.index')" class="flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2">
+            <Link :href="route('support.index')" class="support flex items-center justify-between p-4 border-b border-ex-gray2 dark:border-dark-ex-gray2">
                 <div class="flex items-center gap-4">
                     <div class="text-ex-gray5 dark:text-dark-ex-gray5">
                         <Icon name="headphones-1" size="2xl" />
@@ -349,6 +394,16 @@ const handleVerificationClick = () => {
             v-model:show="showVerificationSuccess"
             :user-level="user.user_level"
             :user-type="user.user_type"
+        />
+
+        <!-- Profile Tour -->
+        <OnboardingTour
+            tour-name="profileIndex"
+            :steps="profileTourSteps"
+            :auto-start="true"
+            @tour-completed="() => console.log('Profile tour completed')"
+            @tour-skipped="() => console.log('Profile tour skipped')"
+            @tour-closed="() => console.log('Profile tour closed')"
         />
     </AppLayout>
 </template>
