@@ -6,8 +6,8 @@ enum ServiceTransactionStatus: int
 {
     case PENDING = 0;
     case WAITING_CONFIRMATION = 1;
-    case ACCEPTED = 2; // Payment completed, waiting for service start
-    case IN_PROGRESS = 3; // Service work in progress
+    case ACCEPTED = 2; // Transaction accepted, waiting for payment
+    case IN_PROGRESS = 3; // Payment completed and Service work in progress
     case COMPLETED = 4; // Service completed by provider, waiting client confirmation
     case SUCCESSFUL = 5; // Client confirmed service delivery
     case REJECTED = 6;

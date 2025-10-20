@@ -14,6 +14,7 @@ import ShippingReceiptPopup from '@/Components/Chat/Popups/ShippingReceiptPopup.
 import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
 import WaitForShippingPopup from '@/Components/Chat/Popups/WaitForShippingPopup.vue';
 import CloseTransactionPopup from '@/Components/Chat/Popups/CloseTransactionPopup.vue';
+import ServiceExecutionPopup from '@/Components/Chat/Popups/ServiceExecutionPopup.vue';
 import FileUploadModal from '@/Components/Modals/FileUploadModal.vue';
 import OpenDisputeModal from '@/Components/Modals/OpenDisputeModal.vue';
 import OnboardingTour from '@/Components/OnboardingTour.vue';
@@ -136,10 +137,11 @@ const modalState = ref({
     payment: false,
     buyerPayment: false,
     shipping: false,
-    waitForShipping: false, // New modal state
+    waitForShipping: false,
     shippingReceipt: false,
     deliveryConfirmation: false,
     closeTransaction: false,
+    serviceExecution: false,
     fileUpload: false,
     imagePreview: false,
     openDispute: false
@@ -271,6 +273,7 @@ const steps = computed(() => {
     
     if (isService) {
         // Service transaction steps
+        // Status values: accepted -> in_progress -> completed -> successful
         return [
             {
                 key: 'confirmation',
@@ -287,20 +290,20 @@ const steps = computed(() => {
             {
                 key: 'serviceExecution',
                 title: t('chat.steps.serviceExecution.title'),
-                active: status === 'waiting_shipping',
-                completed: ['shipped', 'delivered', 'successful'].includes(status)
+                active: ['accepted', 'in_progress'].includes(status),
+                completed: ['completed', 'successful'].includes(status)
             },
             {
                 key: 'serviceDeliveryConfirmation',
                 title: t('chat.steps.serviceDeliveryConfirmation.title'),
-                active: status === 'shipped',
-                completed: ['delivered', 'successful'].includes(status)
+                active: status === 'completed',
+                completed: status === 'successful'
             },
             {
                 key: 'completed',
                 title: t('chat.steps.completed'),
                 active: false,
-                completed: status === 'delivered' || status === 'successful',
+                completed: status === 'successful',
             }
         ];
     } else {
@@ -387,8 +390,9 @@ const isStepDisabled = (step) => {
             if (step.completed) {
                 return true;
             }
-            // If step is active, only service provider can interact
-            return isBuyer.value;
+            // If step is active, only service provider (seller) can interact
+            // For service transactions, service provider is the seller (not buyer)
+            return isBuyer.value; // Disable for buyer (client), enable for seller (service provider)
         case 'delivery':
             // This is for product transactions only
             if (isService) return true;
@@ -494,11 +498,10 @@ const handleStepClick = (step) => {
             if (isService) {
                 if (!isBuyer.value && step.active) {
                     // Service provider marks service as completed
-                    // You might want to add a specific modal for this
-                    modalState.value.shipping = true; // Reuse shipping modal for now
+                    modalState.value.serviceExecution = true;
                 } else {
                     // Client waits for service completion
-                    modalState.value.waitForShipping = true; // Reuse wait modal for now
+                    modalState.value.waitForShipping = true;
                 }
             }
             break;
@@ -710,6 +713,28 @@ const handleCloseTransactionConfirm = async () => {
     } catch (error) {
         console.error('Error closing transaction:', error);
         alert('An error occurred while closing the transaction');
+    }
+};
+
+const handleServiceExecutionConfirm = async () => {
+    try {
+        const response = await axios.post(`/api/transactions/${currentTransaction.value.id}/mark-service-completed`);
+        
+        if (response.data.success) {
+            showSuccess(t('chat.steps.serviceExecution.markedCompleted'));
+            modalState.value.serviceExecution = false;
+            router.reload({ only: ['transaction'] });
+        } else {
+            showError(response.data.message || t('toast.genericError'));
+            modalState.value.serviceExecution = false;
+        }
+    } catch (error) {
+        if (error.response?.data?.message) {
+            showError(error.response.data.message);
+        } else {
+            showError(t('toast.genericError'));
+        }
+        modalState.value.serviceExecution = false;
     }
 };
 
@@ -1429,6 +1454,16 @@ const chatConversationTourSteps = [
             :transaction-id="currentTransaction.id"
             @close="modalState.closeTransaction = false"
             @confirm="handleCloseTransactionConfirm"
+        />
+
+        <ServiceExecutionPopup
+            :show="modalState.serviceExecution"
+            :title="$t('chat.popups.serviceExecution.title')"
+            :message="$t('chat.popups.serviceExecution.message')"
+            :confirm-text="$t('chat.popups.serviceExecution.confirm')"
+            :cancel-text="$t('chat.popups.serviceExecution.cancel')"
+            @close="modalState.serviceExecution = false"
+            @confirm="handleServiceExecutionConfirm"
         />
 
         <FileUploadModal

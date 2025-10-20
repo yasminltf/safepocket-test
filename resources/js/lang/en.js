@@ -1164,6 +1164,12 @@ export default {
                 message: "Are you sure you want to close this transaction? This action cannot be undone and will cancel the transaction.",
                 confirm: "Yes, Close Transaction",
                 cancel: "Cancel"
+            },
+            serviceExecution: {
+                title: "Mark Service as Completed",
+                message: "Are you sure you want to mark this service as completed? The client will be notified to confirm receipt.",
+                confirm: "Yes, Mark as Completed",
+                cancel: "Cancel"
             }
         },
         tooltips: {

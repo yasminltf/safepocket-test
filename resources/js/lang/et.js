@@ -1162,6 +1162,12 @@ export default {
                 "message": "Kas olete kindel, et soovite selle tehingu sulgeda? Seda toimingut ei saa tagasi võtta ja see tühistab tehingu.",
                 "confirm": "Jah, sule tehing",
                 "cancel": "Tühista"
+            },
+            "serviceExecution": {
+                "title": "Märgi teenus lõpetatuks",
+                "message": "Kas olete kindel, et soovite selle teenuse lõpetatuks märkida? Klient saab teavituse teenuse kinnitamiseks.",
+                "confirm": "Jah, märgi lõpetatuks",
+                "cancel": "Tühista"
             }
         },
         "tooltips": {

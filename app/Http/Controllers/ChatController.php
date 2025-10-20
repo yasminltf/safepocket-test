@@ -81,7 +81,7 @@ class ChatController extends Controller
                 'time' => $displayTime,
                 'created_at' => $displayCreatedAt,
                 'updated_at' => $transaction->updated_at->toISOString(),
-                'status' => $this->mapTransactionStatus($transaction->status),
+                'status' => $this->mapTransactionStatus($transaction->status, $transaction->transaction_type ?? 'product'),
                 'unread_count' => $transaction->messages()->where('sender_id', '!=', $user->id)->unread()->count(),
                 'is_active' => $transaction->isActive(),
                 'is_dispute' => $isDispute,
@@ -213,7 +213,7 @@ class ChatController extends Controller
                 'time' => $displayTime,
                 'created_at' => $displayCreatedAt,
                 'updated_at' => $transaction->updated_at->toISOString(),
-                'status' => $this->mapTransactionStatus($transaction->status),
+                'status' => $this->mapTransactionStatus($transaction->status, $transaction->transaction_type ?? 'product'),
                 'unread_count' => $transaction->messages()->where('sender_id', '!=', $user->id)->unread()->count(),
                 'is_active' => $transaction->isActive(),
                 'is_dispute' => $isDispute,
@@ -272,7 +272,7 @@ class ChatController extends Controller
             'avatar' => $otherParty->avatar,
             'product' => $transaction->product->title ?? 'N/A',
             'price' => $transaction->product->price ?? '0.00',
-            'status' => $this->mapTransactionStatus($transaction->status),
+            'status' => $this->mapTransactionStatus($transaction->status, $transaction->transaction_type ?? 'product'),
             'is_active' => $transaction->isActive(),
         ];
 
@@ -559,7 +559,7 @@ class ChatController extends Controller
             'seller_id' => $transaction->seller_id,
             'type' => $transaction->type === 'public' ? 'public' : ($isBuyer ? 'buy' : 'sell'),
             'transaction_type' => $transaction->transaction_type ?? 'product', // Add transaction type
-            'status' => $this->mapTransactionStatus($transaction->status),
+            'status' => $this->mapTransactionStatus($transaction->status, $transaction->transaction_type ?? 'product'),
             'price' => number_format($transaction->product->price, 2),
             'created_at' => $transaction->created_at->format('Y-m-d H:i'),
             'createdBy' => $transaction->created_by_user_id,
@@ -638,8 +638,43 @@ class ChatController extends Controller
     /**
      * Map transaction status from enum to frontend status
      */
-    private function mapTransactionStatus($status)
+    private function mapTransactionStatus($status, $transactionType = 'product')
     {
+        // Handle service transactions differently
+        if ($transactionType === 'service') {
+            switch ($status) {
+                case \App\ServiceTransactionStatus::PENDING->value:
+                    return 'pending_join';
+                case \App\ServiceTransactionStatus::WAITING_CONFIRMATION->value:
+                    return 'waiting_confirmation';
+                case \App\ServiceTransactionStatus::ACCEPTED->value:
+                    return 'waiting_payment'; // Payment completed, ready for service execution
+                case \App\ServiceTransactionStatus::IN_PROGRESS->value:
+                    return 'in_progress'; // Service work in progress
+                case \App\ServiceTransactionStatus::COMPLETED->value:
+                    return 'completed'; // Service completed by provider, waiting client confirmation
+                case \App\ServiceTransactionStatus::SUCCESSFUL->value:
+                    return 'successful'; // Client confirmed service delivery
+                case \App\ServiceTransactionStatus::CANCELLED->value:
+                case \App\ServiceTransactionStatus::CANCELLED_BY_CLIENT->value:
+                case \App\ServiceTransactionStatus::CANCELLED_BY_PROVIDER->value:
+                case \App\ServiceTransactionStatus::CANCELLED_BY_ADMIN->value:
+                case \App\ServiceTransactionStatus::CANCELLED_BY_SYSTEM->value:
+                    return 'canceled';
+                case \App\ServiceTransactionStatus::EXPIRED->value:
+                    return 'expired';
+                case \App\ServiceTransactionStatus::DISPUTE->value:
+                    return 'dispute';
+                case \App\ServiceTransactionStatus::REFUNDED->value:
+                    return 'refunded';
+                case \App\ServiceTransactionStatus::REJECTED->value:
+                    return 'canceled';
+                default:
+                    return 'pending_join';
+            }
+        }
+        
+        // Product transactions
         switch ($status) {
             case \App\TransactionStatus::PENDING->value:
                 return 'pending_join';

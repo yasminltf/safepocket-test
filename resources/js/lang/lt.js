@@ -1161,6 +1161,12 @@ export default {
                 message: "Ar tikrai norite uždaryti šį sandorį? Šio veiksmo negalima atšaukti ir jis atšauks sandorį.",
                 confirm: "Taip, uždaryti sandorį",
                 cancel: "Atšaukti"
+            },
+            serviceExecution: {
+                title: "Pažymėti paslaugą kaip užbaigtą",
+                message: "Ar tikrai norite pažymėti šią paslaugą kaip užbaigtą? Klientas gaus pranešimą patvirtinti gavimą.",
+                confirm: "Taip, pažymėti kaip užbaigtą",
+                cancel: "Atšaukti"
             }
         },
         tooltips: {

@@ -1161,6 +1161,12 @@ export default {
                 message: "Vai esat pārliecināts, ka vēlaties slēgt šo darījumu? Šo darbību nevar atsaukt, un tā atcels darījumu.",
                 confirm: "Jā, slēgt darījumu",
                 cancel: "Atcelt"
+            },
+            serviceExecution: {
+                title: "Atzīmēt pakalpojumu kā pabeigtu",
+                message: "Vai esat pārliecināts, ka vēlaties atzīmēt šo pakalpojumu kā pabeigtu? Klients saņems paziņojumu, lai apstiprinātu saņemšanu.",
+                confirm: "Jā, atzīmēt kā pabeigtu",
+                cancel: "Atcelt"
             }
         },
         tooltips: {

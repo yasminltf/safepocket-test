@@ -246,13 +246,13 @@ class TransactionController extends Controller
                 // Check if shipping company requires address
                 $shippingProvider = \App\Models\ShippingCompany::find($validated['delivery']['shipping']['provider']['id']);
                 $hasParcelMachine = !empty($validated['delivery']['parcelMachine']['id']);
-                
+
                 // Address is required if:
                 // 1. Shipping company requires address AND no parcel machine is selected
                 // 2. OR it's a private transaction/public transaction created by buyer AND no parcel machine
-                $addressRequired = ($shippingProvider && $shippingProvider->requires_address && !$hasParcelMachine) || 
+                $addressRequired = ($shippingProvider && $shippingProvider->requires_address && !$hasParcelMachine) ||
                                   ((!$validated['parties']['isPublic'] || $validated['parties']['role'] === 'buyer') && !$hasParcelMachine);
-                
+
                 if ($addressRequired && empty($validated['delivery']['address'])) {
                     if ($request->expectsJson()) {
                         return $this->jsonMessage(Auth::user(), 'deliveryAddressRequired', [], 422, false);
@@ -2805,14 +2805,14 @@ class TransactionController extends Controller
                               $hasPlus = strpos($search, '+') !== false;
                               if ($hasPlus) {
                                   $searchWithoutPlus = str_replace('+', '', $search);
-                                  
+
                                   // Try to extract country code and phone number
                                   // For formats like +37212345, try to match country codes 1-4 digits
                                   $matched = false;
                                   for ($i = 1; $i <= 4 && !$matched; $i++) {
                                       $possibleCountryCode = substr($searchWithoutPlus, 0, $i);
                                       $possiblePhoneNumber = substr($searchWithoutPlus, $i);
-                                      
+
                                       if (strlen($possiblePhoneNumber) >= 3) { // Minimum phone number length
                                           $phoneQ->orWhere(function($subQ) use ($possibleCountryCode, $possiblePhoneNumber) {
                                               $subQ->where('country_code', $possibleCountryCode)
@@ -2821,7 +2821,7 @@ class TransactionController extends Controller
                                           $matched = true;
                                       }
                                   }
-                                  
+
                                   // Also search for the full number without plus in both fields
                                   $phoneQ->orWhere('country_code', 'like', '%' . $searchWithoutPlus . '%')
                                         ->orWhere('phone_number', 'like', '%' . $searchWithoutPlus . '%');
@@ -4294,7 +4294,7 @@ class TransactionController extends Controller
             }
 
             // Check if transaction is in correct status
-            if (!in_array($transaction->status, [\App\TransactionStatus::ACCEPTED->value, \App\ServiceTransactionStatus::IN_PROGRESS->value])) {
+            if (!in_array($transaction->status, [\App\ServiceTransactionStatus::IN_PROGRESS->value])) {
                 return response()->json([
                     'success' => false,
                     'message' => $this->getMessage(Auth::user(), 'serviceCanOnlyBeMarkedCompletedWhenInProgress')
