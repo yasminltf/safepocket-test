@@ -4,7 +4,6 @@ import Icon from '@/Components/Icon.vue';
 import CategoryModal from '@/Components/Modals/CategoryModal.vue';
 import AddBuyerModal from '@/Components/Modals/AddBuyerModal.vue';
 import TextInput from '@/Components/TextInput.vue';
-import PriceInput from '@/Components/PriceInput.vue';
 import ProfileLayoutWithTabs from '@/Layouts/ProfileLayoutWithTabs.vue';
 import DeliveryAddressPopup from '@/Components/Popups/Transaction/DeliveryAddressPopup.vue';
 import ShippingPopup from '@/Components/Popups/Transaction/ShippingPopup.vue';
@@ -1158,8 +1157,11 @@ watch(() => serviceData.value.description, (newValue) => {
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
-                        <PriceInput
+                        <TextInput
                             v-model="productData.price"
+                            type="number"
+                            step="0.01"
+                            icon="euro"
                             label="Price"
                             placeholder="Enter product price"
                         />
@@ -1221,8 +1223,11 @@ watch(() => serviceData.value.description, (newValue) => {
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
-                        <PriceInput
+                        <TextInput
                             v-model="productData.price"
+                            type="number"
+                            step="0.01"
+                            icon="euro"
                             label="Price"
                             placeholder="Enter service price"
                         />
