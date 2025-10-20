@@ -1168,6 +1168,12 @@ export default {
                 "message": "Kas olete kindel, et soovite selle teenuse lõpetatuks märkida? Klient saab teavituse teenuse kinnitamiseks.",
                 "confirm": "Jah, märgi lõpetatuks",
                 "cancel": "Tühista"
+            },
+            "serviceDeliveryConfirmation": {
+                "title": "Kinnita teenuse tarnimine",
+                "message": "Kinnitades tunnustate, et teenus on rahuldavalt lõpetatud. Makse kantakse teenuse pakkujale.",
+                "confirm": "Jah, kinnita tarnimine",
+                "cancel": "Tühista"
             }
         },
         "tooltips": {

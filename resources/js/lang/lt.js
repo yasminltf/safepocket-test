@@ -1167,6 +1167,12 @@ export default {
                 message: "Ar tikrai norite pažymėti šią paslaugą kaip užbaigtą? Klientas gaus pranešimą patvirtinti gavimą.",
                 confirm: "Taip, pažymėti kaip užbaigtą",
                 cancel: "Atšaukti"
+            },
+            serviceDeliveryConfirmation: {
+                title: "Patvirtinti paslaugos gavimą",
+                message: "Patvirtindami, jūs pripažįstate, kad paslauga buvo atlikta patenkinamai. Mokėjimas bus pervestas paslaugos teikėjui.",
+                confirm: "Taip, patvirtinti gavimą",
+                cancel: "Atšaukti"
             }
         },
         tooltips: {

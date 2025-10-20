@@ -1170,6 +1170,12 @@ export default {
                 message: "Are you sure you want to mark this service as completed? The client will be notified to confirm receipt.",
                 confirm: "Yes, Mark as Completed",
                 cancel: "Cancel"
+            },
+            serviceDeliveryConfirmation: {
+                title: "Confirm Service Delivery",
+                message: "By confirming, you acknowledge that the service has been completed satisfactorily. The payment will be released to the service provider.",
+                confirm: "Yes, Confirm Delivery",
+                cancel: "Cancel"
             }
         },
         tooltips: {

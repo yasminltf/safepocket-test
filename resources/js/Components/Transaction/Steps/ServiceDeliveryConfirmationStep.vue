@@ -41,7 +41,7 @@
             <!-- Client Actions -->
             <div v-if="isClient && transaction.status === 'service_completed'" class="space-y-3">
                 <div class="flex gap-2">
-                    <button @click.stop="confirmServiceDelivery"
+                    <button @click.stop="openConfirmModal"
                             class="flex-1 bg-ex-success text-white font-semibold py-3 px-4 rounded-xl hover:bg-ex-success/90 transition-colors">
                         {{ $t('chat.steps.serviceDeliveryConfirmation.confirmDelivery') }}
                     </button>
@@ -68,12 +68,41 @@
                 </p>
             </div>
         </div>
+
+        <!-- Confirmation Modal -->
+        <BaseModal
+            :show="showConfirmModal"
+            :title="$t('chat.popups.serviceDeliveryConfirmation.title')"
+            @update:show="(value) => showConfirmModal = value"
+        >
+            <div class="flex flex-col gap-6">
+                <p class="text-ex-black dark:text-dark-ex-black text-center">
+                    {{ $t('chat.popups.serviceDeliveryConfirmation.message') }}
+                </p>
+
+                <div class="flex items-center justify-center gap-4">
+                    <button
+                        @click="showConfirmModal = false"
+                        class="px-6 py-3 rounded-xl border border-ex-gray3 dark:border-dark-ex-gray3 text-ex-black1 dark:text-dark-ex-black1 text-sm font-medium transition-colors hover:bg-ex-gray1 dark:hover:bg-dark-ex-gray1"
+                    >
+                        {{ $t('chat.popups.serviceDeliveryConfirmation.cancel') }}
+                    </button>
+                    <button
+                        @click="confirmServiceDelivery"
+                        class="px-6 py-3 rounded-xl bg-ex-success dark:bg-dark-ex-success text-ex-black3 dark:text-dark-ex-black3 text-sm font-medium transition-colors hover:bg-opacity-80"
+                    >
+                        {{ $t('chat.popups.serviceDeliveryConfirmation.confirm') }}
+                    </button>
+                </div>
+            </div>
+        </BaseModal>
     </div>
 </template>
 
 <script setup>
 import Icon from '@/Components/Icon.vue';
-import { computed } from 'vue';
+import BaseModal from '@/Components/Modals/BaseModal.vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { router } from '@inertiajs/vue3';
 import axios from 'axios';
@@ -81,6 +110,9 @@ import { useToast } from '@/composables/useToast.js';
 
 const { t } = useI18n();
 const { showSuccess, showError } = useToast();
+
+// Modal state
+const showConfirmModal = ref(false);
 
 const props = defineProps({
     transaction: {
@@ -153,7 +185,13 @@ const getStepDescription = () => {
     }
 };
 
+const openConfirmModal = () => {
+    showConfirmModal.value = true;
+};
+
 const confirmServiceDelivery = async () => {
+    showConfirmModal.value = false;
+    
     try {
         const response = await axios.post(`/api/transactions/${props.transaction.id}/confirm-service-delivery`);
         

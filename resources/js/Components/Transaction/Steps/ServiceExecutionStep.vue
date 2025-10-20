@@ -88,23 +88,6 @@
                     {{ $t('chat.steps.serviceExecution.markCompletedHint') }}
                 </p>
             </div>
-
-            <!-- Client Actions -->
-            <div v-if="isClient && transaction.status === 'completed'" class="space-y-3">
-                <div class="flex gap-2">
-                    <button @click.stop="confirmServiceDelivery"
-                            class="flex-1 bg-ex-success text-white font-semibold py-3 px-4 rounded-xl hover:bg-ex-success/90 transition-colors">
-                        {{ $t('chat.steps.serviceExecution.confirmDelivery') }}
-                    </button>
-                    <button @click.stop="reportProblem"
-                            class="flex-1 bg-ex-warning text-white font-semibold py-3 px-4 rounded-xl hover:bg-ex-warning/90 transition-colors">
-                        {{ $t('chat.steps.serviceExecution.reportProblem') }}
-                    </button>
-                </div>
-                <p class="text-xs text-ex-black3 dark:text-dark-ex-black3 text-center">
-                    {{ $t('chat.steps.serviceExecution.confirmDeliveryHint') }}
-                </p>
-            </div>
         </div>
 
         <!-- Confirmation Modal -->
@@ -142,7 +125,6 @@ import Icon from '@/Components/Icon.vue';
 import BaseModal from '@/Components/Modals/BaseModal.vue';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { router } from '@inertiajs/vue3';
 import axios from 'axios';
 import { useToast } from '@/composables/useToast.js';
 
@@ -213,12 +195,8 @@ const isServiceProvider = computed(() => {
     return props.transaction.seller_id === props.transaction.currentUserId;
 });
 
-const isClient = computed(() => {
-    return props.transaction.buyer_id === props.transaction.currentUserId;
-});
-
 const canMarkCompleted = computed(() => {
-    return isServiceProvider.value && ['in_progress', 'accepted'].includes(props.transaction.status);
+    return isServiceProvider.value && props.transaction.status === 'accepted';
 });
 
 const timeRemainingClass = computed(() => {
@@ -233,9 +211,9 @@ const timeRemainingClass = computed(() => {
 });
 
 const getStepDescription = () => {
-    if (props.transaction.status === 'in_progress') {
+    if (props.transaction.status === 'accepted') {
         return t('chat.steps.serviceExecution.inProgress');
-    } else if (props.transaction.status === 'completed') {
+    } else if (props.transaction.status === 'service_completed') {
         return t('chat.steps.serviceExecution.waitingClientConfirmation');
     } else if (props.transaction.status === 'successful') {
         return t('chat.steps.serviceExecution.completed');
@@ -292,27 +270,5 @@ const markServiceCompleted = async () => {
         console.error('Error marking service completed:', error);
         showError(t('chat.steps.serviceExecution.markCompletedError'));
     }
-};
-
-const confirmServiceDelivery = async () => {
-    try {
-        const response = await axios.post(`/api/transactions/${props.transaction.id}/confirm-service-delivery`);
-        
-        if (response.data.success) {
-            showSuccess(t('chat.steps.serviceExecution.deliveryConfirmed'));
-            emit('transaction-updated');
-        } else {
-            showError(response.data.message || t('chat.steps.serviceExecution.confirmDeliveryError'));
-        }
-    } catch (error) {
-        console.error('Error confirming service delivery:', error);
-        showError(t('chat.steps.serviceExecution.confirmDeliveryError'));
-    }
-};
-
-const reportProblem = () => {
-    router.visit(route('support.create'), {
-        data: { transaction_id: props.transaction.id }
-    });
 };
 </script>

@@ -648,11 +648,11 @@ class ChatController extends Controller
                 case \App\ServiceTransactionStatus::WAITING_CONFIRMATION->value:
                     return 'waiting_confirmation';
                 case \App\ServiceTransactionStatus::ACCEPTED->value:
-                    return 'waiting_payment'; // Payment completed, ready for service execution
+                    return 'waiting_payment'; // Transaction accepted, waiting for payment
                 case \App\ServiceTransactionStatus::IN_PROGRESS->value:
-                    return 'in_progress'; // Service work in progress
+                    return 'accepted'; // Payment completed, ready for service execution (service provider can start)
                 case \App\ServiceTransactionStatus::COMPLETED->value:
-                    return 'completed'; // Service completed by provider, waiting client confirmation
+                    return 'service_completed'; // Service completed by provider, waiting client confirmation
                 case \App\ServiceTransactionStatus::SUCCESSFUL->value:
                     return 'successful'; // Client confirmed service delivery
                 case \App\ServiceTransactionStatus::CANCELLED->value:

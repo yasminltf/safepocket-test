@@ -1167,6 +1167,12 @@ export default {
                 message: "Vai esat pārliecināts, ka vēlaties atzīmēt šo pakalpojumu kā pabeigtu? Klients saņems paziņojumu, lai apstiprinātu saņemšanu.",
                 confirm: "Jā, atzīmēt kā pabeigtu",
                 cancel: "Atcelt"
+            },
+            serviceDeliveryConfirmation: {
+                title: "Apstiprināt pakalpojuma saņemšanu",
+                message: "Apstiprinot, jūs atzīstat, ka pakalpojums ir pabeigts apmierinošā līmenī. Maksājums tiks pārskaitīts pakalpojuma sniedzējam.",
+                confirm: "Jā, apstiprināt saņemšanu",
+                cancel: "Atcelt"
             }
         },
         tooltips: {

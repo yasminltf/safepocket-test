@@ -15,6 +15,7 @@ import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirma
 import WaitForShippingPopup from '@/Components/Chat/Popups/WaitForShippingPopup.vue';
 import CloseTransactionPopup from '@/Components/Chat/Popups/CloseTransactionPopup.vue';
 import ServiceExecutionPopup from '@/Components/Chat/Popups/ServiceExecutionPopup.vue';
+import ServiceDeliveryConfirmationPopup from '@/Components/Chat/Popups/ServiceDeliveryConfirmationPopup.vue';
 import FileUploadModal from '@/Components/Modals/FileUploadModal.vue';
 import OpenDisputeModal from '@/Components/Modals/OpenDisputeModal.vue';
 import OnboardingTour from '@/Components/OnboardingTour.vue';
@@ -142,6 +143,7 @@ const modalState = ref({
     deliveryConfirmation: false,
     closeTransaction: false,
     serviceExecution: false,
+    serviceDeliveryConfirmation: false,
     fileUpload: false,
     imagePreview: false,
     openDispute: false
@@ -290,13 +292,13 @@ const steps = computed(() => {
             {
                 key: 'serviceExecution',
                 title: t('chat.steps.serviceExecution.title'),
-                active: ['accepted', 'in_progress'].includes(status),
-                completed: ['completed', 'successful'].includes(status)
+                active: status === 'accepted',
+                completed: ['service_completed', 'successful'].includes(status)
             },
             {
                 key: 'serviceDeliveryConfirmation',
                 title: t('chat.steps.serviceDeliveryConfirmation.title'),
-                active: status === 'completed',
+                active: status === 'service_completed',
                 completed: status === 'successful'
             },
             {
@@ -514,7 +516,7 @@ const handleStepClick = (step) => {
         case 'serviceDeliveryConfirmation':
             // This is for service transactions only
             if (isService && isBuyer.value && step.active) {
-                modalState.value.deliveryConfirmation = true;
+                modalState.value.serviceDeliveryConfirmation = true;
             }
             break;
         // No default action
@@ -735,6 +737,28 @@ const handleServiceExecutionConfirm = async () => {
             showError(t('toast.genericError'));
         }
         modalState.value.serviceExecution = false;
+    }
+};
+
+const handleServiceDeliveryConfirm = async () => {
+    try {
+        const response = await axios.post(`/api/transactions/${currentTransaction.value.id}/confirm-service-delivery`);
+        
+        if (response.data.success) {
+            showSuccess(t('chat.steps.serviceDeliveryConfirmation.deliveryConfirmed'));
+            modalState.value.serviceDeliveryConfirmation = false;
+            router.reload({ only: ['transaction'] });
+        } else {
+            showError(response.data.message || t('toast.genericError'));
+            modalState.value.serviceDeliveryConfirmation = false;
+        }
+    } catch (error) {
+        if (error.response?.data?.message) {
+            showError(error.response.data.message);
+        } else {
+            showError(t('toast.genericError'));
+        }
+        modalState.value.serviceDeliveryConfirmation = false;
     }
 };
 
@@ -1464,6 +1488,16 @@ const chatConversationTourSteps = [
             :cancel-text="$t('chat.popups.serviceExecution.cancel')"
             @close="modalState.serviceExecution = false"
             @confirm="handleServiceExecutionConfirm"
+        />
+
+        <ServiceDeliveryConfirmationPopup
+            :show="modalState.serviceDeliveryConfirmation"
+            :title="$t('chat.popups.serviceDeliveryConfirmation.title')"
+            :message="$t('chat.popups.serviceDeliveryConfirmation.message')"
+            :confirm-text="$t('chat.popups.serviceDeliveryConfirmation.confirm')"
+            :cancel-text="$t('chat.popups.serviceDeliveryConfirmation.cancel')"
+            @close="modalState.serviceDeliveryConfirmation = false"
+            @confirm="handleServiceDeliveryConfirm"
         />
 
         <FileUploadModal
