@@ -215,6 +215,7 @@ const resetForm = () => {
     selectedProvider.value = null;
     selectedPackageSize.value = null;
     selectedParcelMachine.value = null;
+    selectedAddress.value = null;
     manualShippingCost.value = '';
     payer.value = 'buyer';
     timeToPostUnit.value = 'd';
