@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\DeviceService;
+use App\Traits\HandlesGoogleTwoFactorTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -17,6 +18,8 @@ use App\Models\Invitation;
 
 class SocialiteController extends Controller
 {
+    use HandlesGoogleTwoFactorTrait;
+
     /**
      * Redirect the user to the Google authentication page.
      *
@@ -46,7 +49,7 @@ class SocialiteController extends Controller
     /**
      * Obtain the user information from Google.
      *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
      */
     public function handleGoogleCallback(DeviceService $deviceService)
     {
@@ -135,6 +138,12 @@ class SocialiteController extends Controller
             // Login the user
             Auth::login($user);
             Log::info('User logged in successfully', ['user_id' => $user->id]);
+
+            // Check if user has 2FA enabled
+            if ($response = $this->checkTwoFactorRedirect($user)) {
+
+                return $response;
+            }
 
             // Apply referral if a valid session token exists and user has no referrer yet
             if (!$user->referred_by_user_id && session()->has('referral_token')) {
@@ -313,6 +322,12 @@ class SocialiteController extends Controller
 
             Auth::login($user);
             Log::info('User logged in successfully via Facebook', ['user_id' => $user->id]);
+
+            // Check if user has 2FA enabled
+            if ($response = $this->checkTwoFactorRedirect($user)) {
+
+                return $response;
+            }
 
             // Apply referral if a valid session token exists and user has no referrer yet
             if (!$user->referred_by_user_id && session()->has('referral_token')) {

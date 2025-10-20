@@ -7,6 +7,7 @@ use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
 use App\Providers\RouteServiceProvider;
 use App\Services\DeviceService;
+use App\Traits\HandlesGoogleTwoFactorTrait;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,6 +22,9 @@ use PragmaRX\Google2FA\Google2FA;
 
 class AuthenticatedSessionController extends Controller
 {
+    use HandlesGoogleTwoFactorTrait;
+
+
     /**
      * Display the login view.
      */
@@ -102,25 +106,9 @@ class AuthenticatedSessionController extends Controller
         }
 
         // Check if user has 2FA enabled
-        if ($user->google2faEnabled()) {
+        if ($response = $this->checkTwoFactorRedirect($user, $request)) {
 
-            session([
-                'login_2fa_user_id' => $user->id,
-                'login_2fa_email'   => $user->email
-            ]);
-
-            // Logout the user temporarily
-            Auth::logout();
-
-            // Redirect to 2FA verification page
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => true,
-                    'redirect' => route('login.2fa')
-                ]);
-            }
-
-            return redirect()->route('login.2fa');
+            return $response;
         }
 
         // Store old session ID before regeneration
