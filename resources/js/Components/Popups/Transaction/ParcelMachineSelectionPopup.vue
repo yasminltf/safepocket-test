@@ -160,7 +160,7 @@ onMounted(() => {
         @update:show="$emit('close')"
         :biggerHeight="true"
     >
-        <div class="space-y-6">
+        <div class="space-y-6 pb-20">
             <!-- Search and Filter Controls -->
             <div class="space-y-4">
                 <!-- Search Input -->
@@ -252,8 +252,8 @@ onMounted(() => {
             </div>
         </div>
 
-        <!-- Action Button -->
-        <div class="mt-2 absolute bottom-0 left-0 right-0 p-2 mt-2">
+        <!-- Fixed Action Button -->
+        <div class="absolute bottom-0 left-0 right-0 p-4 bg-ex-gray1 dark:bg-dark-ex-white border-t border-ex-gray2 dark:border-dark-ex-gray2">
             <button
                 @click="save"
                 class="w-full bg-ex-success dark:bg-dark-ex-success text-white font-bold rounded-2xl py-4 flex items-center justify-center text-lg"
