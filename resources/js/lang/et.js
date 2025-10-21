@@ -188,6 +188,13 @@ export default {
             "changeImage": "Muuda Pilti",
             "addImage": "Lisa Pilt"
         },
+        "biometricVerificationPrompt": {
+            "title": "Täida Kontrollimine",
+            "message": "Teie profiil on edukalt uuendatud!",
+            "description": "Kõrgemate tehingupiiride avamiseks ja tehingute loomiseks palun täitke biomeetriline kontrollimine.",
+            "startVerification": "Alusta Kontrollimist",
+            "later": "Võib-olla Hiljem"
+        },
         "phoneModal": {
             "title": "Telefoni Kinnitamine",
             "phoneDescription": "Palun sisestage oma telefoninumber. Saadame sellele numbrile kinnituskoodi.",

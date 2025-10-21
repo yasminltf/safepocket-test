@@ -187,6 +187,13 @@ export default {
             changeImage: "Change Image",
             addImage: "Add Image"
         },
+        biometricVerificationPrompt: {
+            title: "Complete Verification",
+            message: "Your profile has been updated successfully!",
+            description: "To unlock higher transaction limits and create transactions, please complete your biometric verification.",
+            startVerification: "Start Verification",
+            later: "Maybe Later"
+        },
         phoneModal: {
             title: "Phone Verification",
             phoneDescription: "Please enter your phone number. We will send a verification code to this number.",

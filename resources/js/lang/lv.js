@@ -187,6 +187,13 @@ export default {
             changeImage: "Mainīt attēlu",
             addImage: "Pievienot attēlu"
         },
+        biometricVerificationPrompt: {
+            title: "Pabeigt verifikāciju",
+            message: "Jūsu profils ir veiksmīgi atjaunināts!",
+            description: "Lai atbloķētu augstākus darījumu limitus un izveidotu darījumus, lūdzu, pabeidziet biometrisko verifikāciju.",
+            startVerification: "Sākt verifikāciju",
+            later: "Varbūt vēlāk"
+        },
         phoneModal: {
             title: "Tālruņa verifikācija",
             phoneDescription: "Lūdzu, ievadiet savu tālruņa numuru. Mēs nosūtīsim verifikācijas kodu uz šo numuru.",

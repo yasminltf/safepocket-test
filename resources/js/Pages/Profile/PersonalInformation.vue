@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted, nextTick, computed } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { router, Link } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
@@ -22,6 +22,7 @@ import OfficialEmailModal from '@/Components/Modals/OfficialEmailModal.vue';
 import ContactPhoneModal from '@/Components/Modals/ContactPhoneModal.vue';
 import CompanyPhoneModal from '@/Components/Modals/CompanyPhoneModal.vue';
 import WebsiteUrlModal from '@/Components/Modals/WebsiteUrlModal.vue';
+import BaseModal from '@/Components/Modals/BaseModal.vue';
 import { useI18n } from 'vue-i18n';
 import { useToast } from '@/composables/useToast';
 import axios from 'axios';
@@ -65,6 +66,7 @@ const showOfficialEmailModal = ref(false);
 const showContactPhoneModal = ref(false);
 const showCompanyPhoneModal = ref(false);
 const showWebsiteUrlModal = ref(false);
+const showBiometricVerificationPrompt = ref(false);
 
 const userData = ref({
     email: props.userData.email || '',
@@ -811,6 +813,14 @@ const saveAllChanges = () => {
             hasUnsavedChanges.value = false;
             isLoading.value = false;
             showSuccess(t('toast.profileUpdateSuccess'));
+            
+            // Check if biometric verification is complete
+            if (!userData.value.biometricVerification) {
+                // Show biometric verification prompt after a brief delay
+                setTimeout(() => {
+                    showBiometricVerificationPrompt.value = true;
+                }, 500);
+            }
         },
         onError: (errors) => {
             console.error('Error updating profile:', errors);
@@ -1463,6 +1473,46 @@ const saveAllChanges = () => {
             :initial-data="{ websiteUrl: userData.websiteUrl }"
             @save="saveWebsiteUrl"
         />
+
+        <!-- Biometric Verification Prompt Modal -->
+        <BaseModal
+            v-model:show="showBiometricVerificationPrompt"
+            :title="t('profile.biometricVerificationPrompt.title')"
+            :scrollable="false"
+        >
+            <div class="space-y-6">
+                <!-- Icon -->
+                <div class="w-24 h-24 mx-auto">
+                    <img src="/images/lock.png" alt="Lock Icon" class="w-full h-full">
+                </div>
+
+                <!-- Message -->
+                <div class="text-center space-y-2">
+                    <p class="text-ex-black1 dark:text-dark-ex-black1 text-base">
+                        {{ t('profile.biometricVerificationPrompt.message') }}
+                    </p>
+                    <p class="text-ex-gray5 dark:text-dark-ex-gray5 text-sm">
+                        {{ t('profile.biometricVerificationPrompt.description') }}
+                    </p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="space-y-3">
+                    <Link
+                        href="/profile/verification"
+                        class="block w-full py-4 px-6 bg-ex-success hover:bg-[#1ea34d] dark:bg-ex-success dark:hover:bg-[#1ea34d] text-white text-base font-bold rounded-2xl transition-colors duration-200 text-center"
+                    >
+                        {{ t('profile.biometricVerificationPrompt.startVerification') }}
+                    </Link>
+                    <button
+                        @click="showBiometricVerificationPrompt = false"
+                        class="block w-full py-4 px-6 bg-ex-gray1 dark:bg-dark-ex-gray1 text-ex-black1 dark:text-dark-ex-black1 text-base font-bold rounded-2xl transition-colors duration-200"
+                    >
+                        {{ t('profile.biometricVerificationPrompt.later') }}
+                    </button>
+                </div>
+            </div>
+        </BaseModal>
     </AppLayout>
 </template>
 

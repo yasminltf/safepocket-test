@@ -187,6 +187,13 @@ export default {
             changeImage: "Keisti nuotrauką",
             addImage: "Pridėti nuotrauką"
         },
+        biometricVerificationPrompt: {
+            title: "Užbaigti patvirtinimą",
+            message: "Jūsų profilis sėkmingai atnaujintas!",
+            description: "Norėdami atrakinti didesnius sandorių limitus ir kurti sandorius, užbaikite biometrinį patvirtinimą.",
+            startVerification: "Pradėti patvirtinimą",
+            later: "Galbūt vėliau"
+        },
         phoneModal: {
             title: "Telefono patvirtinimas",
             phoneDescription: "Įveskite savo telefono numerį. Mes išsiųsime patvirtinimo kodą šiuo numeriu.",
