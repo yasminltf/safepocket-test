@@ -49,15 +49,15 @@ onMounted(() => {
 
 <template>
     <AppLayout>
-        <div class="min-h-screen bg-ex-gray0 dark:bg-ex-black4 pt-4">
-            <div class="max-w-4xl mx-auto p-6">
+        <div class="min-h-screen bg-ex-gray0 dark:bg-ex-black4 md:overflow-auto overflow-hidden">
+            <div class="max-w-4xl mx-auto p-2 md:pb-6 h-[calc(100vh-1rem)] md:h-auto flex flex-col md:block">
                 <!-- Header -->
-                <div class="bg-white dark:bg-dark-ex-white rounded-3xl p-6 mb-6">
+                <div class="bg-white dark:bg-dark-ex-white rounded-3xl p-6 mb-6 flex-shrink-0">
                     <div class="text-center">
-                        <div class="text-ex-gray4 dark:text-ex-gray4 mb-4">
+                        <div class="text-ex-gray4 dark:text-ex-gray4 mb-2">
                             <Icon name="Document" size="4xl" />
                         </div>
-                        <h1 class="text-3xl font-bold text-ex-black1 dark:text-ex-white mb-2">
+                        <h1 class="text-xl font-bold text-ex-black1 dark:text-ex-white mb-2">
                             Terms and Conditions
                         </h1>
                         <p class="text-ex-gray4 dark:text-ex-gray5">
@@ -68,10 +68,10 @@ onMounted(() => {
                 </div>
 
                 <!-- Terms Content -->
-                <div class="bg-white dark:bg-dark-ex-white rounded-3xl p-6 mb-6">
+                <div class="bg-white dark:bg-dark-ex-white rounded-3xl p-6 mb-2 flex-1 overflow-hidden md:overflow-visible flex flex-col md:block md:mb-6">
                     <div
                         ref="termsContainer"
-                        class="max-h-96 overflow-y-auto pr-4 space-y-6 text-ex-black1 dark:text-ex-white"
+                        class="overflow-y-auto pr-4 space-y-6 text-ex-black1 dark:text-ex-white md:max-h-96"
                         style="scrollbar-width: thin; scrollbar-color: #cbd5e1 #f1f5f9;"
                     >
                         <div class="text-center mb-6">
@@ -225,27 +225,29 @@ onMounted(() => {
                 </div>
 
                 <!-- Accept Button -->
-                <div class="bg-white dark:bg-dark-ex-white rounded-3xl p-6">
-                    <div class="text-center">
-                        <button
-                            ref="acceptButton"
-                            @click="acceptTerms"
-                            :disabled="!canAccept"
-                            :class="[
-                                'px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-200',
-                                canAccept
-                                    ? 'bg-ex-success text-white hover:bg-ex-success/90 cursor-pointer'
-                                    : 'bg-ex-gray2 dark:bg-ex-black3 text-ex-gray5 cursor-not-allowed'
-                            ]"
-                        >
-                            <Icon v-if="isProcessing" name="Loading-3" size="xl" class="animate-spin mr-2" />
-                            <Icon v-else name="Check" size="xl" class="mr-2" />
-                            {{ isProcessing ? 'Processing...' : 'I Accept the Terms and Conditions' }}
-                        </button>
+                <div class="flex-shrink-0 pb-12 md:pb-0 md:relative z-40">
+                    <div class="bg-white dark:bg-dark-ex-white rounded-3xl p-6 shadow-lg md:shadow-none">
+                        <div class="text-center">
+                            <button
+                                ref="acceptButton"
+                                @click="acceptTerms"
+                                :disabled="!canAccept"
+                                :class="[
+                                    'px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-200',
+                                    canAccept
+                                        ? 'bg-ex-success text-white hover:bg-ex-success/90 cursor-pointer'
+                                        : 'bg-ex-gray2 dark:bg-ex-black3 text-ex-gray5 cursor-not-allowed'
+                                ]"
+                            >
+                                <Icon v-if="isProcessing" name="Loading-3" size="xl" class="animate-spin mr-2" />
+                                <Icon v-else name="Check" size="xl" class="mr-2" />
+                                {{ isProcessing ? 'Processing...' : 'I Accept the Terms and Conditions' }}
+                            </button>
 
-                        <p class="text-ex-gray4 dark:text-ex-gray5 text-sm mt-4">
-                            By clicking "I Accept", you agree to be bound by these terms and conditions.
-                        </p>
+                            <p class="text-ex-gray4 dark:text-ex-gray5 text-sm mt-4">
+                                By clicking "I Accept", you agree to be bound by these terms and conditions.
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>
