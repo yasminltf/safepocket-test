@@ -1140,7 +1140,9 @@ export default {
             },
             shipping: {
                 title: "Seller Send",
-                message: "It's time to send the package to the buyer, {sellerName}. You have {time} to send the package."
+                message: "It's time to send the package to the buyer, {sellerName}. You have {time} to send the package.",
+                deliveryAddress: "Delivery Address",
+                shippingDetails: "Shipping Details"
             },
             waitForShipping: {
                 title: "Waiting for Shipment",

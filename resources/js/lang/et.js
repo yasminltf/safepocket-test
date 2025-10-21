@@ -1138,7 +1138,9 @@ export default {
             },
             "shipping": {
                 "title": "Müüja Saadab",
-                "message": "On aeg saata pakk ostjale, {sellerName}. Teil on paki saatmiseks aega {time}."
+                "message": "On aeg saata pakk ostjale, {sellerName}. Teil on paki saatmiseks aega {time}.",
+                "deliveryAddress": "Kohaletoimetamise Aadress",
+                "shippingDetails": "Saatmise Üksikasjad"
             },
             "waitForShipping": {
                 "title": "Ootab Saadetist",

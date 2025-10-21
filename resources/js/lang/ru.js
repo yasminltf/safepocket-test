@@ -1137,7 +1137,9 @@ export default {
             },
             shipping: {
                 title: "Отправка продавцом",
-                message: "Пришло время отправить посылку покупателю, {sellerName}. У вас есть {time} на отправку посылки."
+                message: "Пришло время отправить посылку покупателю, {sellerName}. У вас есть {time} на отправку посылки.",
+                deliveryAddress: "Адрес доставки",
+                shippingDetails: "Детали отправки"
             },
             waitForShipping: {
                 title: "Ожидание отправки",

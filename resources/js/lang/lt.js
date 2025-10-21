@@ -1137,7 +1137,9 @@ export default {
             },
             shipping: {
                 title: "Pardavėjo išsiuntimas",
-                message: "Laikas išsiųsti pakuotę pirkėjui, {sellerName}. Turite {time} išsiųsti pakuotę."
+                message: "Laikas išsiųsti pakuotę pirkėjui, {sellerName}. Turite {time} išsiųsti pakuotę.",
+                deliveryAddress: "Pristatymo adresas",
+                shippingDetails: "Siuntimo detalės"
             },
             waitForShipping: {
                 title: "Laukiama išsiuntimo",

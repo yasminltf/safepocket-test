@@ -9,7 +9,7 @@ import ConfirmationPopup from '@/Components/Chat/Popups/ConfirmationPopup.vue';
 import AddressPopup from '@/Components/Chat/Popups/AddressPopup.vue';
 import PaymentPopup from '@/Components/Chat/Popups/PaymentPopup.vue';
 import BuyerPaymentPopup from '@/Components/Popups/Chat/BuyerPaymentPopup.vue';
-import ShippingPopup from '@/Components/Chat/Popups/ShippingPopup.vue';
+import ShippingConfirmationPopup from '@/Components/Chat/Popups/ShippingConfirmationPopup.vue';
 import ShippingReceiptPopup from '@/Components/Chat/Popups/ShippingReceiptPopup.vue';
 import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirmationPopup.vue';
 import WaitForShippingPopup from '@/Components/Chat/Popups/WaitForShippingPopup.vue';
@@ -575,16 +575,10 @@ const handleConfirmation = async (confirm) => {
     }
 };
 
-const handleShippingSubmit = (formData) => {
-    router.post(route('transaction.ship', currentTransaction.value.reference_code), formData, {
-        onSuccess: () => {
-            modalState.value.shipping = false;
-            router.reload({ only: ['transaction'] });
-        },
-        onError: (errors) => {
-            console.error('Failed to submit shipping details', errors);
-        }
-    });
+const handleShippingSubmitted = () => {
+    // The ShippingConfirmationPopup handles the API call internally
+    // Just reload the transaction data to get the updated status
+    router.reload({ only: ['transaction'] });
 };
 
 const handleDeliveryConfirm = (imageFile) => {
@@ -1430,13 +1424,11 @@ const chatConversationTourSteps = [
             @refuse="handleBuyerPaymentRefuse"
         />
 
-        <ShippingPopup
+        <ShippingConfirmationPopup
             :show="modalState.shipping"
             @close="modalState.shipping = false"
-            @submit="handleShippingSubmit"
-            :seller-name="currentTransaction.seller.name"
-            :title="$t('chat.popups.shipping.title')"
-            :message="$t('chat.popups.shipping.message', { sellerName: currentTransaction.seller.name, time: currentTransaction.deliveryTimeToPost || currentTransaction.delivery_details?.shipping_time_hours + 'h' || '--:--' })"
+            @shipped="handleShippingSubmitted"
+            :transaction="currentTransaction"
         />
 
         <WaitForShippingPopup

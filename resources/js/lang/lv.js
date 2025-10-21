@@ -1137,7 +1137,9 @@ export default {
             },
             shipping: {
                 title: "Pārdevējs sūta",
-                message: "Ir pienācis laiks nosūtīt paku pircējam, {sellerName}. Jums ir {time}, lai nosūtītu paku."
+                message: "Ir pienācis laiks nosūtīt paku pircējam, {sellerName}. Jums ir {time}, lai nosūtītu paku.",
+                deliveryAddress: "Piegādes adrese",
+                shippingDetails: "Sūtīšanas detaļas"
             },
             waitForShipping: {
                 title: "Gaida nosūtīšanu",

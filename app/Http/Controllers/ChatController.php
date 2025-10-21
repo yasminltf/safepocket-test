@@ -246,6 +246,9 @@ class ChatController extends Controller
             'product.category',
             'parcelMachine',
             'buyerCountry',
+            'deliveryDetails.shippingCompany',
+            'shippingCompany',
+            'shipping',
             'messages.sender'
         ])->findOrFail($transactionId);
 
@@ -485,7 +488,11 @@ class ChatController extends Controller
         $user = Auth::user();
         
         $transaction = Transaction::with([
-            'messages.sender'
+            'messages.sender',
+            'parcelMachine',
+            'deliveryDetails.shippingCompany',
+            'shippingCompany',
+            'shipping'
         ])->findOrFail($transactionId);
 
         // Check if user is part of this transaction
@@ -615,6 +622,15 @@ class ChatController extends Controller
                 ] : null,
                 'shipping_cost_on' => $transaction->deliveryDetails->shipping_cost_on,
                 'shipping_time_hours' => $transaction->deliveryDetails->shipping_time_hours,
+            ] : null,
+            'parcel_machine' => $transaction->parcelMachine ? [
+                'id' => $transaction->parcelMachine->id,
+                'name' => $transaction->parcelMachine->name,
+                'address' => $transaction->parcelMachine->address,
+                'city' => $transaction->parcelMachine->city,
+                'zip' => $transaction->parcelMachine->zip,
+                'x_coordinate' => $transaction->parcelMachine->x_coordinate,
+                'y_coordinate' => $transaction->parcelMachine->y_coordinate,
             ] : null,
             'shipping_company' => $transaction->shippingCompany ? [
                 'id' => $transaction->shippingCompany->id,
