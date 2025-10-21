@@ -160,7 +160,13 @@ class UserVerification extends Model
      */
     public function sendVerificationApprovedNotification()
     {
+        // Create in-app notification
         $this->createVerificationApprovedNotification($this->user, $this);
+        
+        // Send email notification
+        $newLevel = $this->user->calculateUserLevel();
+        \Illuminate\Support\Facades\Mail::to($this->user->email)
+            ->send(new \App\Mail\VerificationApprovedMail($this->user, $this, $newLevel));
     }
     
     /**
@@ -168,6 +174,11 @@ class UserVerification extends Model
      */
     public function sendVerificationRejectedNotification($rejectionReason = null)
     {
+        // Create in-app notification
         $this->createVerificationRejectedNotification($this->user, $this, $rejectionReason);
+        
+        // Send email notification
+        \Illuminate\Support\Facades\Mail::to($this->user->email)
+            ->send(new \App\Mail\VerificationRejectedMail($this->user, $this, $rejectionReason));
     }
 } 
