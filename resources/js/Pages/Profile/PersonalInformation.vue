@@ -814,8 +814,12 @@ const saveAllChanges = () => {
             isLoading.value = false;
             showSuccess(t('toast.profileUpdateSuccess'));
             
-            // Check if biometric verification is complete
-            if (!userData.value.biometricVerification) {
+            // Check if all required information is complete and biometric verification is not complete
+            const isInfoComplete = userData.value.userType === 'company' 
+                ? isCompanyInfoComplete.value 
+                : isPersonalInfoComplete.value;
+            
+            if (isInfoComplete && !userData.value.biometricVerification) {
                 // Show biometric verification prompt after a brief delay
                 setTimeout(() => {
                     showBiometricVerificationPrompt.value = true;
