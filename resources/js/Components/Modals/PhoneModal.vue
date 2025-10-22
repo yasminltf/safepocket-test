@@ -201,7 +201,7 @@ const sendCode = () => {
         <button 
             @click="sendCode"
             :disabled="!isValidPhoneNumber || isLoading"
-            class="w-full bg-ex-success text-ex-white dark:text-dark-ex-black5 rounded-xl py-4 mt-6 flex items-center justify-center gap-2"
+            class="w-full bg-ex-success text-ex-white dark:text-dark-ex-black5 rounded-xl py-4 mt-12 flex items-center justify-center gap-2"
             :class="{ 'opacity-50': !isValidPhoneNumber || isLoading }"
         >
             <div v-if="isLoading" class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-ex-white dark:border-dark-ex-black5"></div>
