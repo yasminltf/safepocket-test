@@ -79,7 +79,7 @@ const {
 
 // Get deadline for delivery step (legacy support)
 const getStepDeadline = () => {
-    if (!deliveryDeadline.value) return '20:00';
+    if (!deliveryDeadline.value) return null;
     if (isDeliveryExpired.value) {
         return t('transaction.deadlines.expired');
     }
@@ -88,7 +88,7 @@ const getStepDeadline = () => {
 
 // Get user-friendly deadline for step display
 const getUserFriendlyStepDeadline = () => {
-    if (!deliveryDeadline.value) return '20:00';
+    if (!deliveryDeadline.value) return null;
     return deliveryCountdown.value;
 };
 

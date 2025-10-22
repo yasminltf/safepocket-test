@@ -579,7 +579,7 @@ onMounted(() => {
             </div>
 
             <!-- Navigation Buttons -->
-            <div class="flex gap-3 bottom-0 left-0 right-0 absolute p-2 bg-white dark:bg-dark-ex-black1 border-t border-ex-gray2 dark:border-dark-ex-gray2">
+            <div class="flex gap-3 bottom-0 left-0 right-0 absolute p-2 bg-white dark:bg-dark-ex-white border-t border-ex-gray2 dark:border-dark-ex-gray2">
                 <button
                     v-if="currentStep > 1"
                     @click="previousStep"
