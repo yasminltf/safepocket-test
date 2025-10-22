@@ -294,6 +294,7 @@ class SocialiteController extends Controller
                     $user = User::create(array_merge($facebookData, [
                         'username' => $username,
                         'email' => $email,
+                        'email_verified_at' => now(),
                         'password' => Hash::make(Str::random(24)),
                         'level' => 'starter',
                     ]));
