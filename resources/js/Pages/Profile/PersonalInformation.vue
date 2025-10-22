@@ -840,7 +840,8 @@ const saveAllChanges = () => {
         <ProfileLayout :title="t('profile.personalinformation')">
 
             <!-- Personal Information Tab -->
-            <div class="space-y-4" v-if="userData.userType === 'personal'">
+            <div class="relative flex flex-col h-full" v-if="userData.userType === 'personal'">
+                <div class="flex-1 overflow-y-auto space-y-4" :class="{ 'pb-24': hasUnsavedChanges }">
                 <!-- Switch to Business Account Button -->
                 <button @click="switchToBusinessAccount" :disabled="isLoading || isVerified"
                     class="w-full bg-ex-success dark:bg-dark-ex-success text-ex-white dark:text-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-center"
@@ -1036,26 +1037,32 @@ const saveAllChanges = () => {
                 </div>
             </button>
 
-            <!-- Save Button -->
-            <button 
-                v-if="hasUnsavedChanges" 
-                @click="saveAllChanges" 
-                :disabled="isLoading"
-                class="w-full bg-ex-success dark:bg-dark-ex-success text-ex-white dark:text-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-center font-bold text-sm"
-                :class="{ 'opacity-50 cursor-not-allowed': isLoading }">
-                <div class="flex items-center">
-                    <div class="mr-3">
-                        <Icon name="Check-3" size="2xl" />
-                    </div>
-                    <div>
-                        {{ isLoading ? t('profile.saving') : t('profile.saveChanges') }}
-                    </div>
                 </div>
-            </button>
+
+                <!-- Save Button - Fixed at Bottom -->
+                <div 
+                    v-if="hasUnsavedChanges" 
+                    class="fixed bottom-0 left-0 right-0 lg:left-[280px] p-4 bg-ex-gray1 dark:bg-dark-ex-gray1 border-t border-ex-gray2 dark:border-dark-ex-gray2 z-50">
+                    <button 
+                        @click="saveAllChanges" 
+                        :disabled="isLoading"
+                        class="w-full bg-ex-success dark:bg-dark-ex-success text-ex-white dark:text-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-center font-bold text-sm"
+                        :class="{ 'opacity-50 cursor-not-allowed': isLoading }">
+                        <div class="flex items-center">
+                            <div class="mr-3">
+                                <Icon name="Check-3" size="2xl" />
+                            </div>
+                            <div>
+                                {{ isLoading ? t('profile.saving') : t('profile.saveChanges') }}
+                            </div>
+                        </div>
+                    </button>
+                </div>
             </div>
 
             <!-- Company Information Tab -->
-            <div class="space-y-4" v-if="userData.userType === 'company'">
+            <div class="relative flex flex-col h-full" v-if="userData.userType === 'company'">
+                <div class="flex-1 overflow-y-auto space-y-4" :class="{ 'pb-24': hasUnsavedChanges }">
                 <!-- Switch to Personal Account Button -->
                 <button @click="switchToPersonalAccount" :disabled="isLoading || isVerified"
                     class="w-full bg-ex-success dark:bg-dark-ex-success text-ex-white dark:text-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-center"
@@ -1316,22 +1323,27 @@ const saveAllChanges = () => {
                     </div>
                 </button>
 
-                <!-- Save Button -->
-                <button 
+                </div>
+
+                <!-- Save Button - Fixed at Bottom -->
+                <div 
                     v-if="hasUnsavedChanges" 
-                    @click="saveAllChanges" 
-                    :disabled="isLoading"
-                    class="w-full bg-ex-success dark:bg-dark-ex-success text-ex-white dark:text-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-center font-bold text-sm"
-                    :class="{ 'opacity-50 cursor-not-allowed': isLoading }">
-                    <div class="flex items-center">
-                        <div class="mr-3">
-                            <Icon name="Check-3" size="2xl" />
+                    class="fixed bottom-0 left-0 right-0 lg:left-[280px] p-4 bg-ex-gray1 dark:bg-dark-ex-gray1 border-t border-ex-gray2 dark:border-dark-ex-gray2 z-50">
+                    <button 
+                        @click="saveAllChanges" 
+                        :disabled="isLoading"
+                        class="w-full bg-ex-success dark:bg-dark-ex-success text-ex-white dark:text-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-center font-bold text-sm"
+                        :class="{ 'opacity-50 cursor-not-allowed': isLoading }">
+                        <div class="flex items-center">
+                            <div class="mr-3">
+                                <Icon name="Check-3" size="2xl" />
+                            </div>
+                            <div>
+                                {{ isLoading ? t('profile.saving') : t('profile.saveChanges') }}
+                            </div>
                         </div>
-                        <div>
-                            {{ isLoading ? t('profile.saving') : t('profile.saveChanges') }}
-                        </div>
-                    </div>
-                </button>
+                    </button>
+                </div>
             </div>
         </ProfileLayout>
 
