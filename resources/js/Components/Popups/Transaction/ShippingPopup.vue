@@ -155,8 +155,8 @@ const selectProvider = (provider) => {
     fetchPackageSizes();
 };
 
-const selectPackageSize = (packageSize) => {
-    selectedPackageSize.value = packageSize;
+const selectPackageSize = (packageSizeId) => {
+    selectedPackageSize.value = packageSizeId;
 };
 
 const nextStep = () => {
@@ -196,11 +196,17 @@ const save = () => {
 
     const timeToPost = `${timeToPostValue.value}${timeToPostUnit.value}`;
 
+    // Find the full package size object from the selected ID
+    // Note: selectedPackageSize.value comes from dropdown as string, so we need to convert for comparison
+    const packageSizeObject = selectedPackageSize.value 
+        ? packageSizes.value.find(size => size.id == selectedPackageSize.value) || null
+        : null;
+
     emit('save', {
         payer: payer.value,
         timeToPost: timeToPost,
         provider: selectedProvider.value,
-        packageSize: selectedPackageSize.value,
+        packageSize: packageSizeObject,
         parcelMachine: selectedParcelMachine.value,
         address: selectedAddress.value,
         manualCost: parseFloat(manualShippingCost.value),
@@ -250,7 +256,7 @@ watch(() => props.show, (newValue) => {
                 selectedProvider.value = props.initialData.provider;
             }
             if (props.initialData.packageSize) {
-                selectedPackageSize.value = props.initialData.packageSize;
+                selectedPackageSize.value = props.initialData.packageSize?.id || props.initialData.packageSize;
             }
             if (props.initialData.parcelMachine) {
                 selectedParcelMachine.value = props.initialData.parcelMachine;
@@ -395,7 +401,7 @@ onMounted(() => {
                                 </p>
                                 <Dropdown
                                     v-model="selectedPackageSize"
-                                    :options="packageSizes.map(size => ({ value: size, label: size.name }))"
+                                    :options="packageSizes.map(size => ({ value: size.id, label: size.name }))"
                                     :placeholder="t('transaction.shippingPopup.packageSizePlaceholder')"
                                     icon="box-tick"
                                     :required="packageSizes.length > 0"
