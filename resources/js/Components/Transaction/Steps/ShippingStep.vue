@@ -516,6 +516,9 @@ const canExpandStep = () => {
                                          class="w-6 h-6 object-contain">
                                     <span class="text-ex-black1 dark:text-dark-ex-black1 font-medium">
                                         {{ transaction.shipping_company.name }}
+                                        <span v-if="transaction.shipping_package_size?.name" class="text-ex-info dark:text-dark-ex-info">
+                                            ({{ transaction.shipping_package_size.name }})
+                                        </span>
                                     </span>
                                 </div>
                             </div>
@@ -587,6 +590,9 @@ const canExpandStep = () => {
                                          class="w-6 h-6 object-contain">
                                     <span class="text-ex-black1 dark:text-dark-ex-black1 font-medium">
                                         {{ transaction.delivery_details.shipping_company.name }}
+                                        <span v-if="transaction.shipping_package_size?.name" class="text-ex-info dark:text-dark-ex-info">
+                                            ({{ transaction.shipping_package_size.name }})
+                                        </span>
                                     </span>
                                 </div>
                             </div>

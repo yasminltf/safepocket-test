@@ -439,6 +439,9 @@ const openGoogleMaps = () => {
                                      class="w-6 h-6 object-contain">
                                 <span class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
                                     {{ transaction.shippingCompanyName || transaction.shipping_company?.name || 'Omniva' }}
+                                    <span v-if="transaction.shipping_package_size?.name" class="text-ex-info dark:text-dark-ex-info">
+                                        ({{ transaction.shipping_package_size.name }})
+                                    </span>
                                 </span>
                             </div>
                         </div>
