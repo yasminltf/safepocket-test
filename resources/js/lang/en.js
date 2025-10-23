@@ -513,6 +513,7 @@ export default {
         serviceDeadline: "Service Deadline",
         timeLeftToConfirmInvitation: "Time Left To Confirm Invitation",
         timeLeftToConfirm: "Time Left To Confirm",
+        confirmedAt: "Confirmed At",
         shippingPost: "Shipping/Post",
         shippingDelivery: "Shipping Delivery",
         deliveryTimeToPost: "Delivery Time To Post",

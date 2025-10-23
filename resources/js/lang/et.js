@@ -511,6 +511,7 @@ export default {
         "serviceDeadline": "Teenuse Tähtaeg",
         "timeLeftToConfirmInvitation": "Aega kutse kinnitamiseks",
         "timeLeftToConfirm": "Aega kinnitamiseks",
+        "confirmedAt": "Kinnitatud",
         "shippingPost": "Saatmine/Post",
         "shippingDelivery": "Saadetise Kohaletoimetamine",
         "deliveryTimeToPost": "Posti toimetamise aeg",

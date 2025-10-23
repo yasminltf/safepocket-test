@@ -510,6 +510,7 @@ export default {
         serviceDeadline: "Pakalpojuma termiņš",
         timeLeftToConfirmInvitation: "Atlikušais laiks uzaicinājuma apstiprināšanai",
         timeLeftToConfirm: "Atlikušais laiks apstiprināšanai",
+        confirmedAt: "Apstiprināts",
         shippingPost: "Sūtīšana/Pasts",
         shippingDelivery: "Sūtīšanas piegāde",
         deliveryTimeToPost: "Piegādes laiks uz pastu",

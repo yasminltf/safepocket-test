@@ -506,6 +506,20 @@ const canExpandStep = () => {
 
                         <!-- Shipping Information -->
                         <div class="space-y-3">
+                            <!-- Shipping Company -->
+                            <div v-if="transaction.shipping_company" class="flex justify-between items-center">
+                                <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('chat.steps.shippingCompany') }}:</span>
+                                <div class="flex items-center gap-2">
+                                    <img v-if="transaction.shipping_company.image"
+                                         :src="`/storage/${transaction.shipping_company.image}`"
+                                         :alt="transaction.shipping_company.name"
+                                         class="w-6 h-6 object-contain">
+                                    <span class="text-ex-black1 dark:text-dark-ex-black1 font-medium">
+                                        {{ transaction.shipping_company.name }}
+                                    </span>
+                                </div>
+                            </div>
+
                             <!-- Buyer Country -->
                             <div v-if="transaction.buyer_country" class="flex justify-between items-center">
                                 <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('transaction.buyerCountry') }}:</span>

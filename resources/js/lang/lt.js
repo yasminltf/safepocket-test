@@ -510,6 +510,7 @@ export default {
         serviceDeadline: "Paslaugos terminas",
         timeLeftToConfirmInvitation: "Laikas patvirtinti kvietimą",
         timeLeftToConfirm: "Laikas patvirtinti",
+        confirmedAt: "Patvirtinta",
         shippingPost: "Siuntimas/Paštas",
         shippingDelivery: "Siuntimo pristatymas",
         deliveryTimeToPost: "Pristatymo į paštą laikas",

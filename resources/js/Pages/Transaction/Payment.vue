@@ -6,6 +6,7 @@ import PaymentModal from '@/Components/Modals/PaymentModal.vue';
 import BaseModal from '@/Components/Modals/BaseModal.vue';
 import { router as $inertia } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
+import { useCompletionTime } from '@/composables/useCompletionTime';
 
 const { t } = useI18n();
 
@@ -130,7 +131,28 @@ const shippingCostPayer = computed(() => {
     return props.transaction.shippingCostOn || props.transaction.paymentBreakdown?.shippingPaidBy || 'buyer';
 });
 
+// Get completion time for confirmation (last confirmed user)
+const confirmationCompletedAt = computed(() => {
+    // Return the later of buyer_confirmed_at and seller_confirmed_at
+    const buyerTime = props.transaction.buyer_confirmed_at;
+    const sellerTime = props.transaction.seller_confirmed_at;
+    
+    if (!buyerTime && !sellerTime) return null;
+    if (!buyerTime) return sellerTime;
+    if (!sellerTime) return buyerTime;
+    
+    return new Date(buyerTime) > new Date(sellerTime) ? buyerTime : sellerTime;
+});
 
+const { 
+    formattedCompletionTime: confirmationCompletionTime, 
+    completionClass: confirmationCompletionClass 
+} = useCompletionTime(confirmationCompletedAt);
+
+// Check if transaction is confirmed (both parties confirmed)
+const isTransactionConfirmed = computed(() => {
+    return props.transaction.buyer_confirmed_at && props.transaction.seller_confirmed_at;
+});
 
 const isServiceTransaction = computed(() => {
     return props.transaction.transaction_type === 'service' || props.transaction.type === 'service';
@@ -376,16 +398,19 @@ const openGoogleMaps = () => {
                         </div>
                     </div>
 
-                    <!-- Time Left to Confirm -->
+                    <!-- Confirmation Time -->
                     <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
                             <Icon name="timer-pause" size="lg" />
                         </div>
                         <div class="flex items-center justify-between flex-1">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
-                                {{ $t('payment.timeLeftToConfirm') }}
+                                {{ isTransactionConfirmed ? $t('payment.confirmedAt') : $t('payment.timeLeftToConfirm') }}
                             </div>
-                            <span class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
+                            <span v-if="isTransactionConfirmed" class="text-ex-gray5 dark:text-dark-ex-black4 font-medium font-mono">
+                                {{ confirmationCompletionTime }}
+                            </span>
+                            <span v-else class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
                                 {{ timeLeftToConfirm }}
                             </span>
                         </div>
@@ -407,9 +432,15 @@ const openGoogleMaps = () => {
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                                 {{ $t('payment.shippingDelivery') }}
                             </span>
-                            <span class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
-                                {{ transaction.shippingCompanyName || transaction.shipping_company?.name || 'Omniva' }}
-                            </span>
+                            <div class="flex items-center gap-2">
+                                <img v-if="transaction.shipping_company?.image"
+                                     :src="`/storage/${transaction.shipping_company.image}`"
+                                     :alt="transaction.shipping_company.name"
+                                     class="w-6 h-6 object-contain">
+                                <span class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
+                                    {{ transaction.shippingCompanyName || transaction.shipping_company?.name || 'Omniva' }}
+                                </span>
+                            </div>
                         </div>
 
                         <!-- Delivery Time -->
@@ -496,16 +527,19 @@ const openGoogleMaps = () => {
                         </div>
                     </div>
 
-                    <!-- Time Left to Confirm -->
+                    <!-- Confirmation Time -->
                     <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
                         <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
                             <Icon name="timer-pause" size="lg" />
                         </div>
                         <div class="flex items-center justify-between flex-1">
                             <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
-                                {{ $t('payment.timeLeftToConfirm') }}
+                                {{ isTransactionConfirmed ? $t('payment.confirmedAt') : $t('payment.timeLeftToConfirm') }}
                             </div>
-                            <span class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
+                            <span v-if="isTransactionConfirmed" class="text-ex-gray5 dark:text-dark-ex-black4 font-medium font-mono">
+                                {{ confirmationCompletionTime }}
+                            </span>
+                            <span v-else class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
                                 {{ timeLeftToConfirm }}
                             </span>
                         </div>

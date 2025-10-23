@@ -510,6 +510,7 @@ export default {
         serviceDeadline: "Срок выполнения услуги",
         timeLeftToConfirmInvitation: "Оставшееся время для подтверждения приглашения",
         timeLeftToConfirm: "Оставшееся время для подтверждения",
+        confirmedAt: "Подтверждено",
         shippingPost: "Доставка/Почта",
         shippingDelivery: "Доставка",
         deliveryTimeToPost: "Время доставки на почту",
