@@ -657,6 +657,7 @@ export default {
         verified: "Verificēts",
         off: "Izslēgts",
         on: "Ieslēgts",
+        onDate: "plkst",
         or: "Vai ar",
         acceptAndActivate: "Pieņemt un aktivizēt",
         unableToAccessCamera: "Nevar piekļūt kamerai. Lūdzu, pārliecinieties, ka kameras atļaujas ir piešķirtas.",

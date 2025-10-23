@@ -7,6 +7,7 @@ import { useI18n } from 'vue-i18n';
 import axios from 'axios';
 import { useToast } from '@/composables/useToast.js';
 import { useCountdown } from '@/composables/useCountdown';
+import { useCompletionTime } from '@/composables/useCompletionTime';
 
 const { showSuccess, showError } = useToast();
 const { t } = useI18n();
@@ -111,6 +112,16 @@ const {
     isExpired: isPaymentExpired
 } = useCountdown(paymentDeadline, originalPaymentDuration);
 
+// Get completion time for payment
+const paymentCompletedAt = computed(() => {
+    return props.transaction.payment_completed_at;
+});
+
+const { 
+    formattedCompletionTime: paymentCompletionTime, 
+    completionClass: paymentCompletionClass 
+} = useCompletionTime(paymentCompletedAt);
+
 // Get deadline for payment step (legacy support)
 const getStepDeadline = () => {
     if (isPaymentExpired.value) {
@@ -206,8 +217,14 @@ const isServiceTransaction = computed(() => {
             <div class="flex items-center justify-between flex-1">
                 <span :class="getStepTextClass()" class="font-semibold">{{ isServiceTransaction ? $t('chat.steps.clientPayment') : $t('chat.steps.buyerPayment') }}</span>
                 <div class="flex items-center gap-2">
-                    <span v-if="hasDeadline()" :class="paymentCountdownClass" class="text-sm font-mono">{{ getUserFriendlyStepDeadline() }}</span>
-                    <div v-if="hasDeadline()" :class="paymentCountdownClass">
+                    <!-- Show completion time when completed -->
+                    <span v-if="stepStatus === 'completed' && paymentCompletionTime" :class="paymentCompletionClass" class="text-sm font-mono">{{ paymentCompletionTime }}</span>
+                    <div v-if="stepStatus === 'completed' && paymentCompletionTime" :class="paymentCompletionClass">
+                        <Icon name="tick-circle" size="xl" />
+                    </div>
+                    <!-- Show countdown when pending -->
+                    <span v-else-if="hasDeadline()" :class="paymentCountdownClass" class="text-sm font-mono">{{ getUserFriendlyStepDeadline() }}</span>
+                    <div v-else-if="hasDeadline()" :class="paymentCountdownClass">
                         <Icon name="timer" size="xl" />
                     </div>
                     <button v-if="canExpandStep()" @click.stop.prevent="$emit('toggle-expand')"
@@ -220,10 +237,11 @@ const isServiceTransaction = computed(() => {
         </div>
 
         <!-- Step Content -->
-        <div v-if="isExpanded && canExpandStep()" class="ml-8 space-y-4">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
-                    {{ isServiceTransaction ? $t('chat.steps.clientMustPay') : $t('chat.steps.buyerMustPay') }} {{ $t('currency.euro') }}{{ transaction.price }} {{ $t('chat.steps.by') }} <span :class="paymentCountdownClass" class="font-mono">{{ getUserFriendlyStepDeadline() }}</span>.
-                </div>
+        <div v-if="isExpanded && canExpandStep()" class="ml-8 space-y-4" :class="{ 'pt-2': stepStatus !== 'pending' }">
+            <!-- Only show description when pending -->
+            <div v-if="stepStatus === 'pending'" class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
+                {{ isServiceTransaction ? $t('chat.steps.clientMustPay') : $t('chat.steps.buyerMustPay') }} {{ $t('currency.euro') }}{{ transaction.price }} {{ $t('chat.steps.by') }} <span :class="paymentCountdownClass" class="font-mono">{{ getUserFriendlyStepDeadline() }}</span>.
+            </div>
 
             <!-- Payment User -->
             <div class="flex items-center justify-between">

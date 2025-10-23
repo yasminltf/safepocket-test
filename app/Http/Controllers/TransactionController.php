@@ -2,39 +2,39 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\EveryPayPayment;
-use App\Services\EveryPayService;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Inertia\Inertia;
-use Exception;
-use App\Models\Category;
-use App\Models\User;
+use App\Mail\TransactionInvoiceMail;
+use App\Mail\TransactionNotificationMail;
+use App\Mail\TransactionReceiptMail;
 use App\Models\Address;
+use App\Models\Category;
+use App\Models\EveryPayPayment;
+use App\Models\Notification;
 use App\Models\ShippingCompany;
-use App\Models\TransactionShipping;
-use App\Models\WalletTransaction;
 use App\Models\TransactionInvoice;
 use App\Models\TransactionReceipt;
-use App\Models\Notification;
-use App\Mail\TransactionInvoiceMail;
-use App\Mail\TransactionReceiptMail;
-use App\Mail\TransactionNotificationMail;
-use Illuminate\Support\Facades\Mail;
+use App\Models\User;
+use App\Models\WalletTransaction;
 use App\Services\CommissionService;
+use App\Services\EveryPayService;
 use App\Services\TransactionHistoryService;
-use App\TransactionStatus;
 use App\ServiceTransactionStatus;
-use App\Traits\NotificationService;
 use App\Traits\MessageHelper;
+use App\Traits\NotificationService;
 use App\TransactionDeadlineService;
+use App\TransactionStatus;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
 
 class TransactionController extends Controller
 {
-    use NotificationService, MessageHelper;
+    use MessageHelper, NotificationService;
+
     public function index()
     {
         $user = Auth::user();
@@ -51,17 +51,17 @@ class TransactionController extends Controller
             'deliveryDetails.shippingCompany',
             'parcelMachine',
             'buyerCountry',
-            'dispute'
+            'dispute',
         ])
-        ->where(function($query) use ($user) {
-            $query->where('buyer_id', $user->id)
-                  ->orWhere('seller_id', $user->id);
-        })
-        ->orderBy('created_at', 'desc')
-        ->get()
-        ->map(function($transaction) use ($user) {
-            return $this->formatTransactionForFrontend($transaction, $user);
-        });
+            ->where(function ($query) use ($user) {
+                $query->where('buyer_id', $user->id)
+                    ->orWhere('seller_id', $user->id);
+            })
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function ($transaction) use ($user) {
+                return $this->formatTransactionForFrontend($transaction, $user);
+            });
 
         return Inertia::render('Transaction/Index', [
             'canCreateTransaction' => $user->canCreateTransaction(),
@@ -89,7 +89,7 @@ class TransactionController extends Controller
             'name' => $user->name,
             'username' => '@' . $user->username,
             'avatar' => $user->avatar,
-            'verified' => $user->verified
+            'verified' => $user->verified,
         ];
 
         return Inertia::render('Transaction/Create', [
@@ -117,16 +117,18 @@ class TransactionController extends Controller
                     if ($request->expectsJson()) {
                         return $this->jsonMessage(Auth::user(), 'transactionLimitReached', ['maxTransactions' => $maxTransactions, 'currentCount' => $currentCount], 403, false);
                     }
+
                     return back()->withErrors([
-                        'general' => $this->getMessage(Auth::user(), 'transactionLimitReached', ['maxTransactions' => $maxTransactions, 'currentCount' => $currentCount])
+                        'general' => $this->getMessage(Auth::user(), 'transactionLimitReached', ['maxTransactions' => $maxTransactions, 'currentCount' => $currentCount]),
                     ]);
                 }
 
                 if ($request->expectsJson()) {
                     return $this->jsonMessage(Auth::user(), 'notEligibleToCreateTransactions', [], 403, false);
                 }
+
                 return back()->withErrors([
-                    'general' => $this->getMessage(Auth::user(), 'notEligibleToCreateTransactions')
+                    'general' => $this->getMessage(Auth::user(), 'notEligibleToCreateTransactions'),
                 ]);
             }
 
@@ -135,8 +137,9 @@ class TransactionController extends Controller
                 if ($request->expectsJson()) {
                     return $this->jsonMessage(Auth::user(), 'notEligibleToCreateTransactions', [], 403, false);
                 }
+
                 return back()->withErrors([
-                    'general' => $this->getMessage(Auth::user(), 'notEligibleToCreateTransactions')
+                    'general' => $this->getMessage(Auth::user(), 'notEligibleToCreateTransactions'),
                 ]);
             }
 
@@ -228,8 +231,9 @@ class TransactionController extends Controller
                     if ($request->expectsJson()) {
                         return $this->jsonMessage(Auth::user(), 'timeToConfirmRequired', [], 422, false);
                     }
+
                     return back()->withErrors([
-                        'general' => $this->getMessage(Auth::user(), 'timeToConfirmRequired')
+                        'general' => $this->getMessage(Auth::user(), 'timeToConfirmRequired'),
                     ]);
                 }
 
@@ -238,8 +242,9 @@ class TransactionController extends Controller
                     if ($request->expectsJson()) {
                         return $this->jsonMessage(Auth::user(), 'timeToJoinRequired', [], 422, false);
                     }
+
                     return back()->withErrors([
-                        'general' => $this->getMessage(Auth::user(), 'timeToJoinRequired')
+                        'general' => $this->getMessage(Auth::user(), 'timeToJoinRequired'),
                     ]);
                 }
 
@@ -251,14 +256,15 @@ class TransactionController extends Controller
                 // 1. Shipping company requires address AND no parcel machine is selected
                 // 2. OR it's a private transaction/public transaction created by buyer AND no parcel machine
                 $addressRequired = ($shippingProvider && $shippingProvider->requires_address && !$hasParcelMachine) ||
-                                  ((!$validated['parties']['isPublic'] || $validated['parties']['role'] === 'buyer') && !$hasParcelMachine);
+                    ((!$validated['parties']['isPublic'] || $validated['parties']['role'] === 'buyer') && !$hasParcelMachine);
 
                 if ($addressRequired && empty($validated['delivery']['address'])) {
                     if ($request->expectsJson()) {
                         return $this->jsonMessage(Auth::user(), 'deliveryAddressRequired', [], 422, false);
                     }
+
                     return back()->withErrors([
-                        'general' => $this->getMessage(Auth::user(), 'deliveryAddressRequired')
+                        'general' => $this->getMessage(Auth::user(), 'deliveryAddressRequired'),
                     ]);
                 }
 
@@ -267,8 +273,9 @@ class TransactionController extends Controller
                     if ($request->expectsJson()) {
                         return $this->jsonMessage(Auth::user(), 'shippingCostRequired', [], 422, false);
                     }
+
                     return back()->withErrors([
-                        'general' => $this->getMessage(Auth::user(), 'shippingCostRequired')
+                        'general' => $this->getMessage(Auth::user(), 'shippingCostRequired'),
                     ]);
                 }
 
@@ -283,24 +290,24 @@ class TransactionController extends Controller
                 if ($request->expectsJson()) {
                     return $this->jsonMessage(Auth::user(), 'paymentDeadlineRequired', [], 422, false);
                 }
+
                 return back()->withErrors([
-                    'general' => $this->getMessage(Auth::user(), 'paymentDeadlineRequired')
+                    'general' => $this->getMessage(Auth::user(), 'paymentDeadlineRequired'),
                 ]);
             }
 
             // Check transaction amount limits
-            $transactionAmount = (float) $validated['product']['price'];
+            $transactionAmount = (float)$validated['product']['price'];
             if (!$user->canCreateTransactionWithAmount($transactionAmount)) {
                 $maxAmount = $user->getMaxTransactionAmount();
                 if ($request->expectsJson()) {
                     return $this->jsonMessage(Auth::user(), 'transactionAmountExceedsLimit', ['maxAmount' => $maxAmount], 403, false);
                 }
+
                 return back()->withErrors([
-                    'general' => $this->getMessage(Auth::user(), 'transactionAmountExceedsLimit', ['maxAmount' => $maxAmount])
+                    'general' => $this->getMessage(Auth::user(), 'transactionAmountExceedsLimit', ['maxAmount' => $maxAmount]),
                 ]);
             }
-
-
 
             // Determine buyer and seller based on role
             $buyerId = null;
@@ -409,7 +416,7 @@ class TransactionController extends Controller
                         $address->city,
                         $address->state,
                         $address->zip,
-                        $address->country ? $address->country->name : ''
+                        $address->country ? $address->country->name : '',
                     ]));
                 } else {
                     $formattedAddress = 'Address not found';
@@ -431,7 +438,7 @@ class TransactionController extends Controller
                     $deliveryAddress['city'] ?? '',
                     $deliveryAddress['state'] ?? '',
                     $deliveryAddress['zip'] ?? '',
-                    $deliveryAddress['country'] ?? ''
+                    $deliveryAddress['country'] ?? '',
                 ]));
             } else {
                 // If it's already a string
@@ -574,7 +581,7 @@ class TransactionController extends Controller
                 // For now, store in product description or create a separate table
                 $currentDescription = $product->description ?? '';
                 $product->update([
-                    'description' => $currentDescription . "\n\nFiles: " . json_encode($uploadedFiles)
+                    'description' => $currentDescription . "\n\nFiles: " . json_encode($uploadedFiles),
                 ]);
             }
 
@@ -623,7 +630,7 @@ class TransactionController extends Controller
                             'other_party_id' => $otherParty->id,
                             'other_party_role' => $otherPartyRole,
                             'transaction_id' => $transaction->id,
-                            'error' => $e->getMessage()
+                            'error' => $e->getMessage(),
                         ]);
                     }
                 }
@@ -635,7 +642,7 @@ class TransactionController extends Controller
                 'message' => $this->getMessage(Auth::user(), 'transactionCreated'),
                 'id' => $transaction->id,
                 'buyerName' => $buyerId ? \App\Models\User::find($buyerId)->name() : 'Public',
-                'timeToConfirm' => $timeToConfirmHours . 'h'
+                'timeToConfirm' => $timeToConfirmHours . 'h',
             ]);
 
         } catch (\Illuminate\Validation\ValidationException $e) {
@@ -653,15 +660,13 @@ class TransactionController extends Controller
     private function convertTimeToHours($timeString)
     {
         if (str_contains($timeString, 'h')) {
-            return (int) str_replace('h', '', $timeString);
+            return (int)str_replace('h', '', $timeString);
         } elseif (str_contains($timeString, 'd')) {
-            return (int) str_replace('d', '', $timeString) * 24;
+            return (int)str_replace('d', '', $timeString) * 24;
         }
 
         return 24; // Default to 24 hours
     }
-
-
 
     public function show($referenceCode, Request $request)
     {
@@ -683,7 +688,7 @@ class TransactionController extends Controller
             'feedbacks.reviewSubject',
             'feedbacks.reviewer',
             'feedbacks.reviewedUser',
-            'dispute'
+            'dispute',
         ])->where('reference_code', $referenceCode)->firstOrFail();
 
         // Set default active tab based on transaction type if not provided
@@ -694,7 +699,7 @@ class TransactionController extends Controller
         // Check if user is part of this transaction or if it's a public transaction they can potentially join
         $isPartOfTransaction = ($transaction->buyer_id === $user->id || $transaction->seller_id === $user->id);
         $canViewPublicTransaction = ($transaction->type === 'public' &&
-                                   ($transaction->buyer_id === null || $transaction->seller_id === null));
+            ($transaction->buyer_id === null || $transaction->seller_id === null));
 
         if (!$isPartOfTransaction && !$canViewPublicTransaction) {
             abort(403, 'Unauthorized access to transaction');
@@ -712,7 +717,7 @@ class TransactionController extends Controller
             'name' => $transaction->creator->name(),
             'phone' => $transaction->creator->phoneVerification?->phone_number ?? 'N/A',
             'avatar' => $transaction->creator->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->creator->id % 10),
-            'isMe' => $transaction->created_by_user_id === $user->id
+            'isMe' => $transaction->created_by_user_id === $user->id,
         ];
 
         // Add additional data needed for the Details page
@@ -724,7 +729,7 @@ class TransactionController extends Controller
             'productPrice' => number_format($paymentBreakdown['productPrice'], 2),
             'shippingCost' => number_format($paymentBreakdown['shippingCost'], 2),
             'platformFee' => number_format($paymentBreakdown['buyerCommission'], 2),
-            'total' => number_format($paymentBreakdown['total'], 2)
+            'total' => number_format($paymentBreakdown['total'], 2),
         ];
 
         // Add delivery information
@@ -741,9 +746,9 @@ class TransactionController extends Controller
                         'name' => $transaction->shippingPackageSize->name,
                         'dimensions' => $transaction->shippingPackageSize->dimensions,
                         'price' => $transaction->shippingPackageSize->price,
-                    ] : null
+                    ] : null,
                 ],
-                'timeToConfirm' => $this->formatTimeFromHours($transaction->offer_deadline)
+                'timeToConfirm' => $this->formatTimeFromHours($transaction->offer_deadline),
             ];
         } else {
             // Fallback if no delivery details
@@ -759,15 +764,15 @@ class TransactionController extends Controller
                         'name' => $transaction->shippingPackageSize->name,
                         'dimensions' => $transaction->shippingPackageSize->dimensions,
                         'price' => $transaction->shippingPackageSize->price,
-                    ] : null
+                    ] : null,
                 ],
-                'timeToConfirm' => $this->formatTimeFromHours($transaction->offer_deadline ?? 24)
+                'timeToConfirm' => $this->formatTimeFromHours($transaction->offer_deadline ?? 24),
             ];
         }
 
         return Inertia::render('Transaction/Details', [
             'transaction' => $formattedTransaction,
-            'activeTab' => $activeTab
+            'activeTab' => $activeTab,
         ]);
     }
 
@@ -783,7 +788,7 @@ class TransactionController extends Controller
             'deliveryDetails.shippingCompany',
             'feedbacks.reviewSubject',
             'feedbacks.reviewer',
-            'feedbacks.reviewedUser'
+            'feedbacks.reviewedUser',
         ])->where('reference_code', $referenceCode)->firstOrFail();
 
         // Check if user is part of this transaction
@@ -795,13 +800,13 @@ class TransactionController extends Controller
         if (!in_array($transaction->status, [
             TransactionStatus::PENDING->value,
             TransactionStatus::WAITING_CONFIRMATION->value,
-            TransactionStatus::ACCEPTED->value
+            TransactionStatus::ACCEPTED->value,
         ])) {
             return redirect()->route('transaction.index')->with('error', 'Transaction is not in an editable state');
         }
 
         return Inertia::render('Transaction/Edit', [
-            'transaction' => $this->formatTransactionForFrontend($transaction, $user)
+            'transaction' => $this->formatTransactionForFrontend($transaction, $user),
         ]);
     }
 
@@ -834,7 +839,7 @@ class TransactionController extends Controller
             'seller',
             'shippingCompany',
             'shippingPackageSize',
-            'deliveryDetails.shippingCompany'
+            'deliveryDetails.shippingCompany',
         ])->where('reference_code', $referenceCode)->firstOrFail();
 
         // Check if user is part of this transaction
@@ -857,7 +862,7 @@ class TransactionController extends Controller
             'name' => $user->name,
             'username' => '@' . $user->username,
             'avatar' => $user->avatar,
-            'verified' => $user->verified
+            'verified' => $user->verified,
         ];
 
         // Prepare form data based on the original transaction
@@ -877,7 +882,7 @@ class TransactionController extends Controller
             'shippingPayer' => $transaction->shipping_cost_on ?? 'buyer',
             'timeToPost' => $transaction->shipping_time ? $this->formatTimeFromHours($transaction->shipping_time) : '2h',
             'timeToConfirm' => $transaction->offer_deadline ? $this->formatTimeFromHours($transaction->offer_deadline) : null,
-            'paymentDeadline' => $transaction->payment_deadline ? $transaction->payment_deadline->format('Y-m-d H:i:s') : null
+            'paymentDeadline' => $transaction->payment_deadline ? $transaction->payment_deadline->format('Y-m-d H:i:s') : null,
         ];
 
         // Add other party info if it's not a public transaction
@@ -889,7 +894,7 @@ class TransactionController extends Controller
                     'name' => $otherParty->name(),
                     'username' => '@' . $otherParty->username,
                     'avatar' => $otherParty->avatar,
-                    'verified' => $otherParty->verified
+                    'verified' => $otherParty->verified,
                 ];
             }
         }
@@ -934,7 +939,7 @@ class TransactionController extends Controller
             'user' => $userData,
             'form_data' => $formData,
             'isReplicating' => true,
-            'originalTransaction' => $transaction->reference_code
+            'originalTransaction' => $transaction->reference_code,
         ]);
     }
 
@@ -946,14 +951,14 @@ class TransactionController extends Controller
             'buyer',
             'seller',
             'shippingCompany',
-            'deliveryDetails'
+            'deliveryDetails',
         ])->where('reference_code', $referenceCode)->firstOrFail();
 
         // Check if user is part of this transaction
         if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
             return response()->json([
                 'success' => false,
-                'message' => $this->getMessage(Auth::user(), 'unauthorizedAccessToTransaction')
+                'message' => $this->getMessage(Auth::user(), 'unauthorizedAccessToTransaction'),
             ], 403);
         }
 
@@ -961,11 +966,11 @@ class TransactionController extends Controller
         if (!in_array($transaction->status, [
             TransactionStatus::PENDING->value,        // 0
             TransactionStatus::WAITING_CONFIRMATION->value,  // 1
-            TransactionStatus::ACCEPTED->value        // 2
+            TransactionStatus::ACCEPTED->value,        // 2
         ])) {
             return response()->json([
                 'success' => false,
-                'message' => $this->getMessage(Auth::user(), 'transactionNotEditable')
+                'message' => $this->getMessage(Auth::user(), 'transactionNotEditable'),
             ], 400);
         }
 
@@ -973,7 +978,7 @@ class TransactionController extends Controller
             \Log::info('Starting transaction update', [
                 'transaction_reference_code' => $referenceCode,
                 'user_id' => $user->id,
-                'request_data' => $request->all()
+                'request_data' => $request->all(),
             ]);
 
             DB::beginTransaction();
@@ -1015,58 +1020,58 @@ class TransactionController extends Controller
                     $transaction->seller_id = $partiesData['seller']['id'];
                 }
                 if (isset($partiesData['isPublic'])) {
-                $transaction->type = $partiesData['isPublic'] ? 'public' : 'private';
+                    $transaction->type = $partiesData['isPublic'] ? 'public' : 'private';
                 }
             }
 
             // Update delivery details
-                if ($deliveryData) {
+            if ($deliveryData) {
                 // Update or create delivery details
-                $deliveryDetails = $transaction->deliveryDetails ?? new \App\Models\TransactionDeliveryDetails();
+                $deliveryDetails = $transaction->deliveryDetails ?? new \App\Models\TransactionDeliveryDetails;
 
-                    // Handle address data - it might be a string or an object
-                    $addressData = $deliveryData['address'] ?? null;
-                    if ($addressData) {
-                        if (is_string($addressData)) {
-                            // If it's a string, try to parse it or use it as street_line
-                            $deliveryDetails->street_line = $addressData;
-                            // Set default values for required fields if not provided
-                            if (!$deliveryDetails->recipient_name) {
-                                $deliveryDetails->recipient_name = 'Recipient';
-                            }
-                            if (!$deliveryDetails->recipient_phone) {
-                                $deliveryDetails->recipient_phone = 'N/A';
-                            }
-                            if (!$deliveryDetails->city) {
-                                $deliveryDetails->city = 'City';
-                            }
-                            if (!$deliveryDetails->country) {
-                                $deliveryDetails->country = 'Country';
-                            }
-                        } elseif (is_array($addressData)) {
-                            // If it's an object/array, extract individual fields
-                            $deliveryDetails->recipient_name = $addressData['recipient_name'] ?? $deliveryDetails->recipient_name ?? 'Recipient';
-                            $deliveryDetails->recipient_phone = $addressData['recipient_phone'] ?? $deliveryDetails->recipient_phone ?? 'N/A';
-                            $deliveryDetails->address_title = $addressData['address_title'] ?? $deliveryDetails->address_title;
-                            $deliveryDetails->street_line = $addressData['street_line'] ?? $addressData['address'] ?? $deliveryDetails->street_line ?? 'Street';
-                            $deliveryDetails->city = $addressData['city'] ?? $deliveryDetails->city ?? 'City';
-                            $deliveryDetails->state = $addressData['state'] ?? $deliveryDetails->state;
-                            $deliveryDetails->zip_code = $addressData['zip_code'] ?? $deliveryDetails->zip_code;
-                            $deliveryDetails->country = $addressData['country'] ?? $deliveryDetails->country ?? 'Country';
+                // Handle address data - it might be a string or an object
+                $addressData = $deliveryData['address'] ?? null;
+                if ($addressData) {
+                    if (is_string($addressData)) {
+                        // If it's a string, try to parse it or use it as street_line
+                        $deliveryDetails->street_line = $addressData;
+                        // Set default values for required fields if not provided
+                        if (!$deliveryDetails->recipient_name) {
+                            $deliveryDetails->recipient_name = 'Recipient';
                         }
+                        if (!$deliveryDetails->recipient_phone) {
+                            $deliveryDetails->recipient_phone = 'N/A';
+                        }
+                        if (!$deliveryDetails->city) {
+                            $deliveryDetails->city = 'City';
+                        }
+                        if (!$deliveryDetails->country) {
+                            $deliveryDetails->country = 'Country';
+                        }
+                    } elseif (is_array($addressData)) {
+                        // If it's an object/array, extract individual fields
+                        $deliveryDetails->recipient_name = $addressData['recipient_name'] ?? $deliveryDetails->recipient_name ?? 'Recipient';
+                        $deliveryDetails->recipient_phone = $addressData['recipient_phone'] ?? $deliveryDetails->recipient_phone ?? 'N/A';
+                        $deliveryDetails->address_title = $addressData['address_title'] ?? $deliveryDetails->address_title;
+                        $deliveryDetails->street_line = $addressData['street_line'] ?? $addressData['address'] ?? $deliveryDetails->street_line ?? 'Street';
+                        $deliveryDetails->city = $addressData['city'] ?? $deliveryDetails->city ?? 'City';
+                        $deliveryDetails->state = $addressData['state'] ?? $deliveryDetails->state;
+                        $deliveryDetails->zip_code = $addressData['zip_code'] ?? $deliveryDetails->zip_code;
+                        $deliveryDetails->country = $addressData['country'] ?? $deliveryDetails->country ?? 'Country';
                     }
+                }
 
-                    $deliveryDetails->shipping_cost_on = $deliveryData['shipping']['payer'] ?? $deliveryDetails->shipping_cost_on ?? 'buyer';
-                    $deliveryDetails->shipping_time_hours = isset($deliveryData['shipping']['timeToPost']) ? intval($deliveryData['shipping']['timeToPost']) : $deliveryDetails->shipping_time_hours ?? 2;
+                $deliveryDetails->shipping_cost_on = $deliveryData['shipping']['payer'] ?? $deliveryDetails->shipping_cost_on ?? 'buyer';
+                $deliveryDetails->shipping_time_hours = isset($deliveryData['shipping']['timeToPost']) ? intval($deliveryData['shipping']['timeToPost']) : $deliveryDetails->shipping_time_hours ?? 2;
 
-                    if (isset($deliveryData['shipping']['provider']) && $deliveryData['shipping']['provider']) {
+                if (isset($deliveryData['shipping']['provider']) && $deliveryData['shipping']['provider']) {
                     $deliveryDetails->shipping_company_id = $deliveryData['shipping']['provider']['id'];
-                    } else {
-                        // Set a default shipping company if none is provided
-                        $defaultShippingCompany = \App\Models\ShippingCompany::first();
-                        if ($defaultShippingCompany) {
-                            $deliveryDetails->shipping_company_id = $defaultShippingCompany->id;
-                        }
+                } else {
+                    // Set a default shipping company if none is provided
+                    $defaultShippingCompany = \App\Models\ShippingCompany::first();
+                    if ($defaultShippingCompany) {
+                        $deliveryDetails->shipping_company_id = $defaultShippingCompany->id;
+                    }
                 }
 
                 if (!$transaction->deliveryDetails) {
@@ -1104,7 +1109,7 @@ class TransactionController extends Controller
 
                     $transaction->product->description = $newDescription;
                     $transaction->product->save();
-                } else if (isset($deliveryData['description'])) {
+                } elseif (isset($deliveryData['description'])) {
                     // Update description without files
                     $currentDescription = $transaction->product->description ?? '';
                     $filesMatch = preg_match('/Files: (\[.*\])/', $currentDescription, $matches);
@@ -1140,14 +1145,14 @@ class TransactionController extends Controller
 
             \Log::info('Transaction updated successfully', [
                 'transaction_reference_code' => $referenceCode,
-                'new_status' => $transaction->status
+                'new_status' => $transaction->status,
             ]);
 
             DB::commit();
 
             return response()->json([
                 'success' => true,
-                'message' => $this->getMessage(Auth::user(), 'transactionUpdatedSuccessfully')
+                'message' => $this->getMessage(Auth::user(), 'transactionUpdatedSuccessfully'),
             ]);
         } catch (\Exception $e) {
             DB::rollBack();
@@ -1155,7 +1160,7 @@ class TransactionController extends Controller
                 'transaction_reference_code' => $referenceCode,
                 'user_id' => $user->id,
                 'request_data' => $request->all(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
 
             // Provide more specific error messages
@@ -1186,7 +1191,7 @@ class TransactionController extends Controller
             'shipping',
             'deliveryDetails.shippingCompany',
             'parcelMachine',
-            'buyerCountry'
+            'buyerCountry',
         ])->where('reference_code', $referenceCode)->firstOrFail();
 
         // Check if user is part of this transaction
@@ -1237,7 +1242,7 @@ class TransactionController extends Controller
             $transaction = \App\Models\Transaction::with([
                 'product',
                 'shippingCompany',
-                'seller'
+                'seller',
             ])->where('reference_code', $referenceCode)->firstOrFail();
 
             // Validate request
@@ -1250,7 +1255,7 @@ class TransactionController extends Controller
             if ($transaction->buyer_id !== $user->id) {
                 return response()->json([
                     'success' => false,
-                    'message' => $this->getMessage(Auth::user(), 'onlyBuyerCanMakePayment')
+                    'message' => $this->getMessage(Auth::user(), 'onlyBuyerCanMakePayment'),
                 ], 403);
             }
 
@@ -1258,7 +1263,7 @@ class TransactionController extends Controller
             if ($transaction->status !== \App\TransactionStatus::ACCEPTED->value) {
                 return response()->json([
                     'success' => false,
-                    'message' => $this->getMessage(Auth::user(), 'transactionNotPayable')
+                    'message' => $this->getMessage(Auth::user(), 'transactionNotPayable'),
                 ], 400);
             }
 
@@ -1269,7 +1274,7 @@ class TransactionController extends Controller
             if (abs($validated['amount'] - $expectedAmount) > 0.01) { // Allow for small rounding differences
                 return response()->json([
                     'success' => false,
-                    'message' => $this->getMessage(Auth::user(), 'paymentAmountMismatch')
+                    'message' => $this->getMessage(Auth::user(), 'paymentAmountMismatch'),
                 ], 400);
             }
 
@@ -1281,7 +1286,7 @@ class TransactionController extends Controller
                     if ($walletBalance < $expectedAmount) {
                         return response()->json([
                             'success' => false,
-                            'message' => $this->getMessage(Auth::user(), 'insufficientWalletBalance')
+                            'message' => $this->getMessage(Auth::user(), 'insufficientWalletBalance'),
                         ], 400);
                     }
 
@@ -1308,9 +1313,9 @@ class TransactionController extends Controller
                         'metadata' => [
                             'payment_breakdown' => $paymentBreakdown,
                             'payment_method' => 'wallet',
-                            'commission_deducted' => $commission
+                            'commission_deducted' => $commission,
                         ],
-                        'processed_at' => now()
+                        'processed_at' => now(),
                     ]);
 
                     // Generate transaction receipt
@@ -1328,8 +1333,8 @@ class TransactionController extends Controller
                             'buyer_name' => $user->name(),
                             'seller_name' => $transaction->seller->name(),
                             'product_title' => $transaction->product->title,
-                            'commission_deducted' => $commission
-                        ]
+                            'commission_deducted' => $commission,
+                        ],
                     ]);
 
                     // Send receipt email to buyer
@@ -1339,7 +1344,7 @@ class TransactionController extends Controller
                         \Log::error('Failed to send transaction receipt email', [
                             'user_id' => $user->id,
                             'receipt_number' => $receipt->receipt_number,
-                            'error' => $e->getMessage()
+                            'error' => $e->getMessage(),
                         ]);
                     }
 
@@ -1355,7 +1360,7 @@ class TransactionController extends Controller
                         \Log::error('Failed to send seller payment notification email', [
                             'seller_id' => $transaction->seller->id,
                             'transaction_id' => $transaction->id,
-                            'error' => $e->getMessage()
+                            'error' => $e->getMessage(),
                         ]);
                     }
 
@@ -1405,8 +1410,8 @@ class TransactionController extends Controller
                             'metadata' => [
                                 'payment_breakdown' => $paymentBreakdown,
                                 'discount_code_details' => $discountCode,
-                                'transaction_reference' => $transaction->reference_code
-                            ]
+                                'transaction_reference' => $transaction->reference_code,
+                            ],
                         ]);
 
                         // Increment usage count for count-based discount codes
@@ -1428,7 +1433,7 @@ class TransactionController extends Controller
                         'message' => $this->getMessage(Auth::user(), 'paymentProcessedSuccessfully'),
                         'transaction' => $this->formatTransactionForFrontend($transaction, $user),
                         'receiptNumber' => $receipt->receipt_number,
-                        'email' => $user->email
+                        'email' => $user->email,
                     ]);
                 });
             }
@@ -1444,14 +1449,14 @@ class TransactionController extends Controller
                     $fee = $financialSettings ? $financialSettings->online_banking_fee_after : 1.00;
                     $totalAmountWithFee = $expectedAmount + $fee;
 
-                    $everyPayService = new EveryPayService();
+                    $everyPayService = new EveryPayService;
                     $callbackUrl = route('transaction.payment.everypay.callback');
                     $result = $everyPayService->initiateOneOffPayment($totalAmountWithFee, $callbackUrl);
 
                     if (!$result['success']) {
                         return response()->json([
                             'success' => false,
-                            'message' => $result['error'] ?? 'Failed to initiate payment'
+                            'message' => $result['error'] ?? 'Failed to initiate payment',
                         ], 400);
                     }
 
@@ -1466,30 +1471,32 @@ class TransactionController extends Controller
                         'payment_type' => 'transaction_payment',
                         'payment_state' => $result['data']['payment_state'],
                         'payment_data' => $result['data'],
-                        'payment_created_at' => $result['data']['payment_created_at']
+                        'payment_created_at' => $result['data']['payment_created_at'],
                     ]);
 
                     return response()->json([
                         'success' => true,
                         'message' => $this->getMessage(Auth::user(), 'paymentInitiatedSuccessfully'),
                         'payment_reference' => $result['data']['payment_reference'],
-                        'redirect_url' => $result['redirect_url']
+                        'redirect_url' => $result['redirect_url'],
                     ]);
 
                 } catch (\Exception $e) {
                     Log::error('Transaction EveryPay payment initiation failed: ' . $e->getMessage());
+
                     return response()->json([
                         'success' => false,
-                        'message' => $this->getMessage(Auth::user(), 'failedToInitiatePayment')
+                        'message' => $this->getMessage(Auth::user(), 'failedToInitiatePayment'),
                     ], 500);
                 }
             }
 
         } catch (\Exception $e) {
             Log::error('Payment processing failed: ' . $e->getMessage());
+
             return response()->json([
                 'success' => false,
-                'message' => $this->getMessage(Auth::user(), 'errorProcessingPayment')
+                'message' => $this->getMessage(Auth::user(), 'errorProcessingPayment'),
             ], 500);
         }
     }
@@ -1502,19 +1509,19 @@ class TransactionController extends Controller
                 'product',
                 'buyer',
                 'seller',
-                'shippingCompany'
+                'shippingCompany',
             ])->where('reference_code', $referenceCode)->firstOrFail();
 
             // Validate request
             $validated = $request->validate([
-                'payment_method' => 'required|string|in:invoice'
+                'payment_method' => 'required|string|in:invoice',
             ]);
 
             // Check if user is the buyer (only buyer can pay)
             if ($transaction->buyer_id !== $user->id) {
                 return response()->json([
                     'success' => false,
-                    'message' => $this->getMessage(Auth::user(), 'onlyBuyerCanCreateInvoice')
+                    'message' => $this->getMessage(Auth::user(), 'onlyBuyerCanCreateInvoice'),
                 ], 403);
             }
 
@@ -1522,7 +1529,7 @@ class TransactionController extends Controller
             if ($transaction->status !== \App\TransactionStatus::ACCEPTED->value) {
                 return response()->json([
                     'success' => false,
-                    'message' => $this->getMessage(Auth::user(), 'transactionNotPayable')
+                    'message' => $this->getMessage(Auth::user(), 'transactionNotPayable'),
                 ], 400);
             }
 
@@ -1557,8 +1564,8 @@ class TransactionController extends Controller
                     'created_via' => 'payment_modal',
                     'base_amount' => $baseAmount,
                     'fee' => $fee,
-                    'total_amount' => $totalAmount
-                ]
+                    'total_amount' => $totalAmount,
+                ],
             ]);
 
             // Send email to buyer with PDF attachment
@@ -1570,7 +1577,7 @@ class TransactionController extends Controller
                 \Log::error('Failed to send transaction invoice email', [
                     'user_id' => $user->id,
                     'invoice_number' => $invoice->invoice_number,
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ]);
             }
 
@@ -1589,21 +1596,22 @@ class TransactionController extends Controller
                     'amount' => $totalAmount,
                     'method' => 'invoice',
                     'invoiceNumber' => $invoice->invoice_number,
-                    'email' => $user->email
-                ])
+                    'email' => $user->email,
+                ]),
             ]);
 
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json([
                 'success' => false,
                 'message' => $this->getMessage(Auth::user(), 'validationFailed'),
-                'errors' => $e->errors()
+                'errors' => $e->errors(),
             ], 422);
         } catch (\Exception $e) {
             Log::error('Transaction invoice creation failed: ' . $e->getMessage());
+
             return response()->json([
                 'success' => false,
-                'message' => $this->getMessage(Auth::user(), 'failedToCreateInvoice')
+                'message' => $this->getMessage(Auth::user(), 'failedToCreateInvoice'),
             ], 500);
         }
     }
@@ -1615,14 +1623,14 @@ class TransactionController extends Controller
             $validated = $request->validate([
                 'transactionId' => 'required|exists:transactions,id',
                 'amount' => 'required|numeric',
-                'method' => 'required|string'
+                'method' => 'required|string',
             ]);
         } else {
             // For GET requests, get parameters from query string
             $validated = [
                 'transactionId' => $request->get('transactionId'),
                 'amount' => $request->get('amount'),
-                'method' => $request->get('method')
+                'method' => $request->get('method'),
             ];
 
             // Validate manually for GET requests
@@ -1645,7 +1653,7 @@ class TransactionController extends Controller
         $transaction = \App\Models\Transaction::with([
             'product.category',
             'buyer',
-            'seller'
+            'seller',
         ])->findOrFail($validated['transactionId']);
 
         // Verify user has access to this transaction
@@ -1666,11 +1674,11 @@ class TransactionController extends Controller
 
         return Inertia::render('Transaction/PaymentSuccess', [
             'transaction' => $this->formatTransactionForFrontend($transaction, $user),
-            'paymentAmount' => (float) $validated['amount'],
+            'paymentAmount' => (float)$validated['amount'],
             'paymentMethod' => $validated['method'],
             'receiptNumber' => $request->get('receiptNumber'),
             'invoiceNumber' => $request->get('invoiceNumber') ?? $invoiceNumber,
-            'email' => $request->get('email')
+            'email' => $request->get('email'),
         ]);
     }
 
@@ -1686,7 +1694,7 @@ class TransactionController extends Controller
         return Inertia::render('Transaction/TransactionSuccess', [
             'referenceCode' => $referenceCode,
             'buyerName' => $request->buyerName,
-            'timeToConfirm' => $timeInMinutes
+            'timeToConfirm' => $timeInMinutes,
         ]);
     }
 
@@ -1706,14 +1714,14 @@ class TransactionController extends Controller
                 $invoice->update([
                     'metadata' => array_merge($invoice->metadata ?? [], [
                         'cancelled_at' => now()->toISOString(),
-                        'cancelled_reason' => 'New payment method selected'
-                    ])
+                        'cancelled_reason' => 'New payment method selected',
+                    ]),
                 ]);
 
                 \Log::info('Cancelled pending invoice', [
                     'invoice_number' => $invoice->invoice_number,
                     'transaction_id' => $transactionId,
-                    'user_id' => $userId
+                    'user_id' => $userId,
                 ]);
             }
 
@@ -1722,8 +1730,9 @@ class TransactionController extends Controller
             \Log::error('Failed to cancel pending invoices', [
                 'transaction_id' => $transactionId,
                 'user_id' => $userId,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
+
             return 0;
         }
     }
@@ -1734,11 +1743,11 @@ class TransactionController extends Controller
     private function convertTimeToMinutes($timeString)
     {
         if (str_contains($timeString, 'h')) {
-            return (int) str_replace('h', '', $timeString) * 60;
+            return (int)str_replace('h', '', $timeString) * 60;
         } elseif (str_contains($timeString, 'd')) {
-            return (int) str_replace('d', '', $timeString) * 24 * 60;
+            return (int)str_replace('d', '', $timeString) * 24 * 60;
         } elseif (str_contains($timeString, 'm')) {
-            return (int) str_replace('m', '', $timeString);
+            return (int)str_replace('m', '', $timeString);
         }
 
         return 60; // Default to 60 minutes
@@ -1749,17 +1758,24 @@ class TransactionController extends Controller
      */
     private function calculateTimeLeft($deadline)
     {
-        if (!$deadline) return '0h';
+        if (!$deadline) {
+            return '0h';
+        }
 
         $now = now();
         $diffInHours = $now->diffInHours($deadline, false);
 
-        if ($diffInHours <= 0) return '0h';
+        if ($diffInHours <= 0) {
+            return '0h';
+        }
 
         // If less than 1 hour, show in minutes
         if ($diffInHours < 1) {
             $diffInMinutes = $now->diffInMinutes($deadline, false);
-            if ($diffInMinutes <= 0) return '0m';
+            if ($diffInMinutes <= 0) {
+                return '0m';
+            }
+
             return $diffInMinutes . 'm';
         }
 
@@ -1771,6 +1787,7 @@ class TransactionController extends Controller
             if ($minutes > 0) {
                 return $hours . 'h ' . $minutes . 'm';
             }
+
             return $hours . 'h';
         }
 
@@ -1790,11 +1807,14 @@ class TransactionController extends Controller
      */
     private function formatTimeFromHours($hours)
     {
-        if (!$hours) return '0h';
+        if (!$hours) {
+            return '0h';
+        }
 
         // If less than 1 hour, show in minutes
         if ($hours < 1) {
             $minutes = intval($hours * 60);
+
             return $minutes . 'm';
         }
 
@@ -1806,6 +1826,7 @@ class TransactionController extends Controller
             if ($minutes > 0) {
                 return $wholeHours . 'h ' . $minutes . 'm';
             }
+
             return $wholeHours . 'h';
         }
 
@@ -1835,15 +1856,16 @@ class TransactionController extends Controller
             // Check if user is part of this transaction or can join a public transaction
             $isPartOfTransaction = ($transaction->buyer_id === $user->id || $transaction->seller_id === $user->id);
             $canJoinPublicTransaction = ($transaction->type === 'public' &&
-                                       ($transaction->buyer_id === null || $transaction->seller_id === null) &&
-                                       !$isPartOfTransaction);
+                ($transaction->buyer_id === null || $transaction->seller_id === null) &&
+                !$isPartOfTransaction);
 
             if (!$isPartOfTransaction && !$canJoinPublicTransaction) {
                 if ($request->expectsJson()) {
                     return $this->jsonMessage(Auth::user(), 'notAuthorizedToConfirm', [], 403, false);
                 }
+
                 return back()->withErrors([
-                    'general' => $this->getMessage(Auth::user(), 'notAuthorizedToConfirm')
+                    'general' => $this->getMessage(Auth::user(), 'notAuthorizedToConfirm'),
                 ]);
             }
 
@@ -1877,29 +1899,30 @@ class TransactionController extends Controller
             if ($currentOpenCount >= $maxTransactions) {
                 // Check if this specific transaction is already in their open transactions
                 $isCurrentTransactionOpen = $user->buyerTransactions()
-                    ->where('id', $transaction->id)
-                    ->whereIn('status', [
-                        \App\TransactionStatus::PENDING->value,
-                        \App\TransactionStatus::WAITING_CONFIRMATION->value,
-                        \App\TransactionStatus::ACCEPTED->value,
-                    ])
-                    ->exists() ||
+                        ->where('id', $transaction->id)
+                        ->whereIn('status', [
+                            \App\TransactionStatus::PENDING->value,
+                            \App\TransactionStatus::WAITING_CONFIRMATION->value,
+                            \App\TransactionStatus::ACCEPTED->value,
+                        ])
+                        ->exists() ||
                     $user->sellerTransactions()
-                    ->where('id', $transaction->id)
-                    ->whereIn('status', [
-                        \App\TransactionStatus::PENDING->value,
-                        \App\TransactionStatus::WAITING_CONFIRMATION->value,
-                        \App\TransactionStatus::ACCEPTED->value,
-                    ])
-                    ->exists();
+                        ->where('id', $transaction->id)
+                        ->whereIn('status', [
+                            \App\TransactionStatus::PENDING->value,
+                            \App\TransactionStatus::WAITING_CONFIRMATION->value,
+                            \App\TransactionStatus::ACCEPTED->value,
+                        ])
+                        ->exists();
 
                 // If this transaction is not in their open transactions, they can't confirm it
                 if (!$isCurrentTransactionOpen) {
                     if ($request->expectsJson()) {
                         return $this->jsonMessage(Auth::user(), 'maxTransactionsReached', ['maxTransactions' => $maxTransactions], 403, false);
                     }
+
                     return back()->withErrors([
-                        'general' => $this->getMessage(Auth::user(), 'maxTransactionsReached', ['maxTransactions' => $maxTransactions])
+                        'general' => $this->getMessage(Auth::user(), 'maxTransactionsReached', ['maxTransactions' => $maxTransactions]),
                     ]);
                 }
                 // If this transaction is already in their open transactions, they can confirm it
@@ -1916,8 +1939,9 @@ class TransactionController extends Controller
                     if ($request->expectsJson()) {
                         return $this->jsonMessage(Auth::user(), 'notEligibleToJoinTransactions', [], 403, false);
                     }
+
                     return back()->withErrors([
-                        'general' => $this->getMessage(Auth::user(), 'notEligibleToJoinTransactions')
+                        'general' => $this->getMessage(Auth::user(), 'notEligibleToJoinTransactions'),
                     ]);
                 }
             } catch (\Exception $e) {
@@ -1925,8 +1949,9 @@ class TransactionController extends Controller
                 if ($request->expectsJson()) {
                     return $this->jsonMessage(Auth::user(), 'unableToVerifyEligibility', [], 500, false);
                 }
+
                 return back()->withErrors([
-                    'general' => $this->getMessage(Auth::user(), 'unableToVerifyEligibility')
+                    'general' => $this->getMessage(Auth::user(), 'unableToVerifyEligibility'),
                 ]);
             }
 
@@ -1939,7 +1964,7 @@ class TransactionController extends Controller
                     $transaction->load('product');
                 }
 
-                $transactionAmount = (float) ($transaction->product->price ?? 0);
+                $transactionAmount = (float)($transaction->product->price ?? 0);
                 Log::info('Transaction amount: ' . $transactionAmount);
                 Log::info('Calling canJoinTransactionWithAmount...');
                 if (!$user->canJoinTransactionWithAmount($transactionAmount)) {
@@ -1949,8 +1974,9 @@ class TransactionController extends Controller
                     if ($request->expectsJson()) {
                         return $this->jsonMessage(Auth::user(), 'transactionAmountExceedsLimit', ['maxAmount' => $maxAmount], 403, false);
                     }
+
                     return back()->withErrors([
-                        'general' => $this->getMessage(Auth::user(), 'transactionAmountExceedsLimit', ['maxAmount' => $maxAmount])
+                        'general' => $this->getMessage(Auth::user(), 'transactionAmountExceedsLimit', ['maxAmount' => $maxAmount]),
                     ]);
                 }
                 Log::info('Transaction amount check passed');
@@ -1960,12 +1986,11 @@ class TransactionController extends Controller
                 if ($request->expectsJson()) {
                     return $this->jsonMessage(Auth::user(), 'unableToVerifyAmountLimits', [], 500, false);
                 }
+
                 return back()->withErrors([
-                    'general' => $this->getMessage(Auth::user(), 'unableToVerifyAmountLimits')
+                    'general' => $this->getMessage(Auth::user(), 'unableToVerifyAmountLimits'),
                 ]);
             }
-
-
 
             // Check if transaction is in the right status
             Log::info('Transaction status check - Status: ' . $transaction->status . ', Expected: ' . \App\TransactionStatus::WAITING_CONFIRMATION->value . ' or ' . \App\TransactionStatus::PENDING->value . ' for public transactions');
@@ -1980,8 +2005,9 @@ class TransactionController extends Controller
                 if ($request->expectsJson()) {
                     return $this->jsonMessage(Auth::user(), 'transactionNotConfirmable', [], 400, false);
                 }
+
                 return back()->withErrors([
-                    'general' => $this->getMessage(Auth::user(), 'transactionNotConfirmable')
+                    'general' => $this->getMessage(Auth::user(), 'transactionNotConfirmable'),
                 ]);
             }
 
@@ -1991,8 +2017,9 @@ class TransactionController extends Controller
                 if ($request->expectsJson()) {
                     return $this->jsonMessage(Auth::user(), 'alreadyConfirmedTransaction', [], 400, false);
                 }
+
                 return back()->withErrors([
-                    'general' => $this->getMessage(Auth::user(), 'alreadyConfirmedTransaction')
+                    'general' => $this->getMessage(Auth::user(), 'alreadyConfirmedTransaction'),
                 ]);
             }
 
@@ -2005,8 +2032,9 @@ class TransactionController extends Controller
                     if ($request->expectsJson()) {
                         return $this->jsonMessage(Auth::user(), 'confirmationDeadlinePassed', [], 400, false);
                     }
+
                     return back()->withErrors([
-                        'general' => $this->getMessage(Auth::user(), 'confirmationDeadlinePassed')
+                        'general' => $this->getMessage(Auth::user(), 'confirmationDeadlinePassed'),
                     ]);
                 }
             } catch (\Exception $e) {
@@ -2014,8 +2042,9 @@ class TransactionController extends Controller
                 if ($request->expectsJson()) {
                     return $this->jsonMessage(Auth::user(), 'errorCheckingDeadline', [], 500, false);
                 }
+
                 return back()->withErrors([
-                    'general' => $this->getMessage(Auth::user(), 'errorCheckingDeadline')
+                    'general' => $this->getMessage(Auth::user(), 'errorCheckingDeadline'),
                 ]);
             }
 
@@ -2044,7 +2073,7 @@ class TransactionController extends Controller
                     ];
 
                     // Update or create delivery details
-                    $deliveryDetails = $transaction->deliveryDetails ?? new \App\Models\TransactionDeliveryDetails();
+                    $deliveryDetails = $transaction->deliveryDetails ?? new \App\Models\TransactionDeliveryDetails;
                     $deliveryDetails->transaction_id = $transaction->id;
                     $deliveryDetails->fill($addressData);
                     $deliveryDetails->save();
@@ -2055,7 +2084,7 @@ class TransactionController extends Controller
                         $deliveryAddress['city'] ?? '',
                         $deliveryAddress['state'] ?? '',
                         $deliveryAddress['zip'] ?? '',
-                        $deliveryAddress['country'] ?? ''
+                        $deliveryAddress['country'] ?? '',
                     ]));
                     $transaction->delivery_address = $formattedAddress;
 
@@ -2118,13 +2147,14 @@ class TransactionController extends Controller
                     'user_id' => $user->id,
                     'user_role' => $transaction->buyer_id === $user->id ? 'buyer' : 'seller',
                     'buyer_confirmed' => $transaction->buyer_confirmed_at ? 'yes' : 'no',
-                    'seller_confirmed' => $transaction->seller_confirmed_at ? 'yes' : 'no'
+                    'seller_confirmed' => $transaction->seller_confirmed_at ? 'yes' : 'no',
                 ]);
             }
 
             if ($request->expectsJson()) {
                 return $this->jsonMessage(Auth::user(), 'transactionConfirmedSuccessfully');
             }
+
             return back()->with('success', $this->getMessage(Auth::user(), 'transactionConfirmedSuccessfully'));
 
         } catch (\Exception $e) {
@@ -2133,8 +2163,9 @@ class TransactionController extends Controller
             if ($request->expectsJson()) {
                 return $this->jsonMessage(Auth::user(), 'errorConfirmingTransaction', [], 500, false);
             }
+
             return back()->withErrors([
-                'general' => $this->getMessage(Auth::user(), 'errorConfirmingTransaction')
+                'general' => $this->getMessage(Auth::user(), 'errorConfirmingTransaction'),
             ]);
         }
     }
@@ -2153,8 +2184,9 @@ class TransactionController extends Controller
                 if ($request->expectsJson()) {
                     return $this->jsonMessage(Auth::user(), 'onlyCreatorCanClose', [], 403, false);
                 }
+
                 return back()->withErrors([
-                    'general' => $this->getMessage(Auth::user(), 'onlyCreatorCanClose')
+                    'general' => $this->getMessage(Auth::user(), 'onlyCreatorCanClose'),
                 ]);
             }
 
@@ -2168,8 +2200,9 @@ class TransactionController extends Controller
                 if ($request->expectsJson()) {
                     return $this->jsonMessage(Auth::user(), 'transactionCannotBeClosed', [], 400, false);
                 }
+
                 return back()->withErrors([
-                    'general' => $this->getMessage(Auth::user(), 'transactionCannotBeClosed')
+                    'general' => $this->getMessage(Auth::user(), 'transactionCannotBeClosed'),
                 ]);
             }
 
@@ -2190,8 +2223,9 @@ class TransactionController extends Controller
             if ($request->expectsJson()) {
                 return $this->jsonMessage(Auth::user(), 'errorClosingTransaction', [], 500, false);
             }
+
             return back()->withErrors([
-                'general' => $this->getMessage(Auth::user(), 'errorClosingTransaction')
+                'general' => $this->getMessage(Auth::user(), 'errorClosingTransaction'),
             ]);
         }
     }
@@ -2206,13 +2240,13 @@ class TransactionController extends Controller
             $transaction = \App\Models\Transaction::with([
                 'product',
                 'buyer',
-                'seller'
+                'seller',
             ])->where('reference_code', $referenceCode)->firstOrFail();
 
             // Validate request
             $validated = $request->validate([
                 'reason' => 'required|string|max:1000',
-                'description' => 'nullable|string|max:2000'
+                'description' => 'nullable|string|max:2000',
             ]);
 
             // Check if user is part of this transaction
@@ -2220,8 +2254,9 @@ class TransactionController extends Controller
                 if ($request->expectsJson()) {
                     return $this->jsonMessage(Auth::user(), 'notAuthorizedToReport', [], 403, false);
                 }
+
                 return back()->withErrors([
-                    'general' => $this->getMessage(Auth::user(), 'notAuthorizedToReport')
+                    'general' => $this->getMessage(Auth::user(), 'notAuthorizedToReport'),
                 ]);
             }
 
@@ -2246,17 +2281,18 @@ class TransactionController extends Controller
                 if ($request->expectsJson()) {
                     return response()->json([
                         'success' => false,
-                        'message' => $this->getMessage(Auth::user(), 'transactionCannotBeReported')
+                        'message' => $this->getMessage(Auth::user(), 'transactionCannotBeReported'),
                     ], 400);
                 }
+
                 return back()->withErrors([
-                    'general' => $this->getMessage(Auth::user(), 'transactionCannotBeReported')
+                    'general' => $this->getMessage(Auth::user(), 'transactionCannotBeReported'),
                 ]);
             }
 
             // Mark transaction as reported and closed
             $transaction->update([
-                'status' => \App\TransactionStatus::REPORTED->value
+                'status' => \App\TransactionStatus::REPORTED->value,
             ]);
 
             // Record transaction report in history
@@ -2283,8 +2319,8 @@ class TransactionController extends Controller
                     'reported_by' => $user->id,
                     'reported_by_name' => $user->name(),
                     'report_reason' => $validated['reason'],
-                    'report_description' => $validated['description'] ?? ''
-                ]
+                    'report_description' => $validated['description'] ?? '',
+                ],
             ]);
 
             // Send notification to the other party
@@ -2299,8 +2335,8 @@ class TransactionController extends Controller
                         'reference_code' => $transaction->reference_code,
                         'reported_by' => $user->id,
                         'reported_by_name' => $user->name(),
-                        'support_ticket_id' => $supportTicket->id
-                    ]
+                        'support_ticket_id' => $supportTicket->id,
+                    ],
                 ]);
             }
 
@@ -2317,8 +2353,8 @@ class TransactionController extends Controller
                         'reported_by' => $user->id,
                         'reported_by_name' => $user->name(),
                         'support_ticket_id' => $supportTicket->id,
-                        'report_reason' => $validated['reason']
-                    ]
+                        'report_reason' => $validated['reason'],
+                    ],
                 ]);
             }
 
@@ -2327,7 +2363,7 @@ class TransactionController extends Controller
                     'success' => true,
                     'message' => $this->getMessage(Auth::user(), 'transactionReportedSuccessfully'),
                     'transaction' => $this->formatTransactionForFrontend($transaction, $user),
-                    'support_ticket_id' => $supportTicket->id
+                    'support_ticket_id' => $supportTicket->id,
                 ]);
             }
 
@@ -2338,20 +2374,22 @@ class TransactionController extends Controller
                 return response()->json([
                     'success' => false,
                     'message' => $this->getMessage(Auth::user(), 'validationFailed'),
-                    'errors' => $e->errors()
+                    'errors' => $e->errors(),
                 ], 422);
             }
+
             return back()->withErrors($e->errors());
         } catch (\Exception $e) {
             Log::error('Transaction report failed: ' . $e->getMessage());
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => $this->getMessage(Auth::user(), 'errorReportingTransaction')
+                    'message' => $this->getMessage(Auth::user(), 'errorReportingTransaction'),
                 ], 500);
             }
+
             return back()->withErrors([
-                'general' => $this->getMessage(Auth::user(), 'errorReportingTransaction')
+                'general' => $this->getMessage(Auth::user(), 'errorReportingTransaction'),
             ]);
         }
     }
@@ -2370,8 +2408,9 @@ class TransactionController extends Controller
                 if ($request->expectsJson()) {
                     return $this->jsonMessage(Auth::user(), 'notAuthorizedToRefuse', [], 403, false);
                 }
+
                 return back()->withErrors([
-                    'general' => $this->getMessage(Auth::user(), 'notAuthorizedToRefuse')
+                    'general' => $this->getMessage(Auth::user(), 'notAuthorizedToRefuse'),
                 ]);
             }
 
@@ -2380,8 +2419,9 @@ class TransactionController extends Controller
                 if ($request->expectsJson()) {
                     return $this->jsonMessage(Auth::user(), 'transactionNotRefusable', [], 400, false);
                 }
+
                 return back()->withErrors([
-                    'general' => $this->getMessage(Auth::user(), 'transactionNotRefusable')
+                    'general' => $this->getMessage(Auth::user(), 'transactionNotRefusable'),
                 ]);
             }
 
@@ -2390,8 +2430,9 @@ class TransactionController extends Controller
                 if ($request->expectsJson()) {
                     return $this->jsonMessage(Auth::user(), 'cannotRefuseOwnTransaction', [], 400, false);
                 }
+
                 return back()->withErrors([
-                    'general' => $this->getMessage(Auth::user(), 'cannotRefuseOwnTransaction')
+                    'general' => $this->getMessage(Auth::user(), 'cannotRefuseOwnTransaction'),
                 ]);
             }
 
@@ -2411,6 +2452,7 @@ class TransactionController extends Controller
             if ($request->expectsJson()) {
                 return $this->jsonMessage(Auth::user(), 'transactionRefusedSuccessfully');
             }
+
             return back()->with('success', $this->getMessage(Auth::user(), 'transactionRefusedSuccessfully'));
 
         } catch (\Exception $e) {
@@ -2418,8 +2460,9 @@ class TransactionController extends Controller
             if ($request->expectsJson()) {
                 return $this->jsonMessage(Auth::user(), 'errorRefusingTransaction', [], 500, false);
             }
+
             return back()->withErrors([
-                'general' => $this->getMessage(Auth::user(), 'errorRefusingTransaction')
+                'general' => $this->getMessage(Auth::user(), 'errorRefusingTransaction'),
             ]);
         }
     }
@@ -2435,8 +2478,9 @@ class TransactionController extends Controller
                 if ($request->expectsJson()) {
                     return $this->jsonMessage(Auth::user(), 'onlyBuyerCanCancel', [], 403, false);
                 }
+
                 return back()->withErrors([
-                    'general' => $this->getMessage(Auth::user(), 'onlyBuyerCanCancel')
+                    'general' => $this->getMessage(Auth::user(), 'onlyBuyerCanCancel'),
                 ]);
             }
 
@@ -2445,8 +2489,9 @@ class TransactionController extends Controller
                 if ($request->expectsJson()) {
                     return $this->jsonMessage(Auth::user(), 'transactionNotCancellable', [], 400, false);
                 }
+
                 return back()->withErrors([
-                    'general' => $this->getMessage(Auth::user(), 'transactionNotCancellable')
+                    'general' => $this->getMessage(Auth::user(), 'transactionNotCancellable'),
                 ]);
             }
 
@@ -2459,6 +2504,7 @@ class TransactionController extends Controller
             if ($request->expectsJson()) {
                 return $this->jsonMessage(Auth::user(), 'transactionCancelledSuccessfully');
             }
+
             return back()->with('success', $this->getMessage(Auth::user(), 'transactionCancelledSuccessfully'));
 
         } catch (\Exception $e) {
@@ -2466,8 +2512,9 @@ class TransactionController extends Controller
             if ($request->expectsJson()) {
                 return $this->jsonMessage(Auth::user(), 'errorCancellingTransaction', [], 500, false);
             }
+
             return back()->withErrors([
-                'general' => $this->getMessage(Auth::user(), 'errorCancellingTransaction')
+                'general' => $this->getMessage(Auth::user(), 'errorCancellingTransaction'),
             ]);
         }
     }
@@ -2494,6 +2541,9 @@ class TransactionController extends Controller
             'deadlines' => TransactionDeadlineService::getDeadlineStatus($transaction),
             'confirmation_deadline' => $transaction->confirmation_deadline?->format('Y-m-d H:i:s'),
             'payment_deadline' => $transaction->payment_deadline?->format('Y-m-d H:i:s'),
+            'buyer_confirmed_at' => $transaction->buyer_confirmed_at?->format('Y-m-d H:i:s'),
+            'seller_confirmed_at' => $transaction->seller_confirmed_at?->format('Y-m-d H:i:s'),
+            'payment_completed_at' => $transaction->payment_completed_at?->format('Y-m-d H:i:s'),
             'confirmedUsers' => array_filter([
                 $transaction->buyer_confirmed_at ? $transaction->buyer_id : null,
                 $transaction->seller_confirmed_at ? $transaction->seller_id : null,
@@ -2504,7 +2554,7 @@ class TransactionController extends Controller
                 'phone' => $transaction->buyer->phoneVerification?->phone_number ?? 'N/A',
                 'avatar' => $transaction->buyer->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->buyer->id % 10),
                 'verified' => $transaction->buyer->verified ?? false,
-                'isMe' => $transaction->buyer_id === $user->id
+                'isMe' => $transaction->buyer_id === $user->id,
             ] : null,
             'seller' => $transaction->seller ? [
                 'id' => $transaction->seller_id,
@@ -2512,7 +2562,7 @@ class TransactionController extends Controller
                 'phone' => $transaction->seller->phoneVerification?->phone_number ?? 'N/A',
                 'avatar' => $transaction->seller->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->seller->id % 10),
                 'verified' => $transaction->seller->verified ?? false,
-                'isMe' => $transaction->seller_id === $user->id
+                'isMe' => $transaction->seller_id === $user->id,
             ] : null,
             'product' => [
                 'name' => $transaction->product->title,
@@ -2521,7 +2571,7 @@ class TransactionController extends Controller
                 'fullUrl' => $transaction->product->link,
                 'condition' => $transaction->product->condition,
                 'type' => $transaction->product->type,
-                'description' => $transaction->product->description
+                'description' => $transaction->product->description,
             ],
             'service_details' => $transaction->service_details,
             'service_start_date' => $transaction->service_start_date?->format('Y-m-d'),
@@ -2588,7 +2638,8 @@ class TransactionController extends Controller
                 'website' => $transaction->shipping->website,
                 'description' => $transaction->shipping->description,
                 'receipt_path' => $transaction->shipping->receipt_path,
-                'shipped_at' => $transaction->shipping->shipped_at?->format('Y-m-d H:i'),
+                'shipped_at' => $transaction->shipping->shipped_at?->format('Y-m-d H:i:s'),
+                'delivered_at' => $transaction->shipping->delivered_at?->format('Y-m-d H:i:s'),
             ] : null,
             // Add feedbacks with subjects
             'feedbacks' => $transaction->feedbacks->map(function ($feedback) {
@@ -2758,6 +2809,7 @@ class TransactionController extends Controller
             $shortenedPath = strlen($path) > $availableSpace - 3
                 ? substr($path, 0, $availableSpace - 3) . '...'
                 : $path;
+
             return $domain . $shortenedPath;
         }
 
@@ -2775,60 +2827,60 @@ class TransactionController extends Controller
 
         try {
             // Get users that the current user has had transactions with recently
-            $recentTransactionUserIds = \App\Models\Transaction::where(function($query) use ($currentUser) {
+            $recentTransactionUserIds = \App\Models\Transaction::where(function ($query) use ($currentUser) {
                 $query->where('buyer_id', $currentUser->id)
-                      ->orWhere('seller_id', $currentUser->id);
+                    ->orWhere('seller_id', $currentUser->id);
             })
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->map(function($transaction) use ($currentUser) {
-                // Return the other party's user ID
-                return $transaction->buyer_id === $currentUser->id
-                    ? $transaction->seller_id
-                    : $transaction->buyer_id;
-            })
-            ->filter() // Remove null values
-            ->unique()
-            ->take(10) // Get top 10 recent transaction partners
-            ->values();
+                ->orderBy('created_at', 'desc')
+                ->get()
+                ->map(function ($transaction) use ($currentUser) {
+                    // Return the other party's user ID
+                    return $transaction->buyer_id === $currentUser->id
+                        ? $transaction->seller_id
+                        : $transaction->buyer_id;
+                })
+                ->filter() // Remove null values
+                ->unique()
+                ->take(10) // Get top 10 recent transaction partners
+                ->values();
 
             // If there's a search query, search all users
             if ($search && strlen($search) > 0) {
                 $query = User::where('id', '!=', $currentUser->id)
                     ->where('is_admin', false)
-                    ->where(function($q) use ($search) {
+                    ->where(function ($q) use ($search) {
                         $q->where('name', 'like', '%' . $search . '%')
-                          ->orWhere('company_name', 'like', '%' . $search . '%')
-                          ->orWhere('username', 'like', '%' . $search . '%')
-                          ->orWhere('email', 'like', '%' . $search . '%')
-                          ->orWhereHas('phoneVerification', function($phoneQ) use ($search) {
-                              $hasPlus = strpos($search, '+') !== false;
-                              if ($hasPlus) {
-                                  $searchWithoutPlus = str_replace('+', '', $search);
+                            ->orWhere('company_name', 'like', '%' . $search . '%')
+                            ->orWhere('username', 'like', '%' . $search . '%')
+                            ->orWhere('email', 'like', '%' . $search . '%')
+                            ->orWhereHas('phoneVerification', function ($phoneQ) use ($search) {
+                                $hasPlus = strpos($search, '+') !== false;
+                                if ($hasPlus) {
+                                    $searchWithoutPlus = str_replace('+', '', $search);
 
-                                  // Try to extract country code and phone number
-                                  // For formats like +37212345, try to match country codes 1-4 digits
-                                  $matched = false;
-                                  for ($i = 1; $i <= 4 && !$matched; $i++) {
-                                      $possibleCountryCode = substr($searchWithoutPlus, 0, $i);
-                                      $possiblePhoneNumber = substr($searchWithoutPlus, $i);
+                                    // Try to extract country code and phone number
+                                    // For formats like +37212345, try to match country codes 1-4 digits
+                                    $matched = false;
+                                    for ($i = 1; $i <= 4 && !$matched; $i++) {
+                                        $possibleCountryCode = substr($searchWithoutPlus, 0, $i);
+                                        $possiblePhoneNumber = substr($searchWithoutPlus, $i);
 
-                                      if (strlen($possiblePhoneNumber) >= 3) { // Minimum phone number length
-                                          $phoneQ->orWhere(function($subQ) use ($possibleCountryCode, $possiblePhoneNumber) {
-                                              $subQ->where('country_code', $possibleCountryCode)
-                                                   ->where('phone_number', 'like', '%' . $possiblePhoneNumber . '%');
-                                          });
-                                          $matched = true;
-                                      }
-                                  }
+                                        if (strlen($possiblePhoneNumber) >= 3) { // Minimum phone number length
+                                            $phoneQ->orWhere(function ($subQ) use ($possibleCountryCode, $possiblePhoneNumber) {
+                                                $subQ->where('country_code', $possibleCountryCode)
+                                                    ->where('phone_number', 'like', '%' . $possiblePhoneNumber . '%');
+                                            });
+                                            $matched = true;
+                                        }
+                                    }
 
-                                  // Also search for the full number without plus in both fields
-                                  $phoneQ->orWhere('country_code', 'like', '%' . $searchWithoutPlus . '%')
+                                    // Also search for the full number without plus in both fields
+                                    $phoneQ->orWhere('country_code', 'like', '%' . $searchWithoutPlus . '%')
                                         ->orWhere('phone_number', 'like', '%' . $searchWithoutPlus . '%');
-                              } else {
-                                  $phoneQ->where('phone_number', 'like', '%' . $search . '%');
-                              }
-                          });
+                                } else {
+                                    $phoneQ->where('phone_number', 'like', '%' . $search . '%');
+                                }
+                            });
                     });
 
                 $users = $query->limit(10)->get();
@@ -2848,13 +2900,14 @@ class TransactionController extends Controller
                     'name' => $user->name(),
                     'username' => '@' . $user->username,
                     'avatar' => $user->avatar ?? 'https://i.pravatar.cc/150?img=' . ($user->id % 10),
-                    'verified' => $user->verified ?? false
+                    'verified' => $user->verified ?? false,
                 ];
             }
 
             return response()->json($result);
         } catch (\Exception $e) {
             Log::error('Error fetching recent users: ' . $e->getMessage());
+
             return response()->json(['error' => 'Error fetching users'], 500);
         }
     }
@@ -2871,7 +2924,7 @@ class TransactionController extends Controller
         }
 
         return response()->json([
-            'addresses' => $addresses ?? []
+            'addresses' => $addresses ?? [],
         ]);
     }
 
@@ -2880,7 +2933,7 @@ class TransactionController extends Controller
      */
     public function getShippingProviders()
     {
-        $shippingProviders = ShippingCompany::where('is_active', true)->ordered()->with('packageSizes')->get()->map(function($provider) {
+        $shippingProviders = ShippingCompany::where('is_active', true)->ordered()->with('packageSizes')->get()->map(function ($provider) {
             return [
                 'id' => $provider->id,
                 'name' => $provider->name,
@@ -2890,7 +2943,7 @@ class TransactionController extends Controller
                 'email' => $provider->email,
                 'website' => $provider->website,
                 'description' => $provider->description,
-                'package_sizes' => $provider->packageSizes->map(function($size) {
+                'package_sizes' => $provider->packageSizes->map(function ($size) {
                     return [
                         'id' => $size->id,
                         'name' => $size->name,
@@ -2904,7 +2957,7 @@ class TransactionController extends Controller
         });
 
         return response()->json([
-            'shippingProviders' => $shippingProviders
+            'shippingProviders' => $shippingProviders,
         ]);
     }
 
@@ -2918,7 +2971,7 @@ class TransactionController extends Controller
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get()
-            ->map(function($size) {
+            ->map(function ($size) {
                 return [
                     'id' => $size->id,
                     'name' => $size->name,
@@ -2930,7 +2983,7 @@ class TransactionController extends Controller
             });
 
         return response()->json([
-            'packageSizes' => $packageSizes
+            'packageSizes' => $packageSizes,
         ]);
     }
 
@@ -2945,12 +2998,13 @@ class TransactionController extends Controller
                 'product',
                 'buyer',
                 'seller',
-                'shippingCompany'
+                'shippingCompany',
             ])->where('reference_code', $referenceCode)->firstOrFail();
 
             // Check if user is the seller
             if ($transaction->seller_id !== $user->id) {
                 $errorMessage = 'Only the seller can submit shipping details for this transaction.';
+
                 return $request->expectsJson()
                     ? response()->json(['success' => false, 'message' => $errorMessage], 403)
                     : back()->withErrors(['general' => $errorMessage]);
@@ -2959,6 +3013,7 @@ class TransactionController extends Controller
             // Check if transaction is in the right status (waiting for shipping)
             if ($transaction->status !== \App\TransactionStatus::COMPLETED->value) {
                 $errorMessage = 'Transaction is not in a shippable state.';
+
                 return $request->expectsJson()
                     ? response()->json(['success' => false, 'message' => $errorMessage], 400)
                     : back()->withErrors(['general' => $errorMessage]);
@@ -3010,11 +3065,12 @@ class TransactionController extends Controller
                 Log::error('Failed to send shipping notification email', [
                     'buyer_id' => $buyer->id,
                     'transaction_id' => $transaction->id,
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ]);
             }
 
             $successMessage = 'Shipping details submitted successfully.';
+
             return $request->expectsJson()
                 ? response()->json(['success' => true, 'message' => $successMessage, 'transaction' => $transaction])
                 : back()->with('success', $successMessage);
@@ -3026,6 +3082,7 @@ class TransactionController extends Controller
         } catch (\Exception $e) {
             Log::error('Shipping submission failed: ' . $e->getMessage());
             $errorMessage = 'An error occurred while submitting shipping details.';
+
             return $request->expectsJson()
                 ? response()->json(['success' => false, 'message' => $errorMessage], 500)
                 : back()->withErrors(['general' => $errorMessage]);
@@ -3043,12 +3100,13 @@ class TransactionController extends Controller
                 'product',
                 'buyer',
                 'seller',
-                'shipping'
+                'shipping',
             ])->where('reference_code', $referenceCode)->firstOrFail();
 
             // Check if user is the buyer
             if ($transaction->buyer_id !== $user->id) {
                 $errorMessage = 'Only the buyer can confirm delivery for this transaction.';
+
                 return $request->expectsJson()
                     ? response()->json(['success' => false, 'message' => $errorMessage], 403)
                     : back()->withErrors(['general' => $errorMessage]);
@@ -3057,6 +3115,7 @@ class TransactionController extends Controller
             // Check if transaction is in the right status (shipped)
             if ($transaction->status !== \App\TransactionStatus::SHIPPED->value) {
                 $errorMessage = 'Transaction is not in a deliverable state.';
+
                 return $request->expectsJson()
                     ? response()->json(['success' => false, 'message' => $errorMessage], 400)
                     : back()->withErrors(['general' => $errorMessage]);
@@ -3069,7 +3128,7 @@ class TransactionController extends Controller
 
                 // Validate file
                 $request->validate([
-                    'delivery_image' => 'image|mimes:jpeg,png,jpg,gif|max:5120' // 5MB max
+                    'delivery_image' => 'image|mimes:jpeg,png,jpg,gif|max:5120', // 5MB max
                 ]);
 
                 // Store the file
@@ -3087,7 +3146,7 @@ class TransactionController extends Controller
             // Update shipping record with delivered_at timestamp and delivery image
             if ($transaction->shipping) {
                 $updateData = [
-                    'delivered_at' => now()
+                    'delivered_at' => now(),
                 ];
 
                 if ($deliveryImagePath) {
@@ -3134,9 +3193,9 @@ class TransactionController extends Controller
                     'seller_payout' => $sellerPayout,
                     'buyer_name' => $buyer->name(),
                     'shipping_paid_by' => $transaction->shipping_cost_on,
-                    'seller_commission_deducted' => $sellerCommission
+                    'seller_commission_deducted' => $sellerCommission,
                 ],
-                'processed_at' => now()
+                'processed_at' => now(),
             ]);
 
             // Generate seller receipt
@@ -3158,8 +3217,8 @@ class TransactionController extends Controller
                     'shipping_cost' => $sellerPayout['shippingCost'],
                     'shipping_paid_by' => $sellerPayout['shippingPaidBy'],
                     'seller_commission_deducted' => $sellerCommission,
-                    'transaction_type' => 'seller_payout'
-                ]
+                    'transaction_type' => 'seller_payout',
+                ],
             ]);
 
             // Send receipt email to seller
@@ -3169,7 +3228,7 @@ class TransactionController extends Controller
                 \Log::error('Failed to send seller receipt email', [
                     'user_id' => $seller->id,
                     'receipt_number' => $sellerReceipt->receipt_number,
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ]);
             }
 
@@ -3177,6 +3236,7 @@ class TransactionController extends Controller
             $this->createWalletCreditNotification($seller, $transaction, $sellerAmount, $sellerCommission);
 
             $successMessage = 'Delivery confirmed successfully.';
+
             return $request->expectsJson()
                 ? response()->json(['success' => true, 'message' => $successMessage, 'transaction' => $transaction])
                 : back()->with('success', $successMessage);
@@ -3188,6 +3248,7 @@ class TransactionController extends Controller
         } catch (\Exception $e) {
             Log::error('Delivery confirmation failed: ' . $e->getMessage());
             $errorMessage = 'An error occurred while confirming delivery.';
+
             return $request->expectsJson()
                 ? response()->json(['success' => false, 'message' => $errorMessage], 500)
                 : back()->withErrors(['general' => $errorMessage]);
@@ -3210,30 +3271,30 @@ class TransactionController extends Controller
             'shippingPackageSize',
             'shipping',
             'deliveryDetails.shippingCompany',
-            'dispute'
+            'dispute',
         ])
-        ->where(function($q) use ($user) {
-            $q->where('buyer_id', $user->id)
-              ->orWhere('seller_id', $user->id);
-        });
+            ->where(function ($q) use ($user) {
+                $q->where('buyer_id', $user->id)
+                    ->orWhere('seller_id', $user->id);
+            });
 
         // Apply search
         if ($request->filled('search')) {
             $search = $request->get('search');
-            $query->where(function($q) use ($search) {
-                $q->whereHas('product', function($productQuery) use ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('product', function ($productQuery) use ($search) {
                     $productQuery->where('title', 'like', "%{$search}%")
-                                ->orWhere('description', 'like', "%{$search}%");
+                        ->orWhere('description', 'like', "%{$search}%");
                 })
-                ->orWhereHas('buyer', function($userQuery) use ($search) {
-                    $userQuery->where('name', 'like', "%{$search}%")
-                              ->orWhere('username', 'like', "%{$search}%");
-                })
-                ->orWhereHas('seller', function($userQuery) use ($search) {
-                    $userQuery->where('name', 'like', "%{$search}%")
-                              ->orWhere('username', 'like', "%{$search}%");
-                })
-                ->orWhere('reference_code', 'like', "%{$search}%");
+                    ->orWhereHas('buyer', function ($userQuery) use ($search) {
+                        $userQuery->where('name', 'like', "%{$search}%")
+                            ->orWhere('username', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('seller', function ($userQuery) use ($search) {
+                        $userQuery->where('name', 'like', "%{$search}%")
+                            ->orWhere('username', 'like', "%{$search}%");
+                    })
+                    ->orWhere('reference_code', 'like', "%{$search}%");
             });
         }
 
@@ -3271,7 +3332,7 @@ class TransactionController extends Controller
         $transactions = $query->paginate($perPage);
 
         // Format transactions for frontend
-        $formattedTransactions = $transactions->getCollection()->map(function($transaction) use ($user) {
+        $formattedTransactions = $transactions->getCollection()->map(function ($transaction) use ($user) {
             return $this->formatTransactionForFrontend($transaction, $user);
         });
 
@@ -3304,18 +3365,18 @@ class TransactionController extends Controller
             'deliveryDetails.shippingCompany',
             'parcelMachine',
             'buyerCountry',
-            'dispute'
+            'dispute',
         ])->where('reference_code', $referenceCode)->firstOrFail();
 
         // Check if user is part of this transaction
         if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
             return response()->json([
-                'error' => 'Unauthorized access to transaction'
+                'error' => 'Unauthorized access to transaction',
             ], 403);
         }
 
         return response()->json([
-            'transaction' => $this->formatTransactionForFrontend($transaction, $user)
+            'transaction' => $this->formatTransactionForFrontend($transaction, $user),
         ]);
     }
 
@@ -3354,10 +3415,11 @@ class TransactionController extends Controller
 
             return response()->json([
                 'success' => true,
-                'history' => $history
+                'history' => $history,
             ]);
         } catch (Exception $e) {
             Log::error('Error in getHistory: ' . $e->getMessage());
+
             return response()->json(['error' => 'Internal server error'], 500);
         }
     }
@@ -3380,9 +3442,9 @@ class TransactionController extends Controller
 
         // Check if user has access to this file by checking if they're part of any transaction
         // that has this file in its description
-        $transactions = \App\Models\Transaction::where(function($query) use ($user) {
+        $transactions = \App\Models\Transaction::where(function ($query) use ($user) {
             $query->where('buyer_id', $user->id)
-                  ->orWhere('seller_id', $user->id);
+                ->orWhere('seller_id', $user->id);
         })->get();
 
         $hasAccess = false;
@@ -3443,9 +3505,9 @@ class TransactionController extends Controller
 
         // Check if user has access to this file by checking if they're part of any transaction
         // that has this file in its description
-        $transactions = \App\Models\Transaction::where(function($query) use ($user) {
+        $transactions = \App\Models\Transaction::where(function ($query) use ($user) {
             $query->where('buyer_id', $user->id)
-                  ->orWhere('seller_id', $user->id);
+                ->orWhere('seller_id', $user->id);
         })->get();
 
         $hasAccess = false;
@@ -3486,24 +3548,26 @@ class TransactionController extends Controller
             if (str_starts_with($mimeType, 'image/') && !$isDownload) {
                 // Stream the file content directly from S3
                 $fileStream = Storage::disk($disk)->readStream($fullPath);
+
                 return response()->stream(function () use ($fileStream) {
                     fpassthru($fileStream);
                     fclose($fileStream);
                 }, 200, [
                     'Content-Type' => $mimeType,
-                    'Cache-Control' => 'public, max-age=3600'
+                    'Cache-Control' => 'public, max-age=3600',
                 ]);
             }
 
             // For other files or download requests, return as download
             $fileName = basename($fullPath);
             $fileStream = Storage::disk($disk)->readStream($fullPath);
+
             return response()->stream(function () use ($fileStream) {
                 fpassthru($fileStream);
                 fclose($fileStream);
             }, 200, [
                 'Content-Type' => $mimeType,
-                'Content-Disposition' => 'attachment; filename="' . $fileName . '"'
+                'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
             ]);
         } else {
             // For local disks, use the original method
@@ -3515,7 +3579,7 @@ class TransactionController extends Controller
             if (str_starts_with($mimeType, 'image/') && !$isDownload) {
                 return response()->file($localFullPath, [
                     'Content-Type' => $mimeType,
-                    'Cache-Control' => 'public, max-age=3600'
+                    'Cache-Control' => 'public, max-age=3600',
                 ]);
             }
 
@@ -3552,7 +3616,7 @@ class TransactionController extends Controller
                 'transaction-invoice-' . $invoice->invoice_number . '.pdf',
                 [
                     'Content-Type' => 'application/pdf',
-                    'Content-Disposition' => 'attachment; filename="transaction-invoice-' . $invoice->invoice_number . '.pdf"'
+                    'Content-Disposition' => 'attachment; filename="transaction-invoice-' . $invoice->invoice_number . '.pdf"',
                 ]
             );
 
@@ -3590,7 +3654,7 @@ class TransactionController extends Controller
                 'transaction-receipt-' . $receipt->receipt_number . '.pdf',
                 [
                     'Content-Type' => 'application/pdf',
-                    'Content-Disposition' => 'attachment; filename="transaction-receipt-' . $receipt->receipt_number . '.pdf"'
+                    'Content-Disposition' => 'attachment; filename="transaction-receipt-' . $receipt->receipt_number . '.pdf"',
                 ]
             );
 
@@ -3608,10 +3672,10 @@ class TransactionController extends Controller
             'role' => 'required|string|in:buyer,seller',
         ]);
 
-        if (!auth()->check())
-        {
+        if (!auth()->check()) {
             // Store input in session
             session()->put('saved_form_data', $request->only(['name', 'price', 'role']));
+
             return redirect()->route('login');
         }
 
@@ -3671,7 +3735,7 @@ class TransactionController extends Controller
                 // If it's a download request, add download headers
                 $headers = [
                     'Content-Type' => $mimeType,
-                    'Cache-Control' => 'public, max-age=3600'
+                    'Cache-Control' => 'public, max-age=3600',
                 ];
 
                 if ($isDownload) {
@@ -3692,14 +3756,14 @@ class TransactionController extends Controller
                 } else {
                     return response()->file($fullPath, [
                         'Content-Type' => $mimeType,
-                        'Cache-Control' => 'public, max-age=3600'
+                        'Cache-Control' => 'public, max-age=3600',
                     ]);
                 }
             }
         } catch (\Exception $e) {
             Log::error('Failed to serve shipping receipt: ' . $e->getMessage(), [
                 'file_path' => $filePath,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
             abort(500, 'Failed to serve shipping receipt');
         }
@@ -3734,24 +3798,26 @@ class TransactionController extends Controller
                 if (str_starts_with($mimeType, 'image/') && !$isDownload) {
                     // Stream the file content directly from S3
                     $fileStream = Storage::disk($disk)->readStream($fullPath);
+
                     return response()->stream(function () use ($fileStream) {
                         fpassthru($fileStream);
                         fclose($fileStream);
                     }, 200, [
                         'Content-Type' => $mimeType,
-                        'Cache-Control' => 'public, max-age=3600'
+                        'Cache-Control' => 'public, max-age=3600',
                     ]);
                 }
 
                 // For other files or download requests, return as download
                 $fileName = basename($fullPath);
                 $fileStream = Storage::disk($disk)->readStream($fullPath);
+
                 return response()->stream(function () use ($fileStream) {
                     fpassthru($fileStream);
                     fclose($fileStream);
                 }, 200, [
                     'Content-Type' => $mimeType,
-                    'Content-Disposition' => 'attachment; filename="' . $fileName . '"'
+                    'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
                 ]);
             } else {
                 // For local disks, use the original method
@@ -3763,7 +3829,7 @@ class TransactionController extends Controller
                 if (str_starts_with($mimeType, 'image/') && !$isDownload) {
                     return response()->file($localFullPath, [
                         'Content-Type' => $mimeType,
-                        'Cache-Control' => 'public, max-age=3600'
+                        'Cache-Control' => 'public, max-age=3600',
                     ]);
                 }
 
@@ -3773,7 +3839,7 @@ class TransactionController extends Controller
         } catch (\Exception $e) {
             Log::error('Admin failed to serve transaction file: ' . $e->getMessage(), [
                 'file_path' => $filePath,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
             abort(500, 'Failed to serve file');
         }
@@ -3809,7 +3875,7 @@ class TransactionController extends Controller
                 // If it's a download request, add download headers
                 $headers = [
                     'Content-Type' => $mimeType,
-                    'Cache-Control' => 'public, max-age=3600'
+                    'Cache-Control' => 'public, max-age=3600',
                 ];
 
                 if ($isDownload) {
@@ -3830,14 +3896,14 @@ class TransactionController extends Controller
                 } else {
                     return response()->file($fullPath, [
                         'Content-Type' => $mimeType,
-                        'Cache-Control' => 'public, max-age=3600'
+                        'Cache-Control' => 'public, max-age=3600',
                     ]);
                 }
             }
         } catch (\Exception $e) {
             Log::error('Admin failed to serve shipping receipt: ' . $e->getMessage(), [
                 'file_path' => $filePath,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
             abort(500, 'Failed to serve shipping receipt');
         }
@@ -3856,16 +3922,15 @@ class TransactionController extends Controller
                 ]
             );
 
-            Log::info('initiating transaction payment for user '.$user->username);
-            $everyPayService = new EveryPayService();
+            Log::info('initiating transaction payment for user ' . $user->username);
+            $everyPayService = new EveryPayService;
             $result = $everyPayService->initiateOneOffPayment($validatedData['amount']);
 
-            if (!$result['success'])
-            {
+            if (!$result['success']) {
                 return response()->json(
                     [
                         'success' => false,
-                        'message' => $result['error']
+                        'message' => $result['error'],
                     ],
                     400
                 );
@@ -3880,27 +3945,28 @@ class TransactionController extends Controller
                 'currency' => 'EUR',
                 'payment_state' => $result['data']['payment_state'],
                 'payment_data' => $result['data'],
-                'payment_created_at' => $result['data']['payment_created_at']
+                'payment_created_at' => $result['data']['payment_created_at'],
             ]);
 
             return response()->json([
                 'success' => true,
                 'message' => $this->getMessage(Auth::user(), 'paymentInitiatedSuccessfully'),
                 'payment_reference' => $result['data']['payment_reference'],
-                'redirect_url' => $result['redirect_url']
+                'redirect_url' => $result['redirect_url'],
             ]);
 
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json([
                 'success' => false,
                 'message' => $this->getMessage(Auth::user(), 'validationFailed'),
-                'errors' => $e->errors()
+                'errors' => $e->errors(),
             ], 422);
         } catch (\Exception $e) {
             Log::error('EveryPay payment initiation failed: ' . $e->getMessage());
+
             return response()->json([
                 'success' => false,
-                'message' => $this->getMessage(Auth::user(), 'failedToInitiatePayment')
+                'message' => $this->getMessage(Auth::user(), 'failedToInitiatePayment'),
             ], 500);
         }
     }
@@ -3908,14 +3974,14 @@ class TransactionController extends Controller
     public function transactionPaymentCallback(Request $request)
     {
         try {
-            $everyPayService = new EveryPayService();
+            $everyPayService = new EveryPayService;
 
             $result = $everyPayService->processCallback($request->all());
 
             if (!$result['success']) {
                 Log::error('EveryPay transaction payment callback processing failed', [
                     'error' => $result['error'],
-                    'callback_data' => $request->all()
+                    'callback_data' => $request->all(),
                 ]);
 
                 return response()->json(['success' => false, 'error' => $result['error']], 400);
@@ -3929,8 +3995,9 @@ class TransactionController extends Controller
 
             if (!$payment) {
                 Log::error('Transaction payment not found', [
-                    'payment_reference' => $result['payment_reference']
+                    'payment_reference' => $result['payment_reference'],
                 ]);
+
                 return response()->json(['success' => false, 'error' => 'Payment not found'], 404);
             }
 
@@ -3938,7 +4005,7 @@ class TransactionController extends Controller
                 'payment_state' => $result['payment_state'],
                 'event_name' => $result['event_name'],
                 'callback_data' => $request->all(),
-                'processed_at' => now()
+                'processed_at' => now(),
             ]);
 
             // If payment is completed, process transaction payment
@@ -3970,9 +4037,9 @@ class TransactionController extends Controller
                             'payment_reference' => $payment->payment_reference,
                             'base_amount' => $baseAmount,
                             'fee' => $payment->metadata['fee'] ?? 0,
-                            'total_paid' => $payment->metadata['total_amount'] ?? $baseAmount
+                            'total_paid' => $payment->metadata['total_amount'] ?? $baseAmount,
                         ],
-                        'processed_at' => now()
+                        'processed_at' => now(),
                     ]);
 
                     // Generate transaction receipt
@@ -3994,8 +4061,8 @@ class TransactionController extends Controller
                             'payment_reference' => $payment->payment_reference,
                             'base_amount' => $baseAmount,
                             'fee' => $payment->metadata['fee'] ?? 0,
-                            'total_paid' => $payment->metadata['total_amount'] ?? $baseAmount
-                        ]
+                            'total_paid' => $payment->metadata['total_amount'] ?? $baseAmount,
+                        ],
                     ]);
 
                     // Send receipt email to buyer
@@ -4005,7 +4072,7 @@ class TransactionController extends Controller
                         Log::error('Failed to send transaction receipt email', [
                             'user_id' => $user->id,
                             'receipt_number' => $receipt->receipt_number,
-                            'error' => $e->getMessage()
+                            'error' => $e->getMessage(),
                         ]);
                     }
 
@@ -4021,7 +4088,7 @@ class TransactionController extends Controller
                         Log::error('Failed to send seller payment notification email', [
                             'seller_id' => $seller->id,
                             'transaction_id' => $transaction->id,
-                            'error' => $e->getMessage()
+                            'error' => $e->getMessage(),
                         ]);
                     }
 
@@ -4066,8 +4133,8 @@ class TransactionController extends Controller
                                 'payment_breakdown' => $paymentBreakdown,
                                 'discount_code_details' => $discountCode,
                                 'transaction_reference' => $transaction->reference_code,
-                                'payment_reference' => $payment->payment_reference
-                            ]
+                                'payment_reference' => $payment->payment_reference,
+                            ],
                         ]);
 
                         // Increment usage count for count-based discount codes
@@ -4093,17 +4160,18 @@ class TransactionController extends Controller
                     'type' => 'transaction_payment',
                     'transaction' => [
                         'reference_code' => $payment->transaction->reference_code,
-                        'product_title' => $payment->transaction->product->title
-                    ]
-                ]
+                        'product_title' => $payment->transaction->product->title,
+                    ],
+                ],
             ]);
 
         } catch (\Exception $e) {
             Log::error('EveryPay transaction payment callback exception', [
                 'error' => $e->getMessage(),
                 'callback_data' => $request->all(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return response()->json(['success' => false, 'error' => 'Callback processing failed'], 500);
         }
     }
@@ -4111,15 +4179,14 @@ class TransactionController extends Controller
     public function onlineBankingPaymentCallback(Request $request)
     {
         try {
-            $everyPayService = new EveryPayService();
+            $everyPayService = new EveryPayService;
 
             $result = $everyPayService->processCallback($request->all());
 
-            if (!$result['success'])
-            {
+            if (!$result['success']) {
                 Log::error('EveryPay callback processing failed', [
                     'error' => $result['error'],
-                    'callback_data' => $request->all()
+                    'callback_data' => $request->all(),
                 ]);
 
                 return response()->json(['success' => false, 'error' => $result['error']], 400);
@@ -4128,18 +4195,16 @@ class TransactionController extends Controller
             // Find and update payment record
             $payment = EveryPayPayment::where('payment_reference', $result['payment_reference'])->first();
 
-            if ($payment)
-            {
+            if ($payment) {
                 $payment->update([
                     'payment_state' => $result['payment_state'],
                     'event_name' => $result['event_name'],
                     'callback_data' => $request->all(),
-                    'processed_at' => now()
+                    'processed_at' => now(),
                 ]);
 
                 // If payment is completed, update user balance
-                if ($result['payment_state'] === 'completed' || $result['payment_state'] === 'settled')
-                {
+                if ($result['payment_state'] === 'completed' || $result['payment_state'] === 'settled') {
 
                     // TODO: transaction payment success implementation
                 }
@@ -4156,9 +4221,9 @@ class TransactionController extends Controller
                         'type' => 'transaction_payment',
                         'transaction' => $payment->transaction ? [
                             'reference_code' => $payment->transaction->reference_code,
-                            'product_title' => $payment->transaction->product_title
-                        ] : null
-                    ]
+                            'product_title' => $payment->transaction->product_title,
+                        ] : null,
+                    ],
                 ]);
             } else {
                 // Payment failed, cancelled, or other non-success status
@@ -4171,17 +4236,18 @@ class TransactionController extends Controller
                         'type' => 'transaction_payment',
                         'transaction' => $payment->transaction ? [
                             'reference_code' => $payment->transaction->reference_code,
-                            'product_title' => $payment->transaction->product_title
-                        ] : null
-                    ]
+                            'product_title' => $payment->transaction->product_title,
+                        ] : null,
+                    ],
                 ]);
             }
 
         } catch (\Exception $e) {
             Log::error('EveryPay callback exception', [
                 'error' => $e->getMessage(),
-                'callback_data' => $request->all()
+                'callback_data' => $request->all(),
             ]);
+
             return response()->json(['success' => false, 'error' => 'Callback processing failed'], 500);
         }
     }
@@ -4213,16 +4279,17 @@ class TransactionController extends Controller
                     'type' => 'transaction_payment',
                     'transaction' => $payment->transaction ? [
                         'reference_code' => $payment->transaction->reference_code,
-                        'product_title' => $payment->transaction->product_title
-                    ] : null
-                ]
+                        'product_title' => $payment->transaction->product_title,
+                    ] : null,
+                ],
             ]);
 
         } catch (\Exception $e) {
             Log::error('EveryPay transaction payment success page error', [
                 'payment_reference' => $payment_reference,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
+
             return redirect()->route('transaction.index')->withErrors(['error' => 'An error occurred']);
         }
     }
@@ -4254,16 +4321,17 @@ class TransactionController extends Controller
                     'type' => 'transaction_payment',
                     'transaction' => $payment->transaction ? [
                         'reference_code' => $payment->transaction->reference_code,
-                        'product_title' => $payment->transaction->product_title
-                    ] : null
-                ]
+                        'product_title' => $payment->transaction->product_title,
+                    ] : null,
+                ],
             ]);
 
         } catch (\Exception $e) {
             Log::error('EveryPay transaction payment failure page error', [
                 'payment_reference' => $payment_reference,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
+
             return redirect()->route('transaction.index')->withErrors(['error' => 'An error occurred']);
         }
     }
@@ -4281,7 +4349,7 @@ class TransactionController extends Controller
             if ($transaction->seller_id !== $user->id) {
                 return response()->json([
                     'success' => false,
-                    'message' => $this->getMessage(Auth::user(), 'onlyServiceProviderCanMarkCompleted')
+                    'message' => $this->getMessage(Auth::user(), 'onlyServiceProviderCanMarkCompleted'),
                 ], 403);
             }
 
@@ -4289,7 +4357,7 @@ class TransactionController extends Controller
             if ($transaction->transaction_type !== 'service') {
                 return response()->json([
                     'success' => false,
-                    'message' => $this->getMessage(Auth::user(), 'actionOnlyForServiceTransactions')
+                    'message' => $this->getMessage(Auth::user(), 'actionOnlyForServiceTransactions'),
                 ], 400);
             }
 
@@ -4297,7 +4365,7 @@ class TransactionController extends Controller
             if (!in_array($transaction->status, [\App\ServiceTransactionStatus::IN_PROGRESS->value])) {
                 return response()->json([
                     'success' => false,
-                    'message' => $this->getMessage(Auth::user(), 'serviceCanOnlyBeMarkedCompletedWhenInProgress')
+                    'message' => $this->getMessage(Auth::user(), 'serviceCanOnlyBeMarkedCompletedWhenInProgress'),
                 ], 400);
             }
 
@@ -4318,14 +4386,15 @@ class TransactionController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => $this->getMessage(Auth::user(), 'serviceMarkedAsCompletedSuccessfully'),
-                'transaction' => $transaction->fresh()->load(['buyer', 'seller', 'product', 'product.category'])
+                'transaction' => $transaction->fresh()->load(['buyer', 'seller', 'product', 'product.category']),
             ]);
 
         } catch (\Exception $e) {
             \Log::error('Error marking service as completed: ' . $e->getMessage());
+
             return response()->json([
                 'success' => false,
-                'message' => $this->getMessage(Auth::user(), 'errorMarkingServiceAsCompleted')
+                'message' => $this->getMessage(Auth::user(), 'errorMarkingServiceAsCompleted'),
             ], 500);
         }
     }
@@ -4343,7 +4412,7 @@ class TransactionController extends Controller
             if ($transaction->buyer_id !== $user->id) {
                 return response()->json([
                     'success' => false,
-                    'message' => $this->getMessage(Auth::user(), 'onlyClientCanConfirmDelivery')
+                    'message' => $this->getMessage(Auth::user(), 'onlyClientCanConfirmDelivery'),
                 ], 403);
             }
 
@@ -4351,7 +4420,7 @@ class TransactionController extends Controller
             if ($transaction->transaction_type !== 'service') {
                 return response()->json([
                     'success' => false,
-                    'message' => $this->getMessage(Auth::user(), 'actionOnlyForServiceTransactions')
+                    'message' => $this->getMessage(Auth::user(), 'actionOnlyForServiceTransactions'),
                 ], 400);
             }
 
@@ -4359,7 +4428,7 @@ class TransactionController extends Controller
             if ($transaction->status !== \App\ServiceTransactionStatus::COMPLETED->value) {
                 return response()->json([
                     'success' => false,
-                    'message' => $this->getMessage(Auth::user(), 'serviceDeliveryCanOnlyBeConfirmedWhenCompleted')
+                    'message' => $this->getMessage(Auth::user(), 'serviceDeliveryCanOnlyBeConfirmedWhenCompleted'),
                 ], 400);
             }
 
@@ -4405,9 +4474,9 @@ class TransactionController extends Controller
                     'buyer_name' => $client->name(),
                     'service_provider_name' => $serviceProvider->name(),
                     'seller_commission_deducted' => $sellerCommission,
-                    'transaction_type' => 'service'
+                    'transaction_type' => 'service',
                 ],
-                'processed_at' => now()
+                'processed_at' => now(),
             ]);
 
             // Generate service provider receipt
@@ -4427,8 +4496,8 @@ class TransactionController extends Controller
                     'product_title' => $transaction->product->title,
                     'product_price' => $sellerPayout['productPrice'],
                     'seller_commission_deducted' => $sellerCommission,
-                    'transaction_type' => 'service_provider_payout'
-                ]
+                    'transaction_type' => 'service_provider_payout',
+                ],
             ]);
 
             // Send receipt email to service provider
@@ -4438,7 +4507,7 @@ class TransactionController extends Controller
                 \Log::error('Failed to send service provider receipt email', [
                     'user_id' => $serviceProvider->id,
                     'receipt_number' => $sellerReceipt->receipt_number,
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ]);
             }
 
@@ -4448,14 +4517,15 @@ class TransactionController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => $this->getMessage(Auth::user(), 'serviceDeliveryConfirmedSuccessfully'),
-                'transaction' => $transaction->fresh()->load(['buyer', 'seller', 'product', 'product.category'])
+                'transaction' => $transaction->fresh()->load(['buyer', 'seller', 'product', 'product.category']),
             ]);
 
         } catch (\Exception $e) {
             \Log::error('Error confirming service delivery: ' . $e->getMessage());
+
             return response()->json([
                 'success' => false,
-                'message' => $this->getMessage(Auth::user(), 'errorConfirmingServiceDelivery')
+                'message' => $this->getMessage(Auth::user(), 'errorConfirmingServiceDelivery'),
             ], 500);
         }
     }

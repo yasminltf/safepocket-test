@@ -6,6 +6,7 @@ import { ref, computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import { useCountdown } from '@/composables/useCountdown';
+import { useCompletionTime } from '@/composables/useCompletionTime';
 
 const { t } = useI18n();
 
@@ -123,6 +124,16 @@ const {
     isExpired: isShippingExpired
 } = useCountdown(shippingDeadline, originalShippingDuration);
 
+// Get completion time for shipping
+const shippingCompletedAt = computed(() => {
+    return props.transaction.shipping?.shipped_at;
+});
+
+const { 
+    formattedCompletionTime: shippingCompletionTime, 
+    completionClass: shippingCompletionClass 
+} = useCompletionTime(shippingCompletedAt);
+
 // Get deadline for shipping step (legacy support)
 const getStepDeadline = () => {
     if (!shippingDeadline.value) return '18:30';
@@ -233,8 +244,14 @@ const canExpandStep = () => {
             <div class="flex items-center justify-between flex-1">
                 <span :class="getStepTextClass()" class="font-semibold">{{ $t('chat.steps.sellerSend') }}</span>
                 <div class="flex items-center gap-2">
-                    <span v-if="hasDeadline()" :class="shippingCountdownClass" class="text-sm font-mono">{{ getUserFriendlyStepDeadline() }}</span>
-                    <div v-if="hasDeadline()" :class="shippingCountdownClass">
+                    <!-- Show completion time when completed -->
+                    <span v-if="stepStatus === 'completed' && shippingCompletionTime" :class="shippingCompletionClass" class="text-sm font-mono">{{ shippingCompletionTime }}</span>
+                    <div v-if="stepStatus === 'completed' && shippingCompletionTime" :class="shippingCompletionClass">
+                        <Icon name="tick-circle" size="xl" />
+                    </div>
+                    <!-- Show countdown when pending -->
+                    <span v-else-if="hasDeadline()" :class="shippingCountdownClass" class="text-sm font-mono">{{ getUserFriendlyStepDeadline() }}</span>
+                    <div v-else-if="hasDeadline()" :class="shippingCountdownClass">
                         <Icon name="timer" size="xl" />
                     </div>
                     <button v-if="canExpandStep()" @click.stop.prevent="$emit('toggle-expand')"
@@ -247,10 +264,11 @@ const canExpandStep = () => {
         </div>
 
         <!-- Step Content -->
-        <div v-if="isExpanded && canExpandStep()" class="ml-8 space-y-4">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
-                    {{ $t('chat.steps.lastChanceToPost') }} <span :class="shippingCountdownClass" class="font-mono">{{ getUserFriendlyStepDeadline() }}</span>
-                </div>
+        <div v-if="isExpanded && canExpandStep()" class="ml-8 space-y-4" :class="{ 'pt-2': stepStatus !== 'pending' }">
+            <!-- Only show description when pending -->
+            <div v-if="stepStatus === 'pending'" class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
+                {{ $t('chat.steps.lastChanceToPost') }} <span :class="shippingCountdownClass" class="font-mono">{{ getUserFriendlyStepDeadline() }}</span>
+            </div>
 
             <!-- Seller Info -->
             <div class="flex items-center justify-between">

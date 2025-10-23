@@ -660,6 +660,7 @@ export default {
         verified: "Verified",
         off: "Off",
         on: "On",
+        onDate: "on",
         or: "Or With",
         acceptAndActivate: "Accept And Activate",
         unableToAccessCamera: "Unable to access camera. Please ensure camera permissions are granted.",

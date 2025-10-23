@@ -657,6 +657,7 @@ export default {
         verified: "Patvirtinta",
         off: "Išjungta",
         on: "Įjungta",
+        onDate: "apie",
         or: "Arba su",
         acceptAndActivate: "Priimti ir aktyvuoti",
         unableToAccessCamera: "Nepavyksta pasiekti kameros. Įsitikinkite, kad suteikti leidimai naudotis kamera.",

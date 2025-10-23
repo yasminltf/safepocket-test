@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\ServiceTransactionStatus;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
-use App\TransactionDeadlineService;
-use App\ServiceTransactionStatus;
 
 class HomeController extends Controller
 {
@@ -31,22 +29,22 @@ class HomeController extends Controller
             $transactionStats = [
                 'total' => $allTransactions->count(),
                 'successful' => $productTransactions->whereIn('status', [
-                    \App\TransactionStatus::DELIVERED->value
+                    \App\TransactionStatus::DELIVERED->value,
                 ])->count() + $serviceTransactions->whereIn('status', [
-                    \App\ServiceTransactionStatus::SUCCESSFUL->value
+                    \App\ServiceTransactionStatus::SUCCESSFUL->value,
                 ])->count(),
                 'pending' => $productTransactions->whereIn('status', [
                     \App\TransactionStatus::PENDING->value,
                     \App\TransactionStatus::WAITING_CONFIRMATION->value,
                     \App\TransactionStatus::ACCEPTED->value,
                     \App\TransactionStatus::COMPLETED->value,
-                    \App\TransactionStatus::SHIPPED->value
+                    \App\TransactionStatus::SHIPPED->value,
                 ])->count() + $serviceTransactions->whereIn('status', [
                     \App\ServiceTransactionStatus::PENDING->value,
                     \App\ServiceTransactionStatus::WAITING_CONFIRMATION->value,
                     \App\ServiceTransactionStatus::ACCEPTED->value,
                     \App\ServiceTransactionStatus::IN_PROGRESS->value,
-                    \App\ServiceTransactionStatus::COMPLETED->value
+                    \App\ServiceTransactionStatus::COMPLETED->value,
                 ])->count(),
                 'canceled' => $productTransactions->whereIn('status', [
                     \App\TransactionStatus::CANCELLED->value,
@@ -56,7 +54,7 @@ class HomeController extends Controller
                     \App\TransactionStatus::CANCELLED_BY_SYSTEM->value,
                     \App\TransactionStatus::REJECTED->value,
                     \App\TransactionStatus::EXPIRED->value,
-                    \App\TransactionStatus::REFUNDED->value
+                    \App\TransactionStatus::REFUNDED->value,
                 ])->count() + $serviceTransactions->whereIn('status', [
                     \App\ServiceTransactionStatus::CANCELLED->value,
                     \App\ServiceTransactionStatus::CANCELLED_BY_CLIENT->value,
@@ -65,7 +63,7 @@ class HomeController extends Controller
                     \App\ServiceTransactionStatus::CANCELLED_BY_SYSTEM->value,
                     \App\ServiceTransactionStatus::REJECTED->value,
                     \App\ServiceTransactionStatus::EXPIRED->value,
-                    \App\ServiceTransactionStatus::REFUNDED->value
+                    \App\ServiceTransactionStatus::REFUNDED->value,
                 ])->count(),
             ];
 
@@ -78,7 +76,7 @@ class HomeController extends Controller
                 \App\TransactionStatus::COMPLETED->value,
                 \App\TransactionStatus::SHIPPED->value,
                 \App\TransactionStatus::DISPUTE->value,
-                \App\TransactionStatus::REPORTED->value
+                \App\TransactionStatus::REPORTED->value,
             ]);
 
             $activeServiceTransactions = $serviceTransactions->whereIn('status', [
@@ -88,12 +86,12 @@ class HomeController extends Controller
                 \App\ServiceTransactionStatus::IN_PROGRESS->value,
                 \App\ServiceTransactionStatus::COMPLETED->value,
                 \App\ServiceTransactionStatus::DISPUTE->value,
-                \App\ServiceTransactionStatus::REPORTED->value
+                \App\ServiceTransactionStatus::REPORTED->value,
             ]);
 
             $activeTransactions = $activeProductTransactions->concat($activeServiceTransactions);
 
-            $latestTransactions = $activeTransactions->map(function($transaction) use ($user) {
+            $latestTransactions = $activeTransactions->map(function ($transaction) use ($user) {
                 return $this->formatTransactionForFrontend($transaction, $user);
             });
 
@@ -192,7 +190,6 @@ class HomeController extends Controller
         }
     }
 
-
     private function formatTransactionForFrontend($transaction, $user)
     {
         $isBuyer = $transaction->buyer_id === $user->id;
@@ -212,6 +209,9 @@ class HomeController extends Controller
             'deadlines' => \App\TransactionDeadlineService::getDeadlineStatus($transaction),
             'confirmation_deadline' => $transaction->confirmation_deadline?->format('Y-m-d H:i:s'),
             'payment_deadline' => $transaction->payment_deadline?->format('Y-m-d H:i:s'),
+            'buyer_confirmed_at' => $transaction->buyer_confirmed_at?->format('Y-m-d H:i:s'),
+            'seller_confirmed_at' => $transaction->seller_confirmed_at?->format('Y-m-d H:i:s'),
+            'payment_completed_at' => $transaction->payment_completed_at?->format('Y-m-d H:i:s'),
             'confirmedUsers' => array_filter([
                 $transaction->buyer_confirmed_at ? $transaction->buyer_id : null,
                 $transaction->seller_confirmed_at ? $transaction->seller_id : null,
@@ -220,17 +220,17 @@ class HomeController extends Controller
                 'id' => $transaction->buyer_id,
                 'name' => $transaction->buyer->name(),
                 'phone' => $transaction->buyer->phone_number ?? 'N/A',
-                'avatar' => $transaction->buyer->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->buyer->id % 10),
+                'avatar' => $transaction->buyer->avatar ?? 'https://i.pravatar.cc/150?img='.($transaction->buyer->id % 10),
                 'verified' => $transaction->buyer->verified ?? false,
-                'isMe' => $transaction->buyer_id === $user->id
+                'isMe' => $transaction->buyer_id === $user->id,
             ] : null,
             'seller' => $transaction->seller ? [
                 'id' => $transaction->seller_id,
                 'name' => $transaction->seller->name(),
                 'phone' => $transaction->seller->phone_number ?? 'N/A',
-                'avatar' => $transaction->seller->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->seller->id % 10),
+                'avatar' => $transaction->seller->avatar ?? 'https://i.pravatar.cc/150?img='.($transaction->seller->id % 10),
                 'verified' => $transaction->seller->verified ?? false,
-                'isMe' => $transaction->seller_id === $user->id
+                'isMe' => $transaction->seller_id === $user->id,
             ] : null,
             'delivery_address' => $transaction->delivery_address,
             'delivery_details' => $transaction->deliveryDetails ? [
@@ -260,14 +260,15 @@ class HomeController extends Controller
                 'category' => $transaction->product->category->name,
                 'url' => $transaction->product->link ? $this->shortenUrl($transaction->product->link) : 'N/A',
                 'fullUrl' => $transaction->product->link,
-                'condition' => $transaction->product->condition
+                'condition' => $transaction->product->condition,
             ],
             'shipping' => $transaction->shipping ? [
                 'tracking_code' => $transaction->shipping->tracking_code,
                 'website' => $transaction->shipping->website,
                 'description' => $transaction->shipping->description,
                 'receipt_path' => $transaction->shipping->receipt_path,
-                'shipped_at' => $transaction->shipping->shipped_at?->format('Y-m-d H:i'),
+                'shipped_at' => $transaction->shipping->shipped_at?->format('Y-m-d H:i:s'),
+                'delivered_at' => $transaction->shipping->delivered_at?->format('Y-m-d H:i:s'),
             ] : null,
             // Add dispute information
             'dispute' => $transaction->dispute ? [
@@ -300,16 +301,17 @@ class HomeController extends Controller
 
         // If domain alone is too long, truncate it
         if (strlen($domain) > $maxLength) {
-            return substr($domain, 0, $maxLength - 3) . '...';
+            return substr($domain, 0, $maxLength - 3).'...';
         }
 
         // Try to include some path if there's room
         $availableSpace = $maxLength - strlen($domain);
-        if ($availableSpace > 5 && !empty($path)) { // Need at least 5 chars for meaningful path
+        if ($availableSpace > 5 && ! empty($path)) { // Need at least 5 chars for meaningful path
             $shortenedPath = strlen($path) > $availableSpace - 3
-                ? substr($path, 0, $availableSpace - 3) . '...'
+                ? substr($path, 0, $availableSpace - 3).'...'
                 : $path;
-            return $domain . $shortenedPath;
+
+            return $domain.$shortenedPath;
         }
 
         return $domain;

@@ -24,8 +24,9 @@
         </div>
 
         <!-- Step Content -->
-        <div v-if="isExpanded && canExpandStep()" class="ml-8 space-y-4">
-            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
+        <div v-if="isExpanded && canExpandStep()" class="ml-8 space-y-4" :class="{ 'pt-2': stepStatus !== 'pending' }">
+            <!-- Only show description when pending -->
+            <div v-if="stepStatus === 'pending'" class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
                 {{ getStepDescription() }}
             </div>
 

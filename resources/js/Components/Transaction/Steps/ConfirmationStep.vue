@@ -8,6 +8,7 @@ import axios from 'axios';
 import { useToast } from '@/composables/useToast';
 import { useI18n } from 'vue-i18n';
 import { useCountdown } from '@/composables/useCountdown';
+import { useCompletionTime } from '@/composables/useCompletionTime';
 
 const props = defineProps({
     transaction: {
@@ -145,6 +146,24 @@ const {
     countdownClass: confirmationCountdownClass,
     isExpired: isConfirmationExpired
 } = useCountdown(confirmationDeadline, originalConfirmationDuration);
+
+// Get completion time (last confirmed user)
+const confirmationCompletedAt = computed(() => {
+    // Return the later of buyer_confirmed_at and seller_confirmed_at
+    const buyerTime = props.transaction.buyer_confirmed_at;
+    const sellerTime = props.transaction.seller_confirmed_at;
+    
+    if (!buyerTime && !sellerTime) return null;
+    if (!buyerTime) return sellerTime;
+    if (!sellerTime) return buyerTime;
+    
+    return new Date(buyerTime) > new Date(sellerTime) ? buyerTime : sellerTime;
+});
+
+const { 
+    formattedCompletionTime: confirmationCompletionTime, 
+    completionClass: confirmationCompletionClass 
+} = useCompletionTime(confirmationCompletedAt);
 
 // Get deadline for confirmation step (legacy support)
 const getStepDeadline = () => {
@@ -332,8 +351,14 @@ const isServiceTransaction = computed(() => {
             <div class="flex items-center justify-between flex-1">
                 <span :class="getStepTextClass()" class="font-semibold">{{ $t('chat.steps.confirmation') }}</span>
                 <div class="flex items-center gap-2">
-                    <span v-if="hasDeadline()" :class="confirmationCountdownClass" class="text-sm font-mono">{{ getUserFriendlyStepDeadline() }}</span>
-                    <div v-if="hasDeadline()" :class="confirmationCountdownClass">
+                    <!-- Show completion time when completed -->
+                    <span v-if="stepStatus === 'completed' && confirmationCompletionTime" :class="confirmationCompletionClass" class="text-sm font-mono">{{ confirmationCompletionTime }}</span>
+                    <div v-if="stepStatus === 'completed' && confirmationCompletionTime" :class="confirmationCompletionClass">
+                        <Icon name="tick-circle" size="xl" />
+                    </div>
+                    <!-- Show countdown when pending -->
+                    <span v-else-if="hasDeadline()" :class="confirmationCountdownClass" class="text-sm font-mono">{{ getUserFriendlyStepDeadline() }}</span>
+                    <div v-else-if="hasDeadline()" :class="confirmationCountdownClass">
                         <Icon name="timer" size="xl" />
                     </div>
                     <button v-if="canExpandStep()" @click.stop.prevent="$emit('toggle-expand')"
@@ -346,10 +371,11 @@ const isServiceTransaction = computed(() => {
         </div>
 
         <!-- Step Content -->
-        <div v-if="isExpanded && canExpandStep()" class="ml-8 space-y-4">
-                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
-                    {{ isServiceTransaction ? $t('chat.steps.clientAndServiceProviderMustConfirmTransactionBy') : $t('chat.steps.buyerAndSellerMustConfirmTransactionBy') }} <span :class="confirmationCountdownClass" class="font-mono">{{ getUserFriendlyStepDeadline() }}</span>.
-                </div>
+        <div v-if="isExpanded && canExpandStep()" class="ml-8 space-y-4" :class="{ 'pt-2': stepStatus !== 'pending' }">
+            <!-- Only show description when pending -->
+            <div v-if="stepStatus === 'pending'" class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
+                {{ isServiceTransaction ? $t('chat.steps.clientAndServiceProviderMustConfirmTransactionBy') : $t('chat.steps.buyerAndSellerMustConfirmTransactionBy') }} <span :class="confirmationCountdownClass" class="font-mono">{{ getUserFriendlyStepDeadline() }}</span>.
+            </div>
 
             <!-- Confirmation Users with Details -->
             <div class="space-y-3">

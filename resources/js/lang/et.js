@@ -658,6 +658,7 @@ export default {
         "verified": "Kinnitatud",
         "off": "Väljas",
         "on": "Sees",
+        "onDate": "kell",
         "or": "Või",
         "acceptAndActivate": "Nõustu Ja Aktiveeri",
         "unableToAccessCamera": "Kaamerale ei pääse ligi. Palun veenduge, et kaamera load on antud.",
