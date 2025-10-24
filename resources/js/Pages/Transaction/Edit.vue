@@ -5,7 +5,6 @@ import CategoryModal from '@/Components/Modals/CategoryModal.vue';
 import AddBuyerModal from '@/Components/Modals/AddBuyerModal.vue';
 import TextInput from '@/Components/TextInput.vue';
 import ProfileLayoutWithTabs from '@/Layouts/ProfileLayoutWithTabs.vue';
-import DeliveryAddressPopup from '@/Components/Popups/Transaction/DeliveryAddressPopup.vue';
 import ShippingPopup from '@/Components/Popups/Transaction/ShippingPopup.vue';
 import TimeToConfirmPopup from '@/Components/Popups/Transaction/TimeToConfirmPopup.vue';
 import PaymentDeadlinePopup from '@/Components/Popups/Transaction/PaymentDeadlinePopup.vue';
@@ -78,13 +77,33 @@ const parseDescriptionAndFiles = (productDescription) => {
 
 const { description: parsedDescription, files: parsedFiles } = parseDescriptionAndFiles(props.transaction.product?.description);
 
+// Prepare address object from delivery_details if it exists
+const prepareAddressData = () => {
+    const details = props.transaction.delivery_details;
+    if (!details) return null;
+    
+    return {
+        title: details.address_title,
+        recipient_name: details.recipient_name,
+        recipient_phone: details.recipient_phone,
+        street_line: details.street_line,
+        city: details.city,
+        state: details.state,
+        zip_code: details.zip_code,
+        country: details.country
+    };
+};
+
 const deliveryData = ref({
-    address: props.transaction.delivery_details?.formatted_address || props.transaction.delivery_address || '',
     shipping: {
         payer: props.transaction.delivery_details?.shipping_cost_on || props.transaction.shipping_cost_on || 'buyer',
         timeToPost: props.transaction.delivery_details?.shipping_time_hours ? `${props.transaction.delivery_details.shipping_time_hours}h` : '2h',
         provider: props.transaction.delivery_details?.shipping_company || props.transaction.shipping_company || null,
-        cost: props.transaction.delivery_details?.shipping_company?.price || props.transaction.shipping_company?.price || 0
+        packageSize: props.transaction.shipping_package_size || null,
+        parcelMachine: props.transaction.parcel_machine || null,
+        address: prepareAddressData(),
+        manualCost: props.transaction.manual_shipping_cost || 0,
+        buyerCountry: props.transaction.buyer_country?.id || null
     },
     timeToConfirm: props.transaction.confirmation_deadline || null,
     paymentDeadline: props.transaction.payment_deadline || null,
@@ -119,7 +138,7 @@ const updateTransaction = async () => {
         isLoading.value = true;
         errorMessage.value = '';
 
-        // Prepare the transaction data
+            // Prepare the transaction data
         const transactionData = {
             product: {
                 categoryId: productData.value.categoryId,
@@ -135,12 +154,15 @@ const updateTransaction = async () => {
                 isPublic: partiesData.value.isPublic
             },
             delivery: {
-                address: deliveryData.value.address,
                 shipping: {
                     payer: deliveryData.value.shipping.payer,
                     timeToPost: deliveryData.value.shipping.timeToPost,
                     provider: deliveryData.value.shipping.provider ? { id: deliveryData.value.shipping.provider.id } : null,
-                    cost: deliveryData.value.shipping.cost
+                    packageSize: deliveryData.value.shipping.packageSize,
+                    parcelMachine: deliveryData.value.shipping.parcelMachine,
+                    address: deliveryData.value.shipping.address,
+                    manualCost: deliveryData.value.shipping.manualCost,
+                    buyerCountry: deliveryData.value.shipping.buyerCountry
                 },
                 timeToConfirm: deliveryData.value.timeToConfirm,
                 paymentDeadline: deliveryData.value.paymentDeadline,
@@ -271,7 +293,6 @@ const showCategoryModal = ref(false);
 const showAddBuyerModal = ref(false);
 
 // Add popup states
-const showDeliveryAddressPopup = ref(false);
 const showShippingPopup = ref(false);
 const showTimeToConfirmPopup = ref(false);
 const showPaymentDeadlinePopup = ref(false);
@@ -292,11 +313,25 @@ const handleBuyerSelect = (data) => {
 };
 
 const handleShippingSelect = (data) => {
-    deliveryData.value.shipping = data;
-};
-
-const handleAddressSelect = (data) => {
-    deliveryData.value.address = data.address;
+    deliveryData.value.shipping = {
+        payer: data.payer || deliveryData.value.shipping.payer,
+        timeToPost: data.timeToPost || deliveryData.value.shipping.timeToPost,
+        provider: data.provider || deliveryData.value.shipping.provider,
+        packageSize: data.packageSize || deliveryData.value.shipping.packageSize,
+        parcelMachine: data.parcelMachine || null,
+        address: data.address || null,
+        manualCost: data.manualCost !== undefined ? data.manualCost : deliveryData.value.shipping.manualCost,
+        buyerCountry: data.buyerCountry || deliveryData.value.shipping.buyerCountry
+    };
+    
+    // Handle address or parcel machine selection (same logic as Create.vue)
+    if (data.address) {
+        deliveryData.value.shipping.address = data.address;
+        deliveryData.value.shipping.parcelMachine = null;
+    } else if (data.parcelMachine) {
+        deliveryData.value.shipping.parcelMachine = data.parcelMachine;
+        deliveryData.value.shipping.address = null;
+    }
 };
 
 const handleTimeToConfirmSelect = (data) => {
@@ -561,23 +596,6 @@ const showSellerDropdown = ref(false);
 
             <!-- Delivery Tab Content -->
             <div v-if="activeTab === 'delivery'" class="space-y-4">
-                <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showDeliveryAddressPopup = true">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-4">
-                            <Icon name="routing" size="2xl" class="text-gray-400" />
-                            <div>
-                                <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.deliveryAddress') }}</div>
-                                <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
-                                    {{ deliveryData.address ? (deliveryData.address.title || deliveryData.address) : t('transaction.create.delivery.deliveryAddressDescription') }}
-                                </div>
-                            </div>
-                        </div>
-                        <div :class="deliveryData.address ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray1 dark:text-dark-ex-gray3'">
-                            <Icon name="Tick-Square" size="2xl" />
-                        </div>
-                    </div>
-                </div>
-
                 <div class="bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer" @click="showShippingPopup = true">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-4">
@@ -585,8 +603,10 @@ const showSellerDropdown = ref(false);
                             <div>
                                 <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.shipping') }}</div>
                                 <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
-                                    {{ deliveryData.shipping.timeToPost ? deliveryData.shipping.timeToPost + ' | ' : '' }}
                                     {{ deliveryData.shipping.provider ? deliveryData.shipping.provider.name : t('transaction.create.delivery.shippingDescription') }}
+                                    <span v-if="deliveryData.shipping.address || deliveryData.shipping.parcelMachine">
+                                        | {{ deliveryData.shipping.address ? deliveryData.shipping.address.street_line || deliveryData.shipping.address.address_title : deliveryData.shipping.parcelMachine.name }}
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -732,22 +752,12 @@ const showSellerDropdown = ref(false);
     />
 
     <!-- Popups -->
-    <DeliveryAddressPopup
-        :show="showDeliveryAddressPopup"
-        :initial-data="{ address: deliveryData.address }"
-        :role="partiesData.role"
-        :parties-id="partiesData.role === 'buyer' ? partiesData.buyer?.id : partiesData.seller?.id"
-        :buyer-id="partiesData.buyer?.id"
-        :is-current-user-buyer="props.transaction.buyer?.isMe"
-        :countries="props.countries"
-        @close="showDeliveryAddressPopup = false"
-        @save="handleAddressSelect"
-    />
-
     <ShippingPopup
         :show="showShippingPopup"
         :initial-data="deliveryData.shipping"
         :role="partiesData.role"
+        :countries="props.countries"
+        :parties-data="partiesData"
         @close="showShippingPopup = false"
         @save="handleShippingSelect"
     />

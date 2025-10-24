@@ -786,6 +786,8 @@ class TransactionController extends Controller
             'shippingCompany',
             'shippingPackageSize',
             'deliveryDetails.shippingCompany',
+            'parcelMachine',
+            'buyerCountry',
             'feedbacks.reviewSubject',
             'feedbacks.reviewer',
             'feedbacks.reviewedUser',
@@ -805,8 +807,21 @@ class TransactionController extends Controller
             return redirect()->route('transaction.index')->with('error', 'Transaction is not in an editable state');
         }
 
+        // Get all countries for shipping selection
+        $countries = \App\Models\Country::select('id', 'name', 'country_code')
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get()
+            ->map(function ($country) {
+                return [
+                    'value' => $country->id,
+                    'label' => $country->name,
+                ];
+            });
+
         return Inertia::render('Transaction/Edit', [
             'transaction' => $this->formatTransactionForFrontend($transaction, $user),
+            'countries' => $countries,
         ]);
     }
 
@@ -1026,60 +1041,117 @@ class TransactionController extends Controller
 
             // Update delivery details
             if ($deliveryData) {
-                // Update or create delivery details
-                $deliveryDetails = $transaction->deliveryDetails ?? new \App\Models\TransactionDeliveryDetails;
+                // Get existing delivery details or create new one with defaults
+                $deliveryDetails = $transaction->deliveryDetails;
+                
+                if (!$deliveryDetails) {
+                    $deliveryDetails = new \App\Models\TransactionDeliveryDetails;
+                    // Set required defaults for new delivery details
+                    $deliveryDetails->recipient_name = 'Recipient';
+                    $deliveryDetails->recipient_phone = 'N/A';
+                    $deliveryDetails->street_line = 'N/A';
+                    $deliveryDetails->city = 'N/A';
+                    $deliveryDetails->country = 'N/A';
+                }
 
-                // Handle address data - it might be a string or an object
-                $addressData = $deliveryData['address'] ?? null;
-                if ($addressData) {
-                    if (is_string($addressData)) {
-                        // If it's a string, try to parse it or use it as street_line
-                        $deliveryDetails->street_line = $addressData;
-                        // Set default values for required fields if not provided
-                        if (!$deliveryDetails->recipient_name) {
-                            $deliveryDetails->recipient_name = 'Recipient';
+                // Handle shipping data
+                if (isset($deliveryData['shipping'])) {
+                    $shippingData = $deliveryData['shipping'];
+                    
+                    \Log::info('Shipping data received:', [
+                        'shipping_data' => $shippingData,
+                        'provider_isset' => isset($shippingData['provider']),
+                        'provider_value' => $shippingData['provider'] ?? null,
+                    ]);
+                    
+                    // Update shipping cost payer
+                    $deliveryDetails->shipping_cost_on = $shippingData['payer'] ?? $deliveryDetails->shipping_cost_on ?? 'buyer';
+                    
+                    // Update time to post
+                    if (isset($shippingData['timeToPost'])) {
+                        $deliveryDetails->shipping_time_hours = $this->convertTimeToHours($shippingData['timeToPost']);
+                    }
+                    
+                    // Update shipping company
+                    if (isset($shippingData['provider']) && $shippingData['provider']) {
+                        $deliveryDetails->shipping_company_id = $shippingData['provider']['id'];
+                        $transaction->shipping_company_id = $shippingData['provider']['id'];
+                        \Log::info('Shipping company ID set:', [
+                            'delivery_details_id' => $shippingData['provider']['id'],
+                            'transaction_id' => $shippingData['provider']['id'],
+                        ]);
+                    } else {
+                        \Log::warning('Shipping provider not set or empty:', [
+                            'isset' => isset($shippingData['provider']),
+                            'empty' => empty($shippingData['provider']),
+                            'provider' => $shippingData['provider'] ?? 'null',
+                        ]);
+                    }
+                    
+                    // Update package size
+                    if (isset($shippingData['packageSize']) && $shippingData['packageSize']) {
+                        $transaction->shipping_package_size_id = is_array($shippingData['packageSize']) ? 
+                            $shippingData['packageSize']['id'] : $shippingData['packageSize'];
+                    }
+                    
+                    // Update parcel machine
+                    if (isset($shippingData['parcelMachine']) && $shippingData['parcelMachine']) {
+                        $transaction->parcel_machine_id = is_array($shippingData['parcelMachine']) ? 
+                            $shippingData['parcelMachine']['id'] : $shippingData['parcelMachine'];
+                    } else {
+                        $transaction->parcel_machine_id = null;
+                    }
+                    
+                    // Update manual shipping cost
+                    if (isset($shippingData['manualCost'])) {
+                        $transaction->manual_shipping_cost = $shippingData['manualCost'];
+                    }
+                    
+                    // Update buyer country
+                    if (isset($shippingData['buyerCountry'])) {
+                        $transaction->buyer_country_id = $shippingData['buyerCountry'];
+                    }
+                    
+                    // Handle address data if provider requires address
+                    if (isset($shippingData['address']) && $shippingData['address']) {
+                        $addressData = $shippingData['address'];
+                        
+                        if (is_string($addressData)) {
+                            // If it's a string, use it as street_line
+                            $deliveryDetails->street_line = $addressData;
+                            // Set default values for required fields if not provided
+                            if (!$deliveryDetails->recipient_name) {
+                                $deliveryDetails->recipient_name = 'Recipient';
+                            }
+                            if (!$deliveryDetails->recipient_phone) {
+                                $deliveryDetails->recipient_phone = 'N/A';
+                            }
+                            if (!$deliveryDetails->city) {
+                                $deliveryDetails->city = 'City';
+                            }
+                            if (!$deliveryDetails->country) {
+                                $deliveryDetails->country = 'Country';
+                            }
+                        } elseif (is_array($addressData)) {
+                            // If it's an object/array, extract individual fields
+                            $deliveryDetails->recipient_name = $addressData['recipient_name'] ?? $deliveryDetails->recipient_name ?? 'Recipient';
+                            $deliveryDetails->recipient_phone = $addressData['recipient_phone'] ?? $deliveryDetails->recipient_phone ?? 'N/A';
+                            $deliveryDetails->address_title = $addressData['title'] ?? $addressData['address_title'] ?? $deliveryDetails->address_title;
+                            $deliveryDetails->street_line = $addressData['street_line'] ?? $addressData['address'] ?? $deliveryDetails->street_line ?? 'Street';
+                            $deliveryDetails->city = $addressData['city'] ?? $deliveryDetails->city ?? 'City';
+                            $deliveryDetails->state = $addressData['state'] ?? $deliveryDetails->state;
+                            $deliveryDetails->zip_code = $addressData['zip_code'] ?? $deliveryDetails->zip_code;
+                            $deliveryDetails->country = $addressData['country'] ?? $deliveryDetails->country ?? 'Country';
                         }
-                        if (!$deliveryDetails->recipient_phone) {
-                            $deliveryDetails->recipient_phone = 'N/A';
-                        }
-                        if (!$deliveryDetails->city) {
-                            $deliveryDetails->city = 'City';
-                        }
-                        if (!$deliveryDetails->country) {
-                            $deliveryDetails->country = 'Country';
-                        }
-                    } elseif (is_array($addressData)) {
-                        // If it's an object/array, extract individual fields
-                        $deliveryDetails->recipient_name = $addressData['recipient_name'] ?? $deliveryDetails->recipient_name ?? 'Recipient';
-                        $deliveryDetails->recipient_phone = $addressData['recipient_phone'] ?? $deliveryDetails->recipient_phone ?? 'N/A';
-                        $deliveryDetails->address_title = $addressData['address_title'] ?? $deliveryDetails->address_title;
-                        $deliveryDetails->street_line = $addressData['street_line'] ?? $addressData['address'] ?? $deliveryDetails->street_line ?? 'Street';
-                        $deliveryDetails->city = $addressData['city'] ?? $deliveryDetails->city ?? 'City';
-                        $deliveryDetails->state = $addressData['state'] ?? $deliveryDetails->state;
-                        $deliveryDetails->zip_code = $addressData['zip_code'] ?? $deliveryDetails->zip_code;
-                        $deliveryDetails->country = $addressData['country'] ?? $deliveryDetails->country ?? 'Country';
                     }
                 }
 
-                $deliveryDetails->shipping_cost_on = $deliveryData['shipping']['payer'] ?? $deliveryDetails->shipping_cost_on ?? 'buyer';
-                $deliveryDetails->shipping_time_hours = isset($deliveryData['shipping']['timeToPost']) ? intval($deliveryData['shipping']['timeToPost']) : $deliveryDetails->shipping_time_hours ?? 2;
-
-                if (isset($deliveryData['shipping']['provider']) && $deliveryData['shipping']['provider']) {
-                    $deliveryDetails->shipping_company_id = $deliveryData['shipping']['provider']['id'];
-                } else {
-                    // Set a default shipping company if none is provided
-                    $defaultShippingCompany = \App\Models\ShippingCompany::first();
-                    if ($defaultShippingCompany) {
-                        $deliveryDetails->shipping_company_id = $defaultShippingCompany->id;
-                    }
-                }
-
+                // Save delivery details
                 if (!$transaction->deliveryDetails) {
                     $deliveryDetails->transaction_id = $transaction->id;
-                    $deliveryDetails->save();
-                } else {
-                    $deliveryDetails->save();
                 }
+                
+                $deliveryDetails->save();
 
                 // Handle file uploads during editing
                 if ($request->hasFile('files')) {
@@ -2567,6 +2639,7 @@ class TransactionController extends Controller
             'product' => [
                 'name' => $transaction->product->title,
                 'category' => $transaction->product->category->name,
+                'category_id' => $transaction->product->category_id,
                 'url' => $transaction->product->link ? $this->shortenUrl($transaction->product->link) : 'N/A',
                 'fullUrl' => $transaction->product->link,
                 'condition' => $transaction->product->condition,

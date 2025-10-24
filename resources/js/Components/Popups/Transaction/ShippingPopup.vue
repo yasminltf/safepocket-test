@@ -237,6 +237,8 @@ watch(() => props.show, (newValue) => {
         // Initialize from props if available
         if (props.initialData) {
             payer.value = props.initialData.payer || 'buyer';
+            
+            // Initialize time to post
             if (props.initialData.timeToPost) {
                 const match = props.initialData.timeToPost.match(/^(\d+)([hdw])$/);
                 if (match) {
@@ -252,20 +254,33 @@ watch(() => props.show, (newValue) => {
                 timeToPostValue.value = 2;
                 timeToPostUnit.value = 'd';
             }
+            
+            // Initialize buyer country first (needed for loading providers)
+            if (props.initialData.buyerCountry) {
+                selectedCountry.value = props.initialData.buyerCountry;
+            }
+            
+            // Initialize provider
             if (props.initialData.provider) {
                 selectedProvider.value = props.initialData.provider;
             }
+            
+            // Initialize package size
             if (props.initialData.packageSize) {
                 selectedPackageSize.value = props.initialData.packageSize?.id || props.initialData.packageSize;
             }
+            
+            // Initialize parcel machine or address
             if (props.initialData.parcelMachine) {
                 selectedParcelMachine.value = props.initialData.parcelMachine;
             }
-            if (props.initialData.manualCost) {
-                manualShippingCost.value = props.initialData.manualCost.toString();
+            if (props.initialData.address) {
+                selectedAddress.value = props.initialData.address;
             }
-            if (props.initialData.buyerCountry) {
-                selectedCountry.value = props.initialData.buyerCountry;
+            
+            // Initialize manual cost (can be 0, so check for undefined)
+            if (props.initialData.manualCost !== undefined && props.initialData.manualCost !== null) {
+                manualShippingCost.value = props.initialData.manualCost.toString();
             }
         }
     }
