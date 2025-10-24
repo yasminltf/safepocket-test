@@ -2491,8 +2491,15 @@ class TransactionController extends Controller
                 ]);
             }
 
+            // Determine if this is a service or product transaction
+            $isServiceTransaction = $transaction->transaction_type === 'service';
+
             // Check if transaction is in the right status
-            if ($transaction->status !== \App\TransactionStatus::WAITING_CONFIRMATION->value) {
+            $waitingConfirmationStatus = $isServiceTransaction
+                ? \App\ServiceTransactionStatus::WAITING_CONFIRMATION->value
+                : \App\TransactionStatus::WAITING_CONFIRMATION->value;
+
+            if ($transaction->status !== $waitingConfirmationStatus) {
                 if ($request->expectsJson()) {
                     return $this->jsonMessage(Auth::user(), 'transactionNotRefusable', [], 400, false);
                 }
@@ -2513,8 +2520,12 @@ class TransactionController extends Controller
                 ]);
             }
 
-            // Refuse the transaction
-            $transaction->update(['status' => \App\TransactionStatus::REJECTED->value]);
+            // Refuse the transaction with the correct status enum
+            $rejectedStatus = $isServiceTransaction
+                ? \App\ServiceTransactionStatus::REJECTED->value
+                : \App\TransactionStatus::REJECTED->value;
+
+            $transaction->update(['status' => $rejectedStatus]);
 
             // Record transaction refusal in history
             TransactionHistoryService::record(
