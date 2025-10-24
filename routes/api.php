@@ -104,7 +104,25 @@ Route::middleware(['web', 'auth', 'suspended'])->group(function () {
             return response()->json(['error' => 'Verification level not found'], 404);
         }
 
-        return response()->json($config);
+        // Get user's locale for localized abilities
+        $user = Auth::user();
+        $userLocale = $user ? ($user->locale ?? app()->getLocale()) : app()->getLocale();
+
+        return response()->json([
+            'level' => $config->level,
+            'name' => $config->name,
+            'description' => $config->description,
+            'max_transaction_amount' => $config->max_transaction_amount,
+            'max_open_transactions' => $config->max_open_transactions,
+            'can_create_transactions' => $config->can_create_transactions,
+            'can_join_transactions' => $config->can_join_transactions,
+            'can_withdraw_funds' => $config->can_withdraw_funds,
+            'requires_biometric' => $config->requires_biometric,
+            'requires_bank_account' => $config->requires_bank_account,
+            'requires_address_verification' => $config->requires_address_verification,
+            'requires_id_verification' => $config->requires_id_verification,
+            'abilities' => $config->getLocalizedAbilities($userLocale),
+        ]);
     })->name('api.verification-configs.show');
 
     // Financial settings routes

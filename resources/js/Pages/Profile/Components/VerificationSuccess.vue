@@ -89,6 +89,12 @@ const getUserLevelCapabilities = computed(() => {
     
     if (!verificationConfig.value) return [];
     
+    // If localized abilities are available from the database, use them
+    if (verificationConfig.value.abilities && verificationConfig.value.abilities.length > 0) {
+        return verificationConfig.value.abilities;
+    }
+    
+    // Otherwise, fall back to the old logic with translations
     const capabilities = [];
     
     // Add permission-based capabilities
