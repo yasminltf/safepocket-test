@@ -51,8 +51,8 @@ class WalletController extends Controller
             ->map(function($transaction) {
                 return [
                     'id' => 'deal_' . $transaction->id,
-                    'name' => $transaction->seller->name,
-                    'phone' => $transaction->seller->phoneVerification?->phone_number ?? 'N/A',
+                    'name' => $transaction->seller?->name ?? 'Deleted User',
+                    'phone' => $transaction->seller?->phoneVerification?->phone_number ?? 'N/A',
                     'date' => $transaction->created_at->format('Y M d H:i'),
                     'created_at' => $transaction->created_at,
                     'amount' => number_format($transaction->product->price, 2),
@@ -64,7 +64,7 @@ class WalletController extends Controller
                     'has_receipt' => false,
                     'has_invoice' => false,
                     'category' => $transaction->product->category?->name ?? 'N/A',
-                    'seller_name' => $transaction->seller->name,
+                    'seller_name' => $transaction->seller?->name ?? 'Deleted User',
                     'product_price' => number_format($transaction->product->price, 2)
                 ];
             });
@@ -134,8 +134,8 @@ class WalletController extends Controller
         $pendingInvoicesMapped = $pendingInvoices->map(function($invoice) {
             return [
                 'id' => 'invoice_' . $invoice->id,
-                'name' => $invoice->transaction->seller->name,
-                'phone' => $invoice->transaction->seller->phoneVerification?->phone_number ?? 'N/A',
+                'name' => $invoice->transaction->seller?->name ?? 'Deleted User',
+                'phone' => $invoice->transaction->seller?->phoneVerification?->phone_number ?? 'N/A',
                 'date' => $invoice->created_at->format('Y M d H:i'),
                 'created_at' => $invoice->created_at,
                 'amount' => number_format($invoice->amount, 2),
@@ -148,7 +148,7 @@ class WalletController extends Controller
                 'product_name' => $invoice->transaction->product->title,
                 'transaction_ref' => $invoice->transaction->reference_code,
                 'category' => $invoice->transaction->product->category?->name ?? 'N/A',
-                'seller_name' => $invoice->transaction->seller->name,
+                'seller_name' => $invoice->transaction->seller?->name ?? 'Deleted User',
                 'product_price' => number_format($invoice->transaction->product->price, 2),
                 'expires_at' => $invoice->expires_at?->format('Y M d H:i') ?? null
             ];
@@ -176,11 +176,11 @@ class WalletController extends Controller
                 return 'Wallet Withdrawal';
             case 'transaction_payment':
                 return $walletTx->relatedTransaction ?
-                    'Payment to ' . $walletTx->relatedTransaction->seller->name :
+                    'Payment to ' . ($walletTx->relatedTransaction->seller?->name ?? 'Deleted User') :
                     'Transaction Payment';
             case 'payment_received':
                 return $walletTx->relatedTransaction ?
-                    'Payment from ' . $walletTx->relatedTransaction->buyer->name :
+                    'Payment from ' . ($walletTx->relatedTransaction->buyer?->name ?? 'Deleted User') :
                     'Payment Received';
             case 'transaction_refund':
                 return 'Transaction Refund';

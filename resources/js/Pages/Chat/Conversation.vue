@@ -1435,7 +1435,7 @@ const chatConversationTourSteps = [
             :show="modalState.waitForShipping"
             @close="modalState.waitForShipping = false"
             :title="$t('chat.popups.waitForShipping.title')"
-            :message="$t('chat.popups.waitForShipping.message', { sellerName: currentTransaction.seller.name })"
+            :message="$t('chat.popups.waitForShipping.message', { sellerName: currentTransaction.seller?.name || 'Deleted User' })"
         />
 
         <ShippingReceiptPopup
