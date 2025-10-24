@@ -23,11 +23,12 @@ class AdminMiddleware
 
         // Check if user has admin role or is super admin
         $user = Auth::user();
-        
+
         // Check if user can access admin panel (same logic as canAccessPanel method)
         if (!in_array($user->email, [
             'skhammari@safepocket.eu',
-            'admin@safepocket.eu'
+            'admin@safepocket.eu',
+            'support@safepocket.eu'
         ])) {
             abort(403, 'Access denied. Admin privileges required.');
         }
