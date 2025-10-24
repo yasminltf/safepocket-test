@@ -52,18 +52,9 @@ export function usePushNotifications() {
             FirebaseService.onMessage((payload) => {
                 console.log('Foreground message received:', payload);
                 
-                // Show in-app notification or toast
-                if ('Notification' in window && Notification.permission === 'granted') {
-                    new Notification(payload.notification?.title || 'SafePocket', {
-                        body: payload.notification?.body,
-                        icon: '/images/icons/icon-192x192.png',
-                        badge: '/images/icons/icon-72x72.png',
-                        tag: 'safepocket-foreground',
-                        data: payload.data,
-                        requireInteraction: false,
-                        silent: false
-                    });
-                }
+                // Note: We don't manually create notifications here because Firebase
+                // automatically displays them. This handler is for in-app UI updates only.
+                // If you want to show an in-app toast or update UI, do it here instead.
             });
 
             isInitialized.value = true;
