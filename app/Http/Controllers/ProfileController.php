@@ -10,6 +10,7 @@ use App\Models\UserVerification;
 use App\Models\Country;
 use App\Models\Address;
 use App\Models\Transaction;
+use App\Models\VerificationConfig;
 use App\TransactionStatus;
 use App\Traits\MessageHelper;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -452,6 +453,22 @@ class ProfileController extends Controller
             ];
         });
 
+        // Get verification levels with localized abilities
+        $userLocale = $user->locale ?? app()->getLocale();
+        $verificationLevels = VerificationConfig::getActiveConfigs()->map(function ($config) use ($userLocale) {
+            return [
+                'level' => $config->level,
+                'name' => $config->name,
+                'description' => $config->description,
+                'max_transaction_amount' => $config->max_transaction_amount,
+                'max_open_transactions' => $config->max_open_transactions,
+                'can_create_transactions' => $config->can_create_transactions,
+                'can_join_transactions' => $config->can_join_transactions,
+                'can_withdraw_funds' => $config->can_withdraw_funds,
+                'abilities' => $config->getLocalizedAbilities($userLocale),
+            ];
+        });
+
         return Inertia::render('Profile/Level', [
             'userLevel' => $user->calculateUserLevel(),
             'verificationStatus' => [
@@ -463,6 +480,7 @@ class ProfileController extends Controller
             ],
             'countries' => $countries,
             'addresses' => $addresses,
+            'verificationLevels' => $verificationLevels,
         ]);
     }
 

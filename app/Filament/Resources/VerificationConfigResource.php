@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\VerificationConfigResource\Pages;
+use App\Filament\Resources\VerificationConfigResource\RelationManagers;
 use App\Models\VerificationConfig;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -182,7 +183,7 @@ class VerificationConfigResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            RelationManagers\AbilitiesRelationManager::class,
         ];
     }
 

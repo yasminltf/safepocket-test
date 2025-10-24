@@ -32,6 +32,10 @@ const props = defineProps({
     addresses: {
         type: Array,
         default: () => []
+    },
+    verificationLevels: {
+        type: Array,
+        default: () => []
     }
 });
 
@@ -113,56 +117,60 @@ const getTextClass = (levelId) => {
     }
 };
 
-const levels = [
-    {
-        id: 1,
-        name: t('level.starter'),
-        isActive: userLevel.value >= 1,
-        isCompleted: userLevel.value > 1,
-        requirements: ['email', 'phone'],
-        abilities: [
+// Map verification levels from backend to display format
+const getLevelId = (level) => {
+    const levelMap = {
+        'starter': 1,
+        'intermediate': 2,
+        'advanced': 3,
+        'trusted_merchant': 4
+    };
+    return levelMap[level] || 1;
+};
+
+const levels = props.verificationLevels.map((config, index) => {
+    const levelId = getLevelId(config.level);
+    
+    // Use backend abilities if available, otherwise fall back to hardcoded translations
+    const abilities = config.abilities && config.abilities.length > 0 
+        ? config.abilities 
+        : getDefaultAbilities(config.level);
+    
+    return {
+        id: levelId,
+        name: config.name,
+        isActive: userLevel.value >= levelId,
+        isCompleted: userLevel.value > levelId,
+        requirements: getRequirements(config.level),
+        abilities: abilities
+    };
+});
+
+// Fallback function for default abilities (in case backend doesn't have them yet)
+function getDefaultAbilities(level) {
+    const defaults = {
+        'starter': [
             t('level.joiningInBuyingAndSellingTransactions'),
             t('level.createSalesTransaction'),
             t('level.theWalletAmountCannotBeWithdrawn'),
             t('level.maximumOneOpenTransaction'),
             t('level.maximumTransactionAmount500Euros')
-        ]
-    },
-    {
-        id: 2,
-        name: t('level.intermediate'),
-        isActive: userLevel.value >= 2,
-        isCompleted: userLevel.value > 2,
-        requirements: ['email', 'phone'],
-        abilities: [
+        ],
+        'intermediate': [
             t('level.joiningInBuyingAndSellingTransactions'),
             t('level.createSalesTransaction'),
             t('level.theWalletAmountCannotBeWithdrawn'),
             t('level.maximumOneOpenTransaction'),
             t('level.maximumTransactionAmount1000Euros')
-        ]
-    },
-    {
-        id: 3,
-        name: t('level.advanced'),
-        isActive: userLevel.value >= 3,
-        isCompleted: userLevel.value > 3,
-        requirements: ['email', 'phone', 'biometric', 'address'],
-        abilities: [
+        ],
+        'advanced': [
             t('level.joiningInBuyingAndSellingTransactions'),
             t('level.createSalesTransaction'),
             t('level.canWithdrawFunds'),
             t('level.unlimitedOpenTransactions'),
             t('level.maximumTransactionAmount5000Euros')
-        ]
-    },
-    {
-        id: 4,
-        name: t('level.trustedMerchant'),
-        isActive: userLevel.value >= 4,
-        isCompleted: false,
-        requirements: ['email', 'phone', 'biometric', 'address', '98_percent_success_rate'],
-        abilities: [
+        ],
+        'trusted_merchant': [
             t('level.joiningInBuyingAndSellingTransactions'),
             t('level.createSalesTransaction'),
             t('level.canWithdrawFunds'),
@@ -170,8 +178,20 @@ const levels = [
             t('level.maximumTransactionAmount10000Euros'),
             t('level.lowerCommissionRate')
         ]
-    }
-];
+    };
+    return defaults[level] || [];
+}
+
+// Get requirements for each level
+function getRequirements(level) {
+    const requirements = {
+        'starter': ['email', 'phone'],
+        'intermediate': ['email', 'phone'],
+        'advanced': ['email', 'phone', 'biometric', 'address'],
+        'trusted_merchant': ['email', 'phone', 'biometric', 'address', '98_percent_success_rate']
+    };
+    return requirements[level] || ['email', 'phone'];
+}
 
 const toggleLevel = (levelId) => {
     expandedLevel.value = expandedLevel.value === levelId ? null : levelId;

@@ -136,4 +136,38 @@ class VerificationConfig extends Model
             ->where('is_active', true)
             ->first();
     }
+
+    /**
+     * Get all abilities for this config
+     */
+    public function abilities()
+    {
+        return $this->hasMany(VerificationConfigAbility::class)
+            ->orderBy('sort_order');
+    }
+
+    /**
+     * Get abilities for a specific language
+     */
+    public function abilitiesForLanguage($languageKey = null)
+    {
+        if (!$languageKey) {
+            $languageKey = app()->getLocale();
+        }
+
+        return $this->abilities()
+            ->whereHas('language', function ($query) use ($languageKey) {
+                $query->where('key', $languageKey)->where('active', true);
+            });
+    }
+
+    /**
+     * Get the localized abilities for the config
+     */
+    public function getLocalizedAbilities($languageKey = null)
+    {
+        return $this->abilitiesForLanguage($languageKey)
+            ->pluck('ability')
+            ->toArray();
+    }
 }
