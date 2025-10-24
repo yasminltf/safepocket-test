@@ -31,6 +31,7 @@ class DatabaseSeeder extends Seeder
             ReviewSubjectSeeder::class,
             ShippingCompanySeeder::class,
             VerificationConfigSeeder::class,
+            VerificationConfigAbilitiesSeeder::class,
             FinancialSettingsSeeder::class
         ]);
     }
