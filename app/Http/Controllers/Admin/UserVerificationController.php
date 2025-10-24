@@ -37,7 +37,7 @@ class UserVerificationController extends Controller
             $processedUsers = [];
             
             foreach ($verifications as $verification) {
-                $userId = $verification->user_id;
+                $userId = $verification->user_id + 5000;
                 $userName = $verification->user->name ?? 'Unknown';
                 
                 // Create user folder name (sanitized)
