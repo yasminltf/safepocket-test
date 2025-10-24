@@ -7,12 +7,36 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import {createApp, h, Suspense, watch} from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 import { Ziggy } from './ziggy';
+import lottie from 'lottie-web';
 
 // Import dynamic translation system instead of static i18n
 import i18n from './i18n-dynamic.js';
 import ToastContainer from '@/Components/ToastContainer.vue';
 
 const appName = import.meta.env.VITE_APP_NAME || 'SafePocket';
+
+// load splash screen before app mounted
+(function startLottieSplash() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const isPwaLaunch = urlParams.get('is_pwa') === '1';
+
+    if (isPwaLaunch) {
+        const splashScreen = document.getElementById('splash-screen-container');
+        const lottieContainer = document.getElementById('lottie-splash');
+
+        if (splashScreen && lottieContainer) {
+            splashScreen.style.display = 'flex';
+
+            lottie.loadAnimation({
+                container: lottieContainer,
+                renderer: 'svg',
+                loop: true,
+                autoplay: true,
+                path: '/lottie-files/Social-handle.json'
+            });
+        }
+    }
+})();
 
 // Wait for translations to load before starting the app
 const initializeApp = async () => {
@@ -82,11 +106,27 @@ const initializeApp = async () => {
             // Register global components
             app.component('ToastContainer', ToastContainer);
 
-            return app
+            const mountedApp = app
                 .use(plugin)
                 .use(i18n) // Use dynamic i18n
                 .use(ZiggyVue, Ziggy)
                 .mount(el);
+
+            // remove splash screen after app mounted
+            const splashScreen = document.getElementById('splash-screen-container');
+            if (splashScreen) {
+                const LOTTIE_ANIMATION_DURATION = 2500;
+                //Load lottie animation
+                setTimeout(() => {
+                    splashScreen.classList.add('splash-screen-hidden');
+
+                    setTimeout(() => {
+                        splashScreen.remove();
+                    }, 500); // fade out
+                }, LOTTIE_ANIMATION_DURATION);
+            }
+
+            return mountedApp;
         },
         progress: {
             color: '#4B5563',

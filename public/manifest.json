@@ -2,7 +2,7 @@
   "name": "SafePocket",
   "short_name": "SafePocket",
   "description": "Secure and easy-to-use digital wallet",
-  "start_url": "/login",
+  "start_url": "/login?is_pwa=1",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",

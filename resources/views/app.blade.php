@@ -13,6 +13,30 @@
         @vite(['resources/js/app.js', "resources/js/Pages/{$page['component']}.vue"])
         @inertiaHead
 
+        <style>
+            #splash-screen-container {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                z-index: 999999;
+                background-color: #D0FFF3;
+                display: none;
+                align-items: center;
+                justify-content: center;
+                transition: opacity 0.4s ease, visibility 0.4s ease;
+            }
+            #lottie-splash {
+                width: 350px;
+                height: 350px;
+            }
+            .splash-screen-hidden {
+                opacity: 0 !important;
+                visibility: hidden !important;
+            }
+        </style>
+
         <script>
             // Initialize dark mode from localStorage before Vue loads
             if (localStorage.getItem('theme') === 'dark' ||
@@ -50,6 +74,13 @@
         @endif
     </head>
     <body class="font-sans antialiased dark:bg-dark-ex-gray0">
+
+    {{-- load place for splash screen before app mounted --}}
+    <div id="splash-screen-container">
+        <div id="lottie-splash"></div>
+    </div>
+
         @inertia
+
     </body>
 </html>
