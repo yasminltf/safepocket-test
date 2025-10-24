@@ -80,7 +80,7 @@ const isUserConfirmed = (userId) => {
 
 // Check if user is the creator
 const isCreator = (userId) => {
-    return userId === props.transaction.createdBy;
+    return props.transaction.createdBy && userId === props.transaction.createdBy;
 };
 
 // Check if user should show as confirmed
@@ -100,7 +100,7 @@ const shouldShowConfirmationButton = () => {
     const userId = currentUserId.value;
     if (!userId) return false;
 
-    const isCurrentUserCreator = userId === props.transaction.createdBy;
+    const isCurrentUserCreator = props.transaction.createdBy && userId === props.transaction.createdBy;
 
     // For public transactions, allow non-creators to join even if they're not part of the transaction yet
     if (props.transaction.type === 'public') {

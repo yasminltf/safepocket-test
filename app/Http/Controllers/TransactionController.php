@@ -713,11 +713,16 @@ class TransactionController extends Controller
         $formattedTransaction = $this->formatTransactionForFrontend($transaction, $user);
 
         // Add creator information that's needed for Details page
-        $formattedTransaction['creator'] = [
+        $formattedTransaction['creator'] = $transaction->creator ? [
             'name' => $transaction->creator->name(),
             'phone' => $transaction->creator->phoneVerification?->phone_number ?? 'N/A',
             'avatar' => $transaction->creator->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->creator->id % 10),
             'isMe' => $transaction->created_by_user_id === $user->id,
+        ] : [
+            'name' => 'N/A',
+            'phone' => 'N/A',
+            'avatar' => 'https://i.pravatar.cc/150?img=0',
+            'isMe' => false,
         ];
 
         // Add additional data needed for the Details page

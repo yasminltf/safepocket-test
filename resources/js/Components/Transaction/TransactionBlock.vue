@@ -277,7 +277,7 @@ const canOpenDispute = computed(() => {
 // Check if user can close transaction (only creator can close when status is below ACCEPTED)
 const canCloseTransaction = computed(() => {
     // Only the creator can close the transaction
-    const isCreator = props.transaction.createdBy === props.transaction.currentUserId;
+    const isCreator = props.transaction.createdBy && props.transaction.createdBy === props.transaction.currentUserId;
 
     // Can only close when status is below ACCEPTED (pending_join or waiting_confirmation)
     const closableStatuses = ['pending_join', 'waiting_confirmation'];

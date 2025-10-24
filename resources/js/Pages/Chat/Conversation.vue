@@ -429,7 +429,7 @@ const isStepDisabled = (step) => {
 };
 
 // Check if current user is the creator of the transaction
-const isCreator = computed(() => currentTransaction.value.createdBy === currentTransaction.value.currentUserId);
+const isCreator = computed(() => currentTransaction.value.createdBy && currentTransaction.value.createdBy === currentTransaction.value.currentUserId);
 
 // Check if user can open dispute
 const canOpenDispute = computed(() => {
@@ -447,7 +447,7 @@ const canOpenDispute = computed(() => {
 // Check if user can close transaction (only creator can close when status is below ACCEPTED)
 const canCloseTransaction = computed(() => {
     // Only the creator can close the transaction
-    const isCreator = currentTransaction.value.createdBy === currentTransaction.value.currentUserId;
+    const isCreator = currentTransaction.value.createdBy && currentTransaction.value.createdBy === currentTransaction.value.currentUserId;
     
     // Can only close when status is below ACCEPTED (pending_join or waiting_confirmation)
     const closableStatuses = ['pending_join', 'waiting_confirmation'];
