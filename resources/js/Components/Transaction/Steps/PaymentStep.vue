@@ -49,7 +49,7 @@ const currentUserId = computed(() => {
 const shouldShowActionButtons = () => {
     const status = props.transaction.status;
     const userId = currentUserId.value;
-    return status === 'waiting_payment' && userId === props.transaction.buyer.id;
+    return status === 'waiting_payment' && props.transaction.buyer && userId === props.transaction.buyer.id;
 };
 
 // Get payment status text
@@ -244,7 +244,7 @@ const isServiceTransaction = computed(() => {
             </div>
 
             <!-- Payment User -->
-            <div class="flex items-center justify-between">
+            <div v-if="transaction.buyer" class="flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <img :src="transaction.buyer.avatar" :alt="transaction.buyer.name" class="w-10 h-10 rounded-full">
                     <div>

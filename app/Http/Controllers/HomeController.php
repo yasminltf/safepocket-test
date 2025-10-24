@@ -223,7 +223,14 @@ class HomeController extends Controller
                 'avatar' => $transaction->buyer->avatar ?? 'https://i.pravatar.cc/150?img='.($transaction->buyer->id % 10),
                 'verified' => $transaction->buyer->verified ?? false,
                 'isMe' => $transaction->buyer_id === $user->id,
-            ] : null,
+            ] : ($transaction->buyer_id ? [
+                'id' => $transaction->buyer_id,
+                'name' => 'Inactive User',
+                'phone' => 'N/A',
+                'avatar' => 'https://i.pravatar.cc/150?img=0',
+                'verified' => false,
+                'isMe' => false,
+            ] : null),
             'seller' => $transaction->seller ? [
                 'id' => $transaction->seller_id,
                 'name' => $transaction->seller->name(),
@@ -231,7 +238,14 @@ class HomeController extends Controller
                 'avatar' => $transaction->seller->avatar ?? 'https://i.pravatar.cc/150?img='.($transaction->seller->id % 10),
                 'verified' => $transaction->seller->verified ?? false,
                 'isMe' => $transaction->seller_id === $user->id,
-            ] : null,
+            ] : ($transaction->seller_id ? [
+                'id' => $transaction->seller_id,
+                'name' => 'Inactive User',
+                'phone' => 'N/A',
+                'avatar' => 'https://i.pravatar.cc/150?img=0',
+                'verified' => false,
+                'isMe' => false,
+            ] : null),
             'delivery_address' => $transaction->delivery_address,
             'delivery_details' => $transaction->deliveryDetails ? [
                 'recipient_name' => $transaction->deliveryDetails->recipient_name,

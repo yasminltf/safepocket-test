@@ -2632,7 +2632,14 @@ class TransactionController extends Controller
                 'avatar' => $transaction->buyer->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->buyer->id % 10),
                 'verified' => $transaction->buyer->verified ?? false,
                 'isMe' => $transaction->buyer_id === $user->id,
-            ] : null,
+            ] : (!$transaction->buyer_id ? [
+                'id' => null,
+                'name' => 'Inactive User',
+                'phone' => 'N/A',
+                'avatar' => asset('images/placeholder_user.png'),
+                'verified' => false,
+                'isMe' => false,
+            ] : null),
             'seller' => $transaction->seller ? [
                 'id' => $transaction->seller_id,
                 'name' => $transaction->seller->name(),
@@ -2640,7 +2647,14 @@ class TransactionController extends Controller
                 'avatar' => $transaction->seller->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->seller->id % 10),
                 'verified' => $transaction->seller->verified ?? false,
                 'isMe' => $transaction->seller_id === $user->id,
-            ] : null,
+            ] : (!$transaction->seller_id ? [
+                'id' => null,
+                'name' => 'Inactive User',
+                'phone' => 'N/A',
+                'avatar' => asset('images/placeholder_user.png'),
+                'verified' => false,
+                'isMe' => false,
+            ] : null),
             'product' => [
                 'name' => $transaction->product->title,
                 'category' => $transaction->product->category->name,

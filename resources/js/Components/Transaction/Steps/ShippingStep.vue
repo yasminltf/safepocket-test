@@ -49,7 +49,7 @@ const currentUserId = computed(() => {
 const shouldShowActionButtons = () => {
     const status = props.transaction.status;
     const userId = currentUserId.value;
-    return (status === 'waiting_shipping' || status === 'payment_confirmed') && userId === props.transaction.seller.id;
+    return (status === 'waiting_shipping' || status === 'payment_confirmed') && props.transaction.seller && userId === props.transaction.seller.id;
 };
 
 // Check if cancel button should be shown - not if payment is confirmed
@@ -271,7 +271,7 @@ const canExpandStep = () => {
             </div>
 
             <!-- Seller Info -->
-            <div class="flex items-center justify-between">
+            <div v-if="transaction.seller" class="flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <img :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-10 h-10 rounded-full">
                     <div>
@@ -393,7 +393,7 @@ const canExpandStep = () => {
                             <span class="text-ex-black1 dark:text-dark-ex-black1">{{ transaction.shipping.website }}</span>
                         </div>
 
-                        <div class="flex justify-between items-center">
+                        <div v-if="transaction.seller" class="flex justify-between items-center">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray4">{{ $t('shippingStep.shippedByLabel') }}:</span>
                             <div class="flex items-center gap-2">
                                 <img :src="transaction.seller.avatar" :alt="transaction.seller.name" class="w-6 h-6 rounded-full">
