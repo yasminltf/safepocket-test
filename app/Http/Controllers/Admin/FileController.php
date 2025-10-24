@@ -28,6 +28,85 @@ class FileController extends Controller
     }
 
     /**
+     * Generic admin method to serve any file
+     */
+    public function getFile($filePath)
+    {
+        try {
+            // Decode the file path
+            $decodedPath = urldecode($filePath);
+            
+            // Determine the appropriate storage disk
+            $disk = $this->getDiskForPath($decodedPath);
+            
+            // Check if file exists
+            if (!Storage::disk($disk)->exists($decodedPath)) {
+                abort(404, 'File not found');
+            }
+
+            // Check if this is a download request
+            $isDownload = request()->has('download') && request()->get('download') === '1';
+            
+            // Get file info - use file extension for MIME type
+            $extension = pathinfo($decodedPath, PATHINFO_EXTENSION);
+            $mimeType = match ($extension) {
+                'jpg', 'jpeg' => 'image/jpeg',
+                'png' => 'image/png',
+                'gif' => 'image/gif',
+                'webp' => 'image/webp',
+                'svg' => 'image/svg+xml',
+                'mp4' => 'video/mp4',
+                'mov' => 'video/quicktime',
+                'avi' => 'video/x-msvideo',
+                'webm' => 'video/webm',
+                'pdf' => 'application/pdf',
+                'doc' => 'application/msword',
+                'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                default => 'application/octet-stream',
+            };
+            
+            // For S3 disks, stream the file content
+            if ($disk === 'hetzner') {
+                $fileStream = Storage::disk($disk)->readStream($decodedPath);
+                
+                // If it's a download request, add download headers
+                $headers = [
+                    'Content-Type' => $mimeType,
+                    'Cache-Control' => 'public, max-age=3600'
+                ];
+                
+                if ($isDownload) {
+                    $fileName = basename($decodedPath);
+                    $headers['Content-Disposition'] = 'attachment; filename="' . $fileName . '"';
+                }
+                
+                return response()->stream(function () use ($fileStream) {
+                    fpassthru($fileStream);
+                    fclose($fileStream);
+                }, 200, $headers);
+            } else {
+                // For local disks, use the original method
+                $fullPath = Storage::disk($disk)->path($decodedPath);
+                
+                if ($isDownload) {
+                    return response()->download($fullPath);
+                } else {
+                    return response()->file($fullPath, [
+                        'Content-Type' => $mimeType,
+                        'Cache-Control' => 'public, max-age=3600'
+                    ]);
+                }
+            }
+        } catch (\Exception $e) {
+            Log::error('Admin failed to serve file: ' . $e->getMessage(), [
+                'file_path' => $filePath,
+                'error' => $e->getMessage()
+            ]);
+            abort(500, 'Failed to serve file');
+        }
+    }
+
+    /**
      * Admin method to serve transaction files
      */
     public function getTransactionFile($filePath)
@@ -190,6 +269,82 @@ class FileController extends Controller
                 'error' => $e->getMessage()
             ]);
             abort(500, 'Failed to serve shipping receipt');
+        }
+    }
+
+    /**
+     * Admin method to serve delivery images
+     */
+    public function getDeliveryImage($filePath)
+    {
+        try {
+            // Decode the file path
+            $decodedPath = urldecode($filePath);
+            
+            // Determine the appropriate storage disk
+            $disk = $this->getDiskForPath($decodedPath);
+            
+            // Check if file exists
+            if (!Storage::disk($disk)->exists($decodedPath)) {
+                abort(404, 'Delivery image not found');
+            }
+
+            // Check if this is a download request
+            $isDownload = request()->has('download') && request()->get('download') === '1';
+            
+            // Get file info - use file extension for MIME type
+            $extension = pathinfo($decodedPath, PATHINFO_EXTENSION);
+            $mimeType = match ($extension) {
+                'jpg', 'jpeg' => 'image/jpeg',
+                'png' => 'image/png',
+                'gif' => 'image/gif',
+                'webp' => 'image/webp',
+                'mp4' => 'video/mp4',
+                'mov' => 'video/quicktime',
+                'avi' => 'video/x-msvideo',
+                'webm' => 'video/webm',
+                'pdf' => 'application/pdf',
+                default => 'application/octet-stream',
+            };
+            
+            // For S3 disks, stream the file content
+            if ($disk === 'hetzner') {
+                $fileStream = Storage::disk($disk)->readStream($decodedPath);
+                
+                // If it's a download request, add download headers
+                $headers = [
+                    'Content-Type' => $mimeType,
+                    'Cache-Control' => 'public, max-age=3600'
+                ];
+                
+                if ($isDownload) {
+                    $fileName = basename($decodedPath);
+                    $headers['Content-Disposition'] = 'attachment; filename="' . $fileName . '"';
+                }
+                
+                return response()->stream(function () use ($fileStream) {
+                    fpassthru($fileStream);
+                    fclose($fileStream);
+                }, 200, $headers);
+            } else {
+                // For local disks, use the original method
+                $fullPath = Storage::disk($disk)->path($decodedPath);
+                
+                if ($isDownload) {
+                    return response()->download($fullPath);
+                } else {
+                    return response()->file($fullPath, [
+                        'Content-Type' => $mimeType,
+                        'Cache-Control' => 'public, max-age=3600'
+                    ]);
+                }
+            }
+        } catch (\Exception $e) {
+            Log::error('Admin failed to serve delivery image: ' . $e->getMessage(), [
+                'file_path' => $filePath,
+                'error' => $e->getMessage()
+            ]);
+            abort(500, 'Failed to serve delivery image');
         }
     }
 }

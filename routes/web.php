@@ -169,11 +169,9 @@ Route::middleware(['auth', 'terms.accepted', 'suspended'])->group(function () {
     Route::get('/api/transaction-files/{filePath}', [TransactionController::class, 'getTransactionFile'])->name('transaction.files.get');
 
     // Admin routes for transaction files (with admin authentication)
-    Route::get('/admin/transaction-files/{filePath}', [\App\Http\Controllers\Admin\FileController::class, 'getTransactionFile'])
-        ->name('admin.transaction.files.get')
-        ->middleware('admin');
-    Route::get('/admin/shipping-receipts/{filePath}', [\App\Http\Controllers\Admin\FileController::class, 'getShippingReceipt'])
-        ->name('admin.shipping.receipts.get')
+    Route::get('/admin/files/{filePath}', [\App\Http\Controllers\Admin\FileController::class, 'getFile'])
+        ->where('filePath', '.*')
+        ->name('admin.files.get')
         ->middleware('admin');
 
     // Admin dispute management route

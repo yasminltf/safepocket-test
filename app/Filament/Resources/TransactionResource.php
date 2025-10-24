@@ -874,12 +874,12 @@ class TransactionResource extends Resource
                             ->schema([
                                 Infolists\Components\TextEntry::make('shipping.receipt_path')
                                     ->label('Shipping Receipt')
-                                    ->url(fn ($state) => $state ? '/admin/shipping-receipts/' . urlencode($state) : null)
+                                    ->url(fn ($state) => $state ? '/admin/files/' . urlencode($state) : null)
                                     ->openUrlInNewTab()
                                     ->formatStateUsing(fn ($state) => $state ? 'View Receipt' : 'No receipt'),
                                 Infolists\Components\TextEntry::make('shipping.delivery_image_path')
                                     ->label('Delivery Image')
-                                    ->url(fn ($state) => $state ? '/admin/transaction-files/' . urlencode(basename($state)) : null)
+                                    ->url(fn ($state) => $state ? '/admin/files/' . urlencode($state) : null)
                                     ->openUrlInNewTab()
                                     ->formatStateUsing(fn ($state) => $state ? 'View Image' : 'No image'),
                             ]),
@@ -910,8 +910,9 @@ class TransactionResource extends Resource
                                 $fileLinks = [];
                                 foreach ($files as $file) {
                                     if (isset($file['path'])) {
-                                        $fileName = basename($file['path']);
-                                        $fileUrl = '/admin/transaction-files/' . urlencode($fileName);
+                                        $filePath = $file['path'];
+                                        $fileName = basename($filePath);
+                                        $fileUrl = '/admin/files/' . urlencode($filePath);
                                         $fileLinks[] = "<a href='{$fileUrl}' target='_blank' class='text-blue-600 hover:text-blue-800 underline'>{$fileName}</a>";
                                     }
                                 }
