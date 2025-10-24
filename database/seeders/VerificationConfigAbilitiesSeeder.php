@@ -19,7 +19,7 @@ class VerificationConfigAbilitiesSeeder extends Seeder
 
         // Define abilities for each level in all languages
         $abilities = [
-            'starter' => [
+            'basic' => [
                 'en' => [
                     'Joining In Buying And Selling Transactions',
                     'Create Sales Transaction',
