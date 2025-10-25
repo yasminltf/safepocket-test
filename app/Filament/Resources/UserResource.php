@@ -255,6 +255,14 @@ class UserResource extends Resource
                     ->size(40)
                     ->defaultImageUrl(fn($record) => $record->avatar),
 
+                Tables\Columns\TextColumn::make('id')
+                    ->label('User ID')
+                    ->searchable()
+                    ->sortable()
+                    ->formatStateUsing(fn ($state) => $state + 5000)
+                    ->weight(FontWeight::Bold)
+                    ->color('primary'),
+
                 Tables\Columns\TextColumn::make('name')
                     ->searchable()
                     ->sortable()

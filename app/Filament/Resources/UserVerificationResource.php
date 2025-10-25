@@ -26,6 +26,7 @@ use Filament\Forms\Components\Actions;
 use App\Traits\NotificationService;
 use App\Traits\HasAdminTwoFactorActions;
 use Illuminate\Support\Facades\Storage;
+use Filament\Support\Enums\FontWeight;
 
 class UserVerificationResource extends Resource
 {
@@ -656,6 +657,14 @@ class UserVerificationResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\TextColumn::make('user.id')
+                    ->label('User ID')
+                    ->searchable()
+                    ->sortable()
+                    ->formatStateUsing(fn ($state) => $state + 5000)
+                    ->weight(FontWeight::Bold)
+                    ->color('primary'),
+
                 Tables\Columns\TextColumn::make('user.name')
                     ->label('User')
                     ->searchable()
