@@ -273,14 +273,8 @@ class UserResource extends Resource
                     ->sortable()
                     ->copyable(),
 
-                Tables\Columns\TextColumn::make('full_name')
-                    ->label('Full Name')
-                    ->getStateUsing(fn($record) => $record->getFullNameAttribute())
-                    ->searchable(['first_name', 'last_name'])
-                    ->toggleable(),
-
                 Tables\Columns\TextColumn::make('user_type')
-                    ->label('Account Type')
+                    ->label('Type')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'personal' => 'info',
@@ -288,16 +282,10 @@ class UserResource extends Resource
                         default => 'gray',
                     })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'personal' => 'Personal',
-                        'company' => 'Company',
-                        default => 'Unknown',
+                        'personal' => 'P',
+                        'company' => 'C',
+                        default => '?',
                     }),
-
-                Tables\Columns\TextColumn::make('company_name')
-                    ->label('Company Name')
-                    ->searchable()
-                    ->toggleable()
-                    ->visible(fn ($record) => $record && $record->user_type === 'company'),
 
                 Tables\Columns\TextColumn::make('status')
                     ->badge()
@@ -307,12 +295,13 @@ class UserResource extends Resource
                         default => 'gray',
                     })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'active' => 'Active',
-                        'suspended' => 'Suspended',
-                        default => 'Unknown',
+                        'active' => 'A',
+                        'suspended' => 'S',
+                        default => '?',
                     }),
 
                 Tables\Columns\TextColumn::make('user_level')
+                    ->label('Level')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'starter' => 'gray',
@@ -320,39 +309,34 @@ class UserResource extends Resource
                         'advanced' => 'success',
                         'trusted_merchant' => 'purple',
                         default => 'gray',
+                    })
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'starter' => 'S',
+                        'intermediate' => 'I',
+                        'advanced' => 'A',
+                        'trusted_merchant' => 'T',
+                        default => '?',
                     }),
 
                 Tables\Columns\IconColumn::make('email_verified_at')
-                    ->label('Email Verified')
+                    ->label('Email')
                     ->boolean()
                     ->icon(fn ($state) => $state ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
                     ->color(fn ($state) => $state ? 'success' : 'danger'),
 
                 Tables\Columns\IconColumn::make('phone_verified')
-                    ->label('Phone Verified')
+                    ->label('Phone')
                     ->getStateUsing(fn($record) => $record->phoneVerification?->verified ?? false)
                     ->boolean()
                     ->icon(fn ($state) => $state ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
                     ->color(fn ($state) => $state ? 'success' : 'danger'),
 
                 Tables\Columns\IconColumn::make('biometric_verified')
-                    ->label('Biometric')
+                    ->label('Bio')
                     ->getStateUsing(fn($record) => $record->verification?->verification_status === 'approved' ?? false)
                     ->boolean()
                     ->icon(fn ($state) => $state ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
                     ->color(fn ($state) => $state ? 'success' : 'danger')
-                    ->toggleable(),
-
-                Tables\Columns\IconColumn::make('is_trusted_merchant')
-                    ->label('Trusted Merchant')
-                    ->boolean()
-                    ->icon(fn ($state) => $state ? 'heroicon-o-star' : 'heroicon-o-x-circle')
-                    ->color(fn ($state) => $state ? 'warning' : 'gray')
-                    ->toggleable(),
-
-                Tables\Columns\TextColumn::make('success_rate')
-                    ->label('Success Rate')
-                    ->formatStateUsing(fn ($state) => $state ? number_format($state, 1) . '%' : 'N/A')
                     ->toggleable(),
 
                 Tables\Columns\TextColumn::make('balance')
@@ -361,18 +345,43 @@ class UserResource extends Resource
                     ->color('success')
                     ->weight(FontWeight::Bold),
 
+                Tables\Columns\TextColumn::make('transactions_count')
+                    ->label('Txs')
+                    ->getStateUsing(fn($record) => $record->buyerTransactions()->count() + $record->sellerTransactions()->count())
+                    ->badge()
+                    ->color('info'),
+
+                // Hidden by default columns
+                Tables\Columns\TextColumn::make('full_name')
+                    ->label('Full Name')
+                    ->getStateUsing(fn($record) => $record->getFullNameAttribute())
+                    ->searchable(['first_name', 'last_name'])
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('company_name')
+                    ->label('Company Name')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true)
+                    ->visible(fn ($record) => $record && $record->user_type === 'company'),
+
+                Tables\Columns\IconColumn::make('is_trusted_merchant')
+                    ->label('Trusted Merchant')
+                    ->boolean()
+                    ->icon(fn ($state) => $state ? 'heroicon-o-star' : 'heroicon-o-x-circle')
+                    ->color(fn ($state) => $state ? 'warning' : 'gray')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('success_rate')
+                    ->label('Success Rate')
+                    ->formatStateUsing(fn ($state) => $state ? number_format($state, 1) . '%' : 'N/A')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
                 Tables\Columns\TextColumn::make('discount_percent')
                     ->label('Fee Discount')
                     ->formatStateUsing(fn ($state) => $state ? number_format($state, 1) . '%' : '0%')
                     ->badge()
                     ->color(fn ($state) => $state > 0 ? 'success' : 'gray')
-                    ->toggleable(),
-
-                Tables\Columns\TextColumn::make('transactions_count')
-                    ->label('Transactions')
-                    ->getStateUsing(fn($record) => $record->buyerTransactions()->count() + $record->sellerTransactions()->count())
-                    ->badge()
-                    ->color('info'),
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime('M j, Y')
@@ -382,7 +391,7 @@ class UserResource extends Resource
                 Tables\Columns\TextColumn::make('roles.name')
                     ->badge()
                     ->separator(', ')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('status')

@@ -668,12 +668,26 @@ class UserVerificationResource extends Resource
                 Tables\Columns\TextColumn::make('user.name')
                     ->label('User')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->limit(20)
+                    ->tooltip(function (TextColumn $column): ?string {
+                        $state = $column->getState();
+                        if (strlen($state) > 20) {
+                            return $state;
+                        }
+                        return null;
+                    }),
 
-                Tables\Columns\TextColumn::make('user.email')
-                    ->label('Email')
-                    ->searchable()
-                    ->toggleable(),
+                Tables\Columns\TextColumn::make('verification_status')
+                    ->label('Status')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'pending' => 'warning',
+                        'approved' => 'success',
+                        'rejected' => 'danger',
+                        default => 'gray',
+                    })
+                    ->formatStateUsing(fn (string $state): string => ucfirst($state)),
 
                 Tables\Columns\TextColumn::make('user.user_level')
                     ->label('Current Level')
@@ -686,27 +700,13 @@ class UserVerificationResource extends Resource
                         default => 'gray',
                     }),
 
-                Tables\Columns\TextColumn::make('phone_number')
-                    ->searchable()
-                    ->toggleable(),
-
-                // ToggleColumn::make('phone_verified')
-                //     ->label('Phone'),
-                // ToggleColumn::make('address_verified')
-                //     ->label('Address'),
-                // ToggleColumn::make('biometric_verified')
-                //     ->label('Biometric'),
-
-                TextColumn::make('verification_status')
+                Tables\Columns\TextColumn::make('id_type')
+                    ->label('ID Type')
+                    ->formatStateUsing(fn ($state) => ucfirst(str_replace('_', ' ', $state)))
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'pending' => 'warning',
-                        'approved' => 'success',
-                        'rejected' => 'danger',
-                        default => 'gray',
-                    }),
+                    ->color('info'),
 
-                TextColumn::make('user.verificationAddress.status')
+                Tables\Columns\TextColumn::make('user.verificationAddress.status')
                     ->label('Address Verification')
                     ->badge()
                     ->color(fn (?string $state): string => match ($state) {
@@ -715,15 +715,20 @@ class UserVerificationResource extends Resource
                         'rejected' => 'danger',
                         default => 'gray',
                     })
-                    ->formatStateUsing(fn (?string $state): string => $state ? ucfirst($state) : 'Not Submitted')
-                    ->toggleable(),
+                    ->formatStateUsing(fn (?string $state): string => $state ? ucfirst($state) : 'Not Submitted'),
 
-                TextColumn::make('id_type')
-                    ->label('ID Type')
-                    ->formatStateUsing(fn ($state) => ucfirst(str_replace('_', ' ', $state)))
-                    ->toggleable(),
+                // Hidden by default columns
+                Tables\Columns\TextColumn::make('user.email')
+                    ->label('Email')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
 
-                TextColumn::make('shoutout_text')
+                Tables\Columns\TextColumn::make('phone_number')
+                    ->label('Phone')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('shoutout_text')
                     ->label('Shoutout Text')
                     ->limit(30)
                     ->tooltip(function (TextColumn $column): ?string {
@@ -733,26 +738,17 @@ class UserVerificationResource extends Resource
                         }
                         return null;
                     })
-                    ->toggleable()
-                    ->toggledHiddenByDefault(),
+                    ->toggleable(isToggledHiddenByDefault: true),
 
-                // TextColumn::make('stage')
-                //     ->badge()
-                //     ->color(fn (string $state): string => match ($state) {
-                //         '1' => 'warning',
-                //         '2' => 'success',
-                //         default => 'gray',
-                //     }),
-
-                // TextColumn::make('max_transactions'),
-
-                TextColumn::make('created_at')
-                    ->dateTime()
+                Tables\Columns\TextColumn::make('created_at')
+                    ->label('Created')
+                    ->dateTime('M j, Y')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
 
-                TextColumn::make('updated_at')
-                    ->dateTime()
+                Tables\Columns\TextColumn::make('updated_at')
+                    ->label('Updated')
+                    ->dateTime('M j, Y')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
