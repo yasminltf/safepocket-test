@@ -500,8 +500,7 @@ const showSellerDropdown = ref(false);
                     
                     <div class="relative">
                         <div 
-                            class="flex items-center justify-between cursor-pointer"
-                            @click="showBuyerDropdown = !showBuyerDropdown"
+                            class="flex items-center justify-between"
                         >
                             <div class="flex items-center gap-3">
                                 <div class="w-12 h-12 rounded-full border border-ex-gray3 dark:border-dark-ex-gray3 p-1 overflow-hidden">
@@ -523,16 +522,6 @@ const showSellerDropdown = ref(false);
                                 />
                             </div>
                         </div>
-                        
-                        <!-- Buyer Actions Dropdown -->
-                        <div v-if="showBuyerDropdown" class="mt-3 p-3 bg-ex-gray3 dark:bg-dark-ex-gray2 rounded-xl">
-                            <button 
-                                @click="showAddBuyerModal = true; showBuyerDropdown = false"
-                                class="w-full text-left py-2 px-3 rounded-lg hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 text-ex-white dark:text-dark-ex-black4"
-                            >
-                                {{ t('transaction.edit.changeBuyer') }}
-                            </button>
-                        </div>
                     </div>
                 </div>
                     
@@ -551,8 +540,7 @@ const showSellerDropdown = ref(false);
                     
                     <div class="relative">
                         <div 
-                            class="flex items-center justify-between cursor-pointer"
-                            @click="showSellerDropdown = !showSellerDropdown"
+                            class="flex items-center justify-between"
                         >
                             <div class="flex items-center gap-3">
                                 <div class="w-12 h-12 rounded-full border border-ex-gray3 dark:border-dark-ex-gray3 p-1 overflow-hidden">
@@ -579,16 +567,6 @@ const showSellerDropdown = ref(false);
                                     size="lg" 
                                 />
                             </div>
-                        </div>
-                        
-                        <!-- Seller Actions Dropdown -->
-                        <div v-if="showSellerDropdown" class="mt-3 p-3 bg-ex-gray3 dark:bg-dark-ex-gray2 rounded-xl">
-                            <button 
-                                @click="showAddBuyerModal = true; showSellerDropdown = false"
-                                class="w-full text-left py-2 px-3 rounded-lg hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 text-ex-white dark:text-dark-ex-black4"
-                            >
-                                {{ t('transaction.edit.changeSeller') }}
-                            </button>
                         </div>
                     </div>
                 </div>
