@@ -17,7 +17,35 @@ const props = defineProps({
 });
 
 const countries = ref([
+    // Baltic countries first
     { label: 'Estonia', value: 'EE' },
+    { label: 'Latvia', value: 'LV' },
+    { label: 'Lithuania', value: 'LT' },
+    // Other EU countries
+    { label: 'Austria', value: 'AT' },
+    { label: 'Belgium', value: 'BE' },
+    { label: 'Bulgaria', value: 'BG' },
+    { label: 'Croatia', value: 'HR' },
+    { label: 'Cyprus', value: 'CY' },
+    { label: 'Czech Republic', value: 'CZ' },
+    { label: 'Denmark', value: 'DK' },
+    { label: 'Finland', value: 'FI' },
+    { label: 'France', value: 'FR' },
+    { label: 'Germany', value: 'DE' },
+    { label: 'Greece', value: 'GR' },
+    { label: 'Hungary', value: 'HU' },
+    { label: 'Ireland', value: 'IE' },
+    { label: 'Italy', value: 'IT' },
+    { label: 'Luxembourg', value: 'LU' },
+    { label: 'Malta', value: 'MT' },
+    { label: 'Netherlands', value: 'NL' },
+    { label: 'Poland', value: 'PL' },
+    { label: 'Portugal', value: 'PT' },
+    { label: 'Romania', value: 'RO' },
+    { label: 'Slovakia', value: 'SK' },
+    { label: 'Slovenia', value: 'SI' },
+    { label: 'Spain', value: 'ES' },
+    { label: 'Sweden', value: 'SE' },
 ]);
 const emit = defineEmits(['update:show', 'save']);
 
@@ -35,7 +63,32 @@ watch(() => props.userFullName, (newName) => {
     formData.value.accountName = newName;
 });
 
+const validationErrors = ref({});
+
+const validateForm = () => {
+    const errors = {};
+    
+    if (!formData.value.country) {
+        errors.country = 'Country is required';
+    }
+    
+    if (!formData.value.accountName?.trim()) {
+        errors.accountName = 'Account name is required';
+    }
+    
+    if (!formData.value.iban?.trim()) {
+        errors.iban = 'IBAN is required';
+    }
+    
+    validationErrors.value = errors;
+    return Object.keys(errors).length === 0;
+};
+
 const save = () => {
+    if (!validateForm()) {
+        return;
+    }
+    
     // Emit the raw form data
     emit('save', formData.value);
     
@@ -48,6 +101,9 @@ const save = () => {
         iban: '',
         additionalInfo: ''
     };
+    
+    // Clear validation errors
+    validationErrors.value = {};
 };
 </script>
 
@@ -64,6 +120,8 @@ const save = () => {
                 :options="countries"
                 :label="userType === 'company' ? $t('bank.companyCountry') : $t('bank.country')"
                 :placeholder="userType === 'company' ? $t('bank.companyCountry') : $t('bank.country')"
+                :required="true"
+                :error="validationErrors.country"
                 icon="global"
             />
 
@@ -78,6 +136,8 @@ const save = () => {
                 v-model="formData.accountName"
                 :label="userType === 'company' ? $t('bank.companyBankAccount') : $t('bank.name')"
                 :placeholder="userType === 'company' ? $t('bank.companyBankAccount') : $t('bank.name')"
+                :required="true"
+                :error="validationErrors.accountName"
                 icon="Profile-3"
                 :disabled="true"
             />
@@ -93,6 +153,8 @@ const save = () => {
                 v-model="formData.iban"
                 :label="userType === 'company' ? $t('bank.companyIBAN') : $t('bank.iban')"
                 :placeholder="userType === 'company' ? $t('bank.companyIBAN') : $t('bank.iban')"
+                :required="true"
+                :error="validationErrors.iban"
                 icon="code"
             />
 

@@ -279,14 +279,14 @@ const walletWithdrawTourSteps = [
                                         <img :src="account.image" :alt="account.bank_name" class="w-10 h-10" />
                                     </div>
                                     <div v-else class="w-10 h-10 rounded-full bg-[#97C93D] text-sm flex items-center justify-center uppercase text-white font-semibold">
-                                        {{ account.bank_name.substring(0, 3) }}
+                                        {{ account.bank_name ? account.bank_name.substring(0, 3) : 'N/A' }}
                                     </div>
                                 </div>
                                 <div>
                                     <span class="text-ex-black1 dark:text-ex-gray5">{{ account.account_name }}</span>
                                     <div class="text-ex-black1 dark:text-dark-ex-black4 text-sm">
-                                        <span>{{ account.bank_name }}</span>
-                                        <span class="text-ex-gray5 dark:text-dark-ex-gray2 mx-1">|</span>
+                                        <span v-if="account.bank_name">{{ account.bank_name }}</span>
+                                        <span v-if="account.bank_name" class="text-ex-gray5 dark:text-dark-ex-gray2 mx-1">|</span>
                                         <span>{{ account.iban }}</span>
                                     </div>
                                 </div>

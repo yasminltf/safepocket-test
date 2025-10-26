@@ -166,14 +166,14 @@ onMounted(() => {
                      class="w-full dark:bg-dark-ex-white bg-ex-gray2 rounded-xl p-3 flex items-center justify-between">
                     <div class="flex items-center gap-4">
                         <div class="w-8 h-8 rounded-full bg-[#97C93D] text-sm flex items-center justify-center uppercase text-white font-semibold">
-                            {{ account.bank_name.substring(0, 3).toLowerCase() }}
+                            {{ account.bank_name ? account.bank_name.substring(0, 3).toLowerCase() : 'N/A' }}
                         </div>
                         <div class="flex flex-col">
                             <span class="text-ex-gray5 dark:text-dark-ex-gray5 text-lg">
                                 {{ user.user_type === 'company' ? t('bank.companyBankAccount') : account.account_name }}
                             </span>
                             <div class="flex items-center gap-2">
-                                <span class="text-ex-black1 dark:text-dark-ex-black1 font-medium">{{ account.bank_name }}</span>
+                                <span v-if="account.bank_name" class="text-ex-black1 dark:text-dark-ex-black1 font-medium">{{ account.bank_name }}</span>
                                 <span class="text-ex-black1 dark:text-dark-ex-black1 font-medium">{{ account.iban }}</span>
                             </div>
                         </div>

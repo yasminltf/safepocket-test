@@ -28,7 +28,7 @@ class BankAccountController extends Controller
     {
         $validated = $request->validate([
             'account_name' => 'required|string|max:255',
-            'bank_name' => 'required|string|max:255',
+            'bank_name' => 'nullable|string|max:255',
             'iban' => 'required|string|max:34|unique:bank_accounts,iban,NULL,id,user_id,' . Auth::id(),
             'swift_code' => 'nullable|string|max:11',
             'country_code' => 'required|string|size:2',
