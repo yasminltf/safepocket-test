@@ -29,6 +29,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\SitemapController;
+use Stevebauman\Location\Facades\Location;
 
 Route::get('/', function () {
     // return Inertia::render('Welcome', [
@@ -38,6 +39,27 @@ Route::get('/', function () {
     //     'phpVersion' => PHP_VERSION,
     // ]);
 
+    $languages = Language::isActive()->orderBy('order')->get();
+
+    $suggestedLanguage = 'en';
+
+    try {
+        $clientIp = request()->ip();
+
+        // Get user's location
+        $location = Location::get($clientIp);
+
+        $userCountryCode = $location->countryCode;
+
+        $languageCode = $languages->where('key', strtolower($userCountryCode))->first()->key ?? null;
+
+        if ($languageCode) {
+            $suggestedLanguage = $languageCode;
+        }
+
+    } catch (\Throwable $th) {
+        // ignore suggestion if have error
+    }
     $convertPathsToUrls = function (&$data) use (&$convertPathsToUrls) {
         $assetKeys       = ['icon', 'file', 'image']; // Only these keys are converted to URLs
         $defaultAssetDir = 'images';
@@ -83,7 +105,8 @@ Route::get('/', function () {
                 return $settingsArray;
             },
             'footerPages' => Page::select('slug', 'label')->where('show_in_footer', true)->orderBy('position')->get()->toArray(),
-            'languages' => Language::isActive()->orderBy('order')->get()
+            'languages' => $languages,
+            'suggestedLanguage' => $suggestedLanguage,
         ]
     );
 });

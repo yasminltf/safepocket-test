@@ -93,12 +93,23 @@ const initializeApp = async () => {
             // }
 
             // Check localStorage first, then fall back to server locale
+
+            const initialProps = props.initialPage.props;
             const savedLang = localStorage.getItem('language');
+            const suggestedLang = initialProps.suggestedLanguage;
+
+            // Priority 1: Use language saved by the user
             if (savedLang) {
+
                 i18n.global.locale.value = savedLang;
-            } else if (props.initialPage.props.locale) {
-                i18n.global.locale.value = props.initialPage.props.locale;
-                localStorage.setItem('language', props.initialPage.props.locale);
+            } else if (suggestedLang) {
+                // Priority 2: Use the language suggested by the server (IP-based)
+                i18n.global.locale.value = suggestedLang;
+                localStorage.setItem('language', suggestedLang);
+            } else if (initialProps.locale) {
+                // Fallback: Use the default application locale
+                i18n.global.locale.value = initialProps.locale;
+                localStorage.setItem('language', initialProps.locale);
             }
 
             // Watch for locale changes in page props
