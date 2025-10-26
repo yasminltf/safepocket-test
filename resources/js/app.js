@@ -17,10 +17,19 @@ const appName = import.meta.env.VITE_APP_NAME || 'SafePocket';
 
 // load splash screen before app mounted
 (function startLottieSplash() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const isPwaLaunch = urlParams.get('is_pwa') === '1';
 
-    if (isPwaLaunch) {
+    const urlParams = new URLSearchParams(window.location.search);
+    const isPwaLaunchFromQuery = urlParams.get('is_pwa') === '1';
+
+    const isPwaLaunchFromStorage = localStorage.getItem('is_pwa_local') === '1';
+
+    // save is_pwa flag in local storage for handle Splash Screen
+    if (isPwaLaunchFromQuery) {
+        localStorage.setItem('is_pwa_local', '1');
+    }
+
+    if (isPwaLaunchFromQuery || isPwaLaunchFromStorage) {
+
         const splashScreen = document.getElementById('splash-screen-container');
         const lottieContainer = document.getElementById('lottie-splash');
 

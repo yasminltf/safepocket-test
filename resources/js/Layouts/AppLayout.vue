@@ -223,6 +223,9 @@ const handleLogout = async () => {
         });
 
         if (response.ok) {
+
+            // Remove extra localStorage Item
+            localStorage.removeItem('is_pwa_local');
             // Success - redirect to login
             const data = await response.json();
             if (data.redirect) {
