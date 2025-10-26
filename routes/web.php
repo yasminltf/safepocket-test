@@ -51,7 +51,13 @@ Route::get('/', function () {
 
         $userCountryCode = $location->countryCode;
 
-        $languageCode = $languages->where('key', strtolower($userCountryCode))->first()->key ?? null;
+        $countryToLangMap = [
+            'EE' => 'et', // Estonia country code
+        ];
+
+        $languageKey = $countryToLangMap[strtoupper($userCountryCode)] ?? strtolower($userCountryCode);
+
+        $languageCode = $languages->where('key', $languageKey)->first()->key ?? null;
 
         if ($languageCode) {
             $suggestedLanguage = $languageCode;
