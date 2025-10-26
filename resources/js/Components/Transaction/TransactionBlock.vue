@@ -319,6 +319,18 @@ const isInDispute = computed(() => {
     return props.transaction.status === 'dispute' && props.transaction.dispute;
 });
 
+// Check if confirmation has passed
+const hasPassedConfirmation = computed(() => {
+    const status = props.transaction.status;
+    if (isServiceTransaction.value) {
+        // Service transaction: confirmation passed when status is beyond waiting_confirmation
+        return !['pending_join', 'waiting_confirmation'].includes(status);
+    } else {
+        // Product transaction: confirmation passed when status is beyond waiting_confirmation
+        return !['pending_join', 'waiting_confirmation'].includes(status);
+    }
+});
+
 // Check if transaction is a service transaction
 const isServiceTransaction = computed(() => {
     return props.transaction.transaction_type === 'service';
@@ -764,6 +776,10 @@ const getStatusTranslationKey = (status) => {
                                     >
                                         {{ $t('payment.showOnMap') }}
                                     </button>
+                                </div>
+                                <!-- Buyer Mobile Number (shown after confirmation) -->
+                                <div v-if="hasPassedConfirmation && transaction.buyer?.phone" class="mt-1 text-xs text-ex-gray4 dark:text-dark-ex-gray5">
+                                    {{ $t('transaction.buyer') }}: {{ transaction.buyer.country_code }}{{ transaction.buyer.phone }}
                                 </div>
                             </div>
                             <div v-if="isBuyer && paymentBreakdown.buyerCommission > 0" class="flex justify-between text-xs">
