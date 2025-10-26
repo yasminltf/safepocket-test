@@ -753,24 +753,15 @@ class UserVerificationResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('created_at', 'desc')
-            // ->filters([
-            //     Tables\Filters\SelectFilter::make('user_level')
-            //         ->options([
-            //             'starter' => 'Starter',
-            //             'intermediate' => 'Intermediate',
-            //             'advanced' => 'Advanced',
-            //             'trusted_merchant' => 'Trusted Merchant',
-            //         ]),
-            //     Tables\Filters\TernaryFilter::make('phone_verified'),
-            //     // Tables\Filters\TernaryFilter::make('address_verified'),
-            //     // Tables\Filters\TernaryFilter::make('biometric_verified'),
-            //     Tables\Filters\SelectFilter::make('verification_status')
-            //         ->options([
-            //             'pending' => 'Pending',
-            //             'approved' => 'Approved',
-            //             'rejected' => 'Rejected',
-            //         ]),
-            // ])
+            ->filters([
+                Tables\Filters\SelectFilter::make('verification_status')
+                    ->label('Verification Status')
+                    ->options([
+                        'pending' => 'Pending',
+                        'approved' => 'Approved',
+                        'rejected' => 'Rejected',
+                    ]),
+            ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
                 // Tables\Actions\Action::make('approve_verification')
