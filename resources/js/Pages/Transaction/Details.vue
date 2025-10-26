@@ -13,6 +13,7 @@ import DeliveryConfirmationPopup from '@/Components/Chat/Popups/DeliveryConfirma
 import UserReviewModal from '@/Components/Modals/UserReviewModal.vue';
 import TransactionFilesPopup from '@/Components/Popups/Transaction/TransactionFilesPopup.vue';
 import OpenDisputeModal from '@/Components/Modals/OpenDisputeModal.vue';
+import BaseModal from '@/Components/Modals/BaseModal.vue';
 import {router, usePage} from '@inertiajs/vue3';
 import {useI18n} from 'vue-i18n';
 import axios from 'axios';
@@ -144,6 +145,7 @@ const showDeliveryConfirmation = ref(false);
 const showReviewModal = ref(false);
 const showFilesPopup = ref(false);
 const showOpenDisputeModal = ref(false);
+const showMapModal = ref(false);
 const reviewSubjects = ref([]);
 const otherPartyForReview = ref(null);
 
@@ -452,6 +454,22 @@ const handleOpenDispute = async (reason) => {
         }
     } catch (error) {
         showError(error.response?.data?.message || 'Failed to open dispute');
+    }
+};
+
+// Handle map modal
+const openMapModal = () => {
+    showMapModal.value = true;
+};
+
+const closeMapModal = () => {
+    showMapModal.value = false;
+};
+
+const openGoogleMaps = () => {
+    if (props.transaction.parcel_machine && props.transaction.parcel_machine.x_coordinate && props.transaction.parcel_machine.y_coordinate) {
+        const url = `https://www.google.com/maps?q=${props.transaction.parcel_machine.y_coordinate},${props.transaction.parcel_machine.x_coordinate}`;
+        window.open(url, '_blank');
     }
 };
 
@@ -857,6 +875,9 @@ const currentTourName = computed(() => {
                                 <span v-if="transaction.shipping_package_size?.name" class="text-ex-info dark:text-dark-ex-info">
                                     ({{ transaction.shipping_package_size.name }})
                                 </span>
+                                <span v-if="transaction.parcel_machine?.name" class="text-ex-info dark:text-dark-ex-info">
+                                    ({{ transaction.parcel_machine.name }})
+                                </span>
                                 <span v-if="isBuyer">
                                     <span v-if="paymentBreakdown.shippingPaidBy === 'buyer'" class="text-ex-success dark:text-dark-ex-success">({{ $t('payment.me') }})</span>
                                     <span v-else class="text-ex-error dark:text-dark-ex-error">({{ $t('payment.seller') }})</span>
@@ -864,6 +885,27 @@ const currentTourName = computed(() => {
                                 <span v-else class="text-ex-success dark:text-dark-ex-success">({{ $t('payment.buyer') }})</span>:
                             </span>
                             <span class="text-ex-black1 dark:text-dark-ex-black4">€{{ paymentBreakdown.shippingCost.toFixed(2) }}</span>
+                        </div>
+                        <!-- Parcel Machine Details -->
+                        <div v-if="transaction.parcel_machine" class="mt-2 p-2 bg-ex-gray2 dark:bg-dark-ex-gray3 rounded-lg">
+                            <div class="flex items-center gap-2 mb-1">
+                                <img v-if="transaction.shipping_company?.logo" :src="transaction.shipping_company.logo" :alt="transaction.shipping_company.name" class="w-4 h-4 object-contain">
+                                <span class="text-sm font-medium text-ex-black1 dark:text-dark-ex-black1">
+                                    {{ transaction.shipping_company?.name || 'Parcel Machine' }}
+                                </span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">
+                                    {{ transaction.parcel_machine.address }}
+                                </div>
+                                <button 
+                                    v-if="transaction.parcel_machine.x_coordinate && transaction.parcel_machine.y_coordinate"
+                                    @click.stop.prevent="openMapModal"
+                                    class="text-sm text-ex-success dark:text-dark-ex-success hover:underline ml-2"
+                                >
+                                    {{ $t('payment.showOnMap') }}
+                                </button>
+                            </div>
                         </div>
                         <div v-if="isBuyer && (paymentBreakdown.originalBuyerCommission > 0 || paymentBreakdown.buyerCommission > 0)" class="flex justify-between text-sm">
                             <span class="text-ex-gray4 dark:text-dark-ex-gray5">{{ $t('payment.fee') }}:</span>
@@ -1711,6 +1753,42 @@ const currentTourName = computed(() => {
             @close="showOpenDisputeModal = false"
             @submit="handleOpenDispute"
         />
+
+        <!-- Map Modal -->
+        <BaseModal
+            :show="showMapModal"
+            :title="$t('payment.parcelMachineLocation')"
+            @close="closeMapModal"
+        >
+            <div class="p-6">
+                <div class="text-center mb-6">
+                    <Icon name="Location-3" size="4xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-4" />
+                    <h3 class="text-lg font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
+                        {{ transaction.parcel_machine.name }}
+                    </h3>
+                    <p class="text-ex-gray4 dark:text-dark-ex-gray5 mb-4">
+                        {{ transaction.parcel_machine.address }}<br>
+                        {{ transaction.parcel_machine.city }}
+                    </p>
+                </div>
+                
+                <div class="flex gap-3">
+                    <button
+                        @click="openGoogleMaps"
+                        class="flex-1 bg-ex-success dark:bg-dark-ex-success text-white font-semibold py-3 px-4 rounded-xl hover:bg-ex-success/90 transition-all duration-200 flex items-center justify-center gap-2"
+                    >
+                        <Icon name="map-gps-navigation-03" size="lg" />
+                        {{ $t('payment.openInGoogleMaps') }}
+                    </button>
+                    <button
+                        @click="closeMapModal"
+                        class="flex-1 bg-ex-gray2 dark:bg-dark-ex-gray1 text-ex-black1 dark:text-dark-ex-black1 font-semibold py-3 px-4 rounded-xl hover:bg-ex-gray2/90 transition-all duration-200"
+                    >
+                        {{ $t('common.close') }}
+                    </button>
+                </div>
+            </div>
+        </BaseModal>
         </ProfileLayoutWithTabs>
     </div>
 </template>
