@@ -1048,7 +1048,7 @@ class TransactionController extends Controller
             if ($deliveryData) {
                 // Get existing delivery details or create new one with defaults
                 $deliveryDetails = $transaction->deliveryDetails;
-                
+
                 if (!$deliveryDetails) {
                     $deliveryDetails = new \App\Models\TransactionDeliveryDetails;
                     // Set required defaults for new delivery details
@@ -1062,21 +1062,21 @@ class TransactionController extends Controller
                 // Handle shipping data
                 if (isset($deliveryData['shipping'])) {
                     $shippingData = $deliveryData['shipping'];
-                    
+
                     \Log::info('Shipping data received:', [
                         'shipping_data' => $shippingData,
                         'provider_isset' => isset($shippingData['provider']),
                         'provider_value' => $shippingData['provider'] ?? null,
                     ]);
-                    
+
                     // Update shipping cost payer
                     $deliveryDetails->shipping_cost_on = $shippingData['payer'] ?? $deliveryDetails->shipping_cost_on ?? 'buyer';
-                    
+
                     // Update time to post
                     if (isset($shippingData['timeToPost'])) {
                         $deliveryDetails->shipping_time_hours = $this->convertTimeToHours($shippingData['timeToPost']);
                     }
-                    
+
                     // Update shipping company
                     if (isset($shippingData['provider']) && $shippingData['provider']) {
                         $deliveryDetails->shipping_company_id = $shippingData['provider']['id'];
@@ -1092,35 +1092,35 @@ class TransactionController extends Controller
                             'provider' => $shippingData['provider'] ?? 'null',
                         ]);
                     }
-                    
+
                     // Update package size
                     if (isset($shippingData['packageSize']) && $shippingData['packageSize']) {
-                        $transaction->shipping_package_size_id = is_array($shippingData['packageSize']) ? 
+                        $transaction->shipping_package_size_id = is_array($shippingData['packageSize']) ?
                             $shippingData['packageSize']['id'] : $shippingData['packageSize'];
                     }
-                    
+
                     // Update parcel machine
                     if (isset($shippingData['parcelMachine']) && $shippingData['parcelMachine']) {
-                        $transaction->parcel_machine_id = is_array($shippingData['parcelMachine']) ? 
+                        $transaction->parcel_machine_id = is_array($shippingData['parcelMachine']) ?
                             $shippingData['parcelMachine']['id'] : $shippingData['parcelMachine'];
                     } else {
                         $transaction->parcel_machine_id = null;
                     }
-                    
+
                     // Update manual shipping cost
                     if (isset($shippingData['manualCost'])) {
                         $transaction->manual_shipping_cost = $shippingData['manualCost'];
                     }
-                    
+
                     // Update buyer country
                     if (isset($shippingData['buyerCountry'])) {
                         $transaction->buyer_country_id = $shippingData['buyerCountry'];
                     }
-                    
+
                     // Handle address data if provider requires address
                     if (isset($shippingData['address']) && $shippingData['address']) {
                         $addressData = $shippingData['address'];
-                        
+
                         if (is_string($addressData)) {
                             // If it's a string, use it as street_line
                             $deliveryDetails->street_line = $addressData;
@@ -1155,7 +1155,7 @@ class TransactionController extends Controller
                 if (!$transaction->deliveryDetails) {
                     $deliveryDetails->transaction_id = $transaction->id;
                 }
-                
+
                 $deliveryDetails->save();
 
                 // Handle file uploads during editing
@@ -1215,8 +1215,14 @@ class TransactionController extends Controller
 
             // Reset transaction status to waiting for seller confirmation
             $transaction->status = TransactionStatus::WAITING_CONFIRMATION->value;
-            $transaction->seller_confirmed_at = null;
-            $transaction->buyer_confirmed_at = null;
+
+            if (Auth::user()->id === $transaction->seller->id) {
+                $transaction->seller_confirmed_at = now();
+                $transaction->buyer_confirmed_at = null;
+            } else {
+                $transaction->buyer_confirmed_at = now();
+                $transaction->seller_confirmed_at = null;
+            }
 
             $transaction->save();
 
