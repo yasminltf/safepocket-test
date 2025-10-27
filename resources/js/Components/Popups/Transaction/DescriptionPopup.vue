@@ -195,7 +195,7 @@ const openFilePicker = () => {
                                 <button 
                                     @click="removeFile(index)" 
                                     class="p-2 rounded-lg text-ex-gray4 hover:text-ex-error hover:bg-ex-error/10 transition-all duration-200 flex-shrink-0"
-                                    :title="$t('transaction.removeFile')"
+                                    :title="$t('transaction.create.delivery.removeFile')"
                                 >
                                     <Icon name="image-remove" size="xl" />
                                 </button>
@@ -218,7 +218,7 @@ const openFilePicker = () => {
                             <button 
                                 @click="removeFile(index)" 
                                 class="p-2 rounded-lg text-ex-gray4 hover:text-ex-error hover:bg-ex-error/10 transition-all duration-200 flex-shrink-0"
-                                :title="$t('transaction.removeFile')"
+                                :title="$t('transaction.create.delivery.removeFile')"
                             >
                                 <Icon name="image-remove" size="xl" />
                             </button>
