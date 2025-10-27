@@ -98,7 +98,7 @@ watch(() => props.show, (newVal) => {
         :title="t('profile.profileImageModal.title')" 
         @update:show="$emit('update:show', $event)"
     >
-        <div class="text-ex-gray0 dark:text-ex-gray1 mb-6">
+        <div class="text-ex-black1 dark:text-dark-ex-black1 mb-6">
             {{ t('profile.profileImageModal.description') }}
         </div>
 
