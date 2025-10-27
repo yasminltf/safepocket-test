@@ -102,6 +102,24 @@ const theAmountYouReceive = computed(() => {
 
 const handleContinue = () => {
     if (!withdrawAmount.value || !selectedBankAccount.value) return;
+    
+    const withdrawAmountNum = parseFloat(withdrawAmount.value);
+    
+    // Validate that withdraw amount is valid
+    if (isNaN(withdrawAmountNum) || withdrawAmountNum <= 0) {
+        return;
+    }
+    
+    // Calculate total amount (withdraw amount + fee)
+    const fee = parseFloat(currentFee.value) || 0;
+    const totalAmount = withdrawAmountNum + fee;
+    
+    // Validate that withdraw amount + fee does not exceed balance
+    if (totalAmount > yourBalance.value) {
+        showToast('error', t('wallet.withdraw.amountExceedsBalance'));
+        return;
+    }
+    
     // Bypass verification for now
     handleVerification();
 };

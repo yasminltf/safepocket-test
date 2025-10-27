@@ -928,6 +928,7 @@ export default {
             yourBalance: "Ваш баланс",
             loadingBankAccounts: "Загрузка банковских счетов...",
             noBankAccounts: "Банковские счета не найдены. Пожалуйста, сначала добавьте один.",
+            amountExceedsBalance: "Сумма вывода превышает баланс вашего кошелька.",
             successTitle: "Успешный запрос на вывод средств",
             successDescription: "Вы получите средства в течение 1-3 рабочих дней."
         },

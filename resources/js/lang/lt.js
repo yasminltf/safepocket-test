@@ -928,6 +928,7 @@ export default {
             yourBalance: "Jūsų likutis",
             loadingBankAccounts: "Įkeliamos banko sąskaitos...",
             noBankAccounts: "Nerasta banko sąskaitų. Pirmiausia pridėkite vieną.",
+            amountExceedsBalance: "Išėmimo suma viršija jūsų piniginės likutį.",
             successTitle: "Sėkmingas išėmimo prašymas",
             successDescription: "Gausite per 1-3 darbo dienas."
         },

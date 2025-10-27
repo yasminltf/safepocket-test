@@ -928,6 +928,7 @@ export default {
             yourBalance: "Jūsu atlikums",
             loadingBankAccounts: "Ielādē bankas kontus...",
             noBankAccounts: "Nav atrasts neviens bankas konts. Lūdzu, vispirms pievienojiet vienu.",
+            amountExceedsBalance: "Izņemšanas summa pārsniedz jūsu makas atlikumu.",
             successTitle: "Veiksmīgs izmaksas pieprasījums",
             successDescription: "Jūs saņemsiet naudu no 1 līdz 3 darba dienu laikā."
         },

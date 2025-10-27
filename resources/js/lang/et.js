@@ -929,6 +929,7 @@ export default {
             "yourBalance": "Teie Saldo",
             "loadingBankAccounts": "Pangakontode laadimine...",
             "noBankAccounts": "Pangakontosid ei leitud. Palun lisage esmalt üks.",
+            "amountExceedsBalance": "Väljamakse summa ületab teie rahakoti saldot.",
             "successTitle": "Edukas Väljamaksetaotlus",
             "successDescription": "Saate selle 1 kuni 3 tööpäeva jooksul."
         },

@@ -931,6 +931,7 @@ export default {
             yourBalance: "Your Balance",
             loadingBankAccounts: "Loading bank accounts...",
             noBankAccounts: "No bank accounts found. Please add one first.",
+            amountExceedsBalance: "The withdrawal amount exceeds your wallet balance.",
             successTitle: "Successful Withdrawal Request",
             successDescription: "You Will Receive Between 1 And 3 Business Days."
         },
