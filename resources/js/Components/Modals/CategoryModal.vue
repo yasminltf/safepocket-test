@@ -98,7 +98,7 @@ onUnmounted(() => {
                     <Icon name="Search" class="absolute left-4 top-1/2 -translate-y-1/2" size="xl" />
                 </div>
                 <input v-model="searchQuery" type="text" placeholder="Search"
-                    class="w-full border border-ex-gray2 dark:border-dark-ex-gray2 bg-ex-white dark:bg-dark-ex-white text-white rounded-xl pl-12 pr-4 py-4 placeholder-ex-gray5 dark:placeholder-dark-ex-gray5" />
+                    class="w-full border border-ex-gray2 dark:border-dark-ex-gray2 bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1 rounded-xl pl-12 pr-4 py-4 placeholder-ex-gray5 dark:placeholder-dark-ex-gray5" />
             </div>
 
             <div class="space-y-2 max-h-[60vh] overflow-y-auto">
