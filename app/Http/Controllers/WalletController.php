@@ -339,7 +339,7 @@ class WalletController extends Controller
         $withdrawData = $request->validate([
             'amount' => 'required|numeric|min:1',
             'bank_account_id' => 'required|integer|exists:bank_accounts,id',
-            'bankName' => 'required|string',
+            'bankName' => 'nullable|string',
             'iban' => 'required|string',
             'fullName' => 'required|string',
             'fee' => 'required|numeric',
