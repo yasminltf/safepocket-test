@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import { Link, router } from '@inertiajs/vue3';
@@ -147,6 +147,24 @@ const handleVerification = () => {
 const handleAddBankAccount = () => {
     router.get(route('profile.bank'));
 };
+
+// Watch and validate withdraw amount to prevent negative values and invalid characters
+watch(withdrawAmount, (newValue) => {
+    if (newValue) {
+        // Remove any minus signs
+        let cleaned = newValue.replace(/-/g, '');
+        // Keep only numbers and one decimal point
+        cleaned = cleaned.replace(/[^0-9.]/g, '');
+        // Ensure only one decimal point
+        const parts = cleaned.split('.');
+        if (parts.length > 2) {
+            cleaned = parts[0] + '.' + parts.slice(1).join('');
+        }
+        if (cleaned !== newValue) {
+            withdrawAmount.value = cleaned;
+        }
+    }
+});
 
 // Tour steps for Wallet Withdraw page
 const walletWithdrawTourSteps = [
