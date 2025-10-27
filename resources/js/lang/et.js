@@ -201,6 +201,9 @@ export default {
             "phoneNumber": "Telefoninumber",
             "sendCode": "Saada Kood",
             "invalidEstonianNumber": "Palun sisestage kehtiv Eesti mobiilinumber, mis algab 5-ga",
+            "invalidLithuanianNumber": "Palun sisestage kehtiv Leedu mobiilinumber, mis algab 6-ga (8 numbrit)",
+            "invalidLatvianNumber": "Palun sisestage kehtiv Läti mobiilinumber, mis algab 2-ga (8 numbrit)",
+            "invalidNumber": "Palun sisestage kehtiv telefoninumber",
             "invalidNumberDev": "Palun sisestage vähemalt 5 numbrit",
             "verificationInfo": "Praegu toetatakse ainult Eesti mobiilinumbreid. Kinnituskood saadetakse SMS-i teel.",
             "verificationInfoDev": "Testrežiim on aktiivne. Tegelikku SMS-i ei saadeta, kuid kood logitakse teie serveri logidesse."
@@ -211,6 +214,9 @@ export default {
             "phoneNumber": "Kontakttelefon",
             "sendCode": "Saada Kood",
             "invalidEstonianNumber": "Palun sisestage kehtiv Eesti mobiilinumber, mis algab 5-ga",
+            "invalidLithuanianNumber": "Palun sisestage kehtiv Leedu mobiilinumber, mis algab 6-ga (8 numbrit)",
+            "invalidLatvianNumber": "Palun sisestage kehtiv Läti mobiilinumber, mis algab 2-ga (8 numbrit)",
+            "invalidNumber": "Palun sisestage kehtiv telefoninumber",
             "invalidNumberDev": "Palun sisestage vähemalt 5 numbrit",
             "verificationInfo": "Praegu toetatakse ainult Eesti mobiilinumbreid. Kinnituskood saadetakse SMS-i teel.",
             "verificationInfoDev": "Testrežiim on aktiivne. Tegelikku SMS-i ei saadeta, kuid kood logitakse teie serveri logidesse."

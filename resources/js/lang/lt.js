@@ -200,6 +200,9 @@ export default {
             phoneNumber: "Telefono numeris",
             sendCode: "Siųsti kodą",
             invalidEstonianNumber: "Įveskite galiojantį estišką mobiliojo telefono numerį, prasidedantį 5",
+            invalidLithuanianNumber: "Įveskite galiojantį lietuvišką mobiliojo telefono numerį, prasidedantį 6 (8 skaitmenys)",
+            invalidLatvianNumber: "Įveskite galiojantį latvišką mobiliojo telefono numerį, prasidedantį 2 (8 skaitmenys)",
+            invalidNumber: "Įveskite galiojantį telefono numerį",
             invalidNumberDev: "Įveskite bent 5 skaitmenis",
             verificationInfo: "Šiuo metu palaikomi tik Estijos mobiliojo ryšio numeriai. Patvirtinimo kodas bus išsiųstas SMS žinute.",
             verificationInfoDev: "Įjungtas testavimo režimas. Tikra SMS žinutė nebus siunčiama, bet kodas bus užregistruotas jūsų serverio žurnaluose."
@@ -210,6 +213,9 @@ export default {
             phoneNumber: "Kontaktinis telefono numeris",
             sendCode: "Siųsti kodą",
             invalidEstonianNumber: "Įveskite galiojantį estišką mobiliojo telefono numerį, prasidedantį 5",
+            invalidLithuanianNumber: "Įveskite galiojantį lietuvišką mobiliojo telefono numerį, prasidedantį 6 (8 skaitmenys)",
+            invalidLatvianNumber: "Įveskite galiojantį latvišką mobiliojo telefono numerį, prasidedantį 2 (8 skaitmenys)",
+            invalidNumber: "Įveskite galiojantį telefono numerį",
             invalidNumberDev: "Įveskite bent 5 skaitmenis",
             verificationInfo: "Šiuo metu palaikomi tik Estijos mobiliojo ryšio numeriai. Patvirtinimo kodas bus išsiųstas SMS žinute.",
             verificationInfoDev: "Įjungtas testavimo režimas. Tikra SMS žinutė nebus siunčiama, bet kodas bus užregistruotas jūsų serverio žurnaluose."

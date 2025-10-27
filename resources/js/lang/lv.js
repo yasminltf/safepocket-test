@@ -200,6 +200,9 @@ export default {
             phoneNumber: "Tālruņa numurs",
             sendCode: "Sūtīt kodu",
             invalidEstonianNumber: "Lūdzu, ievadiet derīgu Igaunijas mobilā tālruņa numuru, kas sākas ar 5",
+            invalidLithuanianNumber: "Lūdzu, ievadiet derīgu Lietuvas mobilā tālruņa numuru, kas sākas ar 6 (8 cipari)",
+            invalidLatvianNumber: "Lūdzu, ievadiet derīgu Latvijas mobilā tālruņa numuru, kas sākas ar 2 (8 cipari)",
+            invalidNumber: "Lūdzu, ievadiet derīgu tālruņa numuru",
             invalidNumberDev: "Lūdzu, ievadiet vismaz 5 ciparus",
             verificationInfo: "Pašlaik tiek atbalstīti tikai Igaunijas mobilo tālruņu numuri. Verifikācijas kods tiks nosūtīts ar SMS.",
             verificationInfoDev: "Testa režīms ir aktīvs. Faktiska SMS netiks nosūtīta, bet kods tiks reģistrēts jūsu servera žurnālos."
@@ -210,6 +213,9 @@ export default {
             phoneNumber: "Kontaktpersonas tālruņa numurs",
             sendCode: "Sūtīt kodu",
             invalidEstonianNumber: "Lūdzu, ievadiet derīgu Igaunijas mobilā tālruņa numuru, kas sākas ar 5",
+            invalidLithuanianNumber: "Lūdzu, ievadiet derīgu Lietuvas mobilā tālruņa numuru, kas sākas ar 6 (8 cipari)",
+            invalidLatvianNumber: "Lūdzu, ievadiet derīgu Latvijas mobilā tālruņa numuru, kas sākas ar 2 (8 cipari)",
+            invalidNumber: "Lūdzu, ievadiet derīgu tālruņa numuru",
             invalidNumberDev: "Lūdzu, ievadiet vismaz 5 ciparus",
             verificationInfo: "Pašlaik tiek atbalstīti tikai Igaunijas mobilo tālruņu numuri. Verifikācijas kods tiks nosūtīts ar SMS.",
             verificationInfoDev: "Testa režīms ir aktīvs. Faktiska SMS netiks nosūtīta, bet kods tiks reģistrēts jūsu servera žurnālos."

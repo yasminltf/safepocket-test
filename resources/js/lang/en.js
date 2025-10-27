@@ -200,6 +200,9 @@ export default {
             phoneNumber: "Phone Number",
             sendCode: "Send Code",
             invalidEstonianNumber: "Please enter a valid Estonian mobile number starting with 5",
+            invalidLithuanianNumber: "Please enter a valid Lithuanian mobile number starting with 6 (8 digits)",
+            invalidLatvianNumber: "Please enter a valid Latvian mobile number starting with 2 (8 digits)",
+            invalidNumber: "Please enter a valid phone number",
             invalidNumberDev: "Please enter at least 5 digits",
             verificationInfo: "Only Estonian mobile numbers are supported at this time. A verification code will be sent via SMS.",
             verificationInfoDev: "Test mode is active. No actual SMS will be sent, but the code will be logged in your server logs."
@@ -210,6 +213,9 @@ export default {
             phoneNumber: "Contact Phone Number",
             sendCode: "Send Code",
             invalidEstonianNumber: "Please enter a valid Estonian mobile number starting with 5",
+            invalidLithuanianNumber: "Please enter a valid Lithuanian mobile number starting with 6 (8 digits)",
+            invalidLatvianNumber: "Please enter a valid Latvian mobile number starting with 2 (8 digits)",
+            invalidNumber: "Please enter a valid phone number",
             invalidNumberDev: "Please enter at least 5 digits",
             verificationInfo: "Only Estonian mobile numbers are supported at this time. A verification code will be sent via SMS.",
             verificationInfoDev: "Test mode is active. No actual SMS will be sent, but the code will be logged in your server logs."
