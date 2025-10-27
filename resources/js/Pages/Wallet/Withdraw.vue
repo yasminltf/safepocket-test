@@ -333,7 +333,7 @@ const walletWithdrawTourSteps = [
             </div>
 
             <!-- Fixed Bottom Button -->
-            <div v-if="withdrawAmount && selectedBankAccount" class="fixed bottom-0 left-0 right-0 p-4 bg-white dark:bg-dark-ex-white">
+            <div v-if="withdrawAmount && selectedBankAccount" class="fixed bottom-0 left-0 right-0 lg:left-[100px] xl:left-[280px] lg:right-4 xl:right-4 p-4 bg-white dark:bg-dark-ex-white">
                 <button
                     @click="handleContinue"
                     class="withdraw-button w-full py-4 rounded-xl font-medium text-lg transition-all duration-200"
