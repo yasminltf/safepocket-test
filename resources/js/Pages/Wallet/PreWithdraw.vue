@@ -40,7 +40,7 @@ const handlePinSubmit = () => {
 </script>
 
 <template>
-    <ProfileLayout :title="$t('wallet.withdraw.title')">
+    <ProfileLayout :title="$t('wallet.withdraw.title')" :backRoute="'wallet.withdraw'">
         <div class="p-2 space-y-6 pb-24">
             <!-- Summary Card -->
             <div class="bg-ex-white dark:bg-dark-ex-white rounded-2xl p-4 space-y-6">
@@ -61,7 +61,7 @@ const handlePinSubmit = () => {
                             <Icon name="bank" size="2xl" />
                             <span class="text-ex-gray5 dark:text-dark-ex-gray5">{{ $t('wallet.withdraw.bankName') }}</span>
                         </div>
-                        <span class="text-ex-black1 dark:text-ex-white">{{ withdrawData.bankName }}</span>
+                        <span class="text-ex-black1 dark:text-ex-white">{{ withdrawData.bankName || '-' }}</span>
                     </div>
 
                     <div class="flex items-center justify-between">
