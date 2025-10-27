@@ -25,6 +25,9 @@ class NotificationController extends Controller
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
+        // mark all notifications as read
+        Auth::user()->notifications()->update(['read_at' => now()]);
+
         return Inertia::render('Notifications/Index', [
             'notifications' => $notifications,
             'unreadCount' => Auth::user()->unreadNotificationsCount(),
