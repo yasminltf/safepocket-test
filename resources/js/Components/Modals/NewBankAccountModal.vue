@@ -143,13 +143,6 @@ const save = () => {
             />
 
             <TextInput
-                v-model="formData.swiftCode"
-                :label="$t('bank.swiftCode')"
-                :placeholder="$t('bank.swiftCode')"
-                icon="code"
-            />
-
-            <TextInput
                 v-model="formData.iban"
                 :label="userType === 'company' ? $t('bank.companyIBAN') : $t('bank.iban')"
                 :placeholder="userType === 'company' ? $t('bank.companyIBAN') : $t('bank.iban')"
@@ -159,11 +152,18 @@ const save = () => {
             />
 
             <TextInput
+                v-model="formData.swiftCode"
+                :label="$t('bank.swiftCode')"
+                :placeholder="$t('bank.swiftCode')"
+                icon="code"
+            />
+
+            <TextInput
                 v-model="formData.additionalInfo"
                 :label="$t('bank.additionalInfo')"
                 :placeholder="$t('bank.additionalInfo')"
                 type="textarea"
-                rows="6"
+                rows="3"
                 icon="Document-3"
             />
         </div>
