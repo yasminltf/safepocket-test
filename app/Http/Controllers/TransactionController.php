@@ -498,7 +498,11 @@ class TransactionController extends Controller
 
             // Add confirmation deadline
             if ($validated['parties']['isPublic']) {
-                $deadlineData['confirmation'] = $validated['delivery']['timeToJoin']; // 1 week for public transactions
+                if ($transactionType === 'product') {
+                    $deadlineData['confirmation'] = $validated['delivery']['timeToJoin']; // For public product transactions
+                } else {
+                    $deadlineData['confirmation'] = '168h'; // Default 1 week for public service transactions
+                }
             } else {
                 if ($transactionType === 'product') {
                     $deadlineData['confirmation'] = $validated['delivery']['timeToConfirm'];
