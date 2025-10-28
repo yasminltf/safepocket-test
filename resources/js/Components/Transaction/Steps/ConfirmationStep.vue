@@ -190,8 +190,9 @@ const openConfirmationModal = () => {
 
 // Handle joining as buyer in public transaction
 const joinAsBuyer = () => {
-    // For joining as buyer in public transaction, always show delivery address popup first
-    if (props.transaction.type === 'public' && !props.transaction.buyer_id) {
+    // For joining as buyer in public PRODUCT transaction, show delivery address popup first
+    // For SERVICE transactions, no delivery address is needed
+    if (props.transaction.type === 'public' && !props.transaction.buyer_id && !isServiceTransaction.value) {
         showDeliveryAddressPopup.value = true;
     } else {
         // Fallback to regular confirmation
@@ -213,8 +214,9 @@ const handleDeliveryAddressSelect = async (data) => {
     selectedDeliveryAddress.value = data.address;
     showDeliveryAddressPopup.value = false;
 
-    // For public transactions where user is joining as buyer (buyer_id is null), automatically confirm after selecting address
-    if (props.transaction.type === 'public' && !props.transaction.buyer_id) {
+    // For public PRODUCT transactions where user is joining as buyer (buyer_id is null), automatically confirm after selecting address
+    // For SERVICE transactions, just show the confirmation modal
+    if (props.transaction.type === 'public' && !props.transaction.buyer_id && !isServiceTransaction.value) {
         await handleConfirmTransaction();
     } else {
         // For other cases, show the confirmation modal

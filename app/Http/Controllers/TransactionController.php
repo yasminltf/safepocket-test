@@ -2138,8 +2138,8 @@ class TransactionController extends Controller
             // Confirm the transaction for the current user
             Log::info('Starting confirmation process - Buyer ID: ' . $transaction->buyer_id . ', Seller ID: ' . $transaction->seller_id . ', Current user: ' . $user->id);
 
-            // Handle delivery address for public transactions
-            if ($transaction->type === 'public' && $request->has('delivery_address')) {
+            // Handle delivery address for public transactions (product transactions only)
+            if ($transaction->type === 'public' && $transaction->transaction_type === 'product' && $request->has('delivery_address')) {
                 $deliveryAddress = $request->input('delivery_address');
 
                 // Update delivery address in the transaction
@@ -2654,7 +2654,7 @@ class TransactionController extends Controller
                 'avatar' => $transaction->buyer->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->buyer->id % 10),
                 'verified' => $transaction->buyer->verified ?? false,
                 'isMe' => $transaction->buyer_id === $user->id,
-            ] : (!$transaction->buyer_id ? [
+            ] : (!$transaction->buyer_id && $transaction->type !== 'public' ? [
                 'id' => null,
                 'name' => 'Inactive User',
                 'phone' => 'N/A',
@@ -2671,7 +2671,7 @@ class TransactionController extends Controller
                 'avatar' => $transaction->seller->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->seller->id % 10),
                 'verified' => $transaction->seller->verified ?? false,
                 'isMe' => $transaction->seller_id === $user->id,
-            ] : (!$transaction->seller_id ? [
+            ] : (!$transaction->seller_id && $transaction->type !== 'public' ? [
                 'id' => null,
                 'name' => 'Inactive User',
                 'phone' => 'N/A',
