@@ -2283,6 +2283,14 @@ class TransactionController extends Controller
                 \App\TransactionStatus::WAITING_CONFIRMATION->value, // 1 - Waiting for buyer and seller confirmation
             ];
 
+            if ($transaction->isServiceTransaction()) {
+                $closableStatuses = [
+                    \App\ServiceTransactionStatus::PENDING->value,
+                    \App\ServiceTransactionStatus::WAITING_CONFIRMATION->value,
+                    \App\ServiceTransactionStatus::ACCEPTED->value,
+                ];
+            }
+
             if (!in_array($transaction->status, $closableStatuses)) {
                 if ($request->expectsJson()) {
                     return $this->jsonMessage(Auth::user(), 'transactionCannotBeClosed', [], 400, false);
@@ -2294,7 +2302,11 @@ class TransactionController extends Controller
             }
 
             // Set status to cancelled by creator
-            $transaction->update(['status' => \App\TransactionStatus::CANCELLED->value]);
+            if ($transaction->isServiceTransaction()) {
+                $transaction->update(['status' => \App\ServiceTransactionStatus::CANCELLED->value]);
+            } else {
+                $transaction->update(['status' => \App\TransactionStatus::CANCELLED->value]);
+            }
 
             // Record transaction closure in history
             TransactionHistoryService::recordClosed($transaction, $user, $request);
