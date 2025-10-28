@@ -656,22 +656,22 @@ const getStatusTranslationKey = (status) => {
                             </button>
 
                             <!-- Edit Transaction Button -->
-                            <button @click.stop.prevent="editTransaction" class="p-1 text-ex-black1 dark:text-dark-ex-black3 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors" :title="$t('transaction.tooltips.edit')">
+                            <button @click.stop.prevent="editTransaction" class="p-1 text-ex-black1 dark:text-dark-ex-black3 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors" :title="$t('chat.tooltips.edit')">
                                 <Icon name="Edit-3" size="xl" />
                             </button>
 
                             <!-- Replicate Transaction Button -->
-                            <button @click.stop.prevent="replicateTransaction" class="p-1 text-ex-black1 dark:text-dark-ex-black3 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors" :title="$t('transaction.tooltips.replicate')">
+                            <button @click.stop.prevent="replicateTransaction" class="p-1 text-ex-black1 dark:text-dark-ex-black3 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors" :title="$t('chat.tooltips.replicate')">
                                 <Icon name="copy" size="xl" />
                             </button>
 
                             <!-- Transaction History Button -->
-                            <button @click.stop.prevent="showTransactionHistory = true" class="p-1 text-ex-black1 dark:text-dark-ex-black3 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors" :title="$t('transaction.tooltips.history')">
+                            <button @click.stop.prevent="showTransactionHistory = true" class="p-1 text-ex-black1 dark:text-dark-ex-black3 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors" :title="$t('chat.tooltips.history')">
                                 <Icon name="clock" size="xl" />
                             </button>
 
                             <!-- Close Transaction Button (if available) -->
-                            <button v-if="canCloseTransaction" @click.stop.prevent="closeTransaction" class="p-1 text-ex-error dark:text-dark-ex-error hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors" :title="$t('transaction.tooltips.close')">
+                            <button v-if="canCloseTransaction" @click.stop.prevent="closeTransaction" class="p-1 text-ex-error dark:text-dark-ex-error hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors" :title="$t('chat.tooltips.close')">
                                 <Icon name="close-circle" size="xl" />
                             </button>
 
