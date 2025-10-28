@@ -652,7 +652,7 @@ class TransactionController extends Controller
         } catch (\Illuminate\Validation\ValidationException $e) {
             return $this->jsonValidationMessage(Auth::user(), 'validationFailed', $e->errors());
         } catch (\Exception $e) {
-            Log::error('Transaction creation failed: ' . $e->getMessage());
+            Log::error('Transaction creation failed: ' . $e->getMessage() . ' ' . $e->getTraceAsString());
 
             return $this->jsonMessage(Auth::user(), 'errorOccurred', [], 500, false);
         }
