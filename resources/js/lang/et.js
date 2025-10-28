@@ -42,7 +42,8 @@ export default {
         "withdrawalRequestSubmitted": "Väljamaksetaotlus on edukalt esitatud! Kontrollige oma e-posti kinnituse saamiseks.",
         "withdrawalRequestEmailSent": "Kinnituskiri saadeti teie registreeritud e-posti aadressile.",
         "allowNotification": "Nüüd saate meilt olulisi teavitusi.",
-        "google2faDisabled": "Kaheastmeline sisselogimine on edukalt keelatud."
+        "google2faDisabled": "Kaheastmeline sisselogimine on edukalt keelatud.",
+        "linkCopied": "Link kopeeritud lõikelauale"
 
     },
     "withdrawal": {

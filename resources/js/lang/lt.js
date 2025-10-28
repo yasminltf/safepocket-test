@@ -42,7 +42,8 @@ export default {
         withdrawalRequestSubmitted: "Išėmimo prašymas sėkmingai pateiktas! Patikrinkite savo el. paštą dėl patvirtinimo.",
         withdrawalRequestEmailSent: "Patvirtinimo el. laiškas išsiųstas jūsų registruotu el. pašto adresu.",
         allowNotification: "Dabar gausite svarbius pranešimus iš mūsų.",
-        google2faDisabled: "Dvigubas prisijungimas sėkmingai išjungtas."
+        google2faDisabled: "Dvigubas prisijungimas sėkmingai išjungtas.",
+        linkCopied: "Nuoroda nukopijuota į iškarpinę"
     },
     withdrawal: {
         requirements: {

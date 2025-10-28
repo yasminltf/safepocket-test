@@ -4,6 +4,8 @@ import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
 import Icon from '@/Components/Icon.vue';
 import Lottie from '@/Components/LottieAnimation.vue';
+import { useToast } from '@/composables/useToast';
+import ToastContainer from '@/Components/ToastContainer.vue';
 
 const props = defineProps({
     referenceCode: {
@@ -23,6 +25,7 @@ const props = defineProps({
 const progress = ref(100);
 const timeLeft = ref(props.timeToConfirm);
 const { t } = useI18n();
+const { showSuccess } = useToast();
 
 const timeUnit = ref('Minutes');
 let progressInterval;
@@ -81,8 +84,7 @@ const copyLink = async () => {
     const url = `${window.location.origin}/transaction/${props.referenceCode}`;
     try {
         await navigator.clipboard.writeText(url);
-        // You can add a toast notification here
-        console.log('Link copied to clipboard:', url);
+        showSuccess(t('toast.linkCopied'));
     } catch (err) {
         console.error('Failed to copy:', err);
         // Fallback for older browsers
@@ -93,7 +95,7 @@ const copyLink = async () => {
             textArea.select();
             document.execCommand('copy');
             document.body.removeChild(textArea);
-            console.log('Link copied to clipboard (fallback):', url);
+            showSuccess(t('toast.linkCopied'));
         } catch (fallbackErr) {
             console.error('Fallback copy also failed:', fallbackErr);
         }
@@ -114,11 +116,11 @@ const share = async () => {
         } catch (err) {
             console.error('Web Share API failed:', err);
             // Fallback to copying link
-            copyLink();
+            await copyLink();
         }
     } else {
         // Fallback to copying link if Web Share API is not available
-        copyLink();
+        await copyLink();
     }
 };
 </script>
@@ -203,6 +205,8 @@ const share = async () => {
                 {{ t('transaction.transactionSuccess.share') }}
             </button>
         </div>
+
+        <ToastContainer />
     </div>
 </template>
 

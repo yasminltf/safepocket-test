@@ -42,7 +42,8 @@ export default {
         withdrawalRequestSubmitted: "Izmaksas pieprasījums veiksmīgi iesniegts! Pārbaudiet savu e-pastu, lai saņemtu apstiprinājumu.",
         withdrawalRequestEmailSent: "Apstiprinājuma e-pasts nosūtīts uz jūsu reģistrēto e-pasta adresi.",
         allowNotification: "Tagad jūs saņemsiet no mums svarīgus paziņojumus.",
-        google2faDisabled: "Divu soļu pieteikšanās veiksmīgi atspējota."
+        google2faDisabled: "Divu soļu pieteikšanās veiksmīgi atspējota.",
+        linkCopied: "Saite nokopēta starpliktuvē"
     },
     withdrawal: {
         requirements: {
