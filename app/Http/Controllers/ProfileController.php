@@ -213,7 +213,7 @@ class ProfileController extends Controller
                 'average_rating' => $user->average_rating,
                 'verificationMethods' => $verificationData,
                 'personalInfoStatus' => $user->personalInfoStatus(),
-                'companyInfoStatus' => $user->companyInfoStatus(),
+                'companyInfoStatus' => $user->isCompanyInfoComplete(),
             ],
             'transactionStats' => $transactionStats
         ]);
