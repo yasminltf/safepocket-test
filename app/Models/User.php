@@ -223,7 +223,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail, Has
         $biometricVerified = $this->verification && $this->verification->verification_status === 'approved';
 
         if ($this->user_type === 'company' && $this->isCompanyInfoComplete() && $biometricVerified) {
-            return 'company';
+            return 'trusted_merchant';
         }
 
         $phoneVerified = $this->phoneVerification && $this->phoneVerification->verified;
