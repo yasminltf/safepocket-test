@@ -105,10 +105,12 @@ const flagMap = {
 
         <!-- Center Logo - Desktop Only -->
         <div class="navigation-item hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center gap-2">
-            <img src="/images/logo.svg" alt="SafePocket" class="h-8" />
-            <div class="text-white font-bold text-xl logo-name">
-                {{ lang.landing.footer.safe }}<span class="text-[#22D15E]">{{ lang.landing.footer.pocket }}</span>
-            </div>
+            <Link href="/" class="inline-flex items-center gap-2">
+                <img src="/images/logo.svg" alt="SafePocket" class="h-8" />
+                <div class="text-white font-bold text-xl logo-name">
+                    {{ lang.landing.footer.safe }}<span class="text-[#22D15E]">{{ lang.landing.footer.pocket }}</span>
+                </div>
+            </Link>
         </div>
 
         <!-- Right Side Links -->
