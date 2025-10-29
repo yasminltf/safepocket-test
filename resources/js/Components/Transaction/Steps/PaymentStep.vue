@@ -63,6 +63,8 @@ const getPaymentStatus = () => {
         case 'shipped':
         case 'delivered':
         case 'successful':
+        case 'in_progress': // Service transaction: payment completed, service in progress
+        case 'service_completed': // Service transaction: service completed by provider
             return `${t('currency.euro')}${props.transaction.product?.price || props.transaction.price} ${t('payment.paid')}`;
         case 'canceled':
         case 'expired':
@@ -81,6 +83,8 @@ const getPaymentStatusClass = () => {
         case 'shipped':
         case 'delivered':
         case 'successful':
+        case 'in_progress': // Service transaction: payment completed, service in progress
+        case 'service_completed': // Service transaction: service completed by provider
             return 'text-ex-success dark:text-dark-ex-success';
         case 'canceled':
         case 'expired':
