@@ -110,14 +110,14 @@ const handleClear = () => {
             </div>
 
             <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
-                <button v-if="modelValue" 
-                    type="button" 
+                <button v-if="modelValue"
+                    type="button"
                     @click="handleClear"
                     class="text-ex-gray4 dark:text-dark-ex-gray4 hover:text-ex-error dark:hover:text-dark-ex-error"
                 >
                     <Icon name="close" size="xl" />
                 </button>
-                <Icon name="arrow-down" size="xl" class="text-ex-gray4 dark:text-dark-ex-gray4" />
+<!--                <Icon name="arrow-down" size="xl" class="text-ex-gray4 dark:text-dark-ex-gray4" />-->
             </div>
         </div>
 
