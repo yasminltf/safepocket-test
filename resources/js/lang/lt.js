@@ -663,6 +663,8 @@ export default {
         version: "Versija",
         pending: "Laukiama",
         verified: "Patvirtinta",
+        copy: "Kopijuoti",
+        copiedToClipboard: "Nukopijuota į iškarpinę",
         off: "Išjungta",
         on: "Įjungta",
         onDate: "apie",

@@ -663,6 +663,8 @@ export default {
         version: "Версия",
         pending: "В ожидании",
         verified: "Подтверждено",
+        copy: "Копировать",
+        copiedToClipboard: "Скопировано в буфер обмена",
         off: "Выкл",
         on: "Вкл",
         onDate: "в",

@@ -666,6 +666,8 @@ export default {
         version: "Version",
         pending: "Pending",
         verified: "Verified",
+        copy: "Copy",
+        copiedToClipboard: "Copied to clipboard",
         off: "Off",
         on: "On",
         onDate: "on",

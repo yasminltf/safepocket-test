@@ -473,6 +473,38 @@ const openGoogleMaps = () => {
     }
 };
 
+// Copy to clipboard functionality
+const copyToClipboard = async (text, successMessage) => {
+    try {
+        await navigator.clipboard.writeText(text);
+        showSuccess(successMessage);
+    } catch (error) {
+        console.error('Failed to copy to clipboard:', error);
+        showError('Failed to copy to clipboard');
+    }
+};
+
+// Copy transaction link
+const copyTransactionLink = () => {
+    const url = window.location.href;
+    copyToClipboard(url, t('common.copiedToClipboard'));
+};
+
+// Copy parcel machine address
+const copyParcelAddress = () => {
+    if (props.transaction.parcel_machine?.address) {
+        copyToClipboard(props.transaction.parcel_machine.address, t('common.copiedToClipboard'));
+    }
+};
+
+// Copy buyer phone number
+const copyBuyerPhone = () => {
+    if (props.transaction.buyer?.phone && props.transaction.buyer?.country_code) {
+        const fullPhoneNumber = `${props.transaction.buyer.country_code}${props.transaction.buyer.phone}`;
+        copyToClipboard(fullPhoneNumber, t('common.copiedToClipboard'));
+    }
+};
+
 // Check if user can open dispute
 const canOpenDispute = computed(() => {
     // Can open dispute after both parties confirm (waiting_payment) until before buyer confirms receipt
@@ -821,8 +853,17 @@ const currentTourName = computed(() => {
                 </div>
 
                 <!-- Product Name -->
-                <div class="text-ex-black1 dark:text-dark-ex-black4 font-bold text-xl mb-3">
-                    {{ transaction.product.name }}
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="text-ex-black1 dark:text-dark-ex-black4 font-bold text-xl flex-1">
+                        {{ transaction.product.name }}
+                    </div>
+                    <button
+                        @click="copyTransactionLink"
+                        class="flex items-center justify-center w-8 h-8 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors duration-200"
+                        :title="$t('common.copy')"
+                    >
+                        <Icon name="copy" size="sm"/>
+                    </button>
                 </div>
 
                 <!-- Type and Created Date -->
@@ -906,10 +947,17 @@ const currentTourName = computed(() => {
                                     {{ transaction.shipping_company?.name || 'Parcel Machine' }}
                                 </span>
                             </div>
-                            <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
                                 <div class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">
                                     {{ transaction.parcel_machine.address }}
                                 </div>
+                                <button 
+                                    @click.stop.prevent="copyParcelAddress"
+                                    class="flex items-center justify-center w-7 h-7 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors duration-200"
+                                    :title="$t('common.copy')"
+                                >
+                                    <Icon name="copy" size="sm"/>
+                                </button>
                                 <button 
                                     v-if="transaction.parcel_machine.x_coordinate && transaction.parcel_machine.y_coordinate"
                                     @click.stop.prevent="openMapModal"
@@ -919,8 +967,17 @@ const currentTourName = computed(() => {
                                 </button>
                             </div>
                             <!-- Buyer Mobile Number (shown after confirmation) -->
-                            <div v-if="hasPassedConfirmation && transaction.buyer?.phone" class="mt-1 text-sm text-ex-gray4 dark:text-dark-ex-gray5">
-                                {{ $t('transaction.buyer') }}: {{ transaction.buyer.country_code }}{{ transaction.buyer.phone }}
+                            <div v-if="hasPassedConfirmation && transaction.buyer?.phone" class="mt-1 flex items-center gap-2">
+                                <div class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">
+                                    {{ $t('transaction.buyer') }}: {{ transaction.buyer.country_code }}{{ transaction.buyer.phone }}
+                                </div>
+                                <button 
+                                    @click.stop.prevent="copyBuyerPhone"
+                                    class="flex items-center justify-center w-7 h-7 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors duration-200"
+                                    :title="$t('common.copy')"
+                                >
+                                    <Icon name="copy" size="sm"/>
+                                </button>
                             </div>
                         </div>
                         <div v-if="isBuyer && (paymentBreakdown.originalBuyerCommission > 0 || paymentBreakdown.buyerCommission > 0)" class="flex justify-between text-sm">
@@ -1115,8 +1172,17 @@ const currentTourName = computed(() => {
                 </div>
 
                 <!-- Service Name -->
-                <div class="text-ex-black1 dark:text-dark-ex-black4 font-bold text-xl mb-3">
-                    {{ transaction.product.name }}
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="text-ex-black1 dark:text-dark-ex-black4 font-bold text-xl flex-1">
+                        {{ transaction.product.name }}
+                    </div>
+                    <button
+                        @click="copyTransactionLink"
+                        class="flex items-center justify-center w-8 h-8 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors duration-200"
+                        :title="$t('common.copy')"
+                    >
+                        <Icon name="copy" size="sm"/>
+                    </button>
                 </div>
 
                 <!-- Type and Created Date -->

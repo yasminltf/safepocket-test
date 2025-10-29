@@ -664,6 +664,8 @@ export default {
         "version": "Versioon",
         "pending": "Ootel",
         "verified": "Kinnitatud",
+        "copy": "Kopeeri",
+        "copiedToClipboard": "Kopeeritud lõikelauale",
         "off": "Väljas",
         "on": "Sees",
         "onDate": "kell",

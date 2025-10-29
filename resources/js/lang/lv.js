@@ -663,6 +663,8 @@ export default {
         version: "Versija",
         pending: "Gaida",
         verified: "Verificēts",
+        copy: "Kopēt",
+        copiedToClipboard: "Nokopēts starpliktuvē",
         off: "Izslēgts",
         on: "Ieslēgts",
         onDate: "plkst",
