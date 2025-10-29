@@ -54,8 +54,8 @@ const dateOptions = [
 
 const transactionTypes = [
     { value: 'all', label: t('common.all') },
-    { value: 'buy', label: t('transaction.role.buyer') },
-    { value: 'sell', label: t('transaction.role.seller') }
+    { value: 'buyer', label: t('transaction.role.buyer') },
+    { value: 'seller', label: t('transaction.role.seller') }
 ];
 
 const roleOptions = [
@@ -103,12 +103,12 @@ const handleApply = () => {
             to: toDate.value || null
         }
     };
-    
+
     // Also emit the search query
     if (searchQuery.value) {
         emit('search', searchQuery.value);
     }
-    
+
     emit('apply', filters);
 };
 
@@ -119,7 +119,7 @@ const handleClear = () => {
     transactionType.value = 'all';
     transactionStatus.value = 'all';
     roleType.value = 'all';
-    
+
     emit('clear');
 };
 
@@ -214,14 +214,14 @@ const handleSearchChange = (value) => {
 
             <!-- Action Buttons -->
             <div class="flex flex-row gap-2">
-                <button 
-                    @click="handleClear" 
+                <button
+                    @click="handleClear"
                     class="w-full bg-ex-error text-white py-3 px-4 rounded-2xl hover:bg-ex-error-dark transition-colors"
                 >
                     {{ t('common.clearAll') }}
                 </button>
-                <button 
-                    @click="handleClose" 
+                <button
+                    @click="handleClose"
                     class="w-full bg-ex-gray4 dark:bg-dark-ex-gray4 text-white py-3 px-4 rounded-2xl hover:bg-ex-gray5 dark:hover:bg-dark-ex-gray5 transition-colors"
                 >
                     {{ t('common.close') }}
