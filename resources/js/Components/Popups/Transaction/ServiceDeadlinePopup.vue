@@ -13,7 +13,7 @@
                     :min="minDate"
                 />
                 <p class="text-xs text-ex-gray5 dark:text-dark-ex-gray5 mt-1">
-                    {{ $t('transaction.create.service.deadlineHint') }}
+                    {{ $t('transaction.create.service.deadlineDescription') }}
                 </p>
             </div>
 
@@ -69,14 +69,14 @@ const formData = ref({
 const minDate = computed(() => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
-    
+
     if (props.startDate) {
         const startDate = new Date(props.startDate);
         startDate.setDate(startDate.getDate() + 1); // At least one day after start date
-        
+
         return startDate > tomorrow ? startDate.toISOString().split('T')[0] : tomorrow.toISOString().split('T')[0];
     }
-    
+
     return tomorrow.toISOString().split('T')[0];
 });
 
