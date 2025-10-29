@@ -4,6 +4,10 @@ import BaseModal from './BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import axios from 'axios';
 import BasePopup from '../Popups/BasePopup.vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
+
 const props = defineProps({
     show: Boolean,
     initialData: {
@@ -101,7 +105,7 @@ onUnmounted(() => {
                     class="w-full border border-ex-gray2 dark:border-dark-ex-gray2 bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1 rounded-xl pl-12 pr-4 py-4 placeholder-ex-gray5 dark:placeholder-dark-ex-gray5" />
             </div>
 
-            <div class="space-y-2 max-h-[60vh] overflow-y-auto">
+            <div class="space-y-2 max-h-[50vh] overflow-y-auto pb-4">
                 <div v-for="category in filteredCategories" :key="category.id"
                     class="bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer"
                     @click="toggleSubcategories(category.id)">
@@ -136,10 +140,12 @@ onUnmounted(() => {
             </div>
         </div>
 
-        <button @click="save"
-            class="w-full bg-ex-success dark:bg-dark-ex-success text-white rounded-xl py-4 mt-6 flex items-center justify-center"
-            :disabled="!selectedCategory">
-            Done
-        </button>
+        <div class="mt-6 pb-2">
+            <button @click="save"
+                class="w-full bg-ex-success dark:bg-dark-ex-success text-white rounded-xl py-4 flex items-center justify-center"
+                :disabled="!selectedCategory">
+                {{ t('common.done') }}
+            </button>
+        </div>
     </BasePopup>
 </template>

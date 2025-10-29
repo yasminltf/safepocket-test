@@ -257,7 +257,7 @@ const handleFacebookAuth = () => {
 </script>
 
 <template>
-    <div class="min-h-screen bg-ex-gray0 dark:bg-ex-black4 text-ex-black1 dark:text-ex-gray0">
+    <div class="min-h-screen bg-ex-gray0 dark:bg-ex-black4 text-ex-black1 dark:text-ex-gray0 pb-safe">
         <!-- Back Button and Logo Section with Animation -->
         <div class="pb-4 sm:pb-8 relative">
             <!-- Animated Background -->
@@ -291,7 +291,7 @@ const handleFacebookAuth = () => {
         </div>
 
         <!-- Login/Signup Container with Rounded Top Corners -->
-        <div class="bg-ex-white dark:bg-dark-ex-white rounded-t-[32px] px-4 sm:px-6 pt-4 sm:pt-6 pb-4 relative -mt-2 sm:-mt-4 xs:w-full md:w-2/3 lg:w-1/3 mx-auto">
+        <div class="bg-ex-white dark:bg-dark-ex-white rounded-t-[32px] px-4 sm:px-6 pt-4 sm:pt-6 pb-8 sm:pb-12 relative -mt-2 sm:-mt-4 xs:w-full md:w-2/3 lg:w-1/3 mx-auto min-h-[70vh]">
             <!-- Tabs - Always visible -->
             <div class="bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-2xl p-1 flex mb-6 sm:mb-8">
                 <button @click="activeTabState = 'login'; showVerificationMessage = false"
@@ -647,7 +647,7 @@ const handleFacebookAuth = () => {
             </div>
 
             <!-- Language Selector - Always visible -->
-            <div class="flex justify-center items-center gap-1 mt-6 sm:mt-8 pb-4 relative">
+            <div class="flex justify-center items-center gap-1 mt-8 sm:mt-10 mb-4 sm:mb-6 relative">
                 <span class="text-ex-black1 dark:text-ex-white">{{ lang.language.title }}</span>
                 <div
                     @click="showLanguageSelector = !showLanguageSelector"
@@ -685,4 +685,16 @@ const handleFacebookAuth = () => {
 </template>
 
 <style scoped>
+/* Safari safe-area support */
+.pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Ensure content is scrollable and not cut off in Safari */
+@supports (-webkit-touch-callout: none) {
+    /* Safari-specific fixes */
+    .min-h-screen {
+        min-height: -webkit-fill-available;
+    }
+}
 </style>

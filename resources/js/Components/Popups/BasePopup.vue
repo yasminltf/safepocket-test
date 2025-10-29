@@ -37,10 +37,10 @@ defineEmits(['close']);
             </div>
 
             <!-- Content wrapper -->
-            <div class="flex min-h-screen p-4" :class="floating ? 'items-center justify-center p-4' : 'items-end'">
+            <div class="flex min-h-screen p-4 pb-safe-area" :class="floating ? 'items-center justify-center p-4' : 'items-end'">
                 <div 
-                    class="relative rounded-3xl bg-ex-gray1 dark:bg-dark-ex-white transform transition-all duration-150 w-full overflow-hidden flex flex-col"
-                    :class="floating ? 'max-w-lg m-4' : 'max-h-[85vh]'"
+                    class="relative rounded-3xl bg-ex-gray1 dark:bg-dark-ex-white transform transition-all duration-150 w-full overflow-hidden flex flex-col safari-modal"
+                    :class="floating ? 'max-w-lg m-4' : 'max-h-[85vh] mb-safe-area'"
                 >
                     <div class="flex justify-between items-center p-6 flex-shrink-0">
                         <div>
@@ -68,5 +68,25 @@ defineEmits(['close']);
 <style scoped>
 .backdrop-blur-none {
     backdrop-filter: blur(0);
+}
+
+/* Safari safe-area support */
+.pb-safe-area {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
+}
+
+.mb-safe-area {
+    margin-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
+}
+
+/* Safari-specific fixes */
+@supports (-webkit-touch-callout: none) {
+    .safari-modal {
+        max-height: calc(85vh - env(safe-area-inset-bottom, 0px));
+    }
+    
+    .min-h-screen {
+        min-height: -webkit-fill-available;
+    }
 }
 </style> 
