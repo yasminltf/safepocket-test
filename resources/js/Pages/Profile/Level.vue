@@ -41,7 +41,6 @@ const props = defineProps({
 
 const expandedLevel = ref('starter');
 const showPhoneModal = ref(false);
-const showBiometricModal = ref(false);
 const showAddressVerificationModal = ref(false);
 const verificationAddress = ref(null);
 const isLoadingAddress = ref(false);
@@ -346,11 +345,11 @@ const toggleLevel = (levelId) => {
                                             </div>
                                             <span class="text-ex-success font-semibold">{{ t('common.done') }}</span>
                                         </div>
-                                        <button v-else @click="showBiometricModal = true"
+                                        <Link :href="route('profile.verification')" v-else
                                             class="ml-16 w-[calc(100%-64px)] p-4 dark:bg-dark-ex-black4 bg-ex-white border border-dark-ex-gray3 rounded-xl flex items-center justify-center">
                                             <span class="text-dark-ex-gray1 font-semibold">{{ t('level.biometricVerification') }}</span>
                                             <Icon name="arrow-right-1" size="xl" class="text-dark-ex-gray5" />
-                                        </button>
+                                        </Link>
                                     </template>
 
                                     <!-- Trusted Merchant Requirements -->
