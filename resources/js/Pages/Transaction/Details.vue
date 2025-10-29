@@ -511,7 +511,7 @@ const canOpenDispute = computed(() => {
     // Valid statuses for products: waiting_payment, payment_confirmed, waiting_shipping, shipped, delivered (but not successful/completed)
     // Valid statuses for services: waiting_payment, in_progress, service_completed (but not successful/completed)
     const productValidStatuses = ['waiting_payment', 'payment_confirmed', 'waiting_shipping', 'shipped', 'delivered'];
-    const serviceValidStatuses = ['waiting_payment', 'in_progress', 'service_completed'];
+    const serviceValidStatuses = ['waiting_payment', 'in_progress', 'service_completed', 'successful'];
     const validStatuses = isServiceTransaction.value ? serviceValidStatuses : productValidStatuses;
     
     const isPartOfTransaction = isCurrentUserPartOfTransaction.value;

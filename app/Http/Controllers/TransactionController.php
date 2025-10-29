@@ -2658,6 +2658,8 @@ class TransactionController extends Controller
             'buyer_confirmed_at' => $transaction->buyer_confirmed_at?->format('Y-m-d H:i:s'),
             'seller_confirmed_at' => $transaction->seller_confirmed_at?->format('Y-m-d H:i:s'),
             'payment_completed_at' => $transaction->payment_completed_at?->format('Y-m-d H:i:s'),
+            'service_executed_at' => $transaction->service_executed_at?->format('Y-m-d H:i:s'),
+            'service_confirmed_at' => $transaction->service_confirmed_at?->format('Y-m-d H:i:s'),
             'confirmedUsers' => array_filter([
                 $transaction->buyer_confirmed_at ? $transaction->buyer_id : null,
                 $transaction->seller_confirmed_at ? $transaction->seller_id : null,
@@ -4504,6 +4506,7 @@ class TransactionController extends Controller
 
             // Update transaction status
             $transaction->status = \App\ServiceTransactionStatus::COMPLETED->value;
+            $transaction->service_executed_at = now();
             $transaction->save();
 
             // Record in transaction history
@@ -4567,6 +4570,7 @@ class TransactionController extends Controller
 
             // Update transaction status to successful
             $transaction->status = \App\ServiceTransactionStatus::SUCCESSFUL->value;
+            $transaction->service_confirmed_at = now();
             $transaction->save();
 
             // Record in transaction history

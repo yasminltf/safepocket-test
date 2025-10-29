@@ -7,7 +7,7 @@ use App\TransactionStatus;
 
 class Transaction extends Model
 {
-    protected $fillable = ['buyer_id', 'seller_id', 'created_by_user_id', 'product_id', 'type', 'transaction_type', 'status', 'delivery_address', 'shipping_company_id', 'shipping_package_size_id', 'shipping_cost_on', 'shipping_time', 'offer_deadline', 'tracking_number', 'buyer_confirmed_at', 'seller_confirmed_at', 'confirmation_deadline', 'payment_deadline', 'payment_completed_at', 'reference_code', 'buyer_discount_percent', 'seller_discount_percent', 'service_start_date', 'service_deadline', 'service_details', 'parcel_machine_id', 'manual_shipping_cost', 'buyer_country_id'];
+    protected $fillable = ['buyer_id', 'seller_id', 'created_by_user_id', 'product_id', 'type', 'transaction_type', 'status', 'delivery_address', 'shipping_company_id', 'shipping_package_size_id', 'shipping_cost_on', 'shipping_time', 'offer_deadline', 'tracking_number', 'buyer_confirmed_at', 'seller_confirmed_at', 'confirmation_deadline', 'payment_deadline', 'payment_completed_at', 'service_executed_at', 'service_confirmed_at', 'reference_code', 'buyer_discount_percent', 'seller_discount_percent', 'service_start_date', 'service_deadline', 'service_details', 'parcel_machine_id', 'manual_shipping_cost', 'buyer_country_id'];
 
     protected $casts = [
         'buyer_confirmed_at' => 'datetime',
@@ -15,6 +15,8 @@ class Transaction extends Model
         'confirmation_deadline' => 'datetime',
         'payment_deadline' => 'datetime',
         'payment_completed_at' => 'datetime',
+        'service_executed_at' => 'datetime',
+        'service_confirmed_at' => 'datetime',
         'buyer_discount_percent' => 'decimal:2',
         'seller_discount_percent' => 'decimal:2',
         'service_start_date' => 'date',

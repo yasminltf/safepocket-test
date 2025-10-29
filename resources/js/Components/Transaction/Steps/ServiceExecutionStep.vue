@@ -10,8 +10,14 @@
             <div class="flex items-center justify-between flex-1">
                 <span :class="getStepTextClass()" class="font-semibold">{{ $t('chat.steps.serviceExecution.title') }}</span>
                 <div class="flex items-center gap-2">
-                    <span v-if="hasDeadline()" :class="timeRemainingClass" class="text-sm font-mono">{{ getTimeRemaining() }}</span>
-                    <div v-if="hasDeadline()" :class="timeRemainingClass">
+                    <!-- Show completion time when completed -->
+                    <span v-if="stepStatus === 'completed' && serviceExecutionCompletionTime" :class="serviceExecutionCompletionClass" class="text-sm font-mono">{{ serviceExecutionCompletionTime }}</span>
+                    <div v-if="stepStatus === 'completed' && serviceExecutionCompletionTime" :class="serviceExecutionCompletionClass">
+                        <Icon name="tick-circle" size="xl" />
+                    </div>
+                    <!-- Show countdown when pending -->
+                    <span v-else-if="hasDeadline()" :class="timeRemainingClass" class="text-sm font-mono">{{ getTimeRemaining() }}</span>
+                    <div v-else-if="hasDeadline()" :class="timeRemainingClass">
                         <Icon name="timer" size="xl" />
                     </div>
                     <button v-if="canExpandStep()" @click.stop.prevent="$emit('toggle-expand')"
@@ -128,12 +134,23 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import axios from 'axios';
 import { useToast } from '@/composables/useToast.js';
+import { useCompletionTime } from '@/composables/useCompletionTime';
 
 const { t } = useI18n();
 const { showSuccess, showError } = useToast();
 
 // Modal state
 const showConfirmModal = ref(false);
+
+// Get completion time for service execution
+const serviceExecutedAt = computed(() => {
+    return props.transaction.service_executed_at;
+});
+
+const { 
+    formattedCompletionTime: serviceExecutionCompletionTime, 
+    completionClass: serviceExecutionCompletionClass 
+} = useCompletionTime(serviceExecutedAt);
 
 const props = defineProps({
     transaction: {
@@ -197,7 +214,7 @@ const isServiceProvider = computed(() => {
 });
 
 const canMarkCompleted = computed(() => {
-    return isServiceProvider.value && props.transaction.status === 'accepted';
+    return isServiceProvider.value && props.transaction.status === 'in_progress';
 });
 
 const timeRemainingClass = computed(() => {
@@ -212,7 +229,7 @@ const timeRemainingClass = computed(() => {
 });
 
 const getStepDescription = () => {
-    if (props.transaction.status === 'accepted') {
+    if (props.transaction.status === 'in_progress') {
         return t('chat.steps.serviceExecution.inProgress');
     } else if (props.transaction.status === 'service_completed') {
         return t('chat.steps.serviceExecution.waitingClientConfirmation');

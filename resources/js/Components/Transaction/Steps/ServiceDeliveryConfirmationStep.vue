@@ -10,6 +10,11 @@
             <div class="flex items-center justify-between flex-1">
                 <span :class="getStepTextClass()" class="font-semibold">{{ $t('chat.steps.serviceDeliveryConfirmation.title') }}</span>
                 <div class="flex items-center gap-2">
+                    <!-- Show completion time when completed -->
+                    <span v-if="stepStatus === 'completed' && serviceConfirmationCompletionTime" :class="serviceConfirmationCompletionClass" class="text-sm font-mono">{{ serviceConfirmationCompletionTime }}</span>
+                    <div v-if="stepStatus === 'completed' && serviceConfirmationCompletionTime" :class="serviceConfirmationCompletionClass">
+                        <Icon name="tick-circle" size="xl" />
+                    </div>
                     <button v-if="canExpandStep()" @click.stop.prevent="$emit('toggle-expand')"
                         class="text-ex-black1 dark:text-dark-ex-black3 transform transition-transform duration-200"
                         :class="{ 'rotate-180': isExpanded }">
@@ -27,7 +32,7 @@
             </div>
 
             <!-- Service Completion Info -->
-            <div class="bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-4">
+            <div v-if="isServiceProvider && stepStatus === 'service_completed'" class="bg-ex-gray1 dark:bg-dark-ex-gray1 rounded-xl p-4">
                 <div class="flex items-center gap-2 mb-2">
                     <Icon name="info-circle" size="lg" class="text-ex-success" />
                     <span class="font-medium text-ex-black1 dark:text-dark-ex-black1">
@@ -108,12 +113,23 @@ import { useI18n } from 'vue-i18n';
 import { router } from '@inertiajs/vue3';
 import axios from 'axios';
 import { useToast } from '@/composables/useToast.js';
+import { useCompletionTime } from '@/composables/useCompletionTime';
 
 const { t } = useI18n();
 const { showSuccess, showError } = useToast();
 
 // Modal state
 const showConfirmModal = ref(false);
+
+// Get completion time for service confirmation
+const serviceConfirmedAt = computed(() => {
+    return props.transaction.service_confirmed_at;
+});
+
+const { 
+    formattedCompletionTime: serviceConfirmationCompletionTime, 
+    completionClass: serviceConfirmationCompletionClass 
+} = useCompletionTime(serviceConfirmedAt);
 
 const props = defineProps({
     transaction: {

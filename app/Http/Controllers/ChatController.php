@@ -573,6 +573,11 @@ class ChatController extends Controller
             'currentUserId' => $user->id,
             'confirmation_deadline' => $transaction->confirmation_deadline?->format('H:i'),
             'payment_deadline' => $transaction->payment_deadline?->format('Y-m-d H:i:s'),
+            'buyer_confirmed_at' => $transaction->buyer_confirmed_at?->format('Y-m-d H:i:s'),
+            'seller_confirmed_at' => $transaction->seller_confirmed_at?->format('Y-m-d H:i:s'),
+            'payment_completed_at' => $transaction->payment_completed_at?->format('Y-m-d H:i:s'),
+            'service_executed_at' => $transaction->service_executed_at?->format('Y-m-d H:i:s'),
+            'service_confirmed_at' => $transaction->service_confirmed_at?->format('Y-m-d H:i:s'),
             'confirmedUsers' => array_filter([
                 $transaction->buyer_confirmed_at ? $transaction->buyer_id : null,
                 $transaction->seller_confirmed_at ? $transaction->seller_id : null,
