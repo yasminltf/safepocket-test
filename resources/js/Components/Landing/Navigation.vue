@@ -69,10 +69,12 @@ const flagMap = {
     <nav class="navigation fixed top-0 left-0 right-0 z-50 pt-[42px] pb-[17px] max-lg:container mx-auto lg:mx-[50px] px-9 lg:px-0 flex items-center justify-between border-b border-solid border-white/10">
         <!-- Logo - Left Side on Mobile, Hidden on Desktop -->
         <div class="navigation-item flex lg:hidden items-center gap-2">
-            <img src="/images/logo.svg" :alt="lang.landing.navigation.logo" class="h-8" />
-            <div class="text-white font-bold min-[420px]:text-[3.5vw] logo-name text-[14px]">
-                {{ lang.landing.footer.safe }}<span class="text-[#22D15E]">{{ lang.landing.footer.pocket }}</span>
-            </div>
+            <Link href="/" class="inline-flex">
+                <img src="/images/logo.svg" :alt="lang.landing.navigation.logo" class="h-8"/>
+                <div class="text-white font-bold min-[420px]:text-[3.5vw] logo-name text-[14px]">
+                    {{ lang.landing.footer.safe }}<span class="text-[#22D15E]">{{ lang.landing.footer.pocket }}</span>
+                </div>
+            </Link>
         </div>
 
         <!-- Desktop Links -->
@@ -105,7 +107,7 @@ const flagMap = {
 
         <!-- Center Logo - Desktop Only -->
         <div class="navigation-item hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center gap-2">
-            <Link href="/" class="inline-flex items-center gap-2">
+            <Link href="/" class="inline-flex">
                 <img src="/images/logo.svg" alt="SafePocket" class="h-8" />
                 <div class="text-white font-bold text-xl logo-name">
                     {{ lang.landing.footer.safe }}<span class="text-[#22D15E]">{{ lang.landing.footer.pocket }}</span>
