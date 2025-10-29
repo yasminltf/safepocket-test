@@ -1347,7 +1347,11 @@ class TransactionController extends Controller
             }
 
             // Check transaction status
-            if ($transaction->status !== \App\TransactionStatus::ACCEPTED->value) {
+            if (
+                $transaction->status !== \App\TransactionStatus::ACCEPTED->value
+                ||
+                ($transaction->isServiceTransaction() && $transaction->status !== \App\ServiceTransactionStatus::ACCEPTED->value)
+            ) {
                 return response()->json([
                     'success' => false,
                     'message' => $this->getMessage(Auth::user(), 'transactionNotPayable'),

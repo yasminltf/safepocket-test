@@ -272,7 +272,7 @@ class DisputeController extends Controller
             $dispute->cancel();
 
             // Restore transaction to its previous state
-            $previousStatus = $dispute->previous_status ?? TransactionStatus::DELIVERED->value;
+            $previousStatus = $dispute->previous_status;
             $transaction->update(['status' => $previousStatus]);
 
             // Record dispute cancelled in transaction history
