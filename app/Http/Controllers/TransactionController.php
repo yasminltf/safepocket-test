@@ -3444,9 +3444,9 @@ class TransactionController extends Controller
         // Apply type filter
         if ($request->filled('type')) {
             $type = $request->get('type');
-            if ($type === 'buy') {
+            if ($type === 'buyer') {
                 $query->where('buyer_id', $user->id);
-            } elseif ($type === 'sell') {
+            } elseif ($type === 'seller') {
                 $query->where('seller_id', $user->id);
             }
         }
