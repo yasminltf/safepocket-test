@@ -223,6 +223,23 @@ const isPublicWithMissingParty = computed(() => {
            (!props.transaction.buyer || !props.transaction.seller);
 });
 
+// Helper to determine if a user is available (not deleted/disabled)
+const isUserAvailable = (user) => {
+    if (!user) return false;
+    if (!user.id) return false;
+    if (user.deleted_at) return false;
+    if (user.is_deleted === true) return false;
+    if (user.deleted === true) return false;
+    if (user.status === 'deleted') return false;
+    if (user.active === false || user.isActive === false) return false;
+    return true;
+};
+
+// Check if both parties exist and are available (used to control chat availability)
+const hasBothParties = computed(() => {
+    return isUserAvailable(props.transaction.buyer) && isUserAvailable(props.transaction.seller);
+});
+
 // Get display name for missing party
 const getMissingPartyDisplay = computed(() => {
     if (!isPublicWithMissingParty.value) return null;
@@ -292,6 +309,10 @@ const canCloseTransaction = computed(() => {
 const canChat = computed(() => {
     // Chat is disabled for expired, closed, canceled, and refunded transactions
     const disabledStatuses = ['expired', 'closed', 'canceled', 'refunded'];
+    // Disable chat when either party is missing/unavailable
+    if (!hasBothParties.value) {
+        return false;
+    }
     return !disabledStatuses.includes(props.transaction.status);
 });
 
