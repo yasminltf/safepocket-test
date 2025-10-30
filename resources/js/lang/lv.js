@@ -2809,7 +2809,7 @@ export default {
             parcelMachineDetails: "Pakomāta informācija",
             parcelMachineName: "Pakomāta nosaukums",
             parcelMachineAddress: "Pakomāta adrese",
-            parcelMachineCity: "Pakomāta pilsēta",
+            parcelMachineCity: "Paku automāta pašvaldība",
             parcelMachineZip: "Pakomāta pasta indekss",
             confirmationDeadline: "Apstiprināšanas termiņš",
             paymentRequired: "Nepieciešams maksājums",

@@ -2810,7 +2810,7 @@ export default {
             "parcelMachineDetails": "Pakiautomaadi Andmed",
             "parcelMachineName": "Pakiautomaadi Nimi",
             "parcelMachineAddress": "Pakiautomaadi Aadress",
-            "parcelMachineCity": "Pakiautomaadi Linn",
+            "parcelMachineCity": "Pakiautomaadi vald",
             "parcelMachineZip": "Pakiautomaadi Postiindeks",
             "confirmationDeadline": "Kinnitustähtaeg",
             "paymentRequired": "Makse Nõutav",

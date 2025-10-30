@@ -2815,7 +2815,7 @@ export default {
             parcelMachineDetails: "Parcel Machine Details",
             parcelMachineName: "Parcel Machine Name",
             parcelMachineAddress: "Parcel Machine Address",
-            parcelMachineCity: "Parcel Machine City",
+            parcelMachineCity: "Parcel Machine Municipality",
             parcelMachineZip: "Parcel Machine ZIP Code",
             confirmationDeadline: "Confirmation Deadline",
             paymentRequired: "Payment Required",

@@ -2809,7 +2809,7 @@ export default {
             parcelMachineDetails: "Информация о постамате",
             parcelMachineName: "Название постамата",
             parcelMachineAddress: "Адрес постамата",
-            parcelMachineCity: "Город постамата",
+            parcelMachineCity: "Муниципалитет постамата",
             parcelMachineZip: "Почтовый индекс постамата",
             confirmationDeadline: "Срок подтверждения",
             paymentRequired: "Требуется оплата",

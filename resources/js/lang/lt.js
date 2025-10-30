@@ -2809,7 +2809,7 @@ export default {
             parcelMachineDetails: "Paštomato informacija",
             parcelMachineName: "Paštomato pavadinimas",
             parcelMachineAddress: "Paštomato adresas",
-            parcelMachineCity: "Paštomato miestas",
+            parcelMachineCity: "Paštomato savivaldybė",
             parcelMachineZip: "Paštomato pašto kodas",
             confirmationDeadline: "Patvirtinimo terminas",
             paymentRequired: "Reikalingas mokėjimas",
