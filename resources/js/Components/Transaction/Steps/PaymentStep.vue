@@ -45,6 +45,44 @@ const currentUserId = computed(() => {
            window.Laravel?.user?.id;
 });
 
+// Determine viewer role
+const isBuyer = computed(() => !!(props.transaction.buyer && currentUserId.value === props.transaction.buyer.id));
+const isSeller = computed(() => !!(props.transaction.seller && currentUserId.value === props.transaction.seller.id));
+
+// Amount to show based on viewer (buyer: total to pay, seller: net to receive)
+const displayAmount = computed(() => {
+    const pb = props.transaction.paymentBreakdown;
+
+    // Buyer amount
+    if (isBuyer.value) {
+        if (pb && typeof pb.total === 'number') return pb.total;
+        // Fallback
+        return parseFloat(props.transaction.price || props.transaction.product?.price || 0);
+    }
+
+    // Seller amount
+    if (isSeller.value) {
+        if (pb) {
+            // If buyer pays shipping, backend provides seller view total including shipping minus commission
+            if (pb.shippingPaidBy === 'buyer' && typeof pb.total === 'number') return pb.total;
+            // Otherwise, seller receives product price minus seller commission
+            if (typeof pb.productPrice === 'number' && typeof pb.sellerCommission === 'number') {
+                return pb.productPrice - pb.sellerCommission;
+            }
+        }
+        // Fallback
+        return parseFloat(props.transaction.product?.price || props.transaction.price || 0);
+    }
+
+    // Default for other viewers
+    return parseFloat(props.transaction.price || props.transaction.product?.price || 0);
+});
+
+const formattedDisplayAmount = computed(() => {
+    const amount = Number(displayAmount.value || 0);
+    return amount.toFixed(2);
+});
+
 // Check if step needs action buttons - only show to buyer
 const shouldShowActionButtons = () => {
     const status = props.transaction.status;
@@ -65,7 +103,7 @@ const getPaymentStatus = () => {
         case 'successful':
         case 'in_progress': // Service transaction: payment completed, service in progress
         case 'service_completed': // Service transaction: service completed by provider
-            return `${t('currency.euro')}${props.transaction.product?.price || props.transaction.price} ${t('payment.paid')}`;
+            return `${t('currency.euro')}${formattedDisplayAmount.value} ${t('payment.paid')}`;
         case 'canceled':
         case 'expired':
             return t('payment.cancelledToPay');
@@ -244,7 +282,7 @@ const isServiceTransaction = computed(() => {
         <div v-if="isExpanded && canExpandStep()" class="ml-8 space-y-4" :class="{ 'pt-2': stepStatus !== 'pending' }">
             <!-- Only show description when pending -->
             <div v-if="stepStatus === 'pending'" class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-4">
-                {{ isServiceTransaction ? $t('chat.steps.clientMustPay') : $t('chat.steps.buyerMustPay') }} {{ $t('currency.euro') }}{{ transaction.price }} {{ $t('chat.steps.by') }} <span :class="paymentCountdownClass" class="font-mono">{{ getUserFriendlyStepDeadline() }}</span>.
+                {{ isServiceTransaction ? $t('chat.steps.clientMustPay') : $t('chat.steps.buyerMustPay') }} {{ $t('currency.euro') }}{{ formattedDisplayAmount }} {{ $t('chat.steps.by') }} <span :class="paymentCountdownClass" class="font-mono">{{ getUserFriendlyStepDeadline() }}</span>.
             </div>
 
             <!-- Payment User -->
@@ -270,7 +308,7 @@ const isServiceTransaction = computed(() => {
             <div v-if="shouldShowActionButtons()" class="flex gap-2 justify-center mt-4">
                 <Link :href="route('transaction.payment', transaction.reference_code)"
                       class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl text-center">
-                                            {{ $t('chat.steps.pay') }} {{ $t('currency.euro') }}{{ transaction.price }}
+                    {{ $t('chat.steps.pay') }} {{ $t('currency.euro') }}{{ formattedDisplayAmount }}
                 </Link>
                 <button @click="cancelTransaction" class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl hover:bg-ex-error hover:text-white transition-colors">
                     {{ $t('common.cancel') }}
