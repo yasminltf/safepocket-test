@@ -409,12 +409,10 @@ class DisputeChatManager extends Component
                     ]);
                 }
 
-                // Record in transaction history
-                TransactionHistoryService::record(
+                // Record in transaction history as dispute resolved (admin)
+                TransactionHistoryService::recordDisputeResolved(
                     $this->transaction,
-                    'dispute_closed_by_admin',
                     'Dispute closed by admin: ' . $this->closeDisputeReason,
-                    ['admin_reason' => $this->closeDisputeReason],
                     Auth::user(),
                     request()
                 );

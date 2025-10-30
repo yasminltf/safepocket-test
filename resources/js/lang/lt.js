@@ -3837,6 +3837,7 @@ export default {
         deliveryConfirmed: "Pirkėjas patvirtino prekės pristatymą",
         disputeOpened: "Ginčas buvo pradėtas",
         disputeResolved: "Ginčas buvo išspręstas",
+        disputeCancelled: "Ginčas buvo atšauktas",
         cancelled: "Sandoris buvo atšauktas",
         expired: "Sandoris pasibaigė dėl neveiklumo",
         refunded: "Sandoris buvo grąžintas",

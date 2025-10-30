@@ -275,8 +275,8 @@ class DisputeController extends Controller
             $previousStatus = $dispute->previous_status;
             $transaction->update(['status' => $previousStatus]);
 
-            // Record dispute cancelled in transaction history
-            TransactionHistoryService::recordDisputeResolved($transaction, 'Dispute cancelled by user', $user, null);
+            // Record dispute cancelled in transaction history (user cancelled)
+            TransactionHistoryService::recordDisputeCancelled($transaction, 'Dispute cancelled by user', $user, null);
 
             // Create system message
             Message::create([

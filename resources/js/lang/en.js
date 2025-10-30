@@ -3972,6 +3972,7 @@ export default {
         deliveryConfirmed: "Buyer confirmed delivery of the product",
         disputeOpened: "Dispute was opened",
         disputeResolved: "Dispute was resolved",
+        disputeCancelled: "Dispute was cancelled",
         cancelled: "Transaction was cancelled",
         expired: "Transaction expired due to inactivity",
         refunded: "Transaction was refunded",

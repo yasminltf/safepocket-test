@@ -159,6 +159,21 @@ class TransactionHistoryService
     }
 
     /**
+     * Record dispute cancelled by user
+     */
+    public static function recordDisputeCancelled(Transaction $transaction, string $reason, ?User $user = null, ?Request $request = null): TransactionHistory
+    {
+        return self::record(
+            $transaction,
+            'dispute_cancelled',
+            'transactionHistory.disputeCancelled',
+            ['reason' => $reason],
+            $user,
+            $request
+        );
+    }
+
+    /**
      * Record transaction cancellation
      */
     public static function recordCancelled(Transaction $transaction, string $reason, ?User $user = null, ?Request $request = null): TransactionHistory

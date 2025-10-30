@@ -3904,6 +3904,7 @@ export default {
         "deliveryConfirmed": "Ostja kinnitas toote kättesaamist",
         "disputeOpened": "Vaidlus avati",
         "disputeResolved": "Vaidlus lahendati",
+        "disputeCancelled": "Vaidlus tühistati",
         "cancelled": "Tehing tühistati",
         "expired": "Tehing aegus tegevusetuse tõttu",
         "refunded": "Tehing tagastati",

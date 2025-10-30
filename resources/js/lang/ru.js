@@ -3906,6 +3906,7 @@ export default {
         deliveryConfirmed: "Покупатель подтвердил доставку товара",
         disputeOpened: "Был открыт спор",
         disputeResolved: "Спор был разрешен",
+        disputeCancelled: "Спор был отменен",
         cancelled: "Сделка была отменена",
         expired: "Срок действия сделки истек из-за бездействия",
         refunded: "Сделка была возмещена",

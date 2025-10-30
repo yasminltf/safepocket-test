@@ -3885,6 +3885,7 @@ export default {
         deliveryConfirmed: "Pircējs apstiprināja produkta piegādi",
         disputeOpened: "Tika atvērts strīds",
         disputeResolved: "Strīds tika atrisināts",
+        disputeCancelled: "Strīds tika atcelts",
         cancelled: "Darījums tika atcelts",
         expired: "Darījums beidzās neaktivitātes dēļ",
         refunded: "Darījums tika atmaksāts",
