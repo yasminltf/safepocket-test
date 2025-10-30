@@ -390,6 +390,7 @@ const openGoogleMaps = () => {
                                 <div>{{ parcelMachine.city }}</div>
                             </div>
                             <button 
+                                v-if="parcelMachine.x_coordinate && parcelMachine.y_coordinate"
                                 @click="openMapModal"
                                 class="text-ex-success dark:text-dark-ex-success text-sm font-medium hover:underline"
                             >

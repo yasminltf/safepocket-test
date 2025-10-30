@@ -627,6 +627,35 @@ const formatPrice = () => {
     }
 };
 
+// Prevent negative values and more than 2 decimal places while typing
+const sanitizePrice = (event) => {
+    let value = event?.target?.value ?? productData.value.price ?? '';
+
+    // Ensure string
+    value = String(value);
+
+    // Remove minus sign and any non-digit/non-dot characters
+    value = value.replace(/-/g, '').replace(/[^0-9.]/g, '');
+
+    // No leading dot
+    if (value.startsWith('.')) value = value.slice(1);
+
+    // Collapse multiple dots into a single dot
+    const parts = value.split('.');
+    if (parts.length > 2) {
+        value = parts[0] + '.' + parts.slice(1).join('');
+    }
+
+    // Limit to two decimal places
+    const [integerPart, decimalPart] = value.split('.');
+    value = integerPart ?? '';
+    if (decimalPart !== undefined) {
+        value += '.' + decimalPart.slice(0, 2);
+    }
+
+    productData.value.price = value;
+};
+
 // Update the current user data
 const currentUser = ref(props.user);
 
@@ -1161,6 +1190,9 @@ watch(() => serviceData.value.description, (newValue) => {
                             v-model="productData.price"
                             type="number"
                             step="0.01"
+                            :min="0"
+                            @input="sanitizePrice"
+                            @blur="formatPrice"
                             icon="euro"
                             label="Price"
                             placeholder="Enter product price"
@@ -1227,6 +1259,9 @@ watch(() => serviceData.value.description, (newValue) => {
                             v-model="productData.price"
                             type="number"
                             step="0.01"
+                            :min="0"
+                            @input="sanitizePrice"
+                            @blur="formatPrice"
                             icon="euro"
                             label="Price"
                             placeholder="Enter service price"
