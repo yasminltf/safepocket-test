@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Mail\EmailVerificationMail;
+use App\Mail\VerifyEmailLinkMail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -69,9 +69,15 @@ class RegisteredUserController extends Controller
             ['id' => $user->id, 'hash' => sha1($user->email)]
         );
 
-        // Send verification email using Laravel Mail
+        // Determine locale (request language → session → user → 'en')
+        $allowedLanguages = ['en', 'et', 'ru', 'lv', 'lt'];
+        $chosenLocale = in_array($request->language, $allowedLanguages, true)
+            ? $request->language
+            : ($request->session()->get('locale') ?? ($user->locale ?? 'en'));
+
+        // Send verification email using Laravel Mail (SMTP)
         try {
-            Mail::to($user->email)->send(new EmailVerificationMail($user, $verificationUrl));
+            Mail::to($user->email)->send(new VerifyEmailLinkMail($user, $verificationUrl, $chosenLocale));
         } catch (\Exception $e) {
             // If email sending fails, delete the user and return error
             $user->delete();
