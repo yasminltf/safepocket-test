@@ -33,7 +33,7 @@ const props = defineProps({
 // Dynamic steps based on transaction type
 const steps = computed(() => {
     const transactionType = productData.value.transactionType || 'product';
-    
+
     if (transactionType === 'service') {
         return [
             { id: 'service', name: t('transaction.tabs.service'), icon: 'briefcase' },
@@ -290,7 +290,7 @@ const canProceed = computed(() => {
             const timeToJoinRequired = partiesData.value.isPublic;
 
             const baseRequirements = deliveryData.value.shipping.provider &&
-                                   (deliveryData.value.shipping.provider?.shipping_fee_required 
+                                   (deliveryData.value.shipping.provider?.shipping_fee_required
                                        ? deliveryData.value.manualShippingCost && parseFloat(deliveryData.value.manualShippingCost) > 0
                                        : true) &&
                                    (timeToConfirmRequired ? deliveryData.value.timeToConfirm : true) &&
@@ -396,7 +396,7 @@ const createTransaction = async () => {
         // Check if there are files to upload (from either delivery or service data)
         const hasDeliveryFiles = deliveryData.value.files && deliveryData.value.files.length > 0;
         const hasServiceFiles = serviceData.value.files && serviceData.value.files.length > 0;
-        
+
         if (hasDeliveryFiles || hasServiceFiles) {
             // Use FormData for file uploads
             requestData = new FormData();
@@ -567,7 +567,7 @@ const handleShippingSelect = (data) => {
         manualCost: data.manualCost,
         cost: data.manualCost
     };
-    
+
     // Handle address or parcel machine selection
     if (data.address) {
         deliveryData.value.address = data.address;
@@ -576,7 +576,7 @@ const handleShippingSelect = (data) => {
         deliveryData.value.parcelMachine = data.parcelMachine;
         deliveryData.value.address = null;
     }
-    
+
     deliveryData.value.buyerCountry = data.buyerCountry;
     deliveryData.value.manualShippingCost = data.manualCost;
 };
@@ -1020,12 +1020,16 @@ watch(() => serviceData.value.startDate, (newValue) => {
     if (newValue && validationErrors.value.details.startDate) {
         delete validationErrors.value.details.startDate;
     }
+
+    serviceData.value.startDate = newValue.replace(/-/g, '/');
 });
 
 watch(() => serviceData.value.deadline, (newValue) => {
     if (newValue && validationErrors.value.details.deadline) {
         delete validationErrors.value.details.deadline;
     }
+
+    serviceData.value.deadline = newValue.replace(/-/g, '/');
 });
 
 watch(() => serviceData.value.description, (newValue) => {
@@ -1054,8 +1058,8 @@ watch(() => serviceData.value.description, (newValue) => {
                         <div class="flex gap-4">
                             <button
                                 class="flex-1 p-4 border-2 rounded-xl transition-all duration-200"
-                                :class="productData.transactionType === 'product' 
-                                    ? 'border-ex-success bg-ex-success/10 text-ex-success' 
+                                :class="productData.transactionType === 'product'
+                                    ? 'border-ex-success bg-ex-success/10 text-ex-success'
                                     : 'border-ex-gray2 dark:border-dark-ex-gray2 text-ex-gray4 dark:text-dark-ex-gray4 hover:border-ex-success/50'"
                                 @click="productData.transactionType = 'product'"
                             >
@@ -1067,8 +1071,8 @@ watch(() => serviceData.value.description, (newValue) => {
                             </button>
                             <button
                                 class="flex-1 p-4 border-2 rounded-xl transition-all duration-200"
-                                :class="productData.transactionType === 'service' 
-                                    ? 'border-ex-success bg-ex-success/10 text-ex-success' 
+                                :class="productData.transactionType === 'service'
+                                    ? 'border-ex-success bg-ex-success/10 text-ex-success'
                                     : 'border-ex-gray2 dark:border-dark-ex-gray2 text-ex-gray4 dark:text-dark-ex-gray4 hover:border-ex-success/50'"
                                 @click="productData.transactionType = 'service'"
                             >
@@ -1309,7 +1313,7 @@ watch(() => serviceData.value.description, (newValue) => {
                                     <div class="text-sm text-ex-gray5 dark:text-dark-ex-gray5">{{ partiesData.role === 'buyer' ? partiesData.buyer?.username : partiesData.seller?.username }}</div>
                                 </div>
                                 <div class="ml-auto text-ex-success">
-                                    {{ productData.transactionType === 'service' 
+                                    {{ productData.transactionType === 'service'
                                         ? (partiesData.role === 'buyer' ? t('transaction.role.client') : t('transaction.role.serviceProvider'))
                                         : (partiesData.role === 'buyer' ? t('transaction.role.buyer') : t('transaction.role.seller'))
                                     }}
@@ -1369,7 +1373,7 @@ watch(() => serviceData.value.description, (newValue) => {
                                         </div>
                                         <div class="flex-1 text-left">
                                             <div class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
-                                                {{ productData.transactionType === 'service' 
+                                                {{ productData.transactionType === 'service'
                                                     ? (partiesData.role === 'buyer' ? t('transaction.create.parties.addServiceProvider') : t('transaction.create.parties.addClient'))
                                                     : (partiesData.role === 'buyer' ? t('transaction.create.parties.addSeller') : t('transaction.create.parties.addBuyer'))
                                                 }}
@@ -1629,7 +1633,7 @@ watch(() => serviceData.value.description, (newValue) => {
                 </button>
             </div>
         </div>
-        
+
         <!-- Onboarding Tour -->
         <OnboardingTour
             :key="currentTourName"
@@ -1652,7 +1656,7 @@ watch(() => serviceData.value.description, (newValue) => {
 
     <AddBuyerModal
         v-model:show="showAddBuyerModal"
-        :role="productData.transactionType === 'service' 
+        :role="productData.transactionType === 'service'
             ? (partiesData.role === 'buyer' ? 'Service Provider' : 'Client')
             : (partiesData.role === 'buyer' ? 'Seller' : 'Buyer')"
         :subtitle="$t('transaction.addBuyerModal.subtitle')"
