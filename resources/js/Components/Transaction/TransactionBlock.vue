@@ -666,39 +666,69 @@ const getStatusTranslationKey = (status) => {
                                 @click.stop.prevent="startChat"
                                 :disabled="!canChat"
                                 :class="[
-                                    'p-1 rounded transition-colors',
+                                    'px-2 py-1 rounded transition-colors flex items-center gap-2',
                                     canChat
-                                        ? 'text-ex-black1 dark:text-dark-ex-black3 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3'
-                                        : 'text-ex-gray4 dark:text-dark-ex-gray5 cursor-not-allowed opacity-50'
+                                        ? 'hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3'
+                                        : 'cursor-not-allowed opacity-50'
                                 ]"
                                 :title="canChat ? `${$t('transaction.tooltips.chatWith')} ${getOtherPartyName()}` : $t('transaction.tooltips.chatDisabled')"
                             >
-                                <Icon name="Chat-3" size="xl" />
+                                <div :class="canChat ? 'text-ex-black1 dark:text-dark-ex-black3' : 'text-ex-gray4 dark:text-dark-ex-gray5'">
+                                    <Icon name="Chat-3" size="xl" />
+                                </div>
+                                <span class="text-xs font-medium text-ex-black1 dark:text-dark-ex-black3" :class="!canChat ? 'text-ex-gray4 dark:text-dark-ex-gray5' : ''">
+                                    {{$t('chat.title')}}
+                                </span>
                             </button>
 
                             <!-- Edit Transaction Button -->
-                            <button @click.stop.prevent="editTransaction" class="p-1 text-ex-black1 dark:text-dark-ex-black3 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors" :title="$t('chat.tooltips.edit')">
-                                <Icon name="Edit-3" size="xl" />
+                            <button @click.stop.prevent="editTransaction" class="px-2 py-1 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors flex items-center gap-2" :title="$t('chat.tooltips.edit')">
+                                <div class="text-ex-black1 dark:text-dark-ex-black3">
+                                    <Icon name="Edit-3" size="xl" />
+                                </div>
+                                <span class="text-xs font-medium text-ex-black1 dark:text-dark-ex-black3">
+                                    {{$t('chat.tooltips.edit')}}
+                                </span>
                             </button>
 
                             <!-- Replicate Transaction Button -->
-                            <button @click.stop.prevent="replicateTransaction" class="p-1 text-ex-black1 dark:text-dark-ex-black3 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors" :title="$t('chat.tooltips.replicate')">
-                                <Icon name="copy" size="xl" />
+                            <button @click.stop.prevent="replicateTransaction" class="px-2 py-1 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors flex items-center gap-2" :title="$t('chat.tooltips.replicate')">
+                                <div class="text-ex-black1 dark:text-dark-ex-black3">
+                                    <Icon name="copy" size="xl" />
+                                </div>
+                                <span class="text-xs font-medium text-ex-black1 dark:text-dark-ex-black3">
+                                    {{$t('chat.tooltips.replicate')}}
+                                </span>
                             </button>
 
                             <!-- Transaction History Button -->
-                            <button @click.stop.prevent="showTransactionHistory = true" class="p-1 text-ex-black1 dark:text-dark-ex-black3 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors" :title="$t('chat.tooltips.history')">
-                                <Icon name="clock" size="xl" />
+                            <button @click.stop.prevent="showTransactionHistory = true" class="px-2 py-1 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors flex items-center gap-2" :title="$t('chat.tooltips.history')">
+                                <div class="text-ex-black1 dark:text-dark-ex-black3">
+                                    <Icon name="clock" size="xl" />
+                                </div>
+                                <span class="text-xs font-medium text-ex-black1 dark:text-dark-ex-black3">
+                                    {{$t('chat.tooltips.history')}}
+                                </span>
                             </button>
 
                             <!-- Close Transaction Button (if available) -->
-                            <button v-if="canCloseTransaction" @click.stop.prevent="closeTransaction" class="p-1 text-ex-error dark:text-dark-ex-error hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors" :title="$t('chat.tooltips.close')">
-                                <Icon name="close-circle" size="xl" />
+                            <button v-if="canCloseTransaction" @click.stop.prevent="closeTransaction" class="px-2 py-1 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors flex items-center gap-2" :title="$t('chat.tooltips.close')">
+                                <div class="text-ex-error dark:text-dark-ex-error">
+                                    <Icon name="close-circle" size="xl" />
+                                </div>
+                                <span class="text-xs font-medium text-ex-error dark:text-dark-ex-error">
+                                    {{$t('chat.tooltips.close')}}
+                                </span>
                             </button>
 
                             <!-- Open Dispute Button (if available) -->
-                            <button v-if="canOpenDispute" @click.stop.prevent="showOpenDisputeModal = true" class="p-1 text-ex-warning dark:text-dark-ex-warning hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors" :title="$t('dispute.openDispute')">
-                                <Icon name="warning" size="xl" />
+                            <button v-if="canOpenDispute" @click.stop.prevent="showOpenDisputeModal = true" class="px-2 py-1 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors flex items-center gap-2" :title="$t('dispute.openDispute')">
+                                <div class="text-ex-warning dark:text-dark-ex-warning">
+                                    <Icon name="warning" size="xl" />
+                                </div>
+                                <span class="text-xs font-medium text-ex-warning dark:text-dark-ex-warning">
+                                    {{$t('dispute.openDispute')}}
+                                </span>
                             </button>
                         </div>
                     </div>

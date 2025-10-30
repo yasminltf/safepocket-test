@@ -1202,9 +1202,9 @@ export default {
         tooltips: {
             report: "Report Problem",
             chatWith: "Chat With ",
-            edit: "Edit Transaction",
-            replicate: "Replicate Transaction",
-            history: "Transaction History",
+            edit: "Edit",
+            replicate: "Replicate",
+            history: "History",
             close: "Close Transaction",
             chatDisabled: "Chat is disabled for this transaction status"
         },
@@ -1720,9 +1720,9 @@ export default {
         tooltips: {
             report: "Report Problem",
             chatWith: "Chat with",
-            edit: "Edit Transaction",
+            edit: "Edit",
             close: "Close Transaction",
-            history: "Transaction History"
+            history: "History"
         },
         deadlines: {
             title: "Transaction Deadlines",

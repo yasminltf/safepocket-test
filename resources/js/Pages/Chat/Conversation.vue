@@ -129,6 +129,8 @@ const currentTransaction = computed(() => polledTransaction.value || props.trans
 
 const isBuyer = computed(() => currentTransaction.value.type === 'buy');
 
+// No explicit "Seen" text; double tick icon will reflect seen status only
+
 // Determine if the target participant (the other party) is deleted or missing
 const isTargetDeleted = computed(() => {
     const transaction = currentTransaction.value || {};
@@ -1183,7 +1185,7 @@ const chatConversationTourSteps = [
                                                 : (message.is_admin_message ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-white dark:text-dark-ex-black3')
                                         ]">
                                             {{ formatMessageTime(message.created_at, message.time) }}
-                                            <Icon v-if="message.is_mine" name="tick-double" size="sm" class="ml-1" />
+                                            <Icon v-if="message.is_mine && (message.seen || message.is_read)" name="tick-double" size="sm" class="ml-1" />
                                         </div>
                                     </div>
 
@@ -1286,7 +1288,7 @@ const chatConversationTourSteps = [
                                                 : (message.is_admin_message ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-white dark:text-dark-ex-black3')
                                         ]">
                                             {{ formatMessageTime(message.created_at, message.time) }}
-                                            <Icon v-if="message.is_mine" name="tick-double" size="sm" class="ml-1" />
+                                            <Icon v-if="message.is_mine && (message.seen || message.is_read)" name="tick-double" size="sm" class="ml-1" />
                                         </div>
                                     </div>
                                 </div>

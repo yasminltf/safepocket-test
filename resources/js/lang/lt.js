@@ -1199,9 +1199,9 @@ export default {
         tooltips: {
             report: "Pranešti apie problemą",
             chatWith: "Bendrauti su ",
-            edit: "Redaguoti sandorį",
-            replicate: "Kopijuoti sandorį",
-            history: "Sandorio istorija",
+            edit: "Redaguoti",
+            replicate: "Kopijuoti",
+            history: "Istorija",
             close: "Uždaryti sandorį",
             chatDisabled: "Pokalbiai išjungti šiai sandorio būsenai"
         },
@@ -1714,9 +1714,9 @@ export default {
         tooltips: {
             report: "Pranešti apie problemą",
             chatWith: "Bendrauti su",
-            edit: "Redaguoti sandorį",
+            edit: "Redaguoti",
             close: "Uždaryti sandorį",
-            history: "Sandorio istorija"
+            history: "Istorija"
         },
         deadlines: {
             title: "Sandorio terminai",

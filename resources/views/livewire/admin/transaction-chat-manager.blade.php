@@ -151,6 +151,12 @@
                                         {{ $message['sender_name'] }}
                                     </span>
                                     <span class="text-xs text-gray-400">{{ $message['time'] }}</span>
+                                    @if($message['is_admin_message'] && !empty($message['is_read']) && $message['is_read'])
+                                        <svg class="w-4 h-4 text-green-600 ml-1 inline-block" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M16.69 7.84a1 1 0 011.41 1.41l-6.36 6.36a1 1 0 01-1.41 0l-3.18-3.18a1 1 0 111.41-1.41l2.47 2.47 5.66-5.65z"/>
+                                            <path d="M20.24 7.76a1 1 0 011.41 1.41l-6.36 6.36a1 1 0 01-1.41 0l-.88-.88a1 1 0 111.41-1.41l.18.18 5.65-5.66z"/>
+                                        </svg>
+                                    @endif
                                     @if($message['is_admin_message'])
                                         <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
                                             Admin

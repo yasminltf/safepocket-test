@@ -593,7 +593,7 @@ const getSystemMessageTitle = (message) => {
                                                 : (message.is_admin_message ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-white dark:text-dark-ex-black3')
                                         ]">
                                             {{ formatMessageTime(message.created_at, message.time) }}
-                                            <Icon v-if="message.is_mine" name="tick-double" size="sm" class="ml-1" />
+                                            <Icon v-if="message.is_mine && (message.seen || message.is_read)" name="tick-double" size="sm" class="ml-1" />
                                         </div>
                                     </div>
 
@@ -696,7 +696,7 @@ const getSystemMessageTitle = (message) => {
                                                 : (message.is_admin_message ? 'text-ex-black3 dark:text-dark-ex-black3' : 'text-ex-white dark:text-dark-ex-black3')
                                         ]">
                                             {{ formatMessageTime(message.created_at, message.time) }}
-                                            <Icon v-if="message.is_mine" name="tick-double" size="sm" class="ml-1" />
+                                            <Icon v-if="message.is_mine && (message.seen || message.is_read)" name="tick-double" size="sm" class="ml-1" />
                                         </div>
                                     </div>
                                 </div>

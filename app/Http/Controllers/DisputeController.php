@@ -54,6 +54,16 @@ class DisputeController extends Controller
             return redirect()->route('transaction.show', $transaction->reference_code)->with('error', 'No dispute found for this transaction');
         }
 
+        // Mark incoming messages as read for the current user (dispute context)
+        Message::where(function($query) use ($transaction, $dispute, $user) {
+            $query->where('transaction_id', $transaction->id)
+                  ->where('dispute_id', $dispute->id)
+                  ->where('sender_id', '!=', $user->id)
+                  ->where(function ($q) {
+                      $q->whereNull('is_read')->orWhere('is_read', false);
+                  });
+        })->update(['is_read' => true]);
+
         // Get dispute messages
         $messages = Message::where(function($query) use ($transaction, $dispute) {
             $query->where('transaction_id', $transaction->id)
@@ -73,6 +83,7 @@ class DisputeController extends Controller
                 'created_at' => $message->created_at,
                 'time' => $message->created_at->format('H:i'),
                 'metadata' => $message->metadata,
+                'is_read' => (bool) ($message->is_read ?? false),
             ];
         });
 
@@ -510,6 +521,14 @@ class DisputeController extends Controller
             ], 404);
         }
 
+        // Mark incoming messages as read for the current user on polling
+        Message::where('dispute_id', $dispute->id)
+            ->where('sender_id', '!=', $user->id)
+            ->where(function ($q) {
+                $q->whereNull('is_read')->orWhere('is_read', false);
+            })
+            ->update(['is_read' => true]);
+
         $messages = Message::where('dispute_id', $dispute->id)
             ->with('sender')
             ->orderBy('created_at', 'asc')
@@ -525,6 +544,7 @@ class DisputeController extends Controller
                     'created_at' => $message->created_at,
                     'time' => $message->created_at->format('H:i'),
                     'metadata' => $message->metadata,
+                    'is_read' => (bool) ($message->is_read ?? false),
                 ];
             });
 
