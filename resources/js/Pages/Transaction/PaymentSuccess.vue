@@ -225,7 +225,7 @@ const handleShare = () => {
                                 :class="[
                                     'flex-1 font-semibold py-4 px-6 rounded-xl transition-all duration-200',
                                     ((isWalletPayment && receiptNumber) || (isInvoicePayment && invoiceNumber))
-                                        ? 'bg-ex-gray2 dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black hover:bg-ex-black/90 dark:hover:bg-dark-ex-white/90'
+                                        ? 'bg-ex-gray2 text-ex-black1 hover:bg-ex-black/90 dark:bg-dark-ex-white dark:text-dark-ex-black1 dark:hover:bg-dark-ex-white border-2 border-ex-gray3 dark:border-dark-ex-gray2'
                                         : 'bg-ex-gray3 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray4 cursor-not-allowed'
                                 ]"
                             >
