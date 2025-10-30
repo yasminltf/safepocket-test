@@ -617,7 +617,7 @@ const getStatusTranslationKey = (status) => {
                             <div class="flex">
                                 <span class="text-ex-black1 dark:text-dark-ex-black3">
                                     <span class="text-ex-info dark:text-dark-ex-info font-semibold mr-1">
-                                        {{ transaction.type === 'buy' ? $t('transaction.buy') : $t('transaction.sell') }}
+                                        {{ isServiceTransaction ? $t('transaction.service') : (transaction.type === 'buy' ? $t('transaction.buy') : $t('transaction.sell')) }}
                                     </span>
                                     <span v-if="isPublicWithMissingParty" class="text-ex-black1 dark:text-dark-ex-black3 mr-1">
                                         -

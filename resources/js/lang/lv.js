@@ -1685,6 +1685,7 @@ export default {
         },
         buy: "Pirkt",
         sell: "Pārdot",
+        service: "Pakalpojums",
         createdDate: "Izveidošanas datums",
         price: "Cena",
         new: "Jauns",

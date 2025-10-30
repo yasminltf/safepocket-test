@@ -1691,6 +1691,7 @@ export default {
         // type: "Type",
         buy: "Buy",
         sell: "Sell",
+        service: "Service",
         createdDate: "Created Date",
         price: "Price",
         new: "New",

@@ -1685,6 +1685,7 @@ export default {
         },
         buy: "Pirkti",
         sell: "Parduoti",
+        service: "Paslauga",
         createdDate: "Sukūrimo data",
         price: "Kaina",
         new: "Nauja",

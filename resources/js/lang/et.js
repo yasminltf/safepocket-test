@@ -1686,6 +1686,7 @@ export default {
         },
         "buy": "Osta",
         "sell": "Müü",
+        "service": "Teenus",
         "createdDate": "Loodud Kuupäev",
         "price": "Hind",
         "new": "Uus",

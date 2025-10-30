@@ -1685,6 +1685,7 @@ export default {
         },
         buy: "Покупка",
         sell: "Продажа",
+        service: "Услуга",
         createdDate: "Дата создания",
         price: "Цена",
         new: "Новый",
