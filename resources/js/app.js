@@ -28,21 +28,26 @@ const appName = import.meta.env.VITE_APP_NAME || 'SafePocket';
         localStorage.setItem('is_pwa_local', '1');
     }
 
+    const isRootRoute = window.location.pathname === '/';
+
     if (isPwaLaunchFromQuery || isPwaLaunchFromStorage) {
 
-        const splashScreen = document.getElementById('splash-screen-container');
-        const lottieContainer = document.getElementById('lottie-splash');
+        // Prevent splash from appearing on the home page
+        if (!isRootRoute) {
+            const splashScreen = document.getElementById('splash-screen-container');
+            const lottieContainer = document.getElementById('lottie-splash');
 
-        if (splashScreen && lottieContainer) {
-            splashScreen.style.display = 'flex';
+            if (splashScreen && lottieContainer) {
+                splashScreen.style.display = 'flex';
 
-            lottie.loadAnimation({
-                container: lottieContainer,
-                renderer: 'svg',
-                loop: true,
-                autoplay: true,
-                path: '/lottie-files/Social-handle.json'
-            });
+                lottie.loadAnimation({
+                    container: lottieContainer,
+                    renderer: 'svg',
+                    loop: true,
+                    autoplay: true,
+                    path: '/lottie-files/Social-handle.json'
+                });
+            }
         }
     }
 })();
