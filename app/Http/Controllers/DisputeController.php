@@ -205,22 +205,7 @@ class DisputeController extends Controller
             // Record dispute opened in transaction history
             TransactionHistoryService::recordDisputeOpened($transaction, $request->reason, $user, $request);
 
-            // Create initial system message
-            Message::create([
-                'transaction_id' => $transaction->id,
-                'dispute_id' => $dispute->id,
-                'sender_id' => $user->id,
-                'content' => "Dispute opened: " . $request->reason,
-                'type' => 'system',
-                'is_admin_message' => false,
-                'metadata' => json_encode([
-                    'title' => 'Dispute Opened',
-                    'event' => 'dispute_opened',
-                    'initiated_by' => $user->id,
-                    'reason' => $request->reason,
-                    'opened_at' => now()->toISOString()
-                ]),
-            ]);
+            // No manual system message here; transaction history will be converted to a system message
 
             // Send notification to the other party about the new dispute
             $this->sendDisputeOpenedNotification($transaction, $user, $dispute);
@@ -278,22 +263,7 @@ class DisputeController extends Controller
             // Record dispute cancelled in transaction history (user cancelled)
             TransactionHistoryService::recordDisputeCancelled($transaction, 'Dispute cancelled by user', $user, null);
 
-            // Create system message
-            Message::create([
-                'transaction_id' => $transaction->id,
-                'dispute_id' => $dispute->id,
-                'sender_id' => $user->id,
-                'content' => "Dispute cancelled by " . $user->name,
-                'type' => 'system',
-                'is_admin_message' => false,
-                'metadata' => json_encode([
-                    'title' => 'Dispute Cancelled',
-                    'event' => 'dispute_cancelled',
-                    'cancelled_by' => $user->id,
-                    'previous_status' => $previousStatus,
-                    'cancelled_at' => now()->toISOString()
-                ]),
-            ]);
+            // No manual system message here; transaction history will be converted to a system message
 
             // Send notification to the other party about the cancelled dispute
             $this->sendDisputeCancelledNotification($transaction, $user, $dispute);
