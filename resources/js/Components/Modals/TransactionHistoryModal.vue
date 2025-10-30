@@ -166,24 +166,41 @@ const getActionIcon = (action) => {
     return iconMap[action] || iconMap.default;
 };
 
-// Get action icon class
+// Get action icon class (adds visible background colors in light/dark modes)
 const getActionIconClass = (action) => {
+    const success = 'bg-ex-success dark:bg-dark-ex-success text-white';
+    const info = 'bg-ex-info dark:bg-dark-ex-info text-white';
+    const warning = 'bg-ex-warning dark:bg-dark-ex-warning text-white';
+    const error = 'bg-ex-error dark:bg-dark-ex-error text-white';
+
     const classMap = {
-        'created': 'text-white',
-        'buyer_confirmed': 'text-white',
-        'seller_confirmed': 'text-white',
-        'payment_completed': 'text-white',
-        'delivery_confirmed': 'text-white',
-        'dispute_resolved': 'text-white',
-        'dispute_opened': 'text-white',
-        'cancelled': 'text-white',
-        'expired': 'text-white',
-        'closed': 'text-white',
-        'refunded': 'text-white',
-        'reported': 'text-white',
-        'refused': 'text-white',
-        'default': 'text-white'
+        // success-like actions
+        'created': success,
+        'buyer_confirmed': success,
+        'seller_confirmed': success,
+        'payment_completed': success,
+        'shipping_completed': success,
+        'delivery_confirmed': success,
+        'dispute_resolved': success,
+
+        // informational/state change
+        'shipping_started': info,
+        'status_changed': info,
+        'edited': info,
+        'reported': info,
+
+        // warnings/errors/cancellations
+        'dispute_opened': warning,
+        'refunded': warning,
+        'cancelled': error,
+        'expired': error,
+        'closed': error,
+        'refused': error,
+
+        // default
+        'default': info,
     };
+
     return classMap[action] || classMap.default;
 };
 

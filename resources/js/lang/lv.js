@@ -1199,9 +1199,9 @@ export default {
         tooltips: {
             report: "Ziņot par problēmu",
             chatWith: "Tērzēt ar ",
-            edit: "Rediģēt darījumu",
-            replicate: "Kopēt darījumu",
-            history: "Darījumu vēsture",
+            edit: "Rediģēt",
+            replicate: "Kopēt",
+            history: "Vēsture",
             close: "Slēgt darījumu",
             chatDisabled: "Tērzēšana ir atspējota šim darījuma statusam"
         },
@@ -1714,9 +1714,9 @@ export default {
         tooltips: {
             report: "Ziņot par problēmu",
             chatWith: "Tērzēt ar",
-            edit: "Rediģēt darījumu",
+            edit: "Rediģēt",
             close: "Slēgt darījumu",
-            history: "Darījumu vēsture"
+            history: "Vēsture"
         },
         deadlines: {
             title: "Darījumu termiņi",

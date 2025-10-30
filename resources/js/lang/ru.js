@@ -1199,9 +1199,9 @@ export default {
         tooltips: {
             report: "Сообщить о проблеме",
             chatWith: "Чат с ",
-            edit: "Редактировать сделку",
-            replicate: "Дублировать сделку",
-            history: "История сделки",
+            edit: "Редактировать",
+            replicate: "Дублировать",
+            history: "История",
             close: "Закрыть сделку",
             chatDisabled: "Чат отключен для этого статуса сделки"
         },
@@ -1714,9 +1714,9 @@ export default {
         tooltips: {
             report: "Сообщить о проблеме",
             chatWith: "Чат с",
-            edit: "Редактировать сделку",
+            edit: "Редактировать",
             close: "Закрыть сделку",
-            history: "История сделки"
+            history: "История"
         },
         deadlines: {
             title: "Сроки сделки",

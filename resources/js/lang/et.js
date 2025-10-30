@@ -1200,9 +1200,9 @@ export default {
         "tooltips": {
             "report": "Teata Probleemist",
             "chatWith": "Vestle ",
-            "edit": "Muuda Tehingut",
-            "replicate": "Kopeeri Tehing",
-            "history": "Tehingu Ajalugu",
+            "edit": "Muuda",
+            "replicate": "Kopeeri",
+            "history": "Ajalugu",
             "close": "Sule Tehing",
             "chatDisabled": "Vestlus on selle tehingu staatuse jaoks keelatud"
         },
@@ -1715,9 +1715,9 @@ export default {
         "tooltips": {
             "report": "Teata Probleemist",
             "chatWith": "Vestle ",
-            "edit": "Muuda Tehingut",
+            "edit": "Muuda",
             "close": "Sule Tehing",
-            "history": "Tehingu Ajalugu"
+            "history": "Ajalugu"
         },
         "deadlines": {
             "title": "Tehingu Tähtajad",

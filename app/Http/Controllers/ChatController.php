@@ -280,7 +280,7 @@ class ChatController extends Controller
         ];
 
         // Format messages
-        $messages = $transaction->messages->map(function ($message) use ($user) {
+        $messages = $transaction->messages->map(function ($message) use ($user, $transaction) {
             $messageData = [
                 'id' => $message->id,
                 'type' => $message->type,
@@ -291,7 +291,13 @@ class ChatController extends Controller
                 'created_at' => $message->created_at->toISOString(),
                 'is_mine' => $message->sender_id == $user->id,
                 'is_admin_message' => $message->is_admin_message ?? false,
+                'is_read' => (bool) ($message->is_read ?? false),
             ];
+
+            // For regular (non-dispute) two-party chat, treat is_read as seen by the other party.
+            // Expose a convenient flag for the sender's perspective.
+            $isMine = $messageData['is_mine'];
+            $messageData['seen'] = $isMine ? (bool) ($message->is_read ?? false) : false;
 
             // Add metadata for file messages or system messages
             if (($message->type === 'files' || $message->type === 'system') && $message->metadata) {
@@ -362,6 +368,9 @@ class ChatController extends Controller
             'time' => $message->created_at->format('H:i'),
             'created_at' => $message->created_at->toISOString(),
             'is_mine' => true,
+            'is_admin_message' => false,
+            'is_read' => false,
+            'seen' => false,
         ];
 
         // Add metadata for file messages
@@ -518,7 +527,12 @@ class ChatController extends Controller
                 'created_at' => $message->created_at->toISOString(),
                 'is_mine' => $message->sender_id == $user->id,
                 'is_admin_message' => $message->is_admin_message ?? false,
+                'is_read' => (bool) ($message->is_read ?? false),
             ];
+
+            // For two-party chat, expose seen for sender's outgoing messages
+            $isMine = $messageData['is_mine'];
+            $messageData['seen'] = $isMine ? (bool) ($message->is_read ?? false) : false;
 
             // Add metadata for file messages or system messages
             if (($message->type === 'files' || $message->type === 'system') && $message->metadata) {

@@ -879,6 +879,10 @@ if (partiesData.value.role === 'buyer') {
 
 // Watch for transaction type changes to update current step
 watch(() => productData.value.transactionType, (newValue) => {
+    // Reset category when switching transaction type
+    productData.value.categoryId = '';
+    productData.value.categoryName = '';
+
     if (newValue === 'service' && (currentStep.value === 'product' || currentStep.value === 'delivery')) {
         currentStep.value = 'service';
     } else if (newValue === 'product' && (currentStep.value === 'service' || currentStep.value === 'details')) {

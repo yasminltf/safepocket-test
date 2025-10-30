@@ -203,20 +203,21 @@ const loginSubmit = async () => {
 };
 
 const signupSubmit = () => {
-    signupForm.post(route('register'), {
-        data: {
-            ...signupForm.data(),
-            language: currentLanguage.value
-        },
-        preserveScroll: true,
-        onSuccess: () => {
-            showVerificationMessage.value = true;
-        },
-        onError: (errors) => {
-            showVerificationMessage.value = false;
-            signupForm.reset('password', 'password_confirmation');
-        }
-    });
+    signupForm
+        .transform((data) => ({
+            ...data,
+            language: currentLanguage.value,
+        }))
+        .post(route('register'), {
+            preserveScroll: true,
+            onSuccess: () => {
+                showVerificationMessage.value = true;
+            },
+            onError: () => {
+                showVerificationMessage.value = false;
+                signupForm.reset('password', 'password_confirmation');
+            },
+        });
 };
 
 const backToSignup = () => {

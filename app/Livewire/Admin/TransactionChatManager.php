@@ -93,6 +93,7 @@ class TransactionChatManager extends Component
                     'created_at' => $message->created_at,
                     'time' => $message->created_at->format('H:i'),
                     'metadata' => $message->metadata,
+                    'is_read' => (bool) ($message->is_read ?? false),
                 ];
             })
             ->toArray();
