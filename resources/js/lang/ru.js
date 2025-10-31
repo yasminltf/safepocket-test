@@ -1823,7 +1823,8 @@ export default {
             faq: "ЧаВо",
             contactUs: "Связаться с нами",
             signUp: "Регистрация",
-            signIn: "Войти"
+            signIn: "Войти",
+            dashboard: "Профиль"
         },
         hero: {
             im: "Я",

@@ -1824,7 +1824,8 @@ export default {
             "faq": "KKK",
             "contactUs": "Võta meiega ühendust",
             "signUp": "Registreeru",
-            "signIn": "Logi sisse"
+            "signIn": "Logi sisse",
+            "dashboard": "Armatuurlauale"
         },
         "hero": {
             "im": "Ma olen",

@@ -163,7 +163,7 @@ const flagMap = {
                     <div class="w-6 h-6 flex items-center justify-center mt-1">
                         <Icon name="Login-3" size="xl"/>
                     </div>
-                    <span>{{ props.user.first_name }} Dashboard</span>
+                    <span>{{ props.user.first_name }} {{ lang.landing.navigation.dashboard }}</span>
                 </Link>
             </template>
         </div>
@@ -186,7 +186,7 @@ const flagMap = {
                     <div class="w-6 h-6 flex items-center justify-center mt-1">
                         <Icon name="Login-3" size="xl"/>
                     </div>
-                    <span>Dashboard</span>
+                    <span>{{ lang.landing.navigation.dashboard }}</span>
                 </Link>
             </template>
             <button @click="isMobileMenuOpen = !isMobileMenuOpen" class="mobile-menu-icon text-white p-1.5 min-[365px]:p-2.5 border border-solid border-[#0000001A] rounded-[10px] flex items-center justify-enter">

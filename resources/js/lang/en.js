@@ -1829,7 +1829,8 @@ export default {
             faq: "FAQ",
             contactUs: "Contact Us",
             signUp: "Sign Up",
-            signIn: "Sign In"
+            signIn: "Sign In",
+            dashboard: "Dashboard",
         },
         hero: {
             im: "I'm",

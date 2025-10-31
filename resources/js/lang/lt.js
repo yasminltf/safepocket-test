@@ -898,7 +898,7 @@ export default {
                 whatHappensNext: "Kas toliau?",
                 nextStepsDescription: "Jūsų lėšos bus nedelsiant pridėtos prie jūsų piniginės likučio. Dabar galite naudoti šias lėšas sandoriams.",
                 goToWallet: "Eiti į piniginę",
-                goToDashboard: "Eiti į prietaisų skydelį"
+                goToDashboard: "Eiti į Prietaisų skydelisPrietaisų skydelis"
             },
             everypayFailure: {
                 title: "Mokėjimas nepavyko",
@@ -1823,7 +1823,8 @@ export default {
             faq: "DUK",
             contactUs: "Susisiekite su mumis",
             signUp: "Registruotis",
-            signIn: "Prisijungti"
+            signIn: "Prisijungti",
+            dashboard: "Paskyra"
         },
         hero: {
             im: "Aš esu",

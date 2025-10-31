@@ -1823,7 +1823,8 @@ export default {
             faq: "BUJ",
             contactUs: "Sazinieties ar mums",
             signUp: "Reģistrēties",
-            signIn: "Pieteikties"
+            signIn: "Pieteikties",
+            dashboard: "Profils"
         },
         hero: {
             im: "Esmu",
