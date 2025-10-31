@@ -69,7 +69,7 @@ const handleClear = () => {
                 @focus="handleFocus"
                 @blur="handleBlur"
                 :class="[
-                    'w-full px-4 py-3 rounded-lg border-2 pl-10 pr-10',
+                    'w-full px-4 py-2.5 rounded-lg border-2 pl-10 pr-10',
                     'transition-colors duration-200 appearance-none',
                     error
                         ? 'border-ex-danger focus:ring-ex-danger focus:border-ex-danger'

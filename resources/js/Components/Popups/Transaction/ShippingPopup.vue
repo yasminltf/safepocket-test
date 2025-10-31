@@ -198,7 +198,7 @@ const save = () => {
 
     // Find the full package size object from the selected ID
     // Note: selectedPackageSize.value comes from dropdown as string, so we need to convert for comparison
-    const packageSizeObject = selectedPackageSize.value 
+    const packageSizeObject = selectedPackageSize.value
         ? packageSizes.value.find(size => size.id == selectedPackageSize.value) || null
         : null;
 
@@ -237,7 +237,7 @@ watch(() => props.show, (newValue) => {
         // Initialize from props if available
         if (props.initialData) {
             payer.value = props.initialData.payer || 'buyer';
-            
+
             // Initialize time to post
             if (props.initialData.timeToPost) {
                 const match = props.initialData.timeToPost.match(/^(\d+)([hdw])$/);
@@ -254,22 +254,22 @@ watch(() => props.show, (newValue) => {
                 timeToPostValue.value = 2;
                 timeToPostUnit.value = 'd';
             }
-            
+
             // Initialize buyer country first (needed for loading providers)
             if (props.initialData.buyerCountry) {
                 selectedCountry.value = props.initialData.buyerCountry;
             }
-            
+
             // Initialize provider
             if (props.initialData.provider) {
                 selectedProvider.value = props.initialData.provider;
             }
-            
+
             // Initialize package size
             if (props.initialData.packageSize) {
                 selectedPackageSize.value = props.initialData.packageSize?.id || props.initialData.packageSize;
             }
-            
+
             // Initialize parcel machine or address
             if (props.initialData.parcelMachine) {
                 selectedParcelMachine.value = props.initialData.parcelMachine;
@@ -277,7 +277,7 @@ watch(() => props.show, (newValue) => {
             if (props.initialData.address) {
                 selectedAddress.value = props.initialData.address;
             }
-            
+
             // Initialize manual cost (can be 0, so check for undefined)
             if (props.initialData.manualCost !== undefined && props.initialData.manualCost !== null) {
                 manualShippingCost.value = props.initialData.manualCost.toString();
@@ -567,7 +567,7 @@ onMounted(() => {
                 </div>
 
                 <!-- Time to Post Selection -->
-                <div class="space-y-4">
+                <div class="space-y-4 pb-5">
                     <h4 class="text-base font-semibold text-ex-black1 dark:text-dark-ex-black1">
                         {{ t('transaction.shippingPopup.shippingDeliveryTime') }}
                     </h4>
