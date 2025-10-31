@@ -1,6 +1,6 @@
 <script setup>
 
-import {onMounted, ref, watch, provide, nextTick, onUnmounted} from "vue";
+import {onMounted, ref, watch, provide, nextTick, onUnmounted } from "vue";
 import gsap from "gsap";
 import enLang from "@/lang/en.js";
 import Navigation from "@/Components/Landing/Navigation.vue";
@@ -27,6 +27,10 @@ const props = defineProps(
         languages: {
           type: Object,
           required: true
+        },
+        user: {
+            type: Object,
+            default: null
         }
     }
 );
@@ -525,6 +529,7 @@ onUnmounted(() => {
             @jumpToSection="jumpToSection"
             @mobileMenuClick="mobileMenuItemsClick"
             :languages="languages"
+            :user="user"
         />
 
         <!-- Left Hand -->

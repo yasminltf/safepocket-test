@@ -9,6 +9,10 @@ const props = defineProps(
         languages: {
             type: Object,
             required: true
+        },
+        user: {
+            type: Object,
+            default: null
         }
     }
 );
@@ -133,32 +137,58 @@ const flagMap = {
                     <span>{{ lang.landing.navigation.contactUs }}</span>
                 </div>
             </a>
-            <Link :href="route('login', { tab: 'register' })" class="navigation-item text-white hover:text-ex-success transition-colors">
-                <div class="flex items-center gap-2">
-                    <div class="w-6 h-6 flex items-center justify-center">
-                        <Icon name="user-add-2" size="xl" />
+            <template v-if="!props.user">
+                <Link :href="route('login', { tab: 'register' })"
+                      class="navigation-item text-white hover:text-ex-success transition-colors">
+                    <div class="flex items-center gap-2">
+                        <div class="w-6 h-6 flex items-center justify-center">
+                            <Icon name="user-add-2" size="xl"/>
+                        </div>
+                        <span>{{ lang.landing.navigation.signUp }}</span>
                     </div>
-                    <span>{{ lang.landing.navigation.signUp }}</span>
-                </div>
-            </Link>
-            <Link :href="route('login')"
-                  class="bg-ex-success flex items-center gap-2 text-white px-6 py-2 rounded-xl hover:bg-ex-success-dark transition-colors">
-                <div class="w-6 h-6 flex items-center justify-center mt-1">
-                    <Icon name="Login-3" size="xl" />
-                </div>
-                <span>{{ lang.landing.navigation.signIn }}</span>
-            </Link>
+                </Link>
+
+                <Link :href="route('login')"
+                      class="bg-ex-success flex items-center gap-2 text-white px-6 py-2 rounded-xl hover:text-ex-gray2 transition-colors">
+                    <div class="w-6 h-6 flex items-center justify-center mt-1">
+                        <Icon name="Login-3" size="xl"/>
+                    </div>
+                    <span>{{ lang.landing.navigation.signIn }}</span>
+                </Link>
+            </template>
+            <template v-else>
+                <Link :href="route('dashboard')"
+                      class="bg-green-600 flex items-center gap-2 text-white px-3 py-2 rounded-xl hover:text-ex-gray2 transition-colors"
+                >
+                    <div class="w-6 h-6 flex items-center justify-center mt-1">
+                        <Icon name="Login-3" size="xl"/>
+                    </div>
+                    <span>{{ props.user.first_name }} Dashboard</span>
+                </Link>
+            </template>
         </div>
 
         <!-- Mobile Right Side -->
         <div class="flex lg:hidden items-center gap-4">
-            <Link :href="route('login')"
-                  class="bg-ex-success flex items-center gap-2 text-white pr-4 py-2 max-[400px]:text-[4vw] rounded-xl hover:bg-ex-success-dark transition-colors">
-                <div class="w-6 h-6 flex items-center justify-center">
-                    <Icon class="max-[400px]:text-[5vw]" name="Login-3" size="xl" />
-                </div>
-                <span>{{ lang.landing.navigation.signIn }}</span>
-            </Link>
+            <template v-if="!props.user">
+                <Link :href="route('login')"
+                      class="bg-ex-success flex items-center gap-2 text-white pr-4 py-2 max-[400px]:text-[4vw] rounded-xl hover:bg-ex-success-dark transition-colors">
+                    <div class="w-6 h-6 flex items-center justify-center">
+                        <Icon class="max-[400px]:text-[5vw]" name="Login-3" size="xl"/>
+                    </div>
+                    <span>{{ lang.landing.navigation.signIn }}</span>
+                </Link>
+            </template>
+            <template v-else>
+                <Link :href="route('dashboard')"
+                      class="bg-green-600 flex items-center gap-2 text-white pr-4 py-2 max-[400px]:text-[4vw] rounded-xl rounded-xl hover:text-ex-gray2 transition-colors"
+                >
+                    <div class="w-6 h-6 flex items-center justify-center mt-1">
+                        <Icon name="Login-3" size="xl"/>
+                    </div>
+                    <span>Dashboard</span>
+                </Link>
+            </template>
             <button @click="isMobileMenuOpen = !isMobileMenuOpen" class="mobile-menu-icon text-white p-1.5 min-[365px]:p-2.5 border border-solid border-[#0000001A] rounded-[10px] flex items-center justify-enter">
                 <svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <mask id="mask0_2035_66239" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="25" height="25">
@@ -232,14 +262,17 @@ const flagMap = {
                                 <span class="text-xl">{{ lang.landing.navigation.contactUs }}</span>
                             </div>
                         </a>
-                        <Link :href="route('login', { tab: 'register' })" @click="isMobileMenuOpen = false" class="text-white hover:text-ex-success transition-colors">
-                            <div class="flex items-center gap-2">
-                                <div class="w-6 h-6 flex items-center justify-center">
-                                    <Icon name="user-add-2" size="xl" />
+                        <template v-if="!props.user">
+                            <Link :href="route('login', { tab: 'register' })" @click="isMobileMenuOpen = false"
+                                  class="text-white hover:text-ex-success transition-colors">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-6 h-6 flex items-center justify-center">
+                                        <Icon name="user-add-2" size="xl"/>
+                                    </div>
+                                    <span class="text-xl">{{ lang.landing.navigation.signUp }}</span>
                                 </div>
-                                <span class="text-xl">{{ lang.landing.navigation.signUp }}</span>
-                            </div>
-                        </Link>
+                            </Link>
+                        </template>
                     </div>
                     <div class="flex flex-col gap-2.5 mt-8">
                         <div

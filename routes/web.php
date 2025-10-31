@@ -113,6 +113,7 @@ Route::get('/', function () {
             'footerPages' => Page::select('slug', 'label')->where('show_in_footer', true)->orderBy('position')->get()->toArray(),
             'languages' => $languages,
             'suggestedLanguage' => $suggestedLanguage,
+            'user' => Auth::user(),
         ]
     );
 });
