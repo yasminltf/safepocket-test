@@ -552,6 +552,51 @@ const isInDispute = computed(() => {
     return props.transaction.status === 'dispute' && props.transaction.dispute;
 });
 
+// Current user id helper
+const currentUserId = computed(() => {
+    const page = usePage();
+    return props.transaction.currentUserId ||
+        props.transaction.auth?.user?.id ||
+        page.props.auth?.user?.id ||
+        window.Laravel?.user?.id;
+});
+
+// Check if current user opened the dispute
+const isDisputeOpener = computed(() => {
+    if (!props.transaction.dispute) return false;
+    // In transaction payload, `initiated_by` may be 'me' | 'other_party'. Prefer that first.
+    if (props.transaction.dispute.initiated_by === 'me') return true;
+    // Fallback to comparing ids if backend provided `initiated_by_id`
+    const me = currentUserId.value ? Number(currentUserId.value) : currentUserId.value;
+    if (props.transaction.dispute.initiated_by_id && me) {
+        return Number(props.transaction.dispute.initiated_by_id) === me;
+    }
+    return false;
+});
+
+// Can cancel dispute
+const canCancelDispute = computed(() => {
+    return props.transaction.status === 'dispute'
+        && !!props.transaction.dispute
+        && isDisputeOpener.value
+        && (props.transaction.dispute.status === 'open' || !props.transaction.dispute.status);
+});
+
+// Handle cancel dispute
+const handleCancelDispute = async () => {
+    try {
+        const response = await axios.post(route('dispute.cancel', props.transaction.id));
+        if (response.data?.success) {
+            showSuccess('Dispute cancelled successfully');
+            await refreshTransactionData();
+        } else {
+            showError(response.data?.message || 'Failed to cancel dispute');
+        }
+    } catch (error) {
+        showError(error.response?.data?.message || 'Failed to cancel dispute');
+    }
+};
+
 // Check if confirmation has passed
 const hasPassedConfirmation = computed(() => {
     const status = props.transaction.status;
@@ -1032,6 +1077,17 @@ const currentTourName = computed(() => {
                         <p class="text-ex-warning dark:text-ex-warning font-medium mb-3">
                             {{ $t('dispute.transactionInDispute.message') }}
                         </p>
+                        <div v-if="canCancelDispute" class="flex justify-end mt-2">
+                            <button
+                                @click="handleCancelDispute"
+                                class="flex items-center gap-2 px-4 py-2 rounded-lg bg-ex-error text-white hover:bg-opacity-90 transition-colors duration-200"
+                            >
+                                <div class="flex items-center justify-center">
+                                    <Icon name="close-circle" size="sm"/>
+                                </div>
+                                <span>{{ $t('dispute.cancel') }}</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1307,6 +1363,17 @@ const currentTourName = computed(() => {
                         <p class="text-ex-warning dark:text-ex-warning font-medium mb-3">
                             {{ $t('dispute.transactionInDispute.message') }}
                         </p>
+                        <div v-if="canCancelDispute" class="flex justify-end mt-2">
+                            <button
+                                @click="handleCancelDispute"
+                                class="flex items-center gap-2 px-4 py-2 rounded-lg bg-ex-error text-white hover:bg-opacity-90 transition-colors duration-200"
+                            >
+                                <div class="flex items-center justify-center">
+                                    <Icon name="close-circle" size="sm"/>
+                                </div>
+                                <span>{{ $t('dispute.cancel') }}</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
