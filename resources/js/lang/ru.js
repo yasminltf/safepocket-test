@@ -1201,8 +1201,8 @@ export default {
             chatWith: "Чат с ",
             edit: "Редактировать",
             replicate: "Дублировать",
-            history: "История",
-            close: "Закрыть сделку",
+            history: "Хронология",
+            close: "Закрыть",
             chatDisabled: "Чат отключен для этого статуса сделки"
         },
         fileUpload: {
@@ -1715,8 +1715,8 @@ export default {
             report: "Сообщить о проблеме",
             chatWith: "Чат с",
             edit: "Редактировать",
-            close: "Закрыть сделку",
-            history: "История"
+            close: "Закрыть",
+            history: "Хронология"
         },
         deadlines: {
             title: "Сроки сделки",

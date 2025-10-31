@@ -1202,8 +1202,8 @@ export default {
             "chatWith": "Vestle ",
             "edit": "Muuda",
             "replicate": "Kopeeri",
-            "history": "Ajalugu",
-            "close": "Sule Tehing",
+            "history": "Ajajoon",
+            "close": "Sulge",
             "chatDisabled": "Vestlus on selle tehingu staatuse jaoks keelatud"
         },
         "fileUpload": {
@@ -1716,8 +1716,8 @@ export default {
             "report": "Teata Probleemist",
             "chatWith": "Vestle ",
             "edit": "Muuda",
-            "close": "Sule Tehing",
-            "history": "Ajalugu"
+            "close": "Sulge",
+            "history": "Ajajoon"
         },
         "deadlines": {
             "title": "Tehingu Tähtajad",

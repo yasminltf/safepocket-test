@@ -1201,8 +1201,8 @@ export default {
             chatWith: "Tērzēt ar ",
             edit: "Rediģēt",
             replicate: "Kopēt",
-            history: "Vēsture",
-            close: "Slēgt darījumu",
+            history: "Laika josla",
+            close: "Aizvērt",
             chatDisabled: "Tērzēšana ir atspējota šim darījuma statusam"
         },
         fileUpload: {
@@ -1715,8 +1715,8 @@ export default {
             report: "Ziņot par problēmu",
             chatWith: "Tērzēt ar",
             edit: "Rediģēt",
-            close: "Slēgt darījumu",
-            history: "Vēsture"
+            close: "Aizvērt",
+            history: "Laika josla"
         },
         deadlines: {
             title: "Darījumu termiņi",

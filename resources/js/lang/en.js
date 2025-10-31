@@ -1203,9 +1203,9 @@ export default {
             report: "Report Problem",
             chatWith: "Chat With ",
             edit: "Edit",
-            replicate: "Replicate",
-            history: "History",
-            close: "Close Transaction",
+            replicate: "Duplicate",
+            history: "Timeline",
+            close: "Close",
             chatDisabled: "Chat is disabled for this transaction status"
         },
         fileUpload: {
@@ -1721,8 +1721,8 @@ export default {
             report: "Report Problem",
             chatWith: "Chat with",
             edit: "Edit",
-            close: "Close Transaction",
-            history: "History"
+            close: "Close",
+            history: "Timeline"
         },
         deadlines: {
             title: "Transaction Deadlines",

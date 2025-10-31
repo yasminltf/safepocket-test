@@ -1201,8 +1201,8 @@ export default {
             chatWith: "Bendrauti su ",
             edit: "Redaguoti",
             replicate: "Kopijuoti",
-            history: "Istorija",
-            close: "Uždaryti sandorį",
+            history: "Laiko juosta",
+            close: "Uždaryti",
             chatDisabled: "Pokalbiai išjungti šiai sandorio būsenai"
         },
         fileUpload: {
@@ -1715,8 +1715,8 @@ export default {
             report: "Pranešti apie problemą",
             chatWith: "Bendrauti su",
             edit: "Redaguoti",
-            close: "Uždaryti sandorį",
-            history: "Istorija"
+            close: "Uždaryti",
+            history: "Laiko juosta"
         },
         deadlines: {
             title: "Sandorio terminai",
