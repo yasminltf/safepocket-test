@@ -808,12 +808,22 @@ class TransactionController extends Controller
         }
 
         // Check if transaction is editable
-        if (!in_array($transaction->status, [
-            TransactionStatus::PENDING->value,
-            TransactionStatus::WAITING_CONFIRMATION->value,
-            TransactionStatus::ACCEPTED->value,
-        ])) {
-            return redirect()->route('transaction.index')->with('error', 'Transaction is not in an editable state');
+        if ($transaction->transaction_type === 'service') {
+            if (!in_array($transaction->status, [
+                ServiceTransactionStatus::PENDING->value,
+                ServiceTransactionStatus::WAITING_CONFIRMATION->value,
+                ServiceTransactionStatus::ACCEPTED->value,
+            ])) {
+                return redirect()->route('transaction.index')->with('error', 'Transaction is not in an editable state');
+            }
+        } else {
+            if (!in_array($transaction->status, [
+                TransactionStatus::PENDING->value,
+                TransactionStatus::WAITING_CONFIRMATION->value,
+                TransactionStatus::ACCEPTED->value,
+            ])) {
+                return redirect()->route('transaction.index')->with('error', 'Transaction is not in an editable state');
+            }
         }
 
         // Get all countries for shipping selection
@@ -828,7 +838,11 @@ class TransactionController extends Controller
                 ];
             });
 
-        return Inertia::render('Transaction/Edit', [
+        $component = $transaction->transaction_type === 'service'
+            ? 'Transaction/EditService'
+            : 'Transaction/Edit';
+
+        return Inertia::render($component, [
             'transaction' => $this->formatTransactionForFrontend($transaction, $user),
             'countries' => $countries,
         ]);
@@ -1262,6 +1276,180 @@ class TransactionController extends Controller
             }
 
             return $this->jsonMessage(Auth::user(), $errorKey, [], 500, false);
+        }
+    }
+
+    /**
+     * Update a service transaction (service-specific fields and validation)
+     */
+    public function updateService($referenceCode, Request $request)
+    {
+        $user = Auth::user();
+        $transaction = \App\Models\Transaction::with([
+            'product',
+            'buyer',
+            'seller',
+            'deliveryDetails',
+        ])->where('reference_code', $referenceCode)->firstOrFail();
+
+        // Ensure this is a service transaction
+        if ($transaction->transaction_type !== 'service') {
+            return response()->json([
+                'success' => false,
+                'message' => $this->getMessage(Auth::user(), 'actionOnlyForServiceTransactions'),
+            ], 400);
+        }
+
+        // Check user is part of this transaction
+        if ($transaction->buyer_id !== $user->id && $transaction->seller_id !== $user->id) {
+            return response()->json([
+                'success' => false,
+                'message' => $this->getMessage(Auth::user(), 'unauthorizedAccessToTransaction'),
+            ], 403);
+        }
+
+        // Check editable statuses for service transactions
+        if (!in_array($transaction->status, [
+            ServiceTransactionStatus::PENDING->value,
+            ServiceTransactionStatus::WAITING_CONFIRMATION->value,
+            ServiceTransactionStatus::ACCEPTED->value,
+        ])) {
+            return response()->json([
+                'success' => false,
+                'message' => $this->getMessage(Auth::user(), 'transactionNotEditable'),
+            ], 400);
+        }
+
+        try {
+            \Log::info('Starting service transaction update', [
+                'transaction_reference_code' => $referenceCode,
+                'user_id' => $user->id,
+                'request_data' => $request->all(),
+            ]);
+
+            DB::beginTransaction();
+
+            // Parse JSON data from FormData if needed
+            $productData = $request->has('product') ? (is_string($request->input('product')) ? json_decode($request->input('product'), true) : $request->input('product')) : $request->input('product');
+            $partiesData = $request->has('parties') ? (is_string($request->input('parties')) ? json_decode($request->input('parties'), true) : $request->input('parties')) : $request->input('parties');
+            $deliveryData = $request->has('delivery') ? (is_string($request->input('delivery')) ? json_decode($request->input('delivery'), true) : $request->input('delivery')) : $request->input('delivery');
+            $serviceData = $request->has('service') ? (is_string($request->input('service')) ? json_decode($request->input('service'), true) : $request->input('service')) : $request->input('service');
+
+            // Validate minimal required fields for service
+            $validated = $request->validate([
+                'product.categoryId' => 'required|exists:categories,id',
+                'product.title' => 'required|string|max:255',
+                'product.price' => 'required|numeric|min:0.01',
+                'parties.role' => 'required|in:buyer,seller',
+                'parties.isPublic' => 'required|boolean',
+                'parties.buyer.id' => 'nullable|exists:users,id',
+                'parties.seller.id' => 'nullable|exists:users,id',
+                'delivery.paymentDeadline' => 'required|string',
+                'service.startDate' => 'required|date|after_or_equal:today',
+                'service.deadline' => 'required|date|after:service.startDate',
+                'service.description' => 'required|string|min:10',
+                'files.*' => 'nullable|file|max:5120',
+            ]);
+
+            // Update product details (title/category/price)
+            if ($productData) {
+                $transaction->product->update([
+                    'title' => $productData['title'] ?? $transaction->product->title,
+                    'category_id' => $productData['categoryId'] ?: $transaction->product->category_id,
+                    'price' => $productData['price'] ?? $transaction->product->price,
+                ]);
+            }
+
+            // Update parties
+            if ($partiesData) {
+                if (isset($partiesData['buyer']) && $partiesData['buyer']) {
+                    $transaction->buyer_id = $partiesData['buyer']['id'];
+                }
+                if (isset($partiesData['seller']) && $partiesData['seller']) {
+                    $transaction->seller_id = $partiesData['seller']['id'];
+                }
+                if (isset($partiesData['isPublic'])) {
+                    $transaction->type = $partiesData['isPublic'] ? 'public' : 'private';
+                }
+            }
+
+            // Update service fields on transaction
+            if ($serviceData) {
+                $transaction->service_start_date = $serviceData['startDate'] ?? $transaction->service_start_date;
+                $transaction->service_deadline = $serviceData['deadline'] ?? $transaction->service_deadline;
+                $transaction->service_details = $serviceData['description'] ?? $transaction->service_details;
+
+                // Also mirror description to product description to keep attachments convention
+                $currentDescription = $transaction->product->description ?? '';
+                $filesMatch = preg_match('/Files: (\[.*\])/', $currentDescription, $matches) ? $matches[1] : null;
+                $baseDescription = $serviceData['description'] ?? $currentDescription;
+                if ($filesMatch) {
+                    $transaction->product->description = trim($baseDescription) . "\n\nFiles: " . $filesMatch;
+                } else {
+                    $transaction->product->description = $baseDescription;
+                }
+                $transaction->product->save();
+            }
+
+            // Handle payment deadline
+            if ($deliveryData && isset($deliveryData['paymentDeadline'])) {
+                $hours = $this->convertTimeToHours($deliveryData['paymentDeadline']);
+                $transaction->payment_deadline = now()->addHours($hours);
+            }
+
+            // Handle new files (append to product description JSON list)
+            if ($request->hasFile('files')) {
+                $uploadedFiles = [];
+                foreach ($request->file('files') as $file) {
+                    $path = $file->store('transaction-files', 'hetzner');
+                    $uploadedFiles[] = [
+                        'name' => $file->getClientOriginalName(),
+                        'path' => $path,
+                        'size' => $file->getSize(),
+                        'mime_type' => $file->getMimeType(),
+                    ];
+                }
+
+                $currentDescription = $transaction->product->description ?? '';
+                $descriptionWithoutFiles = preg_replace('/\s*Files: \[.*\]\s*$/', '', $currentDescription);
+                $newDescription = trim($descriptionWithoutFiles ?: ($serviceData['description'] ?? ''));
+                if (!empty($uploadedFiles)) {
+                    $newDescription .= "\n\nFiles: " . json_encode($uploadedFiles);
+                }
+                $transaction->product->description = $newDescription;
+                $transaction->product->save();
+            }
+
+            // Reset status to waiting confirmation for services
+            $transaction->status = ServiceTransactionStatus::WAITING_CONFIRMATION->value;
+            if (Auth::user()->id === $transaction->seller->id) {
+                $transaction->seller_confirmed_at = now();
+                $transaction->buyer_confirmed_at = null;
+            } else {
+                $transaction->buyer_confirmed_at = now();
+                $transaction->seller_confirmed_at = null;
+            }
+
+            $transaction->save();
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => $this->getMessage(Auth::user(), 'transactionUpdatedSuccessfully'),
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return $this->jsonValidationMessage(Auth::user(), 'validationFailed', $e->errors());
+        } catch (\Exception $e) {
+            DB::rollBack();
+            \Log::error('Service transaction update error: ' . $e->getMessage(), [
+                'transaction_reference_code' => $referenceCode,
+                'user_id' => $user->id,
+                'request_data' => $request->all(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return $this->jsonMessage(Auth::user(), 'errorUpdatingTransaction', [], 500, false);
         }
     }
 

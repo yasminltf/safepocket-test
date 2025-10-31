@@ -194,6 +194,7 @@ Route::middleware(['auth', 'terms.accepted', 'suspended'])->group(function () {
     Route::get('/chat/transaction/{referenceCode}', [ChatController::class, 'createOrGetChat'])->name('chat.transaction');
     Route::get('/transaction/{referenceCode}/edit', [TransactionController::class, 'edit'])->name('transaction.edit');
     Route::put('/transaction/{referenceCode}', [TransactionController::class, 'update'])->name('transaction.update');
+    Route::put('/transaction/{referenceCode}/service', [TransactionController::class, 'updateService'])->name('transaction.update.service');
     Route::get('/transaction/{referenceCode}/replicate', [TransactionController::class, 'replicate'])->name('transaction.replicate');
     Route::get('/api/transaction-files/{filePath}', [TransactionController::class, 'getTransactionFile'])->name('transaction.files.get');
 
