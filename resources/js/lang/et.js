@@ -3694,6 +3694,28 @@ export default {
         "servicePaymentReceived": {
             "title": "Teenuse Makse Laekunud",
             "message": "{clientName} on maksnud €{totalPaid} teenusetehingu #{referenceCode} eest. Saate nüüd teenusega alustada. Makse vabastatakse pärast kliendi kinnitust."
+        },
+
+        // dispute notifications :
+        "disputeAdminMessage": {
+            "title": "Uus administratiivne sõnum vaidluses",
+            "message": "Administraator #{adminName} saatis sõnumi vaidluses #{disputeId}"
+        },
+        "disputeAdminJoined": {
+            "title": "SafePocket agent liitus teie vaidlusega",
+            "message": "SafePocket agent on liitunud vaidlusega #{disputeId} ja aitab probleemi lahendada"
+        },
+        "disputeClosedByAdmin": {
+            "title": "Vaidlus on administraatori poolt suletud",
+            "message": "Teie vaidlus #{disputeId} on administraatori #{adminName} poolt suletud"
+        },
+        "refundProcessed": {
+            "title": "Tagasimakse töödeldud",
+            "message": "Teie tagasimakse €#{refundAmount} tehingu #{referenceCode} eest on administraatori poolt töödeldud."
+        },
+        "transactionCompletedByAdmin": {
+            "title": "Tehing on administraatori poolt lõpetatud",
+            "message": "Teie tehing #{referenceCode} on administraatori poolt märgitud lõpetatuks. Olete saanud €#{payoutAmount}."
         }
     },
     "actionButtons": {

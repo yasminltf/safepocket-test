@@ -465,8 +465,11 @@ class DisputeChatManager extends Component
             Notification::create([
                 'user_id' => $user->id,
                 'type' => 'dispute_admin_message',
-                'title' => 'New Admin Message in Dispute',
-                'message' => "Admin {$admin->name()} sent a message in dispute #{$this->dispute->id}",
+                'title' => __('notifications.disputeAdminMessage.title'),
+                'message' => __('notifications.disputeAdminMessage.message', [
+                    'adminName' => $admin->name(),
+                    'disputeId' => $this->dispute->id
+                ]),
                 'icon' => 'warning-2',
                 'action_buttons' => [
                     [
@@ -526,8 +529,10 @@ class DisputeChatManager extends Component
             Notification::create([
                 'user_id' => $user->id,
                 'type' => 'dispute_admin_joined',
-                'title' => 'SafePocket Agent Joined Your Dispute',
-                'message' => "SafePocket Agent has joined dispute #{$this->dispute->id} and will help resolve the issue",
+                'title' => __('notifications.disputeAdminJoined.title'),
+                'message' => __('notifications.disputeAdminJoined.message', [
+                    'disputeId' => $this->dispute->id
+                ]),
                 'data' => [
                     'dispute_id' => $this->dispute->id,
                     'transaction_id' => $this->transaction->id,
@@ -556,8 +561,11 @@ class DisputeChatManager extends Component
             Notification::create([
                 'user_id' => $user->id,
                 'type' => 'dispute_closed_by_admin',
-                'title' => 'Dispute Closed by Admin',
-                'message' => "Your dispute #{$this->dispute->id} has been closed by admin {$admin->name()}",
+                'title' => __('notifications.disputeClosedByAdmin.title'),
+                'message' => __('notifications.disputeClosedByAdmin.message', [
+                    'disputeId' => $this->dispute->id,
+                    'adminName' => $admin->name()
+                ]),
                 'data' => [
                     'dispute_id' => $this->dispute->id,
                     'transaction_id' => $this->transaction->id,
@@ -602,8 +610,11 @@ class DisputeChatManager extends Component
         Notification::create([
             'user_id' => $buyer->id,
             'type' => 'refund_processed',
-            'title' => 'Refund Processed',
-            'message' => "Your refund of €{$refundAmount} for transaction #{$this->transaction->reference_code} has been processed by admin.",
+            'title' => __('notifications.refundProcessed.title'),
+            'message' => __('notifications.refundProcessed.message', [
+                'refundAmount' => number_format($refundAmount, 2),
+                'referenceCode' => $this->transaction->reference_code
+            ]),
             'data' => [
                 'transaction_id' => $this->transaction->id,
                 'dispute_id' => $this->dispute->id,
@@ -643,8 +654,10 @@ class DisputeChatManager extends Component
         Notification::create([
             'user_id' => $seller->id,
             'type' => 'transaction_completed_by_admin',
-            'title' => 'Transaction Completed by Admin',
-            'message' => "Your transaction #{$this->transaction->reference_code} has been marked as complete by admin. You have received €{$sellerAmount}.",
+            'message' => __('notifications.transactionCompletedByAdmin.message', [
+                'referenceCode' => $this->transaction->reference_code,
+                'payoutAmount' => number_format($sellerAmount, 2)
+            ]),
             'data' => [
                 'transaction_id' => $this->transaction->id,
                 'dispute_id' => $this->dispute->id,

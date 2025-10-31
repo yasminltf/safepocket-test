@@ -3647,6 +3647,28 @@ export default {
         servicePaymentReceived: {
             title: "Gautas paslaugos mokėjimas",
             message: "{clientName} sumokėjo €{totalPaid} už paslaugos sandorį #{referenceCode}. Dabar galite pradėti dirbti su paslauga. Mokėjimas bus išleistas po kliento patvirtinimo."
+        },
+
+        // dispute notifications :
+        disputeAdminMessage: {
+            "title": "Naujas administratoriaus pranešimas ginče",
+            "message": "Administratorius #{adminName} atsiuntė pranešimą ginče #{disputeId}"
+        },
+        disputeAdminJoined: {
+            "title": "SafePocket agentas prisijungė prie Jūsų ginčo",
+            "message": "SafePocket agentas prisijungė prie ginčo #{disputeId} ir padės išspręsti problemą"
+        },
+        disputeClosedByAdmin: {
+            "title": "Ginčas uždarytas administratoriaus",
+            "message": "Jūsų ginčas #{disputeId} buvo uždarytas administratoriaus #{adminName}"
+        },
+        refundProcessed: {
+            "title": "Grąžinimas apdorotas",
+            "message": "Jūsų €#{refundAmount} grąžinimas už operaciją #{referenceCode} buvo apdorotas administratoriaus."
+        },
+        transactionCompletedByAdmin: {
+            "title": "Operacija baigta administratoriaus",
+            "message": "Jūsų operacija #{referenceCode} buvo pažymėta kaip baigta administratoriaus. Jūs gavote €#{payoutAmount}."
         }
     },
     actionButtons: {

@@ -3713,6 +3713,28 @@ export default {
         servicePaymentReceived: {
             title: "Service Payment Received",
             message: "{clientName} has paid €{totalPaid} for service transaction #{referenceCode}. You can now start working on the service. Payment will be released after client confirmation."
+        },
+
+        // dispute notifications :
+        disputeAdminMessage: {
+            "title": "New Admin Message in Dispute",
+            "message": "Admin #{adminName} sent a message in dispute #{disputeId}"
+        },
+        disputeAdminJoined: {
+            "title": "SafePocket Agent Joined Your Dispute",
+            "message": "SafePocket Agent has joined dispute #{disputeId} and will help resolve the issue"
+        },
+        disputeClosedByAdmin: {
+            "title": "Dispute Closed by Admin",
+            "message": "Your dispute #{disputeId} has been closed by admin #{adminName}"
+        },
+        refundProcessed: {
+            "title": "Refund Processed",
+            "message": "Your refund of €#{refundAmount} for transaction #{referenceCode} has been processed by admin."
+        },
+        transactionCompletedByAdmin: {
+            "title": "Transaction Completed by Admin",
+            "message": "Your transaction #{referenceCode} has been marked as complete by admin. You have received €#{payoutAmount}."
         }
     },
     actionButtons: {

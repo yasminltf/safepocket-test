@@ -3699,6 +3699,28 @@ export default {
         servicePaymentReceived: {
             title: "Оплата услуги получена",
             message: "{clientName} оплатил(а) €{totalPaid} за сделку на услугу №{referenceCode}. Теперь вы можете начать работу над услугой. Оплата будет высвобождена после подтверждения клиента."
+        },
+
+        // dispute notifications :
+        disputeAdminMessage: {
+            "title": "Новое сообщение администратора в споре",
+            "message": "Администратор #{adminName} отправил сообщение в споре #{disputeId}"
+        },
+        disputeAdminJoined: {
+            "title": "Агент SafePocket присоединился к вашему спору",
+            "message": "Агент SafePocket присоединился к спору #{disputeId} и поможет решить проблему"
+        },
+        disputeClosedByAdmin: {
+            "title": "Спор закрыт администратором",
+            "message": "Ваш спор #{disputeId} был закрыт администратором #{adminName}"
+        },
+        refundProcessed: {
+            "title": "Возврат средств обработан",
+            "message": "Ваш возврат средств в размере €#{refundAmount} по транзакции #{referenceCode} был обработан администратором."
+        },
+        transactionCompletedByAdmin: {
+            "title": "Транзакция завершена администратором",
+            "message": "Ваша транзакция #{referenceCode} была отмечена как завершенная администратором. Вы получили €#{payoutAmount}."
         }
     },
     actionButtons: {

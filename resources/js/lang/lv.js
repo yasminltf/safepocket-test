@@ -3693,6 +3693,28 @@ export default {
         servicePaymentReceived: {
             title: "Pakalpojuma maksājums saņemts",
             message: "{clientName} ir samaksājis €{totalPaid} par pakalpojuma darījumu #{referenceCode}. Tagad varat sākt darbu pie pakalpojuma. Maksājums tiks atbrīvots pēc klienta apstiprinājuma."
+        },
+
+        // dispute notifications :
+        disputeAdminMessage: {
+            "title": "Jauns administratora ziņojums strīdā",
+            "message": "Administrators #{adminName} nosūtīja ziņojumu strīdā #{disputeId}"
+        },
+        disputeAdminJoined: {
+            "title": "SafePocket aģents pievienojās jūsu strīdam",
+            "message": "SafePocket aģents ir pievienojies strīdam #{disputeId} un palīdzēs atrisināt problēmu"
+        },
+        disputeClosedByAdmin: {
+            "title": "Strīds slēgts ar administratoru",
+            "message": "Jūsu strīds #{disputeId} ir slēgts ar administratoru #{adminName}"
+        },
+        refundProcessed: {
+            "title": "Atmaksāšana apstrādāta",
+            "message": "Jūsu atmaksa €#{refundAmount} par darījumu #{referenceCode} ir apstrādāta ar administratoru."
+        },
+        transactionCompletedByAdmin: {
+            "title": "Darījums pabeigts ar administratoru",
+            "message": "Jūsu darījums #{referenceCode} ir atzīmēts kā pabeigts ar administratoru. Jūs esat saņēmis €#{payoutAmount}."
         }
     },
     actionButtons: {
