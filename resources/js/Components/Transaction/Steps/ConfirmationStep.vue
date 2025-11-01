@@ -511,6 +511,7 @@ const isServiceTransaction = computed(() => {
             :message="$t('chat.popups.confirmation.message', { time: getUserFriendlyDeadline() })"
             :confirm-text="$t('chat.popups.confirmation.confirm')"
             :refuse-text="$t('chat.popups.confirmation.refuse')"
+            :transaction-id="transaction.id"
             @close="closeConfirmationModal"
             @confirm="handleConfirmTransaction"
             @refuse="handleRefuseTransaction"
