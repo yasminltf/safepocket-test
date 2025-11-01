@@ -31,7 +31,14 @@ docker compose -f docker-compose.prod.yml exec -T app php artisan config:cache
 docker compose -f docker-compose.prod.yml exec -T app php artisan storage:link
 
 # import translations
- docker compose -f docker-compose.prod.yml exec -T app php artisan translations:import
+docker compose -f docker-compose.prod.yml exec -T app php artisan translations:import
+
+# Clear all caches again after translation import to ensure fresh translations are served
+# The translations:import command clears translation caches, but we clear all caches to be safe
+docker compose -f docker-compose.prod.yml exec -T app php artisan cache:clear
+
+# Small delay to ensure cache clearing takes effect
+sleep 2
 
 echo "--- Deployment complete! ---"
 echo "--- Note: Frontend cache cleared, uploaded files preserved ---"

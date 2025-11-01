@@ -5,6 +5,9 @@ class DynamicTranslationService {
         this.fallbackLocale = 'en';
         this.isLoaded = false;
         this.loadingPromise = null;
+        // Cache-busting version: set once per page load to ensure fresh translations after deployments
+        // This version stays constant for all requests in this session
+        this.cacheVersion = new Date().getTime();
     }
 
     /**
@@ -30,7 +33,9 @@ class DynamicTranslationService {
     async loadTranslations(locale) {
         try {
             console.log(`Loading translations for locale: ${locale}`);
-            const response = await fetch(`/api/translations/${locale}`);
+            // Add cache-busting query parameter to prevent browser caching during deployments
+            // Using a per-page-load version ensures all requests in this session use the same version
+            const response = await fetch(`/api/translations/${locale}?v=${this.cacheVersion}`);
             
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);
