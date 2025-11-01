@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Language;
 use App\ServiceTransactionStatus;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -100,6 +101,7 @@ class HomeController extends Controller
                 'balance' => $user->balance,
                 'transactions' => $latestTransactions,
                 'transactionStats' => $transactionStats,
+                'languages' => Language::isActive()->orderBy('order')->get(),
             ]);
         }
 
@@ -113,6 +115,7 @@ class HomeController extends Controller
                 'pending' => 0,
                 'canceled' => 0,
             ],
+            'languages' => Language::isActive()->orderBy('order')->get(),
         ]);
     }
 

@@ -1,6 +1,6 @@
 <script setup>
-import { ref, inject, onMounted } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { ref, inject, onMounted, onUnmounted } from 'vue';
+import { Link, usePage, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import Icon from '@/Components/Icon.vue';
@@ -14,7 +14,11 @@ const props = defineProps({
     balance: Number,
     transactions: Array,
     transactionStats: Object,
-    canCreateTransaction: Boolean
+    canCreateTransaction: Boolean,
+    languages: {
+        type: Array,
+        default: () => []
+    }
 });
 
 const isCollapsed = inject('isCollapsed');
@@ -62,6 +66,52 @@ const closeCreateTransactionModal = () => {
 
 const canCreateTransaction = ref(props.canCreateTransaction);
 
+// Language dropdown functionality
+const showLanguageDropdown = ref(false);
+const languages = ref({});
+const currentLanguage = ref(localStorage.getItem('language') || usePage().props.locale || 'en');
+
+// Map language props to object format
+props.languages.forEach((language) => {
+    languages.value[language.key] = {
+        name: language.name,
+        active: language.active
+    };
+});
+
+// Flag mapping for language codes
+const flagMap = {
+    'en': 'us-flag.svg',
+    'et': 'et-flag.svg',
+    'ru': 'ru-flag.svg',
+    'lv': 'lv-flag.svg',
+    'lt': 'lt-flag.svg',
+};
+
+const handleLanguageChange = (lang) => {
+    currentLanguage.value = lang;
+    localStorage.setItem('language', lang);
+    
+    router.post(route('profile.update-language'), { language: lang }, {
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: () => {
+            showLanguageDropdown.value = false;
+        },
+        onError: () => {
+            currentLanguage.value = usePage().props.locale;
+            localStorage.setItem('language', usePage().props.locale);
+        }
+    });
+};
+
+// Close dropdown when clicking outside
+const handleClickOutside = (event) => {
+    if (!event.target.closest('.language-dropdown-container')) {
+        showLanguageDropdown.value = false;
+    }
+};
+
 // Tour configuration
 const dashboardTourSteps = [
     {
@@ -91,6 +141,9 @@ const canActuallyCreateTransaction = ref(false);
 
 // Check transaction limits when component mounts
 onMounted(async () => {
+    // Add click outside listener
+    document.addEventListener('click', handleClickOutside);
+    
     try {
         const response = await axios.get('/api/user/transaction-limits');
         const requirements = response.data;
@@ -118,10 +171,59 @@ const handleTransactionUpdated = (updatedTransaction = null) => {
         window.location.reload();
     }
 };
+
+// Cleanup event listener on unmount
+onUnmounted(() => {
+    document.removeEventListener('click', handleClickOutside);
+});
 </script>
 
 <template>
     <AppLayout>
+        <!-- Language Dropdown - Top Left -->
+        <div class="fixed top-4 left-4 z-[60] language-dropdown-container" 
+             :class="isCollapsed ? 'lg:left-[116px]' : 'lg:left-[296px]'">
+            <div class="relative">
+                <button
+                    @click="showLanguageDropdown = !showLanguageDropdown"
+                    class="flex items-center justify-center w-12 h-12 rounded-xl dark:bg-dark-ex-white bg-ex-white border border-ex-gray5 hover:border-ex-gray4 transition-colors"
+                >
+                    <img
+                        v-if="flagMap[currentLanguage]"
+                        :src="`/images/flags/${flagMap[currentLanguage]}`"
+                        :alt="`${languages[currentLanguage]?.name || currentLanguage} flag`"
+                        class="w-6 h-4 object-cover rounded-sm"
+                    />
+                    <Icon v-else name="translate" size="xl" class="text-ex-gray4" />
+                </button>
+                
+                <!-- Dropdown Menu -->
+                <div
+                    v-if="showLanguageDropdown"
+                    class="absolute left-0 mt-2 dark:bg-dark-ex-white bg-ex-white rounded-xl border border-ex-gray5 shadow-lg overflow-hidden w-auto z-50 p-1"
+                >
+                    <div
+                        v-for="(lang, langKey) in languages"
+                        :key="langKey"
+                        v-show="lang.active"
+                        @click="handleLanguageChange(langKey)"
+                        class="flex items-center justify-center gap-2 px-2 py-2 mb-1 last:mb-0 cursor-pointer dark:bg-ex-black2 bg-ex-gray1 rounded-lg hover:bg-ex-gray2 dark:hover:bg-ex-black3 transition-colors"
+                        :class="{ 'bg-ex-gray2 dark:bg-ex-black3': currentLanguage === langKey }"
+                    >
+                        <img
+                            v-if="flagMap[langKey]"
+                            :src="`/images/flags/${flagMap[langKey]}`"
+                            :alt="`${lang.name} flag`"
+                            class="w-6 h-4 object-cover rounded-sm"
+                        />
+                        <div v-else class="w-6 h-4 flex items-center justify-center">
+                            <Icon name="translate" size="sm" class="text-ex-gray4" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <PageHeader
             :title="$t('dashboard.title')"
             :is-menu-collapsed="isCollapsed"
