@@ -53,7 +53,7 @@ const handleBackComplete = (image) => {
 const handleSelfieComplete = (video, shoutout) => {
     selfieVideo.value = video;
     shoutoutText.value = shoutout;
-    isSelfieRecording.value = false;
+    // Don't clear isSelfieRecording here - let submitVerification handle it to keep tabs hidden
     submitVerification();
 };
 
@@ -64,6 +64,8 @@ const handleSelfieRecordingStateChange = (isRecording) => {
 const submitVerification = () => {
     if (isSubmitting.value) return;
     isSubmitting.value = true;
+    // Clear recording state after submitting starts to keep tabs hidden during transition
+    isSelfieRecording.value = false;
     
     // Convert base64 data to Blob
     const frontBlob = dataURLtoBlob(frontImage.value);
@@ -128,7 +130,7 @@ const startVerification = () => {
         <div class="min-h-screen">
             <ProfileLayoutWithTabs 
                 title="Driving License"
-                :tabs="isSelfieRecording ? [] : tabs"
+                :tabs="(isSelfieRecording || isSubmitting) ? [] : tabs"
                 :active-tab="activeTab"
                 :back-button-route="route('profile.verification')"
             >

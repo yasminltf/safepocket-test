@@ -44,7 +44,7 @@ const handleDocumentComplete = (file) => {
 const handleSelfieComplete = (file, shoutout) => {
     selfieFile.value = file;
     shoutoutText.value = shoutout;
-    isSelfieRecording.value = false;
+    // Don't clear isSelfieRecording here - let submitVerification handle it to keep tabs hidden
     submitVerification();
 };
 
@@ -54,14 +54,16 @@ const handleSelfieRecordingStateChange = (isRecording) => {
 };
 
 const visibleTabs = computed(() => {
-    const result = isSelfieRecording.value ? [] : tabs;
-    console.log('Passport: Visible tabs:', result, 'isSelfieRecording:', isSelfieRecording.value);
+    const result = (isSelfieRecording.value || isSubmitting.value) ? [] : tabs;
+    console.log('Passport: Visible tabs:', result, 'isSelfieRecording:', isSelfieRecording.value, 'isSubmitting:', isSubmitting.value);
     return result;
 });
 
 const submitVerification = () => {
     if (isSubmitting.value) return;
     isSubmitting.value = true;
+    // Clear recording state after submitting starts to keep tabs hidden during transition
+    isSelfieRecording.value = false;
     
     try {
         if (!documentFile.value || !selfieFile.value) {
