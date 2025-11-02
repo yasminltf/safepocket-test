@@ -3844,8 +3844,15 @@ class TransactionController extends Controller
                             // Normalize the path by replacing escaped slashes with regular slashes
                             $normalizedPath = str_replace('\\/', '/', $file['path']);
                             if ($normalizedPath === $fullPath) {
-                                $hasAccess = true;
-                                break 2;
+                                // Check if user is part of this transaction or if it's a public transaction they can potentially join
+                                $isPartOfTransaction = ($transaction->buyer_id === $user->id || $transaction->seller_id === $user->id);
+                                $canViewPublicTransaction = ($transaction->type === 'public' &&
+                                    ($transaction->buyer_id === null || $transaction->seller_id === null));
+
+                                if ($isPartOfTransaction || $canViewPublicTransaction) {
+                                    $hasAccess = true;
+                                    break 2;
+                                }
                             }
                         }
                     }
@@ -3856,7 +3863,7 @@ class TransactionController extends Controller
         }
 
         if (!$hasAccess) {
-            abort(403, 'Access denied');
+            abort(403, 'Unauthorized access to file');
         }
 
         // Check if this is a download request
