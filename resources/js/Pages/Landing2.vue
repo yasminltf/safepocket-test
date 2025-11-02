@@ -11,6 +11,7 @@ import Features from "@/Components/Landing/Features.vue";
 import Faq from "@/Components/Landing/Faq.vue";
 import Final from "@/Components/Landing/Final.vue";
 import {useLanguageLoader} from "@/composables/useLanguageLoader.js";
+import Chatwoot from "@/Components/Chatwoot.vue";
 
 provide('gsap', gsap);
 
@@ -553,6 +554,9 @@ onUnmounted(() => {
             />
         </div>
     </div>
+
+    <!--load chat system-->
+    <Chatwoot />
 </template>
 
 <style scoped>
