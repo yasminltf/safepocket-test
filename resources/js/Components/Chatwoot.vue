@@ -18,8 +18,8 @@ const loadChatwoot = () => {
 };
 
 const unloadChatwoot = () => {
-    if (window.chatwootSDK) {
-        window.chatwootSDK.toggleBubbleVisibility('hide');
+    if (window.$chatwoot) {
+        window.$chatwoot.toggleBubbleVisibility("hide");
     }
 };
 
