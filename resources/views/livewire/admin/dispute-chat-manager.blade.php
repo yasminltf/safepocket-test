@@ -377,7 +377,7 @@
                                                 min="0"
                                                 max="{{ $buyerPaymentAmount }}"
                                                 wire:model="refundAmount"
-                                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500">
+                                                class="text-gray-900 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500">
                                             @error('refundAmount')
                                                 <span class="text-red-500 text-sm">{{ $message }}</span>
                                             @enderror
@@ -388,7 +388,7 @@
                                                 wire:model="refundReason"
                                                 placeholder="Reason for refund..."
                                                 rows="3"
-                                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500"></textarea>
+                                                class="text-gray-900 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500"></textarea>
                                             @error('refundReason')
                                                 <span class="text-red-500 text-sm">{{ $message }}</span>
                                             @enderror
@@ -434,7 +434,7 @@
                                             wire:model="completionNotes"
                                             placeholder="Optional completion notes..."
                                             rows="3"
-                                            class="w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"></textarea>
+                                            class="text-gray-900 w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"></textarea>
                                         @error('completionNotes')
                                             <span class="text-red-500 text-sm">{{ $message }}</span>
                                         @enderror
@@ -479,7 +479,7 @@
                                             wire:model="closeDisputeReason"
                                             placeholder="Reason for closing the dispute..."
                                             rows="3"
-                                            class="mt-3 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
+                                            class="text-gray-900 mt-3 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
                                         @error('closeDisputeReason')
                                             <span class="text-red-500 text-sm">{{ $message }}</span>
                                         @enderror
