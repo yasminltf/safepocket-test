@@ -190,10 +190,25 @@ const openConfirmationModal = () => {
 
 // Handle joining as buyer in public transaction
 const joinAsBuyer = () => {
-    // For joining as buyer in public PRODUCT transaction, show delivery address popup first
+    // For joining as buyer in public PRODUCT transaction, check if address is required
     // For SERVICE transactions, no delivery address is needed
     if (props.transaction.type === 'public' && !props.transaction.buyer_id && !isServiceTransaction.value) {
-        showDeliveryAddressPopup.value = true;
+        // Check if shipping company requires address
+        // Address is not required if:
+        // 1. Shipping company doesn't require address (requires_address is false or undefined)
+        // 2. OR there's a parcel machine selected
+        const shippingCompany = props.transaction.shipping_company || props.transaction.delivery_details?.shipping_company;
+        const hasParcelMachine = !!(props.transaction.parcel_machine || props.transaction.delivery_details?.parcel_machine);
+        // Handle both boolean true and numeric 1 from database
+        const requiresAddress = !!shippingCompany?.requires_address && !hasParcelMachine;
+        
+        if (requiresAddress) {
+            // Show delivery address popup if address is required
+            showDeliveryAddressPopup.value = true;
+        } else {
+            // Skip delivery address popup and go straight to confirmation
+            showConfirmationModal.value = true;
+        }
     } else {
         // Fallback to regular confirmation
         showConfirmationModal.value = true;

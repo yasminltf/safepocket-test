@@ -2918,6 +2918,7 @@ class TransactionController extends Controller
                     'phone' => $transaction->deliveryDetails->shippingCompany->phone,
                     'email' => $transaction->deliveryDetails->shippingCompany->email,
                     'website' => $transaction->deliveryDetails->shippingCompany->website,
+                    'requires_address' => $transaction->deliveryDetails->shippingCompany->requires_address,
                 ] : null,
                 'shipping_cost_on' => $transaction->deliveryDetails->shipping_cost_on,
                 'shipping_time_hours' => $transaction->deliveryDetails->shipping_time_hours,
@@ -2930,6 +2931,7 @@ class TransactionController extends Controller
                 'phone' => $transaction->shippingCompany->phone,
                 'email' => $transaction->shippingCompany->email,
                 'website' => $transaction->shippingCompany->website,
+                'requires_address' => $transaction->shippingCompany->requires_address,
             ] : null,
             'shipping_package_size' => $transaction->shippingPackageSize ? [
                 'id' => $transaction->shippingPackageSize->id,
