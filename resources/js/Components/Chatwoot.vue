@@ -19,7 +19,7 @@ const loadChatwoot = () => {
 
 const unloadChatwoot = () => {
     if (window.chatwootSDK) {
-        window.chatwootSDK.toggle();
+        window.chatwootSDK.destroy();
     }
 };
 
