@@ -660,6 +660,7 @@ export default {
         close: "Uždaryti",
         save: "Išsaugoti",
         cancel: "Atšaukti",
+        no: "Ne",
         version: "Versija",
         pending: "Laukiama",
         verified: "Patvirtinta",

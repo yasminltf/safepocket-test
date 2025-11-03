@@ -661,6 +661,7 @@ export default {
         "close": "Sulge",
         "save": "Salvesta",
         "cancel": "Tühista",
+        "no": "Ei",
         "version": "Versioon",
         "pending": "Ootel",
         "verified": "Kinnitatud",

@@ -660,6 +660,7 @@ export default {
         close: "Aizvērt",
         save: "Saglabāt",
         cancel: "Atcelt",
+        no: "Nē",
         version: "Versija",
         pending: "Gaida",
         verified: "Verificēts",

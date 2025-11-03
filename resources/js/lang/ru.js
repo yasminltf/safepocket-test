@@ -660,6 +660,7 @@ export default {
         close: "Закрыть",
         save: "Сохранить",
         cancel: "Отмена",
+        no: "Нет",
         version: "Версия",
         pending: "В ожидании",
         verified: "Подтверждено",

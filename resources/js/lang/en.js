@@ -663,6 +663,7 @@ export default {
         close: "Close",
         save: "Save",
         cancel: "Cancel",
+        no: "No",
         version: "Version",
         pending: "Pending",
         verified: "Verified",
