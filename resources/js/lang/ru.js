@@ -694,7 +694,7 @@ export default {
         delete: "Удалить",
         confirm: "Подтвердить",
         back: "Назад",
-        confirmed: "Подтверждено",
+        confirmed: "Подтвердить",
         clearAll: "Очистить все",
         all: "Все",
         loading: "Загрузка",

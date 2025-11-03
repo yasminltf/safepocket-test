@@ -697,7 +697,7 @@ export default {
         delete: "Delete",
         confirm: "Confirm",
         back: "Back",
-        confirmed: "Confirmed",
+        confirmed: "Confirm",
         clearAll: "Clear",
         all: "All",
         loading: "Loading",

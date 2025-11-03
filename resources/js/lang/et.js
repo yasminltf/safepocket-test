@@ -695,7 +695,7 @@ export default {
         "delete": "Kustuta",
         "confirm": "Kinnita",
         "back": "Tagasi",
-        "confirmed": "Kinnitatud",
+        "confirmed": "Kinnita",
         "clearAll": "Tühjenda",
         "all": "Kõik",
         "loading": "Laadimine",

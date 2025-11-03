@@ -694,7 +694,7 @@ export default {
         delete: "Ištrinti",
         confirm: "Patvirtinti",
         back: "Atgal",
-        confirmed: "Patvirtinta",
+        confirmed: "Patvirtinti",
         clearAll: "Išvalyti viską",
         all: "Visi",
         loading: "Įkeliama",
