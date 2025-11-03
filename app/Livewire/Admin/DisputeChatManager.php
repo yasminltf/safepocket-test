@@ -94,7 +94,7 @@ class DisputeChatManager extends Component
             ->orderBy('created_at', 'asc')
             ->get()
             ->map(function ($message) {
-                return [
+                $messageData = [
                     'id' => $message->id,
                     'content' => $message->content,
                     'type' => $message->type,
@@ -106,6 +106,24 @@ class DisputeChatManager extends Component
                     'metadata' => $message->metadata,
                     'is_read' => (bool) ($message->is_read ?? false),
                 ];
+
+                // Parse files from metadata if this is a file message
+                if ($message->type === 'files' && $message->metadata) {
+                    try {
+                        $files = is_string($message->metadata) 
+                            ? json_decode($message->metadata, true) 
+                            : $message->metadata;
+                        
+                        if (is_array($files)) {
+                            $messageData['files'] = $files;
+                        }
+                    } catch (\Exception $e) {
+                        // If parsing fails, set empty array
+                        $messageData['files'] = [];
+                    }
+                }
+
+                return $messageData;
             })
             ->toArray();
     }

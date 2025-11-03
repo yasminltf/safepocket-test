@@ -171,7 +171,81 @@
                                     @else
                                         bg-gray-200 text-gray-900
                                     @endif">
-                                    <p class="text-sm whitespace-pre-wrap">{{ $message['content'] }}</p>
+                                    @if($message['type'] === 'files' && !empty($message['files']))
+                                        {{-- File Message Content --}}
+                                        <p class="text-sm mb-3 whitespace-pre-wrap">{{ $message['content'] }}</p>
+                                        
+                                        {{-- File List --}}
+                                        <div class="space-y-2">
+                                            @foreach($message['files'] as $file)
+                                                @php
+                                                    $isImage = str_starts_with($file['mime_type'] ?? '', 'image/');
+                                                    $fileSize = $file['size'] ?? 0;
+                                                    
+                                                    // Format file size
+                                                    $formattedSize = 'Unknown size';
+                                                    if ($fileSize > 0) {
+                                                        $k = 1024;
+                                                        $sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                                                        $i = floor(log($fileSize) / log($k));
+                                                        $i = min($i, count($sizes) - 1);
+                                                        $formattedSize = number_format($fileSize / pow($k, $i), 2) . ' ' . $sizes[$i];
+                                                    }
+                                                @endphp
+                                                <div class="flex items-center gap-3 p-2 bg-black bg-opacity-10 rounded-lg {{ $isImage ? 'cursor-pointer hover:bg-opacity-20 transition-colors' : '' }}"
+                                                     @if($isImage) onclick="previewFile('{{ route('admin.files.get', urlencode($file['path'])) }}', '{{ $file['name'] }}')" @endif>
+                                                    {{-- File Icon/Thumbnail --}}
+                                                    <div class="flex-shrink-0">
+                                                        @if($isImage)
+                                                            <img src="{{ route('admin.files.get', urlencode($file['path'])) }}" 
+                                                                 alt="{{ $file['name'] }}"
+                                                                 class="w-12 h-12 object-cover rounded-lg bg-gray-200">
+                                                        @else
+                                                            <div class="w-12 h-12 flex items-center justify-center bg-gray-300 rounded-lg">
+                                                                @if(($file['mime_type'] ?? '') === 'application/pdf')
+                                                                    <svg class="w-6 h-6 text-red-600" fill="currentColor" viewBox="0 0 20 20">
+                                                                        <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"/>
+                                                                    </svg>
+                                                                @else
+                                                                    <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                                                    </svg>
+                                                                @endif
+                                                            </div>
+                                                        @endif
+                                                    </div>
+                                                    
+                                                    {{-- File Info --}}
+                                                    <div class="flex-1 min-w-0">
+                                                        <p class="font-medium text-xs truncate">{{ $file['name'] }}</p>
+                                                        <p class="text-xs opacity-80">{{ $formattedSize }}</p>
+                                                    </div>
+                                                    
+                                                    {{-- Action Buttons --}}
+                                                    <div class="flex items-center gap-1">
+                                                        @if($isImage)
+                                                            <button onclick="previewFile('{{ route('admin.files.get', urlencode($file['path'])) }}', '{{ $file['name'] }}')"
+                                                                    class="p-1 rounded hover:bg-black hover:bg-opacity-20 transition-colors">
+                                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                                                </svg>
+                                                            </button>
+                                                        @endif
+                                                        <a href="{{ route('admin.files.get', urlencode($file['path'])) }}?download=1"
+                                                           class="p-1 rounded hover:bg-black hover:bg-opacity-20 transition-colors">
+                                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                                            </svg>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @else
+                                        {{-- Regular Text Message --}}
+                                        <p class="text-sm whitespace-pre-wrap">{{ $message['content'] }}</p>
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -522,4 +596,69 @@
             }
         });
     }, 5000);
+
+    // File preview functionality
+    function previewFile(imageUrl, fileName) {
+        // Create modal overlay
+        const overlay = document.createElement('div');
+        overlay.id = 'file-preview-overlay';
+        overlay.className = 'fixed inset-0 bg-black bg-opacity-90 z-50 flex items-center justify-center p-4';
+        overlay.onclick = function(e) {
+            if (e.target === overlay) {
+                closeFilePreview();
+            }
+        };
+
+        // Create modal content
+        const modal = document.createElement('div');
+        modal.className = 'relative max-w-4xl max-h-full';
+        
+        const img = document.createElement('img');
+        img.src = imageUrl;
+        img.alt = fileName;
+        img.className = 'max-w-full max-h-full object-contain rounded-lg shadow-2xl';
+        
+        // Close button
+        const closeBtn = document.createElement('button');
+        closeBtn.className = 'absolute top-4 right-4 p-2 bg-black bg-opacity-50 text-white rounded-full hover:bg-opacity-75 transition-colors';
+        closeBtn.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>';
+        closeBtn.onclick = closeFilePreview;
+        
+        // Download button
+        const downloadBtn = document.createElement('a');
+        downloadBtn.href = imageUrl + '?download=1';
+        downloadBtn.download = fileName;
+        downloadBtn.className = 'absolute top-4 left-4 p-2 bg-black bg-opacity-50 text-white rounded-full hover:bg-opacity-75 transition-colors';
+        downloadBtn.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>';
+        
+        // File name display
+        const fileNameDiv = document.createElement('div');
+        fileNameDiv.className = 'absolute bottom-4 left-4 right-4 text-center';
+        fileNameDiv.innerHTML = '<p class="text-white bg-black bg-opacity-60 px-4 py-2 rounded-lg backdrop-blur-sm">' + fileName + '</p>';
+        
+        modal.appendChild(img);
+        modal.appendChild(closeBtn);
+        modal.appendChild(downloadBtn);
+        modal.appendChild(fileNameDiv);
+        overlay.appendChild(modal);
+        
+        document.body.appendChild(overlay);
+        
+        // Handle ESC key
+        document.addEventListener('keydown', handleEscKey);
+    }
+
+    function closeFilePreview() {
+        const overlay = document.getElementById('file-preview-overlay');
+        if (overlay) {
+            overlay.remove();
+            document.removeEventListener('keydown', handleEscKey);
+        }
+    }
+
+    function handleEscKey(e) {
+        if (e.key === 'Escape') {
+            closeFilePreview();
+        }
+    }
 </script>
