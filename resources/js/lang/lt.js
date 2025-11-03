@@ -3663,6 +3663,10 @@ export default {
             "title": "Ginčas uždarytas administratoriaus",
             "message": "Jūsų ginčas #{disputeId} buvo uždarytas administratoriaus #{adminName}"
         },
+        disputeOpenerAgentJoining: {
+            "title": "Agentas greitai prisijungs",
+            "message": "Agentas greitai prisijungs prie jūsų ginčo. Prašome būti pasirengę greitai atsakyti į klausimus, kitaip sprendimas bus priimtas remiantis stebėjimais."
+        },
         refundProcessed: {
             "title": "Grąžinimas apdorotas",
             "message": "Jūsų €#{refundAmount} grąžinimas už operaciją #{referenceCode} buvo apdorotas administratoriaus."
@@ -3688,7 +3692,8 @@ export default {
         confirm: "Patvirtinti",
         cancel: "Atšaukti",
         shipItem: "Išsiųsti prekę",
-        confirmReceipt: "Patvirtinti gavimą"
+        confirmReceipt: "Patvirtinti gavimą",
+        viewDispute: "Peržiūrėti ginčą"
     },
     messages: {
         transactionCreated: "Sandoris sėkmingai sukurtas",

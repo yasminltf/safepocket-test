@@ -3715,6 +3715,10 @@ export default {
             "title": "Спор закрыт администратором",
             "message": "Ваш спор #{disputeId} был закрыт администратором #{adminName}"
         },
+        disputeOpenerAgentJoining: {
+            "title": "Агент присоединится скоро",
+            "message": "Агент скоро присоединится к вашему спору. Пожалуйста, будьте доступны для быстрого ответа на вопросы, иначе решение будет принято на основе наблюдений."
+        },
         refundProcessed: {
             "title": "Возврат средств обработан",
             "message": "Ваш возврат средств в размере €#{refundAmount} по транзакции #{referenceCode} был обработан администратором."
@@ -3740,7 +3744,8 @@ export default {
         confirm: "Подтвердить",
         cancel: "Отменить",
         shipItem: "Отправить товар",
-        confirmReceipt: "Подтвердить получение"
+        confirmReceipt: "Подтвердить получение",
+        viewDispute: "Посмотреть спор"
     },
     messages: {
         transactionCreated: "Сделка успешно создана",

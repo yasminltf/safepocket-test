@@ -221,6 +221,9 @@ class DisputeController extends Controller
             // Send notification to the other party about the new dispute
             $this->sendDisputeOpenedNotification($transaction, $user, $dispute);
 
+            // Send notification to the user who opened the dispute
+            $this->createDisputeOpenerNotification($user, $transaction, $dispute);
+
             DB::commit();
 
             return response()->json([

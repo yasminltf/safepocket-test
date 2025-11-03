@@ -3710,6 +3710,10 @@ export default {
             "title": "Vaidlus on administraatori poolt suletud",
             "message": "Teie vaidlus #{disputeId} on administraatori #{adminName} poolt suletud"
         },
+        "disputeOpenerAgentJoining": {
+            "title": "Agent liitub varsti",
+            "message": "Agent liitub teie vaidlusega varsti. Palun olge küsimustele kiiresti vastamiseks saadaval, vastasel juhul tehakse otsus vaatluste põhjal."
+        },
         "refundProcessed": {
             "title": "Tagasimakse töödeldud",
             "message": "Teie tagasimakse €#{refundAmount} tehingu #{referenceCode} eest on administraatori poolt töödeldud."
@@ -3735,7 +3739,8 @@ export default {
         "confirm": "Kinnita",
         "cancel": "Tühista",
         "shipItem": "Saada Toode",
-        "confirmReceipt": "Kinnita Kättesaamine"
+        "confirmReceipt": "Kinnita Kättesaamine",
+        "viewDispute": "Vaata Vaidlust"
     },
     "messages": {
         "transactionCreated": "Tehing edukalt loodud",

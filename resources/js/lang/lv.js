@@ -3709,6 +3709,10 @@ export default {
             "title": "Strīds slēgts ar administratoru",
             "message": "Jūsu strīds #{disputeId} ir slēgts ar administratoru #{adminName}"
         },
+        disputeOpenerAgentJoining: {
+            "title": "Aģents drīz pievienosies",
+            "message": "Aģents drīz pievienosies jūsu strīdam. Lūdzu, esiet pieejams, lai ātri atbildētu uz jautājumiem, pretējā gadījumā lēmums tiks pieņemts, pamatojoties uz novērojumiem."
+        },
         refundProcessed: {
             "title": "Atmaksāšana apstrādāta",
             "message": "Jūsu atmaksa €#{refundAmount} par darījumu #{referenceCode} ir apstrādāta ar administratoru."
@@ -3734,7 +3738,8 @@ export default {
         confirm: "Apstiprināt",
         cancel: "Atcelt",
         shipItem: "Nosūtīt preci",
-        confirmReceipt: "Apstiprināt saņemšanu"
+        confirmReceipt: "Apstiprināt saņemšanu",
+        viewDispute: "Skatīt strīdu"
     },
     messages: {
         transactionCreated: "Darījums veiksmīgi izveidots",

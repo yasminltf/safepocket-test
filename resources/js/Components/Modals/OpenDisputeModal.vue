@@ -40,15 +40,11 @@ const handleClose = () => {
 };
 
 const handleSubmit = async () => {
-    if (!reason.value.trim()) return;
+    if (!reason.value.trim() || isSubmitting.value) return;
     
     isSubmitting.value = true;
-    
-    try {
-        emit('submit', reason.value.trim());
-    } finally {
-        isSubmitting.value = false;
-    }
+    emit('submit', reason.value.trim());
+    // Keep loading state until modal is closed (parent will handle async operation)
 };
 
 // Fetch dispute messages from database
@@ -201,10 +197,13 @@ const selectReason = (reasonKey) => {
                     :disabled="!reason.trim() || isSubmitting"
                     class="flex-1 px-4 py-2.5 bg-ex-error text-white rounded-lg hover:bg-opacity-90 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
-                    <div v-if="isSubmitting" class="animate-spin">
-                        <Icon name="Loading" size="sm"/>
+                    <div v-if="isSubmitting" class="flex items-center justify-center">
+                        <div class="text-white animate-spin">
+                            <Icon name="Loading" size="sm"/>
+                        </div>
                     </div>
-                    <span>{{ $t('dispute.openDispute') }}</span>
+                    <span v-if="!isSubmitting">{{ $t('dispute.openDispute') }}</span>
+                    <span v-else>{{ $t('common.submitting') }}</span>
                 </button>
             </div>
         </div>

@@ -1329,6 +1329,35 @@ trait NotificationService
     }
 
     /**
+     * Create a notification for the user who opened a dispute informing them an agent will join soon
+     */
+    public function createDisputeOpenerNotification(User $user, Transaction $transaction, \App\Models\Dispute $dispute): Notification
+    {
+        return $this->createNotification($user, [
+            'type' => Notification::TYPE_DISPUTE_OPENED,
+            'title' => $this->getNotificationTranslation($user, 'disputeOpenerAgentJoining.title'),
+            'message' => $this->getNotificationTranslation($user, 'disputeOpenerAgentJoining.message'),
+            'icon' => 'warning-2',
+            'target_link' => route('dispute.show', $transaction->id),
+            'action_buttons' => [
+                [
+                    'text' => $this->getNotificationTranslation($user, 'actionButtons.viewDispute'),
+                    'action' => 'navigate',
+                    'route' => 'dispute.show',
+                    'params' => ['transactionId' => $transaction->id],
+                    'style' => 'primary'
+                ]
+            ],
+            'metadata' => [
+                'transaction_id' => $transaction->id,
+                'transaction_reference' => $transaction->reference_code,
+                'dispute_id' => $dispute->id,
+                'product_name' => $transaction->product->name ?? 'Product',
+            ]
+        ]);
+    }
+
+    /**
      * Base method to create a notification
      */
     protected function createNotification(User $user, array $data): Notification

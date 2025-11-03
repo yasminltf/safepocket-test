@@ -3729,6 +3729,10 @@ export default {
             "title": "Dispute Closed by Admin",
             "message": "Your dispute #{disputeId} has been closed by admin #{adminName}"
         },
+        disputeOpenerAgentJoining: {
+            "title": "Agent Will Join Soon",
+            "message": "An agent will join your dispute soon. Please be available to answer questions quickly, otherwise a decision will be made based on observations."
+        },
         refundProcessed: {
             "title": "Refund Processed",
             "message": "Your refund of €#{refundAmount} for transaction #{referenceCode} has been processed by admin."
@@ -3754,7 +3758,8 @@ export default {
         confirm: "Confirm",
         cancel: "Cancel",
         shipItem: "Ship Item",
-        confirmReceipt: "Confirm Receipt"
+        confirmReceipt: "Confirm Receipt",
+        viewDispute: "View Dispute"
     },
     messages: {
         // Transaction messages

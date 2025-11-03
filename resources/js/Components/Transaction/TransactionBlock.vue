@@ -657,7 +657,7 @@ const getStatusTranslationKey = (status) => {
                         </div>
                     </div>
                     <div class="flex items-center gap-2 lg:flex-row flex-col">
-                        <span class="text-md font-semibold" :class="transaction.status === 'successful' ? 'text-ex-black3 dark:text-dark-ex-black3' : ' text-ex-black1 dark:text-dark-ex-gray4'">
+                        <span class="text-md font-semibold" :class="transaction.status === 'successful' ? 'text-ex-black3 dark:text-dark-ex-black3' : ' text-ex-black1 dark:text-dark-ex-black1'">
                             {{ $t('currency.euro') }}{{ transaction.price }}
                         </span>
                         <div class="flex items-center gap-1 lg:flex-row flex-col">
