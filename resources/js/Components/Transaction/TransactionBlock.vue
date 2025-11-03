@@ -610,6 +610,57 @@ const getStatusTranslationKey = (status) => {
         }
     }
 };
+
+// Check if the logged-in user needs to take an action
+const needsUserAction = computed(() => {
+    const status = props.transaction.status;
+    const isCreator = props.transaction.createdBy && props.transaction.createdBy === props.transaction.currentUserId;
+
+    // Don't show action needed for completed, canceled, expired, refunded, or disputed transactions
+    if (['successful', 'canceled', 'expired', 'refunded', 'dispute', 'closed', 'rejected'].includes(status)) {
+        return false;
+    }
+
+    if (isServiceTransaction.value) {
+        // Service transaction actions
+        switch (status) {
+            case 'waiting_payment':
+                // Buyer/client needs to pay
+                return isBuyer.value;
+            case 'in_progress':
+                // Service provider needs to complete service
+                return isServiceProvider.value;
+            case 'service_completed':
+                // Client needs to confirm delivery
+                return isClient.value;
+            case 'waiting_confirmation':
+                // The other party (not creator) needs to confirm
+                return !isCreator;
+            default:
+                return false;
+        }
+    } else {
+        // Product transaction actions
+        switch (status) {
+            case 'waiting_payment':
+                // Buyer needs to pay
+                return isBuyer.value;
+            case 'waiting_shipping':
+            case 'payment_confirmed':
+                // Seller needs to ship
+                return isSeller.value;
+            case 'shipped':
+            case 'waiting_delivery_confirmation':
+                // Buyer needs to confirm delivery
+                return isBuyer.value;
+            case 'waiting_confirmation':
+                // The other party (not creator) needs to confirm
+                return !isCreator;
+            default:
+                return false;
+        }
+    }
+});
 </script>
 
 <template>
@@ -856,6 +907,11 @@ const getStatusTranslationKey = (status) => {
                         <span class="font-semibold">
                             {{ $t(`transaction.status.${getStatusTranslationKey(transaction.status)}`) }}
                         </span>
+                        <!-- Blinking red dot for user action needed -->
+                        <div
+                            v-if="needsUserAction"
+                            class="w-2 h-2 bg-ex-error dark:bg-dark-ex-error rounded-full animate-blink"
+                        ></div>
                     </div>
                     <button @click.stop.prevent="toggleExpand"
                         class="text-ex-black1 dark:text-dark-ex-black3 transform transition-transform duration-200"
@@ -1029,3 +1085,18 @@ const getStatusTranslationKey = (status) => {
         </BaseModal>
     </div>
 </template>
+
+<style scoped>
+@keyframes blink {
+    0%, 50% {
+        opacity: 1;
+    }
+    51%, 100% {
+        opacity: 0;
+    }
+}
+
+.animate-blink {
+    animation: blink 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+</style>
