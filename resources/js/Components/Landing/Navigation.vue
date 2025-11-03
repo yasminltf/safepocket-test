@@ -121,7 +121,7 @@ const flagMap = {
 
         <!-- Right Side Links -->
         <div class="hidden lg:flex items-center gap-4">
-            <a @click.prevent="emit('jumpToSection', 4)" href="#" class="navigation-item text-white hover:text-ex-success transition-colors">
+            <a @click.prevent="emit('jumpToSection', 4)" href="#faq" class="navigation-item text-white hover:text-ex-success transition-colors">
                 <div class="flex items-center gap-2">
                     <div class="w-6 h-6 flex items-center justify-center">
                         <Icon name="message-question" size="xl" />
@@ -129,7 +129,7 @@ const flagMap = {
                     <span>{{ lang.landing.navigation.faq }}</span>
                 </div>
             </a>
-            <a @click.prevent="emit('jumpToSection', 5)" href="#" class="navigation-item text-white hover:text-ex-success transition-colors">
+            <a @click.prevent="emit('jumpToSection', 5)" href="#contactUs" class="navigation-item text-white hover:text-ex-success transition-colors">
                 <div class="flex items-center gap-2">
                     <div class="w-6 h-6 flex items-center justify-center">
                         <Icon name="Call-3" size="xl" />
