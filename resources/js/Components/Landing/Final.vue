@@ -1,7 +1,6 @@
 <script setup>
 
-import {inject, onMounted, ref} from "vue";
-import TextInput from "@/Components/TextInput.vue";
+import {inject, ref, computed} from "vue";
 import Icon from "@/Components/Icon.vue";
 import { useForm } from '@inertiajs/vue3'
 
@@ -32,6 +31,7 @@ const sendButtonText = ref('Send');
 const successMessage = ref('');
 
 const shouldDisable = ref(false);
+const emailError = ref(null);
 
 const form = useForm(
     {
@@ -40,8 +40,53 @@ const form = useForm(
     }
 );
 
+const validateEmail = (email) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(email)) {
+        return lang.landing.contact.validationEmailInvalid || 'Please enter a valid email address.';
+    }
+
+    const parts = email.split('@');
+    if (parts.length === 2) {
+        const domain = parts[1];
+        if (domain.length > 10) {
+            return lang.landing.contact.validationDomainTooLong || 'Email domain is too long.';
+        }
+    }
+
+    return null;
+};
+
+const isFormInvalid = computed(() => {
+    if (shouldDisable.value) {
+        return true;
+    }
+
+    if (!form.message) {
+        return true;
+    }
+
+    if (!form.email) {
+        emailError.value = null;
+        return true;
+    }
+
+    const validationResult = validateEmail(form.email);
+    emailError.value = validationResult;
+
+    return validationResult !== null;
+});
+
 const submitContactUs = async () => {
+
+    if (isFormInvalid.value) {
+
+        return;
+    }
+
     sendButtonText.value = 'Sending...';
+    shouldDisable.value = true;
 
     try {
         await form.post('/contactus-message/send', {
@@ -49,14 +94,14 @@ const submitContactUs = async () => {
                 sendButtonText.value = 'Message sent successfully!';
                 shouldDisable.value = false;
                 form.reset();
+                emailError.value = null;
             },
             onError: () => {
                 sendButtonText.value = 'Error 500!';
                 shouldDisable.value = true;
             },
         });
-    } catch (error)
-    {
+    } catch (error) {
         sendButtonText.value = 'Error 500!';
         shouldDisable.value = true;
     }
@@ -187,14 +232,16 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 v-model="form.email"
                                 :placeholder="lang.landing.contact.formEmailPlaceholder"
                                 class="w-full bg-[#F8F8F8] rounded-2xl px-6 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60"
-                            />
+                                @input="emailError = null" />
+                            <p v-if="emailError" class="text-red-500 text-sm mt-1 -mb-2 px-6">{{ emailError }}</p>
+
                             <textarea
                                 :placeholder="lang.landing.contact.formMessagePlaceholder"
                                 v-model="form.message"
                                 rows="6"
                                 class="w-full bg-[#F8F8F8] rounded-2xl px-6 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60 resize-none"
                             ></textarea>
-                            <button :disabled="shouldDisable" type="submit" class="w-full bg-[#22D15E] text-white rounded-2xl py-4 font-semibold hover:bg-[#1bb850] transition-colors">
+                            <button :disabled="isFormInvalid" type="submit" class="w-full bg-[#22D15E] text-white rounded-2xl py-4 font-semibold hover:bg-[#1bb850] transition-colors">
                                 {{ sendButtonText }}
                             </button>
                         </form>
@@ -358,10 +405,11 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             </div>
             <form @submit.prevent="submitContactUs" class="flex w-full flex-col gap-[25px]">
                 <span class="w-full border border-solid border-[#E6E7EA] rounded-3xl px-6 py-4">
-                    <input :placeholder="lang.landing.footer.newsletterPlaceholder"
-                           v-model="form.email"
-                           class="w-full focus-visible:border-none focus:border-none text-[#949494] border-none grow font-medium text-[14px]" />
+                    <input :placeholder="lang.landing.contact.formEmailPlaceholder" v-model="form.email"
+                           class="w-full focus-visible:border-none focus:border-none text-[#949494] border-none grow font-medium text-[14px]"
+                           @input="emailError = null" />
                 </span>
+                <p v-if="emailError" class="text-red-500 text-sm mt-1 -mb-2 px-6">{{ emailError }}</p>
                 <span class="w-full border border-solid border-[#E6E7EA] rounded-3xl px-6 py-4">
                     <textarea
                         :placeholder="lang.landing.contact.formMessagePlaceholder"
@@ -370,9 +418,9 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         class="w-full border-none rounded-3xl text-[#949494] grow font-medium text-[14px] placeholder-[#1E1E1E]/60 resize-none"
                     ></textarea>
                 </span>
-                <button :disabled="shouldDisable" class="w-full text-center h-[55px] flex justify-center items-center rounded-[10px] bg-[#22D15E] text-white text-[14px] font-bold" type="submit">
-                    {{ sendButtonText }}
-                </button>
+                            <button :disabled="isFormInvalid" class="w-full text-center h-[55px] flex justify-center items-center rounded-[10px] bg-[#22D15E] text-white text-[14px] font-bold" type="submit">
+                                {{ sendButtonText }}
+                            </button>
             </form>
         </div>
         <div class="py-[30px] px-5 flex flex-col gap-[30px] w-full">
