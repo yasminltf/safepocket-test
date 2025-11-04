@@ -406,6 +406,7 @@ const createTransaction = async () => {
             requestData.append('parties', JSON.stringify(partiesData.value));
             requestData.append('delivery', JSON.stringify({
                 ...deliveryData.value,
+                buyerCountry: deliveryData.value.buyerCountry, // Ensure buyerCountry is explicitly included
                 files: [] // Remove files from delivery data as they'll be sent separately
             }));
             requestData.append('service', JSON.stringify({
@@ -1683,7 +1684,7 @@ watch(() => serviceData.value.description, (newValue) => {
 
     <ShippingPopup
         :show="showShippingPopup"
-        :initial-data="deliveryData.shipping"
+        :initial-data="{ ...deliveryData.shipping, buyerCountry: deliveryData.buyerCountry }"
         :role="partiesData.role"
         :countries="props.countries"
         :parties-data="partiesData"

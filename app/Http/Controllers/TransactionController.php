@@ -252,11 +252,8 @@ class TransactionController extends Controller
                 $shippingProvider = \App\Models\ShippingCompany::find($validated['delivery']['shipping']['provider']['id']);
                 $hasParcelMachine = !empty($validated['delivery']['parcelMachine']['id']);
 
-                // Address is required if:
-                // 1. Shipping company requires address AND no parcel machine is selected
-                // 2. OR it's a private transaction/public transaction created by buyer AND no parcel machine
-                $addressRequired = ($shippingProvider && $shippingProvider->requires_address && !$hasParcelMachine) ||
-                    ((!$validated['parties']['isPublic'] || $validated['parties']['role'] === 'buyer') && !$hasParcelMachine);
+                // Address is required only if shipping company requires address AND no parcel machine is selected
+                $addressRequired = ($shippingProvider && $shippingProvider->requires_address && !$hasParcelMachine);
 
                 if ($addressRequired && empty($validated['delivery']['address'])) {
                     if ($request->expectsJson()) {
@@ -878,6 +875,7 @@ class TransactionController extends Controller
             'shippingCompany',
             'shippingPackageSize',
             'deliveryDetails.shippingCompany',
+            'buyerCountry',
         ])->where('reference_code', $referenceCode)->firstOrFail();
 
         // Check if user is part of this transaction
@@ -903,6 +901,17 @@ class TransactionController extends Controller
             'verified' => $user->verified,
         ];
 
+        // Resolve buyer country id for replication
+        $buyerCountryId = $transaction->buyer_country_id;
+        if (!$buyerCountryId && $transaction->deliveryDetails && $transaction->deliveryDetails->country) {
+            $matchedCountry = \App\Models\Country::where('name', $transaction->deliveryDetails->country)
+                ->where('is_active', true)
+                ->first();
+            if ($matchedCountry) {
+                $buyerCountryId = $matchedCountry->id;
+            }
+        }
+
         // Prepare form data based on the original transaction
         $formData = [
             'name' => $transaction->product->title,
@@ -921,6 +930,7 @@ class TransactionController extends Controller
             'timeToPost' => $transaction->shipping_time ? $this->formatTimeFromHours($transaction->shipping_time) : '2h',
             'timeToConfirm' => $transaction->offer_deadline ? $this->formatTimeFromHours($transaction->offer_deadline) : null,
             'paymentDeadline' => $transaction->payment_deadline ? $transaction->payment_deadline->format('Y-m-d H:i:s') : null,
+            'buyerCountry' => $buyerCountryId ?? null,
         ];
 
         // Add other party info if it's not a public transaction
