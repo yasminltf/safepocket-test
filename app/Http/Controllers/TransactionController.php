@@ -2341,13 +2341,27 @@ class TransactionController extends Controller
 
             // Confirm the transaction for the current user
             Log::info('Starting confirmation process - Buyer ID: ' . $transaction->buyer_id . ', Seller ID: ' . $transaction->seller_id . ', Current user: ' . $user->id);
+            Log::info('Transaction type: ' . $transaction->type . ', Transaction type: ' . $transaction->transaction_type);
+            Log::info('Has delivery_address in request: ' . ($request->has('delivery_address') ? 'yes' : 'no'));
 
-            // Handle delivery address for public transactions (product transactions only)
-            if ($transaction->type === 'public' && $transaction->transaction_type === 'product' && $request->has('delivery_address')) {
+            // Handle delivery address for product transactions (both public and private)
+            // Only process if buyer is confirming and has provided an address
+            if ($transaction->transaction_type === 'product' 
+                && $transaction->buyer_id === $user->id 
+                && $request->has('delivery_address')) {
+                
                 $deliveryAddress = $request->input('delivery_address');
+                Log::info('Processing delivery address', ['address' => $deliveryAddress]);
 
                 // Update delivery address in the transaction
                 if (is_array($deliveryAddress)) {
+                    // Resolve country name from ID if country is numeric
+                    $countryName = $deliveryAddress['country'] ?? '';
+                    if (is_numeric($countryName)) {
+                        $country = \App\Models\Country::find($countryName);
+                        $countryName = $country ? $country->name : '';
+                    }
+
                     // Format the address data
                     $addressData = [
                         'recipient_name' => $deliveryAddress['recipient'] ?? $user->name,
@@ -2357,11 +2371,13 @@ class TransactionController extends Controller
                         'city' => $deliveryAddress['city'] ?? '',
                         'state' => $deliveryAddress['state'] ?? '',
                         'zip_code' => $deliveryAddress['zip'] ?? '',
-                        'country' => $deliveryAddress['country'] ?? '',
+                        'country' => $countryName,
                         'shipping_company_id' => $transaction->shipping_company_id,
-                        'shipping_cost_on' => $transaction->shipping_cost_on,
-                        'shipping_time_hours' => $transaction->shipping_time,
+                        'shipping_cost_on' => $transaction->shipping_cost_on ?? 'buyer',
+                        'shipping_time_hours' => $transaction->shipping_time ?? null,
                     ];
+
+                    Log::info('Formatted address data', ['addressData' => $addressData]);
 
                     // Update or create delivery details
                     $deliveryDetails = $transaction->deliveryDetails ?? new \App\Models\TransactionDeliveryDetails;
@@ -2369,18 +2385,31 @@ class TransactionController extends Controller
                     $deliveryDetails->fill($addressData);
                     $deliveryDetails->save();
 
+                    Log::info('Saved delivery details', ['delivery_details_id' => $deliveryDetails->id]);
+
                     // Update the transaction's delivery_address field
                     $formattedAddress = implode(', ', array_filter([
                         $deliveryAddress['street_line'] ?? '',
                         $deliveryAddress['city'] ?? '',
                         $deliveryAddress['state'] ?? '',
                         $deliveryAddress['zip'] ?? '',
-                        $deliveryAddress['country'] ?? '',
+                        $countryName,
                     ]));
                     $transaction->delivery_address = $formattedAddress;
 
-                    Log::info('Updated delivery address for public transaction', ['address' => $formattedAddress]);
+                    Log::info('Updated delivery address for transaction', [
+                        'transaction_id' => $transaction->id,
+                        'address' => $formattedAddress
+                    ]);
+                } else {
+                    Log::warning('Delivery address is not an array', ['type' => gettype($deliveryAddress)]);
                 }
+            } else {
+                Log::info('Skipping delivery address processing', [
+                    'is_product' => $transaction->transaction_type === 'product',
+                    'is_buyer' => $transaction->buyer_id === $user->id,
+                    'has_address' => $request->has('delivery_address')
+                ]);
             }
 
             if ($transaction->buyer_id === $user->id) {

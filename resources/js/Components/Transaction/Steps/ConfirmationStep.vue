@@ -183,9 +183,45 @@ const getUserFriendlyDeadline = () => {
     return confirmationCountdown.value;
 };
 
+// Check if buyer address is required for product transactions
+const isBuyerAddressRequired = computed(() => {
+    // Only check for product transactions (not services)
+    if (isServiceTransaction.value) {
+        return false;
+    }
+
+    // Check if shipping company requires address
+    const shippingCompany = props.transaction.shipping_company || props.transaction.delivery_details?.shipping_company;
+    const hasParcelMachine = !!(props.transaction.parcel_machine || props.transaction.delivery_details?.parcel_machine);
+    
+    // Address is required if shipping company requires it AND no parcel machine is selected
+    // Handle both boolean true and numeric 1 from database
+    return !!shippingCompany?.requires_address && !hasParcelMachine;
+});
+
 // Handle confirmation modal
 const openConfirmationModal = () => {
     showConfirmationModal.value = true;
+};
+
+// Handle buyer confirmation (for existing buyers)
+const confirmAsBuyer = () => {
+    // For product transactions, check if address is required
+    if (!isServiceTransaction.value && isBuyerAddressRequired.value) {
+        // Check if address already exists
+        const hasAddress = !!(props.transaction.delivery_details?.street_line || props.transaction.delivery_address);
+        
+        if (!hasAddress) {
+            // Show delivery address popup if address is required and not provided
+            showDeliveryAddressPopup.value = true;
+        } else {
+            // Address exists, proceed with confirmation
+            showConfirmationModal.value = true;
+        }
+    } else {
+        // No address required, proceed with confirmation
+        showConfirmationModal.value = true;
+    }
 };
 
 // Handle joining as buyer in public transaction
@@ -193,16 +229,7 @@ const joinAsBuyer = () => {
     // For joining as buyer in public PRODUCT transaction, check if address is required
     // For SERVICE transactions, no delivery address is needed
     if (props.transaction.type === 'public' && !props.transaction.buyer_id && !isServiceTransaction.value) {
-        // Check if shipping company requires address
-        // Address is not required if:
-        // 1. Shipping company doesn't require address (requires_address is false or undefined)
-        // 2. OR there's a parcel machine selected
-        const shippingCompany = props.transaction.shipping_company || props.transaction.delivery_details?.shipping_company;
-        const hasParcelMachine = !!(props.transaction.parcel_machine || props.transaction.delivery_details?.parcel_machine);
-        // Handle both boolean true and numeric 1 from database
-        const requiresAddress = !!shippingCompany?.requires_address && !hasParcelMachine;
-        
-        if (requiresAddress) {
+        if (isBuyerAddressRequired.value) {
             // Show delivery address popup if address is required
             showDeliveryAddressPopup.value = true;
         } else {
@@ -230,8 +257,12 @@ const handleDeliveryAddressSelect = async (data) => {
     showDeliveryAddressPopup.value = false;
 
     // For public PRODUCT transactions where user is joining as buyer (buyer_id is null), automatically confirm after selecting address
+    // For existing buyers confirming, also automatically confirm after selecting address
     // For SERVICE transactions, just show the confirmation modal
-    if (props.transaction.type === 'public' && !props.transaction.buyer_id && !isServiceTransaction.value) {
+    const isJoiningAsBuyer = props.transaction.type === 'public' && !props.transaction.buyer_id;
+    const isBuyerConfirming = props.transaction.buyer && currentUserId.value === props.transaction.buyer.id;
+    
+    if (!isServiceTransaction.value && (isJoiningAsBuyer || isBuyerConfirming)) {
         await handleConfirmTransaction();
     } else {
         // For other cases, show the confirmation modal
@@ -245,7 +276,18 @@ const handleConfirmTransaction = async () => {
 
         // If we have a selected delivery address, include it in the request
         if (selectedDeliveryAddress.value) {
-            requestData.delivery_address = selectedDeliveryAddress.value;
+            // Normalize address format to match backend expectations
+            const address = selectedDeliveryAddress.value;
+            requestData.delivery_address = {
+                title: address.title || '',
+                recipient: address.recipient || '',
+                phone: address.phone || '',
+                street_line: address.street_line || address.streetLine || '',
+                city: address.city || '',
+                state: address.state || '',
+                zip: address.zip || address.zipCode || address.zip_code || '',
+                country: address.country || address.country_id || '',
+            };
         }
 
         const response = await axios.post(route('transaction.confirm', props.transaction.reference_code), requestData);
@@ -437,7 +479,7 @@ const isServiceTransaction = computed(() => {
                 <!-- Buyer/Client Action Buttons -->
                 <div v-if="transaction.buyer && !shouldShowAsConfirmed(transaction.buyer.id) && shouldShowConfirmationButton() && currentUserId === transaction.buyer.id"
                      class="flex gap-2 ml-13 justify-center">
-                    <button @click="transaction.type === 'public' ? joinAsBuyer() : openConfirmationModal()"
+                    <button @click="confirmAsBuyer"
                             class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
                         {{ $t('common.confirmed') }}
                     </button>

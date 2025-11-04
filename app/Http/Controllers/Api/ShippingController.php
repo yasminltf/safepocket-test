@@ -119,4 +119,25 @@ class ShippingController extends Controller
             'package_sizes' => $packageSizes
         ]);
     }
+
+    /**
+     * Get active countries for dropdowns
+     */
+    public function getActiveCountries()
+    {
+        $countries = Country::active()
+            ->orderBy('name')
+            ->get()
+            ->map(function ($country) {
+                return [
+                    'value' => $country->id,
+                    'label' => $country->name,
+                    'flag_path' => $country->flag_path,
+                ];
+            });
+
+        return response()->json([
+            'countries' => $countries
+        ]);
+    }
 }

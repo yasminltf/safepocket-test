@@ -29,6 +29,7 @@ const activeTab = ref('saved');
 const selectedAddress = ref(null);
 const addresses = ref([]);
 const isLoading = ref(false);
+const countries = ref([]);
 
 // Form data for new address
 const form = ref({
@@ -46,12 +47,44 @@ const form = ref({
 watch(() => props.show, (newValue) => {
     if (newValue) {
         fetchAddresses();
+        fetchCountries();
         resetForm();
         selectedAddress.value = null;
         // Set default tab based on role - sellers always see address list, buyers see saved addresses
         activeTab.value = 'saved';
     }
 });
+
+// Fetch active countries from API
+const fetchCountries = async () => {
+    // Always fetch from API to ensure we have the latest data
+    // Only use props.countries as a fallback if API fails
+    try {
+        const response = await axios.get('/api/shipping/countries/active');
+        if (response.data && response.data.countries && Array.isArray(response.data.countries)) {
+            countries.value = response.data.countries;
+            console.log('Fetched countries:', countries.value.length);
+        } else {
+            console.warn('Countries API returned unexpected format:', response.data);
+            // Fallback to props if available
+            if (props.countries && Array.isArray(props.countries) && props.countries.length > 0) {
+                countries.value = props.countries;
+            } else {
+                countries.value = [];
+            }
+        }
+    } catch (error) {
+        console.error('Error fetching countries:', error);
+        console.error('Error details:', error.response?.data || error.message);
+        // Fallback to props if available
+        if (props.countries && Array.isArray(props.countries) && props.countries.length > 0) {
+            countries.value = props.countries;
+            console.log('Using props.countries as fallback:', countries.value.length);
+        } else {
+            countries.value = [];
+        }
+    }
+};
 
 const fetchAddresses = async () => {
     if (!props.buyerId) return;
@@ -100,10 +133,19 @@ const handleNewAddressSubmit = async () => {
         
         const response = await axios.post('/profile/address', addressData);
         
-        // Add the new address to the list
+        // Add the new address to the list - transform to match expected format
         const newAddress = {
-            ...form.value,
             id: response.data.address?.id || Date.now(), // fallback ID
+            title: form.value.title,
+            recipient: form.value.recipient,
+            phone: form.value.phone,
+            street_line: form.value.street_line,
+            city: form.value.city,
+            state: form.value.state,
+            zip: form.value.zipCode, // Transform zipCode to zip
+            zipCode: form.value.zipCode, // Keep both for compatibility
+            country: form.value.country, // Country ID
+            country_id: form.value.country, // Also include country_id for compatibility
             status: 'waiting'
         };
         
@@ -128,13 +170,30 @@ const save = () => {
         emit('save', { address: props.parcelMachine });
         emit('close');
     } else if (selectedAddress.value) {
-        emit('save', { address: selectedAddress.value });
+        // Transform address to match backend format
+        const address = {
+            ...selectedAddress.value,
+            // Ensure zip field exists (use zip if available, otherwise zipCode)
+            zip: selectedAddress.value.zip || selectedAddress.value.zipCode || '',
+            // Ensure country is set (use country if available, otherwise country_id)
+            country: selectedAddress.value.country || selectedAddress.value.country_id || '',
+        };
+        emit('save', { address });
         emit('close');
     }
 };
 
+// Watch for countries prop changes (fallback)
+watch(() => props.countries, (newCountries) => {
+    if (newCountries && Array.isArray(newCountries) && newCountries.length > 0 && countries.value.length === 0) {
+        countries.value = newCountries;
+    }
+}, { immediate: true });
+
 // Initialize on mount
 onMounted(() => {
+    // Always fetch countries on mount
+    fetchCountries();
     if (props.show) {
         fetchAddresses();
     }

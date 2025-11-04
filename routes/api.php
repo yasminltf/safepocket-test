@@ -31,6 +31,7 @@ Route::middleware(['web', 'auth', 'suspended'])->group(function () {
     // Shipping routes
     Route::prefix('shipping')->group(function () {
         Route::get('/countries', [ShippingController::class, 'getCountriesWithShippingCompanies'])->name('api.shipping.countries');
+        Route::get('/countries/active', [ShippingController::class, 'getActiveCountries'])->name('api.shipping.countries.active');
         Route::get('/companies-by-country', [ShippingController::class, 'getShippingCompaniesByCountry'])->name('api.shipping.companies-by-country');
         Route::get('/parcel-machines', [ShippingController::class, 'getParcelMachines'])->name('api.shipping.parcel-machines');
         Route::get('/package-sizes', [ShippingController::class, 'getPackageSizes'])->name('api.shipping.package-sizes');
