@@ -75,9 +75,9 @@ const canProceedToNext = computed(() => {
             result = selectedProvider.value && (packageSizes.value.length === 0 || selectedPackageSize.value);
             break;
         case 3:
-            // If provider requires address, user must select address
+            // If provider requires address, user must select address (unless seller is creating transaction)
             if (selectedProvider.value?.requires_address) {
-                result = selectedAddress.value;
+                result = selectedAddress.value || props.role === 'seller';
             } else {
                 // If provider doesn't require address, user must select parcel machine
                 result = selectedParcelMachine.value;
@@ -468,6 +468,18 @@ onMounted(() => {
                         </div>
                         <Icon name="Plus-Square" size="lg" class="text-ex-success dark:text-dark-ex-success" />
                     </button>
+
+                    <!-- Info banner for seller when address is required but not selected -->
+                    <div v-if="!selectedAddress && props.role === 'seller'" class="bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-3 border border-ex-gray3 dark:border-dark-ex-gray2 mt-3">
+                        <div class="flex items-center gap-2">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5">
+                                <Icon name="info-circle" size="sm" />
+                            </div>
+                            <p class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">
+                                {{ t('transaction.shippingPopup.addressWillBeCollectedAtConfirmation') }}
+                            </p>
+                        </div>
+                    </div>
                 </div>
 
                 <div v-else>

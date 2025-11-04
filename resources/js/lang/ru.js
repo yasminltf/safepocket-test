@@ -1417,7 +1417,8 @@ export default {
             days: "Дни",
             weeks: "Недели",
             previous: "Назад",
-            next: "Далее"
+            next: "Далее",
+            addressWillBeCollectedAtConfirmation: "Адрес покупателя будет собран, когда он подтвердит транзакцию."
         },
         parcelMachinePopup: {
             title: "Выберите постамат",

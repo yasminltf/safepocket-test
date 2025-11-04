@@ -1417,7 +1417,8 @@ export default {
             days: "Dienas",
             weeks: "Nedēļas",
             previous: "Iepriekšējais",
-            next: "Nākamais"
+            next: "Nākamais",
+            addressWillBeCollectedAtConfirmation: "Pircēja adrese tiks apkopoti, kad viņi apstiprinās darījumu."
         },
         parcelMachinePopup: {
             title: "Izvēlieties pakomātu",

@@ -1421,7 +1421,8 @@ export default {
             days: "Days",
             weeks: "Weeks",
             previous: "Previous",
-            next: "Next"
+            next: "Next",
+            addressWillBeCollectedAtConfirmation: "The buyer's address will be collected when they confirm the transaction."
         },
         parcelMachinePopup: {
             title: "Select Parcel Machine",

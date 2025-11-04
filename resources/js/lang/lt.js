@@ -1417,7 +1417,8 @@ export default {
             days: "Dienos",
             weeks: "Savaitės",
             previous: "Ankstesnis",
-            next: "Kitas"
+            next: "Kitas",
+            addressWillBeCollectedAtConfirmation: "Pirkėjo adresas bus surinktas, kai jis patvirtins sandorį."
         },
         parcelMachinePopup: {
             title: "Pasirinkti paštomatą",

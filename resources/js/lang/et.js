@@ -1418,7 +1418,8 @@ export default {
             "days": "Päeva",
             "weeks": "Nädalat",
             "previous": "Eelmine",
-            "next": "Järgmine"
+            "next": "Järgmine",
+            "addressWillBeCollectedAtConfirmation": "Ostja aadress kogutakse, kui nad tehingu kinnitavad."
         },
         "parcelMachinePopup": {
             "title": "Vali Pakiautomaat",

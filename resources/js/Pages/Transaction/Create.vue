@@ -218,7 +218,8 @@ const validateDeliveryStep = () => {
     }
 
     // Check if address is required based on shipping provider
-    if (deliveryData.value.shipping.provider?.requires_address && !deliveryData.value.address) {
+    // Allow seller to proceed without address (will be collected at confirmation)
+    if (deliveryData.value.shipping.provider?.requires_address && !deliveryData.value.address && partiesData.value.role !== 'seller') {
         errors.address = true;
     }
 
@@ -297,8 +298,9 @@ const canProceed = computed(() => {
                                    (timeToJoinRequired ? deliveryData.value.timeToJoin : true);
 
             // Check if address is required based on shipping provider
+            // Allow seller to proceed without address (will be collected at confirmation)
             const addressRequired = deliveryData.value.shipping.provider?.requires_address;
-            const addressValid = !addressRequired || deliveryData.value.address;
+            const addressValid = !addressRequired || deliveryData.value.address || partiesData.value.role === 'seller';
 
             // Payment deadline is required for both buyer and seller
             return baseRequirements && addressValid && deliveryData.value.paymentDeadline;

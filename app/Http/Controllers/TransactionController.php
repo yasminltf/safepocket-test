@@ -253,9 +253,11 @@ class TransactionController extends Controller
                 $hasParcelMachine = !empty($validated['delivery']['parcelMachine']['id']);
 
                 // Address is required only if shipping company requires address AND no parcel machine is selected
+                // Allow seller to proceed without address (will be collected when buyer confirms transaction)
                 $addressRequired = ($shippingProvider && $shippingProvider->requires_address && !$hasParcelMachine);
+                $isSellerCreating = $validated['parties']['role'] === 'seller';
 
-                if ($addressRequired && empty($validated['delivery']['address'])) {
+                if ($addressRequired && empty($validated['delivery']['address']) && !$isSellerCreating) {
                     if ($request->expectsJson()) {
                         return $this->jsonMessage(Auth::user(), 'deliveryAddressRequired', [], 422, false);
                     }
