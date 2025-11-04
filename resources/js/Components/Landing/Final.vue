@@ -44,14 +44,14 @@ const validateEmail = (email) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(email)) {
-        return lang.landing.contact.validationEmailInvalid || 'Please enter a valid email address.';
+        return lang.value.landing.contact.validationEmailInvalid || 'Please enter a valid email address.';
     }
 
     const parts = email.split('@');
     if (parts.length === 2) {
         const domain = parts[1];
         if (domain.length > 10) {
-            return lang.landing.contact.validationDomainTooLong || 'Email domain is too long.';
+            return lang.value.landing.contact.validationDomainTooLong || 'Email domain is too long.';
         }
     }
 

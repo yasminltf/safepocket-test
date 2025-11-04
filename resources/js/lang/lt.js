@@ -1881,7 +1881,9 @@ export default {
             formMessagePlaceholder: "Žinutės tekstas*",
             sendButton: "SIŲSTI",
             contactTitle: "Susisiekite su mumis",
-            contactDescription: "Galite naudoti šiuos būdus susisiekti su mumis. Pasidalinkite savo komentarais ir pasiūlymais su mumis"
+            contactDescription: "Galite naudoti šiuos būdus susisiekti su mumis. Pasidalinkite savo komentarais ir pasiūlymais su mumis",
+            validationEmailInvalid: "Įveskite galiojantį el. pašto adresą.",
+            validationDomainTooLong: "El. pašto domenas yra per ilgas."
         },
         footer: {
             safe: "SAUGI",

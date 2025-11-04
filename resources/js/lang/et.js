@@ -1882,7 +1882,9 @@ export default {
             "formMessagePlaceholder": "Tekstisõnum*",
             "sendButton": "SAADA",
             "contactTitle": "Võta meiega ühendust",
-            "contactDescription": "Meiega ühenduse võtmiseks saate kasutada järgmisi meetodeid. Jagage meiega oma kommentaare ja ettepanekuid"
+            "contactDescription": "Meiega ühenduse võtmiseks saate kasutada järgmisi meetodeid. Jagage meiega oma kommentaare ja ettepanekuid",
+            "validationEmailInvalid": "Sisestage kehtiv e-posti aadress.",
+            "validationDomainTooLong": "E-posti domeen on liiga pikk."
         },
         "footer": {
             "safe": "SAFE",

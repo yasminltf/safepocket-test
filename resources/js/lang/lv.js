@@ -1881,7 +1881,9 @@ export default {
             formMessagePlaceholder: "Teksta ziņa*",
             sendButton: "SŪTĪT",
             contactTitle: "Sazinieties ar mums",
-            contactDescription: "Jūs varat izmantot šādas metodes, lai sazinātos ar mums. Dalieties ar mums savos komentāros un ieteikumos"
+            contactDescription: "Jūs varat izmantot šādas metodes, lai sazinātos ar mums. Dalieties ar mums savos komentāros un ieteikumos",
+            validationEmailInvalid: "Lūdzu, ievadiet derīgu e-pasta adresi.",
+            validationDomainTooLong: "E-pasta domēns ir pārāk garš."
         },
         footer: {
             safe: "DROŠI",

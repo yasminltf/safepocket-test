@@ -1887,7 +1887,9 @@ export default {
             formMessagePlaceholder: "Text Message*",
             sendButton: "SEND",
             contactTitle: "Contact us",
-            contactDescription: "You can use the following methods to contact us. Share your comments and suggestions with us"
+            contactDescription: "You can use the following methods to contact us. Share your comments and suggestions with us",
+            validationEmailInvalid: "Please enter a valid email address.",
+            validationDomainTooLong: "Email domain is too long."
         },
         footer: {
             safe: "SAFE",
