@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Traits\NotificationService;
 use Livewire\Component;
 use App\Models\Dispute;
 use App\Models\Transaction;
@@ -23,6 +24,8 @@ use Livewire\Attributes\Validate;
 
 class DisputeChatManager extends Component
 {
+    use NotificationService;
+
     public Dispute $dispute;
     public Transaction $transaction;
     public $messages = [];
@@ -110,10 +113,10 @@ class DisputeChatManager extends Component
                 // Parse files from metadata if this is a file message
                 if ($message->type === 'files' && $message->metadata) {
                     try {
-                        $files = is_string($message->metadata) 
-                            ? json_decode($message->metadata, true) 
+                        $files = is_string($message->metadata)
+                            ? json_decode($message->metadata, true)
                             : $message->metadata;
-                        
+
                         if (is_array($files)) {
                             $messageData['files'] = $files;
                         }
@@ -483,8 +486,8 @@ class DisputeChatManager extends Component
             Notification::create([
                 'user_id' => $user->id,
                 'type' => 'dispute_admin_message',
-                'title' => __('notifications.disputeAdminMessage.title'),
-                'message' => __('notifications.disputeAdminMessage.message', [
+                'title' => $this->getNotificationTranslation($user, 'disputeAdminMessage.title'),
+                'message' => $this->getNotificationTranslation($user,'disputeAdminMessage.message', [
                     'adminName' => $admin->name(),
                     'disputeId' => $this->dispute->id
                 ]),
@@ -547,8 +550,8 @@ class DisputeChatManager extends Component
             Notification::create([
                 'user_id' => $user->id,
                 'type' => 'dispute_admin_joined',
-                'title' => __('notifications.disputeAdminJoined.title'),
-                'message' => __('notifications.disputeAdminJoined.message', [
+                'title' => $this->getNotificationTranslation($user,'disputeAdminJoined.title'),
+                'message' => $this->getNotificationTranslation($user,'disputeAdminJoined.message', [
                     'disputeId' => $this->dispute->id
                 ]),
                 'data' => [
@@ -579,8 +582,8 @@ class DisputeChatManager extends Component
             Notification::create([
                 'user_id' => $user->id,
                 'type' => 'dispute_closed_by_admin',
-                'title' => __('notifications.disputeClosedByAdmin.title'),
-                'message' => __('notifications.disputeClosedByAdmin.message', [
+                'title' => $this->getNotificationTranslation($user, 'disputeClosedByAdmin.title'),
+                'message' => $this->getNotificationTranslation($user, 'disputeClosedByAdmin.message', [
                     'disputeId' => $this->dispute->id,
                     'adminName' => $admin->name()
                 ]),
@@ -628,8 +631,8 @@ class DisputeChatManager extends Component
         Notification::create([
             'user_id' => $buyer->id,
             'type' => 'refund_processed',
-            'title' => __('notifications.refundProcessed.title'),
-            'message' => __('notifications.refundProcessed.message', [
+            'title' => $this->getNotificationTranslation($buyer, 'refundProcessed.title'),
+            'message' => $this->getNotificationTranslation($buyer, 'refundProcessed.message', [
                 'refundAmount' => number_format($refundAmount, 2),
                 'referenceCode' => $this->transaction->reference_code
             ]),
@@ -672,7 +675,7 @@ class DisputeChatManager extends Component
         Notification::create([
             'user_id' => $seller->id,
             'type' => 'transaction_completed_by_admin',
-            'message' => __('notifications.transactionCompletedByAdmin.message', [
+            'message' => $this->getNotificationTranslation($seller, 'transactionCompletedByAdmin.message', [
                 'referenceCode' => $this->transaction->reference_code,
                 'payoutAmount' => number_format($sellerAmount, 2)
             ]),
