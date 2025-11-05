@@ -814,6 +814,11 @@ export default {
             title: "Patvirtinimas vykdomas",
             description: "Jūsų patvirtinimas apdorojamas. Tai paprastai trunka 24-48 valandas. Mes jus informuosime, kai jis bus baigtas."
         },
+        mobileRecommendation: {
+            title: "Geresnė patirtis mobiliajame",
+            message: "Norint gauti geriausią patvirtinimo patirtį, rekomenduojame naudoti mobiliųjį įrenginį. Mobilieji įrenginiai užtikrina geresnę kameros kokybę ir palengvina aiškių dokumentų nuotraukų fiksavimą.",
+            okay: "Gerai"
+        },
         personalInfoRequired: "Reikalinga asmeninė informacija",
         companyInfoRequired: "Reikalinga įmonės informacija",
         emailFixRequired: "Trūksta el. pašto!",

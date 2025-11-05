@@ -817,6 +817,11 @@ export default {
             title: "Verification in Progress",
             description: "Your verification is being processed. This usually takes 24-48 hours. We will notify you once it's complete."
         },
+        mobileRecommendation: {
+            title: "Better Experience on Mobile",
+            message: "For the best verification experience, we recommend using a mobile device. Mobile devices provide better camera quality and make it easier to capture clear photos of your documents.",
+            okay: "Okay"
+        },
         personalInfoRequired: "Personal Information Required",
         companyInfoRequired: "Company Information Required",
         emailFixRequired: "Email is missing!",

@@ -5,6 +5,7 @@ import ProfileLayout from '@/Layouts/ProfileLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import WaitingConfirmation from './Components/WaitingConfirmation.vue';
 import PersonalInfoRequiredModal from '@/Components/Modals/PersonalInfoRequiredModal.vue';
+import BaseModal from '@/Components/Modals/BaseModal.vue';
 import Lottie from '@/Components/LottieAnimation.vue';
 import { router } from '@inertiajs/vue3';
 import { useI18n } from 'vue-i18n';
@@ -42,6 +43,7 @@ const showWaitingConfirmation = ref(false);
 const showIntro = ref(true); // Always show intro animation
 const showPersonalInfoModal = ref(false);
 const personalInfoCheckLoading = ref(true);
+const showMobileRecommendation = ref(false);
 
 // All available verification methods
 const allVerificationMethods = [
@@ -103,6 +105,12 @@ const checkPersonalInfoCompletion = async () => {
 onMounted(async () => {
     // Check personal information completion first
     await checkPersonalInfoCompletion();
+
+    // Check if mobile recommendation has been dismissed
+    const hasDismissedMobileRecommendation = localStorage.getItem('verification-mobile-recommendation-dismissed') === 'true';
+    if (!hasDismissedMobileRecommendation && !showPersonalInfoModal.value) {
+        showMobileRecommendation.value = true;
+    }
 
     // Update verification statuses from user data if available
     if (props.verificationMethods) {
@@ -181,6 +189,12 @@ const userLevelText = computed(() => {
     }
     return t('profile.starter'); // Default for personal accounts
 });
+
+// Handle mobile recommendation dismissal
+const dismissMobileRecommendation = () => {
+    showMobileRecommendation.value = false;
+    localStorage.setItem('verification-mobile-recommendation-dismissed', 'true');
+};
 </script>
 
 <template>
@@ -285,6 +299,39 @@ const userLevelText = computed(() => {
                 v-model:show="showPersonalInfoModal"
                 :user-type="userType"
             />
+
+            <!-- Mobile Recommendation Modal -->
+            <BaseModal
+                v-if="showMobileRecommendation"
+                :show="showMobileRecommendation"
+                :title="t('verification.mobileRecommendation.title')"
+                @close="dismissMobileRecommendation"
+                @update:show="showMobileRecommendation = $event"
+            >
+                <div class="space-y-6">
+                    <!-- Icon -->
+                    <div class="flex justify-center">
+                        <div class="w-12 h-12 rounded-full bg-ex-info/10 dark:bg-dark-ex-info/10 flex items-center justify-center">
+                            <div class="text-ex-info dark:text-dark-ex-info">
+                                <Icon name="mobile-2" size="2xl" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Message -->
+                    <p class="text-center text-ex-black1 dark:text-dark-ex-black1 text-base">
+                        {{ t('verification.mobileRecommendation.message') }}
+                    </p>
+
+                    <!-- Okay Button -->
+                    <button
+                        @click="dismissMobileRecommendation"
+                        class="w-full bg-ex-success text-white rounded-xl py-4 font-semibold hover:bg-[#1ea34d] dark:hover:bg-[#1ea34d] transition-colors"
+                    >
+                        {{ t('verification.mobileRecommendation.okay') }}
+                    </button>
+                </div>
+            </BaseModal>
         </div>
     </AppLayout>
 </template>

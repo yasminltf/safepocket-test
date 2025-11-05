@@ -815,6 +815,11 @@ export default {
             "title": "Kinnitamine pooleli",
             "description": "Teie kinnitust töödeldakse. See võtab tavaliselt 24-48 tundi. Teavitame teid, kui see on lõpule viidud."
         },
+        "mobileRecommendation": {
+            "title": "Parem kogemus mobiilil",
+            "message": "Parima kinnitamise kogemuse saamiseks soovitame kasutada mobiilseadet. Mobiilseadmed pakuvad paremat kaamera kvaliteeti ja muudavad dokumentide selgete fotode tegemise lihtsamaks.",
+            "okay": "Okei"
+        },
         "personalInfoRequired": "Isiklikud andmed on nõutavad",
         "companyInfoRequired": "Ettevõtte andmed on nõutavad",
         "emailFixRequired": "E-post puudub!",

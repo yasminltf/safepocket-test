@@ -814,6 +814,11 @@ export default {
             title: "Verifikācija procesā",
             description: "Jūsu verifikācija tiek apstrādāta. Tas parasti aizņem 24-48 stundas. Mēs jūs informēsim, kad tā būs pabeigta."
         },
+        mobileRecommendation: {
+            title: "Labāka pieredze mobilajā",
+            message: "Lai iegūtu labāko verifikācijas pieredzi, mēs iesakām izmantot mobilo ierīci. Mobilās ierīces nodrošina labāku kameras kvalitāti un atvieglo skaidru dokumentu fotogrāfiju uzņemšanu.",
+            okay: "Labi"
+        },
         personalInfoRequired: "Nepieciešama personiskā informācija",
         companyInfoRequired: "Nepieciešama uzņēmuma informācija",
         emailFixRequired: "Trūkst e-pasta!",
