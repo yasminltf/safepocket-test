@@ -7,8 +7,10 @@ use Inertia\Inertia;
 use App\Models\Transaction;
 use App\Models\Message;
 use App\Models\User;
+use App\Models\Dispute;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 use App\TransactionStatus;
 use App\Traits\NotificationService;
 use App\Traits\MessageHelper;
@@ -871,30 +873,83 @@ class ChatController extends Controller
         // Check if file exists - determine disk based on path
         $disk = $this->getDiskForPath($decodedPath);
         if (!Storage::disk($disk)->exists($decodedPath)) {
+            Log::warning('File not found in storage', [
+                'path' => $decodedPath,
+                'disk' => $disk,
+                'user_id' => $user->id
+            ]);
             abort(404, 'File not found');
         }
 
         // Check if user has access to this file
         $hasAccess = false;
+        $isAdmin = $user->is_admin ?? false;
+        
+        Log::debug('Checking file access', [
+            'path' => $decodedPath,
+            'user_id' => $user->id,
+            'is_admin' => $isAdmin,
+            'transaction_id' => $transactionId ?? null
+        ]);
 
         if ($transactionId) {
             // For new transaction-specific directories, check if user is part of that transaction
-            $transaction = Transaction::find($transactionId);
-            if ($transaction && ($transaction->buyer_id === $user->id || $transaction->seller_id === $user->id)) {
-                $hasAccess = true;
+            $transaction = Transaction::with('dispute')->find($transactionId);
+            if ($transaction) {
+                // Check if user is part of the transaction
+                if ($transaction->buyer_id === $user->id || $transaction->seller_id === $user->id) {
+                    $hasAccess = true;
+                }
+                
+                // Check if user is admin and transaction has a dispute
+                if (!$hasAccess && $isAdmin && $transaction->dispute) {
+                    // Admin can access dispute files
+                    $hasAccess = true;
+                }
+                
+                // Check if user is assigned admin to the dispute
+                if (!$hasAccess && $transaction->dispute && $transaction->dispute->assigned_admin_id === $user->id) {
+                    $hasAccess = true;
+                }
             }
         }
 
         // Fallback: check by message metadata for older files or additional verification
         if (!$hasAccess) {
-            $messages = Message::where('type', 'files')
-                ->whereHas('transaction', function($query) use ($user) {
-                    $query->where(function($q) use ($user) {
-                        $q->where('buyer_id', $user->id)
-                          ->orWhere('seller_id', $user->id);
+            // Check regular transaction messages and dispute messages
+            $messagesQuery = Message::where('type', 'files')
+                ->where(function($query) use ($user, $isAdmin) {
+                    // Check transaction messages
+                    $query->whereHas('transaction', function($q) use ($user) {
+                        $q->where(function($subQ) use ($user) {
+                            $subQ->where('buyer_id', $user->id)
+                                 ->orWhere('seller_id', $user->id);
+                        });
+                    })
+                    // Also check dispute messages
+                    ->orWhere(function($q) use ($user, $isAdmin) {
+                        $q->whereNotNull('dispute_id')
+                          ->where(function($subQ) use ($user, $isAdmin) {
+                              // User is part of transaction with dispute
+                              $subQ->whereHas('transaction', function($tQ) use ($user) {
+                                  $tQ->where(function($tSubQ) use ($user) {
+                                      $tSubQ->where('buyer_id', $user->id)
+                                            ->orWhere('seller_id', $user->id);
+                                  });
+                              });
+                              // Or user is admin (check admin messages)
+                              if ($isAdmin) {
+                                  $subQ->orWhere('is_admin_message', true);
+                              }
+                              // Or user is assigned admin to dispute
+                              $subQ->orWhereHas('dispute', function($dQ) use ($user) {
+                                  $dQ->where('assigned_admin_id', $user->id);
+                              });
+                          });
                     });
-                })
-                ->get();
+                });
+
+            $messages = $messagesQuery->get();
 
             foreach ($messages as $message) {
                 if ($message->metadata) {
@@ -916,38 +971,72 @@ class ChatController extends Controller
         }
 
         if (!$hasAccess) {
+            Log::warning('Access denied to file', [
+                'path' => $decodedPath,
+                'user_id' => $user->id,
+                'is_admin' => $isAdmin,
+                'transaction_id' => $transactionId ?? null
+            ]);
             abort(403, 'Access denied');
         }
+        
+        Log::debug('File access granted', [
+            'path' => $decodedPath,
+            'user_id' => $user->id
+        ]);
 
         // For S3 disks, we need to handle file serving differently
         if ($disk === 'hetzner') {
-            // Get file info from S3
-            $mimeType = Storage::disk($disk)->mimeType($decodedPath);
-            $fileName = basename($decodedPath);
-            
-            // For downloads, try to generate a temporary URL first
-            if (request()->has('download') || !str_starts_with($mimeType, 'image/')) {
-                try {
-                    // Generate a temporary URL that expires in 1 hour for downloads
-                    $tempUrl = Storage::disk($disk)->temporaryUrl($decodedPath, now()->addHour());
-                    return redirect($tempUrl);
-                } catch (\Exception $e) {
-                    // If temporary URL generation fails, fall back to streaming
+            try {
+                // Get file info from S3
+                $mimeType = Storage::disk($disk)->mimeType($decodedPath);
+                $fileName = basename($decodedPath);
+                
+                // Check if this is a download request
+                $isDownload = request()->has('download') && request()->get('download') === '1';
+                
+                // For downloads, try to generate a temporary URL first
+                if ($isDownload || !str_starts_with($mimeType, 'image/')) {
+                    try {
+                        // Generate a temporary URL that expires in 1 hour for downloads
+                        $tempUrl = Storage::disk($disk)->temporaryUrl($decodedPath, now()->addHour());
+                        return redirect($tempUrl);
+                    } catch (\Exception $e) {
+                        Log::warning('Failed to generate temporary URL for file', [
+                            'path' => $decodedPath,
+                            'error' => $e->getMessage()
+                        ]);
+                        // If temporary URL generation fails, fall back to streaming
+                        $fileStream = Storage::disk($disk)->readStream($decodedPath);
+                        return response()->stream(function () use ($fileStream) {
+                            fpassthru($fileStream);
+                            fclose($fileStream);
+                        }, 200, [
+                            'Content-Type' => $mimeType,
+                            'Content-Disposition' => 'attachment; filename="' . $fileName . '"'
+                        ]);
+                    }
+                }
+                
+                // For image display, stream the file content directly from S3
+                if (str_starts_with($mimeType, 'image/')) {
                     $fileStream = Storage::disk($disk)->readStream($decodedPath);
-                    return response($fileStream, 200, [
+                    return response()->stream(function () use ($fileStream) {
+                        fpassthru($fileStream);
+                        fclose($fileStream);
+                    }, 200, [
                         'Content-Type' => $mimeType,
-                        'Content-Disposition' => 'attachment; filename="' . $fileName . '"'
+                        'Cache-Control' => 'public, max-age=3600'
                     ]);
                 }
-            }
-            
-            // For image display, stream the file content directly from S3
-            if (str_starts_with($mimeType, 'image/')) {
-                $fileStream = Storage::disk($disk)->readStream($decodedPath);
-                return response($fileStream, 200, [
-                    'Content-Type' => $mimeType,
-                    'Cache-Control' => 'public, max-age=3600'
+            } catch (\Exception $e) {
+                Log::error('Error serving file from S3', [
+                    'path' => $decodedPath,
+                    'disk' => $disk,
+                    'error' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString()
                 ]);
+                abort(500, 'Error serving file');
             }
         } else {
             // For local disks, use the original method

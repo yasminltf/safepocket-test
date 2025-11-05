@@ -265,7 +265,7 @@ const handleFileSend = async (files) => {
             
             // Add message to local state immediately for better UX
             if (data.message) {
-                localMessages.value.push({
+                const newMessage = {
                     id: data.message.id,
                     content: data.message.content,
                     type: data.message.type,
@@ -275,7 +275,26 @@ const handleFileSend = async (files) => {
                     created_at: new Date().toISOString(),
                     time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }),
                     metadata: data.message.metadata,
-                });
+                };
+                
+                // Include files array if available (for file messages)
+                if (data.message.files && Array.isArray(data.message.files)) {
+                    newMessage.files = data.message.files;
+                } else if (data.message.metadata && data.message.type === 'files') {
+                    // Parse metadata if files array not provided
+                    try {
+                        const parsedFiles = typeof data.message.metadata === 'string' 
+                            ? JSON.parse(data.message.metadata) 
+                            : data.message.metadata;
+                        if (Array.isArray(parsedFiles)) {
+                            newMessage.files = parsedFiles;
+                        }
+                    } catch (e) {
+                        console.error('Error parsing file metadata:', e);
+                    }
+                }
+                
+                localMessages.value.push(newMessage);
             }
             
             scrollToBottom();
@@ -375,6 +394,63 @@ const downloadChatFile = (file) => {
     link.click();
     document.body.removeChild(link);
 };
+
+// Group messages by date
+const groupedMessages = computed(() => {
+    const groups = {};
+    const sortedMessages = [...localMessages.value].sort((a, b) => {
+        const dateA = new Date(a.created_at || a.time || 0);
+        const dateB = new Date(b.created_at || b.time || 0);
+        return dateA.getTime() - dateB.getTime();
+    });
+
+    sortedMessages.forEach(message => {
+        const messageDate = message.created_at 
+            ? new Date(message.created_at)
+            : (message.time ? new Date(message.time) : new Date());
+        
+        const dateKey = messageDate.toISOString().split('T')[0]; // YYYY-MM-DD
+        
+        if (!groups[dateKey]) {
+            groups[dateKey] = [];
+        }
+        groups[dateKey].push(message);
+    });
+
+    return groups;
+});
+
+// Format date for display
+const formatDateHeader = (dateString) => {
+    const date = new Date(dateString);
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    
+    const dateStr = date.toDateString();
+    const todayStr = today.toDateString();
+    const yesterdayStr = yesterday.toDateString();
+    
+    if (dateStr === todayStr) {
+        return t('common.today');
+    } else if (dateStr === yesterdayStr) {
+        return t('common.yesterday');
+    } else {
+        return date.toLocaleDateString([], {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+    }
+};
+
+// Get sorted date keys (oldest first, newest last)
+const sortedDateKeys = computed(() => {
+    return Object.keys(groupedMessages.value).sort((a, b) => {
+        return new Date(a).getTime() - new Date(b).getTime();
+    });
+});
 
 // Get system message title from metadata or fallback to default
 const getSystemMessageTitle = (message) => {
@@ -506,18 +582,29 @@ const getSystemMessageTitle = (message) => {
 
                 <!-- Chat Messages Area -->
                 <div ref="messagesContainer" class="flex-1 overflow-y-auto px-6 py-4 bg-ex-gray1 dark:bg-dark-ex-gray1">
-                    <template v-for="message in localMessages" :key="message.id">
-                        <!-- System Message -->
-                        <SystemMessage
-                            v-if="message.type === 'system'"
-                            :title="getSystemMessageTitle(message)"
-                            :message="message.content"
-                            :metadata="message.metadata"
-                            :user-locale="$page.props.auth.user.locale || 'en'"
-                        />
+                    <template v-for="dateKey in sortedDateKeys" :key="dateKey">
+                        <!-- Date Header -->
+                        <div class="flex items-center justify-center my-6">
+                            <div class="px-4 py-2 bg-ex-gray2 dark:bg-dark-ex-gray2 rounded-full">
+                                <span class="text-sm font-medium text-ex-gray4 dark:text-dark-ex-gray4">
+                                    {{ formatDateHeader(dateKey) }}
+                                </span>
+                            </div>
+                        </div>
 
-                        <!-- Regular Message -->
-                        <div v-else class="mb-8">
+                        <!-- Messages for this date -->
+                        <template v-for="message in groupedMessages[dateKey]" :key="message.id || `${message.type}-${message.created_at}`">
+                            <!-- System Message -->
+                            <SystemMessage
+                                v-if="message.type === 'system'"
+                                :title="getSystemMessageTitle(message)"
+                                :message="message.content"
+                                :metadata="message.metadata"
+                                :user-locale="$page.props.auth.user.locale || 'en'"
+                            />
+
+                            <!-- Regular Message -->
+                            <div v-else class="mb-8">
                             <div :class="[
                                 'flex flex-col',
                                 message.is_mine ? 'items-end' : 'items-start'
@@ -702,6 +789,7 @@ const getSystemMessageTitle = (message) => {
                                 </div>
                             </div>
                         </div>
+                        </template>
                     </template>
                 </div>
 
