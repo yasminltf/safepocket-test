@@ -49,7 +49,7 @@ const steps = computed(() => {
     }
 });
 
-const currentStep = ref('product');
+const currentStep = ref(props.form_data?.transactionType === 'service' ? 'service' : 'product');
 const productData = ref({
     transactionType: props.form_data?.transactionType ?? 'product',
     categoryName: props.form_data?.categoryName ?? '',
@@ -882,9 +882,11 @@ if (partiesData.value.role === 'buyer') {
 
 // Watch for transaction type changes to update current step
 watch(() => productData.value.transactionType, (newValue) => {
-    // Reset category when switching transaction type
-    productData.value.categoryId = '';
-    productData.value.categoryName = '';
+    // Only reset category when manually switching types, not during replication
+    if (!props.isReplicating) {
+        productData.value.categoryId = '';
+        productData.value.categoryName = '';
+    }
 
     if (newValue === 'service' && (currentStep.value === 'product' || currentStep.value === 'delivery')) {
         currentStep.value = 'service';

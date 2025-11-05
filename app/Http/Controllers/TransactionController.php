@@ -940,24 +940,34 @@ class TransactionController extends Controller
 
         // Prepare form data based on the original transaction
         $formData = [
+            'transactionType' => $transaction->transaction_type ?? 'product',
             'name' => $transaction->product->title,
             'price' => $transaction->product->price,
             'role' => $transaction->buyer_id === $user->id ? 'buyer' : 'seller',
             'categoryId' => $transaction->product->category_id,
             'categoryName' => $transaction->product->category->name,
-            'productLink' => $transaction->product->link,
-            'condition' => $transaction->product->condition,
-            'description' => $transaction->product->description,
             'isPublic' => $transaction->type === 'public',
             'otherParty' => null,
-            'deliveryAddress' => null,
-            'shippingProvider' => null,
-            'shippingPayer' => $transaction->shipping_cost_on ?? 'buyer',
-            'timeToPost' => $transaction->shipping_time ? $this->formatTimeFromHours($transaction->shipping_time) : '2h',
-            'timeToConfirm' => $transaction->offer_deadline ? $this->formatTimeFromHours($transaction->offer_deadline) : null,
             'paymentDeadline' => $transaction->payment_deadline ? $transaction->payment_deadline->format('Y-m-d H:i:s') : null,
-            'buyerCountry' => $buyerCountryId ?? null,
         ];
+
+        // Add product-specific fields only for product transactions
+        if ($transaction->transaction_type === 'product') {
+            $formData['productLink'] = $transaction->product->link;
+            $formData['condition'] = $transaction->product->condition;
+            $formData['description'] = $transaction->product->description;
+            $formData['deliveryAddress'] = null;
+            $formData['shippingProvider'] = null;
+            $formData['shippingPayer'] = $transaction->shipping_cost_on ?? 'buyer';
+            $formData['timeToPost'] = $transaction->shipping_time ? $this->formatTimeFromHours($transaction->shipping_time) : '2h';
+            $formData['timeToConfirm'] = $transaction->offer_deadline ? $this->formatTimeFromHours($transaction->offer_deadline) : null;
+            $formData['buyerCountry'] = $buyerCountryId ?? null;
+        } else {
+            // Add service-specific fields for service transactions
+            $formData['serviceStartDate'] = $transaction->service_start_date ? $transaction->service_start_date->format('Y-m-d') : null;
+            $formData['serviceDeadline'] = $transaction->service_deadline ? $transaction->service_deadline->format('Y-m-d') : null;
+            $formData['serviceDetails'] = $transaction->service_details;
+        }
 
         // Add other party info if it's not a public transaction
         if ($transaction->type !== 'public') {
@@ -973,37 +983,39 @@ class TransactionController extends Controller
             }
         }
 
-        // Add delivery details if available
-        if ($transaction->deliveryDetails) {
-            $formData['deliveryAddress'] = [
-                'id' => null, // Don't reuse the same address ID
-                'title' => $transaction->deliveryDetails->address_title,
-                'recipient' => $transaction->deliveryDetails->recipient_name,
-                'phone' => $transaction->deliveryDetails->recipient_phone,
-                'street_line' => $transaction->deliveryDetails->street_line,
-                'city' => $transaction->deliveryDetails->city,
-                'state' => $transaction->deliveryDetails->state,
-                'zip' => $transaction->deliveryDetails->zip_code,
-                'country' => $transaction->deliveryDetails->country,
-            ];
+        // Add delivery details if available (only for product transactions)
+        if ($transaction->transaction_type === 'product') {
+            if ($transaction->deliveryDetails) {
+                $formData['deliveryAddress'] = [
+                    'id' => null, // Don't reuse the same address ID
+                    'title' => $transaction->deliveryDetails->address_title,
+                    'recipient' => $transaction->deliveryDetails->recipient_name,
+                    'phone' => $transaction->deliveryDetails->recipient_phone,
+                    'street_line' => $transaction->deliveryDetails->street_line,
+                    'city' => $transaction->deliveryDetails->city,
+                    'state' => $transaction->deliveryDetails->state,
+                    'zip' => $transaction->deliveryDetails->zip_code,
+                    'country' => $transaction->deliveryDetails->country,
+                ];
 
-            // Add shipping provider info
-            if ($transaction->deliveryDetails->shippingCompany) {
+                // Add shipping provider info
+                if ($transaction->deliveryDetails->shippingCompany) {
+                    $formData['shippingProvider'] = [
+                        'id' => $transaction->deliveryDetails->shippingCompany->id,
+                        'name' => $transaction->deliveryDetails->shippingCompany->name,
+                        'image' => $transaction->deliveryDetails->shippingCompany->image,
+                        'price' => $transaction->deliveryDetails->shippingCompany->price,
+                    ];
+                }
+            } elseif ($transaction->shippingCompany) {
+                // Fallback to main shipping company
                 $formData['shippingProvider'] = [
-                    'id' => $transaction->deliveryDetails->shippingCompany->id,
-                    'name' => $transaction->deliveryDetails->shippingCompany->name,
-                    'image' => $transaction->deliveryDetails->shippingCompany->image,
-                    'price' => $transaction->deliveryDetails->shippingCompany->price,
+                    'id' => $transaction->shippingCompany->id,
+                    'name' => $transaction->shippingCompany->name,
+                    'image' => $transaction->shippingCompany->image,
+                    'price' => $transaction->shippingCompany->price,
                 ];
             }
-        } elseif ($transaction->shippingCompany) {
-            // Fallback to main shipping company
-            $formData['shippingProvider'] = [
-                'id' => $transaction->shippingCompany->id,
-                'name' => $transaction->shippingCompany->name,
-                'image' => $transaction->shippingCompany->image,
-                'price' => $transaction->shippingCompany->price,
-            ];
         }
 
         return Inertia::render('Transaction/Create', [
