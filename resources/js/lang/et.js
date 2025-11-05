@@ -1483,6 +1483,7 @@ export default {
             "pending_join": "Kinnitus",
             "shipped": "Saadetud",
             "delivered": "Tarnitud",
+            "completed": "Lõpetatud",
             "expired": "Aegunud",
             "dispute": "Vaidlus",
             "refunded": "Tagastatud",

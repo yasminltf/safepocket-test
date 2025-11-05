@@ -1486,6 +1486,7 @@ export default {
             pending_join: "Confirmation",
             shipped: "Shipped",
             delivered: "Delivered",
+            completed: "Completed",
             expired: "Expired",
             dispute: "Dispute",
             refunded: "Refunded",

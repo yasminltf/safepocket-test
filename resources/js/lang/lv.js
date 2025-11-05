@@ -1482,6 +1482,7 @@ export default {
             pending_join: "Apstiprināšana",
             shipped: "Nosūtīts",
             delivered: "Piegādāts",
+            completed: "Pabeigts",
             expired: "Termiņš beidzies",
             dispute: "Strīds",
             refunded: "Atmaksāts",

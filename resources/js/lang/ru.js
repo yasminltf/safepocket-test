@@ -1482,6 +1482,7 @@ export default {
             pending_join: "Подтверждение",
             shipped: "Отправлено",
             delivered: "Доставлено",
+            completed: "Завершено",
             expired: "Истекло",
             dispute: "Спор",
             refunded: "Возмещено",

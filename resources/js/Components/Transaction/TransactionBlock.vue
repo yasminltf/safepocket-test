@@ -605,6 +605,10 @@ const getStatusTranslationKey = (status) => {
                 return 'waitingPayment';
             case 'waiting_shipping':
                 return 'waitingShipping';
+            case 'shipped':
+                return 'delivered';
+            case 'delivered':
+                return 'completed';
             default:
                 return status;
         }

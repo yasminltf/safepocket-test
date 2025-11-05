@@ -1482,6 +1482,7 @@ export default {
             pending_join: "Patvirtinimas",
             shipped: "Išsiųsta",
             delivered: "Pristatyta",
+            completed: "Užbaigta",
             expired: "Pasibaigęs galiojimas",
             dispute: "Ginčas",
             refunded: "Grąžinta",
