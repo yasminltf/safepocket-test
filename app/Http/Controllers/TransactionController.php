@@ -194,10 +194,23 @@ class TransactionController extends Controller
                     'delivery.address.zip' => 'nullable|string',
                     'delivery.address.country' => [
                         'nullable',
-                        'string',
                         function ($attribute, $value, $fail) {
-                            if ($value && !\App\Models\Country::where('id', $value)->where('is_active', true)->exists()) {
-                                $fail('The selected country is not available for delivery.');
+                            // Accept both string (country name) and numeric (country ID)
+                            if ($value) {
+                                // If it's numeric, check if it's a valid country ID
+                                if (is_numeric($value)) {
+                                    if (!\App\Models\Country::where('id', $value)->where('is_active', true)->exists()) {
+                                        $fail('The selected country is not available for delivery.');
+                                    }
+                                } elseif (is_string($value)) {
+                                    // If it's a string, check if it's a valid country name
+                                    if (!\App\Models\Country::where('name', $value)->where('is_active', true)->exists()) {
+                                        // If not found by name, it might be an ID that was sent as string
+                                        if (!\App\Models\Country::where('id', $value)->where('is_active', true)->exists()) {
+                                            $fail('The selected country is not available for delivery.');
+                                        }
+                                    }
+                                }
                             }
                         },
                     ],
@@ -422,6 +435,17 @@ class TransactionController extends Controller
                 }
             } elseif (is_array($deliveryAddress)) {
                 // If it's an address object without ID, format it
+                // Resolve country name from ID if country is numeric
+                $countryName = $deliveryAddress['country'] ?? '';
+                if (is_numeric($countryName)) {
+                    $country = \App\Models\Country::find($countryName);
+                    $countryName = $country ? $country->name : '';
+                } elseif (is_string($countryName) && is_numeric($countryName)) {
+                    // Handle case where country ID is sent as string
+                    $country = \App\Models\Country::find((int)$countryName);
+                    $countryName = $country ? $country->name : '';
+                }
+                
                 $addressData = [
                     'recipient_name' => $deliveryAddress['recipient'] ?? '',
                     'recipient_phone' => $deliveryAddress['phone'] ?? '',
@@ -430,14 +454,14 @@ class TransactionController extends Controller
                     'city' => $deliveryAddress['city'] ?? '',
                     'state' => $deliveryAddress['state'] ?? '',
                     'zip_code' => $deliveryAddress['zip'] ?? '',
-                    'country' => $deliveryAddress['country'] ?? '',
+                    'country' => $countryName,
                 ];
                 $formattedAddress = implode(', ', array_filter([
                     $deliveryAddress['street_line'] ?? '',
                     $deliveryAddress['city'] ?? '',
                     $deliveryAddress['state'] ?? '',
                     $deliveryAddress['zip'] ?? '',
-                    $deliveryAddress['country'] ?? '',
+                    $countryName,
                 ]));
             } else {
                 // If it's already a string
