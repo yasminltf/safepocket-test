@@ -638,6 +638,7 @@ class ChatController extends Controller
                     'phone' => $transaction->deliveryDetails->shippingCompany->phone,
                     'email' => $transaction->deliveryDetails->shippingCompany->email,
                     'website' => $transaction->deliveryDetails->shippingCompany->website,
+                    'requires_address' => $transaction->deliveryDetails->shippingCompany->requires_address,
                 ] : null,
                 'shipping_cost_on' => $transaction->deliveryDetails->shipping_cost_on,
                 'shipping_time_hours' => $transaction->deliveryDetails->shipping_time_hours,
@@ -659,6 +660,7 @@ class ChatController extends Controller
                 'phone' => $transaction->shippingCompany->phone,
                 'email' => $transaction->shippingCompany->email,
                 'website' => $transaction->shippingCompany->website,
+                'requires_address' => $transaction->shippingCompany->requires_address,
             ] : null,
             'shipping' => $transaction->shipping ? [
                 'tracking_code' => $transaction->shipping->tracking_code,

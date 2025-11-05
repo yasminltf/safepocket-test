@@ -8,6 +8,7 @@ import SystemMessage from '@/Components/Chat/SystemMessage.vue';
 import ConfirmationPopup from '@/Components/Chat/Popups/ConfirmationPopup.vue';
 import AddressPopup from '@/Components/Chat/Popups/AddressPopup.vue';
 import PaymentPopup from '@/Components/Chat/Popups/PaymentPopup.vue';
+import DeliveryAddressPopup from '@/Components/Popups/Transaction/DeliveryAddressPopup.vue';
 import BuyerPaymentPopup from '@/Components/Popups/Chat/BuyerPaymentPopup.vue';
 import ShippingConfirmationPopup from '@/Components/Chat/Popups/ShippingConfirmationPopup.vue';
 import ShippingReceiptPopup from '@/Components/Chat/Popups/ShippingReceiptPopup.vue';
@@ -156,8 +157,12 @@ const modalState = ref({
     serviceDeliveryConfirmation: false,
     fileUpload: false,
     imagePreview: false,
-    openDispute: false
+    openDispute: false,
+    deliveryAddress: false
 });
+
+const selectedDeliveryAddress = ref(null);
+const countries = ref([]);
 
 // Image preview state
 const imagePreviewData = ref({
@@ -193,21 +198,7 @@ const scrollToBottom = () => {
     });
 };
 
-// Auto-scroll to bottom when component mounts
-onMounted(() => {
-    scrollToBottom();
-    
-    // Check if transaction is in dispute and redirect
-    if (currentTransaction.value.status === 'dispute') {
-        router.visit(route('dispute.show', currentTransaction.value.id));
-        return;
-    }
-    
-    // Start polling for new messages
-    if (props.chat.transaction_id) {
-        startPolling(props.chat.transaction_id);
-    }
-});
+// Note: onMounted is defined above with countries fetching
 
 // Stop polling when component unmounts
 onUnmounted(() => {
@@ -477,6 +468,62 @@ const isUserConfirmed = computed(() => {
     return confirmed.includes(currentUserId);
 });
 
+// Check if this is a service transaction
+const isServiceTransaction = computed(() => {
+    return currentTransaction.value.transaction_type === 'service' || currentTransaction.value.product?.type === 'service';
+});
+
+// Check if buyer address is required for product transactions
+const isBuyerAddressRequired = computed(() => {
+    // Only check for product transactions (not services)
+    if (isServiceTransaction.value) {
+        return false;
+    }
+
+    // Check if shipping company requires address (same logic as ConfirmationStep)
+    const shippingCompany = currentTransaction.value.shipping_company || 
+                           currentTransaction.value.delivery_details?.shipping_company;
+    const hasParcelMachine = !!(currentTransaction.value.parcel_machine || 
+                                currentTransaction.value.delivery_details?.parcel_machine);
+    
+    // Address is required if shipping company requires it AND no parcel machine is selected
+    // Handle both boolean true and numeric 1 from database
+    // Use optional chaining to safely check requires_address
+    return !!shippingCompany?.requires_address && !hasParcelMachine;
+});
+
+// Check if current user is the buyer
+const isCurrentUserBuyer = computed(() => {
+    const currentUserId = currentTransaction.value.currentUserId;
+    return currentTransaction.value.buyer_id === currentUserId;
+});
+
+// Fetch countries on mount
+onMounted(async () => {
+    scrollToBottom();
+    
+    // Check if transaction is in dispute and redirect
+    if (currentTransaction.value.status === 'dispute') {
+        router.visit(route('dispute.show', currentTransaction.value.id));
+        return;
+    }
+    
+    // Start polling for new messages
+    if (props.chat.transaction_id) {
+        startPolling(props.chat.transaction_id);
+    }
+    
+    // Fetch countries
+    try {
+        const response = await axios.get('/api/shipping/countries/active');
+        if (response.data && response.data.countries && Array.isArray(response.data.countries)) {
+            countries.value = response.data.countries;
+        }
+    } catch (error) {
+        console.error('Error fetching countries:', error);
+    }
+});
+
 // Only allow the party who has not confirmed yet and is not the creator to open the confirmation popup
 const canShowConfirmationPopup = computed(() => {
     return !isUserConfirmed.value && !isCreator.value && currentTransaction.value.status === 'waiting_confirmation';
@@ -490,6 +537,19 @@ const handleStepClick = (step) => {
     
     switch (step.key) {
         case 'confirmation':
+            // For product transactions, check if buyer needs to provide address BEFORE showing confirmation popup
+            // Only show address popup if address is actually required
+            if (!isServiceTransaction.value && isCurrentUserBuyer.value && isBuyerAddressRequired.value) {
+                // Check if address already exists
+                const hasAddress = !!(currentTransaction.value.delivery_details?.street_line || currentTransaction.value.delivery_address);
+                
+                if (!hasAddress) {
+                    // Show delivery address popup if address is required and not provided
+                    modalState.value.deliveryAddress = true;
+                    return;
+                }
+            }
+            // Proceed with confirmation popup (either address not required, or address already exists)
             modalState.value.confirmation = true;
             break;
         case 'payment':
@@ -537,32 +597,88 @@ const handleStepClick = (step) => {
     }
 };
 
+const handleDeliveryAddressSelect = async (data) => {
+    selectedDeliveryAddress.value = data.address;
+    modalState.value.deliveryAddress = false;
+
+    // Automatically confirm after selecting address for product transactions
+    if (!isServiceTransaction.value && isCurrentUserBuyer.value) {
+        await handleConfirmTransaction();
+    } else {
+        // For other cases, show the confirmation modal
+        modalState.value.confirmation = true;
+    }
+};
+
+const handleConfirmTransaction = async () => {
+    try {
+        let requestData = {};
+
+        // If we have a selected delivery address, include it in the request
+        if (selectedDeliveryAddress.value) {
+            // Normalize address format to match backend expectations
+            const address = selectedDeliveryAddress.value;
+            requestData.delivery_address = {
+                title: address.title || '',
+                recipient: address.recipient || '',
+                phone: address.phone || '',
+                street_line: address.street_line || address.streetLine || '',
+                city: address.city || '',
+                state: address.state || '',
+                zip: address.zip || address.zipCode || address.zip_code || '',
+                country: address.country || address.country_id || '',
+            };
+        }
+
+        const response = await axios.post(route('transaction.confirm', currentTransaction.value.reference_code), requestData);
+        if (response.data.success) {
+            showSuccess(t('toast.transactionConfirmed'));
+            modalState.value.confirmation = false;
+            modalState.value.deliveryAddress = false;
+            selectedDeliveryAddress.value = null;
+            // Refresh only the transaction data without full page reload
+            router.reload({ only: ['transaction'] });
+        } else {
+            showError(response.data.message || t('toast.genericError'));
+            modalState.value.confirmation = false;
+            modalState.value.deliveryAddress = false;
+        }
+    } catch (error) {
+        // Handle Inertia response with session errors
+        if (error.response?.data?.errors?.general) {
+            const errorMessage = error.response.data.errors.general[0];
+            showError(errorMessage);
+        } else if (error.response?.data?.message) {
+            showError(error.response.data.message);
+        } else {
+            showError(t('toast.genericError'));
+        }
+        modalState.value.confirmation = false;
+        modalState.value.deliveryAddress = false;
+    }
+};
+
 const handleConfirmation = async (confirm) => {
     if (isUserConfirmed.value) return;
     if (confirm) {
-        try {
-            const response = await axios.post(route('transaction.confirm', currentTransaction.value.reference_code));
-            if (response.data.success) {
-                showSuccess(t('toast.transactionConfirmed'));
+        // For product transactions, check if buyer needs to provide address BEFORE confirming
+        // Only check if address is actually required (not just any product transaction)
+        if (!isServiceTransaction.value && isCurrentUserBuyer.value && isBuyerAddressRequired.value) {
+            // Check if address already exists
+            const hasAddress = !!(currentTransaction.value.delivery_details?.street_line || currentTransaction.value.delivery_address);
+            
+            if (!hasAddress) {
+                // Show delivery address popup if address is required and not provided
                 modalState.value.confirmation = false;
-                // Refresh only the transaction data without full page reload
-                router.reload({ only: ['transaction'] });
-            } else {
-                showError(response.data.message || t('toast.genericError'));
-                modalState.value.confirmation = false;
+                // Use nextTick to ensure modal closes before opening address popup
+                await nextTick();
+                modalState.value.deliveryAddress = true;
+                return;
             }
-        } catch (error) {
-            // Handle Inertia response with session errors
-            if (error.response?.data?.errors?.general) {
-                const errorMessage = error.response.data.errors.general[0];
-                showError(errorMessage);
-            } else if (error.response?.data?.message) {
-                showError(error.response.data.message);
-            } else {
-                showError(t('toast.genericError'));
-            }
-            modalState.value.confirmation = false;
         }
+        
+        // Proceed with confirmation (either address not required, or address already exists)
+        await handleConfirmTransaction();
     } else {
         try {
             const response = await axios.post(route('transaction.refuse', currentTransaction.value.reference_code));
@@ -1521,6 +1637,19 @@ const chatConversationTourSteps = [
             :show="modalState.openDispute"
             @close="modalState.openDispute = false"
             @submit="handleOpenDispute"
+        />
+
+        <DeliveryAddressPopup
+            :show="modalState.deliveryAddress"
+            :initial-data="{ address: selectedDeliveryAddress }"
+            :role="'buyer'"
+            :parties-id="currentTransaction.currentUserId?.toString() || ''"
+            :buyer-id="currentTransaction.buyer_id?.toString() || currentTransaction.currentUserId?.toString() || ''"
+            :is-current-user-buyer="isCurrentUserBuyer"
+            :countries="countries"
+            :parcel-machine="currentTransaction.parcel_machine || currentTransaction.delivery_details?.parcel_machine"
+            @close="modalState.deliveryAddress = false"
+            @save="handleDeliveryAddressSelect"
         />
 
         <!-- Image Preview Modal -->
