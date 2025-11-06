@@ -714,16 +714,19 @@ const needsUserAction = computed(() => {
                                     <!-- Product Transaction Display -->
                                     <template v-else>
                                         <span class="text-ex-info dark:text-dark-ex-info font-semibold mr-1">
-                                            {{ transaction.type === 'buy' ? $t('transaction.buy') : $t('transaction.sell') }}
+                                            {{ $t('transaction.productRequest') }}
                                         </span>
-                                        <span v-if="isPublicWithMissingParty" class="text-ex-black1 dark:text-dark-ex-black3 mr-1">
+                                        <span class="text-ex-black1 dark:text-dark-ex-black3 mr-1">
                                             -
                                         </span>
-                                        <span v-if="!isPublicWithMissingParty" class="text-ex-black1 dark:text-dark-ex-black3 mr-1">
-                                            {{ $t('transaction.requestTo') }}
+                                        <span class="text-ex-black1 dark:text-dark-ex-black3 mr-1">
+                                            {{ transaction.buyer?.name || 'N/A' }}
+                                        </span>
+                                        <span class="text-ex-black1 dark:text-dark-ex-black3 mr-1">
+                                            -
                                         </span>
                                         <span class="text-ex-black1 dark:text-dark-ex-black3">
-                                            {{ isPublicWithMissingParty ? getMissingPartyDisplay.name : (transaction.buyer?.name || 'N/A') }}
+                                            {{ transaction.seller?.name || 'N/A' }}
                                         </span>
                                     </template>
                                     
