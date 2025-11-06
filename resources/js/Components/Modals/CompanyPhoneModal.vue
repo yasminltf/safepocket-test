@@ -4,6 +4,7 @@ import BaseModal from './BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { useI18n } from 'vue-i18n';
+import BasePopup from '../Popups/BasePopup.vue';
 
 const { t } = useI18n();
 
@@ -152,19 +153,23 @@ const sendCode = () => {
                 
                 <!-- Country dropdown -->
                 <div v-if="showCountryDropdown" class="absolute top-full left-0 right-0 mt-1 bg-ex-white dark:bg-dark-ex-white rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 z-50">
-                    <button
-                        v-for="country in countries"
-                        :key="country.id"
-                        @click="selectCountry(country)"
-                        class="w-full p-3 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors first:rounded-t-xl last:rounded-b-xl">
-                        <img 
-                            :src="country.flag || '/images/flags/et-flag.svg'" 
-                            :alt="country.name" 
-                            class="w-4 h-4"
-                            @error="$event.target.src = '/images/flags/et-flag.svg'">
-                        <span class="text-ex-black1 dark:text-dark-ex-black1 text-sm">{{ country.country_code }}</span>
-                        <span class="text-ex-gray4 dark:text-dark-ex-gray4 text-sm">{{ country.name }}</span>
-                    </button>
+                    <BasePopup
+                        :show="showCountryDropdown"
+                        :title="t('profile.phoneModal.title')"
+                        @update:show="showCountryDropdown = $event"
+                    >
+                        <div v-for="country in countries" :key="country.id" class="p-3 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-700 border-b border-ex-gray2 dark:border-dark-ex-gray2 last:border-b-0 transition-colors first:rounded-t-xl last:rounded-b-xl">
+                            <button @click="selectCountry(country)" class="w-full flex items-center gap-3 cursor-pointer">
+                                <img 
+                                :src="country.flag || '/images/flags/et-flag.svg'" 
+                                :alt="country.name" 
+                                class="w-4 h-4"
+                                @error="$event.target.src = '/images/flags/et-flag.svg'">
+                                <span class="text-ex-black1 dark:text-dark-ex-black1 text-sm">{{ country.country_code }}</span>
+                                <span class="text-ex-black1 dark:text-dark-ex-black1 text-sm ml-auto">{{ country.name }}</span>
+                            </button>
+                        </div>
+                    </BasePopup>
                 </div>
             </div>
             
