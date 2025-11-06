@@ -1700,8 +1700,12 @@ export default {
         productRequest: "Товар",
         createdDate: "Дата создания",
         price: "Цена",
-        new: "Новый",
-        used: "Б/у",
+        copyLink: "Копировать ссылку на транзакцию",
+        condition: {
+            title: "Состояние",
+            new: "Новый",
+            used: "Б/у"
+        },
         buyer: "Покупатель",
         seller: "Продавец",
         client: "Клиент",

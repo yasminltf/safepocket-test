@@ -1700,8 +1700,12 @@ export default {
         productRequest: "Produkts",
         createdDate: "Izveidošanas datums",
         price: "Cena",
-        new: "Jauns",
-        used: "Lietots",
+        copyLink: "Kopēt darījuma saiti",
+        condition: {
+            title: "Stāvoklis",
+            new: "Jauns",
+            used: "Lietots"
+        },
         buyer: "Pircējs",
         seller: "Pārdevējs",
         client: "Klients",

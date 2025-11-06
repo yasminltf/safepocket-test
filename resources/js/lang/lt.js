@@ -1700,8 +1700,12 @@ export default {
         productRequest: "Produktas",
         createdDate: "Sukūrimo data",
         price: "Kaina",
-        new: "Nauja",
-        used: "Naudota",
+        copyLink: "Kopijuoti sandorio nuorodą",
+        condition: {
+            title: "Būklė",
+            new: "Nauja",
+            used: "Naudota"
+        },
         buyer: "Pirkėjas",
         seller: "Pardavėjas",
         client: "Klientas",

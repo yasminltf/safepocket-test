@@ -1701,8 +1701,12 @@ export default {
         "productRequest": "Toode",
         "createdDate": "Loodud Kuupäev",
         "price": "Hind",
-        "new": "Uus",
-        "used": "Kasutatud",
+        "copyLink": "Kopeeri tehingu link",
+        "condition": {
+            "title": "Seisund",
+            "new": "Uus",
+            "used": "Kasutatud"
+        },
         "buyer": "Ostja",
         "seller": "Müüja",
         "client": "Klient",

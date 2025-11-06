@@ -1706,8 +1706,12 @@ export default {
         productRequest: "Product",
         createdDate: "Created Date",
         price: "Price",
-        new: "New",
-        used: "Used",
+        copyLink: "Copy transaction link",
+        condition: {
+            title: "Condition",
+            new: "New",
+            used: "Used"
+        },
         buyer: "Buyer",
         seller: "Seller",
         client: "Client",

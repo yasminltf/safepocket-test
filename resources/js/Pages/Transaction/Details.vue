@@ -919,19 +919,24 @@ const currentTourName = computed(() => {
                     <div class="text-ex-black1 dark:text-dark-ex-black4 font-bold text-xl flex-1">
                         {{ transaction.product.name }}
                     </div>
-                    <button
-                        @click="copyTransactionLink"
-                        class="flex items-center justify-center w-8 h-8 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors duration-200"
-                        :title="$t('common.copy')"
-                    >
-                        <Icon name="copy" size="sm"/>
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                            {{ $t('transaction.copyLink') }}
+                        </span>
+                        <button
+                            @click="copyTransactionLink"
+                            class="flex items-center justify-center w-8 h-8 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors duration-200"
+                            :title="$t('common.copy')"
+                        >
+                            <Icon name="copy" size="sm"/>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Type and Created Date -->
                 <div class="flex items-center gap-2 mb-3">
                     <span class="text-ex-gray5 dark:text-dark-ex-black4 text-sm">
-                        {{ $t('transaction.type') }}: {{ $t(`transaction.${transaction.product.condition}`) }}
+                        {{ $t('transaction.condition.title') }}: {{ $t(`transaction.condition.${transaction.product.condition}`) }}
                     </span>
                     <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">|</span>
                     <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
@@ -1249,13 +1254,18 @@ const currentTourName = computed(() => {
                     <div class="text-ex-black1 dark:text-dark-ex-black4 font-bold text-xl flex-1">
                         {{ transaction.product.name }}
                     </div>
-                    <button
-                        @click="copyTransactionLink"
-                        class="flex items-center justify-center w-8 h-8 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors duration-200"
-                        :title="$t('common.copy')"
-                    >
-                        <Icon name="copy" size="sm"/>
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
+                            {{ $t('transaction.copyLink') }}
+                        </span>
+                        <button
+                            @click="copyTransactionLink"
+                            class="flex items-center justify-center w-8 h-8 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors duration-200"
+                            :title="$t('common.copy')"
+                        >
+                            <Icon name="copy" size="sm"/>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Type and Created Date -->
