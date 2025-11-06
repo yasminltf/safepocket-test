@@ -140,6 +140,28 @@ const isTargetDeleted = computed(() => {
     return !targetUser || !!targetUser.deleted_at;
 });
 
+// Check if transaction is cancelled or expired
+const isTransactionCancelled = computed(() => {
+    const status = currentTransaction.value.status;
+    const inactiveStatuses = [
+        'canceled',
+        'cancelled',
+        'cancelled_by_seller',
+        'cancelled_by_buyer',
+        'cancelled_by_client',
+        'cancelled_by_provider',
+        'cancelled_by_admin',
+        'cancelled_by_system',
+        'expired'
+    ];
+    return inactiveStatuses.includes(status);
+});
+
+// Check if messaging should be disabled (either target deleted, transaction cancelled, or expired)
+const isMessagingDisabled = computed(() => {
+    return isTargetDeleted.value || isTransactionCancelled.value;
+});
+
 const newMessage = ref('');
 const messagesContainer = ref(null);
 
@@ -218,8 +240,17 @@ watch(() => currentTransaction.value.status, (newStatus) => {
 }, { immediate: false });
 
 const sendMessage = () => {
-    if (isTargetDeleted.value) {
-        showError(t('chat.errors.userDeleted') || 'User is deleted. Messaging disabled');
+    if (isMessagingDisabled.value) {
+        if (isTransactionCancelled.value) {
+            const status = currentTransaction.value.status;
+            if (status === 'expired') {
+                showError(t('chat.errors.transactionExpired') || 'Transaction has expired. Messaging disabled');
+            } else {
+                showError(t('chat.errors.transactionCancelled') || 'Transaction is cancelled. Messaging disabled');
+            }
+        } else if (isTargetDeleted.value) {
+            showError(t('chat.errors.userDeleted') || 'User is deleted. Messaging disabled');
+        }
         return;
     }
     if (!newMessage.value.trim()) return;
@@ -351,8 +382,8 @@ const steps = computed(() => {
 });
 
 const isStepDisabled = (step) => {
-    // If transaction is canceled, all buttons should be disabled
-    if (currentTransaction.value.status === 'canceled') {
+    // If transaction is cancelled or expired, all buttons should be disabled
+    if (isTransactionCancelled.value) {
         return true;
     }
 
@@ -909,6 +940,21 @@ const uploadState = ref({
 const handleFileSend = async (files) => {
     if (!files || files.length === 0) return;
     
+    // Check if messaging is disabled
+    if (isMessagingDisabled.value) {
+        if (isTransactionCancelled.value) {
+            const status = currentTransaction.value.status;
+            if (status === 'expired') {
+                showError(t('chat.errors.transactionExpired') || 'Transaction has expired. File upload disabled');
+            } else {
+                showError(t('chat.errors.transactionCancelled') || 'Transaction is cancelled. File upload disabled');
+            }
+        } else if (isTargetDeleted.value) {
+            showError(t('chat.errors.userDeleted') || 'User is deleted. File upload disabled');
+        }
+        return;
+    }
+    
     try {
         // Set upload state
         uploadState.value = {
@@ -1425,11 +1471,11 @@ const chatConversationTourSteps = [
                                     class="flex items-center gap-2 px-4 py-2 rounded-xl transition-colors bg-ex-black1 dark:bg-dark-ex-white text-ex-black1"
                                     :class="[
                                         getStepClass(step),
-                                        isStepDisabled(step) || transaction.status === 'canceled' 
+                                        isStepDisabled(step) || isTransactionCancelled 
                                             ? 'opacity-50 cursor-not-allowed' 
                                             : 'cursor-pointer hover:bg-opacity-80'
                                     ]"
-                                    :disabled="isStepDisabled(step) || currentTransaction.status === 'canceled'"
+                                    :disabled="isStepDisabled(step) || isTransactionCancelled"
                                 >
                                         <span class="text-xs whitespace-nowrap">{{ step.title }}</span>
                                     </button>
@@ -1485,15 +1531,15 @@ const chatConversationTourSteps = [
                                     :placeholder="$t('chat.messagePlaceholder')"
                                     @keyup.enter="sendMessage"
                                     class="w-full px-4 py-2.5 pl-12 pr-4 rounded-lg border-2 border-ex-gray2 dark:border-dark-ex-gray2 focus:ring-ex-gray3 dark:focus:ring-dark-ex-gray2 focus:border-ex-gray3 dark:focus:border-dark-ex-gray2 bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1 placeholder-ex-gray4 dark:placeholder-dark-ex-gray3 transition-colors duration-200"
-                                    :disabled="isTargetDeleted"
+                                    :disabled="isMessagingDisabled"
                                 />
                                 
                                 <!-- Attachment Button -->
                                 <button
-                                    @click="!isTargetDeleted && (modalState.fileUpload = true)"
+                                    @click="!isMessagingDisabled && (modalState.fileUpload = true)"
                                     class="absolute inset-y-0 left-0 pl-3 flex items-center text-ex-gray4 dark:text-dark-ex-gray5 hover:text-ex-success dark:hover:text-dark-ex-success transition-colors"
                                     type="button"
-                                    :disabled="isTargetDeleted"
+                                    :disabled="isMessagingDisabled"
                                 >
                                     <div class="text-ex-gray4 dark:text-dark-ex-gray5 hover:text-ex-success dark:hover:text-dark-ex-success transition-colors">
                                         <Icon name="attachment" size="2xl" />
@@ -1504,7 +1550,7 @@ const chatConversationTourSteps = [
                             <button
                                 @click="sendMessage"
                                 class="text-ex-black1 dark:text-dark-ex-black1 rotate-45"
-                                :disabled="isTargetDeleted"
+                                :disabled="isMessagingDisabled"
                             >
                                 <Icon name="Send" size="xl" />
                             </button>
