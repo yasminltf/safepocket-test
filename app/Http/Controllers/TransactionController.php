@@ -445,7 +445,7 @@ class TransactionController extends Controller
                     $country = \App\Models\Country::find((int)$countryName);
                     $countryName = $country ? $country->name : '';
                 }
-                
+
                 $addressData = [
                     'recipient_name' => $deliveryAddress['recipient'] ?? '',
                     'recipient_phone' => $deliveryAddress['phone'] ?? '',
@@ -2382,10 +2382,10 @@ class TransactionController extends Controller
 
             // Handle delivery address for product transactions (both public and private)
             // Only process if buyer is confirming and has provided an address
-            if ($transaction->transaction_type === 'product' 
-                && $transaction->buyer_id === $user->id 
+            if ($transaction->transaction_type === 'product'
+                && $transaction->buyer_id === $user->id
                 && $request->has('delivery_address')) {
-                
+
                 $deliveryAddress = $request->input('delivery_address');
                 Log::info('Processing delivery address', ['address' => $deliveryAddress]);
 
@@ -2932,8 +2932,8 @@ class TransactionController extends Controller
             'buyer' => $transaction->buyer ? [
                 'id' => $transaction->buyer_id,
                 'name' => $transaction->buyer->name(),
-                'phone' => $transaction->buyer->phoneVerification?->phone_number ?? 'N/A',
-                'country_code' => $transaction->buyer->phoneVerification?->country_code ? '+' . $transaction->buyer->phoneVerification->country_code : '',
+                'phone' => $transaction->buyer->user_type === 'company' ? $transaction->buyer->companyPhoneVerification?->phone_number : $transaction->buyer->phoneVerification?->phone_number ?? 'N/A',
+                'country_code' =>  $transaction->buyer->user_type === 'company' ? '+' . $transaction->buyer->companyPhoneVerification?->country_code : '+' . $transaction->buyer->phoneVerification?->country_code ?? '',
                 'avatar' => $transaction->buyer->avatar ?? 'https://i.pravatar.cc/150?img=' . ($transaction->buyer->id % 10),
                 'verified' => $transaction->buyer->verified ?? false,
                 'isMe' => $transaction->buyer_id === $user->id,
