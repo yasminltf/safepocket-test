@@ -255,7 +255,7 @@ const walletDepositTourSteps = [
                 </div>
 
                 <!-- Fixed Bottom Button -->
-                <div class="fixed bottom-0 left-0 right-0 p-2 bg-white dark:bg-dark-ex-white border-t border-ex-gray2 dark:border-ex-black2">
+                <div class="fixed bottom-0 left-0 right-0 lg:left-[100px] xl:left-[280px] lg:right-4 xl:right-4 p-2 bg-white dark:bg-dark-ex-white border-t border-ex-gray2 dark:border-ex-black2">
                     <button
                         @click="handleNext"
                         class="deposit-button w-full py-3 rounded-xl font-medium text-base transition-all duration-200 flex items-center justify-center"

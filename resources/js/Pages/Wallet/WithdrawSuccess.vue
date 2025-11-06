@@ -89,9 +89,9 @@ const props = defineProps({
                 </div>
 
                 <!-- Done Button -->
-                <div class="fixed bottom-0 left-0 right-0 p-6 bg-ex-white dark:bg-dark-ex-white rounded-t-2xl">
+                <div class="fixed bottom-0 left-0 right-0 lg:left-[100px] xl:left-[280px] lg:right-4 xl:right-4 p-6 bg-ex-white dark:bg-dark-ex-white rounded-t-2xl">
                     <Link :href="route('wallet.index')"
-                        class="w-full py-4 font-bold text-ex-black1 dark:text-dark-ex-black4 border border-ex-gray2 dark:border-dark-ex-gray2 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray2 rounded-xl font-semibold text-lg flex items-center justify-center">
+                        class="w-full py-4 bg-ex-success dark:bg-dark-ex-success text-white rounded-xl font-semibold text-lg flex items-center justify-center">
                     {{ $t('common.done') }}
                     </Link>
                 </div>
