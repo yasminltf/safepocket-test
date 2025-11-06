@@ -326,7 +326,12 @@ class UserResource extends Resource
 
                 Tables\Columns\IconColumn::make('phone_verified')
                     ->label('Phone')
-                    ->getStateUsing(fn($record) => $record->phoneVerification?->verified ?? false)
+                    ->getStateUsing(function($record) {
+                        if ($record->user_type === 'company') {
+                            return $record->companyPhoneVerification?->verified ?? false;
+                        }
+                        return $record->phoneVerification?->verified ?? false;
+                    })
                     ->boolean()
                     ->icon(fn ($state) => $state ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
                     ->color(fn ($state) => $state ? 'success' : 'danger'),
@@ -422,8 +427,17 @@ class UserResource extends Resource
                 TernaryFilter::make('phone_verified')
                     ->label('Phone Verified')
                     ->queries(
-                        true: fn (Builder $query) => $query->whereHas('phoneVerification', fn ($q) => $q->where('verified', true)),
-                        false: fn (Builder $query) => $query->whereDoesntHave('phoneVerification')->orWhereHas('phoneVerification', fn ($q) => $q->where('verified', false)),
+                        true: fn (Builder $query) => $query->where(function ($q) {
+                            $q->whereHas('phoneVerification', fn ($subQ) => $subQ->where('verified', true))
+                              ->orWhereHas('companyPhoneVerification', fn ($subQ) => $subQ->where('verified', true));
+                        }),
+                        false: fn (Builder $query) => $query->where(function ($q) {
+                            $q->where(function ($subQ) {
+                                $subQ->whereDoesntHave('phoneVerification')
+                                     ->whereDoesntHave('companyPhoneVerification');
+                            })->orWhereHas('phoneVerification', fn ($subQ) => $subQ->where('verified', false))
+                              ->orWhereHas('companyPhoneVerification', fn ($subQ) => $subQ->where('verified', false));
+                        }),
                     ),
 
                 TernaryFilter::make('biometric_verified')
@@ -483,11 +497,35 @@ class UserResource extends Resource
                         ->icon('heroicon-o-phone')
                         ->color('info')
                         ->action(function ($record) {
-                            $record->phoneVerification->update([
-                                'verified' => true,
-                            ]);
+                            if ($record->user_type === 'company') {
+                                if ($record->companyPhoneVerification) {
+                                    $record->companyPhoneVerification->update([
+                                        'verified' => true,
+                                    ]);
+                                } else {
+                                    \Filament\Notifications\Notification::make()
+                                        ->title('No Company Phone Verification Found')
+                                        ->warning()
+                                        ->send();
+                                    return;
+                                }
+                            } else {
+                                if ($record->phoneVerification) {
+                                    $record->phoneVerification->update([
+                                        'verified' => true,
+                                    ]);
+                                } else {
+                                    \Filament\Notifications\Notification::make()
+                                        ->title('No Phone Verification Found')
+                                        ->warning()
+                                        ->send();
+                                    return;
+                                }
+                            }
 
-                            $record->verification->updateUserLevel();
+                            if ($record->verification) {
+                                $record->verification->updateUserLevel();
+                            }
 
                             \Filament\Notifications\Notification::make()
                                 ->title('Mobile Verified')
@@ -654,6 +692,7 @@ class UserResource extends Resource
                                 // 1. Delete related data (except transactions)
                                 $record->verification()->delete();
                                 $record->phoneVerification()->delete();
+                                $record->companyPhoneVerification()->delete();
                                 $record->supportTickets()->delete();
                                 $record->addresses()->delete();
                                 $record->verificationAddress()->delete();
@@ -832,7 +871,12 @@ class UserResource extends Resource
 
                                 Infolists\Components\IconEntry::make('phone_verified')
                                     ->label('Phone Verified')
-                                    ->getStateUsing(fn($record) => $record->phoneVerification?->verified ?? false)
+                                    ->getStateUsing(function($record) {
+                                        if ($record->user_type === 'company') {
+                                            return $record->companyPhoneVerification?->verified ?? false;
+                                        }
+                                        return $record->phoneVerification?->verified ?? false;
+                                    })
                                     ->boolean()
                                     ->icon(fn ($state) => $state ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
                                     ->color(fn ($state) => $state ? 'success' : 'danger'),
@@ -909,7 +953,18 @@ class UserResource extends Resource
                                     ->label('Official Email')
                                     ->copyable(),
                                 Infolists\Components\TextEntry::make('contact_phone')
-                                    ->label('Contact Phone'),
+                                    ->label('Contact Phone')
+                                    ->getStateUsing(function($record) {
+                                        if ($record->user_type === 'company' && $record->companyPhoneVerification) {
+                                            $phone = $record->companyPhoneVerification->phone_number ?? '';
+                                            $countryCode = $record->companyPhoneVerification->country_code ?? '';
+                                            if ($phone) {
+                                                return $countryCode ? "{$countryCode} {$phone}" : $phone;
+                                            }
+                                        }
+                                        return $record->contact_phone;
+                                    })
+                                    ->copyable(),
                                 Infolists\Components\TextEntry::make('website_url')
                                     ->label('Website URL')
                                     ->url(fn ($state) => $state),
