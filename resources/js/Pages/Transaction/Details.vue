@@ -1677,8 +1677,124 @@ const currentTourName = computed(() => {
 
         <!-- Delivery Tab Content -->
         <div v-if="activeTab === 'delivery'" class="delivery-tab-content space-y-4">
-            <!-- Delivery Address -->
-            <div class="delivery-address bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+            <!-- Parcel Machine Details (if parcel machine is used) -->
+            <div v-if="transaction.parcel_machine" class="delivery-address bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                        <Icon name="truck-time" size="lg"/>
+                    </div>
+                    <span class="text-ex-gray4 dark:text-dark-ex-gray5 text-md">
+                        {{ $t('payment.parcelMachineLocation') }}
+                    </span>
+                </div>
+
+                <!-- Parcel Machine Details -->
+                <div class="space-y-4 p-2">
+                    <!-- Shipping Company -->
+                    <div v-if="transaction.shipping_company" class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                        <div class="flex items-center justify-center">
+                            <img v-if="transaction.shipping_company.logo" :src="transaction.shipping_company.logo" :alt="transaction.shipping_company.name" class="w-8 h-8 object-contain">
+                            <Icon v-else name="truck-time" size="lg" class="text-ex-gray4 dark:text-dark-ex-gray5"/>
+                        </div>
+                        <div class="flex-1">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
+                                {{ $t('transaction.shippingDelivery') }}
+                            </div>
+                            <div class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
+                                {{ transaction.shipping_company.name }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Parcel Machine Name -->
+                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                        <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="box-tick" size="lg"/>
+                        </div>
+                        <div class="flex-1">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
+                                {{ $t('payment.parcelMachine') }}
+                            </div>
+                            <div class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
+                                {{ transaction.parcel_machine.name }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Parcel Machine Address -->
+                    <div class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                        <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="Location-3" size="lg"/>
+                        </div>
+                        <div class="flex-1">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
+                                {{ $t('transaction.deliveryAddress') }}
+                            </div>
+                            <div class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
+                                {{ transaction.parcel_machine.address }}
+                            </div>
+                        </div>
+                        <button 
+                            @click.stop.prevent="copyParcelAddress"
+                            class="flex items-center justify-center w-8 h-8 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors duration-200"
+                            :title="$t('common.copy')"
+                        >
+                            <Icon name="copy" size="sm"/>
+                        </button>
+                    </div>
+
+                    <!-- City (if available) -->
+                    <div v-if="transaction.parcel_machine.city" class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                        <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="Location-3" size="lg"/>
+                        </div>
+                        <div class="flex-1">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
+                                {{ $t('transaction.city') }}
+                            </div>
+                            <div class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
+                                {{ transaction.parcel_machine.city }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Map Button -->
+                    <div v-if="transaction.parcel_machine.x_coordinate && transaction.parcel_machine.y_coordinate" class="flex justify-center pt-2">
+                        <button 
+                            @click.stop.prevent="openMapModal"
+                            class="flex items-center gap-2 px-4 py-2 rounded-lg bg-ex-success dark:bg-dark-ex-success text-white hover:bg-opacity-90 transition-colors duration-200"
+                        >
+                            <Icon name="Location-3" size="sm"/>
+                            <span>{{ $t('payment.showOnMap') }}</span>
+                        </button>
+                    </div>
+
+                    <!-- Buyer Mobile Number (shown after confirmation) -->
+                    <div v-if="hasPassedConfirmation && transaction.buyer?.phone" class="flex items-center gap-3 border border-ex-gray3 dark:border-dark-ex-gray3 p-2 rounded-2xl">
+                        <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
+                            <Icon name="Call-3" size="lg"/>
+                        </div>
+                        <div class="flex-1">
+                            <div class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm mb-1">
+                                {{ $t('transaction.buyer') }}
+                            </div>
+                            <div class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
+                                {{ transaction.buyer.country_code }}{{ transaction.buyer.phone }}
+                            </div>
+                        </div>
+                        <button 
+                            @click.stop.prevent="copyBuyerPhone"
+                            class="flex items-center justify-center w-8 h-8 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors duration-200"
+                            :title="$t('common.copy')"
+                        >
+                            <Icon name="copy" size="sm"/>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Regular Delivery Address (if no parcel machine) -->
+            <div v-else class="delivery-address bg-ex-gray1 dark:bg-dark-ex-gray2 p-4 rounded-xl">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="flex items-center justify-center text-ex-gray4 dark:text-dark-ex-gray5">
                         <Icon name="truck-time" size="lg"/>
