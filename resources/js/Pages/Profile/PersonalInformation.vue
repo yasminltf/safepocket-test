@@ -1077,6 +1077,17 @@ const saveAllChanges = () => {
                     </div>
                 </button>
 
+                <!-- Email -->
+                <div class="bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center">
+                    <div class="text-ex-gray4 dark:text-dark-ex-black1 mr-3">
+                        <Icon name="Message-3" size="2xl" />
+                    </div>
+                    <div>
+                        <div class="text-ex-gray4 dark:text-dark-ex-black1 font-bold text-sm">{{ t('profile.email') }}</div>
+                        <div class="text-ex-black1 dark:text-dark-ex-black1">{{ userData.email }}</div>
+                    </div>
+                </div>
+
                 <!-- Company Name -->
                 <button @click="!isVerified && (showCompanyNameModal = true)" :disabled="isVerified"
                     class="w-full bg-ex-white dark:bg-dark-ex-white rounded-xl p-4 py-5 flex items-center justify-between"
