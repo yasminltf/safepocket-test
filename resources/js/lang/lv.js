@@ -885,6 +885,8 @@ export default {
             paymentInitiated: "Maksājums veiksmīgi uzsākts!",
             paymentFailed: "Maksājums neizdevās",
             paymentError: "Radās kļūda, apstrādājot maksājumu",
+            amountRequired: "Iemaksas summa ir obligāta",
+            paymentMethodRequired: "Lūdzu, izvēlieties maksājuma metodi",
             onlineBanking: "Internetbanka",
             onlineBankingSubtitle: "(Igaunija, Latvija, Lietuva) + Revolut",
             card: "Visa/Mastercard",

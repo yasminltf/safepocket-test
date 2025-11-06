@@ -885,6 +885,8 @@ export default {
             paymentInitiated: "Mokėjimas sėkmingai inicijuotas!",
             paymentFailed: "Mokėjimas nepavyko",
             paymentError: "Apdorojant mokėjimą įvyko klaida",
+            amountRequired: "Papildymo suma yra privaloma",
+            paymentMethodRequired: "Prašome pasirinkti mokėjimo būdą",
             onlineBanking: "Internetinė bankininkystė",
             onlineBankingSubtitle: "(Estija, Latvija, Lietuva) + Revolut",
             card: "Visa/Mastercard",

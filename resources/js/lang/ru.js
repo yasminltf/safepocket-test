@@ -885,6 +885,8 @@ export default {
             paymentInitiated: "Платеж успешно инициирован!",
             paymentFailed: "Платеж не удался",
             paymentError: "Произошла ошибка при обработке платежа",
+            amountRequired: "Сумма пополнения обязательна",
+            paymentMethodRequired: "Пожалуйста, выберите способ оплаты",
             onlineBanking: "Онлайн-банкинг",
             onlineBankingSubtitle: "(Эстония, Латвия, Литва) + Revolut",
             card: "Visa/Mastercard",

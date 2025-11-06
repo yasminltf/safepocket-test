@@ -16,7 +16,7 @@
                     icon ? 'pl-10' : '',
                     'transition-colors duration-200',
                     error
-                        ? 'border-ex-danger focus:ring-ex-danger focus:border-ex-danger'
+                        ? 'border-ex-error focus:ring-ex-error focus:border-ex-error'
                         : 'border-ex-gray2 dark:border-dark-ex-gray2 focus:ring-ex-gray3 dark:focus:ring-dark-ex-gray2 focus:border-ex-gray3 dark:focus:border-dark-ex-gray2',
                     disabled
                         ? 'opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-800'
@@ -40,7 +40,7 @@
                     icon ? 'pl-10 pr-10' : 'pl-4 pr-4',
                     'transition-colors duration-200',
                     error
-                        ? 'border-ex-danger focus:ring-ex-danger focus:border-ex-danger'
+                        ? 'border-ex-error focus:ring-ex-error focus:border-ex-error'
                         : 'border-ex-gray2 dark:border-dark-ex-gray2 focus:ring-ex-gray3 dark:focus:ring-dark-ex-gray2 focus:border-ex-gray3 dark:focus:border-dark-ex-gray2',
                     disabled
                         ? 'opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-800'
@@ -59,7 +59,7 @@
                     'cursor-text',
                     'bg-ex-white dark:bg-dark-ex-white',
                     error
-                        ? 'text-ex-danger dark:text-dark-ex-danger'
+                        ? 'text-ex-error dark:text-dark-ex-error'
                         : 'text-ex-gray5 dark:text-dark-ex-gray5',
                     (isFocused || modelValue)
                         ? '-top-2 left-3 text-xs'

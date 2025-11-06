@@ -886,6 +886,8 @@ export default {
             "paymentInitiated": "Makse edukalt algatatud!",
             "paymentFailed": "Makse ebaõnnestus",
             "paymentError": "Makse töötlemisel tekkis viga",
+            "amountRequired": "Sissemakse summa on kohustuslik",
+            "paymentMethodRequired": "Palun valige makseviis",
             "onlineBanking": "Interneti-pangandus",
             "onlineBankingSubtitle": "(Eesti, Läti, Leedu) + Revolut",
             "card": "Visa/Mastercard",

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import { Link } from '@inertiajs/vue3';
@@ -15,12 +15,29 @@ const depositAmount = ref('');
 const selectedPaymentMethod = ref(null);
 const isLoading = ref(false);
 const financialSettings = ref(null);
+const errors = ref({
+    depositAmount: '',
+    paymentMethod: ''
+});
 
 const paymentMethods = ref([
     { id: 'onlineBanking', name: 'wallet.deposit.onlineBanking', subtitle: 'wallet.deposit.onlineBankingSubtitle', icon: 'bank', feeBefore: 3, feeAfter: 0, disabled: false, comingSoon: false },
     { id: 'card', name: 'wallet.deposit.card', subtitle: 'wallet.deposit.cardSubtitle', icon: 'card', feeBefore: 3, feeAfter: 0, disabled: false, comingSoon: true },
     { id: 'invoice', name: 'wallet.deposit.invoice', subtitle: 'wallet.deposit.invoiceSubtitle', icon: 'document-text', feeBefore: 0, feeAfter: 0, disabled: false, comingSoon: false }
 ]);
+
+// Clear errors when fields are filled
+watch(depositAmount, (newValue) => {
+    if (newValue && errors.value.depositAmount) {
+        errors.value.depositAmount = '';
+    }
+});
+
+watch(selectedPaymentMethod, (newValue) => {
+    if (newValue && errors.value.paymentMethod) {
+        errors.value.paymentMethod = '';
+    }
+});
 
 // Fetch financial settings on component mount
 onMounted(async () => {
@@ -62,7 +79,27 @@ const buttonText = computed(() => {
 });
 
 const handleNext = async () => {
-    if (!depositAmount.value || !selectedPaymentMethod.value) {
+    // Reset errors
+    errors.value = {
+        depositAmount: '',
+        paymentMethod: ''
+    };
+
+    // Validate fields
+    let hasErrors = false;
+
+    if (!depositAmount.value || depositAmount.value.trim() === '' || Number(depositAmount.value) <= 0) {
+        errors.value.depositAmount = t('wallet.deposit.amountRequired') || 'Deposit amount is required';
+        hasErrors = true;
+    }
+
+    if (!selectedPaymentMethod.value) {
+        errors.value.paymentMethod = t('wallet.deposit.paymentMethodRequired') || 'Please select a payment method';
+        hasErrors = true;
+    }
+
+    // If validation fails, return early
+    if (hasErrors) {
         return;
     }
 
@@ -182,20 +219,26 @@ const walletDepositTourSteps = [
                             icon="euro"
                             :label="$t('wallet.deposit.amount')"
                             :placeholder="$t('wallet.deposit.amount')"
+                            :error="errors.depositAmount"
+                            :required="true"
                             class="text-base"
                         />
                     </div>
 
                     <!-- Payment Method Section -->
-                    <div class="payment-method bg-white dark:bg-dark-ex-white rounded-2xl p-4 space-y-3">
-                        <h2 class="text-ex-black1 dark:text-ex-white text-base font-medium">{{ $t('wallet.deposit.paymentMethod') }}</h2>
+                    <div class="payment-method bg-white dark:bg-dark-ex-white rounded-2xl p-4 space-y-3" :class="{
+                        'border-2 border-ex-error dark:border-dark-ex-error': errors.paymentMethod
+                    }">
+                        <h2 class="text-ex-black1 dark:text-ex-white text-base font-medium">{{ $t('wallet.deposit.paymentMethod') }} <span class="text-ex-error dark:text-dark-ex-error">*</span></h2>
+                        <div v-if="errors.paymentMethod" class="text-ex-error dark:text-dark-ex-error text-xs ml-1">{{ errors.paymentMethod }}</div>
                         <div class="payment-options space-y-3">
                             <div
                                 v-for="method in paymentMethods"
                                 :key="method.id"
-                                class="flex items-center justify-between p-3 rounded-xl border border-ex-gray2 dark:border-ex-black2 transition-all duration-200"
+                                class="flex items-center justify-between p-3 rounded-xl border transition-all duration-200"
                             :class="{
                                 'border-ex-success dark:border-dark-ex-success': selectedPaymentMethod === method.id && !method.disabled,
+                                'border-ex-gray2 dark:border-ex-black2': selectedPaymentMethod !== method.id,
                                 'bg-white dark:bg-dark-ex-white hover:bg-ex-gray1 dark:hover:bg-dark-ex-gray1 cursor-pointer': !method.disabled,
                                 'bg-ex-gray1 dark:bg-dark-ex-gray2 opacity-50 cursor-not-allowed': method.disabled
                             }"
@@ -260,11 +303,11 @@ const walletDepositTourSteps = [
                         @click="handleNext"
                         class="deposit-button w-full py-3 rounded-xl font-medium text-base transition-all duration-200 flex items-center justify-center"
                         :class="{
-                            'bg-ex-success dark:bg-dark-ex-success text-white': depositAmount && selectedPaymentMethod && !isLoading && !paymentMethods.find(m => m.id === selectedPaymentMethod)?.comingSoon,
-                            'bg-ex-warning dark:bg-dark-ex-warning text-white': depositAmount && selectedPaymentMethod && !isLoading && paymentMethods.find(m => m.id === selectedPaymentMethod)?.comingSoon,
-                            'bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray5 dark:text-ex-gray0': !depositAmount || !selectedPaymentMethod || isLoading
+                            'bg-ex-success dark:bg-dark-ex-success text-white': !isLoading && !paymentMethods.find(m => m.id === selectedPaymentMethod)?.comingSoon,
+                            'bg-ex-warning dark:bg-dark-ex-warning text-white': !isLoading && paymentMethods.find(m => m.id === selectedPaymentMethod)?.comingSoon,
+                            'bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray5 dark:text-ex-gray0': isLoading
                         }"
-                        :disabled="!depositAmount || !selectedPaymentMethod || isLoading"
+                        :disabled="isLoading"
                     >
                         <div v-if="isLoading" class="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></div>
                         {{ isLoading ? t('common.loading') : buttonText }}
