@@ -1,8 +1,9 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import Icon from '@/Components/Icon.vue';
 import ConfirmationPopup from '@/Components/Chat/Popups/ConfirmationPopup.vue';
+import DeliveryAddressPopup from '@/Components/Popups/Transaction/DeliveryAddressPopup.vue';
 import { useToast } from '@/composables/useToast';
 
 const props = defineProps({
@@ -17,11 +18,56 @@ const loading = ref(false);
 const transactionDetails = ref(null);
 const dynamicActionButtons = ref([]);
 const showConfirmationPopup = ref(false);
+const showDeliveryAddressPopup = ref(false);
+const selectedDeliveryAddress = ref(null);
 
 const hasActionButtons = computed(() => {
     const dynamicHas = Array.isArray(dynamicActionButtons.value) && dynamicActionButtons.value.length > 0;
     const staticHas = Array.isArray(props.notification.action_buttons) && props.notification.action_buttons.length > 0;
     return dynamicHas || staticHas;
+});
+
+// Get current user ID
+const currentUserId = computed(() => {
+    const page = usePage();
+    return page.props.auth?.user?.id || window.Laravel?.user?.id;
+});
+
+// Check if this is a service transaction
+const isServiceTransaction = computed(() => {
+    if (!transactionDetails.value) return false;
+    return transactionDetails.value.transaction_type === 'service' || transactionDetails.value.product?.type === 'service';
+});
+
+// Check if buyer address is required for product transactions
+const isBuyerAddressRequired = computed(() => {
+    if (!transactionDetails.value) return false;
+    
+    // Only check for product transactions (not services)
+    if (isServiceTransaction.value) {
+        return false;
+    }
+
+    // Check if shipping company requires address
+    const shippingCompany = transactionDetails.value.shipping_company || transactionDetails.value.delivery_details?.shipping_company;
+    const hasParcelMachine = !!(transactionDetails.value.parcel_machine || transactionDetails.value.delivery_details?.parcel_machine);
+    
+    // Address is required if shipping company requires it AND no parcel machine is selected
+    // Handle both boolean true and numeric 1 from database
+    return !!shippingCompany?.requires_address && !hasParcelMachine;
+});
+
+// Check if current user is the buyer
+const isCurrentUserBuyer = computed(() => {
+    if (!transactionDetails.value || !currentUserId.value) return false;
+    return transactionDetails.value.buyer_id === currentUserId.value;
+});
+
+// Get countries list - this would typically come from props or API
+const countries = computed(() => {
+    return [
+        { code: 'EE', name: 'Estonia' },
+    ];
 });
 
 const isTransactionNotification = computed(() => {
@@ -176,8 +222,21 @@ const fetchTransactionDetails = async () => {
 };
 
 const handleAction = async (button) => {
-    // For transaction confirm actions, show the confirmation popup
+    // For transaction confirm actions, check if delivery address is needed first
     if (button.action === 'transaction_confirm' && transactionDetails.value) {
+        // Check if user is buyer and address is required
+        if (isCurrentUserBuyer.value && !isServiceTransaction.value && isBuyerAddressRequired.value) {
+            // Check if address already exists
+            const hasAddress = !!(transactionDetails.value.delivery_details?.street_line || transactionDetails.value.delivery_address);
+            
+            if (!hasAddress) {
+                // Show delivery address popup if address is required and not provided
+                showDeliveryAddressPopup.value = true;
+                return;
+            }
+        }
+        
+        // If no address needed or address exists, show confirmation popup
         showConfirmationPopup.value = true;
         return;
     }
@@ -286,20 +345,60 @@ const closeConfirmationPopup = () => {
     fetchTransactionDetails();
 };
 
+const handleDeliveryAddressSelect = async (data) => {
+    selectedDeliveryAddress.value = data.address;
+    showDeliveryAddressPopup.value = false;
+
+    // For buyers confirming product transactions, automatically confirm after selecting address
+    if (!isServiceTransaction.value && isCurrentUserBuyer.value) {
+        await handleConfirm();
+    } else {
+        // For other cases, show the confirmation modal
+        showConfirmationPopup.value = true;
+    }
+};
+
 const handleConfirm = async () => {
     try {
         loading.value = true;
+        
+        let requestData = {};
+
+        // If we have a selected delivery address, include it in the request
+        if (selectedDeliveryAddress.value) {
+            // Normalize address format to match backend expectations
+            const address = selectedDeliveryAddress.value;
+            requestData.delivery_address = {
+                title: address.title || '',
+                recipient: address.recipient || '',
+                phone: address.phone || '',
+                street_line: address.street_line || address.streetLine || '',
+                city: address.city || '',
+                state: address.state || '',
+                zip: address.zip || address.zipCode || address.zip_code || '',
+                country: address.country || address.country_id || '',
+            };
+        }
+        
         const response = await fetch(`/transaction/${transactionDetails.value.reference_code}/confirm`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            }
+            },
+            body: JSON.stringify(requestData)
         });
 
         if (response.ok) {
             showToast('success', 'Transaction confirmed successfully');
             closeConfirmationPopup();
+            
+            // Close delivery address popup if open
+            showDeliveryAddressPopup.value = false;
+            
+            // Reset selected delivery address
+            selectedDeliveryAddress.value = null;
+            
             // Refresh the page or navigate to transaction
             router.visit(`/transaction/${transactionDetails.value.reference_code}`);
         } else {
@@ -308,9 +407,19 @@ const handleConfirm = async () => {
         }
     } catch (error) {
         console.error('Error confirming transaction:', error);
-        showToast('error', 'Failed to confirm transaction');
+        
+        // Handle error response with session errors
+        if (error.response?.data?.errors?.general) {
+            const errorMessage = error.response.data.errors.general[0];
+            showToast('error', errorMessage);
+        } else if (error.response?.data?.message) {
+            showToast('error', error.response.data.message);
+        } else {
+            showToast('error', 'Failed to confirm transaction');
+        }
     } finally {
         loading.value = false;
+        selectedDeliveryAddress.value = null; // Reset the selected address
     }
 };
 
@@ -451,6 +560,20 @@ onMounted(() => {
             @close="closeConfirmationPopup"
             @confirm="handleConfirm"
             @refuse="handleRefuse"
+        />
+
+        <!-- Delivery Address Popup -->
+        <DeliveryAddressPopup
+            v-if="transactionDetails"
+            :show="showDeliveryAddressPopup"
+            :initial-data="{ address: selectedDeliveryAddress }"
+            :role="'buyer'"
+            :parties-id="currentUserId?.toString() || ''"
+            :buyer-id="currentUserId?.toString() || ''"
+            :is-current-user-buyer="true"
+            :countries="countries"
+            @close="showDeliveryAddressPopup = false"
+            @save="handleDeliveryAddressSelect"
         />
     </div>
 </template>

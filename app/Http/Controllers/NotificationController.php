@@ -304,7 +304,7 @@ class NotificationController extends Controller
             'notification_title' => 'nullable|string'
         ]);
 
-        $transaction = \App\Models\Transaction::with(['product', 'buyer', 'seller', 'creator'])
+        $transaction = \App\Models\Transaction::with(['product', 'buyer', 'seller', 'creator', 'shippingCompany', 'deliveryDetails', 'parcelMachine'])
             ->findOrFail($request->transaction_id);
 
         // Check if user has access to this transaction
@@ -329,11 +329,15 @@ class NotificationController extends Controller
                 'reference_code' => $transaction->reference_code,
                 'status' => $transaction->status,
                 'status_text' => $this->getStatusText($transaction->status),
+                'transaction_type' => $transaction->transaction_type,
+                'buyer_id' => $transaction->buyer_id,
+                'seller_id' => $transaction->seller_id,
                 'product' => [
                     'id' => $transaction->product->id,
                     'name' => $transaction->product->name,
                     'title' => $transaction->product->title,
                     'price' => $transaction->product->price,
+                    'type' => $transaction->product->type,
                 ],
                 'buyer' => [
                     'id' => $transaction->buyer->id,
@@ -350,6 +354,23 @@ class NotificationController extends Controller
                     'name' => $transaction->creator->name,
                     'avatar' => $transaction->creator->avatar,
                 ],
+                'shipping_company' => $transaction->shippingCompany ? [
+                    'id' => $transaction->shippingCompany->id,
+                    'name' => $transaction->shippingCompany->name,
+                    'requires_address' => $transaction->shippingCompany->requires_address,
+                ] : null,
+                'delivery_details' => $transaction->deliveryDetails ? [
+                    'street_line' => $transaction->deliveryDetails->street_line,
+                    'city' => $transaction->deliveryDetails->city,
+                    'state' => $transaction->deliveryDetails->state,
+                    'zip' => $transaction->deliveryDetails->zip,
+                    'country' => $transaction->deliveryDetails->country,
+                ] : null,
+                'parcel_machine' => $transaction->parcelMachine ? [
+                    'id' => $transaction->parcelMachine->id,
+                    'name' => $transaction->parcelMachine->name,
+                ] : null,
+                'delivery_address' => $transaction->delivery_address,
                 'buyer_confirmed_at' => $transaction->buyer_confirmed_at,
                 'seller_confirmed_at' => $transaction->seller_confirmed_at,
                 'payment_completed_at' => $transaction->payment_completed_at,
