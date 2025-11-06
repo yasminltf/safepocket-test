@@ -1700,6 +1700,7 @@ export default {
         buy: "Buy",
         sell: "Sell",
         service: "Service",
+        serviceRequest: "Service request",
         createdDate: "Created Date",
         price: "Price",
         new: "New",

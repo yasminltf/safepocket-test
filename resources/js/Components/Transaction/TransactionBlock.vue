@@ -692,18 +692,41 @@ const needsUserAction = computed(() => {
                         <div class="flex items-center gap-2 text-sm lg:text-md">
                             <div class="flex">
                                 <span class="text-ex-black1 dark:text-dark-ex-black3">
-                                    <span class="text-ex-info dark:text-dark-ex-info font-semibold mr-1">
-                                        {{ isServiceTransaction ? $t('transaction.service') : (transaction.type === 'buy' ? $t('transaction.buy') : $t('transaction.sell')) }}
-                                    </span>
-                                    <span v-if="isPublicWithMissingParty" class="text-ex-black1 dark:text-dark-ex-black3 mr-1">
-                                        -
-                                    </span>
-                                    <span v-if="!isPublicWithMissingParty" class="text-ex-black1 dark:text-dark-ex-black3 mr-1">
-                                        {{ $t('transaction.requestTo') }}
-                                    </span>
-                                    <span class="text-ex-black1 dark:text-dark-ex-black3">
-                                        {{ isPublicWithMissingParty ? getMissingPartyDisplay.name : (transaction.buyer?.name || 'N/A') }}
-                                    </span>
+                                    <!-- Service Transaction Display -->
+                                    <template v-if="isServiceTransaction">
+                                        <span class="text-ex-info dark:text-dark-ex-info font-semibold mr-1">
+                                            {{ $t('transaction.serviceRequest') }}
+                                        </span>
+                                        <span class="text-ex-black1 dark:text-dark-ex-black3 mr-1">
+                                            -
+                                        </span>
+                                        <span class="text-ex-black1 dark:text-dark-ex-black3 mr-1">
+                                            {{ transaction.buyer?.name || 'N/A' }}
+                                        </span>
+                                        <span class="text-ex-black1 dark:text-dark-ex-black3 mr-1">
+                                            -
+                                        </span>
+                                        <span class="text-ex-black1 dark:text-dark-ex-black3">
+                                            {{ transaction.seller?.name || 'N/A' }}
+                                        </span>
+                                    </template>
+                                    
+                                    <!-- Product Transaction Display -->
+                                    <template v-else>
+                                        <span class="text-ex-info dark:text-dark-ex-info font-semibold mr-1">
+                                            {{ transaction.type === 'buy' ? $t('transaction.buy') : $t('transaction.sell') }}
+                                        </span>
+                                        <span v-if="isPublicWithMissingParty" class="text-ex-black1 dark:text-dark-ex-black3 mr-1">
+                                            -
+                                        </span>
+                                        <span v-if="!isPublicWithMissingParty" class="text-ex-black1 dark:text-dark-ex-black3 mr-1">
+                                            {{ $t('transaction.requestTo') }}
+                                        </span>
+                                        <span class="text-ex-black1 dark:text-dark-ex-black3">
+                                            {{ isPublicWithMissingParty ? getMissingPartyDisplay.name : (transaction.buyer?.name || 'N/A') }}
+                                        </span>
+                                    </template>
+                                    
                                     <div v-if="isPublicWithMissingParty" class="text-ex-gray4 dark:text-dark-ex-gray5 text-sm">
                                         {{ $t('transaction.publicTransaction') }}
                                     </div>

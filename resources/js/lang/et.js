@@ -1695,6 +1695,7 @@ export default {
         "buy": "Osta",
         "sell": "Müü",
         "service": "Teenus",
+        "serviceRequest": "Teenuse taotlus",
         "createdDate": "Loodud Kuupäev",
         "price": "Hind",
         "new": "Uus",

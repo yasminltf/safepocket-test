@@ -1694,6 +1694,7 @@ export default {
         buy: "Pirkti",
         sell: "Parduoti",
         service: "Paslauga",
+        serviceRequest: "Paslaugos užklausa",
         createdDate: "Sukūrimo data",
         price: "Kaina",
         new: "Nauja",
