@@ -468,7 +468,7 @@ const isServiceTransaction = computed(() => {
                     </div>
                     <div v-if="transaction.buyer && shouldShowAsConfirmed(transaction.buyer.id)"
                          class="text-ex-success dark:text-dark-ex-success font-semibold">
-                        {{ $t('common.confirmed') }}
+                        {{ $t('common.confirmed2') }}
                     </div>
                     <div v-else-if="!transaction.buyer"
                          class="text-ex-warning dark:text-dark-ex-warning font-semibold">
@@ -481,7 +481,7 @@ const isServiceTransaction = computed(() => {
                      class="flex gap-2 ml-13 justify-center">
                     <button @click="confirmAsBuyer"
                             class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
-                        {{ $t('common.confirmed') }}
+                        {{ $t('common.confirmed2') }}
                     </button>
                     <button @click="handleRefuseTransaction"
                             class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">
@@ -528,7 +528,7 @@ const isServiceTransaction = computed(() => {
                     </div>
                     <div v-if="transaction.seller && shouldShowAsConfirmed(transaction.seller.id)"
                          class="text-ex-success dark:text-dark-ex-success font-semibold">
-                        {{ $t('common.confirmed') }}
+                        {{ $t('common.confirmed2') }}
                     </div>
                     <div v-else-if="!transaction.seller"
                          class="text-ex-gray4 dark:text-dark-ex-gray4 font-semibold">
@@ -541,7 +541,7 @@ const isServiceTransaction = computed(() => {
                      class="flex gap-2 ml-13 justify-center">
                     <button @click="openConfirmationModal"
                             class="px-6 py-3 bg-ex-success dark:bg-dark-ex-success text-white font-semibold rounded-xl">
-                        {{ $t('common.confirmed') }}
+                        {{ $t('common.confirmed2') }}
                     </button>
                     <button @click="handleRefuseTransaction"
                             class="px-6 py-3 border-2 border-ex-error text-ex-error font-semibold rounded-xl">

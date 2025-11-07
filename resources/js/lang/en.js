@@ -698,6 +698,7 @@ export default {
         confirm: "Confirm",
         back: "Back",
         confirmed: "Confirm",
+        confirmed2: "Confirmed",
         clearAll: "Clear",
         all: "All",
         loading: "Loading",

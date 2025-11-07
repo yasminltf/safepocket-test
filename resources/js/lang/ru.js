@@ -695,6 +695,7 @@ export default {
         confirm: "Подтвердить",
         back: "Назад",
         confirmed: "Подтвердить",
+        confirmed2: "Подтверждено",
         clearAll: "Очистить все",
         all: "Все",
         loading: "Загрузка",

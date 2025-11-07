@@ -695,6 +695,7 @@ export default {
         confirm: "Apstiprināt",
         back: "Atpakaļ",
         confirmed: "Apstiprināt",
+        confirmed2: "Apstiprināts",
         clearAll: "Notīrīt visu",
         all: "Visi",
         loading: "Ielādē",

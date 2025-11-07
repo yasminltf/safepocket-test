@@ -696,6 +696,7 @@ export default {
         "confirm": "Kinnita",
         "back": "Tagasi",
         "confirmed": "Kinnita",
+        "confirmed2": "Kinnitatud",
         "clearAll": "Tühjenda",
         "all": "Kõik",
         "loading": "Laadimine",
