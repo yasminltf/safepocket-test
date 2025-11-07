@@ -2120,6 +2120,7 @@ export default {
         disputeOpened: "Спор открыт",
         disputeCancelled: "Спор отменен",
         adminJoined: "Администратор присоединился",
+        adminJoinedTitle: "Администратор присоединился",
         safePocketAgentJoined: "Агент SafePocket присоединился к чату для помощи в разрешении спора.",
         openedAt: "Открыт:",
         closedAt: "Закрыт:",
@@ -3983,12 +3984,5 @@ export default {
         12: "Отменено покупателем",
         13: "Отменено администратором",
         14: "Отменено системой"
-    },
-    dispute: {
-        adminJoined: "Агент SafePocket присоединился к чату для помощи в разрешении спора.",
-        disputeOpened: "Спор открыт",
-        disputeCancelled: "Спор отменен",
-        adminJoinedTitle: "Администратор присоединился",
-        systemMessage: "Системное сообщение"
     }
 };

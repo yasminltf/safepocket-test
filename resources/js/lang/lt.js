@@ -2120,6 +2120,7 @@ export default {
         disputeOpened: "Ginčas pradėtas",
         disputeCancelled: "Ginčas atšauktas",
         adminJoined: "Prisijungė administratorius",
+        adminJoinedTitle: "Prisijungė administratorius",
         safePocketAgentJoined: "SafePocket agentas prisijungė prie pokalbio, kad padėtų išspręsti ginčą.",
         openedAt: "Pradėta:",
         closedAt: "Uždaryta:",
@@ -3914,12 +3915,5 @@ export default {
         12: "Atšaukė pirkėjas",
         13: "Atšaukė administratorius",
         14: "Atšaukė sistema"
-    },
-    dispute: {
-        adminJoined: "SafePocket agentas prisijungė prie pokalbio, kad padėtų išspręsti ginčą.",
-        disputeOpened: "Ginčas pradėtas",
-        disputeCancelled: "Ginčas atšauktas",
-        adminJoinedTitle: "Prisijungė administratorius",
-        systemMessage: "Sistemos pranešimas"
     }
 };

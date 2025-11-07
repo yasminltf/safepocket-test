@@ -2121,6 +2121,7 @@ export default {
         "disputeOpened": "Vaidlus Avatud",
         "disputeCancelled": "Vaidlus Tühistatud",
         "adminJoined": "Administraator Liitus",
+        "adminJoinedTitle": "Administraator Liitus",
         "safePocketAgentJoined": "SafePocketi agent on liitunud vestlusega, et aidata vaidluse lahendamisel.",
         "openedAt": "Avatud:",
         "closedAt": "Suletud:",
@@ -3981,12 +3982,5 @@ export default {
         "12": "Ostja poolt tühistatud",
         "13": "Administraatori poolt tühistatud",
         "14": "Süsteemi poolt tühistatud"
-    },
-    "dispute": {
-        "adminJoined": "SafePocketi agent on liitunud vestlusega, et aidata vaidluse lahendamisel.",
-        "disputeOpened": "Vaidlus Avatud",
-        "disputeCancelled": "Vaidlus Tühistatud",
-        "adminJoinedTitle": "Administraator Liitus",
-        "systemMessage": "Süsteemi Sõnum"
     }
 };

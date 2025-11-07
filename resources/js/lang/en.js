@@ -2126,6 +2126,7 @@ export default {
         disputeOpened: "Dispute Opened",
         disputeCancelled: "Dispute Cancelled",
         adminJoined: "Admin Joined",
+        adminJoinedTitle: "Admin Joined",
         safePocketAgentJoined: "SafePocket Agent has joined the chat to assist with dispute resolution.",
         openedAt: "Opened at:",
         closedAt: "Closed at:",
@@ -4051,14 +4052,5 @@ export default {
         12: "Cancelled by Buyer",
         13: "Cancelled by Admin",
         14: "Cancelled by System"
-    },
-
-    // Dispute System Messages
-    dispute: {
-        adminJoined: "SafePocket Agent has joined the chat to assist with dispute resolution.",
-        disputeOpened: "Dispute Opened",
-        disputeCancelled: "Dispute Cancelled",
-        adminJoinedTitle: "Admin Joined",
-        systemMessage: "System Message"
     }
 };

@@ -2120,6 +2120,7 @@ export default {
         disputeOpened: "Strīds atvērts",
         disputeCancelled: "Strīds atcelts",
         adminJoined: "Administrators pievienojās",
+        adminJoinedTitle: "Administrators pievienojās",
         safePocketAgentJoined: "SafePocket aģents ir pievienojies tērzēšanai, lai palīdzētu atrisināt strīdu.",
         openedAt: "Atvērts:",
         closedAt: "Slēgts:",
@@ -3962,12 +3963,5 @@ export default {
         "12": "Atcēla pircējs",
         "13": "Atcēla administrators",
         "14": "Atcēla sistēma"
-    },
-    dispute: {
-        adminJoined: "SafePocket aģents ir pievienojies tērzēšanai, lai palīdzētu atrisināt strīdu.",
-        disputeOpened: "Strīds atvērts",
-        disputeCancelled: "Strīds atcelts",
-        adminJoinedTitle: "Administrators pievienojās",
-        systemMessage: "Sistēmas ziņojums"
     }
 };
