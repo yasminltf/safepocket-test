@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch, nextTick } from 'vue';
 import BaseModal from './BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import TextInput from '@/Components/TextInput.vue';
@@ -46,6 +46,41 @@ const selectedCountry = ref(
 // Initialize with the selected country's code
 const countryCode = ref(selectedCountry.value?.country_code || '+372');
 const phoneNumber = ref(props.initialData.phoneNumber || '');
+const phoneInputRef = ref(null);
+
+// Focus phone input when modal opens
+watch(() => props.show, async (newVal) => {
+    if (newVal) {
+        await nextTick();
+        // Find the input element inside TextInput component
+        // Try multiple methods to access the input element
+        let inputElement = null;
+        if (phoneInputRef.value) {
+            // Vue 3: try $el first (for single root element components)
+            if (phoneInputRef.value.$el) {
+                inputElement = phoneInputRef.value.$el.querySelector('input');
+            }
+            // Fallback: try getRootNode or direct access
+            if (!inputElement && phoneInputRef.value.getRootNode) {
+                const root = phoneInputRef.value.getRootNode();
+                inputElement = root?.querySelector('input');
+            }
+        }
+        // Final fallback: use querySelector to find tel input in the modal
+        if (!inputElement) {
+            // Find the input that's inside our modal (BaseModal uses fixed positioning)
+            const modal = document.querySelector('.fixed.inset-0.z-50 .fixed.bottom-0 input[type="tel"]');
+            if (modal) {
+                inputElement = modal;
+            }
+        }
+        if (inputElement) {
+            setTimeout(() => {
+                inputElement.focus();
+            }, 150);
+        }
+    }
+});
 
 // Select a country
 const selectCountry = (country) => {
@@ -176,6 +211,7 @@ const sendCode = () => {
             <!-- Phone number input -->
             <div class="flex w-2/3">
                 <TextInput 
+                    ref="phoneInputRef"
                     v-model="phoneNumber" 
                     type="tel" 
                     :label="t('profile.companyPhoneModal.phoneNumber')" 

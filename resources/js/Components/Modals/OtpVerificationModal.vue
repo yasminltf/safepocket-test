@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, watch, nextTick } from 'vue';
 import BaseModal from './BaseModal.vue';
 import Icon from '@/Components/Icon.vue';
 import { useI18n } from 'vue-i18n';
@@ -19,11 +19,19 @@ const emit = defineEmits(['update:show', 'verify', 'resend']);
 const otpDigits = ref(['', '', '', '', '', '']);
 const activeIndex = ref(0);
 
-// Watch for show prop changes to reset the form
-watch(() => props.show, (newVal) => {
+// Watch for show prop changes to reset the form and focus first input
+watch(() => props.show, async (newVal) => {
     if (newVal) {
         otpDigits.value = ['', '', '', '', '', ''];
         activeIndex.value = 0;
+        // Focus the first OTP input when modal opens
+        await nextTick();
+        setTimeout(() => {
+            const firstInput = document.getElementById('otp-input-0');
+            if (firstInput) {
+                firstInput.focus();
+            }
+        }, 100);
     }
 });
 
