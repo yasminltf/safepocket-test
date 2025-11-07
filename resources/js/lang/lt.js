@@ -1211,6 +1211,7 @@ export default {
             replicate: "Kopijuoti",
             history: "Laiko juosta",
             close: "Uždaryti",
+            openDispute: "Pradėti ginčą",
             chatDisabled: "Pokalbiai išjungti šiai sandorio būsenai"
         },
         fileUpload: {

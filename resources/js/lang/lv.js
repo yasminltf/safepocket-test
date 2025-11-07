@@ -1211,6 +1211,7 @@ export default {
             replicate: "Kopēt",
             history: "Laika josla",
             close: "Aizvērt",
+            openDispute: "Atvērt strīdu",
             chatDisabled: "Tērzēšana ir atspējota šim darījuma statusam"
         },
         fileUpload: {

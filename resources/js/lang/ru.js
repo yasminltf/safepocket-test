@@ -1211,6 +1211,7 @@ export default {
             replicate: "Дублировать",
             history: "Хронология",
             close: "Закрыть",
+            openDispute: "Открыть спор",
             chatDisabled: "Чат отключен для этого статуса сделки"
         },
         fileUpload: {

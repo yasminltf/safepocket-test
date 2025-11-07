@@ -1214,6 +1214,7 @@ export default {
             replicate: "Duplicate",
             history: "Timeline",
             close: "Close",
+            openDispute: "Open Dispute",
             chatDisabled: "Chat is disabled for this transaction status"
         },
         fileUpload: {

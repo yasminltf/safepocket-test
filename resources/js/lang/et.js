@@ -1212,6 +1212,7 @@ export default {
             "replicate": "Kopeeri",
             "history": "Ajajoon",
             "close": "Sulge",
+            "openDispute": "Ava Vaidlus",
             "chatDisabled": "Vestlus on selle tehingu staatuse jaoks keelatud"
         },
         "fileUpload": {

@@ -803,12 +803,12 @@ const needsUserAction = computed(() => {
                             </button>
 
                             <!-- Open Dispute Button (if available) -->
-                            <button v-if="canOpenDispute" @click.stop.prevent="showOpenDisputeModal = true" class="px-2 py-1 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors flex items-center gap-1 w-full lg:w-auto" :title="$t('dispute.openDispute')">
+                            <button v-if="canOpenDispute" @click.stop.prevent="showOpenDisputeModal = true" class="px-2 py-1 hover:bg-ex-gray2 dark:hover:bg-dark-ex-gray3 rounded transition-colors flex items-center gap-1 w-full lg:w-auto" :title="$t('chat.tooltips.openDispute')">
                                 <div class="text-ex-warning dark:text-dark-ex-warning order-2 lg:order-1">
                                     <Icon name="warning" size="xl" />
                                 </div>
                                 <span class="text-xs font-medium text-ex-warning dark:text-dark-ex-warning order-1 lg:order-2 whitespace-nowrap ml-auto lg:ml-0">
-                                    {{$t('dispute.openDispute')}}
+                                    {{$t('chat.tooltips.openDispute')}}
                                 </span>
                             </button>
                         </div>
