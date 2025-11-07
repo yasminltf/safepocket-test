@@ -360,10 +360,6 @@ export default {
         "action_success": "Toiming edukalt lõpule viidud",
         "action_error": "Toimingu sooritamine ebaõnnestus",
         "loading": "Laadimine...",
-        "enablePush": "Luba Tõuketeavitused",
-        "enablePushDescription": "Saate koheseid uuendusi tehingute, maksete ja sõnumite kohta isegi siis, kui rakendus on suletud.",
-        "enable": "Luba",
-        "later": "Hiljem",
         "transaction_request": "Uus Tehingutaotlus",
         "buy_request": "Ostutaotlus",
         "transaction_confirmed": "Tehing Kinnitatud",
@@ -3573,6 +3569,10 @@ export default {
         }
     },
     "notifications": {
+        "enablePush": "Luba Tõuketeavitused",
+        "enablePushDescription": "Saate koheseid uuendusi tehingute, maksete ja sõnumite kohta isegi siis, kui rakendus on suletud.",
+        "enable": "Luba",
+        "later": "Hiljem",
         "paymentApproved": {
             "title": "Makse Heaks Kiidetud",
             "message": "Teie arve tehingu #{referenceCode} eest on heaks kiidetud."

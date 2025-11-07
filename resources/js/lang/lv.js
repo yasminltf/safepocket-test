@@ -359,10 +359,6 @@ export default {
         action_success: "Darbība veiksmīgi pabeigta",
         action_error: "Neizdevās veikt darbību",
         loading: "Ielādē...",
-        enablePush: "Iespējot informatīvos paziņojumus",
-        enablePushDescription: "Saņemiet tūlītējus atjauninājumus par darījumiem, maksājumiem un ziņojumiem pat tad, ja lietotne ir aizvērta.",
-        enable: "Iespējot",
-        later: "Vēlāk",
         transaction_request: "Jauns darījuma pieprasījums",
         buy_request: "Pirkuma pieprasījums",
         transaction_confirmed: "Darījums apstiprināts",
@@ -3572,6 +3568,10 @@ export default {
         }
     },
     notifications: {
+        enablePush: "Iespējot informatīvos paziņojumus",
+        enablePushDescription: "Saņemiet tūlītējus atjauninājumus par darījumiem, maksājumiem un ziņojumiem pat tad, ja lietotne ir aizvērta.",
+        enable: "Iespējot",
+        later: "Vēlāk",
         paymentApproved: {
             title: "Maksājums apstiprināts",
             message: "Jūsu rēķins par darījumu #{referenceCode} ir apstiprināts."

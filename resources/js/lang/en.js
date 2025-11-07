@@ -359,10 +359,6 @@ export default {
         action_success: "Action completed successfully",
         action_error: "Failed to perform action",
         loading: "Loading...",
-        enablePush: "Enable Push Notifications",
-        enablePushDescription: "Get instant updates about transactions, payments, and messages even when the app is closed.",
-        enable: "Enable",
-        later: "Later",
         transaction_request: "New Transaction Request",
         buy_request: "Buy Request",
         transaction_confirmed: "Transaction Confirmed",
@@ -3584,6 +3580,10 @@ export default {
         }
     },
     notifications: {
+        enablePush: "Enable Push Notifications",
+        enablePushDescription: "Get instant updates about transactions, payments, and messages even when the app is closed.",
+        enable: "Enable",
+        later: "Later",
         paymentApproved: {
             title: "Payment Approved",
             message: "Your invoice for transaction #{referenceCode} has been approved."

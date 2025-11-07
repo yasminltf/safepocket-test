@@ -359,10 +359,6 @@ export default {
         action_success: "Veiksmas sėkmingai atliktas",
         action_error: "Nepavyko atlikti veiksmo",
         loading: "Įkeliama...",
-        enablePush: "Įjungti tiesioginius pranešimus",
-        enablePushDescription: "Gaukite momentinius atnaujinimus apie sandorius, mokėjimus ir žinutes net tada, kai programa uždaryta.",
-        enable: "Įjungti",
-        later: "Vėliau",
         transaction_request: "Naujas sandorio prašymas",
         buy_request: "Pirkimo prašymas",
         transaction_confirmed: "Sandoris patvirtintas",
@@ -3526,6 +3522,10 @@ export default {
         }
     },
     notifications: {
+        enablePush: "Įjungti tiesioginius pranešimus",
+        enablePushDescription: "Gaukite momentinius atnaujinimus apie sandorius, mokėjimus ir žinutes net tada, kai programa uždaryta.",
+        enable: "Įjungti",
+        later: "Vėliau",
         paymentApproved: {
             title: "Mokėjimas patvirtintas",
             message: "Jūsų sąskaita už sandorį #{referenceCode} buvo patvirtinta."

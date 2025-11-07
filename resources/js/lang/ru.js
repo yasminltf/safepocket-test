@@ -359,10 +359,6 @@ export default {
         action_success: "Действие успешно выполнено",
         action_error: "Не удалось выполнить действие",
         loading: "Загрузка...",
-        enablePush: "Включить Push-уведомления",
-        enablePushDescription: "Получайте мгновенные обновления о сделках, платежах и сообщениях, даже когда приложение закрыто.",
-        enable: "Включить",
-        later: "Позже",
         transaction_request: "Новый запрос на сделку",
         buy_request: "Запрос на покупку",
         transaction_confirmed: "Сделка подтверждена",
@@ -3578,6 +3574,10 @@ export default {
         }
     },
     notifications: {
+        enablePush: "Включить Push-уведомления",
+        enablePushDescription: "Получайте мгновенные обновления о сделках, платежах и сообщениях, даже когда приложение закрыто.",
+        enable: "Включить",
+        later: "Позже",
         paymentApproved: {
             title: "Платеж одобрен",
             message: "Ваш счет по сделке №{referenceCode} был одобрен."
