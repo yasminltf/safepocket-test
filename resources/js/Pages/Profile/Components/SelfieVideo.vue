@@ -1,16 +1,17 @@
 <script setup>
 import { ref, nextTick, onMounted } from 'vue';
+import axios from 'axios';
 import Icon from '@/Components/Icon.vue';
 import Lottie from '@/Components/LottieAnimation.vue';
 import { useI18n } from 'vue-i18n';
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const emit = defineEmits(['complete', 'recording-state-change']);
 
 const showInitialState = ref(true);
 const showCamera = ref(false);
 const showRecordedVideo = ref(false);
-const randomSentence = ref(t('verification.selfie.shoutOut1'));
+const randomSentence = ref('');
 const videoStream = ref(null);
 const videoRef = ref(null);
 const mediaRecorder = ref(null);
@@ -22,21 +23,57 @@ const isVideoPlaying = ref(false);
 const recordedVideoRef = ref(null);
 const availableCameras = ref([]);
 const selectedCameraId = ref(null);
+const sentences = ref([]);
+const sentencesLoading = ref(false);
 
-const sentences = [
-    t('verification.selfie.shoutOut1'),
-    t('verification.selfie.shoutOut2'),
-    t('verification.selfie.shoutOut3'),
-    t('verification.selfie.shoutOut4'),
-    t('verification.selfie.shoutOut5')
-];
+const fetchSentences = async () => {
+    sentencesLoading.value = true;
+    try {
+        const response = await axios.get('/api/kyc-sentences', {
+            headers: {
+                'Accept-Language': locale.value
+            }
+        });
+        
+        if (response.data && Array.isArray(response.data) && response.data.length > 0) {
+            sentences.value = response.data.map(item => item.sentence);
+            // Set initial random sentence
+            randomSentence.value = sentences.value[Math.floor(Math.random() * sentences.value.length)];
+        } else {
+            // Fallback to hardcoded sentences if API fails
+            sentences.value = [
+                t('verification.selfie.shoutOut1'),
+                t('verification.selfie.shoutOut2'),
+                t('verification.selfie.shoutOut3'),
+                t('verification.selfie.shoutOut4'),
+                t('verification.selfie.shoutOut5')
+            ];
+            randomSentence.value = sentences.value[0];
+        }
+    } catch (error) {
+        console.error('Error fetching KYC sentences:', error);
+        // Fallback to hardcoded sentences
+        sentences.value = [
+            t('verification.selfie.shoutOut1'),
+            t('verification.selfie.shoutOut2'),
+            t('verification.selfie.shoutOut3'),
+            t('verification.selfie.shoutOut4'),
+            t('verification.selfie.shoutOut5')
+        ];
+        randomSentence.value = sentences.value[0];
+    } finally {
+        sentencesLoading.value = false;
+    }
+};
 
 const regenerateSentence = () => {
+    if (sentences.value.length === 0) return;
+    
     const currentSentence = randomSentence.value;
     let newSentence;
     do {
-        newSentence = sentences[Math.floor(Math.random() * sentences.length)];
-    } while (newSentence === currentSentence);
+        newSentence = sentences.value[Math.floor(Math.random() * sentences.value.length)];
+    } while (newSentence === currentSentence && sentences.value.length > 1);
     randomSentence.value = newSentence;
 };
 
@@ -92,8 +129,9 @@ const setupVideoPlayback = () => {
     }
 };
 
-onMounted(() => {
-    // Don't open camera immediately, wait for user to click Continue
+onMounted(async () => {
+    // Fetch KYC sentences from API
+    await fetchSentences();
 });
 
 // Function to detect browser

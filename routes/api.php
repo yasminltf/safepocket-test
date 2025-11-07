@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\ShippingController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\FcmTokenController;
+use App\Http\Controllers\KycSentenceController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\TransactionController;
 use App\Models\TimeOption;
@@ -20,6 +21,8 @@ Route::prefix('translations')->group(function () {
 });
 
 Route::middleware(['web', 'auth', 'suspended'])->group(function () {
+    // KYC Sentences (authenticated users only)
+    Route::get('/kyc-sentences', [KycSentenceController::class, 'index'])->name('api.kyc-sentences.index');
     // Translation management routes (authenticated)
     Route::prefix('translations')->group(function () {
         Route::put('/{locale}/{key}', [TranslationController::class, 'updateTranslation'])->name('api.translations.update');
