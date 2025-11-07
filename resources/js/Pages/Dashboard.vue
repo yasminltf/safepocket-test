@@ -237,10 +237,10 @@ onUnmounted(() => {
         />
 
         <!-- Onboarding Tour -->
-        <OnboardingTour
+        <!-- <OnboardingTour
             tour-name="dashboard"
             :steps="dashboardTourSteps"
-        />
+        /> -->
 
         <div class="p-4 sm:p-6 pt-24 sm:pt-28 space-y-4 sm:space-y-6">
             <!-- Transaction Progress Section -->
