@@ -530,7 +530,7 @@ const canOpenDispute = computed(() => {
     const productValidStatuses = ['waiting_payment', 'payment_confirmed', 'waiting_shipping', 'shipped', 'delivered'];
     const serviceValidStatuses = ['waiting_payment', 'in_progress', 'service_completed', 'successful'];
     const validStatuses = isServiceTransaction.value ? serviceValidStatuses : productValidStatuses;
-    
+
     const isPartOfTransaction = isCurrentUserPartOfTransaction.value;
     const noExistingDispute = props.transaction.status !== 'dispute';
 
@@ -641,8 +641,8 @@ const originalConfirmationDurationForDelivery = computed(() => {
     return 86400;
 });
 
-const { 
-    formattedCountdown: confirmationCountdownForDelivery, 
+const {
+    formattedCountdown: confirmationCountdownForDelivery,
     countdownClass: confirmationCountdownClassForDelivery,
     isExpired: isConfirmationExpiredForDelivery
 } = useCountdown(confirmationDeadlineForDelivery, originalConfirmationDurationForDelivery);
@@ -678,7 +678,7 @@ const productTabTourSteps = computed(() => {
             {
                 key: 'transactionSteps',
                 selector: '.transaction-steps-service',
-                position: 'bottom'
+                position: 'top'
             },
             {
                 key: 'stepConfirmation',
@@ -706,7 +706,7 @@ const productTabTourSteps = computed(() => {
             {
                 key: 'transactionSteps',
                 selector: '.transaction-steps-product',
-                position: 'bottom'
+                position: 'top'
             },
             {
                 key: 'stepConfirmation',
@@ -1018,14 +1018,14 @@ const currentTourName = computed(() => {
                                 <div class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">
                                     {{ transaction.parcel_machine.address }}
                                 </div>
-                                <button 
+                                <button
                                     @click.stop.prevent="copyParcelAddress"
                                     class="flex items-center justify-center w-7 h-7 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors duration-200"
                                     :title="$t('common.copy')"
                                 >
                                     <Icon name="copy" size="sm"/>
                                 </button>
-                                <button 
+                                <button
                                     v-if="transaction.parcel_machine.x_coordinate && transaction.parcel_machine.y_coordinate"
                                     @click.stop.prevent="openMapModal"
                                     class="text-sm text-ex-success dark:text-dark-ex-success hover:underline ml-2"
@@ -1038,7 +1038,7 @@ const currentTourName = computed(() => {
                                 <div class="text-sm text-ex-gray4 dark:text-dark-ex-gray5">
                                     {{ $t('transaction.buyer') }}: {{ transaction.buyer.country_code }}{{ transaction.buyer.phone }}
                                 </div>
-                                <button 
+                                <button
                                     @click.stop.prevent="copyBuyerPhone"
                                     class="flex items-center justify-center w-7 h-7 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors duration-200"
                                     :title="$t('common.copy')"
@@ -1744,7 +1744,7 @@ const currentTourName = computed(() => {
                                 {{ transaction.parcel_machine.address }}
                             </div>
                         </div>
-                        <button 
+                        <button
                             @click.stop.prevent="copyParcelAddress"
                             class="flex items-center justify-center w-8 h-8 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors duration-200"
                             :title="$t('common.copy')"
@@ -1770,7 +1770,7 @@ const currentTourName = computed(() => {
 
                     <!-- Map Button -->
                     <div v-if="transaction.parcel_machine.x_coordinate && transaction.parcel_machine.y_coordinate" class="flex justify-center pt-2">
-                        <button 
+                        <button
                             @click.stop.prevent="openMapModal"
                             class="flex items-center gap-2 px-4 py-2 rounded-lg bg-ex-success dark:bg-dark-ex-success text-white hover:bg-opacity-90 transition-colors duration-200"
                         >
@@ -1792,7 +1792,7 @@ const currentTourName = computed(() => {
                                 {{ transaction.buyer.country_code }}{{ transaction.buyer.phone }}
                             </div>
                         </div>
-                        <button 
+                        <button
                             @click.stop.prevent="copyBuyerPhone"
                             class="flex items-center justify-center w-8 h-8 rounded-lg bg-ex-gray2 dark:bg-dark-ex-gray3 text-ex-gray4 dark:text-dark-ex-gray5 hover:bg-ex-gray3 dark:hover:bg-dark-ex-gray4 transition-colors duration-200"
                             :title="$t('common.copy')"
@@ -2063,7 +2063,7 @@ const currentTourName = computed(() => {
                         {{ transaction.parcel_machine.city }}
                     </p>
                 </div>
-                
+
                 <div class="flex gap-3">
                     <button
                         @click="openGoogleMaps"
