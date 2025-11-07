@@ -30,9 +30,22 @@ const selectedAddress = ref(null);
 const addresses = ref([]);
 const isLoading = ref(false);
 const countries = ref([]);
+const showAddressValidationError = ref(false);
 
 // Form data for new address
 const form = ref({
+    title: '',
+    recipient: '',
+    phone: '',
+    country: '',
+    state: '',
+    city: '',
+    zipCode: '',
+    street_line: ''
+});
+
+// Validation errors
+const errors = ref({
     title: '',
     recipient: '',
     phone: '',
@@ -50,6 +63,7 @@ watch(() => props.show, (newValue) => {
         fetchCountries();
         resetForm();
         selectedAddress.value = null;
+        showAddressValidationError.value = false;
         // Set default tab based on role - sellers always see address list, buyers see saved addresses
         activeTab.value = 'saved';
     }
@@ -113,9 +127,90 @@ const resetForm = () => {
         zipCode: '',
         street_line: ''
     };
+    // Clear validation errors
+    errors.value = {
+        title: '',
+        recipient: '',
+        phone: '',
+        country: '',
+        state: '',
+        city: '',
+        zipCode: '',
+        street_line: ''
+    };
+};
+
+// Validate form fields
+const validateForm = () => {
+    let isValid = true;
+    const newErrors = {
+        title: '',
+        recipient: '',
+        phone: '',
+        country: '',
+        state: '',
+        city: '',
+        zipCode: '',
+        street_line: ''
+    };
+
+    if (!form.value.title || form.value.title.trim() === '') {
+        newErrors.title = ' '; // Space to trigger red border without showing text
+        isValid = false;
+    }
+
+    if (!form.value.recipient || form.value.recipient.trim() === '') {
+        newErrors.recipient = ' ';
+        isValid = false;
+    }
+
+    if (!form.value.phone || form.value.phone.trim() === '') {
+        newErrors.phone = ' ';
+        isValid = false;
+    }
+
+    if (!form.value.country || form.value.country === '') {
+        newErrors.country = ' ';
+        isValid = false;
+    }
+
+    if (!form.value.state || form.value.state.trim() === '') {
+        newErrors.state = ' ';
+        isValid = false;
+    }
+
+    if (!form.value.city || form.value.city.trim() === '') {
+        newErrors.city = ' ';
+        isValid = false;
+    }
+
+    if (!form.value.zipCode || form.value.zipCode.trim() === '') {
+        newErrors.zipCode = ' ';
+        isValid = false;
+    }
+
+    if (!form.value.street_line || form.value.street_line.trim() === '') {
+        newErrors.street_line = ' ';
+        isValid = false;
+    }
+
+    errors.value = newErrors;
+    return isValid;
+};
+
+// Clear error for a specific field when user starts typing
+const clearFieldError = (fieldName) => {
+    if (errors.value[fieldName]) {
+        errors.value[fieldName] = '';
+    }
 };
 
 const handleNewAddressSubmit = async () => {
+    // Validate form before submitting
+    if (!validateForm()) {
+        return;
+    }
+
     try {
         isLoading.value = true;
         
@@ -178,8 +273,12 @@ const save = () => {
             // Ensure country is set (use country if available, otherwise country_id)
             country: selectedAddress.value.country || selectedAddress.value.country_id || '',
         };
+        showAddressValidationError.value = false;
         emit('save', { address });
         emit('close');
+    } else {
+        // No address selected - show validation error
+        showAddressValidationError.value = true;
     }
 };
 
@@ -280,7 +379,9 @@ onMounted(() => {
                         :placeholder="t('transaction.deliveryAddressPopup.title_placeholder')"
                         icon="Document-3"
                         :label="t('transaction.deliveryAddressPopup.title_label')"
+                        :error="errors.title"
                         required
+                        @update:modelValue="clearFieldError('title')"
                         class="bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl"
                     />
 
@@ -290,7 +391,9 @@ onMounted(() => {
                         :placeholder="t('transaction.deliveryAddressPopup.recipient_full_name_placeholder')"
                         icon="Profile-3"
                         :label="t('transaction.deliveryAddressPopup.recipient_full_name_label')"
+                        :error="errors.recipient"
                         required
+                        @update:modelValue="clearFieldError('recipient')"
                         class="bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl"
                     />
 
@@ -300,7 +403,9 @@ onMounted(() => {
                         :placeholder="t('transaction.deliveryAddressPopup.recipient_mobile_number_placeholder')"
                         icon="Call-3"
                         :label="t('transaction.deliveryAddressPopup.recipient_mobile_number_label')"
+                        :error="errors.phone"
                         required
+                        @update:modelValue="clearFieldError('phone')"
                         class="bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl"
                     />
 
@@ -310,7 +415,9 @@ onMounted(() => {
                         :placeholder="t('transaction.deliveryAddressPopup.country_placeholder')"
                         icon="Location-3"
                         :label="t('transaction.deliveryAddressPopup.country_label')"
+                        :error="errors.country"
                         required
+                        @update:modelValue="clearFieldError('country')"
                         class="bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl"
                     />
 
@@ -320,7 +427,9 @@ onMounted(() => {
                         :placeholder="t('transaction.deliveryAddressPopup.state_placeholder')"
                         icon="Location-3"
                         :label="t('transaction.deliveryAddressPopup.state_label')"
+                        :error="errors.state"
                         required
+                        @update:modelValue="clearFieldError('state')"
                         class="bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl"
                     />
 
@@ -330,7 +439,9 @@ onMounted(() => {
                         :placeholder="t('transaction.deliveryAddressPopup.city_placeholder')"
                         icon="Location-3"
                         :label="t('transaction.deliveryAddressPopup.city_label')"
+                        :error="errors.city"
                         required
+                        @update:modelValue="clearFieldError('city')"
                         class="bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl"
                     />
 
@@ -340,7 +451,9 @@ onMounted(() => {
                         :placeholder="t('transaction.deliveryAddressPopup.zip_code_placeholder')"
                         icon="Location-3"
                         :label="t('transaction.deliveryAddressPopup.zip_code_label')"
+                        :error="errors.zipCode"
                         required
+                        @update:modelValue="clearFieldError('zipCode')"
                         class="bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl"
                     />
 
@@ -350,7 +463,9 @@ onMounted(() => {
                         :placeholder="t('transaction.deliveryAddressPopup.street_line_placeholder')"
                         icon="Location-3"
                         :label="t('transaction.deliveryAddressPopup.street_line_label')"
+                        :error="errors.street_line"
                         required
+                        @update:modelValue="clearFieldError('street_line')"
                         class="bg-ex-black1 dark:bg-dark-ex-gray1 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl"
                     />
 
@@ -365,7 +480,7 @@ onMounted(() => {
             </div>
 
             <!-- Address List - Always show buyer addresses -->
-            <div v-else-if="(props.isCurrentUserBuyer && activeTab === 'saved') || !props.isCurrentUserBuyer" class="space-y-4">
+            <div v-else-if="(props.isCurrentUserBuyer && activeTab === 'saved') || !props.isCurrentUserBuyer" class="space-y-4 mt-4">
                 <div v-if="addresses.length === 0" class="text-center py-10">
                     <div class="text-ex-gray5 dark:text-dark-ex-gray5 mb-4">
                         <Icon name="Location-3" size="4xl" />
@@ -380,9 +495,10 @@ onMounted(() => {
                         class="bg-ex-gray1 dark:bg-dark-ex-white rounded-3xl p-4 flex items-center justify-between cursor-pointer border-2 transition-all"
                         :class="{ 
                             'border-ex-success dark:border-dark-ex-success': selectedAddress?.id === address.id,
-                            'border-ex-gray2 dark:border-dark-ex-gray2': selectedAddress?.id !== address.id
+                            'border-ex-error dark:border-dark-ex-error': showAddressValidationError && selectedAddress?.id !== address.id,
+                            'border-ex-gray2 dark:border-dark-ex-gray2': !showAddressValidationError && selectedAddress?.id !== address.id
                         }"
-                        @click="selectedAddress = address"
+                        @click="selectedAddress = address; showAddressValidationError = false;"
                     >
                         <div class="flex items-center gap-4">
                             <div class="w-6 h-6 flex items-center justify-center"
@@ -410,6 +526,7 @@ onMounted(() => {
 
         <!-- Action Button -->
         <button 
+            v-if="!(props.isCurrentUserBuyer && activeTab === 'new')"
             @click="save"
             class="w-full bg-ex-success dark:bg-dark-ex-success text-white font-bold rounded-2xl py-4 mt-8 flex items-center justify-center text-lg"
             :disabled="(!props.parcelMachine && !selectedAddress) || isLoading"
@@ -417,4 +534,4 @@ onMounted(() => {
             {{ t('transaction.deliveryAddressPopup.done') }}
         </button>
     </BaseModal>
-</template> 
+</template>
