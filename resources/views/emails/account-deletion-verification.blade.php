@@ -116,7 +116,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <img src="{{ asset('logo.png') }}" alt="SafePocket Logo" style="width: 56px; height: 65px; margin-bottom: 15px;">
+            <img src="{{ $message->embed(public_path('logo.png')) }}" alt="SafePocket Logo" style="width: 56px; height: 65px; margin-bottom: 15px;">
             <h1 class="title">@trans('emails.accountDeletionVerification.title')</h1>
             <p class="subtitle">@trans('emails.accountDeletionVerification.subtitle')</p>
         </div>

@@ -93,7 +93,7 @@
 <body>
     <div class="header">
         <div class="logo">
-            <img src="https://safepocket.eu/images/logo.svg" alt="@trans('emails.common.logoAlt')" style="width: 56px; height: 65px;">
+            <img src="{{ $message->embed(public_path('logo.png')) }}" alt="@trans('emails.common.logoAlt')" style="width: 56px; height: 65px;">
 
             <span class="safe">Safe</span>@trans('emails.common.safePocket')
         </div>

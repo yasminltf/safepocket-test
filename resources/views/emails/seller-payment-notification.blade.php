@@ -164,7 +164,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <img src="https://safepocket.eu/images/logo.svg" alt="SafePocket Logo" style="width: 56px; height: 65px; margin-bottom: 15px;">
+            <img src="{{ $message->embed(public_path('logo.png')) }}" alt="SafePocket Logo" style="width: 56px; height: 65px; margin-bottom: 15px;">
             <div class="title">@trans('emails.sellerPaymentNotification.title')</div>
             <div class="subtitle">@trans('emails.sellerPaymentNotification.subtitle')</div>
         </div>

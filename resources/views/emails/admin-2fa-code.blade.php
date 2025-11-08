@@ -77,7 +77,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <img src="{{ asset('logo.png') }}" alt="SafePocket" class="logo">
+            <img src="{{ $message->embed(public_path('logo.png')) }}" alt="SafePocket" class="logo">
             <h1 style="color: #007bff; margin: 10px 0;">Admin 2FA Verification</h1>
         </div>
 

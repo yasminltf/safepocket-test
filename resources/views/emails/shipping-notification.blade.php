@@ -142,7 +142,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <img src="https://safepocket.eu/images/logo.svg" alt="@trans('emails.common.logoAlt')" style="width: 56px; height: 65px;">
+            <img src="{{ $message->embed(public_path('logo.png')) }}" alt="@trans('emails.common.logoAlt')" style="width: 56px; height: 65px;">
 
             <h1>🚚 @trans('emails.shippingNotification.title')</h1>
             <p>@trans('emails.shippingNotification.subtitle')</p>

@@ -69,7 +69,7 @@
 </head>
 <body>
     <div class="header">
-        <img src="https://safepocket.eu/images/logo.svg" alt="@trans('emails.common.logoAlt')" style="width: 56px; height: 65px;">
+        <img src="{{ $message->embed(public_path('logo.png')) }}" alt="@trans('emails.common.logoAlt')" style="width: 56px; height: 65px;">
 
         <h1>💰 @trans('emails.sellerReceipt.title')</h1>
         <p>@trans('emails.sellerReceipt.subtitle')</p>

@@ -62,7 +62,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <img src="{{ asset('logo.png') }}" alt="@trans('emails.common.logoAlt')" class="logo">
+            <img src="{{ $message->embed(public_path('logo.png')) }}" alt="@trans('emails.common.logoAlt')" class="logo">
             <h1>@trans('emails.signupVerification.title')</h1>
         </div>
         
