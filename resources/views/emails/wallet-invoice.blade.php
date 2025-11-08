@@ -56,11 +56,17 @@
             border-radius: 6px;
             margin: 20px 0;
         }
+        .logo {
+            width: 56px;
+            height: 65px;
+            display: block;
+            margin: 0 auto 15px;
+        }
     </style>
 </head>
 <body>
     <div class="header">
-        <img src="https://safepocket.eu/images/logo.svg" alt="@trans('emails.common.logoAlt')" class="logo">
+        <img src="{{ $message->embed(public_path('logo.png')) }}" alt="@trans('emails.common.logoAlt')" class="logo">
         <h2>@trans('emails.walletInvoice.title')</h2>
     </div>
     
