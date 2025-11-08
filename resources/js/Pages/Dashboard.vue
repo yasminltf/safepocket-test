@@ -1,5 +1,5 @@
 <script setup>
-import { ref, inject, onMounted, onUnmounted } from 'vue';
+import { ref, inject, onMounted, onUnmounted, watch } from 'vue';
 import { Link, usePage, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
@@ -58,10 +58,12 @@ const showCreateTransactionModal = ref(false);
 
 const openCreateTransactionModal = () => {
     showCreateTransactionModal.value = true;
+    checkForModals();
 };
 
 const closeCreateTransactionModal = () => {
     showCreateTransactionModal.value = false;
+    checkForModals();
 };
 
 const canCreateTransaction = ref(props.canCreateTransaction);
@@ -70,6 +72,12 @@ const canCreateTransaction = ref(props.canCreateTransaction);
 const showLanguageDropdown = ref(false);
 const languages = ref({});
 const currentLanguage = ref(localStorage.getItem('language') || usePage().props.locale || 'en');
+const isModalOpen = ref(false);
+
+// Watch showCreateTransactionModal to update modal state
+watch(showCreateTransactionModal, () => {
+    checkForModals();
+});
 
 // Map language props to object format
 props.languages.forEach((language) => {
@@ -139,10 +147,62 @@ const dashboardTourSteps = [
 // Check if user can actually create a transaction (including limits)
 const canActuallyCreateTransaction = ref(false);
 
+// Watch for modals being opened/closed
+const checkForModals = () => {
+    // Check local modal state first
+    if (showCreateTransactionModal.value) {
+        isModalOpen.value = true;
+        return;
+    }
+    
+    // Check for modal backdrops - BaseModal creates a fixed inset-0 element with backdrop-blur
+    // Look for divs that are fixed, cover the screen, and have backdrop blur
+    const fixedElements = document.querySelectorAll('div[class*="fixed"]');
+    isModalOpen.value = Array.from(fixedElements).some(el => {
+        const style = window.getComputedStyle(el);
+        const classes = el.className || '';
+        
+        // Check if it's a modal backdrop (fixed, covers screen, has backdrop)
+        const isFixed = style.position === 'fixed';
+        const hasBackdrop = style.backdropFilter !== 'none' || 
+                           style.webkitBackdropFilter !== 'none' ||
+                           classes.includes('backdrop-blur');
+        const isVisible = style.display !== 'none' && 
+                         style.visibility !== 'hidden' && 
+                         parseFloat(style.opacity || '1') > 0;
+        
+        // Check if it covers the screen (inset-0 or similar)
+        const rect = el.getBoundingClientRect();
+        const coversScreen = rect.width >= window.innerWidth * 0.9 && 
+                            rect.height >= window.innerHeight * 0.9;
+        
+        return isFixed && hasBackdrop && coversScreen && isVisible;
+    });
+};
+
+// MutationObserver to watch for modal changes
+let modalObserver = null;
+
 // Check transaction limits when component mounts
 onMounted(async () => {
     // Add click outside listener
     document.addEventListener('click', handleClickOutside);
+    
+    // Set up modal observer
+    modalObserver = new MutationObserver(() => {
+        checkForModals();
+    });
+    
+    // Observe the body for modal additions/removals
+    modalObserver.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class', 'style']
+    });
+    
+    // Initial check
+    checkForModals();
     
     try {
         const response = await axios.get('/api/user/transaction-limits');
@@ -175,14 +235,20 @@ const handleTransactionUpdated = (updatedTransaction = null) => {
 // Cleanup event listener on unmount
 onUnmounted(() => {
     document.removeEventListener('click', handleClickOutside);
+    if (modalObserver) {
+        modalObserver.disconnect();
+    }
 });
 </script>
 
 <template>
     <AppLayout>
         <!-- Language Dropdown - Top Left -->
-        <div class="fixed top-4 left-4 z-[60] language-dropdown-container" 
-             :class="isCollapsed ? 'lg:left-[116px]' : 'lg:left-[296px]'">
+        <div class="fixed top-4 left-4 language-dropdown-container" 
+             :class="[
+                 isCollapsed ? 'lg:left-[116px]' : 'lg:left-[296px]',
+                 isModalOpen ? 'z-[30]' : 'z-[51]'
+             ]">
             <div class="relative">
                 <button
                     @click="showLanguageDropdown = !showLanguageDropdown"
