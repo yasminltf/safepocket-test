@@ -36,7 +36,7 @@ const formatTimeDisplay = (minutes) => {
         const days = Math.ceil(minutes / 1440);
         return { value: days, unit: days === 1 ? t('transaction.transactionSuccess.day') : t('transaction.transactionSuccess.days') };
     } else if (minutes >= 60) { // 1 hour = 60 minutes
-        const hours = Math.ceil(minutes / 60);
+        const hours = Math.floor(minutes / 60);
         return { value: hours, unit: hours === 1 ? t('transaction.transactionSuccess.hour') : t('transaction.transactionSuccess.hours') };
     } else {
         return { value: minutes, unit: minutes === 1 ? t('transaction.transactionSuccess.minute') : t('transaction.transactionSuccess.minutes') };
