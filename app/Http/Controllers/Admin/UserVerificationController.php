@@ -35,6 +35,7 @@ class UserVerificationController extends Controller
             }
             
             $processedUsers = [];
+            $usersWithFiles = [];
             
             foreach ($verifications as $verification) {
                 $userId = $verification->user_id + 5000;
@@ -42,6 +43,34 @@ class UserVerificationController extends Controller
                 
                 // Create user folder name (sanitized)
                 $userFolderName = 'user_' . $userId . '_' . preg_replace('/[^a-zA-Z0-9]/', '_', $userName);
+                
+                // Check if user has any files in S3
+                $hasFiles = false;
+                if ($verification->id_front_path && Storage::disk('hetzner')->exists($verification->id_front_path)) {
+                    $hasFiles = true;
+                }
+                if ($verification->id_back_path && Storage::disk('hetzner')->exists($verification->id_back_path)) {
+                    $hasFiles = true;
+                }
+                if ($verification->selfie_path && Storage::disk('hetzner')->exists($verification->selfie_path)) {
+                    $hasFiles = true;
+                }
+                if ($verification->selfie_video_path && Storage::disk('hetzner')->exists($verification->selfie_video_path)) {
+                    $hasFiles = true;
+                }
+                if ($verification->user->verificationAddress && $verification->user->verificationAddress->image_paths) {
+                    foreach ($verification->user->verificationAddress->image_paths as $imagePath) {
+                        if ($imagePath && Storage::disk('hetzner')->exists($imagePath)) {
+                            $hasFiles = true;
+                            break;
+                        }
+                    }
+                }
+                
+                // If user has files, mark them for update
+                if ($hasFiles) {
+                    $usersWithFiles[] = $verification->id;
+                }
                 
                 // Add user info file
                 $userInfo = [
@@ -89,6 +118,11 @@ class UserVerificationController extends Controller
                 }
                 
                 $processedUsers[] = $userId;
+            }
+            
+            // Mark files_downloaded as true for all users who have files in S3
+            if (!empty($usersWithFiles)) {
+                UserVerification::whereIn('id', $usersWithFiles)->update(['files_downloaded' => true]);
             }
             
             $zip->close();

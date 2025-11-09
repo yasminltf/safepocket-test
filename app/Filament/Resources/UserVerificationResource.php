@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -124,6 +125,12 @@ class UserVerificationResource extends Resource
                 // Toggle::make('biometric_verified')
                 //     ->default(false)
                 //     ->disabled(),
+
+                Toggle::make('files_downloaded')
+                    ->label('Files Downloaded')
+                    ->default(false)
+                    ->disabled()
+                    ->helperText('Indicates if verification files have been downloaded by admin'),
 
                 Select::make('verification_status')
                     ->options([
@@ -716,6 +723,15 @@ class UserVerificationResource extends Resource
                         default => 'gray',
                     })
                     ->formatStateUsing(fn (?string $state): string => $state ? ucfirst($state) : 'Not Submitted'),
+
+                Tables\Columns\IconColumn::make('files_downloaded')
+                    ->label('Files Downloaded')
+                    ->boolean()
+                    ->trueIcon('heroicon-o-check-circle')
+                    ->falseIcon('heroicon-o-x-circle')
+                    ->trueColor('success')
+                    ->falseColor('gray')
+                    ->sortable(),
 
                 // Hidden by default columns
                 Tables\Columns\TextColumn::make('user.email')

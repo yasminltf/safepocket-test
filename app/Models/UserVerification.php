@@ -27,12 +27,14 @@ class UserVerification extends Model
         'verification_method', // passport, national_id, driver_license
         'selfie_video_path',
         'shoutout_text',
+        'files_downloaded',
     ];
 
     protected $casts = [
         'phone_verified' => 'boolean',
         'address_verified' => 'boolean',
         'biometric_verified' => 'boolean',
+        'files_downloaded' => 'boolean',
     ];
 
     public function user(): BelongsTo
