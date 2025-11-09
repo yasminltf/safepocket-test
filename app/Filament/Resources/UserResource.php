@@ -161,7 +161,8 @@ class UserResource extends Resource
                             ->label('Contact Phone')
                             ->tel()
                             ->maxLength(20)
-                            ->required(fn ($get) => $get('user_type') === 'company'),
+                            ->helperText('Note: Phone verification for companies is handled through Company Phone Verification. This field is for reference only.')
+                            ->visible(fn ($get, $record) => false), // Hide for companies - phone is in companyPhoneVerification
                         Forms\Components\TextInput::make('website_url')
                             ->label('Website URL')
                             ->url()
