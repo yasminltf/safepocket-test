@@ -194,7 +194,7 @@ class TransactionInvoiceResource extends Resource
                             $notificationService = new class {
                                 use NotificationService;
                             };
-                            
+
                             try {
                                 // Mark invoice as paid
                                 $record->markAsPaid();
@@ -235,14 +235,19 @@ class TransactionInvoiceResource extends Resource
                                         // Update transaction status based on transaction type
                                         if ($transaction->isServiceTransaction()) {
                                             // For service transactions, set to ACCEPTED (payment completed, waiting for service start)
-                                            $transaction->update(['status' => \App\ServiceTransactionStatus::ACCEPTED->value]);
+                                            $transaction->update([
+                                                'status' => \App\ServiceTransactionStatus::ACCEPTED->value,
+                                                'payment_completed_at' => now(),
+                                            ]);
                                         } else {
                                             // For product transactions, set to COMPLETED (waiting for shipping)
-                                            $transaction->update(['status' => \App\TransactionStatus::COMPLETED->value]);
+                                            $transaction->update([
+                                                'status' => \App\TransactionStatus::COMPLETED->value,
+                                                'payment_completed_at' => now(),
+                                            ]);
                                         }
 
                                         $buyerBalanceBefore = $transaction->buyer->balance ?? 0;
-                                        $buyerBalanceAfter = $buyerBalanceBefore + $record->amount;
                                         $walletTransaction = WalletTransaction::create([
                                             'user_id' => $transaction->buyer_id,
                                             'type' => 'transaction_payment',
