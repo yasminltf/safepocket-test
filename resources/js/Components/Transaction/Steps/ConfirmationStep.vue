@@ -3,7 +3,7 @@ import Icon from '@/Components/Icon.vue';
 import ConfirmationPopup from '@/Components/Chat/Popups/ConfirmationPopup.vue';
 import DeliveryAddressPopup from '@/Components/Popups/Transaction/DeliveryAddressPopup.vue';
 import ShippingPopup from '@/Components/Popups/Transaction/ShippingPopup.vue';
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import { useToast } from '@/composables/useToast';
@@ -62,12 +62,19 @@ const isCurrentUserBuyerInPublicTransaction = computed(() => {
            (props.transaction.buyer_id === userId || !props.transaction.buyer_id);
 });
 
-// Get countries list - this would typically come from props or API
-const countries = computed(() => {
-    // You might want to fetch this from a props or store
-    return [
-        { code: 'EE', name: 'Estonia' },
-    ];
+// Get countries list from API
+const countries = ref([]);
+
+// Fetch countries on mount
+onMounted(async () => {
+    try {
+        const response = await axios.get('/api/shipping/countries/active');
+        if (response.data && response.data.countries && Array.isArray(response.data.countries)) {
+            countries.value = response.data.countries;
+        }
+    } catch (error) {
+        console.error('Error fetching countries:', error);
+    }
 });
 
 // Check if user has confirmed
@@ -260,7 +267,13 @@ const joinAsBuyer = () => {
 
 // Handle joining as seller in public transaction
 const joinAsSeller = () => {
-    // For joining as seller, just show confirmation modal
+    // Check if shipping is TBD first - seller needs to select shipping details
+    if (isShippingTBD.value) {
+        showShippingPopup.value = true;
+        return;
+    }
+    
+    // Otherwise, just show confirmation modal
     showConfirmationModal.value = true;
 };
 
@@ -303,7 +316,7 @@ const handleConfirmTransaction = async () => {
     try {
         let requestData = {};
 
-        // Include shipping details if TBD and buyer is joining
+        // Include shipping details if TBD and user is joining (buyer or seller)
         if (selectedShippingDetails.value && isShippingTBD.value) {
             requestData.shipping_details = {
                 shipping_company_id: selectedShippingDetails.value.provider.id,
@@ -630,14 +643,14 @@ const isServiceTransaction = computed(() => {
 
         <!-- Shipping Popup for TBD Shipping -->
         <ShippingPopup
-            v-if="isShippingTBD"
+            v-if="isShippingTBD && countries.length > 0"
             :show="showShippingPopup"
             :initial-data="{
-                buyerCountry: transaction.buyer_country_id,
+                buyerCountry: transaction.buyer_country?.id || transaction.buyer_country_id,
                 payer: transaction.shipping_cost_on || 'buyer',
                 timeToPost: transaction.shipping_time || '2d'
             }"
-            :role="'buyer'"
+            :role="transaction.buyer_id === currentUserId ? 'buyer' : 'seller'"
             :countries="countries"
             :parties-data="{ buyer: transaction.buyer, seller: transaction.seller, isPublic: true }"
             :transaction-type="'product'"

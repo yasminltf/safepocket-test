@@ -60,6 +60,7 @@ const shippingTBD = ref(false);
 const providers = ref([]);
 const packageSizes = ref([]);
 const isLoading = ref(false);
+const localCountries = ref([]);
 
 // Modal states
 const showParcelMachinePopup = ref(false);
@@ -80,6 +81,23 @@ const showShippingTBDOption = computed(() => {
            props.transactionType === 'product' &&
            !props.isBuyerJoining; // Don't show TBD option when buyer is joining to fill in TBD shipping
 });
+
+// Countries - use props if available, otherwise use local
+const countriesList = computed(() => {
+    return props.countries && props.countries.length > 0 ? props.countries : localCountries.value;
+});
+
+// Fetch countries from API
+const fetchCountries = async () => {
+    try {
+        const response = await axios.get('/api/shipping/countries/active');
+        if (response.data && response.data.countries && Array.isArray(response.data.countries)) {
+            localCountries.value = response.data.countries;
+        }
+    } catch (error) {
+        console.error('Error fetching countries:', error);
+    }
+};
 
 const canProceedToNext = computed(() => {
     let result = false;
@@ -264,9 +282,15 @@ const resetForm = () => {
 };
 
 // Watchers
-watch(() => props.show, (newValue) => {
+watch(() => props.show, async (newValue) => {
     if (newValue) {
         resetForm();
+        
+        // Fetch countries if not provided via props
+        if (!props.countries || props.countries.length === 0) {
+            await fetchCountries();
+        }
+        
         // Initialize from props if available
         if (props.initialData) {
             payer.value = props.initialData.payer || 'buyer';
@@ -380,7 +404,7 @@ onMounted(() => {
 
                 <Dropdown
                     v-model="selectedCountry"
-                    :options="countries"
+                    :options="countriesList"
                     :placeholder="t('transaction.shippingPopup.countryPlaceholder')"
                     icon="Location-3"
                     :label="t('transaction.shippingPopup.countryLabel')"

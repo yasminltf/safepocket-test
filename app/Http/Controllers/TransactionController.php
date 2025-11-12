@@ -762,6 +762,7 @@ class TransactionController extends Controller
             'buyer.phoneVerification',
             'seller.phoneVerification',
             'creator.phoneVerification',
+            'buyerCountry',
             'shippingCompany',
             'shippingPackageSize',
             'shipping',
@@ -2231,7 +2232,7 @@ class TransactionController extends Controller
         try {
             $user = Auth::user();
             Log::info('User retrieved: ' . $user->id);
-            $transaction = \App\Models\Transaction::with(['buyer', 'seller', 'creator'])->where('reference_code', $referenceCode)->firstOrFail();
+            $transaction = \App\Models\Transaction::with(['buyer', 'seller', 'creator', 'buyerCountry'])->where('reference_code', $referenceCode)->firstOrFail();
             Log::info('Transaction retrieved: ' . $transaction->id);
 
             // Check if user is part of this transaction or can join a public transaction
@@ -2269,7 +2270,7 @@ class TransactionController extends Controller
 
                 // Refresh relationships to ensure buyer and seller are properly loaded
                 $transaction->refresh();
-                $transaction->load(['buyer', 'seller', 'creator']);
+                $transaction->load(['buyer', 'seller', 'creator', 'buyerCountry']);
             }
 
             // Check if user has reached transaction limit (excluding the current transaction being confirmed)
@@ -2434,15 +2435,14 @@ class TransactionController extends Controller
             Log::info('Transaction type: ' . $transaction->type . ', Transaction type: ' . $transaction->transaction_type);
             Log::info('Has delivery_address in request: ' . ($request->has('delivery_address') ? 'yes' : 'no'));
 
-            // Handle shipping details update for TBD shipping (buyer joining public transaction)
+            // Handle shipping details update for TBD shipping (buyer or seller joining public transaction)
             if ($transaction->transaction_type === 'product'
                 && $transaction->type === 'public'
-                && $transaction->buyer_id === $user->id
                 && !$transaction->shipping_company_id
                 && $request->has('shipping_details')) {
 
                 $shippingDetails = $request->input('shipping_details');
-                Log::info('Processing shipping details from buyer', ['shipping_details' => $shippingDetails]);
+                Log::info('Processing shipping details from joining user', ['shipping_details' => $shippingDetails, 'user_id' => $user->id]);
 
                 // Validate shipping details
                 $shippingValidator = Validator::make($shippingDetails, [
