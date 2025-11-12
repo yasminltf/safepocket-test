@@ -27,6 +27,14 @@ const props = defineProps({
     partiesData: {
         type: Object,
         default: () => ({})
+    },
+    transactionType: {
+        type: String,
+        default: 'product'
+    },
+    isBuyerJoining: {
+        type: Boolean,
+        default: false
     }
 });
 
@@ -46,6 +54,7 @@ const manualShippingCost = ref('');
 const payer = ref('buyer');
 const timeToPostUnit = ref('d');
 const timeToPostValue = ref(2);
+const shippingTBD = ref(false);
 
 // API data
 const providers = ref([]);
@@ -63,6 +72,13 @@ const buyerButtonText = computed(() => {
 
 const sellerButtonText = computed(() => {
     return props.role === 'seller' ? t('transaction.shippingPopup.seller') + ' (Me)' : t('transaction.shippingPopup.seller');
+});
+
+// Check if TBD option should be shown (both buyer and seller in public product transactions)
+const showShippingTBDOption = computed(() => {
+    return props.partiesData?.isPublic === true && 
+           props.transactionType === 'product' &&
+           !props.isBuyerJoining; // Don't show TBD option when buyer is joining to fill in TBD shipping
 });
 
 const canProceedToNext = computed(() => {
@@ -84,11 +100,16 @@ const canProceedToNext = computed(() => {
             }
             break;
         case 4:
-            // If shipping fee is not required, allow empty or 0 value
-            if (selectedProvider.value && !selectedProvider.value.shipping_fee_required) {
-                result = (manualShippingCost.value === '' || parseFloat(manualShippingCost.value) >= 0) && timeToPostValue.value && timeToPostUnit.value;
+            // If TBD is selected, only require payer and timeToPost
+            if (shippingTBD.value) {
+                result = timeToPostValue.value && timeToPostUnit.value;
             } else {
-                result = manualShippingCost.value && parseFloat(manualShippingCost.value) >= 0 && timeToPostValue.value && timeToPostUnit.value;
+                // If shipping fee is not required, allow empty or 0 value
+                if (selectedProvider.value && !selectedProvider.value.shipping_fee_required) {
+                    result = (manualShippingCost.value === '' || parseFloat(manualShippingCost.value) >= 0) && timeToPostValue.value && timeToPostUnit.value;
+                } else {
+                    result = manualShippingCost.value && parseFloat(manualShippingCost.value) >= 0 && timeToPostValue.value && timeToPostUnit.value;
+                }
             }
             break;
         default:
@@ -161,13 +182,23 @@ const selectPackageSize = (packageSizeId) => {
 
 const nextStep = () => {
     if (canProceedToNext.value && currentStep.value < totalSteps.value) {
-        currentStep.value++;
+        // If TBD is selected on step 1, jump directly to step 4
+        if (currentStep.value === 1 && shippingTBD.value) {
+            currentStep.value = 4;
+        } else {
+            currentStep.value++;
+        }
     }
 };
 
 const previousStep = () => {
     if (currentStep.value > 1) {
-        currentStep.value--;
+        // If on step 4 and TBD is selected, jump back to step 1
+        if (currentStep.value === 4 && shippingTBD.value) {
+            currentStep.value = 1;
+        } else {
+            currentStep.value--;
+        }
     }
 };
 
@@ -205,12 +236,13 @@ const save = () => {
     emit('save', {
         payer: payer.value,
         timeToPost: timeToPost,
-        provider: selectedProvider.value,
-        packageSize: packageSizeObject,
-        parcelMachine: selectedParcelMachine.value,
-        address: selectedAddress.value,
-        manualCost: parseFloat(manualShippingCost.value),
-        buyerCountry: selectedCountry.value
+        provider: shippingTBD.value ? null : selectedProvider.value,
+        packageSize: shippingTBD.value ? null : packageSizeObject,
+        parcelMachine: shippingTBD.value ? null : selectedParcelMachine.value,
+        address: shippingTBD.value ? null : selectedAddress.value,
+        manualCost: shippingTBD.value ? 0 : parseFloat(manualShippingCost.value),
+        buyerCountry: selectedCountry.value,
+        shippingTBD: shippingTBD.value
     });
     emit('close');
 };
@@ -226,6 +258,7 @@ const resetForm = () => {
     payer.value = 'buyer';
     timeToPostUnit.value = 'd';
     timeToPostValue.value = 2;
+    shippingTBD.value = false;
     providers.value = [];
     packageSizes.value = [];
 };
@@ -353,6 +386,25 @@ onMounted(() => {
                     :label="t('transaction.shippingPopup.countryLabel')"
                     required
                 />
+
+                <!-- TBD Shipping Option for Public Product Transactions -->
+                <div v-if="showShippingTBDOption && selectedCountry" class="mt-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border border-ex-gray2 dark:border-dark-ex-gray2">
+                    <label class="flex items-center gap-3 cursor-pointer">
+                        <input 
+                            type="checkbox" 
+                            v-model="shippingTBD"
+                            class="w-5 h-5 rounded border-ex-gray3 dark:border-dark-ex-gray3 text-ex-success dark:text-dark-ex-success focus:ring-ex-success dark:focus:ring-dark-ex-success"
+                        />
+                        <div class="flex-1">
+                            <div class="text-sm font-medium text-ex-black1 dark:text-dark-ex-black1">
+                                {{ t('transaction.shippingPopup.shippingTBD') }}
+                            </div>
+                            <div class="text-xs text-ex-gray4 dark:text-dark-ex-gray5">
+                                {{ t('transaction.shippingPopup.shippingTBDDescription') }}
+                            </div>
+                        </div>
+                    </label>
+                </div>
             </div>
 
             <!-- Step 2: Select Shipping Company -->
@@ -526,17 +578,17 @@ onMounted(() => {
             <!-- Step 4: Enter Manual Shipping Cost -->
             <div v-if="currentStep === 4" class="space-y-8">
                 <div class="text-center">
-                    <Icon name="money" size="3xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-3" />
+                    <Icon :name="shippingTBD ? 'clock' : 'money'" size="3xl" class="text-ex-gray4 dark:text-dark-ex-gray5 mb-3" />
                     <h3 class="text-base font-semibold text-ex-black1 dark:text-dark-ex-black1 mb-2">
-                        {{ t('transaction.shippingPopup.enterShippingCost') }}
+                        {{ shippingTBD ? t('transaction.shippingPopup.finalizeShippingDetails') : t('transaction.shippingPopup.enterShippingCost') }}
                     </h3>
                     <p class="text-base text-ex-gray4 dark:text-dark-ex-gray5">
-                        {{ t('transaction.shippingPopup.enterShippingCostDescription') }}
+                        {{ shippingTBD ? t('transaction.shippingPopup.finalizeShippingDetailsDescription') : t('transaction.shippingPopup.enterShippingCostDescription') }}
                     </p>
                 </div>
 
                 <!-- Optional shipping cost text -->
-                <div v-if="!isShippingFeeRequired" class="bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-3 border border-ex-gray3 dark:border-dark-ex-gray2">
+                <div v-if="!shippingTBD && !isShippingFeeRequired" class="bg-ex-gray2 dark:bg-dark-ex-gray1 rounded-xl p-3 border border-ex-gray3 dark:border-dark-ex-gray2">
                     <div class="flex items-center gap-2">
                         <Icon name="info-circle" size="sm" class="text-ex-gray4 dark:text-dark-ex-gray5" />
                         <p class="text-base text-ex-gray4 dark:text-dark-ex-gray5">
@@ -545,7 +597,9 @@ onMounted(() => {
                     </div>
                 </div>
 
+                <!-- Show shipping cost input only when NOT TBD -->
                 <TextInput
+                    v-if="!shippingTBD"
                     v-model="manualShippingCost"
                     type="number"
                     step="0.01"

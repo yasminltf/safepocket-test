@@ -1423,7 +1423,11 @@ export default {
             weeks: "Nedēļas",
             previous: "Iepriekšējais",
             next: "Nākamais",
-            addressWillBeCollectedAtConfirmation: "Pircēja adrese tiks apkopoti, kad viņi apstiprinās darījumu."
+            addressWillBeCollectedAtConfirmation: "Pircēja adrese tiks apkopoti, kad viņi apstiprinās darījumu.",
+            shippingTBD: "Es vēl nezinu piegādes uzņēmumu",
+            shippingTBDDescription: "Pircējs izvēlēsies piegādes uzņēmumu, kad pievienosies darījumam.",
+            finalizeShippingDetails: "Pabeigt piegādes informāciju",
+            finalizeShippingDetailsDescription: "Nosakiet, kas maksā par piegādi un piegādes laiku. Pircējs izvēlēsies piegādes uzņēmumu."
         },
         parcelMachinePopup: {
             title: "Izvēlieties pakomātu",

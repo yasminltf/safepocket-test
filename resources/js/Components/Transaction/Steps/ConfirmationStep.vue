@@ -2,6 +2,7 @@
 import Icon from '@/Components/Icon.vue';
 import ConfirmationPopup from '@/Components/Chat/Popups/ConfirmationPopup.vue';
 import DeliveryAddressPopup from '@/Components/Popups/Transaction/DeliveryAddressPopup.vue';
+import ShippingPopup from '@/Components/Popups/Transaction/ShippingPopup.vue';
 import { ref, computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import axios from 'axios';
@@ -33,7 +34,9 @@ const emit = defineEmits(['toggle-expand', 'transaction-updated']);
 
 const showConfirmationModal = ref(false);
 const showDeliveryAddressPopup = ref(false);
+const showShippingPopup = ref(false);
 const selectedDeliveryAddress = ref(null);
+const selectedShippingDetails = ref(null);
 const { showSuccess, showError } = useToast();
 const { t } = useI18n();
 
@@ -199,6 +202,13 @@ const isBuyerAddressRequired = computed(() => {
     return !!shippingCompany?.requires_address && !hasParcelMachine;
 });
 
+// Check if shipping is TBD (to be determined by buyer)
+const isShippingTBD = computed(() => {
+    return props.transaction.type === 'public' && 
+           props.transaction.transaction_type === 'product' &&
+           !props.transaction.shipping_company_id;
+});
+
 // Handle confirmation modal
 const openConfirmationModal = () => {
     showConfirmationModal.value = true;
@@ -226,9 +236,15 @@ const confirmAsBuyer = () => {
 
 // Handle joining as buyer in public transaction
 const joinAsBuyer = () => {
-    // For joining as buyer in public PRODUCT transaction, check if address is required
-    // For SERVICE transactions, no delivery address is needed
+    // For joining as buyer in public PRODUCT transaction
     if (props.transaction.type === 'public' && !props.transaction.buyer_id && !isServiceTransaction.value) {
+        // Check if shipping is TBD first - buyer needs to select shipping details
+        if (isShippingTBD.value) {
+            showShippingPopup.value = true;
+            return;
+        }
+        
+        // Otherwise check if address is required
         if (isBuyerAddressRequired.value) {
             // Show delivery address popup if address is required
             showDeliveryAddressPopup.value = true;
@@ -270,9 +286,34 @@ const handleDeliveryAddressSelect = async (data) => {
     }
 };
 
+const handleShippingDetailsSelect = async (data) => {
+    selectedShippingDetails.value = data;
+    showShippingPopup.value = false;
+    
+    // After shipping selection, check if address is needed
+    if (data.provider?.requires_address && !data.address) {
+        showDeliveryAddressPopup.value = true;
+    } else {
+        // Proceed to confirmation
+        await handleConfirmTransaction();
+    }
+};
+
 const handleConfirmTransaction = async () => {
     try {
         let requestData = {};
+
+        // Include shipping details if TBD and buyer is joining
+        if (selectedShippingDetails.value && isShippingTBD.value) {
+            requestData.shipping_details = {
+                shipping_company_id: selectedShippingDetails.value.provider.id,
+                package_size_id: selectedShippingDetails.value.packageSize?.id,
+                parcel_machine_id: selectedShippingDetails.value.parcelMachine?.id,
+                shipping_cost: selectedShippingDetails.value.manualCost,
+                shipping_cost_on: selectedShippingDetails.value.payer,
+                shipping_time: selectedShippingDetails.value.timeToPost,
+            };
+        }
 
         // If we have a selected delivery address, include it in the request
         if (selectedDeliveryAddress.value) {
@@ -585,6 +626,24 @@ const isServiceTransaction = computed(() => {
             :countries="countries"
             @close="showDeliveryAddressPopup = false"
             @save="handleDeliveryAddressSelect"
+        />
+
+        <!-- Shipping Popup for TBD Shipping -->
+        <ShippingPopup
+            v-if="isShippingTBD"
+            :show="showShippingPopup"
+            :initial-data="{
+                buyerCountry: transaction.buyer_country_id,
+                payer: transaction.shipping_cost_on || 'buyer',
+                timeToPost: transaction.shipping_time || '2d'
+            }"
+            :role="'buyer'"
+            :countries="countries"
+            :parties-data="{ buyer: transaction.buyer, seller: transaction.seller, isPublic: true }"
+            :transaction-type="'product'"
+            :is-buyer-joining="true"
+            @close="showShippingPopup = false"
+            @save="handleShippingDetailsSelect"
         />
     </div>
 </template>

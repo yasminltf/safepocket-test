@@ -1423,7 +1423,11 @@ export default {
             weeks: "Savaitės",
             previous: "Ankstesnis",
             next: "Kitas",
-            addressWillBeCollectedAtConfirmation: "Pirkėjo adresas bus surinktas, kai jis patvirtins sandorį."
+            addressWillBeCollectedAtConfirmation: "Pirkėjo adresas bus surinktas, kai jis patvirtins sandorį.",
+            shippingTBD: "Dar nežinau siuntimo įmonės",
+            shippingTBDDescription: "Pirkėjas pasirinks siuntimo įmonę, kai prisijungs prie sandorio.",
+            finalizeShippingDetails: "Užbaikite siuntimo informaciją",
+            finalizeShippingDetailsDescription: "Nustatykite, kas moka už siuntimą ir pristatymo laiką. Pirkėjas pasirinks siuntimo įmonę."
         },
         parcelMachinePopup: {
             title: "Pasirinkti paštomatą",

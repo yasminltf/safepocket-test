@@ -1424,7 +1424,11 @@ export default {
             "weeks": "Nädalat",
             "previous": "Eelmine",
             "next": "Järgmine",
-            "addressWillBeCollectedAtConfirmation": "Ostja aadress kogutakse, kui nad tehingu kinnitavad."
+            "addressWillBeCollectedAtConfirmation": "Ostja aadress kogutakse, kui nad tehingu kinnitavad.",
+            "shippingTBD": "Ma ei tea veel saatmisfirmat",
+            "shippingTBDDescription": "Ostja valib saatmisfirma, kui ta tehinguga liitub.",
+            "finalizeShippingDetails": "Viimistlege Saatmise Üksikasjad",
+            "finalizeShippingDetailsDescription": "Määrake, kes maksab saatmise eest ja kohaletoimetamise aeg. Ostja valib saatmisfirma."
         },
         "parcelMachinePopup": {
             "title": "Vali Pakiautomaat",

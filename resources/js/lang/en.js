@@ -1427,7 +1427,11 @@ export default {
             weeks: "Weeks",
             previous: "Previous",
             next: "Next",
-            addressWillBeCollectedAtConfirmation: "The buyer's address will be collected when they confirm the transaction."
+            addressWillBeCollectedAtConfirmation: "The buyer's address will be collected when they confirm the transaction.",
+            shippingTBD: "I don't know the shipping company yet",
+            shippingTBDDescription: "The buyer will select the shipping company when they join the transaction.",
+            finalizeShippingDetails: "Finalize Shipping Details",
+            finalizeShippingDetailsDescription: "Set who pays for shipping and delivery time. The buyer will choose the shipping company."
         },
         parcelMachinePopup: {
             title: "Select Parcel Machine",

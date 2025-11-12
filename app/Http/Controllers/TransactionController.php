@@ -215,11 +215,54 @@ class TransactionController extends Controller
                         },
                     ],
                     'delivery.buyerCountry' => 'required|exists:countries,id',
-                    'delivery.shipping.provider.id' => 'required|exists:shipping_companies,id',
+                    'delivery.shipping.provider.id' => [
+                        function ($attribute, $value, $fail) use ($request) {
+                            $isPublic = $request->input('parties.isPublic', false);
+                            $transactionType = $request->input('product.transactionType', 'product');
+
+                            // Allow null for public product transactions (TBD shipping)
+                            if ($isPublic && $transactionType === 'product') {
+                                if ($value !== null && !\App\Models\ShippingCompany::where('id', $value)->exists()) {
+                                    $fail('The selected shipping company is invalid.');
+                                }
+                            } else {
+                                // Required for all other cases
+                                if (!$value) {
+                                    $fail('The shipping company is required.');
+                                } elseif (!\App\Models\ShippingCompany::where('id', $value)->exists()) {
+                                    $fail('The selected shipping company is invalid.');
+                                }
+                            }
+                        },
+                    ],
                     'delivery.shipping.packageSize.id' => 'nullable|exists:shipping_package_sizes,id',
                     'delivery.shipping.payer' => 'required|in:buyer,seller',
                     'delivery.shipping.timeToPost' => 'required|string',
-                    'delivery.shipping.manualCost' => 'nullable|numeric|min:0',
+                    'delivery.shipping.manualCost' => [
+                        function ($attribute, $value, $fail) use ($request) {
+                            $isPublic = $request->input('parties.isPublic', false);
+                            $providerId = $request->input('delivery.shipping.provider.id');
+
+                            // Skip validation if TBD (no provider selected for public transaction)
+                            if ($isPublic && !$providerId) {
+                                return;
+                            }
+
+                            // If provider is set, validate the cost
+                            if ($providerId) {
+                                $provider = \App\Models\ShippingCompany::find($providerId);
+                                if ($provider && $provider->shipping_fee_required) {
+                                    if ($value === null || $value === '') {
+                                        $fail('The shipping cost is required.');
+                                    } elseif ($value < 0) {
+                                        $fail('The shipping cost must be at least 0.');
+                                    }
+                                } elseif ($value !== null && $value < 0) {
+                                    $fail('The shipping cost must be at least 0.');
+                                }
+                            }
+                        },
+                    ],
                     'delivery.parcelMachine.id' => 'nullable|exists:parcel_machines,id',
                     'delivery.timeToConfirm' => 'nullable|string', // Made optional for public transactions
                     'delivery.timeToJoin' => 'nullable|string', // For public transactions
@@ -262,37 +305,48 @@ class TransactionController extends Controller
                 }
 
                 // Check if shipping company requires address
-                $shippingProvider = \App\Models\ShippingCompany::find($validated['delivery']['shipping']['provider']['id']);
+                $shippingProvider = null;
+                $providerId = $validated['delivery']['shipping']['provider']['id'] ?? null;
+                if ($providerId) {
+                    $shippingProvider = \App\Models\ShippingCompany::find($providerId);
+                }
+
                 $hasParcelMachine = !empty($validated['delivery']['parcelMachine']['id']);
 
-                // Address is required only if shipping company requires address AND no parcel machine is selected
-                // Allow seller to proceed without address (will be collected when buyer confirms transaction)
-                $addressRequired = ($shippingProvider && $shippingProvider->requires_address && !$hasParcelMachine);
-                $isSellerCreating = $validated['parties']['role'] === 'seller';
+                // Skip address and cost validation if TBD (no provider selected)
+                if ($shippingProvider) {
+                    // Address is required only if shipping company requires address AND no parcel machine is selected
+                    // Allow seller to proceed without address (will be collected when buyer confirms transaction)
+                    $addressRequired = ($shippingProvider->requires_address && !$hasParcelMachine);
+                    $isSellerCreating = $validated['parties']['role'] === 'seller';
 
-                if ($addressRequired && empty($validated['delivery']['address']) && !$isSellerCreating) {
-                    if ($request->expectsJson()) {
-                        return $this->jsonMessage(Auth::user(), 'deliveryAddressRequired', [], 422, false);
+                    if ($addressRequired && empty($validated['delivery']['address']) && !$isSellerCreating) {
+                        if ($request->expectsJson()) {
+                            return $this->jsonMessage(Auth::user(), 'deliveryAddressRequired', [], 422, false);
+                        }
+
+                        return back()->withErrors([
+                            'general' => $this->getMessage(Auth::user(), 'deliveryAddressRequired'),
+                        ]);
                     }
 
-                    return back()->withErrors([
-                        'general' => $this->getMessage(Auth::user(), 'deliveryAddressRequired'),
-                    ]);
-                }
+                    // Check if shipping cost is required based on shipping company settings
+                    if ($shippingProvider->shipping_fee_required && empty($validated['delivery']['shipping']['manualCost'])) {
+                        if ($request->expectsJson()) {
+                            return $this->jsonMessage(Auth::user(), 'shippingCostRequired', [], 422, false);
+                        }
 
-                // Check if shipping cost is required based on shipping company settings
-                if ($shippingProvider && $shippingProvider->shipping_fee_required && empty($validated['delivery']['shipping']['manualCost'])) {
-                    if ($request->expectsJson()) {
-                        return $this->jsonMessage(Auth::user(), 'shippingCostRequired', [], 422, false);
+                        return back()->withErrors([
+                            'general' => $this->getMessage(Auth::user(), 'shippingCostRequired'),
+                        ]);
                     }
 
-                    return back()->withErrors([
-                        'general' => $this->getMessage(Auth::user(), 'shippingCostRequired'),
-                    ]);
-                }
-
-                // Set default shipping cost to 0 if not required and not provided
-                if ($shippingProvider && !$shippingProvider->shipping_fee_required && empty($validated['delivery']['shipping']['manualCost'])) {
+                    // Set default shipping cost to 0 if not required and not provided
+                    if (!$shippingProvider->shipping_fee_required && empty($validated['delivery']['shipping']['manualCost'])) {
+                        $validated['delivery']['shipping']['manualCost'] = 0;
+                    }
+                } else {
+                    // TBD shipping - set default cost to 0
                     $validated['delivery']['shipping']['manualCost'] = 0;
                 }
             }
@@ -499,7 +553,7 @@ class TransactionController extends Controller
 
             // Add product-specific fields
             if ($transactionType === 'product') {
-                $transactionData['shipping_company_id'] = $validated['delivery']['shipping']['provider']['id'];
+                $transactionData['shipping_company_id'] = $providerId; // Can be null for TBD shipping
                 $transactionData['shipping_package_size_id'] = $validated['delivery']['shipping']['packageSize']['id'] ?? null;
                 $transactionData['shipping_cost_on'] = $validated['delivery']['shipping']['payer'];
                 $transactionData['shipping_time'] = $timeToPostHours;
@@ -2379,6 +2433,52 @@ class TransactionController extends Controller
             Log::info('Starting confirmation process - Buyer ID: ' . $transaction->buyer_id . ', Seller ID: ' . $transaction->seller_id . ', Current user: ' . $user->id);
             Log::info('Transaction type: ' . $transaction->type . ', Transaction type: ' . $transaction->transaction_type);
             Log::info('Has delivery_address in request: ' . ($request->has('delivery_address') ? 'yes' : 'no'));
+
+            // Handle shipping details update for TBD shipping (buyer joining public transaction)
+            if ($transaction->transaction_type === 'product'
+                && $transaction->type === 'public'
+                && $transaction->buyer_id === $user->id
+                && !$transaction->shipping_company_id
+                && $request->has('shipping_details')) {
+
+                $shippingDetails = $request->input('shipping_details');
+                Log::info('Processing shipping details from buyer', ['shipping_details' => $shippingDetails]);
+
+                // Validate shipping details
+                $shippingValidator = Validator::make($shippingDetails, [
+                    'shipping_company_id' => 'required|exists:shipping_companies,id',
+                    'package_size_id' => 'nullable|exists:shipping_package_sizes,id',
+                    'parcel_machine_id' => 'nullable|exists:parcel_machines,id',
+                    'shipping_cost' => 'required|numeric|min:0',
+                    'shipping_cost_on' => 'required|in:buyer,seller',
+                    'shipping_time' => 'required|string',
+                ]);
+
+                if ($shippingValidator->fails()) {
+                    if ($request->expectsJson()) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'Invalid shipping details',
+                            'errors' => $shippingValidator->errors(),
+                        ], 422);
+                    }
+
+                    return back()->withErrors($shippingValidator->errors());
+                }
+
+                // Update transaction with shipping details
+                $transaction->shipping_company_id = $shippingDetails['shipping_company_id'];
+                $transaction->shipping_package_size_id = $shippingDetails['package_size_id'] ?? null;
+                $transaction->parcel_machine_id = $shippingDetails['parcel_machine_id'] ?? null;
+                $transaction->manual_shipping_cost = $shippingDetails['shipping_cost'];
+                $transaction->shipping_cost_on = $shippingDetails['shipping_cost_on'];
+                $transaction->shipping_time = $this->convertTimeToHours($shippingDetails['shipping_time']);
+
+                Log::info('Updated transaction with shipping details', [
+                    'transaction_id' => $transaction->id,
+                    'shipping_company_id' => $transaction->shipping_company_id,
+                ]);
+            }
 
             // Handle delivery address for product transactions (both public and private)
             // Only process if buyer is confirming and has provided an address

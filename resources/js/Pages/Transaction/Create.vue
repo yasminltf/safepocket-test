@@ -198,29 +198,37 @@ const validatePartiesStep = () => {
 const validateDeliveryStep = () => {
     const errors = {};
 
+    // Allow null provider for public transactions with TBD shipping
+    const allowNullProvider = partiesData.value.isPublic && 
+                             productData.value.transactionType === 'product' && 
+                             deliveryData.value.shipping.shippingTBD;
+
     // Address requirement is now handled in shipping step, not here
     // Only validate shipping provider and manual cost
-    if (!deliveryData.value.shipping.provider) {
+    if (!allowNullProvider && !deliveryData.value.shipping.provider) {
         errors.shipping = true;
     }
 
-    // Check if shipping cost is required based on shipping provider
-    if (deliveryData.value.shipping.provider?.shipping_fee_required) {
-        // If shipping fee is required, validate that manual cost is provided and > 0
-        if (!deliveryData.value.manualShippingCost || parseFloat(deliveryData.value.manualShippingCost) <= 0) {
-            errors.manualShippingCost = true;
+    // Skip other shipping validations if TBD
+    if (!allowNullProvider) {
+        // Check if shipping cost is required based on shipping provider
+        if (deliveryData.value.shipping.provider?.shipping_fee_required) {
+            // If shipping fee is required, validate that manual cost is provided and > 0
+            if (!deliveryData.value.manualShippingCost || parseFloat(deliveryData.value.manualShippingCost) <= 0) {
+                errors.manualShippingCost = true;
+            }
+        } else {
+            // If shipping fee is not required, allow 0 or empty (will default to 0)
+            if (deliveryData.value.manualShippingCost && parseFloat(deliveryData.value.manualShippingCost) < 0) {
+                errors.manualShippingCost = true;
+            }
         }
-    } else {
-        // If shipping fee is not required, allow 0 or empty (will default to 0)
-        if (deliveryData.value.manualShippingCost && parseFloat(deliveryData.value.manualShippingCost) < 0) {
-            errors.manualShippingCost = true;
-        }
-    }
 
-    // Check if address is required based on shipping provider
-    // Allow seller to proceed without address (will be collected at confirmation)
-    if (deliveryData.value.shipping.provider?.requires_address && !deliveryData.value.address && partiesData.value.role !== 'seller') {
-        errors.address = true;
+        // Check if address is required based on shipping provider
+        // Allow seller to proceed without address (will be collected at confirmation)
+        if (deliveryData.value.shipping.provider?.requires_address && !deliveryData.value.address && partiesData.value.role !== 'seller') {
+            errors.address = true;
+        }
     }
 
     // For public transactions, don't require timeToConfirm (hardcoded to 1 week in backend)
@@ -290,16 +298,21 @@ const canProceed = computed(() => {
             // For public transactions, require timeToJoin
             const timeToJoinRequired = partiesData.value.isPublic;
 
-            const baseRequirements = deliveryData.value.shipping.provider &&
-                                   (deliveryData.value.shipping.provider?.shipping_fee_required
-                                       ? deliveryData.value.manualShippingCost && parseFloat(deliveryData.value.manualShippingCost) > 0
-                                       : true) &&
+            // Allow null provider for public transactions with TBD shipping
+            const allowNullProvider = partiesData.value.isPublic && 
+                                     productData.value.transactionType === 'product' && 
+                                     deliveryData.value.shipping.shippingTBD;
+
+            const baseRequirements = (allowNullProvider || deliveryData.value.shipping.provider) &&
+                                   (allowNullProvider || !deliveryData.value.shipping.provider?.shipping_fee_required ||
+                                       (deliveryData.value.manualShippingCost && parseFloat(deliveryData.value.manualShippingCost) > 0)) &&
                                    (timeToConfirmRequired ? deliveryData.value.timeToConfirm : true) &&
                                    (timeToJoinRequired ? deliveryData.value.timeToJoin : true);
 
             // Check if address is required based on shipping provider
             // Allow seller to proceed without address (will be collected at confirmation)
-            const addressRequired = deliveryData.value.shipping.provider?.requires_address;
+            // Skip address validation if TBD
+            const addressRequired = !allowNullProvider && deliveryData.value.shipping.provider?.requires_address;
             const addressValid = !addressRequired || deliveryData.value.address || partiesData.value.role === 'seller';
 
             // Payment deadline is required for both buyer and seller
@@ -568,7 +581,8 @@ const handleShippingSelect = (data) => {
         provider: data.provider,
         packageSize: data.packageSize,
         manualCost: data.manualCost,
-        cost: data.manualCost
+        cost: data.manualCost,
+        shippingTBD: data.shippingTBD || false
     };
 
     // Handle address or parcel machine selection
@@ -1692,6 +1706,7 @@ watch(() => serviceData.value.description, (newValue) => {
         :role="partiesData.role"
         :countries="props.countries"
         :parties-data="partiesData"
+        :transaction-type="productData.transactionType"
         @close="showShippingPopup = false"
         @save="handleShippingSelect"
     />

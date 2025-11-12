@@ -1423,7 +1423,11 @@ export default {
             weeks: "Недели",
             previous: "Назад",
             next: "Далее",
-            addressWillBeCollectedAtConfirmation: "Адрес покупателя будет собран, когда он подтвердит транзакцию."
+            addressWillBeCollectedAtConfirmation: "Адрес покупателя будет собран, когда он подтвердит транзакцию.",
+            shippingTBD: "Я еще не знаю компанию доставки",
+            shippingTBDDescription: "Покупатель выберет компанию доставки при присоединении к сделке.",
+            finalizeShippingDetails: "Завершить детали доставки",
+            finalizeShippingDetailsDescription: "Установите, кто оплачивает доставку и время доставки. Покупатель выберет компанию доставки."
         },
         parcelMachinePopup: {
             title: "Выберите постамат",
