@@ -1448,12 +1448,17 @@ watch(() => serviceData.value.description, (newValue) => {
                                 <div>
                                     <div class="text-ex-black3 dark:text-dark-ex-black3">{{ t('transaction.create.delivery.shipping') }}</div>
                                     <div class="text-ex-black1 dark:text-dark-ex-gray5 text-sm">
-                                        {{ deliveryData.shipping.timeToPost ? deliveryData.shipping.timeToPost + ' | ' : '' }}
-                                        {{ deliveryData.shipping.provider ? deliveryData.shipping.provider.name : t('transaction.create.delivery.shippingDescription') }}
+                                        <template v-if="deliveryData.shipping.shippingTBD">
+                                            {{ t('transaction.shippingPopup.shippingTBD') }}
+                                        </template>
+                                        <template v-else>
+                                            {{ deliveryData.shipping.timeToPost ? deliveryData.shipping.timeToPost + ' | ' : '' }}
+                                            {{ deliveryData.shipping.provider ? deliveryData.shipping.provider.name : t('transaction.create.delivery.shippingDescription') }}
+                                        </template>
                                     </div>
                                 </div>
                             </div>
-                            <div :class="deliveryData.shipping.provider ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray3'">
+                            <div :class="(deliveryData.shipping.provider || deliveryData.shipping.shippingTBD) ? 'text-ex-success dark:text-dark-ex-success' : 'text-ex-gray4 dark:text-dark-ex-gray3'">
                                 <Icon name="Tick-Square" size="2xl" />
                             </div>
                         </div>
