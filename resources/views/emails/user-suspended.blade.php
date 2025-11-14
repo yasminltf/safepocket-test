@@ -57,28 +57,28 @@
     <div class="header">
         <div class="logo">
             <img src="{{ $message->embed(public_path('logo.png')) }}" alt="@trans('emails.common.logoAlt')" style="width: 56px; height: 65px;">
-            <span class="safe">Safe</span>@trans('emails.common.safePocket')
+{{--            <span class="safe">Safe</span>@trans('emails.common.safePocket')--}}
         </div>
     </div>
 
     <div class="content">
         <h2>@trans('emails.userSuspended.title')</h2>
-        
+
         <p>@trans('emails.userSuspended.greeting', ['name' => $user->name])</p>
-        
+
         <div class="warning">
             <strong>@trans('emails.userSuspended.importantNotice'):</strong> @trans('emails.userSuspended.suspensionNotice')
         </div>
-        
+
         <p>@trans('emails.userSuspended.message')</p>
-        
+
         @if($reason)
         <div class="reason-box">
             <strong>@trans('emails.userSuspended.reasonForSuspension'):</strong><br>
             {{ $reason }}
         </div>
         @endif
-        
+
         <p><strong>@trans('emails.userSuspended.whatThisMeans'):</strong></p>
         <ul>
             <li>@trans('emails.userSuspended.cannotLogin')</li>
@@ -86,16 +86,16 @@
             <li>@trans('emails.userSuspended.balanceSecure')</li>
             <li>@trans('emails.userSuspended.noNotifications')</li>
         </ul>
-        
+
         <div class="reason-box" style="background-color: #f0f9ff; border-left-color: #0ea5e9;">
             <strong>@trans('emails.userSuspended.walletBalance'):</strong><br>
             <span style="font-size: 18px; font-weight: bold; color: #0ea5e9;">€{{ number_format($walletBalance, 2) }}</span>
         </div>
-        
+
         <p>@trans('emails.userSuspended.appealInstructions')</p>
-        
+
         <p>@trans('emails.userSuspended.appreciation')</p>
-        
+
         <p>Best regards,<br>
         @trans('emails.common.safePocket') Team</p>
     </div>
