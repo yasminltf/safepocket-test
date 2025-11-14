@@ -74,7 +74,7 @@ class SuspendedUserMiddleware
         }
 
         return redirect()->route('support.index')
-            ->with('error', 'Your account is suspended. You can only access Support pages.');
+            ->with('message', 'Your account is suspended. You can only access Support pages.');
     }
 }
 

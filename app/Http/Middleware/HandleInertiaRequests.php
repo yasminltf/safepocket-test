@@ -47,6 +47,7 @@ class HandleInertiaRequests extends Middleware
             'locale' => session('locale', config('app.locale')),
             'flash' => [
                 'message' => fn () => $request->session()->get('message'),
+                'error' => fn () => $request->session()->get('error'),
             ],
             'badges' => $user ? [
                 'wallet' => $this->getWalletBadgeCount($user),
