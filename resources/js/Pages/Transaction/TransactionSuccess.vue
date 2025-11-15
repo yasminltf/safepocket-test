@@ -12,6 +12,10 @@ const props = defineProps({
         type: String,
         required: true
     },
+    shortCode: {
+        type: String,
+        default: null
+    },
     buyerName: {
         type: String,
         required: true
@@ -81,7 +85,11 @@ const handleBack = () => {
 };
 
 const copyLink = async () => {
-    const url = `${window.location.origin}/transaction/${props.referenceCode}`;
+    // Use short code if available, otherwise fall back to reference code
+    const code = props.shortCode || props.referenceCode;
+    const url = props.shortCode 
+        ? `${window.location.origin}/t/${props.shortCode}`
+        : `${window.location.origin}/transaction/${props.referenceCode}`;
     try {
         await navigator.clipboard.writeText(url);
         showSuccess(t('toast.linkCopied'));
@@ -103,10 +111,14 @@ const copyLink = async () => {
 };
 
 const share = async () => {
+    // Use short code if available, otherwise fall back to reference code
+    const url = props.shortCode 
+        ? `${window.location.origin}/t/${props.shortCode}`
+        : `${window.location.origin}/transaction/${props.referenceCode}`;
     const shareData = {
         title: 'SafePocket Transaction',
         text: `Check out my transaction on SafePocket: ${props.referenceCode}`,
-        url: `${window.location.origin}/transaction/${props.referenceCode}`
+        url: url
     };
 
     // Try Web Share API first

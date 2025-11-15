@@ -7,7 +7,7 @@ use App\TransactionStatus;
 
 class Transaction extends Model
 {
-    protected $fillable = ['buyer_id', 'seller_id', 'created_by_user_id', 'product_id', 'type', 'transaction_type', 'status', 'delivery_address', 'shipping_company_id', 'shipping_package_size_id', 'shipping_cost_on', 'shipping_time', 'offer_deadline', 'tracking_number', 'buyer_confirmed_at', 'seller_confirmed_at', 'confirmation_deadline', 'payment_deadline', 'payment_completed_at', 'service_executed_at', 'service_confirmed_at', 'reference_code', 'buyer_discount_percent', 'seller_discount_percent', 'service_start_date', 'service_deadline', 'service_details', 'parcel_machine_id', 'manual_shipping_cost', 'buyer_country_id'];
+    protected $fillable = ['buyer_id', 'seller_id', 'created_by_user_id', 'product_id', 'type', 'transaction_type', 'status', 'delivery_address', 'shipping_company_id', 'shipping_package_size_id', 'shipping_cost_on', 'shipping_time', 'offer_deadline', 'tracking_number', 'buyer_confirmed_at', 'seller_confirmed_at', 'confirmation_deadline', 'payment_deadline', 'payment_completed_at', 'service_executed_at', 'service_confirmed_at', 'reference_code', 'short_code', 'buyer_discount_percent', 'seller_discount_percent', 'service_start_date', 'service_deadline', 'service_details', 'parcel_machine_id', 'manual_shipping_cost', 'buyer_country_id'];
 
     protected $casts = [
         'buyer_confirmed_at' => 'datetime',
@@ -259,6 +259,25 @@ class Transaction extends Model
         return $referenceCode;
     }
 
+    /**
+     * Generate a unique short code for transaction sharing
+     * Uses base62 encoding (0-9, a-z, A-Z) to create 6-8 character codes
+     */
+    public static function generateShortCode(): string
+    {
+        $base62 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $length = 7; // 7 characters provides good balance between uniqueness and brevity
+        
+        do {
+            $shortCode = '';
+            for ($i = 0; $i < $length; $i++) {
+                $shortCode .= $base62[random_int(0, 61)];
+            }
+        } while (self::where('short_code', $shortCode)->exists());
+        
+        return $shortCode;
+    }
+
     public function isOpen() {
         $productOpenStatuses = [
             \App\TransactionStatus::PENDING->value,
@@ -306,7 +325,7 @@ class Transaction extends Model
     }
 
     /**
-     * Boot method to automatically generate reference code
+     * Boot method to automatically generate reference code and short code
      */
     protected static function boot()
     {
@@ -315,6 +334,9 @@ class Transaction extends Model
         static::creating(function ($transaction) {
             if (empty($transaction->reference_code)) {
                 $transaction->reference_code = self::generateReferenceCode();
+            }
+            if (empty($transaction->short_code)) {
+                $transaction->short_code = self::generateShortCode();
             }
         });
     }

@@ -503,7 +503,10 @@ const copyToClipboard = async (text, successMessage) => {
 
 // Copy transaction link
 const copyTransactionLink = () => {
-    const url = window.location.href;
+    // Use short code if available, otherwise use current URL
+    const url = props.transaction.short_code 
+        ? `${window.location.origin}/t/${props.transaction.short_code}`
+        : window.location.href;
     copyToClipboard(url, t('common.copiedToClipboard'));
 };
 

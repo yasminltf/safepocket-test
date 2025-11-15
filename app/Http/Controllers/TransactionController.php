@@ -771,6 +771,16 @@ class TransactionController extends Controller
         return 24; // Default to 24 hours
     }
 
+    /**
+     * Show transaction by short code (redirects to full transaction page)
+     */
+    public function showByShortCode($shortCode)
+    {
+        $transaction = \App\Models\Transaction::where('short_code', $shortCode)->firstOrFail();
+        
+        return redirect()->route('transaction.show', $transaction->reference_code);
+    }
+
     public function show($referenceCode, Request $request)
     {
         $user = Auth::user();
@@ -2091,12 +2101,14 @@ class TransactionController extends Controller
         // Convert time string to minutes for the existing success page
         $timeInMinutes = $this->convertTimeToMinutes($request->timeToConfirm);
 
-        // Get transaction to fetch reference code
+        // Get transaction to fetch reference code and short code
         $transaction = \App\Models\Transaction::find($request->id);
         $referenceCode = $transaction ? $transaction->reference_code : $request->id;
+        $shortCode = $transaction ? $transaction->short_code : null;
 
         return Inertia::render('Transaction/TransactionSuccess', [
             'referenceCode' => $referenceCode,
+            'shortCode' => $shortCode,
             'buyerName' => $request->buyerName,
             'timeToConfirm' => $timeInMinutes,
         ]);
@@ -3033,6 +3045,7 @@ class TransactionController extends Controller
         return [
             'id' => $transaction->id,
             'reference_code' => $transaction->reference_code,
+            'short_code' => $transaction->short_code,
             'buyer_id' => $transaction->buyer_id,
             'seller_id' => $transaction->seller_id,
             'type' => $transaction->type === 'public' ? 'public' : ($isBuyer ? 'buy' : 'sell'),

@@ -163,6 +163,7 @@ Route::middleware(['auth', 'terms.accepted', 'suspended'])->group(function () {
     Route::get('/transaction/create', [TransactionController::class, 'create'])->name('transaction.create');
     Route::post('/transaction', [TransactionController::class, 'store'])->name('transaction.store');
     Route::get('/transaction/success', [TransactionController::class, 'success'])->name('transaction.success');
+    Route::get('/t/{shortCode}', [TransactionController::class, 'showByShortCode'])->name('transaction.short');
     Route::get('/transaction/{referenceCode}', [TransactionController::class, 'show'])->name('transaction.show');
     Route::get('/transaction/{referenceCode}/payment', [TransactionController::class, 'payment'])->name('transaction.payment');
     Route::post('/transaction/{referenceCode}/pay', [TransactionController::class, 'processPayment'])->name('transaction.pay');
