@@ -103,7 +103,12 @@ const canProceedToNext = computed(() => {
     let result = false;
     switch (currentStep.value) {
         case 1:
-            result = selectedCountry.value;
+            // For public product transactions, allow proceeding if TBD is selected (even without country)
+            if (showShippingTBDOption.value && shippingTBD.value) {
+                result = true;
+            } else {
+                result = selectedCountry.value;
+            }
             break;
         case 2:
             result = selectedProvider.value && (packageSizes.value.length === 0 || selectedPackageSize.value);
@@ -259,7 +264,7 @@ const save = () => {
         parcelMachine: shippingTBD.value ? null : selectedParcelMachine.value,
         address: shippingTBD.value ? null : selectedAddress.value,
         manualCost: shippingTBD.value ? 0 : parseFloat(manualShippingCost.value),
-        buyerCountry: selectedCountry.value,
+        buyerCountry: shippingTBD.value ? null : selectedCountry.value,
         shippingTBD: shippingTBD.value
     });
     emit('close');
@@ -408,11 +413,11 @@ onMounted(() => {
                     :placeholder="t('transaction.shippingPopup.countryPlaceholder')"
                     icon="Location-3"
                     :label="t('transaction.shippingPopup.countryLabel')"
-                    required
+                    :required="!showShippingTBDOption || !shippingTBD"
                 />
 
                 <!-- TBD Shipping Option for Public Product Transactions -->
-                <div v-if="showShippingTBDOption && selectedCountry" class="mt-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border border-ex-gray2 dark:border-dark-ex-gray2">
+                <div v-if="showShippingTBDOption" class="mt-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border border-ex-gray2 dark:border-dark-ex-gray2">
                     <label class="flex items-center gap-3 cursor-pointer">
                         <input 
                             type="checkbox" 

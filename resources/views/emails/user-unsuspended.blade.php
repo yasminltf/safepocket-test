@@ -57,26 +57,26 @@
     <div class="header">
         <div class="logo">
             <img src="{{ $message->embed(public_path('logo.png')) }}" alt="@trans('emails.common.logoAlt')" style="width: 56px; height: 65px;">
-            <span class="safe">Safe</span>@trans('emails.common.safePocket')
+{{--            <span class="safe">Safe</span>@trans('emails.common.safePocket')--}}
         </div>
     </div>
 
     <div class="content">
         <h2>@trans('emails.userUnsuspended.title')</h2>
-        
+
         <p>@trans('emails.userUnsuspended.greeting', ['name' => $user->name])</p>
-        
+
         <div class="success">
             <strong>@trans('emails.userUnsuspended.goodNews'):</strong> @trans('emails.userUnsuspended.accountRestored')
         </div>
-        
+
         <p>@trans('emails.userUnsuspended.message')</p>
-        
+
         <div class="wallet-box">
             <strong>@trans('emails.userUnsuspended.walletBalance'):</strong><br>
             <span style="font-size: 18px; font-weight: bold; color: #0ea5e9;">€{{ number_format($walletBalance, 2) }}</span>
         </div>
-        
+
         <p><strong>@trans('emails.userUnsuspended.whatYouCanDo'):</strong></p>
         <ul>
             <li>@trans('emails.userUnsuspended.canLogin')</li>
@@ -84,9 +84,9 @@
             <li>@trans('emails.userUnsuspended.canWithdraw')</li>
             <li>@trans('emails.userUnsuspended.fullAccess')</li>
         </ul>
-        
+
         <p>@trans('emails.userUnsuspended.thankYou')</p>
-        
+
         <p>Best regards,<br>
         @trans('emails.common.safePocket') Team</p>
     </div>

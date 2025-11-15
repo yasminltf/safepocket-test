@@ -215,7 +215,28 @@ class TransactionController extends Controller
                             }
                         },
                     ],
-                    'delivery.buyerCountry' => 'required|exists:countries,id',
+                    'delivery.buyerCountry' => [
+                        function ($attribute, $value, $fail) use ($request) {
+                            $isPublic = $request->input('parties.isPublic', false);
+                            $transactionType = $request->input('product.transactionType', 'product');
+                            $shippingTBD = $request->input('delivery.shipping.shippingTBD', false);
+
+                            // Allow null for public product transactions with TBD shipping
+                            if ($isPublic && $transactionType === 'product' && $shippingTBD) {
+                                // Country can be null when TBD is selected
+                                if ($value !== null && !\App\Models\Country::where('id', $value)->exists()) {
+                                    $fail('The selected country is invalid.');
+                                }
+                            } else {
+                                // Required for all other cases
+                                if (!$value) {
+                                    $fail('The buyer country is required.');
+                                } elseif (!\App\Models\Country::where('id', $value)->exists()) {
+                                    $fail('The selected country is invalid.');
+                                }
+                            }
+                        },
+                    ],
                     'delivery.shipping.provider.id' => [
                         function ($attribute, $value, $fail) use ($request) {
                             $isPublic = $request->input('parties.isPublic', false);
@@ -558,7 +579,7 @@ class TransactionController extends Controller
                 $transactionData['shipping_package_size_id'] = $validated['delivery']['shipping']['packageSize']['id'] ?? null;
                 $transactionData['shipping_cost_on'] = $validated['delivery']['shipping']['payer'];
                 $transactionData['shipping_time'] = $timeToPostHours;
-                $transactionData['buyer_country_id'] = $validated['delivery']['buyerCountry'];
+                $transactionData['buyer_country_id'] = $validated['delivery']['buyerCountry'] ?? null;
                 $transactionData['manual_shipping_cost'] = $validated['delivery']['shipping']['manualCost'];
                 $transactionData['parcel_machine_id'] = $validated['delivery']['parcelMachine']['id'] ?? null;
             } else {
@@ -2453,6 +2474,7 @@ class TransactionController extends Controller
                     'shipping_cost' => 'required|numeric|min:0',
                     'shipping_cost_on' => 'required|in:buyer,seller',
                     'shipping_time' => 'required|string',
+                    'buyer_country_id' => 'required|exists:countries,id',
                 ]);
 
                 if ($shippingValidator->fails()) {
@@ -2474,10 +2496,12 @@ class TransactionController extends Controller
                 $transaction->manual_shipping_cost = $shippingDetails['shipping_cost'];
                 $transaction->shipping_cost_on = $shippingDetails['shipping_cost_on'];
                 $transaction->shipping_time = $this->convertTimeToHours($shippingDetails['shipping_time']);
+                $transaction->buyer_country_id = $shippingDetails['buyer_country_id'];
 
                 Log::info('Updated transaction with shipping details', [
                     'transaction_id' => $transaction->id,
                     'shipping_company_id' => $transaction->shipping_company_id,
+                    'buyer_country_id' => $transaction->buyer_country_id,
                 ]);
             }
 

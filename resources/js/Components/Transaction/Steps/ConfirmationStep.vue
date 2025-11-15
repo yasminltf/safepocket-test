@@ -325,6 +325,7 @@ const handleConfirmTransaction = async () => {
                 shipping_cost: selectedShippingDetails.value.manualCost,
                 shipping_cost_on: selectedShippingDetails.value.payer,
                 shipping_time: selectedShippingDetails.value.timeToPost,
+                buyer_country_id: selectedShippingDetails.value.buyerCountry,
             };
         }
 
@@ -646,7 +647,7 @@ const isServiceTransaction = computed(() => {
             v-if="isShippingTBD && countries.length > 0"
             :show="showShippingPopup"
             :initial-data="{
-                buyerCountry: transaction.buyer_country?.id || transaction.buyer_country_id,
+                buyerCountry: transaction.buyer_country?.id || transaction.buyer_country_id || null,
                 payer: transaction.shipping_cost_on || 'buyer',
                 timeToPost: transaction.shipping_time || '2d'
             }"
