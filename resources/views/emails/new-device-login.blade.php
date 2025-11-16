@@ -22,7 +22,7 @@
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
         .header {
-            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            background-color: #f25a45;
             padding: 30px;
             text-align: center;
         }
@@ -38,7 +38,7 @@
         .icon {
             width: 60px;
             height: 60px;
-            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            background-color: #f25a45;
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -148,12 +148,12 @@
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1>SafePocket</h1>
+        <div class="header" style="background-color: #f25a45; padding: 30px; text-align: center;">
+            <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 600;">SafePocket</h1>
         </div>
         
         <div class="content">
-            <div class="icon">
+            <div class="icon" style="width: 60px; height: 60px; background-color: #f25a45; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 24px; color: #ffffff;">
                 🔒
             </div>
             
