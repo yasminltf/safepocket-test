@@ -3732,7 +3732,7 @@ export default {
         },
         disputeClosedByAdmin: {
             "title": "Strīds slēgts ar administratoru",
-            "message": "Jūsu strīds #{disputeId} ir slēgts ar administratoru #{adminName}"
+            "message": "Jūsu strīds #{disputeId} ir slēgts ar SafePocket aģentu"
         },
         disputeOpenerAgentJoining: {
             "title": "Aģents drīz pievienosies",

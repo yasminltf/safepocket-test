@@ -3686,7 +3686,7 @@ export default {
         },
         disputeClosedByAdmin: {
             "title": "Ginčas uždarytas administratoriaus",
-            "message": "Jūsų ginčas #{disputeId} buvo uždarytas administratoriaus #{adminName}"
+            "message": "Jūsų ginčas #{disputeId} buvo uždarytas SafePocket agento"
         },
         disputeOpenerAgentJoining: {
             "title": "Agentas greitai prisijungs",

@@ -3752,7 +3752,7 @@ export default {
         },
         disputeClosedByAdmin: {
             "title": "Dispute Closed by Admin",
-            "message": "Your dispute #{disputeId} has been closed by admin #{adminName}"
+            "message": "Your dispute #{disputeId} has been closed by safe pocket agent"
         },
         disputeOpenerAgentJoining: {
             "title": "Agent Will Join Soon",

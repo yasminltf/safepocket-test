@@ -3733,7 +3733,7 @@ export default {
         },
         "disputeClosedByAdmin": {
             "title": "Vaidlus on administraatori poolt suletud",
-            "message": "Teie vaidlus #{disputeId} on administraatori #{adminName} poolt suletud"
+            "message": "Teie vaidlus #{disputeId} on SafePocket agendi poolt suletud"
         },
         "disputeOpenerAgentJoining": {
             "title": "Agent liitub varsti",

@@ -3738,7 +3738,7 @@ export default {
         },
         disputeClosedByAdmin: {
             "title": "Спор закрыт администратором",
-            "message": "Ваш спор #{disputeId} был закрыт администратором #{adminName}"
+            "message": "Ваш спор #{disputeId} был закрыт агентом SafePocket"
         },
         disputeOpenerAgentJoining: {
             "title": "Агент присоединится скоро",
