@@ -22,7 +22,7 @@
             overflow: hidden;
         }
         .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-color: #6f5fa8;
             color: white;
             padding: 30px 20px;
             text-align: center;
@@ -89,7 +89,7 @@
         .button {
             display: inline-block;
             padding: 12px 30px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-color: #6f5fa8;
             color: white;
             text-decoration: none;
             border-radius: 6px;
@@ -138,8 +138,8 @@
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1>🛡️ @trans('emails.adminJoinedDispute.title')</h1>
+        <div class="header" style="background-color: #6f5fa8; color: white; padding: 30px 20px; text-align: center;">
+            <h1 style="margin: 0; font-size: 24px; font-weight: 600; color: white;">🛡️ @trans('emails.adminJoinedDispute.title')</h1>
         </div>
         
         <div class="content">
@@ -191,7 +191,7 @@
             </div>
             
             <div class="button-container">
-                <a href="{{ $disputeUrl }}" class="button">
+                <a href="{{ $disputeUrl }}" class="button" style="display: inline-block; padding: 12px 30px; background-color: #6f5fa8; color: white; text-decoration: none; border-radius: 6px; font-weight: 600; margin: 20px 0;">
                     💬 @trans('emails.adminJoinedDispute.continueChat')
                 </a>
             </div>
