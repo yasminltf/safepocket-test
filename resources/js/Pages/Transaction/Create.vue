@@ -78,7 +78,8 @@ const deliveryData = ref({
         provider: props.form_data?.shippingProvider ?? null,
         packageSize: props.form_data?.shippingPackageSize ?? null,
         manualCost: props.form_data?.manualShippingCost ?? '',
-        cost: 0
+        cost: 0,
+        shippingTBD: props.form_data?.shippingTBD ?? false
     },
     timeToConfirm: props.form_data?.timeToConfirm ?? null,
     timeToJoin: props.form_data?.timeToJoin ?? null,

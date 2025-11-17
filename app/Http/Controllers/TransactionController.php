@@ -989,6 +989,7 @@ class TransactionController extends Controller
             'shippingPackageSize',
             'deliveryDetails.shippingCompany',
             'buyerCountry',
+            'deadlines',
         ])->where('reference_code', $referenceCode)->firstOrFail();
 
         // Check if user is part of this transaction
@@ -1044,10 +1045,38 @@ class TransactionController extends Controller
             $formData['condition'] = $transaction->product->condition;
             $formData['description'] = $transaction->product->description;
             $formData['deliveryAddress'] = null;
-            $formData['shippingProvider'] = null;
             $formData['shippingPayer'] = $transaction->shipping_cost_on ?? 'buyer';
             $formData['timeToPost'] = $transaction->shipping_time ? $this->formatTimeFromHours($transaction->shipping_time) : '2h';
-            $formData['timeToConfirm'] = $transaction->offer_deadline ? $this->formatTimeFromHours($transaction->offer_deadline) : null;
+            
+            // Check if this is a public transaction with TBD shipping (no shipping company)
+            $isShippingTBD = $transaction->type === 'public' && !$transaction->shipping_company_id;
+            
+            if ($isShippingTBD) {
+                // For TBD shipping, set provider to null and shippingTBD to true
+                $formData['shippingProvider'] = null;
+                $formData['shippingTBD'] = true;
+            } else {
+                // For transactions with shipping company, shippingTBD is false
+                $formData['shippingTBD'] = false;
+            }
+            
+            // For public transactions, use timeToJoin instead of timeToConfirm
+            if ($transaction->type === 'public') {
+                // Try to get the original timeToJoin from TransactionDeadline
+                $confirmationDeadline = $transaction->confirmationDeadline();
+                if ($confirmationDeadline && $confirmationDeadline->time_value) {
+                    $formData['timeToJoin'] = $confirmationDeadline->time_value;
+                } else {
+                    // Fallback: convert offer_deadline back to simple time format (e.g., "24h" or "2d")
+                    $formData['timeToJoin'] = $transaction->offer_deadline ? $this->formatTimeToSimpleFormat($transaction->offer_deadline) : null;
+                }
+                $formData['timeToConfirm'] = null;
+            } else {
+                // For private transactions, use timeToConfirm
+                $formData['timeToConfirm'] = $transaction->offer_deadline ? $this->formatTimeFromHours($transaction->offer_deadline) : null;
+                $formData['timeToJoin'] = null;
+            }
+            
             $formData['buyerCountry'] = $buyerCountryId ?? null;
         } else {
             // Add service-specific fields for service transactions
@@ -1072,36 +1101,41 @@ class TransactionController extends Controller
 
         // Add delivery details if available (only for product transactions)
         if ($transaction->transaction_type === 'product') {
-            if ($transaction->deliveryDetails) {
-                $formData['deliveryAddress'] = [
-                    'id' => null, // Don't reuse the same address ID
-                    'title' => $transaction->deliveryDetails->address_title,
-                    'recipient' => $transaction->deliveryDetails->recipient_name,
-                    'phone' => $transaction->deliveryDetails->recipient_phone,
-                    'street_line' => $transaction->deliveryDetails->street_line,
-                    'city' => $transaction->deliveryDetails->city,
-                    'state' => $transaction->deliveryDetails->state,
-                    'zip' => $transaction->deliveryDetails->zip_code,
-                    'country' => $transaction->deliveryDetails->country,
-                ];
-
-                // Add shipping provider info
-                if ($transaction->deliveryDetails->shippingCompany) {
-                    $formData['shippingProvider'] = [
-                        'id' => $transaction->deliveryDetails->shippingCompany->id,
-                        'name' => $transaction->deliveryDetails->shippingCompany->name,
-                        'image' => $transaction->deliveryDetails->shippingCompany->image,
-                        'price' => $transaction->deliveryDetails->shippingCompany->price,
+            // Only set delivery address and shipping provider if not TBD shipping
+            if (!($transaction->type === 'public' && !$transaction->shipping_company_id)) {
+                if ($transaction->deliveryDetails) {
+                    $formData['deliveryAddress'] = [
+                        'id' => null, // Don't reuse the same address ID
+                        'title' => $transaction->deliveryDetails->address_title,
+                        'recipient' => $transaction->deliveryDetails->recipient_name,
+                        'phone' => $transaction->deliveryDetails->recipient_phone,
+                        'street_line' => $transaction->deliveryDetails->street_line,
+                        'city' => $transaction->deliveryDetails->city,
+                        'state' => $transaction->deliveryDetails->state,
+                        'zip' => $transaction->deliveryDetails->zip_code,
+                        'country' => $transaction->deliveryDetails->country,
                     ];
+
+                    // Add shipping provider info
+                    if ($transaction->deliveryDetails->shippingCompany) {
+                        $formData['shippingProvider'] = [
+                            'id' => $transaction->deliveryDetails->shippingCompany->id,
+                            'name' => $transaction->deliveryDetails->shippingCompany->name,
+                            'image' => $transaction->deliveryDetails->shippingCompany->image,
+                            'price' => $transaction->deliveryDetails->shippingCompany->price,
+                        ];
+                        $formData['shippingTBD'] = false;
+                    }
+                } elseif ($transaction->shippingCompany) {
+                    // Fallback to main shipping company
+                    $formData['shippingProvider'] = [
+                        'id' => $transaction->shippingCompany->id,
+                        'name' => $transaction->shippingCompany->name,
+                        'image' => $transaction->shippingCompany->image,
+                        'price' => $transaction->shippingCompany->price,
+                    ];
+                    $formData['shippingTBD'] = false;
                 }
-            } elseif ($transaction->shippingCompany) {
-                // Fallback to main shipping company
-                $formData['shippingProvider'] = [
-                    'id' => $transaction->shippingCompany->id,
-                    'name' => $transaction->shippingCompany->name,
-                    'image' => $transaction->shippingCompany->image,
-                    'price' => $transaction->shippingCompany->price,
-                ];
             }
         }
 
@@ -2254,6 +2288,26 @@ class TransactionController extends Controller
             return $days . 'd ' . $remainingHours . 'h';
         }
 
+        return $days . 'd';
+    }
+
+    /**
+     * Format time from hours to simple format (e.g., "24h" or "2d")
+     * This format is used for timeToJoin field which expects simple format without minutes
+     */
+    private function formatTimeToSimpleFormat($hours)
+    {
+        if (!$hours) {
+            return null;
+        }
+
+        // If less than 24 hours, return in hours format
+        if ($hours < 24) {
+            return intval($hours) . 'h';
+        }
+
+        // If 24 hours or more, return in days format
+        $days = intval($hours / 24);
         return $days . 'd';
     }
 
