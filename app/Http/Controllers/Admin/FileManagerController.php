@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\Response as BaseResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class FileManagerController extends Controller
 {
@@ -230,28 +232,80 @@ class FileManagerController extends Controller
             $path = $this->sanitizePath($request->get('path'));
             $type = $request->get('type');
             
+            if (empty($path)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid file path'
+                ], 400);
+            }
+            
             if ($type === 'directory') {
                 // Delete all files in directory
                 $files = Storage::disk('hetzner')->allFiles($path);
+                $deletedCount = 0;
+                
                 foreach ($files as $file) {
-                    Storage::disk('hetzner')->delete($file);
+                    try {
+                        Storage::disk('hetzner')->delete($file);
+                        $deletedCount++;
+                    } catch (\Exception $e) {
+                        Log::warning('Failed to delete file in directory', [
+                            'file' => $file,
+                            'error' => $e->getMessage()
+                        ]);
+                    }
                 }
-                // Delete the directory marker file
-                Storage::disk('hetzner')->delete($path . '/.keep');
+                
+                // Delete the directory marker file if it exists
+                $keepFile = $path . '/.keep';
+                if (Storage::disk('hetzner')->exists($keepFile)) {
+                    Storage::disk('hetzner')->delete($keepFile);
+                }
+                
+                // For S3, directories don't really exist, but we can try to delete the "directory" itself
+                // by attempting to delete any remaining files with the directory prefix
+                try {
+                    // Try to use deleteDirectory if available (though S3 doesn't have real directories)
+                    Storage::disk('hetzner')->deleteDirectory($path);
+                } catch (\Exception $e) {
+                    // Ignore if deleteDirectory fails, as S3 doesn't have real directories
+                    Log::debug('deleteDirectory not applicable for S3', ['path' => $path]);
+                }
+                
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Directory deleted successfully',
+                    'data' => ['deleted_files' => $deletedCount]
+                ]);
             } else {
                 // Delete single file
-                Storage::disk('hetzner')->delete($path);
+                if (!Storage::disk('hetzner')->exists($path)) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'File not found'
+                    ], 404);
+                }
+                
+                $deleted = Storage::disk('hetzner')->delete($path);
+                
+                if (!$deleted) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Failed to delete file'
+                    ], 500);
+                }
+                
+                return response()->json([
+                    'success' => true,
+                    'message' => 'File deleted successfully'
+                ]);
             }
-            
-            return response()->json([
-                'success' => true,
-                'message' => ucfirst($type) . ' deleted successfully'
-            ]);
             
         } catch (\Exception $e) {
             Log::error('Delete error: ' . $e->getMessage(), [
                 'request' => $request->all(),
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
             ]);
             
             return response()->json([
@@ -262,72 +316,9 @@ class FileManagerController extends Controller
     }
 
     /**
-     * Rename file or directory
-     */
-    public function rename(Request $request): JsonResponse
-    {
-        // Double-check admin access
-        $this->ensureAdminAccess();
-        
-        try {
-            $request->validate([
-                'old_path' => 'required|string',
-                'new_name' => 'required|string|regex:/^[a-zA-Z0-9\-\_\.]+$/'
-            ]);
-            
-            $oldPath = $this->sanitizePath($request->get('old_path'));
-            $newName = $request->get('new_name');
-            $parentPath = dirname($oldPath);
-            $newPath = $parentPath === '.' ? $newName : $parentPath . '/' . $newName;
-            
-            // Check if new path already exists
-            if (Storage::disk('hetzner')->exists($newPath)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'A file or directory with this name already exists'
-                ], 400);
-            }
-            
-            // Check if it's a directory
-            if (Storage::disk('hetzner')->exists($oldPath . '/.keep')) {
-                // It's a directory, rename all files
-                $files = Storage::disk('hetzner')->allFiles($oldPath);
-                foreach ($files as $file) {
-                    $newFilePath = str_replace($oldPath, $newPath, $file);
-                    Storage::disk('hetzner')->move($file, $newFilePath);
-                }
-                // Move the directory marker
-                Storage::disk('hetzner')->move($oldPath . '/.keep', $newPath . '/.keep');
-            } else {
-                // It's a file
-                Storage::disk('hetzner')->move($oldPath, $newPath);
-            }
-            
-            return response()->json([
-                'success' => true,
-                'message' => 'Renamed successfully',
-                'data' => [
-                    'new_path' => $newPath
-                ]
-            ]);
-            
-        } catch (\Exception $e) {
-            Log::error('Rename error: ' . $e->getMessage(), [
-                'request' => $request->all(),
-                'error' => $e->getMessage()
-            ]);
-            
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to rename: ' . $e->getMessage()
-            ], 500);
-        }
-    }
-
-    /**
      * Download file
      */
-    public function download(Request $request): Response
+    public function download(Request $request): BaseResponse
     {
         // Double-check admin access
         $this->ensureAdminAccess();
@@ -339,34 +330,62 @@ class FileManagerController extends Controller
             
             $path = $this->sanitizePath($request->get('path'));
             
+            if (empty($path)) {
+                abort(400, 'Invalid file path');
+            }
+            
             if (!Storage::disk('hetzner')->exists($path)) {
                 abort(404, 'File not found');
             }
             
-            $fileContent = Storage::disk('hetzner')->get($path);
-            $fileName = basename($path);
-            $mimeType = $this->getMimeType($path);
-            
-            return response($fileContent, 200, [
-                'Content-Type' => $mimeType,
-                'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
-                'Content-Length' => strlen($fileContent)
-            ]);
+            // Use readStream for better memory efficiency, especially for large files
+            try {
+                $mimeType = $this->getMimeType($path);
+                $fileName = basename($path);
+                $fileStream = Storage::disk('hetzner')->readStream($path);
+                
+                return response()->stream(function () use ($fileStream) {
+                    fpassthru($fileStream);
+                    if (is_resource($fileStream)) {
+                        fclose($fileStream);
+                    }
+                }, 200, [
+                    'Content-Type' => $mimeType,
+                    'Content-Disposition' => 'attachment; filename="' . $fileName . '"'
+                ]);
+            } catch (\Exception $streamException) {
+                // Fallback to get() if readStream fails
+                Log::warning('readStream failed for download, falling back to get()', [
+                    'path' => $path,
+                    'error' => $streamException->getMessage()
+                ]);
+                
+                $fileContent = Storage::disk('hetzner')->get($path);
+                $fileName = basename($path);
+                $mimeType = $this->getMimeType($path);
+                
+                return response($fileContent, 200, [
+                    'Content-Type' => $mimeType,
+                    'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
+                    'Content-Length' => strlen($fileContent)
+                ]);
+            }
             
         } catch (\Exception $e) {
             Log::error('Download error: ' . $e->getMessage(), [
                 'request' => $request->all(),
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
             ]);
             
-            abort(500, 'Failed to download file');
+            abort(500, 'Failed to download file: ' . $e->getMessage());
         }
     }
 
     /**
      * Get file preview (for images, videos, etc.)
      */
-    public function preview(Request $request): Response
+    public function preview(Request $request): BaseResponse
     {
         // Double-check admin access
         $this->ensureAdminAccess();
@@ -378,25 +397,52 @@ class FileManagerController extends Controller
             
             $path = $this->sanitizePath($request->get('path'));
             
+            if (empty($path)) {
+                abort(400, 'Invalid file path');
+            }
+            
             if (!Storage::disk('hetzner')->exists($path)) {
                 abort(404, 'File not found');
             }
             
-            $fileContent = Storage::disk('hetzner')->get($path);
-            $mimeType = $this->getMimeType($path);
-            
-            return response($fileContent, 200, [
-                'Content-Type' => $mimeType,
-                'Cache-Control' => 'public, max-age=3600'
-            ]);
+            // Use readStream for better memory efficiency, especially for large files
+            try {
+                $mimeType = $this->getMimeType($path);
+                $fileStream = Storage::disk('hetzner')->readStream($path);
+                
+                return response()->stream(function () use ($fileStream) {
+                    fpassthru($fileStream);
+                    if (is_resource($fileStream)) {
+                        fclose($fileStream);
+                    }
+                }, 200, [
+                    'Content-Type' => $mimeType,
+                    'Cache-Control' => 'public, max-age=3600'
+                ]);
+            } catch (\Exception $streamException) {
+                // Fallback to get() if readStream fails
+                Log::warning('readStream failed, falling back to get()', [
+                    'path' => $path,
+                    'error' => $streamException->getMessage()
+                ]);
+                
+                $fileContent = Storage::disk('hetzner')->get($path);
+                $mimeType = $this->getMimeType($path);
+                
+                return response($fileContent, 200, [
+                    'Content-Type' => $mimeType,
+                    'Cache-Control' => 'public, max-age=3600'
+                ]);
+            }
             
         } catch (\Exception $e) {
             Log::error('Preview error: ' . $e->getMessage(), [
                 'request' => $request->all(),
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
             ]);
             
-            abort(500, 'Failed to preview file');
+            abort(500, 'Failed to preview file: ' . $e->getMessage());
         }
     }
 
@@ -465,17 +511,23 @@ class FileManagerController extends Controller
         // Remove any null bytes
         $path = str_replace(chr(0), '', $path);
         
-        // Remove any double dots (directory traversal protection)
-        $path = preg_replace('/\.\./', '', $path);
-        
         // Remove any backslashes (Windows path protection)
         $path = str_replace('\\', '/', $path);
         
         // Remove leading/trailing slashes
         $path = trim($path, '/');
         
-        // Additional security: only allow alphanumeric, hyphens, underscores, dots, and forward slashes
-        if (!preg_match('/^[a-zA-Z0-9\-\_\.\/]+$/', $path)) {
+        // Security: Prevent directory traversal attacks by removing any double dots
+        // This must be done after normalizing the path
+        if (str_contains($path, '..')) {
+            Log::warning('Directory traversal attempt detected in file manager', ['path' => $path]);
+            return '';
+        }
+        
+        // Additional security: allow common filename characters but prevent dangerous patterns
+        // Allow: alphanumeric, spaces, hyphens, underscores, dots, parentheses, brackets, and forward slashes
+        // This regex allows valid filenames while still preventing most injection attacks
+        if (!preg_match('/^[a-zA-Z0-9\s\-\_\.\/\(\)\[\]]+$/', $path)) {
             Log::warning('Suspicious path detected in file manager', ['path' => $path]);
             return '';
         }

@@ -410,9 +410,6 @@ Route::prefix('admin/file-manager')->middleware(['auth', 'admin'])->group(functi
     Route::delete('/delete', [\App\Http\Controllers\Admin\FileManagerController::class, 'delete'])
         ->name('admin.file-manager.delete')
         ->middleware('throttle:30,1'); // 30 deletions per minute
-    Route::put('/rename', [\App\Http\Controllers\Admin\FileManagerController::class, 'rename'])
-        ->name('admin.file-manager.rename')
-        ->middleware('throttle:30,1'); // 30 renames per minute
     Route::get('/download', [\App\Http\Controllers\Admin\FileManagerController::class, 'download'])
         ->name('admin.file-manager.download')
         ->middleware('throttle:100,1'); // 100 downloads per minute

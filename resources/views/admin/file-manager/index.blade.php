@@ -137,10 +137,6 @@
                                                 class="text-green-600 hover:text-green-900">
                                             <i class="fas fa-download"></i>
                                         </button>
-                                        <button @click="showRenameModal(item)" 
-                                                class="text-yellow-600 hover:text-yellow-900">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
                                         <button @click="confirmDelete(item)" 
                                                 class="text-red-600 hover:text-red-900">
                                             <i class="fas fa-trash"></i>
@@ -190,27 +186,6 @@
                         <button @click="uploadFile" 
                                 class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">
                             Upload
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Rename Modal -->
-        <div v-if="showRename" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-            <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
-                <div class="mt-3">
-                    <h3 class="text-lg font-medium text-gray-900 mb-4">Rename</h3>
-                    <input v-model="newName" type="text" placeholder="New name" 
-                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <div class="flex justify-end space-x-3 mt-4">
-                        <button @click="showRename = false" 
-                                class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400">
-                            Cancel
-                        </button>
-                        <button @click="renameItem" 
-                                class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
-                            Rename
                         </button>
                     </div>
                 </div>
@@ -269,12 +244,9 @@
                     searchQuery: '',
                     showCreateDirectory: false,
                     showUpload: false,
-                    showRename: false,
                     showStatsModal: false,
                     newDirectoryName: '',
-                    newName: '',
                     selectedFile: null,
-                    itemToRename: null,
                     stats: {
                         total_files: 0,
                         total_directories: 0,
@@ -394,32 +366,6 @@
                     } catch (error) {
                         console.error('Failed to upload file:', error);
                         alert(error.response?.data?.message || 'Failed to upload file');
-                    }
-                },
-                
-                showRenameModal(item) {
-                    this.itemToRename = item;
-                    this.newName = item.name;
-                    this.showRename = true;
-                },
-                
-                async renameItem() {
-                    if (!this.newName.trim()) return;
-                    
-                    try {
-                        const response = await axios.put('{{ route("admin.file-manager.rename") }}', {
-                            old_path: this.itemToRename.path,
-                            new_name: this.newName.trim()
-                        });
-                        
-                        if (response.data.success) {
-                            this.showRename = false;
-                            this.loadContents();
-                            alert('Renamed successfully');
-                        }
-                    } catch (error) {
-                        console.error('Failed to rename:', error);
-                        alert(error.response?.data?.message || 'Failed to rename');
                     }
                 },
                 
