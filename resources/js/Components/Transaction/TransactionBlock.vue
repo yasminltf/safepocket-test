@@ -931,7 +931,7 @@ const needsUserAction = computed(() => {
                 </div>
 
                 <!-- Status -->
-                <div class="flex items-center justify-between mt-4 border-t border-ex-gray2 dark:border-dark-ex-gray2 pt-4">
+                <div @click.stop.prevent="toggleExpand" class="flex items-center justify-between mt-4 border-t border-ex-gray2 dark:border-dark-ex-gray2 pt-4">
                     <div class="flex items-center gap-2" :class="getStatusClass(transaction.status)">
                         <Icon :name="getStatusIcon(transaction.status)" size="xl" />
                         <span class="font-semibold">
@@ -943,7 +943,7 @@ const needsUserAction = computed(() => {
                             class="w-2 h-2 bg-ex-error dark:bg-dark-ex-error rounded-full animate-blink"
                         ></div>
                     </div>
-                    <button @click.stop.prevent="toggleExpand"
+                    <button
                         class="text-ex-black1 dark:text-dark-ex-black3 transform transition-transform duration-200"
                         :class="{ 'rotate-180': isExpanded }">
                         <Icon name="arrow-down" size="xl" />
