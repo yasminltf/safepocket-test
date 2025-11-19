@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\UserVerification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
@@ -64,7 +65,7 @@ class FileManagerController extends Controller
                     $lastModified = Storage::disk($disk)->lastModified($file);
                     $mimeType = $this->getMimeType($file);
 
-                    $contents[] = [
+                    $fileData = [
                         'name' => basename($file),
                         'path' => $file,
                         'type' => 'file',
@@ -73,6 +74,14 @@ class FileManagerController extends Controller
                         'url' => $this->generateTemporaryUrl($file, $disk),
                         'mime_type' => $mimeType
                     ];
+
+                    // Get user information for id-documents and selfie-videos
+                    $userInfo = $this->getUserForFile($file);
+                    if ($userInfo) {
+                        $fileData['user'] = $userInfo;
+                    }
+
+                    $contents[] = $fileData;
                 } catch (\Exception $e) {
                     // Skip files that can't be read
                     Log::warning('Failed to read file metadata: ' . $file, ['error' => $e->getMessage()]);
@@ -629,6 +638,40 @@ class FileManagerController extends Controller
         } catch (\Exception $e) {
             // If file check fails, return null
             Log::warning('Failed to check file existence: ' . $path, [
+                'error' => $e->getMessage()
+            ]);
+        }
+
+        return null;
+    }
+
+    /**
+     * Get user information for files in id-documents and selfie-videos directories
+     */
+    private function getUserForFile(string $filePath): ?array
+    {
+        // Only check for id-documents and selfie-videos
+        if (!str_starts_with($filePath, 'id-documents/') && !str_starts_with($filePath, 'selfie-videos/')) {
+            return null;
+        }
+
+        try {
+            // Query UserVerification to find matching file paths
+            $verification = UserVerification::where('id_front_path', $filePath)
+                ->orWhere('id_back_path', $filePath)
+                ->orWhere('selfie_video_path', $filePath)
+                ->with('user:id,name,email')
+                ->first();
+
+            if ($verification && $verification->user) {
+                return [
+                    'id' => $verification->user->id,
+                    'name' => $verification->user->name,
+                    'email' => $verification->user->email,
+                ];
+            }
+        } catch (\Exception $e) {
+            Log::warning('Failed to get user for file: ' . $filePath, [
                 'error' => $e->getMessage()
             ]);
         }
