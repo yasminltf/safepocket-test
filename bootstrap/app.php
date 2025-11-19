@@ -35,6 +35,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions) {
         // Handle 419 Page Expired (CSRF token mismatch)
         $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, \Illuminate\Http\Request $request) {
+            // Don't interfere with Filament admin panel routes
+            if ($request->is('admin*') || $request->is('filament*')) {
+                return null;
+            }
+
             if ($request->expectsJson() || $request->header('X-Inertia')) {
                 return \Inertia\Inertia::render('Errors/419')
                     ->toResponse($request)
@@ -46,6 +51,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Handle 404 Not Found
         $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e, \Illuminate\Http\Request $request) {
+            // Don't interfere with Filament admin panel routes
+            if ($request->is('admin*') || $request->is('filament*')) {
+                return null;
+            }
+
             if ($request->expectsJson() || $request->header('X-Inertia')) {
                 return \Inertia\Inertia::render('Errors/404')
                     ->toResponse($request)
@@ -57,6 +67,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Handle 403 Forbidden
         $exceptions->render(function (\Illuminate\Auth\Access\AuthorizationException $e, \Illuminate\Http\Request $request) {
+            // Don't interfere with Filament admin panel routes
+            if ($request->is('admin*') || $request->is('filament*')) {
+                return null;
+            }
+
             if ($request->expectsJson() || $request->header('X-Inertia')) {
                 return \Inertia\Inertia::render('Errors/403')
                     ->toResponse($request)
@@ -66,17 +81,15 @@ return Application::configure(basePath: dirname(__DIR__))
             return response()->view('errors.403', [], 403);
         });
 
-        // Handle 500 Server Error
-        $exceptions->render(function (\Throwable $e, \Illuminate\Http\Request $request) {
-            // Only handle 500 errors, let other handlers deal with specific exceptions
-            if ($e instanceof \Illuminate\Session\TokenMismatchException ||
-                $e instanceof \Symfony\Component\HttpKernel\Exception\NotFoundHttpException ||
-                $e instanceof \Illuminate\Auth\Access\AuthorizationException) {
-                return null; // Let other handlers deal with these
+        // Handle 500 Server Error - only for actual HTTP exceptions with 500 status
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, \Illuminate\Http\Request $request) {
+            // Don't interfere with Filament admin panel routes
+            if ($request->is('admin*') || $request->is('filament*')) {
+                return null;
             }
 
-            // Only show 500 page in production or if it's a server error
-            if (app()->environment('production') || $e->getCode() >= 500) {
+            // Only handle actual 500 status code errors
+            if ($e->getStatusCode() === 500) {
                 if ($request->expectsJson() || $request->header('X-Inertia')) {
                     return \Inertia\Inertia::render('Errors/500')
                         ->toResponse($request)
@@ -86,6 +99,6 @@ return Application::configure(basePath: dirname(__DIR__))
                 return response()->view('errors.500', [], 500);
             }
 
-            return null; // Let Laravel's default error handler show the exception in development
+            return null;
         });
     })->create();
