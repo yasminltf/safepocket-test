@@ -131,8 +131,18 @@
                                     @{{ item.mime_type || '-' }}
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    <div v-if="item.user" class="flex flex-col">
-                                        <span class="font-medium text-gray-900">@{{ item.user.name }}</span>
+                                    <div v-if="item.user" class="flex flex-col gap-1">
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-medium text-gray-900">@{{ item.user.name }}</span>
+                                            <span v-if="item.user.files_downloaded" 
+                                                  class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
+                                                Downloaded
+                                            </span>
+                                            <span v-else 
+                                                  class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800">
+                                                Not Downloaded
+                                            </span>
+                                        </div>
                                         <span class="text-xs text-gray-500">@{{ item.user.email }}</span>
                                     </div>
                                     <span v-else class="text-gray-400">-</span>

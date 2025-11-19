@@ -668,6 +668,7 @@ class FileManagerController extends Controller
                     'id' => $verification->user->id,
                     'name' => $verification->user->name,
                     'email' => $verification->user->email,
+                    'files_downloaded' => $verification->files_downloaded ?? false,
                 ];
             }
         } catch (\Exception $e) {
