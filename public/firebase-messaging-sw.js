@@ -68,7 +68,7 @@ self.addEventListener('activate', (event) => {
 messaging.onBackgroundMessage((payload) => {
     console.log('[FCM SW] onBackgroundMessage received', payload);
     try {
-        // Read from data field (we send title/body in data to prevent auto-display)
+        // Read from data field first, fallback to notification field
         const data = payload.data || {};
         const notificationTitle = data.title || payload.notification?.title || 'SafePocket';
         const notificationBody = data.body || payload.notification?.body || 'You have a new notification';
@@ -80,6 +80,7 @@ messaging.onBackgroundMessage((payload) => {
             hasDataBody: !!data.body,
             hasNotificationTitle: !!payload.notification?.title,
             hasNotificationBody: !!payload.notification?.body,
+            tag: data.tag,
         });
         
         let actions = [];
@@ -92,28 +93,29 @@ messaging.onBackgroundMessage((payload) => {
             }
         }
 
-        // Use unique tag from data, or generate one to prevent duplicates
+        // Use unique tag from data to prevent duplicates
+        // If Firebase auto-shows the notification, this tag will replace it
         const notificationTag = data.tag || 'safepocket-notification-' + Date.now();
         
         const notificationOptions = {
             body: notificationBody,
             icon: '/images/icons/icon-192x192.png',
             badge: '/images/icons/icon-72x72.png',
-            tag: notificationTag, // Unique tag prevents duplicate notifications
+            tag: notificationTag, // Same tag as webpush.notification.tag - prevents duplicates
             data: {
                 ...data,
-                tag: notificationTag, // Ensure tag is in data too
+                tag: notificationTag,
             },
             actions,
             requireInteraction: !!(data.requireInteraction),
             silent: false
         };
 
-        // Show notification
-        console.log('[FCM SW] Showing notification:', notificationTitle, notificationOptions);
+        // Show notification (this will replace any auto-shown notification with the same tag)
+        console.log('[FCM SW] Showing notification with tag:', notificationTag);
         return self.registration.showNotification(notificationTitle, notificationOptions)
             .then(() => {
-                console.log('[FCM SW] Notification shown successfully');
+                console.log('[FCM SW] Notification shown successfully with tag:', notificationTag);
             })
             .catch((err) => {
                 console.error('[FCM SW] Error showing notification:', err);

@@ -77,18 +77,29 @@ class FirebaseChannel
                 'token_preview' => substr($token, 0, 30) . '...',
             ]);
 
-            // Send only data field to prevent Firebase from auto-showing notification
-            // Service worker will handle showing the notification with icon
+            // Send both notification and data fields
+            // The notification field ensures onBackgroundMessage is triggered
+            // We'll use a unique tag to prevent duplicates in the service worker
+            $uniqueTag = 'safepocket-' . $notifiable->id . '-' . time();
+            
             $message = [
                 'token' => $token,
-                'data'  => [
+                'notification' => [
+                    'title' => $payload['title'],
+                    'body'  => $payload['body'],
+                ],
+                'data' => [
                     'title' => $payload['title'],
                     'body'  => $payload['body'],
                     'link'  => $payload['data']['link'] ?? null,
+                    'tag'   => $uniqueTag, // Unique tag to prevent duplicates
                 ],
                 'webpush' => [
                     'fcm_options' => [
                         'link' => $payload['data']['link'] ?? null,
+                    ],
+                    'notification' => [
+                        'tag' => $uniqueTag, // Use same tag to replace previous notifications
                     ],
                 ],
             ];
