@@ -140,9 +140,13 @@ class FirebaseService
         // Get only the most recent active token per device type to prevent duplicates
         $tokens = $user->activeFcmTokens()
             ->orderByDesc('last_used_at')
+            ->orderByDesc('id') // Secondary sort for consistency
             ->get()
-            ->unique('device_type')
-            ->pluck('token')
+            ->groupBy('device_type')
+            ->map(function ($deviceTokens) {
+                // Return the first token (most recent due to ordering)
+                return $deviceTokens->first()->token;
+            })
             ->values()
             ->toArray();
         
@@ -164,9 +168,14 @@ class FirebaseService
             // Get only the most recent active token per device type to prevent duplicates
             $userTokens = $user->activeFcmTokens()
                 ->orderByDesc('last_used_at')
+                ->orderByDesc('id') // Secondary sort for consistency
                 ->get()
-                ->unique('device_type')
-                ->pluck('token')
+                ->groupBy('device_type')
+                ->map(function ($deviceTokens) {
+                    // Return the first token (most recent due to ordering)
+                    return $deviceTokens->first()->token;
+                })
+                ->values()
                 ->toArray();
             $tokens = array_merge($tokens, $userTokens);
         }

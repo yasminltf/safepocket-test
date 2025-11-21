@@ -32,8 +32,18 @@ class FcmNotificationJob implements ShouldQueue
      */
     public function handle(): void
     {
+        \Illuminate\Support\Facades\Log::info('FcmNotificationJob::handle called', [
+            'user_id' => $this->user_id,
+            'title' => $this->title,
+            'job_id' => $this->job->getJobId() ?? 'unknown',
+        ]);
 
         $user = User::find($this->user_id);
+
+        if (!$user) {
+            \Illuminate\Support\Facades\Log::warning('FcmNotificationJob: User not found', ['user_id' => $this->user_id]);
+            return;
+        }
 
         $user->notify(new PushNotification(
             $this->title,

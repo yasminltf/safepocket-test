@@ -17,6 +17,12 @@ class NotificationObserver
      */
     public function created(Notification $notification): void
     {
+        Log::info("NotificationObserver::created called", [
+            'notification_id' => $notification->id,
+            'user_id' => $notification->user_id,
+            'title' => $notification->title,
+            'trace' => debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 5),
+        ]);
 
         Log::info("dispatch fcm notification for :" . json_encode($notification));
         FcmNotificationJob::dispatch(

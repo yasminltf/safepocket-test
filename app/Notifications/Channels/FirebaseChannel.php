@@ -15,6 +15,11 @@ class FirebaseChannel
             return;
         }
 
+        Log::info('FirebaseChannel::send called', [
+            'user_id' => $notifiable->id,
+            'notification_title' => method_exists($notification, 'toFirebase') ? ($notification->toFirebase($notifiable)['title'] ?? 'unknown') : 'unknown',
+        ]);
+
         $payload = $notification->toFirebase($notifiable);
 
         // Get only the most recent active token per device type to prevent duplicates
@@ -22,13 +27,24 @@ class FirebaseChannel
         $tokens = $notifiable->fcmTokens()
             ->active()
             ->orderByDesc('last_used_at')
+            ->orderByDesc('id') // Secondary sort for consistency
             ->get()
-            ->unique('device_type')
-            ->pluck('token')
+            ->groupBy('device_type')
+            ->map(function ($deviceTokens) {
+                // Return the first token (most recent due to ordering)
+                return $deviceTokens->first()->token;
+            })
             ->values()
             ->toArray();
 
+        Log::info('FirebaseChannel::send - Tokens selected', [
+            'user_id' => $notifiable->id,
+            'tokens_count' => count($tokens),
+            'tokens' => array_map(fn($t) => substr($t, 0, 30) . '...', $tokens),
+        ]);
+
         if (empty($tokens)) {
+            Log::info('FirebaseChannel::send - No tokens found, returning early');
             return;
         }
 
