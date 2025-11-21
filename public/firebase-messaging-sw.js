@@ -41,12 +41,18 @@ messaging.onBackgroundMessage((payload) => {
             }
         }
 
+        // Use unique tag from data, or generate one to prevent duplicates
+        const notificationTag = data.tag || 'safepocket-notification-' + Date.now();
+        
         const notificationOptions = {
             body: payload.notification?.body || 'You have a new notification',
             icon: '/images/icons/icon-192x192.png',
             badge: '/images/icons/icon-72x72.png',
-            tag: data.tag || 'safepocket-notification',
-            data: data,
+            tag: notificationTag, // Unique tag prevents duplicate notifications
+            data: {
+                ...data,
+                tag: notificationTag, // Ensure tag is in data too
+            },
             actions,
             requireInteraction: !!(data.requireInteraction),
             silent: false

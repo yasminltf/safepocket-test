@@ -42,9 +42,12 @@ const FirebaseService = {
     },
     async getFcmToken() {
         try {
+            // Ensure the main service worker is registered
+            const registration = await navigator.serviceWorker.ready;
+            
             const token = await getToken(messaging, {
                 vapidKey: getVapidKey(),
-                serviceWorkerRegistration: await navigator.serviceWorker.ready
+                serviceWorkerRegistration: registration
             });
             return token;
         } catch (e) {

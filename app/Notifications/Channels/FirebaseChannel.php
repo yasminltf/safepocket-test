@@ -85,10 +85,15 @@ class FirebaseChannel
                 'token'        => $token,
                 'data'         => [
                     'link' => $payload['data']['link'] ?? null,
+                    'notification_id' => $payload['data']['notification_id'] ?? null,
+                    'tag' => $payload['data']['tag'] ?? 'safepocket-notification-' . time(),
                 ],
                 'webpush'      => [
                     'fcm_options' => [
                         'link' => $payload['data']['link'] ?? null,
+                    ],
+                    'notification' => [
+                        'tag' => $payload['data']['tag'] ?? 'safepocket-notification-' . time(),
                     ],
                 ],
             ];

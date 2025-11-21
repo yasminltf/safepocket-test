@@ -31,6 +31,8 @@ class NotificationObserver
             $notification->message,
             [
                 'link' => $notification->target_link ?? null,
+                'notification_id' => $notification->id,
+                'tag' => 'notification-' . $notification->id, // Unique tag to prevent duplicates
             ]
         );
     }

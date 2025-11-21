@@ -17,13 +17,14 @@ export function usePushNotifications() {
 
             isSupported.value = true;
 
-            // Register service worker if not already registered
+            // Note: Service worker is registered in registerServiceWorker.js
+            // We don't need to register it again here, just ensure it's ready
             if ('serviceWorker' in navigator) {
                 try {
-                    await navigator.serviceWorker.register('/firebase-messaging-sw.js');
-                    console.log('Service Worker registered successfully');
+                    const registration = await navigator.serviceWorker.ready;
+                    console.log('Service Worker ready for push notifications');
                 } catch (error) {
-                    console.error('Service Worker registration failed:', error);
+                    console.error('Service Worker not ready:', error);
                     return false;
                 }
             }
