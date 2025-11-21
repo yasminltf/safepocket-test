@@ -18,7 +18,12 @@ class FirebaseChannel
         $payload = $notification->toFirebase($notifiable);
 
         //Catch All Active Token's
-        $tokens = $notifiable->fcmTokens()->active()->pluck('token')->toArray();
+        $tokens = $notifiable->fcmTokens()
+            ->active()
+            ->pluck('token')
+            ->unique()
+            ->values()
+            ->toArray();
 
         if (empty($tokens)) {
             return;

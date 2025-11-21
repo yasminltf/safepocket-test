@@ -137,7 +137,11 @@ class FirebaseService
      */
     public function sendToUser($user, $title, $body, $data = [], $actions = [])
     {
-        $tokens = $user->activeFcmTokens()->pluck('token')->toArray();
+        $tokens = $user->activeFcmTokens()
+            ->pluck('token')
+            ->unique()
+            ->values()
+            ->toArray();
         
         if (empty($tokens)) {
             Log::info('No active FCM tokens found for user: ' . $user->id);
@@ -157,6 +161,8 @@ class FirebaseService
             $userTokens = $user->activeFcmTokens()->pluck('token')->toArray();
             $tokens = array_merge($tokens, $userTokens);
         }
+
+        $tokens = array_values(array_unique($tokens));
 
         if (empty($tokens)) {
             Log::info('No active FCM tokens found for users');

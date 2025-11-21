@@ -31,46 +31,63 @@ class FcmTokenController extends Controller
 
         $user = $request->user();
 
-        // Check if token already exists for this user
-        $existingToken = FcmToken::where('user_id', $user->id)
+        $deviceType = $request->device_type ?? 'web';
+        $deviceInfo = $request->device_info ?? $this->getDeviceInfo($request);
+
+        // Try to find an exact token match for this user
+        $tokenRecord = FcmToken::where('user_id', $user->id)
             ->where('token', $request->token)
             ->first();
 
-        if ($existingToken) {
-            // Update existing token
-            $existingToken->update([
-                'is_active' => true,
-                'last_used_at' => now(),
-                'device_type' => $request->device_type ?? 'web',
-                'device_info' => $request->device_info,
-            ]);
+        $action = 'updated';
 
-            Log::info('Fcm token updated to ' . $existingToken->token . 'user_id : ' . $existingToken->user_id);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'FCM token updated successfully',
-                'token_id' => $existingToken->id
-            ]);
+        if (! $tokenRecord) {
+            // Otherwise, reuse the existing record for this device type (if any)
+            $tokenRecord = FcmToken::where('user_id', $user->id)
+                ->where('device_type', $deviceType)
+                ->orderByDesc('last_used_at')
+                ->first();
         }
 
-        // Create new token
-        $fcmToken = FcmToken::create([
-            'user_id' => $user->id,
+        $attributes = [
             'token' => $request->token,
-            'device_type' => $request->device_type ?? 'web',
-            'device_info' => $request->device_info ?? $this->getDeviceInfo($request),
+            'device_type' => $deviceType,
+            'device_info' => $deviceInfo,
             'is_active' => true,
             'last_used_at' => now(),
-        ]);
+        ];
 
-        Log::info('FCM token created to ' . $fcmToken->token . 'user_id : ' . $fcmToken->user_id);
+        if ($tokenRecord) {
+            $tokenRecord->update($attributes);
+        } else {
+            $tokenRecord = FcmToken::create(array_merge($attributes, [
+                'user_id' => $user->id,
+            ]));
+
+            $action = 'created';
+        }
+
+        // Deactivate any other tokens for the same device type to keep one active entry
+        FcmToken::where('user_id', $user->id)
+            ->where('device_type', $deviceType)
+            ->where('id', '!=', $tokenRecord->id)
+            ->update(['is_active' => false]);
+
+        Log::info(sprintf(
+            'FCM token %s for device_type %s => %s user_id : %d',
+            $action,
+            $deviceType,
+            $tokenRecord->token,
+            $tokenRecord->user_id
+        ));
 
         return response()->json([
             'success' => true,
-            'message' => 'FCM token registered successfully',
-            'token_id' => $fcmToken->id
-        ], 201);
+            'message' => $action === 'created'
+                ? 'FCM token registered successfully'
+                : 'FCM token updated successfully',
+            'token_id' => $tokenRecord->id
+        ], $action === 'created' ? 201 : 200);
     }
 
     /**
