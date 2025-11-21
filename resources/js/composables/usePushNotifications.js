@@ -50,12 +50,38 @@ export function usePushNotifications() {
             }
 
             // Set up foreground message handler
-            FirebaseService.onMessage((payload) => {
+            FirebaseService.onMessage(async (payload) => {
                 console.log('Foreground message received:', payload);
                 
-                // Note: We don't manually create notifications here because Firebase
-                // automatically displays them. This handler is for in-app UI updates only.
-                // If you want to show an in-app toast or update UI, do it here instead.
+                // When app is in foreground, we need to manually show the notification
+                // because onBackgroundMessage only fires when app is in background
+                try {
+                    const data = payload.data || {};
+                    const notificationTitle = data.title || payload.notification?.title || 'SafePocket';
+                    const notificationBody = data.body || payload.notification?.body || 'You have a new notification';
+                    const notificationTag = data.tag || 'safepocket-notification-' + Date.now();
+                    
+                    // Check if notifications are allowed
+                    if (Notification.permission === 'granted') {
+                        const registration = await navigator.serviceWorker.ready;
+                        
+                        await registration.showNotification(notificationTitle, {
+                            body: notificationBody,
+                            icon: '/images/icons/icon-192x192.png',
+                            badge: '/images/icons/icon-72x72.png',
+                            tag: notificationTag,
+                            data: {
+                                ...data,
+                                tag: notificationTag,
+                            },
+                            requireInteraction: false,
+                        });
+                        
+                        console.log('Foreground notification shown:', notificationTitle);
+                    }
+                } catch (error) {
+                    console.error('Error showing foreground notification:', error);
+                }
             });
 
             isInitialized.value = true;

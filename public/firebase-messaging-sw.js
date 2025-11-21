@@ -1,7 +1,7 @@
 // Firebase messaging service worker for push notifications
-// Version: 2.0.0 - Updated to handle data-only payloads (2025-11-21)
-const SW_VERSION = '2.0.0';
-const SW_BUILD_TIME = '2025-11-21T17:30:00Z';
+// Version: 2.1.0 - Added foreground notification support (2025-11-21)
+const SW_VERSION = '2.1.0';
+const SW_BUILD_TIME = '2025-11-21T17:45:00Z';
 
 console.log(`[FCM SW] Service worker version ${SW_VERSION} loaded at ${SW_BUILD_TIME}`);
 
