@@ -29,8 +29,11 @@ self.addEventListener('activate', (event) => {
 
 messaging.onBackgroundMessage((payload) => {
     try {
-        const notificationTitle = payload.notification?.title || 'SafePocket';
+        // Read from data field (we send title/body in data to prevent auto-display)
         const data = payload.data || {};
+        const notificationTitle = data.title || payload.notification?.title || 'SafePocket';
+        const notificationBody = data.body || payload.notification?.body || 'You have a new notification';
+        
         let actions = [];
 
         if (data.actions) {
@@ -45,7 +48,7 @@ messaging.onBackgroundMessage((payload) => {
         const notificationTag = data.tag || 'safepocket-notification-' + Date.now();
         
         const notificationOptions = {
-            body: payload.notification?.body || 'You have a new notification',
+            body: notificationBody,
             icon: '/images/icons/icon-192x192.png',
             badge: '/images/icons/icon-72x72.png',
             tag: notificationTag, // Unique tag prevents duplicate notifications

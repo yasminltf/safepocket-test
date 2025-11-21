@@ -77,23 +77,18 @@ class FirebaseChannel
                 'token_preview' => substr($token, 0, 30) . '...',
             ]);
 
+            // Send only data field to prevent Firebase from auto-showing notification
+            // Service worker will handle showing the notification with icon
             $message = [
-                'notification' => [
+                'token' => $token,
+                'data'  => [
                     'title' => $payload['title'],
                     'body'  => $payload['body'],
+                    'link'  => $payload['data']['link'] ?? null,
                 ],
-                'token'        => $token,
-                'data'         => [
-                    'link' => $payload['data']['link'] ?? null,
-                    'notification_id' => $payload['data']['notification_id'] ?? null,
-                    'tag' => $payload['data']['tag'] ?? 'safepocket-notification-' . time(),
-                ],
-                'webpush'      => [
+                'webpush' => [
                     'fcm_options' => [
                         'link' => $payload['data']['link'] ?? null,
-                    ],
-                    'notification' => [
-                        'tag' => $payload['data']['tag'] ?? 'safepocket-notification-' . time(),
                     ],
                 ],
             ];
