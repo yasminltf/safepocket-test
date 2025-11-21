@@ -1,4 +1,10 @@
 // Firebase messaging service worker for push notifications
+// Version: 2.0.0 - Updated to handle data-only payloads (2025-11-21)
+const SW_VERSION = '2.0.0';
+const SW_BUILD_TIME = '2025-11-21T17:30:00Z';
+
+console.log(`[FCM SW] Service worker version ${SW_VERSION} loaded at ${SW_BUILD_TIME}`);
+
 importScripts('https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging-compat.js');
 
@@ -18,21 +24,63 @@ firebase.initializeApp(firebaseConfig);
 // Initialize Firebase Cloud Messaging
 const messaging = firebase.messaging();
 
-// Make the new service worker take control asap
+// Make the new service worker take control immediately
 self.addEventListener('install', (event) => {
+    console.log(`[FCM SW] Installing version ${SW_VERSION}`);
+    // Skip waiting to activate immediately
     self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
-    event.waitUntil(self.clients.claim());
+    console.log(`[FCM SW] Activating version ${SW_VERSION}`);
+    event.waitUntil(
+        Promise.all([
+            // Take control of all clients immediately
+            self.clients.claim(),
+            // Clean up old caches if needed
+            caches.keys().then(cacheNames => {
+                return Promise.all(
+                    cacheNames.map(cacheName => {
+                        // Keep only current cache, delete old ones if needed
+                        if (cacheName.startsWith('fcm-') && !cacheName.includes(SW_VERSION)) {
+                            console.log(`[FCM SW] Deleting old cache: ${cacheName}`);
+                            return caches.delete(cacheName);
+                        }
+                    })
+                );
+            })
+        ]).then(() => {
+            console.log(`[FCM SW] Version ${SW_VERSION} activated successfully`);
+            // Notify all clients that the service worker has updated
+            return self.clients.matchAll().then(clients => {
+                clients.forEach(client => {
+                    client.postMessage({
+                        type: 'SW_UPDATED',
+                        version: SW_VERSION,
+                        buildTime: SW_BUILD_TIME
+                    });
+                });
+            });
+        })
+    );
 });
 
 messaging.onBackgroundMessage((payload) => {
+    console.log('[FCM SW] onBackgroundMessage received', payload);
     try {
         // Read from data field (we send title/body in data to prevent auto-display)
         const data = payload.data || {};
         const notificationTitle = data.title || payload.notification?.title || 'SafePocket';
         const notificationBody = data.body || payload.notification?.body || 'You have a new notification';
+        
+        console.log('[FCM SW] Notification data:', {
+            title: notificationTitle,
+            body: notificationBody,
+            hasDataTitle: !!data.title,
+            hasDataBody: !!data.body,
+            hasNotificationTitle: !!payload.notification?.title,
+            hasNotificationBody: !!payload.notification?.body,
+        });
         
         let actions = [];
 
@@ -62,9 +110,16 @@ messaging.onBackgroundMessage((payload) => {
         };
 
         // Show notification
-        return self.registration.showNotification(notificationTitle, notificationOptions);
+        console.log('[FCM SW] Showing notification:', notificationTitle, notificationOptions);
+        return self.registration.showNotification(notificationTitle, notificationOptions)
+            .then(() => {
+                console.log('[FCM SW] Notification shown successfully');
+            })
+            .catch((err) => {
+                console.error('[FCM SW] Error showing notification:', err);
+            });
     } catch (err) {
-        console.error('Error showing background notification', err);
+        console.error('[FCM SW] Error in onBackgroundMessage:', err);
     }
 });
 
@@ -119,5 +174,21 @@ self.addEventListener('notificationclose', (event) => {
             body: JSON.stringify({closedAt: Date.now()}),
             credentials: 'include'
         }).catch(err => console.error('Failed to notify server about close', err));
+    }
+});
+
+// Listen for messages from the main app (for debugging/version checks)
+self.addEventListener('message', (event) => {
+    console.log('[FCM SW] Message received:', event.data);
+    
+    if (event.data && event.data.type === 'GET_VERSION') {
+        event.ports[0].postMessage({
+            version: SW_VERSION,
+            buildTime: SW_BUILD_TIME
+        });
+    }
+    
+    if (event.data && event.data.type === 'SKIP_WAITING') {
+        self.skipWaiting();
     }
 });
