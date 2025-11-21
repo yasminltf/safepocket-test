@@ -11,24 +11,56 @@ class FirebaseChannel
 {
     public function send($notifiable, Notification $notification)
     {
+        $traceId = uniqid('fcm_', true);
+        
+        Log::info("FirebaseChannel::send START", [
+            'trace_id' => $traceId,
+            'user_id' => $notifiable->id,
+            'notification_class' => get_class($notification),
+        ]);
+
         if (!method_exists($notification, 'toFirebase')) {
+            Log::info("FirebaseChannel::send - No toFirebase method, returning", ['trace_id' => $traceId]);
             return;
         }
 
         $payload = $notification->toFirebase($notifiable);
 
-        // Get only the most recent active token per device type to prevent duplicates
-        // This handles cases where multiple active tokens exist for the same device type
-        $tokens = $notifiable->fcmTokens()
+        // Get all active tokens first to log them
+        $allActiveTokens = $notifiable->fcmTokens()
             ->active()
             ->orderByDesc('last_used_at')
-            ->get()
+            ->get();
+
+        Log::info("FirebaseChannel::send - All active tokens", [
+            'trace_id' => $traceId,
+            'user_id' => $notifiable->id,
+            'total_tokens' => $allActiveTokens->count(),
+            'tokens' => $allActiveTokens->map(fn($t) => [
+                'id' => $t->id,
+                'device_type' => $t->device_type,
+                'token_preview' => substr($t->token, 0, 30) . '...',
+                'last_used_at' => $t->last_used_at?->toDateTimeString(),
+            ])->toArray(),
+        ]);
+
+        // Get only the most recent active token per device type to prevent duplicates
+        // This handles cases where multiple active tokens exist for the same device type
+        $tokens = $allActiveTokens
             ->unique('device_type')
             ->pluck('token')
             ->values()
             ->toArray();
 
+        Log::info("FirebaseChannel::send - Selected tokens after unique", [
+            'trace_id' => $traceId,
+            'user_id' => $notifiable->id,
+            'tokens_count' => count($tokens),
+            'tokens_preview' => array_map(fn($t) => substr($t, 0, 30) . '...', $tokens),
+        ]);
+
         if (empty($tokens)) {
+            Log::info("FirebaseChannel::send - No tokens, returning", ['trace_id' => $traceId]);
             return;
         }
 
@@ -36,7 +68,15 @@ class FirebaseChannel
 
         $messaging = $factory->createMessaging();
 
-        foreach ($tokens as $token) {
+        foreach ($tokens as $index => $token) {
+            Log::info("FirebaseChannel::send - Sending to token", [
+                'trace_id' => $traceId,
+                'user_id' => $notifiable->id,
+                'token_index' => $index + 1,
+                'total_tokens' => count($tokens),
+                'token_preview' => substr($token, 0, 30) . '...',
+            ]);
+
             $message = [
                 'notification' => [
                     'title' => $payload['title'],
@@ -57,17 +97,35 @@ class FirebaseChannel
 
                 $messaging->send($message);
 
-                Log::info('send message success : ' . json_encode($message));
+                Log::info('send message success', [
+                    'trace_id' => $traceId,
+                    'user_id' => $notifiable->id,
+                    'token_index' => $index + 1,
+                    'message' => $message,
+                ]);
             } catch (\Kreait\Firebase\Exception\Messaging\NotFound $e) {
 //
 //                // DeActive Invalid Token's
                 FcmToken::query()->where('token', $token)->first()->update([
                     'is_active' => false
                 ]);
-                Log::info('deActive token : ' . $token);
+                Log::info('deActive token', [
+                    'trace_id' => $traceId,
+                    'token' => substr($token, 0, 30) . '...',
+                ]);
             } catch (\Throwable $e) {
-                Log::error("Error During Send FCM Notification : " . $e->getMessage());
+                Log::error("Error During Send FCM Notification", [
+                    'trace_id' => $traceId,
+                    'user_id' => $notifiable->id,
+                    'error' => $e->getMessage(),
+                ]);
             }
         }
+
+        Log::info("FirebaseChannel::send END", [
+            'trace_id' => $traceId,
+            'user_id' => $notifiable->id,
+            'tokens_sent' => count($tokens),
+        ]);
     }
 }
