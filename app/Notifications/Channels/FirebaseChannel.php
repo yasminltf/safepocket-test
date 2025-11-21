@@ -17,11 +17,14 @@ class FirebaseChannel
 
         $payload = $notification->toFirebase($notifiable);
 
-        //Catch All Active Token's
+        // Get only the most recent active token per device type to prevent duplicates
+        // This handles cases where multiple active tokens exist for the same device type
         $tokens = $notifiable->fcmTokens()
             ->active()
+            ->orderByDesc('last_used_at')
+            ->get()
+            ->unique('device_type')
             ->pluck('token')
-            ->unique()
             ->values()
             ->toArray();
 

@@ -137,9 +137,12 @@ class FirebaseService
      */
     public function sendToUser($user, $title, $body, $data = [], $actions = [])
     {
+        // Get only the most recent active token per device type to prevent duplicates
         $tokens = $user->activeFcmTokens()
+            ->orderByDesc('last_used_at')
+            ->get()
+            ->unique('device_type')
             ->pluck('token')
-            ->unique()
             ->values()
             ->toArray();
         
@@ -158,7 +161,13 @@ class FirebaseService
     {
         $tokens = [];
         foreach ($users as $user) {
-            $userTokens = $user->activeFcmTokens()->pluck('token')->toArray();
+            // Get only the most recent active token per device type to prevent duplicates
+            $userTokens = $user->activeFcmTokens()
+                ->orderByDesc('last_used_at')
+                ->get()
+                ->unique('device_type')
+                ->pluck('token')
+                ->toArray();
             $tokens = array_merge($tokens, $userTokens);
         }
 
