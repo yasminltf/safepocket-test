@@ -187,23 +187,25 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             <div class="max-w-[1200px] mx-auto flex h-full items-center justify-between gap-8 final-section-content-scale">
                 <!-- Left Side - Contact Form -->
                 <div class="md:col-span-6 contactus-fields-wrapper-animate">
-                    <div class="bg-white/80 flex-wrap flex flex-col md:flex-row gap-6 backdrop-blur-md rounded-[48px] p-[clamp(12px,2vw,48px)] mb-[150px]">
+                    <div class="bg-white/80 flex-wrap flex flex-col md:flex-row md:gap-2 gap-6 backdrop-blur-md rounded-[48px] p-[clamp(12px,2vw,48px)] mb-[150px]">
                         <!-- Contact Info -->
                         <div class="flex flex-col gap-4 contactus-address-fields-desktop">
-                            <!-- Phone -->
-                            <div class="flex items-center gap-4 bg-[#F8F8F8] rounded-2xl px-6 py-4">
-                                <div class="w-6 h-6 text-black flex items-center justify-center">
-                                    <Icon name="Call-3" size="xl" />
+                            <div class="flex md:flex-row flex-col gap-4">
+                                <!-- Phone -->
+                                <div class="flex md:w-full items-center gap-4 bg-[#F8F8F8] rounded-2xl px-6 py-4">
+                                    <div class="w-6 h-6 text-black flex items-center justify-center">
+                                        <Icon name="Call-3" size="xl" />
+                                    </div>
+                                    <span class="text-[#1E1E1E] font-medium">{{ settings.phone_number }}</span>
                                 </div>
-                                <span class="text-[#1E1E1E] font-medium">{{ settings.phone_number }}</span>
-                            </div>
 
-                            <!-- Email -->
-                            <div class="flex items-center gap-4 bg-[#F8F8F8] rounded-2xl px-6 py-4">
-                                <div class="w-6 h-6 text-black flex items-center justify-center">
-                                    <Icon name="Message-3" size="xl" />
+                                <!-- Email -->
+                                <div class="flex md:w-full items-center gap-4 bg-[#F8F8F8] rounded-2xl px-6 py-4">
+                                    <div class="w-6 h-6 text-black flex items-center justify-center">
+                                        <Icon name="Message-3" size="xl" />
+                                    </div>
+                                    <span class="text-[#1E1E1E] font-medium">{{ settings.email }}</span>
                                 </div>
-                                <span class="text-[#1E1E1E] font-medium">{{ settings.email }}</span>
                             </div>
 
 
@@ -255,7 +257,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         <p class="text-[#1E1E1E]/70 max-w-[80%] mb-8">
                             {{ settings.description[currentLang] ?? '' }}
                         </p>
-                        <div class="relative w-full overflow-hidden h-[400px] desktop-hands">
+                        <div class="relative w-full overflow-hidden h-[400px] md:h-[370px] desktop-hands">
                             <img
                                 src="/images/landing/hands-showing-heart-sign-left.png"
                                 alt="Contact"
