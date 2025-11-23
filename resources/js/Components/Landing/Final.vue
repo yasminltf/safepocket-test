@@ -173,6 +173,10 @@ const exitAnimations = () => {
     return exitTimeline;
 };
 
+const screenHeight = computed(() => {
+    return window.screen.height;
+});
+
 defineExpose({enterAnimations, exitAnimations, zIndex, element});
 
 </script>
@@ -240,7 +244,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             <textarea
                                 :placeholder="lang.landing.contact.formMessagePlaceholder"
                                 v-model="form.message"
-                                rows="6"
+                                :rows="screenHeight <= 768 ? 3 : 6"
                                 class="w-full bg-[#F8F8F8] rounded-2xl px-6 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60 resize-none"
                             ></textarea>
                             <button :disabled="isFormInvalid" type="submit" class="w-full bg-[#22D15E] text-white rounded-2xl py-4 font-semibold hover:bg-[#1bb850] transition-colors">
@@ -514,6 +518,13 @@ textarea:focus-within
     .desktop-hands
     {
         margin-top: auto;
+    }
+}
+
+@media (max-height: 768px) {
+    .desktop-hands
+    {
+        height: 290px;
     }
 }
 </style>
