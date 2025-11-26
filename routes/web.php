@@ -426,6 +426,17 @@ Route::get('/admin/files', function() {
     return redirect()->route('admin.file-manager.index');
 })->middleware(['auth', 'admin'])->name('admin.files');
 
+Route::prefix('admin/user-documents')->middleware(['auth', 'admin'])->group(function () {
+    Route::get('/', [\App\Http\Controllers\Admin\UserDocumentsController::class, 'index'])
+        ->name('admin.user-documents.index');
+    Route::get('/list', [\App\Http\Controllers\Admin\UserDocumentsController::class, 'getDocuments'])
+        ->name('admin.user-documents.list')
+        ->middleware('throttle:60,1');
+    Route::delete('/bulk-delete', [\App\Http\Controllers\Admin\UserDocumentsController::class, 'bulkDelete'])
+        ->name('admin.user-documents.bulk-delete')
+        ->middleware('throttle:30,1');
+});
+
 // Simple file serving route for admin panel
 Route::get('/admin-files/{filename}', function ($filename) {
     // Decode the filename in case it's URL encoded
