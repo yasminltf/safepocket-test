@@ -4,14 +4,16 @@
 1. [Platform Overview](#platform-overview)
 2. [Architecture](#architecture)
 3. [Core Features](#core-features)
-4. [Database Schema](#database-schema)
-5. [API Documentation](#api-documentation)
-6. [Frontend Architecture](#frontend-architecture)
-7. [Security Features](#security-features)
-8. [Payment Integration](#payment-integration)
-9. [Admin Panel](#admin-panel)
-10. [Deployment](#deployment)
-11. [Development Setup](#development-setup)
+4. [Shipping & Parcel Machines](#shipping--parcel-machines)
+5. [Database Schema](#database-schema)
+6. [API Documentation](#api-documentation)
+7. [Frontend Architecture](#frontend-architecture)
+8. [Security Features](#security-features)
+9. [Payment Integration](#payment-integration)
+10. [Admin Panel](#admin-panel)
+11. [Deployment](#deployment)
+12. [Operations & Maintenance](#operations--maintenance)
+13. [Development Setup](#development-setup)
 
 ## Platform Overview
 
@@ -23,6 +25,9 @@
 - **Dispute Resolution**: Neutral mediation for conflicts
 - **Multi-language Support**: 5 languages supported
 - **Mobile-First Design**: Responsive web application
+- **Parcel Machine Integration**: Support for automated parcel lockers across Baltic states
+- **Discount System**: Time-based and count-based promotional codes
+- **Referral Program**: User invitation and tracking system
 
 ## Architecture
 
@@ -52,6 +57,7 @@
 - **Process Manager**: Worker
 - **SSL**: Let's Encrypt
 - **Monitoring**: Custom logging system
+- **Live Chat Support**: Chatwoot integration (chat.safepocket.eu)
 
 ### System Architecture
 
@@ -111,11 +117,25 @@
 - **Support Tickets**: Customer support system
 
 ### 6. Security Features
-- **Two-Factor Authentication**: SMS/Email verification
+- **Two-Factor Authentication**: SMS/Email verification + Google Authenticator (TOTP)
 - **PIN Protection**: Additional security layer
 - **Device Management**: Session control
 - **Geo-blocking**: Location-based restrictions
 - **Suspension Middleware**: Access control for suspended users
+- **Admin 2FA**: Email-based two-factor authentication for admin panel
+
+### 7. Shipping & Delivery
+- **Multi-provider Support**: Omniva, Smartpost, DPD, Vennipak
+- **Parcel Machines**: Automated locker delivery across Estonia, Latvia, Lithuania
+- **Country-based Shipping**: Shipping companies linked to specific countries
+- **Package Sizes**: Configurable package size options per shipping provider
+- **Manual Shipping Cost**: Option for sellers to set custom shipping costs
+
+### 8. Discount & Referral System
+- **Discount Codes**: Time-based and count-based promotional codes
+- **Commission Discounts**: Percentage discounts on platform fees
+- **User Invitations**: Referral tracking and reward system
+- **Code Claiming**: Users can claim and store discount codes for future use
 
 ## Transaction Logic & Rules
 
@@ -203,6 +223,17 @@ IN_PROGRESS (3) → COMPLETED (4) → SUCCESSFUL (5)
 - **Package Size**: Optional package size selection
 - **Cost Allocation**: Buyer or seller can pay shipping costs
 - **Tracking**: Required tracking number for shipped items
+- **Parcel Machine Delivery**: Optional delivery to parcel machine locker
+- **Country-based Providers**: Shipping companies filtered by buyer's country
+- **Manual Shipping Cost**: Sellers can specify custom shipping costs when required
+
+### Transaction Identifiers
+
+Each transaction has two identifiers:
+- **reference_code**: Full alphanumeric reference (e.g., `TRX-ABC123DEF456`)
+- **short_code**: 6-character Base62 code for easy sharing (e.g., `Ab3Xy9`)
+
+The short_code is automatically generated on transaction creation using a unique Base62 algorithm.
 
 ### Transaction Controller Methods
 
@@ -299,6 +330,23 @@ Tier 4: €1000+ (e.g., 2.0%)
 - **Shipping Costs**: Actual shipping provider costs
 - **Payment Processing**: EveryPay processing fees
 - **Minimum Commission**: Minimum fee regardless of amount
+
+#### Financial Settings (Configurable Fees)
+
+Payment method fees are configured via `FinancialSettings`:
+
+| Setting | Description |
+|---------|-------------|
+| online_banking_fee_before | Fixed fee before percentage |
+| online_banking_fee_after | Percentage fee after fixed |
+| card_fee_before | Card payment fixed fee |
+| card_fee_after | Card payment percentage |
+| invoice_fee_before | Invoice fixed fee |
+| invoice_fee_after | Invoice percentage |
+| withdraw_fee_before | Withdrawal fixed fee |
+| withdraw_fee_after | Withdrawal percentage |
+
+Fees are applied as: `total = amount + fee_before + (amount * fee_after / 100)`
 
 ### Notification System
 
@@ -749,6 +797,102 @@ Log::info('Notification created', [
 ]);
 ```
 
+## Shipping & Parcel Machines
+
+### Overview
+
+The shipping system supports multiple shipping providers across Baltic states (Estonia, Latvia, Lithuania) with parcel machine (locker) delivery options.
+
+### Supported Shipping Providers
+
+| Provider | Countries | Parcel Machines | Address Delivery |
+|----------|-----------|-----------------|------------------|
+| Omniva | EE, LV, LT | ✓ | ✓ |
+| Smartpost | EE, LV | ✓ | ✓ |
+| DPD | EE, LV, LT | ✓ | ✓ |
+| Vennipak | EE, LV, LT | ✓ | ✓ |
+
+### Parcel Machine System
+
+#### Data Structure
+
+Parcel machines are stored with the following attributes:
+- **shipping_company_id**: Link to shipping provider
+- **country_id**: Country where the machine is located
+- **name**: Machine identifier/name
+- **address**: Physical address
+- **city**: City location
+- **zip**: Postal code
+- **x_coordinate/y_coordinate**: GPS coordinates for mapping
+
+#### API Endpoints
+
+```php
+// Get parcel machines for a shipping company in a specific country
+GET /api/shipping/parcel-machines?shipping_company_id=1&country_id=1&search=Tallinn
+
+// Response includes:
+// - parcel_machines: Full list of machines
+// - grouped_by_city: Machines grouped by city for easier navigation
+// - cities: List of unique cities
+```
+
+#### Frontend Integration
+
+The `ParcelMachineSelectionPopup.vue` component provides:
+- Country selection
+- Shipping company selection
+- City filtering
+- Search functionality
+- Machine selection with full address display
+
+#### Shipping Flow with Parcel Machines
+
+1. **Seller selects shipping provider** → Filtered by buyer's country
+2. **Seller chooses delivery method** → Address or Parcel Machine
+3. **If Parcel Machine selected** → Buyer selects specific machine
+4. **Package size selection** → Based on shipping provider options
+5. **Shipping cost determination** → From package size or manual entry
+
+### Country-Shipping Company Relationship
+
+Shipping companies are linked to countries through a pivot table (`country_shipping_company`), allowing:
+- Different providers per country
+- Easy expansion to new markets
+- Country-specific pricing
+
+### Package Sizes
+
+Each shipping company can have multiple package size options:
+
+```php
+ShippingPackageSize:
+- id, shipping_company_id, name
+- dimensions, price, is_active, sort_order
+```
+
+### Shipping Configuration Options
+
+Shipping companies have configurable flags:
+- **requires_address**: Whether address delivery is available
+- **shipping_fee_required**: Whether shipping cost must be specified
+- **delivery_time_required**: Whether delivery time must be specified
+
+### Seeders Available
+
+```bash
+# Import parcel machines for all providers
+php artisan db:seed --class=ParcelMachineSeeder
+
+# Provider-specific seeders
+php artisan db:seed --class=SmartpostEstoniaParcelMachineSeeder
+php artisan db:seed --class=SmartpostLatviaParcelMachineSeeder
+php artisan db:seed --class=DpdParcelMachineSeeder
+php artisan db:seed --class=DpdLatviaParcelMachineSeeder
+php artisan db:seed --class=DpdLithuaniaParcelMachineSeeder
+php artisan db:seed --class=VennipakParcelMachineSeeder
+```
+
 ## Database Schema
 
 ### Core Models
@@ -783,9 +927,60 @@ Log::info('Notification created', [
 - shipping_time, offer_deadline, tracking_number
 - buyer_confirmed_at, seller_confirmed_at
 - confirmation_deadline, payment_deadline
-- payment_completed_at, reference_code
+- payment_completed_at, reference_code, short_code
 - buyer_discount_percent, seller_discount_percent
 - service_start_date, service_deadline, service_details
+- parcel_machine_id, manual_shipping_cost, buyer_country_id
+- service_executed_at, service_confirmed_at
+```
+
+#### ParcelMachine Model
+```php
+- id, shipping_company_id, country_id
+- name, address, city, zip
+- x_coordinate, y_coordinate
+- is_active, created_at, updated_at
+```
+
+#### ShippingCompany Model
+```php
+- id, name, slug, image, price
+- phone, email, website, description
+- is_active, requires_address
+- shipping_fee_required, delivery_time_required
+- sort_order, created_at, updated_at
+```
+
+#### DiscountCode Model
+```php
+- id, code, name, description
+- type (time_based, count_based)
+- discount_percentage, status
+- valid_from, valid_until
+- max_usage_count, current_usage_count
+- claimed_by (JSON array of user IDs)
+```
+
+#### Invitation Model
+```php
+- id, inviter_user_id, email, token
+- sent_at, accepted_at, accepted_user_id
+- expires_at, created_at, updated_at
+```
+
+#### FinancialSettings Model
+```php
+- id, online_banking_fee_before, online_banking_fee_after
+- card_fee_before, card_fee_after
+- invoice_fee_before, invoice_fee_after
+- withdraw_fee_before, withdraw_fee_after
+- is_active, created_at, updated_at
+```
+
+#### KycSentence Model
+```php
+- id, sentence, is_active, sort_order
+- created_at, updated_at
 ```
 
 #### Product Model
@@ -806,9 +1001,19 @@ Log::info('Notification created', [
 - User hasMany Transactions (as buyer/seller)
 - Transaction belongsTo Product
 - Transaction belongsTo ShippingCompany
+- Transaction belongsTo ParcelMachine
+- Transaction belongsTo Country (buyer_country)
 - User hasMany WalletTransactions
 - User hasOne UserVerification
 - Transaction hasMany ChatMessages
+- ShippingCompany hasMany ParcelMachines
+- ShippingCompany belongsToMany Countries
+- Country belongsToMany ShippingCompanies
+- ParcelMachine belongsTo ShippingCompany
+- ParcelMachine belongsTo Country
+- DiscountCode hasMany DiscountCodeUsages
+- User hasMany Invitations (as inviter)
+- KycSentence hasMany KycSentenceTranslations
 
 ## API Documentation
 
@@ -854,6 +1059,36 @@ POST   /api/notifications/mark-all-read # Mark all as read
 GET    /api/withdrawal-requirements   # Get withdrawal requirements
 ```
 
+#### Shipping
+```
+GET    /api/shipping/countries                # Get countries with shipping companies
+GET    /api/shipping/countries/active         # Get active countries for dropdowns
+GET    /api/shipping/companies-by-country     # Get shipping companies by country
+GET    /api/shipping/parcel-machines          # Get parcel machines (filtered)
+GET    /api/shipping/package-sizes            # Get package sizes for shipping company
+```
+
+#### User
+```
+GET    /api/user/tour-status/{tourName}       # Get tour completion status
+POST   /api/user/tour-completed               # Mark tour as completed
+POST   /api/user/tour-reset                   # Reset specific tour
+POST   /api/user/tours-reset-all              # Reset all tours
+GET    /api/user/completed-tours              # Get all completed tours
+GET    /api/user/transaction-limits           # Get user's transaction limits
+```
+
+#### Verification
+```
+GET    /api/verification-configs/{level}      # Get verification config by level
+GET    /api/financial-settings                # Get active financial settings
+```
+
+#### KYC
+```
+GET    /api/kyc-sentences                     # Get KYC verification sentences
+```
+
 ### Response Format
 ```json
 {
@@ -886,7 +1121,10 @@ resources/js/
 │   ├── Popups/                   # Popup components
 │   │   ├── Transaction/          # Transaction-related popups
 │   │   │   ├── TimeToJoinPopup.vue
-│   │   │   └── TimeToConfirmPopup.vue
+│   │   │   ├── TimeToConfirmPopup.vue
+│   │   │   ├── ShippingPopup.vue          # Shipping provider selection
+│   │   │   ├── ParcelMachineSelectionPopup.vue  # Parcel machine picker
+│   │   │   └── DeliveryAddressPopup.vue   # Delivery address management
 │   │   └── Wallet/               # Wallet-related popups
 │   ├── Forms/                    # Form components
 │   │   ├── InputField.vue
@@ -961,6 +1199,8 @@ resources/js/
 - **Time Management**: Different time settings for public/private transactions
 - **Address Management**: Dynamic address creation and selection
 - **Shipping Integration**: Shipping provider and package size selection
+- **Parcel Machine Selection**: Country-based parcel locker picker
+- **Country-based Shipping**: Shipping companies filtered by buyer's country
 
 #### Category Modal (CategoryModal.vue)
 - **Localized Categories**: Categories displayed in user's language
@@ -1269,6 +1509,8 @@ npm run preview      # Preview production build
 - **Role-based Access**: Admin, moderator, user roles
 - **Middleware Protection**: Route-level security
 - **Session Management**: Device-based session control
+- **Google 2FA (TOTP)**: Google Authenticator support for users
+- **Admin 2FA**: Email-based two-factor codes for admin panel access
 
 ### User Verification (KYC)
 - **Multi-stage Process**: Phone, address, biometric verification
@@ -1315,6 +1557,38 @@ npm run preview      # Preview production build
 - **Category Management**: Product category administration
 - **Translation Management**: Multi-language content management
 - **Support System**: Ticket management and resolution
+- **Shipping Management**: Companies, package sizes, parcel machines
+- **Financial Configuration**: Commission configs, fee deduction configs
+- **Discount System**: Discount codes and usage tracking
+
+### Admin Resources
+
+The following Filament resources are available in the admin panel:
+
+| Resource | Description |
+|----------|-------------|
+| UserResource | User management and verification |
+| UserVerificationResource | KYC verification management |
+| TransactionResource | Transaction oversight and management |
+| CategoryResource | Product/service category management |
+| ShippingCompanyResource | Shipping provider configuration |
+| ParcelMachineResource | Parcel locker management |
+| DiscountCodeResource | Promotional code management |
+| DiscountCodeUsageResource | Track discount code usage |
+| InvitationResource | User referral tracking |
+| CommissionConfigResource | Commission tier configuration |
+| FeeDeductionConfigResource | Fee deduction rules |
+| FinancialSettingsResource | Payment fee configuration |
+| VerificationConfigResource | Verification level settings |
+| KycSentenceResource | KYC verification prompts |
+| TranslationResource | Multi-language content |
+| LanguageResource | Supported language management |
+| CountryResource | Country configuration |
+| SupportTicketResource | Customer support management |
+| WalletInvoiceResource | Wallet invoice management |
+| WalletWithdrawalResource | Withdrawal request processing |
+| GeoBlockingSettingResource | Geographic access restrictions |
+| ProjectSettingResource | Platform-wide settings |
 
 ### Admin Features
 - **Dashboard**: System overview and statistics
@@ -1322,6 +1596,11 @@ npm run preview      # Preview production build
 - **Transaction Oversight**: Monitor and intervene in transactions
 - **Content Management**: Static pages and translations
 - **System Settings**: Platform configuration
+- **Shipping Management**: Shipping companies, package sizes, parcel machines
+- **Discount Codes**: Create and manage promotional codes
+- **Financial Settings**: Configure payment fees and commissions
+- **KYC Sentences**: Manage verification sentence prompts
+- **Invitation Tracking**: Monitor user referrals
 
 ### Role-based Access
 - **Super Admin**: Full system access
@@ -1349,6 +1628,93 @@ npm run preview      # Preview production build
 - **Error Tracking**: Custom error handling
 - **Performance Monitoring**: Response time tracking
 - **User Activity**: Audit trail maintenance
+
+## Operations & Maintenance
+
+### SSL Certificate Renewal
+
+SSL certificates are managed via Let's Encrypt. Certificate files are located at:
+- **Certificate**: `/etc/letsencrypt/live/chat.safepocket.eu/fullchain.pem`
+- **Private Key**: `/etc/letsencrypt/live/chat.safepocket.eu/privkey.pem`
+
+#### Renew SSL Certificates
+
+```bash
+cd /opt/reverse-proxy
+
+docker compose run --rm -p 80:80 certbot certonly --standalone --force-renewal \
+  -d safepocket.eu -d chat.safepocket.eu -d mail.safepocket.eu
+```
+
+### Chatwoot (Live Chat Service)
+
+Chatwoot provides live chat support functionality and is deployed separately.
+
+#### Update Chatwoot Service
+
+```bash
+cd /opt/chatwoot
+
+docker compose down
+docker compose pull
+docker compose up -d
+```
+
+#### Chatwoot Configuration
+- **URL**: https://chat.safepocket.eu
+- **Integration**: Via `Chatwoot.vue` component on landing pages
+- **Website Token**: Configured in the Vue component
+
+### Production Docker Services
+
+The production environment runs the following services:
+- **app**: Main Laravel application container
+- **worker**: Queue worker for background jobs
+- **nginx**: Web server (exposed internally, reverse proxy handles external traffic)
+- **mysql**: MySQL 8.0 database
+- **redis**: Redis for caching and queues
+- **certbot**: SSL certificate management
+
+#### Production Commands
+
+```bash
+# View logs
+docker compose -f docker-compose.prod.yml logs -f app
+
+# Restart services
+docker compose -f docker-compose.prod.yml restart
+
+# Run artisan commands
+docker compose -f docker-compose.prod.yml exec app php artisan <command>
+
+# Run migrations
+docker compose -f docker-compose.prod.yml exec app php artisan migrate --force
+
+# Clear caches
+docker compose -f docker-compose.prod.yml exec app php artisan cache:clear
+docker compose -f docker-compose.prod.yml exec app php artisan config:clear
+docker compose -f docker-compose.prod.yml exec app php artisan view:clear
+```
+
+### Backup & Recovery
+
+#### Database Backup
+```bash
+# Backup database
+docker compose -f docker-compose.prod.yml exec mysql mysqldump -u root -p safepocket > backup.sql
+
+# Restore database
+docker compose -f docker-compose.prod.yml exec -T mysql mysql -u root -p safepocket < backup.sql
+```
+
+#### Storage Backup
+```bash
+# Use the provided backup script
+./backup-storage.sh
+
+# Restore storage
+./restore-storage.sh
+```
 
 ## Development Setup
 
@@ -1755,6 +2121,52 @@ php artisan view:cache
 
 ## Additional Features
 
+### Discount Code System
+
+The platform supports promotional discount codes that reduce platform commission fees.
+
+#### Discount Code Types
+
+**Time-based Codes:**
+- Valid within a specific date range
+- Can be claimed by multiple users
+- No usage limit per user
+
+**Count-based Codes:**
+- Limited total number of uses
+- Tracked via `current_usage_count` vs `max_usage_count`
+- Can be claimed and stored for future use
+
+#### Discount Service
+
+The `DiscountService` class handles:
+- Code validation for claiming
+- Code validation for transaction application
+- Usage tracking and limits
+- Available codes retrieval for users
+
+```php
+// Validate a code for claiming
+$result = $discountService->validateDiscountCodeForClaiming($code, $user);
+
+// Get available codes for a user's transaction
+$codes = $discountService->getAvailableDiscountCodesForTransaction($user);
+```
+
+### User Invitation System
+
+Users can invite others to join the platform:
+- Invitation emails sent with unique tokens
+- Tracking of invitation acceptance
+- Referral relationship stored (`referred_by` on User model)
+
+### KYC Sentence Verification
+
+Dynamic sentence prompts for video verification:
+- Admin-configurable sentences
+- Multi-language support via translations
+- Random sentence selection for verification videos
+
 ### Multi-language Support
 - **Dynamic Language Switching**: Real-time language changes
 - **Category Localization**: Product categories in user's language
@@ -1797,4 +2209,40 @@ This documentation should be updated with each major feature release or architec
 - **Error Rates**: Application error tracking
 - **User Analytics**: Usage pattern analysis
 
+### Quick Reference Commands
+
+#### SSL Certificate Renewal
+```bash
+cd /opt/reverse-proxy
+docker compose run --rm -p 80:80 certbot certonly --standalone --force-renewal \
+  -d safepocket.eu -d chat.safepocket.eu -d mail.safepocket.eu
+```
+
+#### Update Chatwoot Service
+```bash
+cd /opt/chatwoot
+docker compose down
+docker compose pull
+docker compose up -d
+```
+
+#### Common Maintenance Tasks
+```bash
+# Clear all caches
+php artisan cache:clear && php artisan config:clear && php artisan view:clear
+
+# Import translations after updates
+php artisan translations:import
+
+# Update parcel machine data
+php artisan db:seed --class=ParcelMachineSeeder
+
+# Check queue status
+php artisan queue:monitor
+```
+
 For technical support or questions about this documentation, please contact the development team.
+
+---
+
+*Last updated: November 2025*
