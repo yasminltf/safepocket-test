@@ -1,0 +1,43 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches:
+      - new-version/dockerized
+  pull_request:
+    branches:
+      - new-version/dockerized
+    types: [closed]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    # Only run on merge to the branch (not on PR open)
+    if: |
+      github.event_name == 'push' || 
+      (github.event_name == 'pull_request' && github.event.pull_request.merged == true)
+    
+    steps:
+      - name: Deploy to server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          script: |
+            # Navigate to project directory
+            cd ${{ secrets.PROJECT_PATH || '~/safepocket' }}
+            
+            # Pull latest changes
+            echo "Pulling latest changes from repository..."
+            git pull origin new-version/dockerized || git pull origin master
+            
+            # Run deployment script
+            echo "Running deployment script..."
+            chmod +x ./deploy.sh
+            ./deploy.sh
+            
+            echo "Deployment completed successfully!"
+
