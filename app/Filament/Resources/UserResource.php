@@ -288,6 +288,18 @@ class UserResource extends Resource
                         default => '?',
                     }),
 
+                Tables\Columns\TextColumn::make('deletion_requested_at')
+                    ->label('Delete')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        '' => 'gray',
+                        default => 'danger',
+                    })
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        '' => 'N',
+                        default => 'Y',
+                    }),
+
                 Tables\Columns\TextColumn::make('status')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
@@ -624,9 +636,9 @@ class UserResource extends Resource
                             try {
                                 // Set the user's locale for the email
                                 app()->setLocale($record->locale ?? 'en');
-                                
+
                                 Mail::to($record->email)->send(new UserSuspendedMail($record, $data['reason']));
-                                
+
                                 \Filament\Notifications\Notification::make()
                                     ->title('User Suspended')
                                     ->body('User has been suspended and notification email sent.')
@@ -657,9 +669,9 @@ class UserResource extends Resource
                             try {
                                 // Set the user's locale for the email
                                 app()->setLocale($record->locale ?? 'en');
-                                
+
                                 Mail::to($record->email)->send(new UserUnsuspendedMail($record));
-                                
+
                                 \Filament\Notifications\Notification::make()
                                     ->title('User Unsuspended')
                                     ->body('User has been unsuspended and notification email sent.')
@@ -775,7 +787,7 @@ class UserResource extends Resource
                         ])
                         ->action(function (array $data, Collection $records) {
                             $discountCode = DiscountCode::find($data['discount_code_id']);
-                            
+
                             if (!$discountCode) {
                                 return;
                             }
@@ -828,6 +840,18 @@ class UserResource extends Resource
                                                 'active' => 'Active',
                                                 'suspended' => 'Suspended',
                                                 default => 'Unknown',
+                                            }),
+                                        Infolists\Components\TextEntry::make('deletion_requested_at')
+                                            ->date()
+                                            ->label('Delete')
+                                            ->badge()
+                                            ->color(fn (string $state): string => match ($state) {
+                                                '' => 'gray',
+                                                default => 'danger',
+                                            })
+                                            ->formatStateUsing(fn (string $state): string => match ($state) {
+                                                '' => 'No',
+                                                default => 'Yes at : '. $state,
                                             }),
                                     ]),
                                     Infolists\Components\Group::make([
