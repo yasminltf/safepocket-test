@@ -113,4 +113,6 @@ return [
         'name' => env('MAIL_FROM_NAME', 'SafePocket'),
     ],
 
+    'support_email' => env('MAIL_SUPPORT_ADDRESS', 'support@safepocket.eu'),
+
 ];

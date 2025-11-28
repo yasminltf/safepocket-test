@@ -8,10 +8,12 @@ use App\Models\PhoneVerification;
 use App\Models\User;
 use App\Models\UserVerification;
 use App\Services\SmsService;
+use App\Mail\VerificationSubmittedMail;
 use App\Traits\MessageHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -156,6 +158,8 @@ class UserVerificationController extends Controller
                 'verification_id' => $verification->id,
             ]);
 
+            Mail::to(config('mail.support_email'))->send(new VerificationSubmittedMail($user, 'passport'));
+
             return Inertia::location(route('profile.index'));
         } catch (\Exception $e) {
             Log::error('Passport verification submission failed', [
@@ -206,6 +210,8 @@ class UserVerificationController extends Controller
             'biometric_verified' => false, // Will be set to true after admin approval
         ]);
 
+        Mail::to(config('mail.support_email'))->send(new VerificationSubmittedMail($user, 'national_id'));
+
         return redirect()->route('profile.index')
             ->with('success', $this->getMessage(Auth::user(), 'nationalIdVerificationSubmittedSuccessfully'));
     }
@@ -247,6 +253,8 @@ class UserVerificationController extends Controller
             'verification_status' => 'pending',
             'biometric_verified' => false, // Will be set to true after admin approval
         ]);
+
+        Mail::to(config('mail.support_email'))->send(new VerificationSubmittedMail($user, 'driver_license'));
 
         return redirect()->route('profile.index')
             ->with('success', $this->getMessage(Auth::user(), 'driverLicenseVerificationSubmittedSuccessfully'));
