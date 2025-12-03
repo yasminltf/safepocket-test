@@ -2072,12 +2072,22 @@ npm install
 # Run migrations and seeders
 php artisan migrate --seed
 
+# Import translations to database
+php artisan translations:import
+
 # Build frontend assets
 npm run dev
 
 # Access application
 http://localhost
+
+
+# login this this test user:
+skhammari@gmail.com
+password: 12345678
 ```
+
+> **Note:** A database dump will be provided to developers for initial setup. Import it after running migrations to have pre-populated data including translations, categories, shipping providers, and other essential records.
 
 ### Available Commands
 ```bash
