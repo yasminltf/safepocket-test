@@ -7,7 +7,7 @@ services:
     env_file:
       - ../.env
     networks:
-      - saba
+      - safepocket
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost/"]
@@ -30,5 +30,5 @@ services:
           memory: 256M
 
 networks:
-  saba:
+  safepocket:
     external: true
