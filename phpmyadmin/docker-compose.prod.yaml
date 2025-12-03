@@ -2,8 +2,6 @@ services:
   phpmyadmin:
     image: phpmyadmin:5.2.3
     container_name: safepocket_phpmyadmin_prod
-    ports:
-      - "8080:80"
     env_file:
       - ../.env
     networks:
