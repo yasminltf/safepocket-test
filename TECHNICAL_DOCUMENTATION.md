@@ -1611,6 +1611,338 @@ The following Filament resources are available in the admin panel:
 
 ## Deployment
 
+### Overview
+
+The SafePocket platform uses a modern, automated deployment strategy that includes:
+1. **CI/CD Pipeline**: GitHub Actions for automated deployments
+2. **Docker Cleanup**: Automated cache management to prevent disk space issues
+3. **SSL/TLS Management**: Automatic certificate renewal with Let's Encrypt
+
+---
+
+## 1. CI/CD Configuration with GitHub Actions
+
+### Introduction
+
+GitHub Actions is used to automate the deployment process on the server. With this setup, every time changes are pushed to the `new-version/dockerized` branch, the deployment process is triggered automatically on the server.
+
+### The `deploy.yml` File
+
+The `deploy.yml` file is located at `.github/workflows/` and contains the following configurations:
+
+#### Part 1: Name and Triggers
+
+```yaml
+name: Deploy to Production
+
+on:
+  push:
+    branches:
+      - new-version/dockerized
+  pull_request:
+    branches:
+      - new-version/dockerized
+    types: [closed]
+```
+
+**Explanation:**
+
+- **name:** The name of the workflow displayed in the GitHub Actions tab.
+- **on.push:** Triggers the workflow when code is pushed to the `new-version/dockerized` branch.
+- **on.pull_request:** Triggers the workflow when a Pull Request is merged into this branch.
+- **types: [closed]:** Ensures execution only when the PR is closed (merged or cancelled).
+
+#### Part 2: Jobs and Conditions
+
+```yaml
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    if: |
+      github.event_name == 'push' || 
+      (github.event_name == 'pull_request' && github.event.pull_request.merged == true)
+```
+
+**Explanation:**
+
+- **runs-on:** The OS of the virtual runner (Ubuntu in this case).
+- **if:** A condition ensuring the workflow only runs in two specific scenarios:
+  1. When pushing directly to the branch.
+  2. When a PR is actually **merged** (not just closed/cancelled).
+
+#### Part 3: Deployment Steps
+
+```yaml
+steps:
+  - name: Deploy to server
+    uses: appleboy/ssh-action@v1.0.3
+    with:
+      host: ${{ secrets.SSH_HOST }}
+      username: ${{ secrets.SSH_USER }}
+      key: ${{ secrets.SSH_PRIVATE_KEY }}
+      port: ${{ secrets.SSH_PORT || 22 }}
+      script: |
+        # Navigate to project directory
+        cd ${{ secrets.PROJECT_PATH || '~/safepocket' }}
+        
+        # Pull latest changes
+        echo "Pulling latest changes from repository..."
+        git pull origin new-version/dockerized || git pull origin master
+        
+        # Run deployment script
+        echo "Running deployment script..."
+        chmod +x ./deploy.sh
+        ./deploy.sh
+        
+        echo "Deployment completed successfully!"
+```
+
+**Explanation:**
+
+- **uses:** Utilizes a pre-built Action to establish an SSH connection to the server.
+- **secrets:** Sensitive values stored in GitHub settings:
+  - `SSH_HOST`: Server IP or Domain.
+  - `SSH_USER`: SSH Username.
+  - `SSH_PRIVATE_KEY`: Private SSH key for authentication.
+  - `SSH_PORT`: SSH Port (default 22).
+  - `PROJECT_PATH`: Project path on the server (default `~/safepocket`).
+- **Execution Steps:**
+  1. Navigates to the project directory.
+  2. Pulls the latest changes from the repository.
+  3. Executes `deploy.sh`, which contains the actual deployment commands.
+
+### GitHub Secrets Configuration
+
+To activate this workflow, add the following Secrets in your repository settings:
+
+1. Go to the repository on GitHub.
+2. Click **Settings**.
+3. Navigate to **Secrets and variables → Actions**.
+4. Click **New repository secret**.
+
+| Secret Name | Description | Example |
+|:---|:---|:---|
+| `SSH_HOST` | Server Address | `192.168.1.100` or `server.example.com` |
+| `SSH_USER` | SSH Username | `deploy` or `root` |
+| `SSH_PRIVATE_KEY` | SSH Private Key | Content of `~/.ssh/id_rsa` |
+| `SSH_PORT` | Port (Optional) | `22` |
+| `PROJECT_PATH` | Path (Optional) | `/opt/safepocket` |
+
+> **Important Note:** To generate an SSH key pair:
+>
+> ```bash
+> ssh-keygen -t rsa -b 4096 -C "github-actions"
+> ```
+>
+> Add the public key to `~/.ssh/authorized_keys` on the server and the private key as a Secret in GitHub.
+
+---
+
+## 2. Automatic Docker Cache Cleanup
+
+### Introduction
+
+To prevent the server disk from filling up with old Docker images and containers, Crontab is used to periodically clean these files.
+
+### Crontab 1: Buildx Cache Cleanup
+
+```bash
+0 0 * * * /usr/bin/docker buildx prune -f
+```
+
+**Explanation:**
+
+- **`0 0 * * *`**: Runs every day at 12:00 AM (midnight).
+- **`/usr/bin/docker`**: Full path to the Docker executable (ensures correct execution).
+- **`buildx prune`**: Cleans the Buildx cache used for multi-architecture builds.
+- **`-f`**: Force (no confirmation required).
+
+**Why Buildx?** Buildx is an advanced tool for building Docker images (e.g., for x86_64 and ARM architectures). This process generates significant cache data that must be cleaned periodically.
+
+### Crontab 2: Full System Cleanup
+
+```bash
+5 0 * * * /usr/bin/docker system prune -a -f
+```
+
+**Explanation:**
+
+- **`5 0 * * *`**: Runs every day at 12:05 AM (5 minutes after midnight).
+- **`system prune`**: Performs a full system cleanup.
+- **`-a`**: Includes all unused images (not just dangling ones).
+- **`-f`**: Force (no confirmation required).
+- **Result:** Removes all unused Docker resources (images, containers, networks). **Volumes are NOT removed** to prevent data loss.
+
+**Why the 5-minute delay?** To avoid conflicts, the second cleanup runs 5 minutes after the first one to ensure both processes complete successfully.
+
+### Managing Crontab
+
+**View active Crontabs:**
+
+```bash
+ssh $SERVER
+crontab -l
+```
+
+**Edit Crontabs:**
+
+```bash
+ssh $SERVER
+crontab -e
+```
+
+**Key Notes:**
+
+- **Timing:** Both scripts run nightly to ensure continuous disk availability.
+- **Disk Space:** Prevents the disk from being consumed by old images.
+- **Full Paths:** Using `/usr/bin/docker` ensures the command works even if the PATH variable isn't set.
+- **Data Safety:** Volumes are preserved to keep critical data intact.
+- **Order:** Buildx cache is cleaned first, followed by general system resources.
+
+---
+
+## 3. SSL/TLS Configuration with Let's Encrypt & Certbot
+
+### Introduction
+
+Certbot is used to automatically obtain and renew SSL certificates from Let's Encrypt. These settings are configured on the `dig-srv` server in the `/opt/reverse-proxy` directory.
+
+### Part 1: Nginx Configuration for ACME Challenge
+
+The following block is added to `nginx.conf`:
+
+```nginx
+location /.well-known/acme-challenge/ {
+    root /var/www/certbot;
+    try_files $uri =404;
+}
+```
+
+**Explanation:**
+
+- **location:** The path Let's Encrypt checks to verify domain ownership.
+- **root:** The directory inside the server where validation files are stored.
+- **try_files:** Returns a 404 error if the file is not found.
+
+### Part 2: Docker Compose Configuration
+
+The `docker-compose.yml` file includes the Certbot service:
+
+```yaml
+services:
+  nginx-proxy:
+    image: nginx:latest
+    container_name: nginx-proxy
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./letsencrypt:/etc/letsencrypt:ro
+      - ./certbot-data:/var/www/certbot:ro
+    networks:
+      - shared_network
+
+  certbot:
+    image: certbot/certbot
+    container_name: certbot-proxy
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+    volumes:
+      - ./letsencrypt:/etc/letsencrypt:rw
+      - ./certbot-data:/var/www/certbot:rw
+    networks:
+      - shared_network
+```
+
+#### Nginx Service Details
+
+- **Volumes (read-only):**
+  - `nginx.conf`: Mounts the configuration file.
+  - `letsencrypt`: Mounts the SSL certificates.
+  - `certbot-data`: Mounts ACME challenge data.
+- **Note:** Marked as `:ro` because Nginx only needs to read these files, not modify them.
+
+#### Certbot Service Details
+
+- **Entrypoint Logic:**
+  ```bash
+  /bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'
+  ```
+  1. **trap exit TERM:** Ensures the container shuts down gracefully upon receiving a stop signal.
+  2. **while :**: Starts an infinite loop.
+  3. **certbot renew:** Checks if certificates need renewal.
+  4. **sleep 12h:** Waits for 12 hours before the next check.
+- **Volumes (read-write):**
+  - Marked as `:rw` because Certbot needs to write new certificates and validation files.
+
+#### Why use Volumes?
+
+1. **Shared Access:** Allows both Nginx and Certbot to access the same files.
+2. **Persistence:** Data survives container restarts.
+3. **Management:** Files are accessible directly on the host.
+
+### Directory Structure
+
+```text
+/opt/reverse-proxy/
+├── nginx.conf          # Nginx Configuration
+├── docker-compose.yml  # Docker Compose Configuration
+├── letsencrypt/        # SSL Certificates (Volume)
+└── certbot-data/       # ACME challenge data (Volume)
+```
+
+### Setup & Verification
+
+**Start Services:**
+
+```bash
+ssh $SERVER
+cd /opt/reverse-proxy
+docker-compose up -d
+```
+
+**Check Status:**
+
+```bash
+# Check running containers
+docker ps
+
+# Check Certbot logs
+docker logs certbot-proxy
+
+# Check Nginx logs
+docker logs nginx-proxy
+```
+
+**Manual Certificate Renewal:**
+
+```bash
+cd /opt/reverse-proxy
+
+docker compose run --rm -p 80:80 certbot certonly --standalone --force-renewal \
+  -d safepocket.eu -d chat.safepocket.eu -d mail.safepocket.eu
+```
+
+**Key Notes:**
+
+- **Auto-Renewal:** Let's Encrypt certificates expire every 90 days. This setup checks every 12 hours and renews them automatically when needed.
+- **Security:** Nginx volumes are read-only to prevent accidental modification.
+- **Networking:** Both services share the `shared_network` to communicate.
+
+---
+
+## 4. Deployment Summary
+
+These three sections improve the system by providing:
+
+1. **CI/CD:** Automatic deployment upon code changes.
+2. **Docker Cleanup:** Prevention of disk space issues.
+3. **SSL/TLS:** Automatic security certificate management.
+
+All configurations operate automatically without the need for manual intervention.
+
 ### Docker Configuration
 - **Multi-container Setup**: Web, database, redis, nginx
 - **Development Environment**: Docker Compose for local development
