@@ -2031,6 +2031,8 @@ docker compose -f docker-compose.prod.yml exec app php artisan view:clear
 ### Backup & Recovery
 
 #### Database Backup
+
+##### Manual Backup
 ```bash
 # Backup database
 docker compose -f docker-compose.prod.yml exec mysql mysqldump -u root -p safepocket > backup.sql
@@ -2038,6 +2040,146 @@ docker compose -f docker-compose.prod.yml exec mysql mysqldump -u root -p safepo
 # Restore database
 docker compose -f docker-compose.prod.yml exec -T mysql mysql -u root -p safepocket < backup.sql
 ```
+
+##### Automated Backup System
+
+The platform includes automated scripts for backing up MySQL databases running in Docker containers and uploading them to S3-compatible object storage.
+
+**System Components:**
+- **`get_backup_and_upload_to_s3.sh`** - Creates MySQL backups and uploads them to S3
+- **`remove_previous_backups.sh`** - Manages backup retention by removing old files
+
+###### get_backup_and_upload_to_s3.sh
+
+Creates a compressed backup of all MySQL databases from a Docker container and uploads it to S3-compatible storage.
+
+**Features:**
+- Dumps all databases from the `safepocket_mysql_prod` Docker container
+- Compresses backups using gzip
+- Uploads to S3-compatible object storage (configured for Hetzner)
+- Timestamps each backup file
+- Logs all operations with timestamps
+
+**Usage:**
+```bash
+bash get_backup_and_upload_to_s3.sh [USERNAME] [PASSWORD]
+```
+
+**Arguments:**
+- `USERNAME` - MySQL username (typically `root`)
+- `PASSWORD` - MySQL password
+
+**Configuration:**
+- `S3_BUCKET` - S3 bucket path: `s3://safepocket/backups/`
+- `S3_URL` - Object storage endpoint: `https://hel1.your-objectstorage.com`
+- `FILE_PATH` - Local backup directory: `/opt/backup/mysql/files`
+- `INSTANCE_NAME` - Docker container name: `safepocket_mysql_prod`
+
+**Output:**
+- Backup files named: `safepocket_mysql_prod_backup_YYYY-MM-DD_HH-MM-SS.sql.gz`
+- Logs written to stdout (redirected via cron)
+
+###### remove_previous_backups.sh
+
+Maintains a rolling window of backup files by removing the oldest backup when the count exceeds the threshold.
+
+**Features:**
+- Keeps a maximum of 48 backup files (2 days of hourly backups)
+- Removes only the oldest file when limit is exceeded
+- Logs deletion actions
+
+**Configuration:**
+- `FILE_PATH` - Backup directory: `/opt/backup/mysql/files`
+- `KEEP_FILE_COUNT` - Maximum files to retain: `48`
+
+###### Cron Schedule
+
+```bash
+# Full backup every hour at minute 0
+0 * * * * bash /opt/backup/mysql/get_backup_and_upload_to_s3.sh root dbpassword* >> /opt/backup/mysql/log/backup.log 2>&1
+
+# Cleanup every hour at minute 30
+30 * * * * bash /opt/backup/mysql/remove_previous_backups.sh >> /opt/backup/mysql/log/remove_bakcup.log 2>&1
+```
+
+This schedule provides:
+- Hourly backups with 30-minute offset between backup and cleanup
+- 48 hours of backup retention (48 hourly backups)
+- Complete operation logging
+
+###### Directory Structure
+
+```
+/opt/backup/mysql/
+├── get_backup_and_upload_to_s3.sh
+├── remove_previous_backups.sh
+├── files/                          # Backup storage directory
+│   └── safepocket_mysql_prod_backup_*.sql.gz
+└── log/
+    ├── backup.log                  # Backup operation logs
+    └── remove_bakcup.log           # Cleanup operation logs
+```
+
+###### Prerequisites
+
+- Docker with running MySQL container named `safepocket_mysql_prod`
+- AWS CLI configured with S3-compatible storage credentials
+- Sufficient disk space in `/opt/backup/mysql/files`
+- Bash shell
+- `gzip` utility
+- `mysqldump` available in Docker container
+
+###### AWS CLI Configuration
+
+Ensure AWS CLI is configured with credentials for the S3-compatible storage:
+
+```bash
+aws configure set aws_access_key_id YOUR_ACCESS_KEY
+aws configure set aws_secret_access_key YOUR_SECRET_KEY
+```
+
+###### Error Handling
+
+- Backup script exits with status 1 if `mysqldump` fails
+- All errors are logged with timestamps
+- S3 upload failures are logged but don't stop the script
+
+###### Security Notes
+
+> [!WARNING]
+> **Important Security Considerations:**
+> - MySQL password is visible in cron job and process list
+> - Consider using MySQL configuration file (`~/.my.cnf`) instead
+> - Ensure log files have restricted permissions (600)
+> - Rotate logs periodically to prevent disk space issues
+> - Secure S3 bucket with appropriate access policies
+
+###### Monitoring
+
+Check logs regularly:
+```bash
+# View backup logs
+tail -f /opt/backup/mysql/log/backup.log
+
+# View cleanup logs
+tail -f /opt/backup/mysql/log/remove_bakcup.log
+```
+
+###### Troubleshooting
+
+**Backup fails:**
+- Verify Docker container is running: `docker ps | grep safepocket_mysql_prod`
+- Check MySQL credentials
+- Verify disk space: `df -h /opt/backup/mysql/files`
+
+**S3 upload fails:**
+- Test AWS CLI configuration: `aws s3 ls --endpoint-url https://hel1.your-objectstorage.com`
+- Verify network connectivity to endpoint
+- Check S3 bucket permissions
+
+**Cleanup not working:**
+- Verify file count: `ls /opt/backup/mysql/files | wc -l`
+- Check script permissions: `ls -l remove_previous_backups.sh`
 
 #### Storage Backup
 ```bash
