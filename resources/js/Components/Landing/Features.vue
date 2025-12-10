@@ -269,7 +269,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 </div>
 
                 <!-- Features Box -->
-                <div class="features-box-wrapper w-[40%] shrink relative md:col-span-4">
+                <div class="features-box-wrapper w-[38%] shrink relative md:col-span-4">
                     <div
                         class="bg-gradient-to-b from-[#51FFE2] to-[#C5FFEF]/10 backdrop-blur-md rounded-full aspect-square p-12 relative flex flex-col items-center justify-start">
                         <!-- Features Icon -->
@@ -287,7 +287,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
         </div>
         <!-- Right Hand -->
         <div class="relative">
-            <img src="/images/landing/right-hand.svg" alt="Right Hand" style="bottom: calc(-23vw - -11vw)"
+            <img src="/images/landing/right-hand.svg" alt="Right Hand" style="bottom: calc(-23vw - -15vw)"
                  class="features-right-hand absolute right-hand-animate-right transform translate-x-[100%] w-[31vw] -right-[85px] -z-[1]"
             />
         </div>

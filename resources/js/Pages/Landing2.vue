@@ -489,7 +489,7 @@ onMounted(async () => {
             delay: 3,
             ease: 'none',
             immediateRender: false,
-            duration: 5,
+            duration: 2,
             paused: true,
             yoyo: true
         }
@@ -500,10 +500,10 @@ onMounted(async () => {
         {
             x: 50,
             y: '1vh',
-            rotate: 15,
+            rotate: 10,
             repeat: -1,
             paused: true,
-            delay: 8,
+            delay: 7,
             ease: 'none',
             immediateRender: false,
             duration: 5,
@@ -535,12 +535,12 @@ onUnmounted(() => {
 
         <!-- Left Hand -->
         <img src="/images/landing/left-hand.svg" alt="Left Hand"
-             class="left-hand z-[99999999] block fixed min-w-[175px] w-[31%] max-[550px]:bottom-[28px] left-[20px] bottom-[20px]"
+             class="left-hand z-[99999999] block fixed min-w-[175px] w-[31%] max-[550px]:bottom-[28px] left-[20px] -bottom-[10px]"
         />
 
         <!-- Right Hand -->
         <img src="/images/landing/right-hand.svg" alt="Right Hand"
-             class="z-[999999] right-hand block fixed min-w-[175px] w-[31%] max-[550px]:bottom-[28px] right-[20px] bottom-[20px]"
+             class="z-[999999] right-hand block fixed min-w-[175px] w-[31%] max-[550px]:bottom-[28px] right-[0px] bottom-[20px]"
         />
 
         <div class="section-container">

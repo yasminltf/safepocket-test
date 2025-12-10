@@ -138,6 +138,7 @@ const scrollFaqDown = () => {
 }
 
 onMounted(() => {
+    gsap.set('.bottom-hand-animate', { scale: 0.7 });
     bottomHandShake = gsap.to('.bottom-hand-animate',
         {
             rotate: 8,
@@ -252,7 +253,7 @@ watch(currentLang, async (newFile, oldFile) => {
                         </div>
                     </div>
                 </div>
-                <img alt="bottom-hand" src="/images/landing/bottom-hand.png" class="bottom-hand-animate absolute -z-[1] -bottom-[10px] left-0">
+                <img alt="bottom-hand" src="/images/landing/bottom-hand.png" class="bottom-hand-animate absolute z-[1] -bottom-[30px] -left-[70px]">
             </div>
         </div>
     </section>

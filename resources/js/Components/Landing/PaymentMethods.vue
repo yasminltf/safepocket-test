@@ -94,12 +94,19 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 <!-- Left Side - Hand with Vector -->
                 <div class="ok-hand fixed left-[64px] w-full md:w-[300px] md:flex-shrink-0">
                     <img src="/images/landing/ok-hand.svg" alt="OK Hand"
-                         class="w-[300px] md:w-[500px] mx-auto md:mx-0 md:absolute md:-left-16 md:top-1/2 z-20" />
+                         class="w-[300px] md:w-[500px] mx-auto md:mx-0 md:absolute md:-left-16 md:-top-[100px] z-20" />
                 </div>
 
-                <span class="connector-line fixed w-full h-full top-[305px] left-[103px] -z-[1]">
-                    <svg width="1797" height="465" viewBox="0 0 1797 465" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <foreignObject x="-33.5651" y="-33.7129" width="1867.28" height="531.967"><div xmlns="http://www.w3.org/1999/xhtml" style="backdrop-filter:blur(17px);height:100%;width:100%"></div></foreignObject><path data-figma-bg-blur-radius="34" d="M1799.72 2.78711L1568.24 2.78711C1457.79 2.78711 1368.24 92.3302 1368.24 202.787V276.626C1368.24 378.87 1285.36 461.755 1183.12 461.755H1171.84C1075.82 461.755 997.988 383.919 997.988 287.903V287.903C997.988 191.888 920.152 114.052 824.136 114.052H0.434937" stroke="#1DE8B5" stroke-width="5" stroke-dasharray="8 8"/>
+                <span class="connector-line fixed w-full h-full top-[205px] left-[100px] -z-[1]">
+                    <svg width="1797" height="464" viewBox="0 0 1797 464" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <foreignObject x="-34" y="-34" width="1867.28" height="531.968"><div xmlns="http://www.w3.org/1999/xhtml" style="backdrop-filter:blur(17px);height:100%;width:100%"></div></foreignObject><path data-figma-bg-blur-radius="34" d="M1799.28 2.5L1567.81 2.5C1457.35 2.5 1367.81 92.0431 1367.81 202.5V276.339C1367.81 378.583 1284.93 461.468 1182.68 461.468H1171.4C1075.39 461.468 997.553 383.632 997.553 287.616C997.553 191.601 919.717 113.765 823.701 113.765H0" stroke="url(#paint0_linear_1823_63956)" stroke-width="5" stroke-dasharray="8 8"/>
+                        <defs>
+                        <linearGradient id="paint0_linear_1823_63956" x1="0" y1="231.984" x2="1799.28" y2="231.984" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#1DE8B5" stop-opacity="0.25"/>
+                        <stop offset="0.499603" stop-color="#1DE8B5"/>
+                        <stop offset="1" stop-color="#1DE8B5" stop-opacity="0.25"/>
+                        </linearGradient>
+                        </defs>
                     </svg>
                 </span>
 
@@ -109,15 +116,15 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     <div class="secure-icon-bg absolute inset-0 backdrop-blur-md bg-gradient-to-b from-[#96FFE1D9]/85 to-white/21 rounded-[48px]"></div>
 
                     <!-- Content -->
-                    <div class="relative z-10 py-[clamp(12px,2.5vw,48px)] px-[clamp(14px,2.5vw,48px)] flex flex-col items-center justify-center">
+                    <div class="relative z-10 py-[clamp(12px,1.5vw,48px)] px-[clamp(14px,1.5vw,48px)] flex flex-col justify-center">
                         <div class="secure-icon w-[clamp(120px,14vw,100%)] h-auto">
                             <img :src="settings.main_card.icon" alt="Connecting Line"
                                  class="w-full h-full object-contain" />
                         </div>
-                        <h2 class="secure-icon-heading text-[clamp(20px,2vw,36px)] font-bold text-[#1E1E1E] mb-4 text-center">
+                        <h2 class="secure-icon-heading text-[clamp(20px,2vw,36px)] font-bold text-[#1E1E1E] mb-4 leading-[1.2]">
                             {{ settings.main_card.title[currentLang] ?? '' }}
                         </h2>
-                        <p class="secure-icon-desc text-[clamp(14px,1.2vw,18px)] text-[#1E1E1E]/80 text-center">
+                        <p class="secure-icon-desc text-[clamp(14px,18px,20px)] text-[#121212]/70">
                             {{ settings.main_card.description[currentLang] ?? '' }}
                         </p>
                     </div>
@@ -128,7 +135,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-7 relative z-10">
                         <!-- Top Row - Two Cards -->
                         <div
-                            class="payment-method-box1 ml-auto h-auto w-[clamp(200px,17vw,250px)] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] py-[clamp(12px,2vw,32px)] px-[clamp(14px,2vw,32px)] text-center border-2 border-[#00FFB73D]/30">
+                            class="payment-method-box1 text-center md:ml-12 h-auto w-[clamp(200px,17vw,250px)] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] py-[clamp(12px,1.5vw,32px)] px-[clamp(14px,2vw,32px)]  border-2 border-[#00FFB73D]/30">
                             <div class="w-[clamp(100px,8vw,128px)] mb-2.5 mx-auto">
                                 <img :src="settings.top_card.icon" alt="Visa/Mastercard"
                                      class="w-full h-full object-contain" />
@@ -140,7 +147,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         </div>
 
                         <div
-                            class="payment-method-box2 ml-auto h-[21vw] max-h-[340px] mt-auto w-[clamp(200px,17vw,250px)] min-h-[250px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] py-[clamp(12px,2vw,32px)] px-[clamp(14px,2vw,32px)] text-center border-2 border-[#00FFB73D]/30">
+                            class="payment-method-box2 text-center ml-auto h-[18vw] max-h-[340px] mt-auto w-[clamp(200px,17vw,250px)] min-h-[230px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] py-[clamp(12px,1.5vw,32px)] px-[clamp(14px,2vw,32px)]  border-2 border-[#00FFB73D]/30">
                             <div class="w-[clamp(100px,8vw,128px)] mb-2.5 mx-auto">
                                 <img :src="settings.middle_card.icon" alt="Payment By Invoice"
                                      class="w-full max-h-[80px] object-contain" />
@@ -152,7 +159,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         </div>
 
                         <!-- Bottom Row - Centered Card -->
-                        <div class="payment-method-box3 w-[clamp(200px,17vw,250px)] col-span-2 mx-auto min-h-[200px] h-[16vw] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] py-[clamp(12px,2vw,32px)] px-[clamp(14px,2vw,32px)] text-center border-2 border-[#00FFB73D]/30"
+                        <div class="payment-method-box3 text-center w-[clamp(200px,17vw,250px)] col-span-2 mx-auto min-h-[170px] h-[15vw] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] py-[clamp(12px,1.5vw,32px)] px-[clamp(14px,2vw,32px)]  border-2 border-[#00FFB73D]/30"
                              style="width: calc(50% - 1rem);">
                             <div class="w-[clamp(100px,8vw,128px)] mb-2.5 mx-auto">
                                 <img :src="settings.bottom_card.icon" alt="Online Banking"
@@ -187,7 +194,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             </div>
             <div class="flex flex-col gap-[35px]">
                 <div
-                    class="h-[324px] flex items-center justify-center flex-col bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[55px] px-11 text-center border-2 border-[#00FFB73D]/30">
+                    class="h-[324px] flex items-center justify-center flex-col bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[55px] px-11 border-2 border-[#00FFB73D]/30">
                     <div class="w-32 h-32 mx-auto mb-6">
                         <img :src="settings.top_card.icon" alt="Visa/Mastercard"
                              class="w-full h-full object-contain" />
