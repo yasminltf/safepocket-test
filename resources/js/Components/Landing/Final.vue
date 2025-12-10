@@ -191,12 +191,12 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             <div class="max-w-[1200px] mx-auto flex flex-col md:flex-row h-full items-center justify-between gap-8 final-section-content-scale">
                 <!-- Left Side - Contact Form -->
                 <div class="md:col-span-7 contactus-fields-wrapper-animate">
-                    <div class="md:grid grid-cols-2 gap-8 bg-[#F4FFFC] backdrop-blur-md rounded-[48px] p-[clamp(12px,2vw,48px)] mb-[150px]">
+                    <div class="md:grid grid-cols-2 gap-8 bg-[#F4FFFC] backdrop-blur-md rounded-[48px] p-[clamp(12px,2vw,48px)] mb-[150px] relative fading-true-border">
                        
                         <!-- Contact Info -->
                         <div class="flex flex-col gap-4 contactus-address-fields-desktop">
                             <!-- Phone -->
-                            <div class="flex md:w-full items-center gap-3 bg-[#FEFFFF] rounded-2xl px-6 py-4 border border-[#D9E3E0]">
+                            <div class="flex md:w-full items-center gap-3 bg-[#FEFFFF] rounded-[10px] px-6 py-4 border border-[#D9E3E0]">
                                 <div class="w-6 h-6 text-[#22D15E] flex items-center justify-center pr-4 border-r-2 border-[#F2F3F3]">
                                     <Icon name="Call-3" size="xl" />
                                 </div>
@@ -204,7 +204,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             </div>
 
                             <!-- Email -->
-                            <div class="flex md:w-full items-center gap-3 bg-[#FEFFFF] rounded-2xl px-6 py-4 border border-[#D9E3E0]">
+                            <div class="flex md:w-full items-center gap-3 bg-[#FEFFFF] rounded-[10px] px-6 py-4 border border-[#D9E3E0]">
                                 <div class="w-6 h-6 text-[#22D15E] flex items-center justify-center pr-4 border-r-2 border-[#F2F3F3]">
                                     <Icon name="Message-3" size="xl" />
                                 </div>
@@ -212,7 +212,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             </div>
 
                             <!-- Address -->
-                            <div class="flex items-center gap-3 bg-[#FEFFFF] rounded-2xl px-6 py-4 border border-[#D9E3E0]">
+                            <div class="flex items-center gap-3 bg-[#FEFFFF] rounded-[10px] px-6 py-4 border border-[#D9E3E0]">
                                 <div class="flex items-center justify-center border-r-2 border-[#F2F3F3]">
                                 <svg
                                     class="w-6 h-6 text-[#22D15E] mr-1"
@@ -232,11 +232,11 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                     />
                                 </svg>
                                 </div>
-                                <span class="text-[#1E1E1E] font-medium leading-[1.2]">{{ settings.address }}</span>
+                                <span class="text-[#1E1E1E] font-medium leading-[1.15]">{{ settings.address }}</span>
                             </div>
 
                             <!-- Social Media -->
-                            <div class="flex items-center gap-6 bg-[#FEFFFF] rounded-2xl px-6 py-4">
+                            <div class="flex items-center gap-6 bg-[#FEFFFF] rounded-[10px] px-6 py-4 border border-[#D9E3E0]">
                                 <a v-for="(social, index) in settings.socials" :key="index" :href="social.link" class="w-6 h-6 flex justify-between text-[#22D15E] items-center hover:text-[#22D15E] transition-colors">
                                     <img :src="social.icon" alt="Social Icon" class="w-6 h-6" />
                                 </a>
@@ -249,7 +249,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 type="email"
                                 v-model="form.email"
                                 :placeholder="lang.landing.contact.formEmailPlaceholder"
-                                class="w-full bg-[#F3FFFC] rounded-2xl px-6 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60  border-2 border-[#D9E3E0]"
+                                class="text-[14px] w-full bg-[#F3FFFC] rounded-2xl px-6 py-4 text-[#949494] placeholder-[#949494]  border-2 border-[#D9E3E0]"
                                 @input="emailError = null" />
                             <p v-if="emailError" class="text-red-500 text-sm mt-1 -mb-2 px-6">{{ emailError }}</p>
 
@@ -257,7 +257,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 :placeholder="lang.landing.contact.formMessagePlaceholder"
                                 v-model="form.message"
                                 :rows="screenHeight <= 768 ? 2 : 4"
-                                class="w-full bg-[#F3FFFC] rounded-2xl px-6 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60 resize-none border-2 border-[#D9E3E0]"
+                                class="text-[14px] w-full bg-[#F3FFFC] rounded-2xl px-6 py-4 text-[#949494] placeholder-[#949494] resize-none border-2 border-[#D9E3E0]"
                             ></textarea>
                             <button :disabled="isFormInvalid" type="submit" class="w-full bg-[#22D15E] text-white rounded-2xl py-4 font-semibold hover:bg-[#1bb850] transition-colors">
                                 {{ sendButtonText }}
@@ -539,4 +539,46 @@ textarea:focus-within
         height: 260px;
     }
 }
+
+.fading-true-border {
+  /* The parent must be relative and have the correct background color 
+    and border-radius to serve as the canvas. 
+    It must NOT have a border property itself.
+  */
+  position: relative;
+  z-index: 1; /* Keep content layered above the border effect */
+}
+
+.fading-true-border::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+
+  background: linear-gradient(
+    to bottom,
+    rgba(40, 152, 140, 0.1),
+    rgba(217, 227, 224, 0) 100% 
+  );
+  
+  border-radius: 48px;
+  
+  -webkit-mask: 
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask: 
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  -webkit-mask-clip: content-box, padding-box;
+  mask-clip: content-box, padding-box;
+  padding: 2px;
+  z-index: -1; 
+}
+
+
 </style>
