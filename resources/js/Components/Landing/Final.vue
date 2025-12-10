@@ -187,45 +187,57 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
              id="final"
              class="min-h-screen z-[5] top-0 left-0 right-0 bottom-0 fixed w-full bg-[#E1FFF5]">
         <!-- Main Content -->
-        <div class="container mx-auto px-4 pt-12 md:pt-20 pb-32">
-            <div class="max-w-[1200px] mx-auto flex h-full items-center justify-between gap-8 final-section-content-scale">
+        <div class="container mx-auto px-4  md:pt-20 pb-32">
+            <div class="max-w-[1200px] mx-auto flex flex-col md:flex-row h-full items-center justify-between gap-8 final-section-content-scale">
                 <!-- Left Side - Contact Form -->
-                <div class="md:col-span-6 contactus-fields-wrapper-animate">
-                    <div class="bg-white/80 flex-wrap flex flex-col md:flex-row md:gap-2 gap-6 backdrop-blur-md rounded-[48px] p-[clamp(12px,2vw,48px)] mb-[150px]">
+                <div class="md:col-span-7 contactus-fields-wrapper-animate">
+                    <div class="md:grid grid-cols-2 gap-8 bg-[#F4FFFC] backdrop-blur-md rounded-[48px] p-[clamp(12px,2vw,48px)] mb-[150px] relative fading-true-border">
+                       
                         <!-- Contact Info -->
                         <div class="flex flex-col gap-4 contactus-address-fields-desktop">
-                            <div class="flex md:flex-row flex-col gap-4">
-                                <!-- Phone -->
-                                <div class="flex md:w-full items-center gap-4 bg-[#F8F8F8] rounded-2xl px-6 py-4">
-                                    <div class="w-6 h-6 text-black flex items-center justify-center">
-                                        <Icon name="Call-3" size="xl" />
-                                    </div>
-                                    <span class="text-[#1E1E1E] font-medium">{{ settings.phone_number }}</span>
+                            <!-- Phone -->
+                            <div class="flex md:w-full items-center gap-3 bg-[#FEFFFF] rounded-[10px] px-6 py-4 border border-[#D9E3E0]">
+                                <div class="w-6 h-6 text-[#22D15E] flex items-center justify-center pr-4 border-r-2 border-[#F2F3F3]">
+                                    <Icon name="Call-3" size="xl" />
                                 </div>
-
-                                <!-- Email -->
-                                <div class="flex md:w-full items-center gap-4 bg-[#F8F8F8] rounded-2xl px-6 py-4">
-                                    <div class="w-6 h-6 text-black flex items-center justify-center">
-                                        <Icon name="Message-3" size="xl" />
-                                    </div>
-                                    <span class="text-[#1E1E1E] font-medium">{{ settings.email }}</span>
-                                </div>
+                                <span class="text-[#1E1E1E] font-medium">{{ settings.phone_number }}</span>
                             </div>
 
-
-                            <div class="flex items-center gap-4 bg-[#F8F8F8] rounded-2xl px-6 py-4">
-                                <div class="w-6 h-6 text-black flex items-center justify-center">
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M11.9989 13.4295C13.722 13.4295 15.1189 12.0326 15.1189 10.3095C15.1189 8.58633 13.722 7.18945 11.9989 7.18945C10.2758 7.18945 8.87891 8.58633 8.87891 10.3095C8.87891 12.0326 10.2758 13.4295 11.9989 13.4295Z" stroke="#000000" stroke-width="1.5"/>
-                                        <path d="M3.62166 8.49C5.59166 -0.169998 18.4217 -0.159997 20.3817 8.5C21.5317 13.58 18.3717 17.88 15.6017 20.54C13.5917 22.48 10.4117 22.48 8.39166 20.54C5.63166 17.88 2.47166 13.57 3.62166 8.49Z" stroke="#000000" stroke-width="1.5"/>
-                                    </svg>
+                            <!-- Email -->
+                            <div class="flex md:w-full items-center gap-3 bg-[#FEFFFF] rounded-[10px] px-6 py-4 border border-[#D9E3E0]">
+                                <div class="w-6 h-6 text-[#22D15E] flex items-center justify-center pr-4 border-r-2 border-[#F2F3F3]">
+                                    <Icon name="Message-3" size="xl" />
                                 </div>
-                                <span class="text-[#1E1E1E] font-medium">{{ settings.address }}</span>
+                                <span class="text-[#1E1E1E] font-medium">{{ settings.email }}</span>
+                            </div>
+
+                            <!-- Address -->
+                            <div class="flex items-center gap-3 bg-[#FEFFFF] rounded-[10px] px-6 py-4 border border-[#D9E3E0]">
+                                <div class="flex items-center justify-center border-r-2 border-[#F2F3F3]">
+                                <svg
+                                    class="w-6 h-6 text-[#22D15E] mr-1"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <path
+                                    d="M11.9989 13.4295C13.722 13.4295 15.1189 12.0326 15.1189 10.3095C15.1189 8.58633 13.722 7.18945 11.9989 7.18945C10.2758 7.18945 8.87891 8.58633 8.87891 10.3095C8.87891 12.0326 10.2758 13.4295 11.9989 13.4295Z"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    />
+                                    <path
+                                    d="M3.62166 8.49C5.59166 -0.169998 18.4217 -0.159997 20.3817 8.5C21.5317 13.58 18.3717 17.88 15.6017 20.54C13.5917 22.48 10.4117 22.48 8.39166 20.54C5.63166 17.88 2.47166 13.57 3.62166 8.49Z"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    />
+                                </svg>
+                                </div>
+                                <span class="text-[#1E1E1E] font-medium leading-[1.15]">{{ settings.address }}</span>
                             </div>
 
                             <!-- Social Media -->
-                            <div class="flex items-center gap-6 bg-[#F8F8F8] rounded-2xl px-6 py-4">
-                                <a v-for="(social, index) in settings.socials" :key="index" :href="social.link" class="w-6 h-6 flex text-black items-center justify-center hover:text-[#22D15E] transition-colors">
+                            <div class="flex items-center gap-6 bg-[#FEFFFF] rounded-[10px] px-6 py-4 border border-[#D9E3E0]">
+                                <a v-for="(social, index) in settings.socials" :key="index" :href="social.link" class="w-6 h-6 flex justify-between text-[#22D15E] items-center hover:text-[#22D15E] transition-colors">
                                     <img :src="social.icon" alt="Social Icon" class="w-6 h-6" />
                                 </a>
                             </div>
@@ -237,15 +249,15 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 type="email"
                                 v-model="form.email"
                                 :placeholder="lang.landing.contact.formEmailPlaceholder"
-                                class="w-full bg-[#F8F8F8] rounded-2xl px-6 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60"
+                                class="text-[14px] w-full bg-[#F3FFFC] rounded-2xl px-6 py-4 text-[#949494] placeholder-[#949494]  border-2 border-[#D9E3E0]"
                                 @input="emailError = null" />
                             <p v-if="emailError" class="text-red-500 text-sm mt-1 -mb-2 px-6">{{ emailError }}</p>
 
                             <textarea
                                 :placeholder="lang.landing.contact.formMessagePlaceholder"
                                 v-model="form.message"
-                                :rows="screenHeight <= 768 ? 3 : 6"
-                                class="w-full bg-[#F8F8F8] rounded-2xl px-6 py-4 text-[#1E1E1E] placeholder-[#1E1E1E]/60 resize-none"
+                                :rows="screenHeight <= 768 ? 2 : 4"
+                                class="text-[14px] w-full bg-[#F3FFFC] rounded-2xl px-6 py-4 text-[#949494] placeholder-[#949494] resize-none border-2 border-[#D9E3E0]"
                             ></textarea>
                             <button :disabled="isFormInvalid" type="submit" class="w-full bg-[#22D15E] text-white rounded-2xl py-4 font-semibold hover:bg-[#1bb850] transition-colors">
                                 {{ sendButtonText }}
@@ -255,8 +267,8 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 </div>
 
                 <!-- Right Side - Contact Info -->
-                <div class="md:col-span-6 mt-8 h-full md:mt-0 contactus-box-animate self-start">
-                    <div class="w-[508px] relative overflow-hidden bg-gradient-to-b from-[#51FFE2] to-[#51FFE2]/30 backdrop-blur-md rounded-t-full min-h-[calc(100vh-8rem)] flex flex-col items-center justify-start pt-12 text-center">
+                <div class="md:col-span-5 mt-8 h-full md:mt-0 contactus-box-animate self-start">
+                    <div class="w-[440px] relative overflow-hidden bg-gradient-to-b from-[#51FFE2] to-[#51FFE2]/30 backdrop-blur-md rounded-t-full min-h-[calc(100vh-8rem)] flex flex-col items-center justify-start pt-12 text-center">
                         <h2 class="text-[clamp(36px,3.7vw,48px)] font-bold text-[#1E1E1E] mb-4 w-[80%] leading-[56px]">{{ settings.title[currentLang] ?? '' }}</h2>
                         <p class="text-[#1E1E1E]/70 max-w-[80%] mb-8">
                             {{ settings.description[currentLang] ?? '' }}
@@ -265,12 +277,12 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             <img
                                 src="/images/landing/hands-showing-heart-sign-left.png"
                                 alt="Contact"
-                                class="heart-left-hand-animate absolute hidden bottom-0 w-[260px]"
+                                class="heart-left-hand-animate absolute hidden bottom-0 w-[230px]"
                             />
                             <img
                                 src="/images/landing/hands-showing-heart-sign-right.png"
                                 alt="Contact"
-                                class="heart-right-hand-animate absolute hidden bottom-0 w-[250px]"
+                                class="heart-right-hand-animate absolute hidden bottom-0 w-[220px]"
                             />
                             <div class="w-full h-full bottom-0 opacity-30 absolute bg-[#51FFE2]/30"></div>
                         </div>
@@ -507,7 +519,7 @@ textarea:focus-within
     .final-section-content-scale
     {
         scale: 0.8;
-        margin-top: -50px;
+        margin-top: -20px;
     }
 
     .contactus-address-fields-desktop
@@ -524,7 +536,49 @@ textarea:focus-within
 @media (max-height: 768px) {
     .desktop-hands
     {
-        height: 290px;
+        height: 260px;
     }
 }
+
+.fading-true-border {
+  /* The parent must be relative and have the correct background color 
+    and border-radius to serve as the canvas. 
+    It must NOT have a border property itself.
+  */
+  position: relative;
+  z-index: 1; /* Keep content layered above the border effect */
+}
+
+.fading-true-border::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+
+  background: linear-gradient(
+    to bottom,
+    rgba(40, 152, 140, 0.1),
+    rgba(217, 227, 224, 0) 100% 
+  );
+  
+  border-radius: 48px;
+  
+  -webkit-mask: 
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask: 
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  -webkit-mask-clip: content-box, padding-box;
+  mask-clip: content-box, padding-box;
+  padding: 2px;
+  z-index: -1; 
+}
+
+
 </style>
