@@ -32,10 +32,17 @@ const flagMap = {
     lt: 'lt-flag.svg',
 };
 
+function capitalize(str) {
+  if (!str) return "";
+  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+}
+
+const active = ref('signin')
+
 </script>
 
 <template>
-    <div id="lang-selector-dropdown" class="cursor-pointer z-[9999999999999999999] hidden md:block fixed right-[20px] top-[105px] p-[15px] bg-[#0B2526]/30 text-white px-5 py-4 rounded-bl-[15px] rounded-tl-[15px] font-mono font-semibold">
+    <div id="lang-selector-dropdown" class="cursor-pointer z-[9999999999999999999] hidden md:block fixed right-[20px] top-[125px] p-[15px] bg-[#0B2526]/30 text-white px-5 py-4 rounded-bl-[15px] rounded-tl-[15px] font-mono font-semibold">
         <div class="relative flex items-center justify-center gap-x-2.5">
             <img
                 :src="`/images/flags/${flagMap[currentLang]}`"
@@ -76,7 +83,7 @@ const flagMap = {
             <Link href="/" class="inline-flex">
                 <img src="/images/logo.svg" :alt="lang.landing.navigation.logo" class="h-8"/>
                 <div class="text-white font-bold min-[420px]:text-[3.5vw] logo-name text-[14px]">
-                    {{ lang.landing.footer.safe }}<span class="text-[#22D15E]">{{ lang.landing.footer.pocket }}</span>
+                    {{ capitalize(lang.landing.footer.safe) }}<span class="text-[#22D15E]">{{ capitalize(lang.landing.footer.pocket) }}</span>
                 </div>
             </Link>
         </div>
@@ -110,17 +117,17 @@ const flagMap = {
         </div>
 
         <!-- Center Logo - Desktop Only -->
-        <div class="navigation-item hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center gap-2">
-            <Link href="/" class="inline-flex">
-                <img src="/images/logo.svg" alt="SafePocket" class="h-8" />
-                <div class="text-white font-bold text-xl logo-name">
-                    {{ lang.landing.footer.safe }}<span class="text-[#22D15E]">{{ lang.landing.footer.pocket }}</span>
+        <div class="navigation-item hidden lg:flex items-center gap-2">
+            <Link href="/" class="inline-flex items-center gap-2">
+                <img src="/images/logo.svg" alt="SafePocket" class="h-10" />
+                <div class="text-white font-bold text-lg logo-name">
+                    {{ capitalize(lang.landing.footer.safe) }}<span class="text-[#22D15E]">{{ capitalize(lang.landing.footer.pocket) }}</span>
                 </div>
             </Link>
         </div>
 
         <!-- Right Side Links -->
-        <div class="hidden lg:flex items-center gap-4">
+        <div class="hidden lg:flex items-center gap-6">
             <a @click.prevent="emit('jumpToSection', 4)" href="#faq" class="navigation-item text-white hover:text-ex-success transition-colors">
                 <div class="flex items-center gap-2">
                     <div class="w-6 h-6 flex items-center justify-center">
@@ -137,25 +144,42 @@ const flagMap = {
                     <span>{{ lang.landing.navigation.contactUs }}</span>
                 </div>
             </a>
-            <template v-if="!props.user">
-                <Link :href="route('login', { tab: 'register' })"
-                      class="navigation-item text-white hover:text-ex-success transition-colors">
-                    <div class="flex items-center gap-2">
-                        <div class="w-6 h-6 flex items-center justify-center">
-                            <Icon name="user-add-2" size="xl"/>
-                        </div>
-                        <span>{{ lang.landing.navigation.signUp }}</span>
+            <div v-if="!props.user" class="border border-[#22D15E80] rounded-xl p-1 flex items-center gap-2">
+                <!-- SIGN UP -->
+                <Link
+                    :href="route('login', { tab: 'register' })"
+                    @click="active = 'signup'"
+                    :class="[
+                        'navigation-item px-3 flex items-center gap-2 rounded-xl transition-colors',
+                        active === 'signup'
+                            ? 'bg-ex-success text-white py-2'
+                            : 'text-ex-success hover:text-white'
+                    ]"
+                >
+                    <div class="w-6 h-6 flex items-center justify-center">
+                        <Icon name="user-add-2" size="xl"/>
                     </div>
+                    <span>{{ lang.landing.navigation.signUp }}</span>
                 </Link>
 
-                <Link :href="route('login')"
-                      class="bg-ex-success flex items-center gap-2 text-white px-6 py-2 rounded-xl hover:text-ex-gray2 transition-colors">
-                    <div class="w-6 h-6 flex items-center justify-center mt-1">
+                <!-- SIGN IN -->
+                <Link
+                    :href="route('login')"
+                    @click="active = 'signin'"
+                    :class="[
+                        'px-4 py-2 flex items-center gap-2 rounded-xl transition-colors',
+                        active === 'signin'
+                            ? 'bg-ex-success text-white'
+                            : 'text-ex-success hover:text-ex-gray2'
+                    ]"
+                >
+                    <div class="w-6 h-6 flex items-center justify-center">
                         <Icon name="Login-3" size="xl"/>
                     </div>
                     <span>{{ lang.landing.navigation.signIn }}</span>
                 </Link>
-            </template>
+            </div>
+
             <template v-else>
                 <Link :href="route('dashboard')"
                       class="bg-green-600 flex items-center gap-2 text-white px-3 py-2 rounded-xl hover:text-ex-gray2 transition-colors"
