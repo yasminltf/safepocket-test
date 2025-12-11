@@ -66,7 +66,7 @@ const exitAnimations = () => {
     exitTimeline.to('.left-hand', {x: '-100%', duration: 1}, '<');
     exitTimeline.to('.right-hand', {x: '100%', duration: 1}, '<');
     exitTimeline.fromTo('#transaction-path', {opacity: 1}, {opacity: 0, duration: 2}, '<');
-    exitTimeline.fromTo('#transaction-path', {zIndex: 10000000}, {zIndex: 0}, '>');
+    exitTimeline.fromTo('#transaction-path', {zIndex: 9}, {zIndex: 0}, '>');
 
     return exitTimeline;
 };
@@ -76,17 +76,17 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
 </script>
 
 <template>
-    <section style="top: 0 !important;left: 0 !important;right: 0 !important;bottom: 0 !important; z-index: 10000000 !important;"
+    <section style="top: 0 !important;left: 0 !important;right: 0 !important;bottom: 0 !important;"
              id="transaction-path"
              v-if="!isMobile"
-             class="min-h-screen top-0 left-0 right-0 bottom-0 fixed w-full bg-[#E1FFF5] py-12 md:pb-20 md:pt-[60px] animate-on-scroll overflow-hidden">
+             class="min-h-screen z-[9] top-0 left-0 right-0 bottom-0 fixed w-full bg-[#E1FFF5] py-12 md:pb-20 md:pt-[60px] animate-on-scroll overflow-hidden">
 
         <div style="transform-origin: bottom" class="container h-full mx-auto px-4 relative content-holder-rotate-animate">
             <!-- Gradient Background -->
             <div class="absolute inset-0 rounded-[48px]"></div>
 
             <!-- Content -->
-            <div class="relative content-rotate-animate content-to-scale-down" style="z-index: 99999999;">
+            <div class="relative z-10 content-rotate-animate content-to-scale-down">
                 <div class="max-w-3xl mx-auto text-center mb-[2vw] pt-[2vw]">
                     <h2 class="text-[clamp(28px,3vw,48px)] font-bold text-[#1E1E1E] leading-[52px] mb-4">
                         {{ settings.section_title[currentLang] ?? '' }}
@@ -107,7 +107,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 <div class="grid md:grid-cols-1 lg:grid-cols-5 gap-6 md:gap-0 max-w-[1250px] mx-auto px-4 mt-4 relative" style="z-index: 99999999; transform: translateZ(0);">
                     <template v-for="(step, index) in settings.boxes" :key="step.id">
                         <!-- Step Card -->
-                        <div class="relative" style="z-index: 99999999;">
+                        <div class="relative">
                             <div
                                 class="p-[2.5px] rounded-[36px]"
                                 :class="index % 2 === 0
@@ -163,10 +163,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     {{ settings.section_description[currentLang] ?? '' }}
                 </span>
             </div>
-            <div class="mt-[35px] flex flex-col w-full gap-[18px] relative z-10">
+            <div class="mt-[35px] flex flex-col w-full gap-[18px]">
                 <template v-for="(step, index) in settings.boxes" :key="step.id">
                     <!-- Step Card -->
-                    <div :class="`relative z-10`">
+                    <div :class="`relative ${index === settings.boxes.length - 1 ? 'z-[1]' : ''}`">
                         <div class="h-[380px] px-[30px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[50px] flex flex-col items-center justify-center text-center border-2 border-[#00FFB73D]/30">
                             <div class="w-24 h-24 flex items-center justify-center mx-auto mb-4">
                                 <img :src="step.icon" :alt="step.title" class="w-32 h-32" />
