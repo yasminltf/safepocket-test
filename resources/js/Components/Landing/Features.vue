@@ -199,18 +199,18 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
              class="min-h-screen z-[7] top-0 left-0 right-0 bottom-0 fixed w-full bg-[#E1FFF5] py-16 md:py-32 animate-on-scroll overflow-hidden">
         <div class="container mx-auto px-4 relative">
             <!-- Three Connected Boxes -->
-            <div class="relative flex justify-end gap-[clamp(12px,1.5vw,28px)] z-10">
-                <div class="connector-line-wrapper absolute -z-[1] left-[251px] right-0">
+            <div class="relative flex justify-between gap-[clamp(12px,3.5vw,48px)] z-10">
+                <div class="connector-line-wrapper absolute -z-[1] left-[151px] right-0">
                     <svg width="838" height="926" viewBox="0 0 838 926" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M1.86206 925.37V102.312C1.86206 47.0831 46.6336 2.31152 101.862 2.31152H408.801C464.03 2.31152 508.801 47.083 508.801 102.312V300.267C508.801 355.496 553.573 400.267 608.801 400.267H837.404" stroke="#1DE8B5" stroke-width="3" stroke-dasharray="8 8"/>
                     </svg>
                 </div>
 
-                <div class="flex gap-[clamp(10px,3vw,70px)]">
+                <div class="flex gap-[clamp(10px,5vw,70px)]">
                     <!-- Chat Box -->
                     <div class="chat-box-wrapper flex w-[clamp(180px,23vw,390px)] md:col-span-4 md:mt-16">
                         <div
-                            class="bg-gradient-to-b mt-auto from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-[clamp(12px,1.3vw,24px)] text-center border-2 border-[#00FFB73D]/30 relative">
+                            class="bg-gradient-to-b mt-auto from-[#26FFC3]/40 to-white/0 backdrop-blur-md rounded-[32px] p-[clamp(12px,1.3vw,24px)] text-center border-2 border-[#D8ECE7]/80 relative">
                             <div class="chat-1 flex items-center gap-4 mb-2">
                                 <img src="https://i.pravatar.cc/150?img=1" alt="User"
                                      class="w-8 h-8 rounded-full" />
@@ -232,16 +232,16 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 <span class="text-sm ml-auto">16:50</span>
                             </div>
                             <h3 class="text-[clamp(32px,3vw,60px)] font-bold text-[#1E1E1E] mt-[clamp(10px,1vw,32px)] mb-4">{{ settings.chat_card.title[currentLang] ?? '' }}</h3>
-                           <p :class="`text-[#1E1E1E]/70 ${currentLang === 'ru' ? 'text-[clamp(12px,1vw,16px)]' : 'text-[clamp(12px,1.1vw,16px)]'}`">
+                           <p :class="`text-[#1E1E1E]/60 ${currentLang === 'ru' ? 'text-[clamp(12px,1vw,16px)]' : 'text-[clamp(12px,1.1vw,16px)]'}`">
                                 {{ settings.chat_card.description[currentLang] ?? '' }}
                             </p>
                         </div>
                     </div>
 
                     <!-- Wallet Box -->
-                    <div class="wallet-box-wrapper w-[clamp(180px,23vw,390px)] flex flex-col items-center justify-start md:col-span-4">
+                    <div class="wallet-box-wrapper w-[clamp(180px,23vw,390px)] flex flex-col items-center justify-center md:col-span-4">
                         <div
-                            class="bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] p-[clamp(12px,1.3vw,24px)] text-center border-2 border-[#00FFB73D]/30 relative">
+                            class="bg-gradient-to-t from-[#26FFC3]/40 to-white/0 backdrop-blur-md rounded-[32px] p-[clamp(12px,1.3vw,24px)] text-center border-2 border-[#D8ECE7]/80 relative">
                             <div
                                 class="wallet-animation bg-white transform rotate-2 rounded-2xl p-[clamp(12px,1.5vw,20px)] flex flex-col items-center justify-center mb-2">
                                 <div class="text-[clamp(24px,2.2vw,48px)] font-bold text-[#1E1E1E] mb-4">{{ settings.wallet_card.fund_value }}</div>
@@ -261,7 +261,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 </div>
                             </div>
                             <h3 class="text-[clamp(32px,3vw,60px)] font-bold text-[#1E1E1E] mb-4">{{ settings.wallet_card.title[currentLang] ?? '' }}</h3>
-                            <p :class="`text-[#1E1E1E]/70 ${currentLang === 'ru' ? 'text-[clamp(12px,1vw,16px)]' : 'text-[clamp(12px,1.1vw,16px)]'}`">
+                            <p :class="`text-[#1E1E1E]/60 ${currentLang === 'ru' ? 'text-[clamp(12px,1vw,16px)]' : 'text-[clamp(12px,1.1vw,16px)]'}`">
                                 {{ settings.wallet_card.description[currentLang] ?? '' }}
                             </p>
                         </div>
@@ -269,16 +269,16 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 </div>
 
                 <!-- Features Box -->
-                <div class="features-box-wrapper w-[40%] shrink relative md:col-span-4">
+                <div class="features-box-wrapper w-[37%] shrink relative md:col-span-4">
                     <div
-                        class="bg-gradient-to-b from-[#51FFE2] to-[#C5FFEF]/10 backdrop-blur-md rounded-full aspect-square p-12 relative flex flex-col items-center justify-start">
+                        class="bg-gradient-to-b from-[#26FFC3]/40 to-white/0 backdrop-blur-md border-2 border-[#D8ECE7]/80 rounded-full aspect-square p-12 relative flex flex-col items-center justify-start">
                         <!-- Features Icon -->
-                        <div class="w-1/2 h-auto mb-2">
+                        <div class="w-1/2 h-auto mb-[-10px]">
                             <img :src="settings.main_card.icon" alt="Features Icon"
                                  class="w-full h-full object-contain" />
                         </div>
                         <span class="text-[60px] font-bold text-[#1E1E1E]">{{ settings.main_card.title[currentLang] ?? '' }}</span>
-                        <p class="text-[#1E1E1E]/70 text-center text-[14px] font-medium">
+                        <p class="text-[#1E1E1E]/60 text-center text-[14px] font-medium">
                             {{ settings.main_card.description[currentLang] ?? '' }}
                         </p>
                     </div>
@@ -287,8 +287,8 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
         </div>
         <!-- Right Hand -->
         <div class="relative">
-            <img src="/images/landing/right-hand.svg" alt="Right Hand" style="bottom: calc(-23vw - -11vw)"
-                 class="features-right-hand absolute right-hand-animate-right transform translate-x-[100%] w-[31vw] -right-[85px] -z-[1]"
+            <img src="/images/landing/right-hand.svg" alt="Right Hand" style="bottom: calc(-23vw - -15vw)"
+                 class="features-right-hand absolute right-hand-animate-right transform translate-x-[100%] w-[31vw] -right-[35px] -z-[1]"
             />
         </div>
     </section>
@@ -339,7 +339,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     <span class="text-sm ml-auto">16:50</span>
                 </div>
                 <h3 class="text-5xl font-bold text-[#1E1E1E] mt-8 mb-4">{{ settings.chat_card.title[currentLang] ?? '' }}</h3>
-               <p class="text-[#1E1E1E]/70">
+               <p class="text-[#1E1E1E]/60">
                    {{ settings.chat_card.description[currentLang] ?? '' }}
                </p>
             </div>
@@ -364,7 +364,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     </div>
                 </div>
                 <h3 class="text-5xl font-bold text-[#1E1E1E] mb-4">{{ settings.wallet_card.title[currentLang] ?? '' }}</h3>
-                <p class="text-[#1E1E1E]/70">
+                <p class="text-[#1E1E1E]/60">
                     {{ settings.wallet_card.description[currentLang] ?? '' }}
                 </p>
             </div>

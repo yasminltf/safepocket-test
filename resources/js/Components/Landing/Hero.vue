@@ -247,7 +247,7 @@ const checkFields = (e) => {
              id="hero"
              class="min-h-screen z-10 top-0 left-0 right-0 bottom-0 fixed w-full overflow-hidden">
         <!-- Background with rounded corners -->
-        <div class="absolute inset-0 transition-all duration-1000 hero-section-bg-wrapper bg-[#A4F6E1]">
+        <div class="absolute inset-0 transition-all duration-1000 hero-section-bg-wrapper bg-[#E7FFF9]">
             <div class="absolute inset-0 bg-gradient-to-b from-[#145442] to-[#0B2526] m-5 rounded-[50px] lg:rounded-[20px] hero-section-bg"></div>
         </div>
 
@@ -260,8 +260,8 @@ const checkFields = (e) => {
                 <!-- Transaction Box -->
                 <div class="relative animate-fade-entrance flex items-center justify-center">
                     <!-- Transaction Form -->
-                    <div class="max-[400px]:gap-[10px] max-[400px]:py-0 max-[400px]:px-[14px] flex flex-col w-max min-[800px]:flex-row min-[800px]::items-center gap-5 min-[800px]::gap-3.5 px-[clamp(12px,1vw,20px)] py-[clamp(10px,1vw,16px)] bg-black/10 backdrop-blur-sm p-3 rounded-[32px]">
-                        <div class="relative w-full md:w-auto flex items-center gap-3.5 md:flex-shrink-0">
+                    <div class="max-[400px]:gap-[10px] max-[400px]:py-0 max-[400px]:px-[14px] flex flex-col w-max min-[800px]:flex-row min-[800px]::items-center gap-5 min-[800px]::gap-3.5 px-[clamp(12px,20px,25px)] py-[clamp(10px,1vw,16px)] bg-black/10 backdrop-blur-sm p-3 rounded-[32px]">
+                        <div class="relative w-full md:w-auto flex items-center gap-3.5 md:flex-shrink-0 md:px-4">
                             <span class="max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)] font-medium text-white">{{ lang.landing.hero.im }}</span>
                             <div class="flex cursor-pointer items-center justify-between gap-[2px] relative">
                                 <span @click.stop="toggleRoleSelector" class="w-max bg-none appearance-none bg-transparent max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)] text-white p-0 font-bold border-none">
@@ -290,19 +290,26 @@ const checkFields = (e) => {
                             </div>
                             <input type="text" :placeholder="lang.landing.hero.goodsPlaceholder" v-model="goodsName" required
                                    :class="[
-                                    'w-[clamp(153px,14vw,235px)] grow md:flex-1 bg-transparent text-white border-t-0 border-r-0 border-l-0 pl-2.5 pb-2.5 border-b border-solid placeholder-white/60 max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)] font-bold',
-                                    goodsNameError ? 'animate-shake border-b-2' : 'border-white/10'
+                                    'w-[clamp(153px,12vw,183px)] flex-grow bg-transparent text-white px-3 pb-2.5 placeholder-white/20 max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)]',
+                                'border-0 border-b border-white/10',
+                                'focus:outline-none focus:ring-0 focus:border focus:border-white/20 focus:rounded-md'
                                   ]"
                             />
                         </div>
 
                         <div class="relative w-full md:w-auto md:flex-shrink-0 flex items-center gap-3.5">
                             <span class="text-white font-bold max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)]">{{ lang.landing.hero.pricePlaceholder }}</span>
-                            <input type="number" placeholder="800" v-model="goodsPrice" required
-                                   :class="[
-                                    'w-[clamp(153px,12vw,183px)] flex-grow border-b border-t-0 border-r-0 border-l-0 border-solid bg-transparent text-white pl-2.5 pb-2.5 placeholder-white/60 font-bold max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)]',
-                                    goodsPriceError ? 'animate-shake border-b-2' : 'border-white/10'
-                                  ]"
+                            <input
+                            type="number"
+                            placeholder="800"
+                            v-model="goodsPrice"
+                            required
+                            :class="[
+                                'w-[clamp(153px,12vw,183px)] flex-grow bg-transparent text-white px-3 pb-2.5 placeholder-white/20 max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)]',
+                                'border-0 border-b border-white/10',
+                                'focus:outline-none focus:ring-0 focus:border focus:border-white/20 focus:rounded-md',
+                                goodsPriceError ? 'animate-shake border-red-500' : ''
+                            ]"
                             />
                         </div>
 
@@ -465,9 +472,18 @@ const checkFields = (e) => {
                             </div>
                             <button
                                 @click="checkFields"
-                                class="max-[400px]:text-[14px] w-full bg-gradient-to-r from-[#42FF8A] to-[#00E7B1] hover:opacity-90 transition-opacity rounded-[20px] px-[clamp(12px,1.5vw,20px)] py-[clamp(10px,2vh,16px)] text-white font-semibold flex items-center justify-center gap-2">
-                                <Icon name="add-circle" class="text-xl" />
-                                <span class="text-[clamp(14px,1.4vw,22px)]">{{ lang.landing.hero.createTransaction }}</span>
+                                class="max-[400px]:text-[14px] w-full bg-gradient-to-r from-[#42FF8A] to-[#00E7B1] hover:opacity-90 transition-opacity rounded-[20px] px-[clamp(12px,1.5vw,20px)] py-[clamp(10px,14px,18px)] text-[#103E35] text-lg font-bold flex items-center justify-center gap-2">
+                                <svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <mask id="mask0_1933_4314" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="25" height="25">
+                                    <path d="M12.0979 8.58459V15.6173" stroke="#717375" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M15.6185 12.0998H8.57861" stroke="#717375" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M2.77295 12.1C2.77295 5.10522 5.10522 2.77295 12.1 2.77295C19.0948 2.77295 21.4271 5.10522 21.4271 12.1C21.4271 19.0948 19.0948 21.4271 12.1 21.4271C5.10522 21.4271 2.77295 19.0948 2.77295 12.1Z" stroke="#717375" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </mask>
+                                    <g mask="url(#mask0_1933_4314)">
+                                    <rect width="24.2" height="24.2" fill="#103E35"/>
+                                    </g>
+                                </svg>
+                                <span class="text-[clamp(14px,1.4vw,22px)] ">{{ lang.landing.hero.createTransaction }}</span>
                             </button>
                         </div>
                     </div>
@@ -505,9 +521,9 @@ const checkFields = (e) => {
                                                 <img :src="slide.icon" :alt="slide.title['en']"
                                                      class="w-16 h-16 md:w-24 md:h-24 mx-auto mb-4 md:mb-6" />
                                                 <h3
-                                                    class="max-[400px]:text-[18px] text-[clamp(18px,2vw,30px)] font-extrabold text-[#22D15E] mb-2 md:mb-3">
+                                                    class="max-[400px]:text-[18px] text-[clamp(18px,2vw,28px)] font-bold text-white mb-2 md:mb-3">
                                                     {{ slide.title[currentLang] ?? '' }}</h3>
-                                                <p class="max-[400px]:text-[14px] text-white/80 text-[clamp(14px,1vw,18px)] font-bold">{{ slide.description[currentLang] ?? '' }}</p>
+                                                <p class="max-[400px]:text-[14px] text-white/60 text-[clamp(14px,18px,20px)]">{{ slide.description[currentLang] ?? '' }}</p>
                                             </div>
                                         </div>
                                     </div>

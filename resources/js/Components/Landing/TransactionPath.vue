@@ -79,11 +79,11 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
     <section style="top: 0 !important;left: 0 !important;right: 0 !important;bottom: 0 !important;"
              id="transaction-path"
              v-if="!isMobile"
-             class="min-h-screen z-[9] top-0 left-0 right-0 bottom-0 fixed w-full bg-[#E1FFF5] py-12 md:pb-20 md:pt-[120px] animate-on-scroll overflow-hidden">
+             class="min-h-screen z-[9] top-0 left-0 right-0 bottom-0 fixed w-full bg-[#E1FFF5] py-12 md:pb-20 md:pt-[60px] animate-on-scroll overflow-hidden">
 
         <div style="transform-origin: bottom" class="container h-full mx-auto px-4 relative content-holder-rotate-animate">
             <!-- Gradient Background -->
-            <div class="absolute inset-0 bg-gradient-to-b from-[#96FFE1D9]/85 to-white/21 rounded-[48px]"></div>
+            <div class="absolute inset-0 rounded-[48px]"></div>
 
             <!-- Content -->
             <div class="relative z-10 content-rotate-animate content-to-scale-down">
@@ -94,33 +94,34 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     <p class="text-[clamp(14px,1.3vw,18px)] text-[#1E1E1E]/80">
                         {{ settings.section_description[currentLang] ?? '' }}
                     </p>
+                    
                 </div>
 
-                <div class="grid md:grid-cols-1 lg:grid-cols-5 gap-6 md:gap-2 max-w-[1400px] mx-auto px-4">
+                <div class="grid md:grid-cols-1 lg:grid-cols-5 gap-6 md:gap-0 max-w-[1250px] mx-auto px-4 mt-4 relative" style="z-index: 99999999; transform: translateZ(0);">
                     <template v-for="(step, index) in settings.boxes" :key="step.id">
                         <!-- Step Card -->
                         <div class="relative">
-                            <div class="max-h-[280px] min-h-[235px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[32px] pb-2.5 px-[clamp(12px,1.5vw,24px)] text-center border-2 border-[#00FFB73D]/30">
-                                <div class="w-24 h-24 flex items-center justify-center mx-auto">
-                                    <img :src="step.icon" :alt="step.title[currentLang]" class="w-[clamp(46px,7vw,100%)]" />
+                            <div
+                                class="p-[2.5px] rounded-[36px]"
+                                :class="index % 2 === 0
+                                    ? 'bg-gradient-to-t from-[#DCEAE7] to-transparent'
+                                    : 'bg-gradient-to-b from-[#DCEAE7] to-transparent'
+                                "
+                            >
+                                <!-- Inner Card -->
+                                <div class="max-h-[355px] min-h-[325px] bg-[#F4FFFC] backdrop-blur-md rounded-[34px] pb-2.5 px-[clamp(12px,24px,34px)] text-center flex flex-col justify-center items-center">
+                                    <div class="w-24 h-24 flex items-center justify-center mx-auto">
+                                        <img :src="step.icon" :alt="step.title[currentLang]" class="w-[clamp(46px,7vw,100%)]" />
+                                    </div>
+                                    <h3 class="text-[clamp(14px,1.3vw,18px)] h-[51px] font-bold text-[#1E1E1E] mb-2 line-clamp-2">
+                                        {{ step.title[currentLang] ?? '' }}
+                                    </h3>
+                                    <p class="text-[#1E1E1E]/70 text-sm line-clamp-3">
+                                        {{ step.description[currentLang] ?? '' }}
+                                    </p>
                                 </div>
-                                <h3 class="text-[clamp(14px,1.3vw,18px)] h-[51px] font-bold text-[#1E1E1E] mb-2 line-clamp-2">{{ step.title[currentLang] ?? '' }}</h3>
-                                <p class="text-[#1E1E1E]/70 text-sm line-clamp-3">{{ step.description[currentLang] ?? '' }}</p>
                             </div>
 
-                            <!-- Arrow (except for last item) -->
-                            <div v-if="index < settings.boxes.length - 1" class="hidden md:block absolute top-1/2 -right-5 transform -translate-y-1/2 z-10">
-                                <div class="w-8 h-8 -rotate-90 rounded-full bg-[#22D15E] flex items-center justify-center">
-                                    <svg width="30" height="29" viewBox="0 0 30 29" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <mask id="mask0_2035_65671" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="30" height="29">
-                                            <path d="M13.6865 19.7642C13.4543 19.6191 13.2392 19.4485 13.045 19.2555C11.0793 17.2338 9.45929 14.9028 8.24964 12.3556C7.99408 11.9335 7.86513 11.447 7.8781 10.9537C7.89108 10.4605 8.04544 9.98132 8.32283 9.57326C8.59721 9.28116 8.92723 9.04688 9.29347 8.88418C9.65972 8.72149 10.0548 8.63366 10.4555 8.62588C11.9577 8.41397 13.474 8.31836 14.991 8.33988C16.4601 8.33037 17.9284 8.41395 19.387 8.59013C19.9235 8.68572 20.4521 8.82119 20.9684 8.9954C21.3205 9.17744 21.6165 9.45184 21.8247 9.78921C22.0329 10.1266 22.1454 10.5142 22.1501 10.9106C22.1462 11.0898 21.8607 12.5224 21.6631 12.5227C20.4558 15.0111 18.8605 17.2918 16.9371 19.2794C16.5382 19.7287 15.9941 20.0235 15.3998 20.1122C14.8056 20.2008 14.1991 20.0776 13.6865 19.7642Z" fill="#717375"/>
-                                        </mask>
-                                        <g mask="url(#mask0_2035_65671)">
-                                            <rect width="28.6" height="28.6" transform="translate(29.3) rotate(90)" fill="white"/>
-                                        </g>
-                                    </svg>
-                                </div>
-                            </div>
                             <!-- Mobile Arrow -->
                             <div v-if="index < settings.boxes.length - 1" class="md:hidden flex justify-center mt-4">
                                 <div class="w-8 h-8 rounded-full bg-[#22D15E] flex items-center justify-center">
@@ -140,12 +141,12 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
 
                 <!-- Get Started Button -->
                 <div class="flex justify-center mt-[2vw]">
-                    <Link :href="route('login', { tab: 'register' })"
-                          class="bg-[#22D15E] hover:bg-[#1bb850] text-white px-[clamp(12px,2vw,32px)] py-[clamp(10px,1.2vw,16px)] rounded-2xl font-bold text-lg transition-colors flex items-center gap-2">
-                        {{ lang.landing.transactionPath.getStarted }}
-                        <Icon name="arrow-right" size="xl" />
-                    </Link>
-                </div>
+                        <Link :href="route('login', { tab: 'register' })"
+                            class="bg-[#22D15E] hover:bg-[#1bb850] text-white px-[clamp(12px,2vw,32px)] py-[clamp(10px,1.2vw,16px)] rounded-2xl font-bold text-lg transition-colors flex items-center gap-2">
+                            {{ lang.landing.transactionPath.getStarted }}
+                            <Icon name="arrow-right" size="xl" />
+                        </Link>
+                    </div>
             </div>
         </div>
     </section>
