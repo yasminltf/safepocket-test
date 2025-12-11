@@ -77,7 +77,7 @@ const active = ref('signin')
         </div>
     </div>
 
-    <nav class="navigation fixed top-0 left-0 right-0 z-50 pt-[42px] pb-[17px] max-lg:container mx-auto lg:mx-[50px] px-9 lg:px-0 flex items-center justify-between">
+    <nav class="navigation fixed top-0 left-0 right-0 z-[100000000] pt-[42px] pb-[17px] max-lg:container mx-auto lg:mx-[50px] px-9 lg:px-0 flex items-center justify-between">
         <!-- Logo - Left Side on Mobile, Hidden on Desktop -->
         <div class="navigation-item flex lg:hidden items-center gap-2">
             <Link href="/" class="inline-flex">

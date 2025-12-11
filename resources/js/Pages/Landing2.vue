@@ -486,7 +486,7 @@ onMounted(async () => {
             y: '-48vh',
             rotate: -35,
             repeat: -1,
-            delay: 3,
+            delay: 2,
             ease: 'none',
             immediateRender: false,
             duration: 2,
@@ -498,15 +498,15 @@ onMounted(async () => {
     shakeHandRight = gsap.to(
         '.right-hand',
         {
-            x: 50,
-            y: '1vh',
-            rotate: 10,
+            x: 30,
+            y: 50,
+            rotate: 8,
             repeat: -1,
             paused: true,
-            delay: 7,
+            delay: 3,
             ease: 'none',
             immediateRender: false,
-            duration: 5,
+            duration: 3,
             yoyo: true
         }
     );
@@ -535,7 +535,7 @@ onUnmounted(() => {
 
         <!-- Left Hand -->
         <img src="/images/landing/left-hand.svg" alt="Left Hand"
-             class="left-hand z-[99999999] block fixed min-w-[175px] w-[31%] max-[550px]:bottom-[28px] left-[20px] -bottom-[120px]"
+             class="left-hand z-[99999999] block fixed min-w-[175px] w-[31%] max-[550px]:bottom-[28px] left-[20px] bottom-[20px]"
         />
 
         <!-- Right Hand -->

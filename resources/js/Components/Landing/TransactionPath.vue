@@ -31,6 +31,10 @@ const enterAnimations = () => {
 
     enterTimeline = gsap.timeline({defaults: {immediateRender: false, ease: 'none'}});
 
+    enterTimeline.set('.left-hand', {bottom: '-80px'}, 0);
+    enterTimeline.set('.right-hand', {right: '-60px'}, 0);
+
+
     enterTimeline.fromTo('.content-holder-rotate-animate', {opacity: 0}, {opacity: 1, duration: 3});
     enterTimeline.fromTo(
             '.content-rotate-animate',
@@ -63,6 +67,12 @@ const exitAnimations = () => {
         {opacity: 0, width: '30%', duration: 2},
         '<'
     );
+    // Reset left hand bottom position when exiting TransactionPath (restore to original)
+    exitTimeline.set('.left-hand', {bottom: '20px'}, '<');
+    // Reset right hand position to original (restore to 0px)
+    exitTimeline.set('.right-hand', {right: '0px'}, '<');
+    // Restore right hand z-index to original value
+    exitTimeline.set('.right-hand', {zIndex: 999999}, '<');
     exitTimeline.to('.left-hand', {x: '-100%', duration: 1}, '<');
     exitTimeline.to('.right-hand', {x: '100%', duration: 1}, '<');
     exitTimeline.fromTo('#transaction-path', {opacity: 1}, {opacity: 0, duration: 2}, '<');
@@ -95,7 +105,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         {{ settings.section_description[currentLang] ?? '' }}
                     </p>
                     <!-- Get Started Button -->
-                    <div class="flex justify-center mt-[2vw]">
+                    <div class="flex justify-center mt-[1.2vw]">
                         <Link :href="route('login', { tab: 'register' })"
                             class="bg-[#22D15E] hover:bg-[#1bb850] text-white px-[clamp(12px,2vw,32px)] py-[clamp(10px,1.2vw,16px)] rounded-2xl font-bold text-lg transition-colors flex items-center gap-2">
                             {{ lang.landing.transactionPath.getStarted }}
@@ -104,7 +114,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     </div>
                 </div>
 
-                <div class="grid md:grid-cols-1 lg:grid-cols-5 gap-6 md:gap-0 max-w-[1250px] mx-auto px-4 mt-4 relative" style="z-index: 99999999; transform: translateZ(0);">
+                <div class="grid md:grid-cols-1 lg:grid-cols-5 gap-6 md:gap-0 max-w-[1240px] mx-auto px-4 mt-4 relative" style="z-index: 99999999; transform: translateZ(0);">
                     <template v-for="(step, index) in settings.boxes" :key="step.id">
                         <!-- Step Card -->
                         <div class="relative">
@@ -116,14 +126,14 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 "
                             >
                                 <!-- Inner Card -->
-                                <div class="max-h-[355px] min-h-[325px] bg-[#F4FFFC] backdrop-blur-md rounded-[34px] pb-2.5 px-[clamp(12px,24px,34px)] text-center flex flex-col justify-center items-center">
+                                <div class="max-h-[360px] min-h-[325px] bg-[#F4FFFC] backdrop-blur-md rounded-[34px] pb-2.5 px-[clamp(12px,24px,34px)] text-center flex flex-col justify-center items-center">
                                     <div class="w-24 h-24 flex items-center justify-center mx-auto">
                                         <img :src="step.icon" :alt="step.title[currentLang]" class="w-[clamp(46px,7vw,100%)]" />
                                     </div>
                                     <h3 class="text-[clamp(14px,1.3vw,18px)] h-[51px] font-bold text-[#1E1E1E] mb-2 line-clamp-2">
                                         {{ step.title[currentLang] ?? '' }}
                                     </h3>
-                                    <p class="text-[#1E1E1E]/70 text-sm line-clamp-3">
+                                    <p class="text-[#1E1E1E]/70 text-sm line-clamp-3 px-2">
                                         {{ step.description[currentLang] ?? '' }}
                                     </p>
                                 </div>

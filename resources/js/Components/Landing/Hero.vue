@@ -35,6 +35,9 @@ const enterAnimations = () => {
 
     enterTimeline = gsap.timeline({defaults: {immediateRender: false, ease: 'none'}});
 
+    // Reset left hand bottom position to original (in case it was changed by TransactionPath)
+    enterTimeline.set('.left-hand', {bottom: '20px'}, 0);
+
     enterTimeline.fromTo(
         '.animate-fade-entrance',
         {opacity: 0},
