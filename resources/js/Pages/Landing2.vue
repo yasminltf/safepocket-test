@@ -535,12 +535,12 @@ onUnmounted(() => {
 
         <!-- Left Hand -->
         <img src="/images/landing/left-hand.svg" alt="Left Hand"
-             class="left-hand z-[99999999] block fixed min-w-[175px] w-[31%] max-[550px]:bottom-[28px] left-[20px] -bottom-[10px]"
+             class="left-hand z-[99999999] block fixed min-w-[175px] w-[31%] max-[550px]:bottom-[28px] left-[20px] -bottom-[120px]"
         />
 
         <!-- Right Hand -->
         <img src="/images/landing/right-hand.svg" alt="Right Hand"
-             class="z-[999999] right-hand block fixed min-w-[175px] w-[31%] max-[550px]:bottom-[28px] right-[0px] bottom-[20px]"
+             class="z-[999999] right-hand block fixed min-w-[175px] w-[31%] max-[550px]:bottom-[28px] right-[0px] bottom-[10px]"
         />
 
         <div class="section-container">
