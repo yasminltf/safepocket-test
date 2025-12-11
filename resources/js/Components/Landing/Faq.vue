@@ -176,9 +176,9 @@ watch(currentLang, async (newFile, oldFile) => {
                 <!-- Left Side - Low Transaction Fees -->
                 <div class="md:col-span-5">
                     <div
-                        class="left-side-animate bg-gradient-to-b from-[#51FFE2]/80 to-[#C5FFEF]/0 backdrop-blur-md rounded-[48px] p-3 h-full">
+                        class="left-side-animate shadow-sm bg-gradient-to-b from-[#96FFE1]/80 to-[#C5FFEF]/0 backdrop-blur-md rounded-[48px] p-3 h-full">
                         <!-- Image Container -->
-                        <div class="rounded-[32px] w-full h-1/2 overflow-hidden mb-8 aspect-[4/3]">
+                        <div class="rounded-[32px] w-full h-1/2 overflow-hidden mb-2 aspect-[4/3]">
                             <img v-if="isImage(settings.main_card.file[currentLang] ?? settings.main_card.file['en'] )" :src="settings.main_card.file[currentLang] ?? settings.main_card.file['en'] " alt="Low Transaction Fees"
                                  class="w-full h-full object-cover" />
                             <video
