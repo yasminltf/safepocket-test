@@ -198,7 +198,7 @@ watch(currentLang, async (newFile, oldFile) => {
                             <h2 class="faq-title-animate text-3xl font-bold text-[#1E1E1E] mb-4">
                                 {{ settings.main_card.title[currentLang] ?? '' }}
                             </h2>
-                            <p class="faq-desc-animate text-[#1E1E1E]/70 text-xs font-semibold">
+                            <p class="faq-desc-animate text-[#1E1E1E]/70 text-xs font-semibold px-4">
                                 {{ settings.main_card.description[currentLang] ?? '' }}
                             </p>
                         </div>
@@ -297,7 +297,7 @@ watch(currentLang, async (newFile, oldFile) => {
                     </div>
                     
                 </div>
-                <img alt="bottom-hand" src="/images/landing/bottom-hand.png" class="bottom-hand-animate absolute z-[1] -bottom-[30px] -left-[70px]">
+                <img alt="bottom-hand" src="/images/landing/bottom-hand.png" class="bottom-hand-animate absolute z-[1] -bottom-[40px] -left-[130px]">
             </div>
         </div>
     </section>
