@@ -144,7 +144,7 @@ const active = ref('signin')
                     <span>{{ lang.landing.navigation.contactUs }}</span>
                 </div>
             </a>
-            <div v-if="!props.user" class="border border-[#22D15E80] rounded-xl p-1 flex items-center gap-2">
+            <div v-if="!props.user" class="border-2 border-[#22D15E80] rounded-xl p-1 flex items-center gap-2">
                 <!-- SIGN UP -->
                 <Link
                     :href="route('login', { tab: 'register' })"
