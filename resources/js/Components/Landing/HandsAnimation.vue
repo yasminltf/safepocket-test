@@ -1,0 +1,26 @@
+<script setup>
+    // This component just renders the hands. 
+    // The movement is controlled by the Parent (Landing.vue) timeline.
+    </script>
+    
+    <template>
+        <div class="hands-layer pointer-events-none fixed inset-0 z-[50] overflow-hidden">
+            <img 
+                src="/images/landing/left-hand.png" 
+                alt="Left Hand"
+                class="left-hand absolute w-[30%] min-w-[200px] top-[40%] -left-[50%]" 
+                style="transform: translateY(-50%) rotate(-30deg);"
+            />
+    
+            <img 
+                src="/images/landing/right-hand.png" 
+                alt="Right Hand"
+                class="right-hand absolute w-[30%] min-w-[200px] top-[40%] -right-[50%]" 
+                style="transform: translateY(-50%) rotate(30deg);"
+            />
+        </div>
+    </template>
+    
+    <style scoped>
+    /* No internal styles needed, GSAP handles movement */
+    </style>

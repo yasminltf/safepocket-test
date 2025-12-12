@@ -130,7 +130,6 @@ const sections = ref([
 
 const currentIndex = ref(0);
 const isAnimating = ref(false);
-const totalSections = sections.value.length;
 
 const jumpToSection = (targetIndex) => {
 
@@ -212,11 +211,6 @@ const jumpToSection = (targetIndex) => {
 
                     currentIndex.value = targetIndex;
                     isAnimating.value = false;
-                    // Sync scroll position with section
-                    window.scrollTo({
-                        top: targetIndex * window.innerHeight,
-                        behavior: 'smooth'
-                    });
 
                     gsap.set(toSectionObject.element, { zIndex: toSectionObject?.zIndex });
                 },
@@ -253,25 +247,7 @@ let shakeHandLeft;
 let shakeHandRight;
 
 let lastScrollY = window.scrollY;
-let isScrolling = false;
-
-// Handle scroll events for scrollbar dragging
-const handleScroll = () => {
-    if (isAnimating.value || isScrolling) return;
-    
-    isScrolling = true;
-    const scrollTop = window.scrollY || document.documentElement.scrollTop;
-    const sectionHeight = window.innerHeight;
-    const targetSection = Math.round(scrollTop / sectionHeight);
-    
-    if (targetSection !== currentIndex.value && targetSection >= 0 && targetSection < totalSections) {
-        showSection(targetSection);
-    }
-    
-    setTimeout(() => {
-        isScrolling = false;
-    }, 100);
-};
+const totalSections = sections.value.length;
 
 const showSection = (index) => {
     if (index < 0 || index >= totalSections) return;
@@ -314,11 +290,6 @@ const showSection = (index) => {
 
                         currentIndex.value = index;
                         isAnimating.value = false;
-                        // Sync scroll position with section
-                        window.scrollTo({
-                            top: index * window.innerHeight,
-                            behavior: 'smooth'
-                        });
                     },
                     onStart: () => {
                         if (currentIndex.value === 1)
@@ -351,11 +322,6 @@ const showSection = (index) => {
 
                         currentIndex.value = index;
                         isAnimating.value = false;
-                        // Sync scroll position with section
-                        window.scrollTo({
-                            top: index * window.innerHeight,
-                            behavior: 'smooth'
-                        });
                     }
                 });
 
@@ -384,8 +350,7 @@ const mobileMenuItemsClick = (section) => {
             sections.value[0].object?.exitAnimations().eventCallback('onReverseComplete', () => {
                 isHeroSectionVisible = true;
                 window.scrollTo(0, 0);
-                document.body.style.overflowY = '';
-                document.body.style.overflowX = '';
+                document.body.classList.remove('overflow-hidden');
             }).reverse();
         }
     }
@@ -402,8 +367,7 @@ const mobileMenuItemsClick = (section) => {
                 if (element)
                     element.scrollIntoView({ behavior: 'smooth' });
 
-                document.body.style.overflowY = '';
-                document.body.style.overflowX = '';
+                document.body.classList.remove('overflow-hidden');
             }).play();
         }
 
@@ -417,7 +381,23 @@ const mobileMenuItemsClick = (section) => {
     }
 };
 
-// Wheel handler removed - using scroll event instead for better scrollbar support
+let scrollTimeout;
+const handleWheel = (event) => {
+
+    if (isAnimating.value)
+        return;
+
+    clearTimeout(scrollTimeout);
+
+    scrollTimeout = setTimeout(() => {
+        const deltaY = event.deltaY;
+
+        if (deltaY > 0)
+            showSection(currentIndex.value + 1);
+        else
+            showSection(currentIndex.value - 1);
+    }, 100);
+};
 
 // Stores the initial Y position of a touch
 let touchStartY = 0;
@@ -455,8 +435,7 @@ const handleTouchMove = (event) => {
             sections.value[0].object?.exitAnimations().eventCallback('onComplete', () => {
                 isHeroSectionVisible = false;
                 window.scrollTo(0, 0);
-                document.body.style.overflowY = '';
-                document.body.style.overflowX = '';
+                document.body.classList.remove('overflow-hidden');
             }).play();
         }
     }
@@ -467,18 +446,18 @@ const handleTouchMove = (event) => {
         if (window.scrollY === 0 && deltaY < -sensitivity)
         {
             isAnimating.value = true;
-            document.body.style.overflowY = 'scroll';
-            document.body.style.overflowX = 'hidden';
+            document.body.classList.add('overflow-hidden'); // Re-lock the body
 
             // Get the animation and play it in reverse
             const heroExitAnim = sections.value[0].object?.exitAnimations();
             heroExitAnim?.eventCallback('onReverseComplete', () => {
-                isHeroSectionVisible = true; 
+                isHeroSectionVisible = true; // The hero is visible again
                 isAnimating.value = false;
             }).reverse();
         }
     }
 
+    // By resetting the start Y, we ensure this swipe only triggers the animation once.
     if (Math.abs(deltaY) > sensitivity)
         touchStartY = currentY;
 };
@@ -486,18 +465,10 @@ const handleTouchMove = (event) => {
 onMounted(async () => {
     await nextTick();
 
+    // initially show first section
     sections.value[0].object?.enterAnimations().play();
 
-    // Create scrollable content height (each section = 100vh)
-    const scrollHeight = totalSections * window.innerHeight;
-    document.documentElement.style.height = `${scrollHeight}px`;
-    document.body.style.height = `${scrollHeight}px`;
-    document.body.style.overflowY = 'scroll';
-    document.body.style.overflowX = 'hidden';
-    
-    window.scrollTo(0, currentIndex.value * window.innerHeight);
-    
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    document.body.classList.add('overflow-hidden');
 
     if (isMobile)
     {
@@ -505,6 +476,8 @@ onMounted(async () => {
         window.addEventListener('touchmove', handleTouchMove, { passive: false });
     }
 
+    else
+        window.addEventListener('wheel', handleWheel);
 
     shakeHandLeft = gsap.to(
         '.left-hand',
@@ -540,13 +513,11 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+    // Cleanup on component destroy
+    window.removeEventListener('wheel', handleWheel);
     window.removeEventListener('touchstart', handleTouchStart);
     window.removeEventListener('touchmove', handleTouchMove);
-    window.removeEventListener('scroll', handleScroll);
-    document.body.style.overflowY = '';
-    document.body.style.overflowX = '';
-    document.body.style.height = '';
-    document.documentElement.style.height = '';
+    document.body.classList.remove('overflow-hidden');
 });
 
 </script>
@@ -563,12 +534,12 @@ onUnmounted(() => {
         />
 
         <!-- Left Hand -->
-        <img src="/images/landing/left-hand.png" alt="Left Hand"
+        <img src="/images/landing/left-hand.svg" alt="Left Hand"
              class="left-hand z-[99999999] block fixed min-w-[175px] w-[31%] max-[550px]:bottom-[28px] left-[20px] bottom-[20px]"
         />
 
         <!-- Right Hand -->
-        <img src="/images/landing/right-hand.png" alt="Right Hand"
+        <img src="/images/landing/right-hand.svg" alt="Right Hand"
              class="z-[999999] right-hand block fixed min-w-[175px] w-[31%] max-[550px]:bottom-[28px] right-[0px] bottom-[10px]"
         />
 
