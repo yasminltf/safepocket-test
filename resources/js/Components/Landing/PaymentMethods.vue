@@ -257,38 +257,74 @@
                     </span>
                 </div>
                 <div class="flex flex-col gap-[35px]">
+                    <!-- Top Row - BOX 1 (Bottom to Top Gradient) -->
                     <div
-                        class="h-[324px] flex items-center justify-center flex-col bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[55px] px-11 border-2 border-[#00FFB73D]/30">
-                        <div class="w-32 h-32 mx-auto mb-6">
-                            <img :src="settings.top_card.icon" alt="Visa/Mastercard"
-                                 class="w-full h-full object-contain" />
+                        class="relative h-[324px] w-full bg-white/50 backdrop-blur-[3px] rounded-[40px] overflow-hidden">
+                        <div class="absolute inset-0 z-20 pointer-events-none rounded-[40px]"
+                            style="
+                                padding: 2.5px;
+                                background: linear-gradient(to top, #DFEEEB, transparent);
+                                -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+                                -webkit-mask-composite: xor;
+                                mask-composite: exclude;
+                            ">
                         </div>
-                        <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ settings.top_card.title[currentLang] ?? '' }}</h3>
-                        <p class="text-[#1E1E1E]/70">
-                            {{ settings.top_card.description[currentLang] ?? '' }}
-                        </p>
+                        <div class="relative z-10 text-center py-8 px-11 flex items-center justify-center flex-col h-full">
+                            <div class="w-32 h-32 mb-6 mx-auto">
+                                <img :src="settings.top_card.icon" alt="Visa/Mastercard"
+                                    class="w-full h-full object-contain" />
+                            </div>
+                            <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ settings.top_card.title[currentLang] ?? '' }}</h3>
+                            <p class="text-[#1E1E1E]/70">
+                                {{ settings.top_card.description[currentLang] ?? '' }}
+                            </p>
+                        </div>
                     </div>
+                    <!-- Top Row - BOX 2 (Bottom to Top Gradient) -->
                     <div
-                        class="h-[324px] flex items-center justify-center flex-col bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[55px] px-11 text-center border-2 border-[#00FFB73D]/30">
-                        <div class="w-32 h-32 mx-auto mb-6">
-                            <img :src="settings.middle_card.icon" alt="Payment By Invoice"
-                                 class="w-full h-full object-contain" />
+                        class="relative h-[324px] w-full bg-white/50 backdrop-blur-[3px] rounded-[40px] overflow-hidden">
+                        <div class="absolute inset-0 z-20 pointer-events-none rounded-[40px]"
+                            style="
+                                padding: 2.5px;
+                                background: linear-gradient(to top, #DFEEEB, transparent);
+                                -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+                                -webkit-mask-composite: xor;
+                                mask-composite: exclude;
+                            ">
                         </div>
-                        <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ settings.middle_card.title[currentLang] ?? '' }}</h3>
-                        <p class="text-[#1E1E1E]/70">
-                            {{ settings.middle_card.description[currentLang] ?? '' }}
-                        </p>
+                        <div class="relative z-10 text-center py-8 px-11 flex items-center justify-center flex-col h-full">
+                            <div class="w-32 h-32 mb-6 mx-auto">
+                                <img :src="settings.middle_card.icon" alt="Payment By Invoice"
+                                     class="w-full h-full object-contain" />
+                            </div>
+                            <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ settings.middle_card.title[currentLang] ?? '' }}</h3>
+                            <p class="text-[#1E1E1E]/70">
+                                {{ settings.middle_card.description[currentLang] ?? '' }}
+                            </p>
+                        </div>
                     </div>
-                    <div
-                        class="h-[324px] flex items-center justify-center flex-col bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[55px] px-11 text-center border-2 border-[#00FFB73D]/30">
-                        <div class="w-32 h-32 mx-auto mb-6">
-                            <img :src="settings.bottom_card.icon" alt="Online Banking"
-                                 class="w-full h-full object-contain" />
+                    <!-- Bottom Row - BOX 3 (Top to Bottom Gradient) -->
+                    <div 
+                        class="relative h-[324px] w-full bg-white/50 backdrop-blur-[3px] rounded-[40px] overflow-hidden">
+                        <div class="absolute inset-0 z-20 pointer-events-none rounded-[40px]"
+                            style="
+                                padding: 2.5px;
+                                background: linear-gradient(to bottom, #DFEEEB, transparent);
+                                -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+                                -webkit-mask-composite: xor;
+                                mask-composite: exclude;
+                            ">
                         </div>
-                        <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ settings.bottom_card.title[currentLang] ?? '' }}</h3>
-                        <p class="text-[#1E1E1E]/70">
-                            {{ settings.bottom_card.description[currentLang] ?? '' }}
-                        </p>
+                        <div class="relative z-10 text-center py-8 px-11 flex items-center justify-center flex-col h-full">
+                            <div class="w-32 h-32 mb-6 mx-auto">
+                                <img :src="settings.bottom_card.icon" alt="Online Banking"
+                                     class="w-full h-full object-contain" />
+                            </div>
+                            <h3 class="text-2xl font-bold text-[#1E1E1E] mb-3">{{ settings.bottom_card.title[currentLang] ?? '' }}</h3>
+                            <p class="text-[#1E1E1E]/70">
+                                {{ settings.bottom_card.description[currentLang] ?? '' }}
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>

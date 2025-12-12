@@ -177,27 +177,24 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 <template v-for="(step, index) in settings.boxes" :key="step.id">
                     <!-- Step Card -->
                     <div :class="`relative ${index === settings.boxes.length - 1 ? 'z-[1]' : ''}`">
-                        <div class="h-[380px] px-[30px] bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[50px] flex flex-col items-center justify-center text-center border-2 border-[#00FFB73D]/30">
-                            <div class="w-24 h-24 flex items-center justify-center mx-auto mb-4">
-                                <img :src="step.icon" :alt="step.title" class="w-32 h-32" />
+                        <div
+                            class="p-[2.5px] rounded-[36px]"
+                            :class="index % 2 === 0
+                                ? 'bg-gradient-to-t from-[#DCEAE7] to-transparent'
+                                : 'bg-gradient-to-b from-[#DCEAE7] to-transparent'
+                            "
+                        >
+                            <!-- Inner Card -->
+                            <div class="h-[380px] px-[30px] bg-[#F4FFFC] backdrop-blur-md rounded-[34px] flex flex-col items-center justify-center text-center">
+                                <div class="w-24 h-24 flex items-center justify-center mx-auto mb-4">
+                                    <img :src="step.icon" :alt="step.title[currentLang]" class="w-32 h-32" />
+                                </div>
+                                <h3 class="text-lg font-bold text-[#1E1E1E] mb-2 line-clamp-2">{{ step.title[currentLang] ?? '' }}</h3>
+                                <p class="text-[#1E1E1E]/70 text-sm line-clamp-3">{{ step.description[currentLang] ?? '' }}</p>
                             </div>
-                            <h3 class="text-lg font-bold text-[#1E1E1E] mb-2 line-clamp-2">{{ step.title[currentLang] ?? '' }}</h3>
-                            <p class="text-[#1E1E1E]/70 text-sm line-clamp-3">{{ step.description[currentLang] ?? '' }}</p>
                         </div>
 
-                        <!-- Mobile Arrow -->
-                        <div v-if="index < settings.boxes.length - 1" class="flex justify-center mt-4 absolute -bottom-[25px] z-[9] right-0 left-0">
-                            <div class="w-8 h-8 rounded-full bg-[#22D15E] flex items-center justify-center">
-                                <svg width="30" height="29" viewBox="0 0 30 29" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <mask id="mask0_2035_65671" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="30" height="29">
-                                        <path d="M13.6865 19.7642C13.4543 19.6191 13.2392 19.4485 13.045 19.2555C11.0793 17.2338 9.45929 14.9028 8.24964 12.3556C7.99408 11.9335 7.86513 11.447 7.8781 10.9537C7.89108 10.4605 8.04544 9.98132 8.32283 9.57326C8.59721 9.28116 8.92723 9.04688 9.29347 8.88418C9.65972 8.72149 10.0548 8.63366 10.4555 8.62588C11.9577 8.41397 13.474 8.31836 14.991 8.33988C16.4601 8.33037 17.9284 8.41395 19.387 8.59013C19.9235 8.68572 20.4521 8.82119 20.9684 8.9954C21.3205 9.17744 21.6165 9.45184 21.8247 9.78921C22.0329 10.1266 22.1454 10.5142 22.1501 10.9106C22.1462 11.0898 21.8607 12.5224 21.6631 12.5227C20.4558 15.0111 18.8605 17.2918 16.9371 19.2794C16.5382 19.7287 15.9941 20.0235 15.3998 20.1122C14.8056 20.2008 14.1991 20.0776 13.6865 19.7642Z" fill="#717375"/>
-                                    </mask>
-                                    <g mask="url(#mask0_2035_65671)">
-                                        <rect width="28.6" height="28.6" transform="translate(29.3) rotate(90)" fill="white"/>
-                                    </g>
-                                </svg>
-                            </div>
-                        </div>
+                    
                     </div>
                 </template>
 

@@ -297,7 +297,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
              id="features"
              class="relative w-full mt-[60px] z-[1]">
         <div class="relative">
-            <div class="w-full mb-[100px] bg-gradient-to-t from-[#c5ffef5c] to-[#51FFE2] items-center justify-center text-center rounded-full border border-solid border-[#00FFB73D] z-[1] relative flex flex-col px-2.5 pt-[28px]">
+            <div class="w-full mb-[100px] bg-gradient-to-b from-[#26FFC3]/40 via-white/30 via-75% to-white/0 shadow-sm items-center justify-center text-center rounded-full border border-solid border-[#00FFB73D] z-[1] relative flex flex-col px-2.5 pt-[28px]">
             <span class="flex items-center justify-center">
                 <img :src="settings.main_card.icon" alt="Features Icon"
                      class="w-[177px] object-contain" />
@@ -317,7 +317,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
         </div>
         <div class="relative flex flex-col w-full gap-8">
             <div
-                class="bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[45px] py-10 px-7 text-center border-2 border-[#00FFB73D]/30 relative">
+                class="bg-gradient-to-b from-[#26FFC3]/40 via-white/30 via-75% to-white/0 backdrop-blur-md rounded-[32px] py-10 px-7 text-center border-2 border-[#D8ECE7]/80 relative">
                 <div class="chat-1 flex items-center gap-4 mb-2">
                     <img src="https://i.pravatar.cc/150?img=1" alt="User"
                          class="w-8 h-8 rounded-full" />
@@ -344,7 +344,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                </p>
             </div>
             <div
-                class="bg-gradient-to-b from-[#26FFC3]/20 to-white/0 backdrop-blur-md rounded-[45px] py-10 px-7 text-center border-2 border-[#00FFB73D]/30 relative">
+                class="bg-gradient-to-t from-[#26FFC3]/40 via-white/30 via-75% to-white/0 backdrop-blur-md rounded-[32px] py-10 px-7 text-center border-2 border-[#D8ECE7]/80 relative">
                 <div
                     class="wallet-animation bg-white transform rotate-2 rounded-2xl p-4 flex flex-col items-center justify-center mb-2">
                     <div class="text-5xl font-bold text-[#1E1E1E] mb-4">{{ settings.wallet_card.fund_value }}</div>

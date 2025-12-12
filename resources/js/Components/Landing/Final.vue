@@ -268,7 +268,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
 
                 <!-- Right Side - Contact Info -->
                 <div class="md:col-span-5 mt-8 h-full md:mt-0 contactus-box-animate self-start">
-                    <div class="w-[440px] relative overflow-hidden border border-[#114439/10] bg-gradient-to-b from-[#96FFE1]/95 via-white/20 via-60% to-white/20 shadow-sm backdrop-blur-md rounded-t-full min-h-[calc(100vh-8rem)] flex flex-col items-center justify-start pt-12 text-center">
+                    <div class="w-[440px] relative overflow-hidden bg-gradient-to-b from-[#96FFE1]/95 via-white/20 via-60% to-white/20 shadow-sm backdrop-blur-md rounded-t-full min-h-[calc(100vh-8rem)] flex flex-col items-center justify-start pt-12 text-center">
                         <h2 class="text-[clamp(36px,3.7vw,48px)] font-bold text-[#1E1E1E] mb-4 w-[80%] leading-[56px]">{{ settings.title[currentLang] ?? '' }}</h2>
                         <p class="text-[#1E1E1E]/70 max-w-[80%] mb-8">
                             {{ settings.description[currentLang] ?? '' }}
@@ -352,7 +352,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
     </section>
 
     <section v-if="isMobile" id="final">
-        <div class="bg-gradient-to-t pt-[51px] border border-solid border-[#00FFB73D] from-[#C5FFEF] rounded-tl-full rounded-tr-full rounded-bl-[500px] rounded-br-[500px] to-[#51FFE2] relative flex flex-col items-center text-center">
+        <div class="bg-gradient-to-b pt-[51px] border border-solid border-[#00FFB73D] from-[#96FFE1]/95 via-white/20 via-60% to-white/20 rounded-tl-full rounded-tr-full rounded-bl-[500px] rounded-br-[500px] relative flex flex-col items-center text-center">
             <h2 class="text-[26px] font-bold text-[#0C2828]">
                 {{ settings.title[currentLang] ?? '' }}
             </h2>
