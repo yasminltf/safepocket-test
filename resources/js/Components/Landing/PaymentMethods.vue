@@ -99,7 +99,7 @@
     
                     <span class="connector-line fixed w-full h-full top-[205px] -left-[90px] -z-[1]">
                         <svg width="1700" height="464" viewBox="0 0 1700 464" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <foreignObject x="-34" y="-34" width="1867.28" height="531.968"><div xmlns="http://www.w3.org/1999/xhtml" style="backdrop-filter:blur(17px);height:100%;width:100%"></div></foreignObject><path data-figma-bg-blur-radius="34" d="M1799.28 2.5L1567.81 2.5C1457.35 2.5 1367.81 92.0431 1367.81 202.5V276.339C1367.81 378.583 1284.93 461.468 1182.68 461.468H1171.4C1075.39 461.468 997.553 383.632 997.553 287.616C997.553 191.601 919.717 113.765 823.701 113.765H0" stroke="url(#paint0_linear_1823_63956)" stroke-width="5" stroke-dasharray="8 8"/>
+                            <foreignObject x="-34" y="-34" width="1867.28" height="531.968"><div xmlns="http://www.w3.org/1999/xhtml" style="height:100%;width:100%"></div></foreignObject><path data-figma-bg-blur-radius="34" d="M1799.28 2.5L1567.81 2.5C1457.35 2.5 1367.81 92.0431 1367.81 202.5V276.339C1367.81 378.583 1284.93 461.468 1182.68 461.468H1171.4C1075.39 461.468 997.553 383.632 997.553 287.616C997.553 191.601 919.717 113.765 823.701 113.765H0" stroke="url(#paint0_linear_1823_63956)" stroke-width="5" stroke-dasharray="8 8"/>
                             <defs>
                             <linearGradient id="paint0_linear_1823_63956" x1="0" y1="231.984" x2="1799.28" y2="231.984" gradientUnits="userSpaceOnUse">
                             <stop stop-color="#1DE8B5" stop-opacity="0.25"/>
@@ -113,18 +113,18 @@
                     <!-- Middle - Main Content Box -->
                     <div class="relative w-full md:w-[clamp(150px,23vw,400px)] md:flex-shrink-0">
                         <!-- Gradient Background -->
-                        <div class="secure-icon-bg absolute inset-0 border-2 border-[#eaeaea9e] backdrop-blur-md bg-gradient-to-b from-[#96FFE1D9]/85 to-white/20 rounded-[48px]"></div>
+                        <div class="secure-icon-bg absolute inset-0 border-2 border-[#0E332E/12] backdrop-blur-md bg-gradient-to-b from-[#96FFE1D9]/85 via-white/20 via-60% to-white/20 rounded-[48px]"></div>
     
                         <!-- Content -->
                         <div class="relative z-10 py-[clamp(12px,1.5vw,48px)] px-[clamp(14px,1.5vw,48px)] flex flex-col justify-center">
-                            <div class="secure-icon w-[clamp(120px,14vw,100%)] h-auto">
+                            <div class="secure-icon w-[clamp(120px,14vw,100%)] mx-auto h-auto">
                                 <img :src="settings.main_card.icon" alt="Connecting Line"
                                      class="w-full h-full object-contain" />
                             </div>
                             <h2 class="secure-icon-heading text-[clamp(20px,2vw,36px)] font-bold text-[#1E1E1E] mb-4 leading-[1.2]">
                                 {{ settings.main_card.title[currentLang] ?? '' }}
                             </h2>
-                            <p class="secure-icon-desc text-[clamp(14px,17px,20px)] text-[#121212]/70 pb-4">
+                            <p class="secure-icon-desc text-[clamp(14px,17px,20px)] text-[#121212]/70 pb-6">
                                 {{ settings.main_card.description[currentLang] ?? '' }}
                             </p>
                         </div>

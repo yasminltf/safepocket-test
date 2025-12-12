@@ -126,14 +126,14 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 "
                             >
                                 <!-- Inner Card -->
-                                <div class="max-h-[365px] min-h-[325px] bg-[#F4FFFC] backdrop-blur-md rounded-[34px] pb-2.5 px-[clamp(12px,24px,34px)] text-center flex flex-col justify-center items-center">
+                                <div class="max-h-[375px] min-h-[335px] bg-[#F4FFFC] backdrop-blur-md rounded-[34px] pb-2.5 px-[clamp(12px,24px,34px)] text-center flex flex-col justify-center items-center">
                                     <div class="w-24 h-24 flex items-center justify-center mx-auto">
                                         <img :src="step.icon" :alt="step.title[currentLang]" class="w-[clamp(46px,7vw,100%)]" />
                                     </div>
                                     <h3 class="text-[clamp(14px,1.3vw,18px)] h-[51px] font-bold text-[#1E1E1E] mb-2 line-clamp-2">
                                         {{ step.title[currentLang] ?? '' }}
                                     </h3>
-                                    <p class="text-[#1E1E1E]/70 text-sm line-clamp-3 px-2">
+                                    <p class="text-[#1E1E1E]/70 text-sm line-clamp-4 px-2">
                                         {{ step.description[currentLang] ?? '' }}
                                     </p>
                                 </div>

@@ -172,11 +172,11 @@ watch(currentLang, async (newFile, oldFile) => {
              id="faq"
              class="min-h-screen z-[6] top-0 left-0 right-0 bottom-0 fixed w-full bg-[#E1FFF5] py-16 md:py-32 animate-on-scroll overflow-hidden">
         <div class="container h-full mx-auto px-4 z-10">
-            <div class="max-w-[1200px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-8">
+            <div class="max-w-[1100px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-8">
                 <!-- Left Side - Low Transaction Fees -->
                 <div class="md:col-span-5">
                     <div
-                        class="left-side-animate shadow-sm bg-gradient-to-b from-[#96FFE1]/80 to-[#C5FFEF]/0 backdrop-blur-md rounded-[48px] p-3 h-full">
+                        class="left-side-animate shadow-sm bg-gradient-to-b from-[#96FFE1D9]/85 via-white/20 via-60% to-white/20 backdrop-blur-md rounded-[48px] p-3 h-full">
                         <!-- Image Container -->
                         <div class="rounded-[32px] w-full h-1/2 overflow-hidden mb-2 aspect-[4/3]">
                             <img v-if="isImage(settings.main_card.file[currentLang] ?? settings.main_card.file['en'] )" :src="settings.main_card.file[currentLang] ?? settings.main_card.file['en'] " alt="Low Transaction Fees"
@@ -195,7 +195,7 @@ watch(currentLang, async (newFile, oldFile) => {
 
                         <!-- Content -->
                         <div class="flex flex-col gap-4 justify-center items-center text-center">
-                            <h2 class="faq-title-animate text-3xl font-bold text-[#1E1E1E] mb-4">
+                            <h2 class="faq-title-animate text-3xl font-bold text-[#1E1E1E] mb-0">
                                 {{ settings.main_card.title[currentLang] ?? '' }}
                             </h2>
                             <p class="faq-desc-animate text-[#1E1E1E]/70 text-md px-4">
@@ -297,7 +297,7 @@ watch(currentLang, async (newFile, oldFile) => {
                     </div>
                     
                 </div>
-                <img alt="bottom-hand" src="/images/landing/bottom-hand.png" class="bottom-hand-animate absolute z-[1] -bottom-[40px] -left-[140px]">
+                <img alt="bottom-hand" src="/images/landing/bottom-hand.png" class="bottom-hand-animate absolute z-[1] -bottom-[40px] -left-[120px]">
             </div>
         </div>
     </section>

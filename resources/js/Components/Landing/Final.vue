@@ -268,7 +268,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
 
                 <!-- Right Side - Contact Info -->
                 <div class="md:col-span-5 mt-8 h-full md:mt-0 contactus-box-animate self-start">
-                    <div class="w-[440px] relative overflow-hidden bg-gradient-to-b from-[#51FFE2] to-[#51FFE2]/30 backdrop-blur-md rounded-t-full min-h-[calc(100vh-8rem)] flex flex-col items-center justify-start pt-12 text-center">
+                    <div class="w-[440px] relative overflow-hidden border border-[#114439/10] bg-gradient-to-b from-[#96FFE1]/95 via-white/20 via-60% to-white/20 shadow-sm backdrop-blur-md rounded-t-full min-h-[calc(100vh-8rem)] flex flex-col items-center justify-start pt-12 text-center">
                         <h2 class="text-[clamp(36px,3.7vw,48px)] font-bold text-[#1E1E1E] mb-4 w-[80%] leading-[56px]">{{ settings.title[currentLang] ?? '' }}</h2>
                         <p class="text-[#1E1E1E]/70 max-w-[80%] mb-8">
                             {{ settings.description[currentLang] ?? '' }}

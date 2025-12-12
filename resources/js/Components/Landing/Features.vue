@@ -210,7 +210,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     <!-- Chat Box -->
                     <div class="chat-box-wrapper flex w-[clamp(180px,23vw,390px)] md:col-span-4 md:mt-16">
                         <div
-                            class="bg-gradient-to-b mt-auto from-[#26FFC3]/40 to-white/0 backdrop-blur-md rounded-[32px] p-[clamp(12px,1.3vw,24px)] text-center border-2 border-[#D8ECE7]/80 relative">
+                            class="bg-gradient-to-b mt-auto shadows-md from-[#26FFC3]/40 via-white/30 via-75% to-white/0 backdrop-blur-md rounded-[32px] p-[clamp(12px,1.3vw,24px)] text-center border-2 border-[#D8ECE7]/80 relative">
                             <div class="chat-1 flex items-center gap-4 mb-2">
                                 <img src="https://i.pravatar.cc/150?img=1" alt="User"
                                      class="w-8 h-8 rounded-full" />
@@ -241,7 +241,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     <!-- Wallet Box -->
                     <div class="wallet-box-wrapper w-[clamp(180px,23vw,390px)] flex flex-col items-center justify-center md:col-span-4">
                         <div
-                            class="bg-gradient-to-t from-[#26FFC3]/40 to-white/0 backdrop-blur-md rounded-[32px] p-[clamp(12px,1.3vw,24px)] text-center border-2 border-[#D8ECE7]/80 relative">
+                            class="bg-gradient-to-t from-[#26FFC3]/40 via-white/30 via-75% to-white/0 shadow-sm backdrop-blur-md rounded-[32px] p-[clamp(12px,1.3vw,24px)] text-center border-2 border-[#D8ECE7]/80 relative">
                             <div
                                 class="wallet-animation bg-white transform rotate-2 rounded-2xl p-[clamp(12px,1.5vw,20px)] flex flex-col items-center justify-center mb-2">
                                 <div class="text-[clamp(24px,2.2vw,48px)] font-bold text-[#1E1E1E] mb-4">{{ settings.wallet_card.fund_value }}</div>
@@ -271,7 +271,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 <!-- Features Box -->
                 <div class="features-box-wrapper w-[37%] shrink relative md:col-span-4">
                     <div
-                        class="bg-gradient-to-b from-[#26FFC3]/40 to-white/0 backdrop-blur-md border-2 border-[#D8ECE7]/80 rounded-full aspect-square p-12 relative flex flex-col items-center justify-start">
+                        class="bg-gradient-to-b from-[#26FFC3]/40 via-white/30 via-75% to-white/0 shadow-sm backdrop-blur-md border-2 border-[#D8ECE7]/80 rounded-full aspect-square p-12 relative flex flex-col items-center justify-start">
                         <!-- Features Icon -->
                         <div class="w-1/2 h-auto mb-[-10px]">
                             <img :src="settings.main_card.icon" alt="Features Icon"
