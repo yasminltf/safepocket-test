@@ -125,36 +125,40 @@ const enterAnimations = () => {
 
     enterTimeline = gsap.timeline({defaults: {immediateRender: false, ease: 'none'}});
 
+    // Ensure Final is fully visible (no fading)
+    enterTimeline.set('#final', {opacity: 1, zIndex: 5}, 0);
+    
     enterTimeline.fromTo(
         '.contactus-box-animate',
-        {x: '-100%', opacity: 0},
-        {x: 0, opacity: 1, duration: 2}
+        {x: '-30%'},
+        {x: 0, duration: 1},
+        0
     );
     enterTimeline.fromTo(
         '.contactus-fields-wrapper-animate',
-        {opacity: 0},
-        {opacity: 1, duration: 2},
-        '<'
+        {y: '20%'},
+        {y: 0, duration: 1},
+        0.1
     );
     enterTimeline.fromTo(
         '.heart-left-hand-animate',
-        {left: '-100vh'},
+        {left: '-50vh'},
         {
             left: 0,
             display: 'block',
-            duration: 2
+            duration: 1
         },
-        '>'
+        0.3
     );
     enterTimeline.fromTo(
         '.heart-right-hand-animate',
-        {right: '-100vh'},
+        {right: '-50vh'},
         {
             right: 0,
             display: 'block',
-            duration: 2
+            duration: 1
         },
-        '<'
+        0.3
     );
 
     return enterTimeline;
@@ -167,8 +171,9 @@ const exitAnimations = () => {
 
     exitTimeline = gsap.timeline({defaults: {immediateRender: false}});
 
-    exitTimeline.fromTo('#final', {opacity: 1}, {opacity: 0, duration: 2});
-    exitTimeline.fromTo('#final', {zIndex: 5}, {zIndex: 0}, '>');
+    // Final section doesn't need aggressive exit since it's the last
+    exitTimeline.to('#final', {opacity: 0, duration: 0.5}, 0);
+    exitTimeline.set('#final', {zIndex: 0}, '>');
 
     return exitTimeline;
 };

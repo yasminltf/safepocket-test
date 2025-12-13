@@ -152,12 +152,8 @@ const exitAnimations = () => {
             },
             '<'
         );
-    exitTimeline.fromTo(
-        '#hero',
-        {opacity: 1, scale: 1 },
-        {opacity: 0, scale: 0.5, duration: 1},
-        '<'
-    );
+    // Scale down but delay the opacity fade to the end
+    exitTimeline.to('#hero', {scale: 0.9, duration: 1}, '<');
     exitTimeline.to('.hero-section-bg-wrapper', { backgroundColor: 'transparent' }, '<');
     exitTimeline.fromTo('.navigation-item, .navigation-item i, .logo-name', {color: 'white'}, {color: '#1E1E1E'}, '<');
     exitTimeline.fromTo('.mobile-menu-icon svg g rect', {fill: 'white'}, {fill: 'black'}, '<');
@@ -168,7 +164,11 @@ const exitAnimations = () => {
     }
 
     exitTimeline.fromTo('.navigation', {borderColor: '#FFFFFF1A'}, {borderColor: '#0000001A'}, '<');
-    exitTimeline.fromTo('#hero', {zIndex: 10}, {zIndex: 0}, '>');
+    
+    // Lower Hero z-index BEFORE the fade so Transaction can show on top
+    exitTimeline.set('#hero', {zIndex: 0}, '>');
+    // Then fade out
+    exitTimeline.to('#hero', {opacity: 0, duration: 0.5}, '<');
 
     return exitTimeline;
 };
@@ -246,9 +246,9 @@ const checkFields = (e) => {
 </script>
 
 <template>
-    <section style="top: 0 !important;left: 0 !important;right: 0 !important;bottom: 0 !important;"
+    <section :style="isMobile ? '' : 'top: 0 !important;left: 0 !important;right: 0 !important;bottom: 0 !important;'"
              id="hero"
-             class="min-h-screen z-10 top-0 left-0 right-0 bottom-0 fixed w-full overflow-hidden">
+             :class="isMobile ? 'min-h-screen z-10 w-full overflow-hidden relative' : 'min-h-screen z-10 top-0 left-0 right-0 bottom-0 fixed w-full overflow-hidden'">
         <!-- Background with rounded corners -->
         <div class="absolute inset-0 transition-all duration-1000 hero-section-bg-wrapper bg-[#E7FFF9]">
             <div class="absolute inset-0 bg-gradient-to-b from-[#145442] to-[#0B2526] m-5 rounded-[50px] lg:rounded-[20px] hero-section-bg"></div>

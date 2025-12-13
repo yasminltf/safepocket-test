@@ -37,35 +37,39 @@ const enterAnimations = () => {
 
     enterTimeline = gsap.timeline({defaults: {immediateRender: false, ease: 'none'}});
 
+    // Ensure FAQ is fully visible (no fading)
+    enterTimeline.set('#faq', {opacity: 1, zIndex: 6}, 0);
+    
     enterTimeline.fromTo(
         '.faq-questions',
-        {opacity: 0},
-        {opacity: 1, duration: 2}
+        {y: '20%'},
+        {y: 0, duration: 1},
+        0
     );
     enterTimeline.fromTo(
         '.faq-title-animate',
-        {opacity: 0, x: 50},
-        {opacity: 1, x: 0, duration: 2},
-        '<'
+        {x: 20},
+        {x: 0, duration: 1},
+        0.1
     );
-    enterTimeline.fromTo(
-        '.left-side-animate',
-        {opacity: 0, x: '100%'},
-        {opacity: 1, x: 0, duration: 2},
-        '<'
-    );
+    // enterTimeline.fromTo(
+    //     '.left-side-animate',
+    //     {x: '20%'},
+    //     {x: 0, duration: 1},
+    //     0.1
+    // );
     enterTimeline.fromTo(
         '.faq-desc-animate',
-        {opacity: 0, x: 50, y: 20},
-        {opacity: 1, x: 0, y: 0, duration: 2},
-        '<'
+        {x: 20, y: 10},
+        {x: 0, y: 0, duration: 1},
+        0.1
     );
     enterTimeline.fromTo(
         '.bottom-hand-animate',
-        {y: '1000%'},
+        {y: '100%'},
         {
             y: 0,
-            duration: 2,
+            duration: 1,
             onComplete: () => {
                 bottomHandShake.play();
             },
@@ -73,7 +77,7 @@ const enterAnimations = () => {
                 bottomHandShake.pause();
             },
         },
-        '<'
+        0.1
     );
 
     return enterTimeline;
@@ -86,29 +90,29 @@ const exitAnimations = () => {
 
     exitTimeline = gsap.timeline({defaults: {immediateRender: false, ease: 'none'}});
 
-    exitTimeline.fromTo(
+    // Lower z-index IMMEDIATELY so Final appears on top
+    exitTimeline.set('#faq', {zIndex: 0}, 0);
+    
+    // Slide out animations
+    exitTimeline.to(
         '.bottom-hand-animate, .faq-questions',
-        {y: 0, opacity: 1},
         {
-            y: '1000%',
-            opacity: 0,
-            duration: 2,
+            y: '-30%',
+            duration: 1,
             onStart: () => {
                 bottomHandShake.pause();
             },
             onReverseComplete: () => {
                 bottomHandShake.play();
             },
-        }
+        },
+        0
     );
-    exitTimeline.fromTo(
-        '.left-side-animate',
-        {x: 0, opacity: 1},
-        {x: '100%', opacity: 0, duration: 2},
-        '<'
-    );
-    exitTimeline.fromTo('#faq', {opacity: 1}, {opacity: 0, duration: 2}, '<');
-    exitTimeline.fromTo('#faq', {zIndex: 6}, {zIndex: 0}, '>');
+    // exitTimeline.to(
+    //     '.left-side-animate',
+    //     {x: '30%', duration: 1},
+    //     0
+    // );
 
     return exitTimeline;
 };

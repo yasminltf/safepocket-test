@@ -35,18 +35,21 @@ const enterAnimations = () => {
 
     enterTimeline = gsap.timeline({defaults: {immediateRender: false, ease: 'none'}});
 
+    // Ensure fully visible immediately (no fading)
+    enterTimeline.set('#features', {opacity: 1, zIndex: 7}, 0);
+    
     enterTimeline.fromTo(
         '.chat-box-wrapper, .wallet-box-wrapper, .connector-line-wrapper',
-        {opacity: 0},
-        {opacity: 1, ease: 'none', duration: 2},
+        {y: '20%'},
+        {y: 0, duration: 1},
+        0
     );
     enterTimeline.fromTo(
         '.features-box-wrapper',
-        {opacity: 0, x: '-100%'},
+        {x: '-30%'},
         {
-            opacity: 1,
             x: 0,
-            duration: 2,
+            duration: 1,
             onComplete: () => {
                 topChat.play();
                 bottomChat.play();
@@ -62,13 +65,13 @@ const enterAnimations = () => {
                 deposit.pause();
             },
         },
-        '<'
+        0.1
     );
     enterTimeline.fromTo(
         '.right-hand-animate-right',
-        {opacity: 0, x: '100%'},
-        {x: 0, opacity: 1, delay: 1, duration: 2},
-        '<'
+        {x: '30%'},
+        {x: 0, duration: 1},
+        0.1
     );
 
     return enterTimeline;
@@ -81,12 +84,12 @@ const exitAnimations = () => {
 
     exitTimeline = gsap.timeline({defaults: {immediateRender: false, ease: 'none'}});
 
+    // Slide out without aggressive fading
     exitTimeline.to(
         '.wallet-box-wrapper, .connector-line-wrapper, .chat-box-wrapper',
         {
-            x: '-100%',
-            duration: 3,
-            opacity: 0,
+            y: '-30%',
+            duration: 1,
             onStart: () => {
                 topChat.pause();
                 bottomChat.pause();
@@ -101,20 +104,21 @@ const exitAnimations = () => {
                 withdraw.play();
                 deposit.play();
             },
-        }
+        },
+        0
     );
     exitTimeline.to(
         '.features-box-wrapper',
-        {x: '-100%', duration: 1, opacity: 0},
-        '<'
+        {x: '-30%', duration: 1},
+        0
     );
     exitTimeline.to(
         '.right-hand-animate-right',
-        {x: '100%', duration: 1, opacity: 0},
-        '<'
+        {x: '30%', duration: 1},
+        0
     );
-    exitTimeline.fromTo('#features', {opacity: 1}, {opacity: 0, duration: 2}, '<');
-    exitTimeline.fromTo('#features', {zIndex: 7}, {zIndex: 0}, '>');
+    // Lower z-index immediately so next section appears on top (no fading)
+    exitTimeline.set('#features', {zIndex: 0}, 0);
 
     return exitTimeline;
 };

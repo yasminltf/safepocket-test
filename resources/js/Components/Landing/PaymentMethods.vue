@@ -29,21 +29,20 @@
     
         enterTimeline = gsap.timeline({defaults: {immediateRender: false, ease: 'none'}});
     
-        enterTimeline.fromTo('.secure-icon-bg', {x: '100%', opacity: 0}, {x: 0, opacity: 1, duration: 2}, '<');
-        enterTimeline.fromTo('.secure-icon', {opacity: 0}, {opacity: 1, duration: 2}, '<');
+        // All animations play immediately on enter (not scroll-driven)
+        enterTimeline.fromTo('.secure-icon-bg', {x: '50%'}, {x: 0, duration: 0.6}, 0);
+        // enterTimeline.fromTo('.secure-icon', {scale: 0.8}, {scale: 1, duration: 0.4}, 0.1);
         enterTimeline.fromTo(
             '.secure-icon-heading, .secure-icon-desc',
-            {opacity: 0, y: '-100%', x: 100},
-            {opacity: 1, y: 0, x: 0, duration: 2},
-            '<'
+            {y: '-30%', x: 30},
+            {y: 0, x: 0, duration: 0.6},
+            0.1
         );
-        enterTimeline.fromTo('.ok-hand', {x: '1000%', opacity: 0}, {x: 0, opacity: 1, duration: 2}, '<');
-        enterTimeline.fromTo('.connector-line', {x: '100%', opacity: 0}, {x: 0, opacity: 1, duration: 2}, '<');
         enterTimeline.fromTo(
             '.payment-method-box1, .payment-method-box2, .payment-method-box3',
-            {x: '100%', opacity: 0},
-            {x: 0, opacity: 1, duration: 2},
-            '<'
+            {x: '30%'},
+            {x: 0, duration: 0.6},
+            0.2
         );
     
         return enterTimeline;
@@ -56,26 +55,24 @@
     
         exitTimeline = gsap.timeline({defaults: {immediateRender: false, ease: 'none'}});
     
-        exitTimeline.fromTo(
+        // Slide out animations, minimal opacity
+        exitTimeline.to(
             '.payment-method-box1, .payment-method-box2, .payment-method-box3',
-            {y: 0, x: 0, opacity: 1},
-            {y: '1000%', opacity: 0, duration: 2},
-            '<'
+            {y: '-50%', scale: 0.9, duration: 1},
+            0
         );
-        exitTimeline.fromTo(
+        exitTimeline.to(
             '.secure-icon-heading, .secure-icon-desc, .secure-icon-bg',
-            {opacity: 1, x: 0},
-            {opacity: 0, x: '100%', duration: 2},
-            '<'
+            {x: '-30%', duration: 1},
+            0
         );
-        exitTimeline.fromTo(
-            '.ok-hand, .connector-line, .secure-icon',
-            {opacity: 1},
-            {opacity: 0, duration: 2},
-            '<'
-        );
-        exitTimeline.fromTo('#payment-methods', {opacity: 1}, {opacity: 0, duration: 2}, '<');
-        exitTimeline.fromTo('#payment-methods', {zIndex: 8}, {zIndex: 0}, '>');
+        // All exit animations play immediately (not scroll-driven)
+        // exitTimeline.to(
+        //     '.secure-icon',
+        //     {y: '-30%', duration: 0.5},
+        //     0
+        // );
+        exitTimeline.set('#payment-methods', {zIndex: 0}, '>');
     
         return exitTimeline;
     };

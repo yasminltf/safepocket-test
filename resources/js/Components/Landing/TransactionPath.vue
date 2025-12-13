@@ -31,15 +31,13 @@ const enterAnimations = () => {
 
     enterTimeline = gsap.timeline({defaults: {immediateRender: false, ease: 'none'}});
 
-    enterTimeline.set('.left-hand', {bottom: '-80px'}, 0);
-    enterTimeline.set('.right-hand', {right: '-60px'}, 0);
-
-
-    enterTimeline.fromTo('.content-holder-rotate-animate', {opacity: 0}, {opacity: 1, duration: 3});
+    // Content fades in quickly at the start, then stays visible
+    // Note: Hands are positioned by Hero exit animation, no need to animate them here
+    enterTimeline.fromTo('.content-holder-rotate-animate', {opacity: 0}, {opacity: 1, duration: 0.5}, 0);
     enterTimeline.fromTo(
             '.content-rotate-animate',
-            {rotateX: 90},
-            {rotateX: 0, duration: 2},
+            {rotateX: 45, y: '20%'},
+            {rotateX: 0, y: 0, duration: 1},
             '<'
         );
 
@@ -51,32 +49,16 @@ const exitAnimations = () => {
     if (exitTimeline)
         return exitTimeline;
 
-    exitTimeline = gsap.timeline(
-        {
-            defaults: {immediateRender: false, ease: 'none'},
-            onReverseComplete: () => {
-                gsap.to('.left-hand', {x: -100});
-                gsap.to('.right-hand', {x: 30});
-            },
-        }
-    );
+    exitTimeline = gsap.timeline({defaults: {immediateRender: false, ease: 'none'}});
 
-    exitTimeline.to('.content-rotate-animate', {y: '100%', opacity: 0, duration: 2});
-    exitTimeline.to(
-        '.content-holder-rotate-animate',
-        {opacity: 0, width: '30%', duration: 2},
-        '<'
-    );
-    // Reset left hand bottom position when exiting TransactionPath (restore to original)
-    exitTimeline.set('.left-hand', {bottom: '20px'}, '<');
-    // Reset right hand position to original (restore to 0px)
-    exitTimeline.set('.right-hand', {right: '0px'}, '<');
-    // Restore right hand z-index to original value
-    exitTimeline.set('.right-hand', {zIndex: 999999}, '<');
-    exitTimeline.to('.left-hand', {x: '-100%', duration: 1}, '<');
-    exitTimeline.to('.right-hand', {x: '100%', duration: 1}, '<');
-    exitTimeline.fromTo('#transaction-path', {opacity: 1}, {opacity: 0, duration: 2}, '<');
-    exitTimeline.fromTo('#transaction-path', {zIndex: 9}, {zIndex: 0}, '>');
+    // Content slides out, minimal opacity change
+    // Note: Hands are handled by the main timeline in Landing2.vue
+    exitTimeline.to('.content-rotate-animate', {y: '-50%', scale: 0.9, duration: 1});
+    exitTimeline.to('.content-holder-rotate-animate', {y: '-30%', duration: 1}, '<');
+    
+    // Only fade section at the very end
+    exitTimeline.to('#transaction-path', {opacity: 0, duration: 0.3}, '>-0.3');
+    exitTimeline.set('#transaction-path', {zIndex: 0}, '>');
 
     return exitTimeline;
 };
