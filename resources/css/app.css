@@ -134,8 +134,8 @@
 
 /* Dark Scrollbar Styles */
 ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 14px;
+    height: 14px;
 }
 
 ::-webkit-scrollbar-track {
@@ -153,6 +153,6 @@
 
 /* Firefox */
 * {
-    scrollbar-width: thin;
+    scrollbar-width: auto;
     scrollbar-color: #4A4A4A #1E1E1E;
 }
