@@ -193,10 +193,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
              class="min-h-screen z-[5] top-0 left-0 right-0 bottom-0 fixed w-full bg-[#E1FFF5]">
         <!-- Main Content -->
         <div class="container mx-auto px-4  md:pt-20 pb-32">
-            <div class="max-w-[1200px] mx-auto flex flex-col md:flex-row h-full items-center justify-between gap-8 final-section-content-scale">
+            <div class="max-w-[1200px] mx-auto flex flex-col lg:flex-row h-full items-center justify-between gap-8 final-section-content-scale">
                 <!-- Left Side - Contact Form -->
                 <div class="lg:col-span-7 contactus-fields-wrapper-animate">
-                    <div class="md:grid grid-cols-2 gap-8 bg-[#F4FFFC] backdrop-blur-md rounded-[48px] p-[clamp(12px,2vw,48px)] mb-[150px] relative fading-true-border">
+                    <div class="lg:grid grid-cols-2 gap-8 bg-[#F4FFFC] backdrop-blur-md rounded-[48px] p-[clamp(12px,2vw,48px)] mb-[150px] relative fading-true-border">
                        
                         <!-- Contact Info -->
                         <div class="flex flex-col gap-4 contactus-address-fields-desktop">
@@ -273,7 +273,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
 
                 <!-- Right Side - Contact Info -->
                 <div class="lg:col-span-5 mt-8 h-full md:mt-0 contactus-box-animate self-start">
-                    <div class="md:w-[440px] relative overflow-hidden bg-gradient-to-b from-[#96FFE1]/95 via-white/20 via-60% to-white/20 shadow-sm backdrop-blur-md rounded-t-full xl:min-h-[calc(100vh-8rem)] flex flex-col items-center justify-start pt-12 text-center">
+                    <div class="lg:w-[440px] relative overflow-hidden bg-gradient-to-b from-[#96FFE1]/95 via-white/20 via-60% to-white/20 shadow-sm backdrop-blur-md rounded-t-full xl:min-h-[calc(100vh-8rem)] flex flex-col items-center justify-start pt-12 text-center">
                         <h2 class="text-[clamp(36px,3.7vw,48px)] font-bold text-[#1E1E1E] mb-4 w-[80%] leading-[56px]">{{ settings.title[currentLang] ?? '' }}</h2>
                         <p class="text-[#1E1E1E]/70 max-w-[80%] mb-8">
                             {{ settings.description[currentLang] ?? '' }}

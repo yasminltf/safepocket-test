@@ -87,7 +87,7 @@
                  id="payment-methods"
                  class="min-h-screen z-[8] top-0 left-0 right-0 bottom-0 fixed w-full bg-[#E1FFF5] py-12 md:pb-20 md:pt-[120px] animate-on-scroll overflow-hidden">
             <div class="container h-full mx-auto relative flex justify-center">
-                <div class="flex flex-col md:flex-row items-start gap-8 w-[75%]">
+                <div class="flex flex-col lg:flex-row items-start gap-8 w-[75%]">
                     <!-- Left Side - Hand with Vector -->
                     <div class="ok-hand fixed left-[64px] w-full md:w-[300px] md:flex-shrink-0">
                         <img src="/images/landing/ok-hand.svg" alt="OK Hand"
@@ -108,7 +108,7 @@
                     </span>
     
                     <!-- Middle - Main Content Box -->
-                    <div class="relative w-full md:w-[clamp(150px,23vw,400px)] md:flex-shrink-0">
+                    <div class="relative w-full lg:w-[clamp(150px,23vw,400px)] md:flex-shrink-0">
                         <!-- Gradient Background -->
                         <div class="secure-icon-bg absolute inset-0 border-2 border-[#0E332E/12] backdrop-blur-md bg-gradient-to-b from-[#96FFE1D9]/85 via-white/20 via-60% to-white/20 rounded-[48px]"></div>
     
