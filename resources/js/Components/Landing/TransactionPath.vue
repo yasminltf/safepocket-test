@@ -79,7 +79,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
 
             <!-- Content -->
             <div class="relative z-10 content-rotate-animate content-to-scale-down">
-                <div class="max-w-3xl mx-auto text-center mb-[2vw] pt-[2vw]">
+                <div class="max-w-4xl mx-auto text-center mb-[2vw] pt-[1vw]">
                     <h2 class="text-[clamp(28px,3vw,48px)] font-bold text-[#1E1E1E] leading-[52px] mb-4">
                         {{ settings.section_title[currentLang] ?? '' }}
                     </h2>
@@ -96,7 +96,8 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     </div>
                 </div>
 
-                <div class="grid md:grid-cols-1 lg:grid-cols-5 gap-6 md:gap-0 max-w-[1240px] mx-auto px-4 mt-4 relative" style="z-index: 99999999; transform: translateZ(0);">
+                <div class="grid md:grid-cols-1 lg:grid-cols-5 gap-6 md:gap-0 max-w-[1240px] mx-auto px-4 mt-4 relative" 
+                style="z-index: 99999999; transform: translateZ(0);">
                     <template v-for="(step, index) in settings.boxes" :key="step.id">
                         <!-- Step Card -->
                         <div class="relative">

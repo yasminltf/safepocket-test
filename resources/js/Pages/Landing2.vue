@@ -88,12 +88,15 @@
 
     // Scroll distance calculation (must match the values in onMounted)
     const scrollPerUnit = window.innerHeight * 1.5;
+    const heroToTransactionUnits = 1.1;
     
     const getScrollPositionForSection = (index) => {
         if (index === 0) return 0;
-        if (index === 1) return scrollPerUnit; // Middle of Hero->Transaction
-        // For index >= 2, account for Hero->Transaction taking 2 units
-        return (2 + (index - 2)) * scrollPerUnit;
+        if (index === 1) return scrollPerUnit;
+        if (index === 2) return (heroToTransactionUnits + (index - 1)) * scrollPerUnit * 0.8;
+        if (index === 3) return (heroToTransactionUnits + (index - 1)) * scrollPerUnit * 0.85; 
+        return (heroToTransactionUnits + (index - 1)) * scrollPerUnit;
+
     };
 
     const mobileMenuItemsClick = (section) => {
@@ -162,8 +165,6 @@
         // Hero->Transaction gets 2 units (extra time for hand animation)
         // Other transitions get 1 unit each
         // Total units = 2 + (sections.length - 2) = sections.length
-        const scrollPerUnit = window.innerHeight * 1.5;
-        const heroToTransactionUnits = 2; // Extra time for hand meeting/separating
         const otherTransitionsUnits = sections.value.length - 2; // Remaining transitions
         const totalScrollDistance = (heroToTransactionUnits + otherTransitionsUnits) * scrollPerUnit;
         
@@ -205,7 +206,7 @@
             // For Hero exit, use less aggressive timeScale to see full animation
             if (isHeroToTransaction) {
                 // Hero exit should play at half speed to see hands meet and separate
-                exitAnim.timeScale(exitDuration / thisDuration);
+                exitAnim.timeScale(exitDuration / thisDuration *1.2);
                 // Transaction enter waits until Hero exit is mostly done
                 enterAnim.timeScale(enterDuration / transitionDuration);
             } else {
@@ -230,7 +231,7 @@
             
             // For Hero->Transaction, delay the enter animation until Hero is mostly done
             if (isHeroToTransaction) {
-                masterTimeline.add(enterAnim, position + 1.5);
+                masterTimeline.add(enterAnim, position + 1.1);
             } else {
                 masterTimeline.add(enterAnim, position);
             }
@@ -291,6 +292,8 @@
                 isInTransactionSection = true;
                 // Move left hand a little lower for Transaction section
                 gsap.to('.left-hand', { y: '+=50', duration: 0.5, ease: 'power2.out' });
+                // Lower right hand z-index so cards show above it
+                gsap.to('.right-hand', { zIndex: 8, duration: 0.5 });
                 resetShakeTimer();
             },
             onLeave: () => {
@@ -298,6 +301,8 @@
                 shakeTimeline.pause();
                 // Reset left hand position when leaving
                 gsap.to('.left-hand', { y: '-=50', duration: 0.3, ease: 'power2.in' });
+                 // Restore right hand z-index
+        gsap.to('.right-hand', { zIndex: 999999, duration: 0 });
                 if (shakeIdleTimer) clearTimeout(shakeIdleTimer);
             },
             onEnterBack: () => {

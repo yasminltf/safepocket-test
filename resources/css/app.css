@@ -143,7 +143,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #4A4A4A;
+    background: #8f8f8f;
     border-radius: 5px;
 }
 
@@ -154,5 +154,5 @@
 /* Firefox */
 * {
     scrollbar-width: auto;
-    scrollbar-color: #4A4A4A #1E1E1E;
+    scrollbar-color: #8f8f8f #1E1E1E;
 }

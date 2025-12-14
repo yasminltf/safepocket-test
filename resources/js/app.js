@@ -8,7 +8,8 @@ import {createApp, h, Suspense, watch} from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 import { Ziggy } from './ziggy';
 import lottie from 'lottie-web';
-
+import { PerfectScrollbarPlugin } from 'vue3-perfect-scrollbar';
+import 'vue3-perfect-scrollbar/style.css';
 // Import dynamic translation system instead of static i18n
 import i18n from './i18n-dynamic.js';
 import ToastContainer from '@/Components/ToastContainer.vue';
@@ -135,6 +136,7 @@ const initializeApp = async () => {
                 .use(plugin)
                 .use(i18n) // Use dynamic i18n
                 .use(ZiggyVue, Ziggy)
+                .use(PerfectScrollbarPlugin)
                 .mount(el);
 
             // remove splash screen after app mounted

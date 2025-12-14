@@ -3,6 +3,7 @@
 import Icon from "@/Components/Icon.vue";
 import {nextTick, inject, onMounted, ref, watch} from "vue";
 
+
 const gsap = inject('gsap');
 const lang = inject('lang');
 const isMobile = inject('isMobile');

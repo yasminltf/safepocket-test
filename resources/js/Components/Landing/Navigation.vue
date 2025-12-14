@@ -98,7 +98,7 @@ const active = ref('signin')
                     <span>{{ lang.landing.navigation.home }}</span>
                 </div>
             </a>
-            <a @click.prevent="emit('jumpToSection', 1)" href="#transaction-path" class="navigation-item text-white hover:text-ex-success transition-colors">
+            <a @click.prevent="emit('jumpToSection', 2)" href="#transaction-path" class="navigation-item text-white hover:text-ex-success transition-colors">
                 <div class="flex items-center gap-2">
                     <div class="w-6 h-6 flex text-white items-center justify-center">
                         <Icon name="routing-2" size="xl" />
