@@ -147,7 +147,7 @@ html {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #c5c5c5;
+    background: #d6d6d6;
     border-radius: 5px;
     border: 2px solid rgb(44 44 44);
     background-clip: padding-box
@@ -167,5 +167,5 @@ html {
 /* Firefox */
 * {
     scrollbar-width: auto;
-    scrollbar-color: #c5c5c5 rgb(44 44 44);
+    scrollbar-color: #d6d6d6 rgb(44 44 44);
 }
