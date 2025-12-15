@@ -1,9 +1,10 @@
 <script setup>
 
-    import { onMounted, ref, watch, provide, nextTick, onUnmounted } from "vue";
+    import { onMounted, ref, watch, provide, nextTick, onUnmounted, computed } from "vue";
     import gsap from "gsap";
     import { ScrollTrigger } from "gsap/ScrollTrigger";
     import enLang from "@/lang/en.js";
+    import { Head } from "@inertiajs/vue3";
     import Navigation from "@/Components/Landing/Navigation.vue";
     import Hero from "@/Components/Landing/Hero.vue";
     import TransactionPath from "@/Components/Landing/TransactionPath.vue";
@@ -13,8 +14,8 @@
     import Final from "@/Components/Landing/Final.vue";
     import { useLanguageLoader } from "@/composables/useLanguageLoader.js";
     import Chatwoot from "@/Components/Chatwoot.vue";
-
-    gsap.registerPlugin(ScrollTrigger);
+    import { ScrollToPlugin } from "gsap/ScrollToPlugin";
+    gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
     provide('gsap', gsap);
 
@@ -53,14 +54,111 @@
     watch(currentLanguage, (newLang) => {
         localStorage.setItem('language', newLang);
         lang.value = getLang();
+        // Update schema when language changes
+        updateSchemas();
     });
 
     const selectLanguage = (langCode) => {
         currentLanguage.value = langCode;
     };
 
+    // --------- SEO SCHEMA (FAQ + VIDEO) ----------
+    const faqSchema = computed(() => {
+        try {
+            const faqSettings = props.settings?.faq_section;
+            if (!faqSettings || !faqSettings.faq || !Array.isArray(faqSettings.faqs)) {
+                return "";
+            }
+
+            const langKey = currentLanguage.value || "en";
+
+            const faqs = faqSettings.faqs
+                .filter(f => f.question && f.answer)
+                .map(f => ({
+                    "@type": "Question",
+                    "name": f.question[langKey] ?? f.question["en"] ?? "",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": f.answer[langKey] ?? f.answer["en"] ?? ""
+                    }
+                }))
+                .filter(q => q.name && q.acceptedAnswer.text);
+
+            if (!faqs.length) return "";
+
+            const schema = {
+                "@context": "https://schema.org",
+                "@type": "FAQPage",
+                "mainEntity": faqs
+            };
+
+            return JSON.stringify(schema);
+        } catch (e) {
+            return "";
+        }
+    });
+
+    const faqVideoSchema = computed(() => {
+        try {
+            const faqSettings = props.settings?.faq_section;
+            if (!faqSettings || !faqSettings.main_card) return "";
+
+            const langKey = currentLanguage.value || "en";
+            const file = faqSettings.main_card.file?.[langKey] ?? faqSettings.main_card.file?.["en"];
+            if (!file) return "";
+
+            const title =
+                faqSettings.main_card.title?.[langKey] ??
+                faqSettings.main_card.title?.["en"] ??
+                "FAQ Video";
+
+            const description =
+                faqSettings.main_card.description?.[langKey] ??
+                faqSettings.main_card.description?.["en"] ??
+                "";
+
+            const schema = {
+                "@context": "https://schema.org",
+                "@type": "VideoObject",
+                "name": title,
+                "description": description,
+                "thumbnailUrl": [file],
+                "contentUrl": file
+            };
+
+            return JSON.stringify(schema);
+        } catch (e) {
+            return "";
+        }
+    });
+
     const toggleFaq = (faqItem) => {
         faqItem.isOpen = !faqItem.isOpen;
+    };
+
+    // Function to inject/update JSON-LD schemas in document head
+    const updateSchemas = () => {
+        const existingFaqSchema = document.querySelector('script.faq-schema');
+        const existingVideoSchema = document.querySelector('script.faq-video-schema');
+        
+        if (existingFaqSchema) existingFaqSchema.remove();
+        if (existingVideoSchema) existingVideoSchema.remove();
+
+        if (faqSchema.value) {
+            const faqScript = document.createElement('script');
+            faqScript.type = 'application/ld+json';
+            faqScript.className = 'faq-schema';
+            faqScript.textContent = faqSchema.value;
+            document.head.appendChild(faqScript);
+        }
+
+        if (faqVideoSchema.value) {
+            const videoScript = document.createElement('script');
+            videoScript.type = 'application/ld+json';
+            videoScript.className = 'faq-video-schema';
+            videoScript.textContent = faqVideoSchema.value;
+            document.head.appendChild(videoScript);
+        }
     };
 
     const sections = ref([
@@ -78,15 +176,15 @@
     const isMobile = ref(screenWidth.value < 1024);
     provide('isMobile', isMobile.value);
 
-    // References for the timelines so we can kill them on unmount
     let masterTimeline;
     let shakeTimeline;
+    let masterScrollTrigger = null;
+
 
     const setComponentsRef = (el, index) => {
         if (el) sections.value[index].object = el;
     };
 
-    // Scroll distance calculation (must match the values in onMounted)
     const scrollPerUnit = window.innerHeight * 1.5;
     const heroToTransactionUnits = 1.1;
     
@@ -106,16 +204,41 @@
         }
     };
 
+    const scrollToSection = (index) => {
+    if (!masterScrollTrigger) return;
+
+    const sectionCount = sections.value.length - 1;
+
+    const targetProgress = index / sectionCount;
+
+    const targetScroll =
+        masterScrollTrigger.start +
+        targetProgress * (masterScrollTrigger.end - masterScrollTrigger.start);
+
+        const distance = Math.abs(window.scrollY - targetScroll);
+        const duration = gsap.utils.clamp(
+            0.6,
+            3,
+            distance / 1200
+        );
+
+        gsap.to(window, {
+            scrollTo: targetScroll,
+            duration,
+            ease: "power3.out",
+            overwrite: "auto"
+        });
+    };
+
+
     const jumpToSection = (index) => {
-        window.scrollTo({ top: getScrollPositionForSection(index), behavior: 'smooth' });
+        scrollToSection(index);
     };
 
     onMounted(async () => {
         await nextTick();
         
-        // Mobile: Use same Hero animation as desktop, then allow normal scroll
         if (isMobile.value) {
-            // Get Hero component ref
             const heroSection = sections.value[0];
             if (heroSection?.object) {
                 const heroExitAnim = heroSection.object.exitAnimations();
@@ -147,25 +270,20 @@
         }
         
         // 1. SETUP SHAKE ANIMATION (Paused initially)
-        // Subtle shake - small movements only, hands stay in their positions
         shakeTimeline = gsap.timeline({ paused: true, repeat: -1, yoyo: true });
 
         shakeTimeline
             .to('.left-hand', {
-                x: '-=3', y: '+=3', rotate: -14, // Clockwise rotation
+                x: '-=3', y: '+=3', rotate: -14, 
                 ease: 'sine.inOut', duration: 2
             }, 0)
             .to('.right-hand', {
-                x: '-=8', y: '-=5', rotate: 5, // Counter-clockwise (mirrored)
+                x: '-=8', y: '-=5', rotate: 5, 
                 ease: 'sine.inOut', duration: 2
             }, 0);
 
         // 2. MASTER SCROLL TIMELINE (Scrubbing)
-        // We have (sections.length - 1) transitions
-        // Hero->Transaction gets 2 units (extra time for hand animation)
-        // Other transitions get 1 unit each
-        // Total units = 2 + (sections.length - 2) = sections.length
-        const otherTransitionsUnits = sections.value.length - 2; // Remaining transitions
+        const otherTransitionsUnits = sections.value.length - 2;
         const totalScrollDistance = (heroToTransactionUnits + otherTransitionsUnits) * scrollPerUnit;
         
         masterTimeline = gsap.timeline({
@@ -177,12 +295,13 @@
                 pin: true,
                 onUpdate: (self) => {
                     currentIndex.value = Math.round(self.progress * (sections.value.length - 1));
+                },
+                onRefresh(self) {
+                    masterScrollTrigger = self;
                 }
             }
         });
 
-        // Each section transition takes 1 unit in the timeline
-        // Hero -> Transaction gets extra time (2 units) for the hand meeting/separating animation
         const transitionDuration = 1;
         
         sections.value.forEach((section, i) => {
@@ -194,39 +313,27 @@
             const enterAnim = currentSection.object.enterAnimations();
             const exitAnim = prevSection.object.exitAnimations();
             
-            // Hero -> Transaction transition (i === 1) needs more time for hand animations
-            // Other transitions use normal duration
             const isHeroToTransaction = (i === 1);
             const thisDuration = isHeroToTransaction ? 2 : transitionDuration;
             
-            // Normalize animation durations
             const enterDuration = enterAnim.duration() || 1;
             const exitDuration = exitAnim.duration() || 1;
             
-            // For Hero exit, use less aggressive timeScale to see full animation
             if (isHeroToTransaction) {
-                // Hero exit should play at half speed to see hands meet and separate
-                exitAnim.timeScale(exitDuration / thisDuration *1.2);
-                // Transaction enter waits until Hero exit is mostly done
+                exitAnim.timeScale(exitDuration / thisDuration *2);
                 enterAnim.timeScale(enterDuration / transitionDuration);
             } else {
                 enterAnim.timeScale(enterDuration / transitionDuration);
                 exitAnim.timeScale(exitDuration / transitionDuration);
             }
    
-            // Calculate position - Hero->Transaction starts at 0 and takes 2 units
-            // Transaction->Payment starts at 2, then each subsequent at +1
             let position;
             if (i === 1) {
-                position = 0; // Hero->Transaction starts at 0
+                position = 0; 
             } else {
-                // After Hero->Transaction (2 units), each transition is 1 unit
-                // i=2 (Transaction->Payment) starts at 2
-                // i=3 starts at 3, etc.
                 position = 2 + (i - 2) * transitionDuration;
             }
             
-            // Add exit animation of previous section
             masterTimeline.add(exitAnim, position);
             
             // For Hero->Transaction, delay the enter animation until Hero is mostly done
@@ -257,8 +364,8 @@
         
         // Define the scroll range where Transaction is fully visible (and hands are visible)
         // Hands are visible from position 2 until they start hiding at position 2.5
-        const transactionVisibleStart = scrollPerUnit * 2; // After Hero->Transaction completes
-        const transactionVisibleEnd = scrollPerUnit * 2.5; // When hands start hiding
+        const transactionVisibleStart = scrollPerUnit * 2; 
+        const transactionVisibleEnd = scrollPerUnit * 2.5;
         
         const checkAndStartShake = () => {
             if (isInTransactionSection && shakeTimeline.paused()) {
@@ -267,19 +374,16 @@
         };
         
         const resetShakeTimer = () => {
-            // Pause shake when scrolling
             if (!shakeTimeline.paused()) {
                 shakeTimeline.pause();
             }
             
-            // Clear existing timer
             if (shakeIdleTimer) {
                 clearTimeout(shakeIdleTimer);
             }
             
-            // Start new timer - shake starts after 2 seconds of no scrolling
             if (isInTransactionSection) {
-                shakeIdleTimer = setTimeout(checkAndStartShake, 2000);
+                shakeIdleTimer = setTimeout(checkAndStartShake, 1500);
             }
         };
         
@@ -292,7 +396,6 @@
                 isInTransactionSection = true;
                 // Move left hand a little lower for Transaction section
                 gsap.to('.left-hand', { y: '+=50', duration: 0.5, ease: 'power2.out' });
-                // Lower right hand z-index so cards show above it
                 gsap.to('.right-hand', { zIndex: 8, duration: 0.5 });
                 resetShakeTimer();
             },
@@ -301,8 +404,7 @@
                 shakeTimeline.pause();
                 // Reset left hand position when leaving
                 gsap.to('.left-hand', { y: '-=50', duration: 0.3, ease: 'power2.in' });
-                 // Restore right hand z-index
-        gsap.to('.right-hand', { zIndex: 999999, duration: 0 });
+                gsap.to('.right-hand', { zIndex: 999999, duration: 0 });
                 if (shakeIdleTimer) clearTimeout(shakeIdleTimer);
             },
             onEnterBack: () => {
@@ -314,28 +416,35 @@
             onLeaveBack: () => {
                 isInTransactionSection = false;
                 shakeTimeline.pause();
-                // Reset left hand position when leaving
                 gsap.to('.left-hand', { y: '-=50', duration: 0.3, ease: 'power2.in' });
                 if (shakeIdleTimer) clearTimeout(shakeIdleTimer);
             },
             onUpdate: () => {
-                // Reset timer on any scroll while in section
                 if (isInTransactionSection) {
                     resetShakeTimer();
                 }
             }
         });
 
+        // Inject JSON-LD schemas into document head
+        updateSchemas();
     });
 
     onUnmounted(() => {
         ScrollTrigger.getAll().forEach(t => t.kill());
         if(shakeTimeline) shakeTimeline.kill();
         if(masterTimeline) masterTimeline.kill();
+        
+        // Clean up schema scripts
+        const existingFaqSchema = document.querySelector('script.faq-schema');
+        const existingVideoSchema = document.querySelector('script.faq-video-schema');
+        if (existingFaqSchema) existingFaqSchema.remove();
+        if (existingVideoSchema) existingVideoSchema.remove();
     });
     </script>
 
     <template>
+        <Head title="SafePocket - Escrow Transactions & FAQ" />
         <div class="main-wrapper bg-[#D0FFF3]">
             <Navigation
                 @changeLang="selectLanguage"
@@ -406,4 +515,4 @@ html, body {
     overflow-x: hidden !important;
     max-width: 100vw !important;
 }
-</style>
+</style> 

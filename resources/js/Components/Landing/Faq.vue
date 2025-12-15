@@ -1,181 +1,178 @@
 <script setup>
-
-import Icon from "@/Components/Icon.vue";
-import {nextTick, inject, onMounted, ref, watch} from "vue";
-
-
-const gsap = inject('gsap');
-const lang = inject('lang');
-const isMobile = inject('isMobile');
-const currentLang = inject('currentLanguage');
-
-const emit = defineEmits(['faqToggle']);
-
-const props = defineProps(
-    {
-        settings: {
-            type: Object,
-            required: true,
+    import Icon from "@/Components/Icon.vue";
+    import {nextTick, inject, onMounted, ref, watch} from "vue";
+    import { PerfectScrollbar } from "vue3-perfect-scrollbar";
+    
+    const gsap = inject('gsap');
+    const lang = inject('lang');
+    const isMobile = inject('isMobile');
+    const currentLang = inject('currentLanguage');
+    
+    const emit = defineEmits(['faqToggle']);
+    
+    const props = defineProps(
+        {
+            settings: {
+                type: Object,
+                required: true,
+            }
         }
-    }
-);
-
-props.settings.faqs.forEach(faq => {
-    faq.isOpen = false;
-});
-
-let enterTimeline;
-let exitTimeline;
-let bottomHandShake;
-
-const zIndex = 6;
-const element = '#faq';
-
-const enterAnimations = () => {
-
-    if (enterTimeline)
+    );
+    
+    props.settings.faqs.forEach(faq => {
+        faq.isOpen = false;
+    });
+    
+    let enterTimeline;
+    let exitTimeline;
+    let bottomHandShake;
+    
+    const zIndex = 6;
+    const element = '#faq';
+    
+    const enterAnimations = () => {
+    
+        if (enterTimeline)
+            return enterTimeline;
+    
+        enterTimeline = gsap.timeline({defaults: {immediateRender: false, ease: 'none'}});
+    
+        // Ensure FAQ is fully visible (no fading)
+        enterTimeline.set('#faq', {opacity: 1, zIndex: 6}, 0);
+        
+        enterTimeline.fromTo(
+            '.faq-questions',
+            {y: '20%'},
+            {y: 0, duration: 1},
+            0
+        );
+        enterTimeline.fromTo(
+            '.faq-title-animate',
+            {x: 20},
+            {x: 0, duration: 1},
+            0.1
+        );
+        enterTimeline.fromTo(
+            '.faq-desc-animate',
+            {x: 20, y: 10},
+            {x: 0, y: 0, duration: 1},
+            0.1
+        );
+        enterTimeline.fromTo(
+            '.bottom-hand-animate',
+            {y: '100%'},
+            {
+                y: 0,
+                duration: 1,
+                onComplete: () => {
+                    bottomHandShake.play();
+                },
+                onReverseComplete: () => {
+                    bottomHandShake.pause();
+                },
+            },
+            0.1
+        );
+    
         return enterTimeline;
-
-    enterTimeline = gsap.timeline({defaults: {immediateRender: false, ease: 'none'}});
-
-    // Ensure FAQ is fully visible (no fading)
-    enterTimeline.set('#faq', {opacity: 1, zIndex: 6}, 0);
+    };
     
-    enterTimeline.fromTo(
-        '.faq-questions',
-        {y: '20%'},
-        {y: 0, duration: 1},
-        0
-    );
-    enterTimeline.fromTo(
-        '.faq-title-animate',
-        {x: 20},
-        {x: 0, duration: 1},
-        0.1
-    );
-    // enterTimeline.fromTo(
-    //     '.left-side-animate',
-    //     {x: '20%'},
-    //     {x: 0, duration: 1},
-    //     0.1
-    // );
-    enterTimeline.fromTo(
-        '.faq-desc-animate',
-        {x: 20, y: 10},
-        {x: 0, y: 0, duration: 1},
-        0.1
-    );
-    enterTimeline.fromTo(
-        '.bottom-hand-animate',
-        {y: '100%'},
-        {
-            y: 0,
-            duration: 1,
-            onComplete: () => {
-                bottomHandShake.play();
+    const exitAnimations = () => {
+    
+        if (exitTimeline)
+            return exitTimeline;
+    
+        exitTimeline = gsap.timeline({defaults: {immediateRender: false, ease: 'none'}});
+    
+        // Lower z-index IMMEDIATELY so Final appears on top
+        exitTimeline.set('#faq', {zIndex: 0}, 0);
+        
+        // Slide out animations
+        exitTimeline.to(
+            '.bottom-hand-animate, .faq-questions',
+            {
+                y: '-30%',
+                duration: 1,
+                onStart: () => {
+                    bottomHandShake.pause();
+                },
+                onReverseComplete: () => {
+                    bottomHandShake.play();
+                },
             },
-            onReverseComplete: () => {
-                bottomHandShake.pause();
-            },
-        },
-        0.1
-    );
-
-    return enterTimeline;
-};
-
-const exitAnimations = () => {
-
-    if (exitTimeline)
+            0
+        );
+    
         return exitTimeline;
-
-    exitTimeline = gsap.timeline({defaults: {immediateRender: false, ease: 'none'}});
-
-    // Lower z-index IMMEDIATELY so Final appears on top
-    exitTimeline.set('#faq', {zIndex: 0}, 0);
+    };
     
-    // Slide out animations
-    exitTimeline.to(
-        '.bottom-hand-animate, .faq-questions',
-        {
-            y: '-30%',
-            duration: 1,
-            onStart: () => {
-                bottomHandShake.pause();
-            },
-            onReverseComplete: () => {
-                bottomHandShake.play();
-            },
-        },
-        0
-    );
-    // exitTimeline.to(
-    //     '.left-side-animate',
-    //     {x: '30%', duration: 1},
-    //     0
-    // );
-
-    return exitTimeline;
-};
-
-const isImage = (url) => {
-    return /\.(jpeg|jpg|gif|png|webp|svg)$/i.test(url);
-};
-
-const isVideo = (url) => {
-    return /\.(mp4|webm|ogg|mov|avi|mkv)$/i.test(url);
-};
-
-const faqScrollContainer = ref(null)
-
-const scrollFaqUp = () => {
-    faqScrollContainer.value.scrollBy({
-        top: -100, // adjust as needed
-        behavior: 'smooth'
-    })
-}
-
-const scrollFaqDown = () => {
-    faqScrollContainer.value.scrollBy({
-        top: 100, // adjust as needed
-        behavior: 'smooth'
-    })
-}
-
-onMounted(() => {
-    gsap.set('.bottom-hand-animate', { scale: 0.7 });
-    bottomHandShake = gsap.to('.bottom-hand-animate',
-        {
-            rotate: 8,
-            repeat: -1,
-            immediateRender: false,
-            duration: 5,
-            ease: 'none',
-            paused: true,
-            yoyo: true
+    const isImage = (url) => {
+        return /\.(jpeg|jpg|gif|png|webp|svg)$/i.test(url);
+    };
+    
+    const isVideo = (url) => {
+        return /\.(mp4|webm|ogg|mov|avi|mkv)$/i.test(url);
+    };
+    
+    const faqScrollContainer = ref(null);
+    const ps = ref(null);
+    
+    const scrollFaqUp = () => {
+        if (ps.value && ps.value.$el) {
+            ps.value.$el.scrollTop -= 100;
+            ps.value.update();
         }
-    );
-});
-
-defineExpose({enterAnimations, exitAnimations, zIndex, element});
-
-const videoPlayer = ref(null);
-
-watch(currentLang, async (newFile, oldFile) => {
-    if (videoPlayer.value) {
-        videoPlayer.value.pause();
-        videoPlayer.value.currentTime = 0;
-        await nextTick();
-        videoPlayer.value.load();
-    }
-});
+    };
+    
+    const scrollFaqDown = () => {
+        if (ps.value && ps.value.$el) {
+            ps.value.$el.scrollTop += 100;
+            ps.value.update();
+        }
+    };
+    
+    onMounted(() => {
+        gsap.set('.bottom-hand-animate', { scale: 0.7 });
+        bottomHandShake = gsap.to('.bottom-hand-animate',
+            {
+                rotate: 8,
+                repeat: -1,
+                immediateRender: false,
+                duration: 5,
+                ease: 'none',
+                paused: true,
+                yoyo: true
+            }
+        );
+    });
+    
+    defineExpose({enterAnimations, exitAnimations, zIndex, element});
+    
+    const videoPlayer = ref(null);
+    
+    watch(currentLang, async (newFile, oldFile) => {
+        if (videoPlayer.value) {
+            videoPlayer.value.pause();
+            videoPlayer.value.currentTime = 0;
+            await nextTick();
+            videoPlayer.value.load();
+        }
+    });
+    
+    // PerfectScrollbar options
+    const scrollbarOptions = {
+        wheelSpeed: 1,
+        wheelPropagation: false,
+        minScrollbarLength: 20,
+        suppressScrollX: true
+    };
 </script>
-
+    
 <template>
     <section style="top: 0 !important;left: 0 !important;right: 0 !important;bottom: 0 !important;"
-             v-if="!isMobile"
-             id="faq"
-             class="min-h-screen z-[6] top-0 left-0 right-0 bottom-0 fixed w-full bg-[#E1FFF5] py-16 md:py-32 animate-on-scroll overflow-hidden">
+                v-if="!isMobile"
+                id="faq"
+                class="min-h-screen z-[6] top-0 left-0 right-0 bottom-0 fixed w-full bg-[#E1FFF5] py-16 md:py-32 animate-on-scroll overflow-hidden">
         <div class="container h-full mx-auto px-4 z-10">
             <div class="max-w-[1100px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-8">
                 <!-- Left Side - Low Transaction Fees -->
@@ -185,7 +182,7 @@ watch(currentLang, async (newFile, oldFile) => {
                         <!-- Image Container -->
                         <div class="rounded-[32px] w-full h-1/2 overflow-hidden mb-2 aspect-[4/3]">
                             <img v-if="isImage(settings.main_card.file[currentLang] ?? settings.main_card.file['en'] )" :src="settings.main_card.file[currentLang] ?? settings.main_card.file['en'] " alt="Low Transaction Fees"
-                                 class="w-full h-full object-cover" />
+                                    class="w-full h-full object-cover" />
                             <video
                                 ref="videoPlayer"
                                 v-else-if="isVideo(settings.main_card.file[currentLang] ?? settings.main_card.file['en'])"
@@ -212,9 +209,9 @@ watch(currentLang, async (newFile, oldFile) => {
 
                 <!-- Right Side - FAQ Content -->
                 <div
-                    class="faq-questions gradient-border-container relative hide-scrollbar md:col-span-7 h-[clamp(70vh,6vw,100vh)] overflow-y-auto bg-gradient-to-b from-[#fff] to-transparent backdrop-blur-md rounded-[48px] p-8 md:p-12">
+                    class="faq-questions gradient-border-container relative md:col-span-7 h-[clamp(70vh,6vw,100vh)]  bg-gradient-to-b from-[#fff] to-transparent backdrop-blur-md rounded-[48px] p-8 md:p-12">
                     <div class="gradient-border-mask gradient-border--top-to-bottom"></div>
-                    <div class="absolute top-[120px] left-0 flex flex-col items-center justify-between h-[70%]">
+                    <!-- <div class="absolute top-[120px] left-0 flex flex-col items-center justify-between h-[70%] z-10">
                         <button
                             @click="scrollFaqUp"
                             class="p-2 w-full"
@@ -243,7 +240,6 @@ watch(currentLang, async (newFile, oldFile) => {
                             </svg>
                         </button>
 
-                        <!-- Scroll Down Button -->
                         <button
                             @click="scrollFaqDown"
                             class="p-2 w-full"
@@ -271,7 +267,7 @@ watch(currentLang, async (newFile, oldFile) => {
                                 </defs>
                             </svg>
                         </button>
-                    </div>
+                    </div> -->
                     <h2 class="text-2xl md:text-3xl font-bold text-[#1E1E1E] mb-4">
                         {{ settings.faq.title[currentLang] ?? '' }}
                     </h2>
@@ -279,8 +275,12 @@ watch(currentLang, async (newFile, oldFile) => {
                         {{ settings.faq.subtitle[currentLang] ?? '' }}
                     </p>
 
-                    <!-- FAQ Items -->
-                    <div class="space-y-6 h-[85%] overflow-y-auto hide-scrollbar pl-5" ref="faqScrollContainer">
+                    <!-- FAQ Items with PerfectScrollbar -->
+                    <PerfectScrollbar
+                        ref="ps"
+                        :options="scrollbarOptions"
+                        class="space-y-6 h-[85%] pr-[25px]"
+                    >
                         <div v-for="faq in settings.faqs" :key="faq.id" class="border-b border-[#1E1E1E]/10 pb-6">
                             <button @click="emit('toggleFaq', faq)"
                                     class="w-full flex items-center justify-between text-left group">
@@ -299,7 +299,7 @@ watch(currentLang, async (newFile, oldFile) => {
                                 {{ faq.answer[currentLang] ?? '' }}
                             </div>
                         </div>
-                    </div>
+                    </PerfectScrollbar>
                     
                 </div>
                 <img alt="bottom-hand" src="/images/landing/bottom-hand.png" class="bottom-hand-animate absolute z-[1] -bottom-[40px] -left-[120px]">
@@ -308,12 +308,12 @@ watch(currentLang, async (newFile, oldFile) => {
     </section>
 
     <section v-if="isMobile"
-             id="faq"
-             class="relative w-full mt-[60px] z-[1]">
+                id="faq"
+                class="relative w-full mt-[60px] z-[1]">
         <div class="relative rounded-[50px] z-[1] flex px-2.5 py-3.5 flex-col items-center backdrop-blur-md justify-center w-full text-center gap-4 bg-gradient-to-t from-[#c5ffef5c] to-[#51FFE2]">
             <span class="flex items-center justify-center w-full rounded-[50px]">
                 <img v-if="isImage(settings.main_card.file[currentLang] ?? settings.main_card.file['en'] )" :src="settings.main_card.file[currentLang] ?? settings.main_card.file['en'] " alt="Low Transaction Fees"
-                     class="w-full h-full object-cover" />
+                        class="w-full h-full object-cover" />
                 <video
                     ref="videoPlayer"
                     v-else-if="isVideo(settings.main_card.file[currentLang] ?? settings.main_card.file['en'])"
@@ -336,8 +336,8 @@ watch(currentLang, async (newFile, oldFile) => {
         </div>
         <div class="bg-gradient-to-t from-white/20 text-center rounded-[50px] relative mt-[300px] to-[rgba(38,255,219)]/10 flex flex-col items-center justify-center px-[15px] pt-[51px] pb-[34px] rounded-[50px">
             <img src="/images/landing/bottom-hand.png"
-                 alt="bottom-hand"
-                 class="absolute bottom-[100%] -left-[98px]">
+                    alt="bottom-hand"
+                    class="absolute bottom-[100%] -left-[98px]">
             <h2 class="text-[26px] font-bold text-[#0C2828]">
                 {{ settings.faq.title[currentLang] ?? '' }}
             </h2>
@@ -347,7 +347,7 @@ watch(currentLang, async (newFile, oldFile) => {
             <div class="p-[30px] ">
                 <div v-for="faq in settings.faqs" :key="faq.id" class="border-b border-[#1E1E1E]/10 py-[15px]">
                     <div @click="emit('toggleFaq', faq)"
-                         class="w-full flex items-start justify-between text-left group">
+                            class="w-full flex items-start justify-between text-left group">
                         <span
                             class="text-[18px] font-bold text-[#202020] group-hover:text-[#22D15E] transition-colors">
                             {{ faq.question[currentLang] ?? '' }}
@@ -367,19 +367,46 @@ watch(currentLang, async (newFile, oldFile) => {
         </div>
     </section>
 </template>
-
+    
 <style scoped>
-.hide-scrollbar
-{
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE/Edge */
+    .faq-questions {
+    overflow-x: visible !important;
+    overflow-y: hidden; /* still managed by PS */
+}
+/* Scrollbar rail (track) - always visible */
+:deep(.ps__rail-y) {
+    z-index: 999;
+    opacity: 1 !important;
+    background-color: rgba(34, 209, 94, 0.1) !important;
+    width: 8px !important;
+    border-radius: 4px !important;
+    margin-top: 0px !important;
+    right: 0px !important;
 }
 
-.hide-scrollbar::-webkit-scrollbar
-{
-    display: none;
-    width: 0;
-    height: 0;
-    background: transparent;
+:deep(.ps__rail-y:hover) {
+    background-color: rgba(34, 209, 94, 0.15) !important;
+    width: 10px !important;
 }
-</style>
+
+/* Scrollbar thumb (draggable part) */
+:deep(.ps__thumb-y) {
+    background-color: #22d15eba !important;
+    width: 8px !important;
+    border-radius: 4px !important;
+    right: 0 !important;
+    opacity: 0.8 !important;
+}
+
+:deep(.ps__thumb-y:hover) {
+    background-color: #22d15fe4 !important;
+    width: 10px !important;
+    opacity: 1 !important;
+}
+
+/* Ensure it's always visible */
+:deep(.ps--active-y > .ps__rail-y) {
+    display: block !important;
+}
+</style>     
+    

@@ -5,6 +5,10 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+    scrollbar-gutter: stable;
+}
+
 /* Animated Gradient Background */
 .animated-gradients {
     position: absolute;
@@ -139,20 +143,29 @@
 }
 
 ::-webkit-scrollbar-track {
-    background: #1E1E1E;
+    background: rgb(44 44 44);
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #8f8f8f;
+    background: #c5c5c5;
     border-radius: 5px;
+    border: 2px solid rgb(44 44 44);
+    background-clip: padding-box
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #5A5A5A;
+    background: #e2e2e2;
+    border-radius: 5px;
+    border: 2px solid rgb(44 44 44);
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:active {
+    background: #f0f0f0;
 }
 
 /* Firefox */
 * {
     scrollbar-width: auto;
-    scrollbar-color: #8f8f8f #1E1E1E;
+    scrollbar-color: #c5c5c5 rgb(44 44 44);
 }
