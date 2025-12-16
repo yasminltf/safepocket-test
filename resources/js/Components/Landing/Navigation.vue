@@ -150,7 +150,7 @@ const active = ref('signin')
                     :href="route('login', { tab: 'register' })"
                     @click="active = 'signup'"
                     :class="[
-                        'navigation-item px-3 flex items-center gap-2 rounded-xl transition-colors',
+                        'px-3 flex items-center gap-2 rounded-xl transition-colors',
                         active === 'signup'
                             ? 'bg-ex-success text-white py-2'
                             : 'text-ex-success hover:text-white'
