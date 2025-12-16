@@ -33,6 +33,9 @@ class ProblemReportController extends Controller
         ]);
 
         if ($validator->fails()) {
+            if ($request->expectsJson()) {
+                return response()->json(['errors' => $validator->errors()], 422);
+            }
             return back()->withErrors($validator)->withInput();
         }
 
@@ -67,6 +70,13 @@ class ProblemReportController extends Controller
                 'files_count' => count($filePaths),
             ]);
 
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Your problem report has been submitted successfully. We will review it and get back to you.'
+                ]);
+            }
+
             return back()->with('success', 'Your problem report has been submitted successfully. We will review it and get back to you.');
 
         } catch (\Exception $e) {
@@ -74,6 +84,12 @@ class ProblemReportController extends Controller
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'errors' => ['error' => 'An error occurred while submitting your report. Please try again.']
+                ], 500);
+            }
 
             return back()->withErrors(['error' => 'An error occurred while submitting your report. Please try again.'])->withInput();
         }

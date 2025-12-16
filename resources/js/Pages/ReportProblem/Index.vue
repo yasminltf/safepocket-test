@@ -1,20 +1,26 @@
 <script setup>
 import { ref, computed } from 'vue';
-import { useForm, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import Icon from '@/Components/Icon.vue';
+import { useCsrfToken } from '@/composables/useCsrfToken';
 
-const form = useForm({
+const { getValidCsrfToken } = useCsrfToken();
+
+// Form data
+const form = ref({
     name: '',
     email: '',
     problem_text: '',
     how_to_replicate: '',
-    files: [],
 });
 
 const fileInput = ref(null);
 const dragOver = ref(false);
 const previewFiles = ref([]);
+const isSubmitting = ref(false);
+const errors = ref({});
+const successMessage = ref('');
 
 const allowedTypes = [
     'application/pdf',
@@ -28,9 +34,6 @@ const allowedTypes = [
 const allowedExtensions = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'doc', 'docx'];
 const maxFileSize = 10 * 1024 * 1024; // 10MB
 const maxFiles = 5;
-
-const flash = computed(() => usePage().props.flash);
-const errors = computed(() => usePage().props.errors);
 
 const isValidFile = (file) => {
     const extension = file.name.split('.').pop().toLowerCase();
@@ -90,14 +93,10 @@ const addFiles = (newFiles) => {
 
         previewFiles.value.push(preview);
     });
-
-    // Update form files
-    form.files = previewFiles.value.map(p => p.file);
 };
 
 const removeFile = (index) => {
     previewFiles.value.splice(index, 1);
-    form.files = previewFiles.value.map(p => p.file);
 };
 
 const formatFileSize = (bytes) => {
@@ -113,20 +112,82 @@ const getFileIcon = (type) => {
     return 'Document';
 };
 
-const submit = () => {
-    form.post(route('report-problem.store'), {
-        onSuccess: () => {
-            form.reset();
-            previewFiles.value = [];
-            if (fileInput.value) {
-                fileInput.value.value = '';
-            }
-        },
-    });
+const resetForm = () => {
+    form.value = {
+        name: '',
+        email: '',
+        problem_text: '',
+        how_to_replicate: '',
+    };
+    previewFiles.value = [];
+    if (fileInput.value) {
+        fileInput.value.value = '';
+    }
 };
 
-const isSubmitting = computed(() => form.processing);
+const submit = async () => {
+    try {
+        isSubmitting.value = true;
+        errors.value = {};
+        successMessage.value = '';
+
+        // Get valid CSRF token
+        const csrfToken = await getValidCsrfToken();
+        if (!csrfToken) {
+            console.error('CSRF token not found');
+            errors.value = { error: 'Security token not found. Please refresh the page.' };
+            isSubmitting.value = false;
+            return;
+        }
+
+        // Prepare form data
+        const formData = new FormData();
+        formData.append('name', form.value.name);
+        formData.append('email', form.value.email);
+        formData.append('problem_text', form.value.problem_text);
+        formData.append('how_to_replicate', form.value.how_to_replicate || '');
+        formData.append('_token', csrfToken);
+
+        // Append files
+        previewFiles.value.forEach((fileObj, index) => {
+            formData.append(`files[${index}]`, fileObj.file);
+        });
+
+        // Make AJAX request
+        const response = await fetch(route('report-problem.store'), {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Accept': 'application/json',
+            },
+            body: formData
+        });
+
+        if (response.ok) {
+            // Success
+            successMessage.value = 'Your problem report has been submitted successfully. We will review it and get back to you.';
+            resetForm();
+        } else if (response.status === 422) {
+            // Validation errors
+            const data = await response.json();
+            errors.value = data.errors || {};
+        } else if (response.status === 429) {
+            // Rate limited
+            errors.value = { error: 'Too many requests. Please wait a moment and try again.' };
+        } else {
+            // Other errors
+            console.error('Submission failed:', response.status);
+            errors.value = { error: 'An error occurred while submitting your report. Please try again.' };
+        }
+    } catch (error) {
+        console.error('Submission error:', error);
+        errors.value = { error: 'An error occurred while submitting your report. Please try again.' };
+    } finally {
+        isSubmitting.value = false;
+    }
+};
 </script>
+
 
 <template>
     <PublicLayout>
@@ -142,10 +203,10 @@ const isSubmitting = computed(() => form.processing);
             </div>
 
             <!-- Success Message -->
-            <div v-if="flash?.success" class="mb-6 bg-ex-success/10 border border-ex-success rounded-xl p-4">
+            <div v-if="successMessage" class="mb-6 bg-ex-success/10 border border-ex-success rounded-xl p-4">
                 <div class="flex items-center gap-3">
                     <Icon name="Check" size="xl" class="text-ex-success" />
-                    <p class="text-ex-success font-medium">{{ flash.success }}</p>
+                    <p class="text-ex-success font-medium">{{ successMessage }}</p>
                 </div>
             </div>
 
@@ -169,9 +230,9 @@ const isSubmitting = computed(() => form.processing);
                         type="text"
                         placeholder="Your name"
                         class="w-full px-4 py-3 border-2 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1 focus:outline-none focus:ring-2 focus:ring-ex-success focus:border-ex-success transition-all"
-                        :class="{ 'border-ex-error focus:ring-ex-error focus:border-ex-error': errors?.name }"
+                        :class="{ 'border-ex-error focus:ring-ex-error focus:border-ex-error': errors.name }"
                     />
-                    <p v-if="errors?.name" class="mt-1 text-sm text-ex-error">{{ errors.name }}</p>
+                    <p v-if="errors.name" class="mt-1 text-sm text-ex-error">{{ Array.isArray(errors.name) ? errors.name[0] : errors.name }}</p>
                 </div>
 
                 <!-- Email -->
@@ -184,9 +245,9 @@ const isSubmitting = computed(() => form.processing);
                         type="email"
                         placeholder="your.email@example.com"
                         class="w-full px-4 py-3 border-2 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1 focus:outline-none focus:ring-2 focus:ring-ex-success focus:border-ex-success transition-all"
-                        :class="{ 'border-ex-error focus:ring-ex-error focus:border-ex-error': errors?.email }"
+                        :class="{ 'border-ex-error focus:ring-ex-error focus:border-ex-error': errors.email }"
                     />
-                    <p v-if="errors?.email" class="mt-1 text-sm text-ex-error">{{ errors.email }}</p>
+                    <p v-if="errors.email" class="mt-1 text-sm text-ex-error">{{ Array.isArray(errors.email) ? errors.email[0] : errors.email }}</p>
                 </div>
 
                 <!-- Problem Description -->
@@ -199,9 +260,9 @@ const isSubmitting = computed(() => form.processing);
                         rows="4"
                         placeholder="Please describe the problem you encountered in detail..."
                         class="w-full px-4 py-3 border-2 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1 focus:outline-none focus:ring-2 focus:ring-ex-success focus:border-ex-success transition-all resize-none"
-                        :class="{ 'border-ex-error focus:ring-ex-error focus:border-ex-error': errors?.problem_text }"
+                        :class="{ 'border-ex-error focus:ring-ex-error focus:border-ex-error': errors.problem_text }"
                     ></textarea>
-                    <p v-if="errors?.problem_text" class="mt-1 text-sm text-ex-error">{{ errors.problem_text }}</p>
+                    <p v-if="errors.problem_text" class="mt-1 text-sm text-ex-error">{{ Array.isArray(errors.problem_text) ? errors.problem_text[0] : errors.problem_text }}</p>
                 </div>
 
                 <!-- How to Replicate (Optional) -->
@@ -298,9 +359,9 @@ const isSubmitting = computed(() => form.processing);
                     </div>
 
                     <!-- File Errors -->
-                    <p v-if="errors?.files" class="mt-2 text-sm text-ex-error">{{ errors.files }}</p>
+                    <p v-if="errors.files" class="mt-2 text-sm text-ex-error">{{ Array.isArray(errors.files) ? errors.files[0] : errors.files }}</p>
                     <template v-for="(error, key) in errors" :key="key">
-                        <p v-if="key.startsWith('files.')" class="mt-1 text-sm text-ex-error">{{ error }}</p>
+                        <p v-if="String(key).startsWith('files.')" class="mt-1 text-sm text-ex-error">{{ Array.isArray(error) ? error[0] : error }}</p>
                     </template>
                 </div>
 
