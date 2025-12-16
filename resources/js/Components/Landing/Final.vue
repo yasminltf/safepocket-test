@@ -243,7 +243,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             <!-- Social Media -->
                             <div class="flex items-center gap-6 bg-[#FEFFFF] rounded-[10px] px-6 py-4 border border-[#D9E3E0]">
                                 <a v-for="(social, index) in settings.socials" :key="index" :href="social.link" class="w-6 h-6 flex justify-between text-[#22D15E] items-center hover:text-[#22D15E] transition-colors">
-                                    <img :src="social.icon" alt="Social Icon" class="w-6 h-6" />
+                                    <img :src="social.icon" alt="Social Icon" loading="lazy" class="w-6 h-6" />
                                 </a>
                             </div>
                         </div>
@@ -280,13 +280,15 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         </p>
                         <div class="relative w-full overflow-hidden h-[400px] md:h-[370px] desktop-hands">
                             <img
-                                src="/images/landing/hands-showing-heart-sign-left.png"
+                                src="/images/landing/hands-showing-heart-sign-left.webp"
                                 alt="Contact"
+                                loading="lazy"
                                 class="heart-left-hand-animate absolute hidden bottom-0 w-[230px]"
                             />
                             <img
-                                src="/images/landing/hands-showing-heart-sign-right.png"
+                                src="/images/landing/hands-showing-heart-sign-right.webp"
                                 alt="Contact"
+                                loading="lazy"
                                 class="heart-right-hand-animate absolute hidden bottom-0 w-[220px]"
                             />
                             <div class="w-full h-full bottom-0 opacity-30 absolute bg-[#51FFE2]/30"></div>
@@ -302,7 +304,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 <div class="mx-auto flex flex-col md:flex-row items-center justify-center gap-8 md:gap-0">
                     <!-- Left Side - Logo and Text -->
                     <div class="flex items-center gap-4 border-b md:border-b-0 md:border-r border-[#1E1E1E]/10 pb-4 md:pb-0 md:pr-8">
-                        <img src="/images/logo.svg" alt="SafePocket" class="h-12" />
+                        <img src="/images/logo.svg" alt="SafePocket" loading="lazy" class="h-12" />
                         <div>
                             <div class="text-[#1E1E1E] font-bold text-xl">
                                 {{ lang.landing.footer.safe }}<span class="text-[#22D15E]">{{ lang.landing.footer.pocket }}</span>
@@ -346,7 +348,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 <div class="h-[1px] mt-6 bg-[#1E1E1E]/10 w-full"></div>
                 <div class="flex items-center justify-center my-2.5 gap-4 pb-4 md:pb-0 md:px-8">
                     <img v-for="(paymentLogo, index) in props.footerSettings.payments" :key="index"
-                         :src="paymentLogo.image" alt="SafePocket" class="h-9" />
+                         :src="paymentLogo.image" alt="SafePocket" loading="lazy" class="h-9" />
                 </div>
                 <!-- Powered By -->
                 <div class="text-center text-[#1E1E1E]/60 text-sm">
@@ -366,13 +368,15 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             </span>
             <div class="relative w-full md:w-[86%] lg:w-[94%] overflow-hidden h-[400px]">
                 <img
-                    src="/images/landing/hands-showing-heart-sign-left.png"
+                    src="/images/landing/hands-showing-heart-sign-left.webp"
                     alt="Contact"
+                    loading="lazy"
                     class="absolute left-0 bottom-0 w-[51%]"
                 />
                 <img
-                    src="/images/landing/hands-showing-heart-sign-right.png"
+                    src="/images/landing/hands-showing-heart-sign-right.webp"
                     alt="Contact"
+                    loading="lazy"
                     class="absolute right-0 bottom-0 w-[49.5%]"
                 />
             </div>
@@ -422,7 +426,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 </span>
                 <span class="w-full flex rounded-[10px] items-center justify-center gap-[50px] py-5 px-[30px] border border-solid border-[#E6E7EA]">
                     <a v-for="(social, index) in settings.socials" :key="index" :href="social.link" class="flex items-center justify-center">
-                        <img :src="social.icon" alt="Social Icon" class="w-6 h-6" />
+                        <img :src="social.icon" alt="Social Icon" loading="lazy" class="w-6 h-6" />
                     </a>
                 </span>
             </div>
@@ -450,7 +454,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             <div class="flex flex-col gap-5 w-full">
                 <div class="flex flex-col gap-2.5 w-full items-start">
                     <span class="flex items-center justify-center">
-                        <img src="/images/logo.svg" alt="SafePocket" class="h-12" />
+                        <img src="/images/logo.svg" alt="SafePocket" loading="lazy" class="h-12" />
                     </span>
                     <span class="text-[17px] font-bold text-black">
                         <span class="text-ex-success">SAFE</span>POCKET
@@ -481,7 +485,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             <div class="flex gap-2.5 w-full items-start flex-wrap">
                 <span v-for="(paymentLogo, index) in props.footerSettings.payments" :key="index"
                       class="flex items-center justify-center">
-                    <img :src="paymentLogo.image" alt="SafePocket" class="h-9" />
+                    <img :src="paymentLogo.image" alt="SafePocket" loading="lazy" class="h-9" />
                 </span>
             </div>
             <div class="flex items-end justify-center w-full font-medium text-[12px] text-black">

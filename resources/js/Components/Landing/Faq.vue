@@ -181,7 +181,7 @@
                         class="left-side-animate shadow-sm bg-gradient-to-b from-[#96FFE1D9]/85 via-white/20 via-60% to-white/20 backdrop-blur-md rounded-[48px] p-3 h-full">
                         <!-- Image Container -->
                         <div class="rounded-[32px] w-full h-1/2 overflow-hidden mb-2 aspect-[4/3]">
-                            <img v-if="isImage(settings.main_card.file[currentLang] ?? settings.main_card.file['en'] )" :src="settings.main_card.file[currentLang] ?? settings.main_card.file['en'] " alt="Low Transaction Fees"
+                            <img v-if="isImage(settings.main_card.file[currentLang] ?? settings.main_card.file['en'] )" :src="settings.main_card.file[currentLang] ?? settings.main_card.file['en'] " alt="Low Transaction Fees" loading="lazy"
                                     class="w-full h-full object-cover" />
                             <video
                                 ref="videoPlayer"
@@ -302,7 +302,7 @@
                     </PerfectScrollbar>
                     
                 </div>
-                <img alt="bottom-hand" src="/images/landing/bottom-hand.png" class="bottom-hand-animate absolute z-[1] -bottom-[40px] -left-[120px]">
+                <img alt="bottom-hand" src="/images/landing/bottom-hand.png" loading="lazy" class="bottom-hand-animate absolute z-[1] -bottom-[40px] -left-[120px]">
             </div>
         </div>
     </section>
@@ -312,7 +312,7 @@
                 class="relative w-full mt-[60px] z-[1]">
         <div class="relative rounded-[50px] z-[1] flex px-2.5 py-3.5 flex-col items-center backdrop-blur-md justify-center w-full text-center gap-4 bg-gradient-to-t from-[#c5ffef5c] to-[#51FFE2]">
             <span class="flex items-center justify-center w-full rounded-[50px]">
-                <img v-if="isImage(settings.main_card.file[currentLang] ?? settings.main_card.file['en'] )" :src="settings.main_card.file[currentLang] ?? settings.main_card.file['en'] " alt="Low Transaction Fees"
+                <img v-if="isImage(settings.main_card.file[currentLang] ?? settings.main_card.file['en'] )" :src="settings.main_card.file[currentLang] ?? settings.main_card.file['en'] " alt="Low Transaction Fees" loading="lazy"
                         class="w-full h-full object-cover" />
                 <video
                     ref="videoPlayer"
@@ -335,7 +335,7 @@
             </div>
         </div>
         <div class="bg-gradient-to-t from-white/20 text-center rounded-[50px] relative mt-[300px] to-[rgba(38,255,219)]/10 flex flex-col items-center justify-center px-[15px] pt-[51px] pb-[34px] rounded-[50px">
-            <img src="/images/landing/bottom-hand.png"
+            <img src="/images/landing/bottom-hand.png" loading="lazy"
                     alt="bottom-hand"
                     class="absolute bottom-[100%] -left-[98px]">
             <h2 class="text-[26px] font-bold text-[#0C2828]">

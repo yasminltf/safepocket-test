@@ -522,7 +522,7 @@ const checkFields = (e) => {
                                         <div v-for="slide in settings.slides" :key="slide.title['en']"
                                              class="w-full flex-shrink-0">
                                             <div class="p-4 md:p-8 text-center">
-                                                <img :src="slide.icon" :alt="slide.title['en']"
+                                                <img :src="slide.icon" :alt="slide.title['en']" loading="eager"
                                                      class="w-16 h-16 md:w-24 md:h-24 mx-auto mb-4 md:mb-6" />
                                                 <h3
                                                     class="max-[400px]:text-[18px] text-[clamp(18px,2vw,28px)] font-bold text-white mb-2 md:mb-3">

@@ -110,7 +110,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 <!-- Inner Card -->
                                 <div class="max-h-[375px] min-h-[335px] bg-[#F4FFFC] backdrop-blur-md rounded-[34px] pb-2.5 px-[clamp(12px,24px,34px)] text-center flex flex-col justify-center items-center">
                                     <div class="w-24 h-24 flex items-center justify-center mx-auto">
-                                        <img :src="step.icon" :alt="step.title[currentLang]" class="w-[clamp(46px,7vw,100%)]" />
+                                        <img :src="step.icon" :alt="step.title[currentLang]" loading="lazy" class="w-[clamp(46px,7vw,100%)]" />
                                     </div>
                                     <h3 class="text-[clamp(14px,1.3vw,18px)] h-[51px] font-bold text-[#1E1E1E] mb-2 line-clamp-2">
                                         {{ step.title[currentLang] ?? '' }}
@@ -169,7 +169,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             <!-- Inner Card -->
                             <div class="h-[380px] px-[30px] bg-[#F4FFFC] backdrop-blur-md rounded-[34px] flex flex-col items-center justify-center text-center">
                                 <div class="w-24 h-24 flex items-center justify-center mx-auto mb-4">
-                                    <img :src="step.icon" :alt="step.title[currentLang]" class="w-32 h-32" />
+                                    <img :src="step.icon" :alt="step.title[currentLang]" loading="lazy" class="w-32 h-32" />
                                 </div>
                                 <h3 class="text-lg font-bold text-[#1E1E1E] mb-2 line-clamp-2">{{ step.title[currentLang] ?? '' }}</h3>
                                 <p class="text-[#1E1E1E]/70 text-sm line-clamp-3">{{ step.description[currentLang] ?? '' }}</p>
@@ -181,7 +181,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 </template>
 
                 <!-- Right Hand -->
-                <img src="/images/landing/right-hand.svg" alt="Right Hand"
+                <img src="/images/landing/right-hand.svg" alt="Right Hand" loading="lazy"
                      class="block absolute w-[500px] -bottom-[167px] -right-[82px] z-0"
                 />
 
@@ -197,7 +197,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
         </div>
     </section>
     <!-- Left Hand -->
-    <img src="/images/landing/left-hand.svg" alt="Left Hand"
+    <img src="/images/landing/left-hand.svg" alt="Left Hand" loading="lazy"
          class="z-0 block absolute w-[500px] -rotate-[30deg] top-[50px] -left-[130px]"
     />
 </template>

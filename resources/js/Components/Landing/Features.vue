@@ -216,7 +216,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         <div
                             class="bg-gradient-to-b mt-auto shadows-md from-[#26FFC3]/40 via-white/30 via-75% to-white/0 backdrop-blur-md rounded-[32px] p-[clamp(12px,1.3vw,24px)] text-center border-2 border-[#D8ECE7]/80 relative">
                             <div class="chat-1 flex items-center gap-4 mb-2">
-                                <img src="https://i.pravatar.cc/150?img=1" alt="User"
+                                <img src="https://i.pravatar.cc/150?img=1" alt="User" loading="lazy"
                                      class="w-8 h-8 rounded-full" />
                                 <span class="text-[#1E1E1E] font-semibold">{{ settings.chat_card.user1_name[currentLang] ?? '' }}</span>
                             </div>
@@ -227,7 +227,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             </div>
                             <div class="chat-2 flex items-center gap-4 mb-2 justify-end">
                                 <span class="text-[#1E1E1E] font-semibold">{{ settings.chat_card.user2_name[currentLang] ?? '' }}</span>
-                                <img src="https://i.pravatar.cc/150?img=2" alt="User"
+                                <img src="https://i.pravatar.cc/150?img=2" alt="User" loading="lazy"
                                      class="w-8 h-8 rounded-full" />
                             </div>
                             <div
@@ -278,7 +278,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         class="bg-gradient-to-b from-[#26FFC3]/40 via-white/30 via-75% to-white/0 shadow-sm backdrop-blur-md border-2 border-[#D8ECE7]/80 rounded-full aspect-square p-12 relative flex flex-col items-center justify-start">
                         <!-- Features Icon -->
                         <div class="w-1/2 h-auto mb-[-10px]">
-                            <img :src="settings.main_card.icon" alt="Features Icon"
+                            <img :src="settings.main_card.icon" alt="Features Icon" loading="lazy"
                                  class="w-full h-full object-contain" />
                         </div>
                         <span class="text-[60px] font-bold text-[#1E1E1E]">{{ settings.main_card.title[currentLang] ?? '' }}</span>
@@ -291,7 +291,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
         </div>
         <!-- Right Hand -->
         <div class="relative">
-            <img src="/images/landing/right-hand.svg" alt="Right Hand" style="bottom: calc(-23vw - -15vw)"
+            <img src="/images/landing/right-hand.svg" alt="Right Hand" loading="lazy" style="bottom: calc(-23vw - -15vw)"
                  class="features-right-hand absolute right-hand-animate-right transform translate-x-[100%] w-[31vw] -right-[35px] -z-[1]"
             />
         </div>
@@ -303,7 +303,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
         <div class="relative">
             <div class="w-full mb-[100px] bg-gradient-to-b from-[#26FFC3]/40 via-white/30 via-75% to-white/0 shadow-sm items-center justify-center text-center rounded-full border border-solid border-[#00FFB73D] z-[1] relative flex flex-col px-2.5 pt-[28px]">
             <span class="flex items-center justify-center">
-                <img :src="settings.main_card.icon" alt="Features Icon"
+                <img :src="settings.main_card.icon" alt="Features Icon" loading="lazy"
                      class="w-[177px] object-contain" />
             </span>
             <div class="flex flex-col text-center gap-2.5 px-[30px] pb-[62px]">
@@ -315,7 +315,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 </span>
                 </div>
             </div>
-            <img src="/images/landing/right-hand.svg" alt="Right Hand"
+            <img src="/images/landing/right-hand.svg" alt="Right Hand" loading="lazy"
                  class="block absolute w-[500px] -z-[1] -bottom-[170px] -right-[82px]"
             />
         </div>
@@ -323,7 +323,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             <div
                 class="bg-gradient-to-b from-[#26FFC3]/40 via-white/30 via-75% to-white/0 backdrop-blur-md rounded-[32px] py-10 px-7 text-center border-2 border-[#D8ECE7]/80 relative">
                 <div class="chat-1 flex items-center gap-4 mb-2">
-                    <img src="https://i.pravatar.cc/150?img=1" alt="User"
+                    <img src="https://i.pravatar.cc/150?img=1" alt="User" loading="lazy"
                          class="w-8 h-8 rounded-full" />
                     <span class="text-[#1E1E1E] font-semibold">{{ settings.chat_card.user1_name[currentLang] ?? '' }}</span>
                 </div>
@@ -334,7 +334,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 </div>
                 <div class="chat-2 flex items-center gap-4 mb-2 justify-end">
                     <span class="text-[#1E1E1E] font-semibold">{{ settings.chat_card.user2_name[currentLang] ?? '' }}</span>
-                    <img src="https://i.pravatar.cc/150?img=2" alt="User"
+                    <img src="https://i.pravatar.cc/150?img=2" alt="User" loading="lazy"
                          class="w-8 h-8 rounded-full" />
                 </div>
                 <div

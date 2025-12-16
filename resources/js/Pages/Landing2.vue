@@ -455,13 +455,13 @@
                 class="fixed top-0 left-0 w-full z-[100]"
             />
 
-            <img src="/images/landing/left-hand.png" alt="Left Hand"
+            <img src="/images/landing/left-hand.webp" alt="Left Hand" loading="eager"
                  :class="isMobile 
                      ? 'left-hand z-[99999999] block fixed w-[140px] left-[-20px] bottom-[20px]' 
                      : 'left-hand z-[99999999] block fixed min-w-[175px] w-[31%] left-[20px] bottom-[20px]'"
             />
 
-            <img src="/images/landing/right-hand.png" alt="Right Hand"
+            <img src="/images/landing/right-hand.webp" alt="Right Hand" loading="eager"
                  :class="isMobile 
                      ? 'right-hand z-[999999] block fixed w-[140px] right-[-20px] bottom-[20px]' 
                      : 'z-[999999] right-hand block fixed min-w-[175px] w-[31%] right-[0px] bottom-[10px]'"

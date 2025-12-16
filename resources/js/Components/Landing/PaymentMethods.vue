@@ -90,7 +90,7 @@
                 <div class="flex flex-col lg:flex-row items-start gap-8 w-[75%]">
                     <!-- Left Side - Hand with Vector -->
                     <div class="ok-hand fixed left-[64px] w-full md:w-[300px] md:flex-shrink-0">
-                        <img src="/images/landing/ok-hand.svg" alt="OK Hand"
+                        <img src="/images/landing/ok-hand.svg" loading="lazy" alt="OK Hand"
                              class="w-[300px] md:w-[500px] mx-auto md:mx-0 md:absolute md:-left-16 md:-top-[100px] z-20" />
                     </div>
     
@@ -325,7 +325,7 @@
                     </div>
                 </div>
             </div>
-            <img src="/images/landing/mobile-ok-hand.png" alt="OK Hand"
+            <img src="/images/landing/mobile-ok-hand.webp" loading="lazy" alt="OK Hand"
                  class="absolute z-0 -top-[250px] -left-[16px] " />
         </section>
     </template>

@@ -47,6 +47,7 @@ const active = ref('signin')
             <img
                 :src="`/images/flags/${flagMap[currentLang]}`"
                 :alt="`${lang.name} flag`"
+                loading="eager"
                 class="w-6 h-4 object-cover rounded-sm"
             />
             <span class="flex items-center justify-between text-[13px]">
@@ -68,6 +69,7 @@ const active = ref('signin')
                 <!-- flags -->
                 <img
                     :src="`/images/flags/${flagMap[code]}`"
+                    loading="eager"
                     :alt="`${lang.name} flag`"
                     class="w-6 h-4 object-cover rounded-sm"
                 />
@@ -81,7 +83,7 @@ const active = ref('signin')
         <!-- Logo - Left Side on Mobile, Hidden on Desktop -->
         <div class="navigation-item flex lg:hidden items-center gap-2">
             <Link href="/" class="inline-flex items-center">
-                <img src="/images/logo.svg" :alt="lang.landing.navigation.logo" class="h-8"/>
+                <img src="/images/logo.svg" :alt="lang.landing.navigation.logo" loading="eager" class="h-8"/>
                 <div class="text-white font-bold min-[420px]:text-[3.5vw] logo-name text-[14px]">
                     {{ capitalize(lang.landing.footer.safe) }}<span class="text-[#22D15E]">{{ capitalize(lang.landing.footer.pocket) }}</span>
                 </div>
@@ -119,7 +121,7 @@ const active = ref('signin')
         <!-- Center Logo - Desktop Only -->
         <div class="navigation-item hidden lg:flex items-center gap-2">
             <Link href="/" class="inline-flex items-center gap-2">
-                <img src="/images/logo.svg" alt="SafePocket" class="h-10" />
+                <img src="/images/logo.svg" alt="SafePocket" loading="eager" class="h-10" />
                 <div class="text-white font-bold text-lg logo-name">
                     {{ capitalize(lang.landing.footer.safe) }}<span class="text-[#22D15E]">{{ capitalize(lang.landing.footer.pocket) }}</span>
                 </div>
@@ -236,7 +238,7 @@ const active = ref('signin')
                     <!-- Header -->
                     <div class="flex items-center justify-between mb-8">
                         <div class="flex items-center gap-2">
-                            <img src="/images/logo.svg" alt="{{ lang.landing.navigation.logo }}" class="h-8" />
+                            <img src="/images/logo.svg" alt="{{ lang.landing.navigation.logo }}" loading="eager" class="h-8" />
                             <span class="text-white font-bold text-xl">{{ lang.landing.navigation.logo }}</span>
                         </div>
                         <button @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'hero')" class="text-white/80 hover:text-white transition-colors">
@@ -308,6 +310,7 @@ const active = ref('signin')
                             <!-- flags -->
                             <img
                                 :src="`/images/flags/${flagMap[code]}`"
+                                loading="eager"
                                 :alt="`${lang.name} flag`"
                                 class="w-6 h-4 object-cover rounded-sm mr-2"
                             />

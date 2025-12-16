@@ -6,14 +6,14 @@
     <template>
         <div class="hands-layer pointer-events-none fixed inset-0 z-[50] overflow-hidden">
             <img 
-                src="/images/landing/left-hand.png" 
+                src="/images/landing/left-hand.webp" 
                 alt="Left Hand"
                 class="left-hand absolute w-[30%] min-w-[200px] top-[40%] -left-[50%]" 
                 style="transform: translateY(-50%) rotate(-30deg);"
             />
     
             <img 
-                src="/images/landing/right-hand.png" 
+                src="/images/landing/right-hand.webp" 
                 alt="Right Hand"
                 class="right-hand absolute w-[30%] min-w-[200px] top-[40%] -right-[50%]" 
                 style="transform: translateY(-50%) rotate(30deg);"
