@@ -232,7 +232,7 @@ const checkFields = (e) => {
         setTimeout(() => {
             goodsNameError.value = false
             goodsPriceError.value = false
-        }, 600)
+        }, 3000)
     } else {
 
         router.visit(route('landing.transaction.store', {
@@ -294,8 +294,9 @@ const checkFields = (e) => {
                             <input type="text" :placeholder="lang.landing.hero.goodsPlaceholder" v-model="goodsName" required
                                    :class="[
                                     'w-[clamp(153px,12vw,183px)] flex-grow bg-transparent text-white px-3 pb-2.5 placeholder-white/20 max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)]',
-                                'border-0 border-b border-white/10',
-                                'focus:outline-none focus:ring-0 focus:border focus:border-white/20 focus:rounded-md'
+                                'border-0 border-b',
+                                'focus:outline-none focus:ring-0 focus:border focus:border-white/20 focus:rounded-md',
+                                goodsNameError ? 'animate-shake !border-red-600' : 'border-white/10'
                                   ]"
                             />
                         </div>
@@ -309,9 +310,9 @@ const checkFields = (e) => {
                             required
                             :class="[
                                 'w-[clamp(153px,12vw,183px)] flex-grow bg-transparent text-white px-3 pb-2.5 placeholder-white/20 max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)]',
-                                'border-0 border-b border-white/10',
+                                'border-0 border-b',
                                 'focus:outline-none focus:ring-0 focus:border focus:border-white/20 focus:rounded-md',
-                                goodsPriceError ? 'animate-shake border-red-500' : ''
+                                goodsPriceError ? 'animate-shake !border-red-600' : 'border-white/10'
                             ]"
                             />
                         </div>

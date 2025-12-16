@@ -32,12 +32,11 @@ const enterAnimations = () => {
     enterTimeline = gsap.timeline({defaults: {immediateRender: false, ease: 'none'}});
 
     // Content fades in quickly at the start, then stays visible
-    // Note: Hands are positioned by Hero exit animation, no need to animate them here
-    enterTimeline.fromTo('.content-holder-rotate-animate', {opacity: 0}, {opacity: 1, duration: 0.5}, 0);
+    enterTimeline.fromTo('.content-holder-rotate-animate', {opacity: 0}, {opacity: 1, duration: 0.4}, 0);
     enterTimeline.fromTo(
             '.content-rotate-animate',
             {rotateX: 45, y: '20%'},
-            {rotateX: 0, y: 0, duration: 1},
+            {rotateX: 0, y: 0, duration: 0.8},
             '<'
         );
 

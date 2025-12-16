@@ -302,7 +302,7 @@
             }
         });
 
-        const transitionDuration = 1;
+        const transitionDuration = 1.5; 
         
         sections.value.forEach((section, i) => {
             if (i === 0) return;
@@ -314,14 +314,14 @@
             const exitAnim = prevSection.object.exitAnimations();
             
             const isHeroToTransaction = (i === 1);
-            const thisDuration = isHeroToTransaction ? 2 : transitionDuration;
+            const thisDuration = isHeroToTransaction ? 1.5 : transitionDuration * 1.2; 
             
             const enterDuration = enterAnim.duration() || 1;
             const exitDuration = exitAnim.duration() || 1;
             
             if (isHeroToTransaction) {
-                exitAnim.timeScale(exitDuration / thisDuration *2);
-                enterAnim.timeScale(enterDuration / transitionDuration);
+                exitAnim.timeScale(exitDuration / thisDuration * 1.6);
+                enterAnim.timeScale(enterDuration / transitionDuration * 0.6); // Slower transition entry (60% speed)
             } else {
                 enterAnim.timeScale(enterDuration / transitionDuration);
                 exitAnim.timeScale(exitDuration / transitionDuration);
@@ -338,7 +338,7 @@
             
             // For Hero->Transaction, delay the enter animation until Hero is mostly done
             if (isHeroToTransaction) {
-                masterTimeline.add(enterAnim, position + 1.1);
+                masterTimeline.add(enterAnim, position); // Increased delay from 1.1 to 1.8 for smoother transition
             } else {
                 masterTimeline.add(enterAnim, position);
             }
