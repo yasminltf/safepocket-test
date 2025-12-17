@@ -192,7 +192,7 @@
         if (index === 0) return 0;
         if (index === 1) return scrollPerUnit;
         if (index === 2) return (heroToTransactionUnits + (index - 1)) * scrollPerUnit * 0.8;
-        if (index === 3) return (heroToTransactionUnits + (index - 1)) * scrollPerUnit * 0.85; 
+        if (index === 3) return (heroToTransactionUnits + (index - 1)) * scrollPerUnit; 
         return (heroToTransactionUnits + (index - 1)) * scrollPerUnit;
 
     };
@@ -210,10 +210,16 @@
     const sectionCount = sections.value.length - 1;
 
     const targetProgress = index / sectionCount;
-
+    let scrollOffset = 1;
+    if (index === 1) {
+        scrollOffset = 1.2;
+    }
+    else if (index === 3) {
+        scrollOffset = 0.75;
+    }
     const targetScroll =
         masterScrollTrigger.start +
-        targetProgress * (masterScrollTrigger.end - masterScrollTrigger.start);
+        targetProgress * scrollOffset * (masterScrollTrigger.end - masterScrollTrigger.start);
 
         const distance = Math.abs(window.scrollY - targetScroll);
         const duration = gsap.utils.clamp(

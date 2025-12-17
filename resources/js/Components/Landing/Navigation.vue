@@ -92,7 +92,7 @@ const active = ref('signin')
 
         <!-- Desktop Links -->
         <div class="hidden lg:flex items-center gap-6">
-            <a @click.prevent="emit('jumpToSection', 0)" href="#hero" class="navigation-item text-white hover:text-ex-success transition-colors">
+            <a @click.prevent="emit('jumpToSection', 0)" href="#hero" class="navigation-item text-white hover:!text-ex-success transition-colors">
                 <div class="flex items-center gap-2">
                     <div class="navigation-item w-6 h-6 flex text-white items-center justify-center">
                         <Icon name="Home-2" size="xl" />
@@ -100,7 +100,7 @@ const active = ref('signin')
                     <span>{{ lang.landing.navigation.home }}</span>
                 </div>
             </a>
-            <a @click.prevent="emit('jumpToSection', 1.7)" href="#transaction-path" class="navigation-item text-white hover:text-ex-success transition-colors">
+            <a @click.prevent="emit('jumpToSection', 1)" href="#transaction-path" class="navigation-item text-white hover:!text-ex-success transition-colors">
                 <div class="flex items-center gap-2">
                     <div class="w-6 h-6 flex text-white items-center justify-center">
                         <Icon name="routing-2" size="xl" />
@@ -108,7 +108,7 @@ const active = ref('signin')
                     <span>{{ lang.landing.navigation.transactionRoadmap }}</span>
                 </div>
             </a>
-            <a @click.prevent="emit('jumpToSection', 3)" href="#features" class="navigation-item text-white hover:text-ex-success transition-colors">
+            <a @click.prevent="emit('jumpToSection', 3)" href="#features" class="navigation-item text-white hover:!text-ex-success transition-colors">
                 <div class="flex items-center gap-2">
                     <div class="w-6 h-6 flex text-white items-center justify-center">
                         <Icon name="star-6" size="xl" />
@@ -130,7 +130,7 @@ const active = ref('signin')
 
         <!-- Right Side Links -->
         <div class="hidden lg:flex items-center gap-6">
-            <a @click.prevent="emit('jumpToSection', 4)" href="#faq" class="navigation-item text-white hover:text-ex-success transition-colors">
+            <a @click.prevent="emit('jumpToSection', 4)" href="#faq" class="navigation-item text-white hover:!text-ex-success transition-colors">
                 <div class="flex items-center gap-2">
                     <div class="w-6 h-6 flex items-center justify-center">
                         <Icon name="message-question" size="xl" />
@@ -138,7 +138,7 @@ const active = ref('signin')
                     <span>{{ lang.landing.navigation.faq }}</span>
                 </div>
             </a>
-            <a @click.prevent="emit('jumpToSection', 5)" href="#contactUs" class="navigation-item text-white hover:text-ex-success transition-colors">
+            <a @click.prevent="emit('jumpToSection', 5)" href="#contactUs" class="navigation-item text-white hover:!text-ex-success transition-colors">
                 <div class="flex items-center gap-2">
                     <div class="w-6 h-6 flex items-center justify-center">
                         <Icon name="Call-3" size="xl" />
@@ -155,7 +155,7 @@ const active = ref('signin')
                         'px-3 flex items-center gap-2 rounded-xl transition-colors',
                         active === 'signup'
                             ? 'bg-ex-success text-white py-2'
-                            : 'text-ex-success hover:text-white'
+                            : 'text-ex-success hover:!text-white'
                     ]"
                 >
                     <div class="w-6 h-6 flex items-center justify-center">
@@ -172,7 +172,7 @@ const active = ref('signin')
                         'px-4 py-2 flex items-center gap-2 rounded-xl transition-colors',
                         active === 'signin'
                             ? 'bg-ex-success text-white'
-                            : 'text-ex-success hover:text-ex-gray2'
+                            : 'text-ex-success hover:!text-ex-gray2'
                     ]"
                 >
                     <div class="w-6 h-6 flex items-center justify-center">
@@ -184,7 +184,7 @@ const active = ref('signin')
 
             <template v-else>
                 <Link :href="route('dashboard')"
-                      class="bg-green-600 flex items-center gap-2 text-white px-3 py-2 rounded-xl hover:text-ex-gray2 transition-colors"
+                      class="bg-green-600 flex items-center gap-2 text-white px-3 py-2 rounded-xl hover:!text-ex-gray2 transition-colors"
                 >
                     <div class="w-6 h-6 flex items-center justify-center mt-1">
                         <Icon name="Login-3" size="xl"/>
@@ -207,7 +207,7 @@ const active = ref('signin')
             </template>
             <template v-else>
                 <Link :href="route('dashboard')"
-                      class="bg-green-600 flex items-center gap-2 text-white pr-4 py-2 max-[400px]:text-[4vw] rounded-xl rounded-xl hover:text-ex-gray2 transition-colors"
+                      class="bg-green-600 flex items-center gap-2 text-white pr-4 py-2 max-[400px]:text-[4vw] rounded-xl hover:!text-ex-gray2 transition-colors"
                 >
                     <div class="w-6 h-6 flex items-center justify-center mt-1">
                         <Icon name="Login-3" size="xl"/>
@@ -241,14 +241,14 @@ const active = ref('signin')
                             <img src="/images/logo.svg" alt="{{ lang.landing.navigation.logo }}" loading="eager" class="h-8" />
                             <span class="text-white font-bold text-xl">{{ lang.landing.navigation.logo }}</span>
                         </div>
-                        <button @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'hero')" class="text-white/80 hover:text-white transition-colors">
+                        <button @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'hero')" class="text-white/80 hover:!text-white transition-colors">
                             <Icon name="close-circle" size="2xl" />
                         </button>
                     </div>
 
                     <!-- Menu Items -->
                     <div class="flex flex-col gap-8 mt-12">
-                        <a href="#hero" @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'hero')" class="text-white hover:text-ex-success transition-colors">
+                        <a href="#hero" @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'hero')" class="text-white hover:!text-ex-success transition-colors">
                             <div class="flex items-center gap-2">
                                 <div class="w-6 h-6 flex text-white items-center justify-center">
                                     <Icon name="Home-2" size="xl" />
@@ -256,7 +256,7 @@ const active = ref('signin')
                                 <span class="text-xl">{{ lang.landing.navigation.home }}</span>
                             </div>
                         </a>
-                        <a href="#transaction-path" @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'transaction-path')" class="text-white hover:text-ex-success transition-colors">
+                        <a href="#transaction-path" @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'transaction-path')" class="text-white hover:!text-ex-success transition-colors">
                             <div class="flex items-center gap-2">
                                 <div class="w-6 h-6 flex text-white items-center justify-center">
                                     <Icon name="routing-2" size="xl" />
@@ -264,7 +264,7 @@ const active = ref('signin')
                                 <span class="text-xl">{{ lang.landing.navigation.transactionRoadmap }}</span>
                             </div>
                         </a>
-                        <a href="#features" @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'features')" class="text-white hover:text-ex-success transition-colors">
+                        <a href="#features" @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'features')" class="text-white hover:!text-ex-success transition-colors">
                             <div class="flex items-center gap-2">
                                 <div class="w-6 h-6 flex text-white items-center justify-center">
                                     <Icon name="star-6" size="xl" />
@@ -272,7 +272,7 @@ const active = ref('signin')
                                 <span class="text-xl">{{ lang.landing.navigation.features }}</span>
                             </div>
                         </a>
-                        <a href="#faq" @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'faq')" class="text-white hover:text-ex-success transition-colors">
+                        <a href="#faq" @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'faq')" class="text-white hover:!text-ex-success transition-colors">
                             <div class="flex items-center gap-2">
                                 <div class="w-6 h-6 flex items-center justify-center">
                                     <Icon name="message-question" size="xl" />
@@ -280,7 +280,7 @@ const active = ref('signin')
                                 <span class="text-xl">{{ lang.landing.navigation.faq }}</span>
                             </div>
                         </a>
-                        <a href="#final" @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'final')" class="text-white hover:text-ex-success transition-colors">
+                        <a href="#final" @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'final')" class="text-white hover:!text-ex-success transition-colors">
                             <div class="flex items-center gap-2">
                                 <div class="w-6 h-6 flex items-center justify-center">
                                     <Icon name="Call-3" size="xl" />
@@ -290,7 +290,7 @@ const active = ref('signin')
                         </a>
                         <template v-if="!props.user">
                             <Link :href="route('login', { tab: 'register' })" @click="isMobileMenuOpen = false"
-                                  class="text-white hover:text-ex-success transition-colors">
+                                  class="text-white hover:!text-ex-success transition-colors">
                                 <div class="flex items-center gap-2">
                                     <div class="w-6 h-6 flex items-center justify-center">
                                         <Icon name="user-add-2" size="xl"/>

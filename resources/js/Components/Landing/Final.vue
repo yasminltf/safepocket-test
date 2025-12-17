@@ -254,7 +254,8 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 type="email"
                                 v-model="form.email"
                                 :placeholder="lang.landing.contact.formEmailPlaceholder"
-                                class="text-[14px] w-full bg-[#F3FFFC] rounded-2xl px-6 py-4 text-[#949494] placeholder-[#949494]  border-2 border-[#D9E3E0]"
+                                class="text-[14px] w-full bg-[#F3FFFC] rounded-2xl px-6 py-4 text-[#949494] placeholder-[#949494]  border-2 border-[#D9E3E0]
+                                focus:outline-none focus:ring-0 focus:border focus:border-white/20"
                                 @input="emailError = null" />
                             <p v-if="emailError" class="text-red-500 text-sm mt-1 -mb-2 px-6">{{ emailError }}</p>
 
