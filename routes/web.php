@@ -28,6 +28,7 @@ use App\Models\LandingPageSetting;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\ProblemReportController;
 use App\Http\Controllers\SitemapController;
 use Stevebauman\Location\Facades\Location;
 
@@ -138,6 +139,10 @@ Route::post('/terms/accept', [TermsController::class, 'accept'])->name('terms.ac
 Route::get('/csrf-token', function () {
     return response()->json(['token' => csrf_token()]);
 })->name('csrf.token');
+
+// Report a Problem routes
+Route::get('/report-problem', [ProblemReportController::class, 'index'])->name('report-problem.index');
+Route::post('/report-problem', [ProblemReportController::class, 'store'])->name('report-problem.store')->middleware('throttle:5,1');
 
 Route::middleware(['auth', 'terms.accepted', 'suspended'])->group(function () {
     // Main routes
