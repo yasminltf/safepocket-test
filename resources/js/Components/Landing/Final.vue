@@ -364,7 +364,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             <h2 class="text-[26px] font-bold text-[#0C2828]">
                 {{ settings.title[currentLang] ?? '' }}
             </h2>
-            <span class="font-medium text-[15px] w-[65%]  px-4 lg:w-full lg:px-[30px] text-[#0C2828]">
+            <span class="font-medium text-lg w-[78%] md:w-[65%]  mt-4 px-3 lg:w-full lg:px-[30px] text-[#0C2828]/80">
                 {{ settings.description[currentLang] ?? '' }}
             </span>
             <div class="relative w-full md:w-[86%] lg:w-[94%] overflow-hidden h-[400px]">

@@ -117,7 +117,7 @@ const exitAnimations = () => {
         },
         '<'
     );
-    
+
     exitTimeline.fromTo(
         '.left-hand',
         {x: '14vw', y: '-13vh', rotate: 0},
@@ -257,14 +257,14 @@ const checkFields = (e) => {
 
         <!-- Main Content -->
         <div class="relative z-10 mt-10 container mx-auto px-4 h-full flex flex-col items-center justify-start md:justify-center transition-all duration-500">
-            <div class="content-to-scale-down text-center mb-16 h-full max-[430px]:w-[86%]">
-                <h1 :class="`text-[20px] ${currentLang === 'en' ? 'min-[380px]:text-[clamp(26px,5.3vw,72px)]' : 'min-[380px]:text-[clamp(26px,4vw,72px)]'} mt-[clamp(68px,12vw,120px)] font-bold text-white mb-[clamp(18px,2vw,50px)] leading-tight tracking-tight animate-fade-entrance`">
+            <div class="content-to-scale-down text-center mb-16 h-full max-[430px]:w-[86%] ">
+                <h1 :class="`text-[20px] ${currentLang === 'en' ? 'min-[380px]:text-[clamp(24px,5.3vw,72px)]' : 'min-[380px]:text-[clamp(24px,4vw,72px)]'} mt-[clamp(68px,12vw,120px)] font-bold text-white mb-[clamp(18px,2vw,50px)] leading-tight tracking-tight animate-fade-entrance`">
                     {{ settings.section_title[currentLang] ?? '' }}<br /> {{ settings.section_subtitle[currentLang] ?? '' }}
                 </h1>
                 <!-- Transaction Box -->
                 <div class="relative animate-fade-entrance flex items-center justify-center">
                     <!-- Transaction Form -->
-                    <div class="max-[400px]:gap-[10px] max-[400px]:py-0 max-[400px]:px-[14px] flex flex-col w-max min-[800px]:flex-row min-[800px]::items-center gap-5 min-[800px]::gap-3.5 px-[clamp(12px,20px,25px)] py-[clamp(10px,1vw,16px)] bg-black/10 backdrop-blur-sm p-3 rounded-[32px]">
+                    <div class="max-[400px]:gap-[10px] max-[400px]:py-5 max-[400px]:px-[14px] flex flex-col w-max min-[800px]:flex-row min-[800px]::items-center gap-5 min-[800px]::gap-3.5 px-[clamp(12px,20px,25px)] py-[clamp(10px,1vw,16px)] bg-black/10 backdrop-blur-sm p-3 rounded-[32px]">
                         <div class="relative w-full md:w-auto flex items-center gap-3.5 md:flex-shrink-0 md:px-4">
                             <span class="max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)] font-medium text-white">{{ lang?.landing?.hero?.im }}</span>
                             <div class="flex cursor-pointer items-center justify-between gap-[2px] relative">
@@ -318,7 +318,7 @@ const checkFields = (e) => {
                             />
                         </div>
 
-                        <div class="relative w-full md:w-auto md:flex-shrink-0 animated-stars-wrapper">
+                        <div class="relative w-full md:w-auto md:flex-shrink-0 animated-stars-wrapper max-[430px]:py-5">
                             <!-- Animated Stars -->
                             <!-- Top star -->
                             <div class="absolute -top-6 left-1/2 -translate-x-1/2 w-3.5 h-3.5 animate-float-1">
@@ -495,7 +495,7 @@ const checkFields = (e) => {
                 </div>
 
                 <!-- Carousel Section with Hands -->
-                <div class="relative w-screen -mx-[calc((100vw-100%)/2)] -z-[1]">
+                <div class="relative w-screen -mx-[calc((100vw-100%)/2)] -z-[1] max-[430px]:mt-5">
                     <div class="flex items-center justify-center px-4 md:px-8">
 
                         <!-- Carousel -->
