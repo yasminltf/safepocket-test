@@ -122,11 +122,11 @@ const exitAnimations = () => {
         {x: '14vw', y: '-13vh', rotate: 0},
         {
             scale: 1,
-            y: '-46vh',
-            rotate: -30,
+            y: '-36vh',
+            rotate: -15,
             x: () => {
                 if (isMobile)
-                    return '-100%';
+                    return '-100';
                 else
                     return -100;
             },
@@ -142,9 +142,9 @@ const exitAnimations = () => {
                 scale: 1,
                 x: () => {
                     if (isMobile)
-                        return '100%';
+                        return '100';
                     else
-                        return 30;
+                        return 15;
                 },
                 y: '11vh',
                 rotate: 0,
