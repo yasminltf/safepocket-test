@@ -265,14 +265,14 @@ const checkFields = (e) => {
                     <!-- Transaction Form -->
                     <div class="max-[400px]:gap-[10px] max-[400px]:py-0 max-[400px]:px-[14px] flex flex-col w-max min-[800px]:flex-row min-[800px]::items-center gap-5 min-[800px]::gap-3.5 px-[clamp(12px,20px,25px)] py-[clamp(10px,1vw,16px)] bg-black/10 backdrop-blur-sm p-3 rounded-[32px]">
                         <div class="relative w-full md:w-auto flex items-center gap-3.5 md:flex-shrink-0 md:px-4">
-                            <span class="max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)] font-medium text-white">{{ lang.landing.hero.im }}</span>
+                            <span class="max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)] font-medium text-white">{{ lang?.landing?.hero?.im }}</span>
                             <div class="flex cursor-pointer items-center justify-between gap-[2px] relative">
                                 <span @click.stop="toggleRoleSelector" class="w-max bg-none appearance-none bg-transparent max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)] text-white p-0 font-bold border-none">
-                                    {{ selectedRole === 'seller' ? lang.landing.hero.sellerOption : lang.landing.hero.buyerOption }}
+                                    {{ selectedRole === 'seller' ? lang?.landing?.hero?.sellerOption : lang?.landing?.hero?.buyerOption }}
                                 </span>
                                 <div v-if="roleSelectorClicked" class="absolute rounded-[8px] py-2.5 lg:w-[10vw] w-[100px] z-[99] top-[38px] flex flex-col gap-[5px] bg-[#0B2526]">
-                                    <span @click="changeRole('seller')" class="max-[400px]:text-[14px] cursor-pointer hover:bg-[#0B2526]/30 text-[clamp(14px,1.4vw,22px)] text-white font-bold">{{ lang.landing.hero.sellerOption }}</span>
-                                    <span @click="changeRole('buyer')" class="max-[400px]:text-[14px] cursor-pointer hover:bg-[#0B2526]/30 text-[clamp(14px,1.4vw,22px)] text-white font-bold">{{ lang.landing.hero.buyerOption }}</span>
+                                    <span @click="changeRole('seller')" class="max-[400px]:text-[14px] cursor-pointer hover:bg-[#0B2526]/30 text-[clamp(14px,1.4vw,22px)] text-white font-bold">{{ lang?.landing?.hero?.sellerOption }}</span>
+                                    <span @click="changeRole('buyer')" class="max-[400px]:text-[14px] cursor-pointer hover:bg-[#0B2526]/30 text-[clamp(14px,1.4vw,22px)] text-white font-bold">{{ lang?.landing?.hero?.buyerOption }}</span>
                                 </div>
                                 <input type="hidden" v-model="selectedRole" />
                                 <svg @click.stop="toggleRoleSelector" width="23" height="22" viewBox="0 0 23 22" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -291,7 +291,7 @@ const checkFields = (e) => {
                                     </defs>
                                 </svg>
                             </div>
-                            <input type="text" :placeholder="lang.landing.hero.goodsPlaceholder" v-model="goodsName" required
+                            <input type="text" :placeholder="lang?.landing?.hero?.goodsPlaceholder" v-model="goodsName" required
                                    :class="[
                                     'w-[clamp(153px,12vw,183px)] flex-grow bg-transparent text-white px-3 pb-2.5 placeholder-white/20 max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)]',
                                 'border-0 border-b',
@@ -302,7 +302,7 @@ const checkFields = (e) => {
                         </div>
 
                         <div class="relative w-full md:w-auto md:flex-shrink-0 flex items-center gap-3.5">
-                            <span class="text-white font-bold max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)]">{{ lang.landing.hero.pricePlaceholder }}</span>
+                            <span class="text-white font-bold max-[400px]:text-[14px] text-[clamp(14px,1.4vw,22px)]">{{ lang?.landing?.hero?.pricePlaceholder }}</span>
                             <input
                             type="number"
                             placeholder="800"
@@ -487,7 +487,7 @@ const checkFields = (e) => {
                                     <rect width="24.2" height="24.2" fill="#103E35"/>
                                     </g>
                                 </svg>
-                                <span class="text-[clamp(14px,1.4vw,22px)] ">{{ lang.landing.hero.createTransaction }}</span>
+                                <span class="text-[clamp(14px,1.4vw,22px)] ">{{ lang?.landing?.hero?.createTransaction }}</span>
                             </button>
                         </div>
                     </div>

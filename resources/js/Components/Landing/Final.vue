@@ -44,14 +44,14 @@ const validateEmail = (email) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(email)) {
-        return lang.value.landing.contact.validationEmailInvalid || 'Please enter a valid email address.';
+        return lang?.value?.landing?.contact?.validationEmailInvalid || 'Please enter a valid email address.';
     }
 
     const parts = email.split('@');
     if (parts.length === 2) {
         const domain = parts[1];
         if (domain.length > 10) {
-            return lang.value.landing.contact.validationDomainTooLong || 'Email domain is too long.';
+            return lang?.value?.landing?.contact?.validationDomainTooLong || 'Email domain is too long.';
         }
     }
 
@@ -179,7 +179,7 @@ const exitAnimations = () => {
 };
 
 const screenHeight = computed(() => {
-    return window.screen.height;
+    return typeof window !== 'undefined' ? window.screen.height : 1080;
 });
 
 defineExpose({enterAnimations, exitAnimations, zIndex, element});
@@ -253,14 +253,14 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             <input
                                 type="email"
                                 v-model="form.email"
-                                :placeholder="lang.landing.contact.formEmailPlaceholder"
+                                :placeholder="lang?.landing?.contact?.formEmailPlaceholder"
                                 class="text-[14px] w-full bg-[#F3FFFC] rounded-2xl px-6 py-4 text-[#949494] placeholder-[#949494]  border-2 border-[#D9E3E0]
                                 focus:outline-none focus:ring-0 focus:border focus:border-white/20"
                                 @input="emailError = null" />
                             <p v-if="emailError" class="text-red-500 text-sm mt-1 -mb-2 px-6">{{ emailError }}</p>
 
                             <textarea
-                                :placeholder="lang.landing.contact.formMessagePlaceholder"
+                                :placeholder="lang?.landing?.contact?.formMessagePlaceholder"
                                 v-model="form.message"
                                 :rows="screenHeight <= 768 ? 2 : 4"
                                 class="text-[14px] w-full bg-[#F3FFFC] rounded-2xl px-6 py-4 text-[#949494] placeholder-[#949494] resize-none border-2 border-[#D9E3E0]"
@@ -276,7 +276,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 <div class="lg:col-span-5 mt-8 h-full md:mt-0 contactus-box-animate self-start">
                     <div class="lg:w-[440px] relative overflow-hidden bg-gradient-to-b from-[#96FFE1]/95 via-white/20 via-60% to-white/20 shadow-sm backdrop-blur-md rounded-t-full xl:min-h-[calc(100vh-8rem)] flex flex-col items-center justify-start pt-12 text-center">
                         <h2 class="text-[clamp(36px,3.7vw,48px)] font-bold text-[#1E1E1E] mb-4 w-[80%] leading-[56px]">{{ settings.title[currentLang] ?? '' }}</h2>
-                        <p class="text-[#1E1E1E]/70 max-w-[80%] mb-8">
+                        <p class="text-[#1E1E1E]/70 max-w-[77%] mb-8 text-justify">
                             {{ settings.description[currentLang] ?? '' }}
                         </p>
                         <div class="relative w-full overflow-hidden h-[400px] md:h-[370px] desktop-hands">
@@ -308,10 +308,10 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         <img src="/images/logo.svg" alt="SafePocket" loading="lazy" class="h-12" />
                         <div>
                             <div class="text-[#1E1E1E] font-bold text-xl">
-                                {{ lang.landing.footer.safe }}<span class="text-[#22D15E]">{{ lang.landing.footer.pocket }}</span>
+                                {{ lang?.landing?.footer?.safe }}<span class="text-[#22D15E]">{{ lang?.landing?.footer?.pocket }}</span>
                             </div>
                             <div class="text-[#1E1E1E]/60 text-sm">
-                                {{ lang.landing.footer.tagline }}
+                                {{ lang?.landing?.footer?.tagline }}
                             </div>
                         </div>
                     </div>
@@ -353,7 +353,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 </div>
                 <!-- Powered By -->
                 <div class="text-center text-[#1E1E1E]/60 text-sm">
-                    {{ lang.landing.footer.poweredBy }}
+                    {{ lang?.landing?.footer?.poweredBy }}
                 </div>
             </div>
         </footer>
@@ -433,14 +433,14 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             </div>
             <form @submit.prevent="submitContactUs" class="flex w-full flex-col gap-[25px]">
                 <span class="w-full border border-solid border-[#E6E7EA] rounded-3xl px-6 py-4">
-                    <input :placeholder="lang.landing.contact.formEmailPlaceholder" v-model="form.email"
+                    <input :placeholder="lang?.landing?.contact?.formEmailPlaceholder" v-model="form.email"
                            class="w-full focus-visible:border-none focus:border-none text-[#949494] border-none grow font-medium text-[14px]"
                            @input="emailError = null" />
                 </span>
                 <p v-if="emailError" class="text-red-500 text-sm mt-1 -mb-2 px-6">{{ emailError }}</p>
                 <span class="w-full border border-solid border-[#E6E7EA] rounded-3xl px-6 py-4">
                     <textarea
-                        :placeholder="lang.landing.contact.formMessagePlaceholder"
+                        :placeholder="lang?.landing?.contact?.formMessagePlaceholder"
                         v-model="form.message"
                         rows="6"
                         class="w-full border-none rounded-3xl text-[#949494] grow font-medium text-[14px] placeholder-[#1E1E1E]/60 resize-none"
@@ -490,7 +490,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 </span>
             </div>
             <div class="flex items-end justify-center w-full font-medium text-[12px] text-black">
-                {{ lang.landing.footer.poweredBy }}
+                {{ lang?.landing?.footer?.poweredBy }}
             </div>
         </div>
     </section>

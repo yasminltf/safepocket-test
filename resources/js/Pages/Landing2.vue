@@ -15,9 +15,15 @@
     import { useLanguageLoader } from "@/composables/useLanguageLoader.js";
     import Chatwoot from "@/Components/Chatwoot.vue";
     import { ScrollToPlugin } from "gsap/ScrollToPlugin";
-    gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
-
-    provide('gsap', gsap);
+    
+    // Only register GSAP plugins and provide gsap in browser (not SSR)
+    if (typeof window !== 'undefined') {
+        gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+        provide('gsap', gsap);
+    } else {
+        // Provide a mock object during SSR to prevent errors in child components
+        provide('gsap', {});
+    }
 
     const props = defineProps({
         settings: { type: Object, required: true },
@@ -37,14 +43,17 @@
     });
 
     const langFiles = ref(null);
-    await useLanguageLoader(languages).then((data) => {
-        langFiles.value = data;
-    });
+    // await useLanguageLoader(languages).then((data) => {
+    //     langFiles.value = data;
+    // });
 
-    const currentLanguage = ref(localStorage.getItem('language') || 'en');
+    const currentLanguage = ref('en');
     provide('currentLanguage', currentLanguage);
 
     const getLang = () => {
+        if (!langFiles.value || !langFiles.value[currentLanguage.value]) {
+            return langFiles.value?.['en'] || {};
+        }
         return langFiles.value[currentLanguage.value];
     };
 
@@ -52,114 +61,20 @@
     provide('lang', lang);
 
     watch(currentLanguage, (newLang) => {
-        localStorage.setItem('language', newLang);
+        if (typeof window !== 'undefined') {
+            localStorage.setItem('language', newLang);
+        }
         lang.value = getLang();
-        // Update schema when language changes
-        updateSchemas();
     });
 
     const selectLanguage = (langCode) => {
         currentLanguage.value = langCode;
     };
 
-    // --------- SEO SCHEMA (FAQ + VIDEO) ----------
-    const faqSchema = computed(() => {
-        try {
-            const faqSettings = props.settings?.faq_section;
-            if (!faqSettings || !faqSettings.faq || !Array.isArray(faqSettings.faqs)) {
-                return "";
-            }
-
-            const langKey = currentLanguage.value || "en";
-
-            const faqs = faqSettings.faqs
-                .filter(f => f.question && f.answer)
-                .map(f => ({
-                    "@type": "Question",
-                    "name": f.question[langKey] ?? f.question["en"] ?? "",
-                    "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": f.answer[langKey] ?? f.answer["en"] ?? ""
-                    }
-                }))
-                .filter(q => q.name && q.acceptedAnswer.text);
-
-            if (!faqs.length) return "";
-
-            const schema = {
-                "@context": "https://schema.org",
-                "@type": "FAQPage",
-                "mainEntity": faqs
-            };
-
-            return JSON.stringify(schema);
-        } catch (e) {
-            return "";
-        }
-    });
-
-    const faqVideoSchema = computed(() => {
-        try {
-            const faqSettings = props.settings?.faq_section;
-            if (!faqSettings || !faqSettings.main_card) return "";
-
-            const langKey = currentLanguage.value || "en";
-            const file = faqSettings.main_card.file?.[langKey] ?? faqSettings.main_card.file?.["en"];
-            if (!file) return "";
-
-            const title =
-                faqSettings.main_card.title?.[langKey] ??
-                faqSettings.main_card.title?.["en"] ??
-                "FAQ Video";
-
-            const description =
-                faqSettings.main_card.description?.[langKey] ??
-                faqSettings.main_card.description?.["en"] ??
-                "";
-
-            const schema = {
-                "@context": "https://schema.org",
-                "@type": "VideoObject",
-                "name": title,
-                "description": description,
-                "thumbnailUrl": [file],
-                "contentUrl": file
-            };
-
-            return JSON.stringify(schema);
-        } catch (e) {
-            return "";
-        }
-    });
-
     const toggleFaq = (faqItem) => {
         faqItem.isOpen = !faqItem.isOpen;
     };
 
-    // Function to inject/update JSON-LD schemas in document head
-    const updateSchemas = () => {
-        const existingFaqSchema = document.querySelector('script.faq-schema');
-        const existingVideoSchema = document.querySelector('script.faq-video-schema');
-        
-        if (existingFaqSchema) existingFaqSchema.remove();
-        if (existingVideoSchema) existingVideoSchema.remove();
-
-        if (faqSchema.value) {
-            const faqScript = document.createElement('script');
-            faqScript.type = 'application/ld+json';
-            faqScript.className = 'faq-schema';
-            faqScript.textContent = faqSchema.value;
-            document.head.appendChild(faqScript);
-        }
-
-        if (faqVideoSchema.value) {
-            const videoScript = document.createElement('script');
-            videoScript.type = 'application/ld+json';
-            videoScript.className = 'faq-video-schema';
-            videoScript.textContent = faqVideoSchema.value;
-            document.head.appendChild(videoScript);
-        }
-    };
 
     const sections = ref([
         { component: 'Hero', props: { settings: props.settings.hero_section }, events: {}, object: null, zIndex: 10 },
@@ -172,9 +87,12 @@
 
 
     const currentIndex = ref(0);
-    const screenWidth = ref(window.outerWidth);
-    const isMobile = ref(screenWidth.value < 1024);
-    provide('isMobile', isMobile.value);
+    // const screenWidth = ref(typeof window !== 'undefined' ? window.outerWidth : 1920);
+    const screenWidth = ref(1920)
+    // Default to false for SSR, will be updated in onMounted
+    const isMobile = ref(false);
+    // Provide the ref itself, not the value, so it's reactive
+    provide('isMobile', isMobile);
 
     let masterTimeline;
     let shakeTimeline;
@@ -185,7 +103,7 @@
         if (el) sections.value[index].object = el;
     };
 
-    const scrollPerUnit = window.innerHeight * 1.5;
+    const scrollPerUnit = (typeof window !== 'undefined' ? window.innerHeight : 1080) * 1.5;
     const heroToTransactionUnits = 1.1;
     
     const getScrollPositionForSection = (index) => {
@@ -199,13 +117,13 @@
 
     const mobileMenuItemsClick = (section) => {
         const index = sections.value.findIndex(s => s.component.toLowerCase() === section);
-        if(index !== -1) {
+        if(index !== -1 && typeof window !== 'undefined') {
             window.scrollTo({ top: getScrollPositionForSection(index), behavior: 'smooth' });
         }
     };
 
     const scrollToSection = (index) => {
-    if (!masterScrollTrigger) return;
+    if (!masterScrollTrigger || typeof window === 'undefined') return;
 
     const sectionCount = sections.value.length - 1;
 
@@ -242,210 +160,186 @@
     };
 
     onMounted(async () => {
-        await nextTick();
-        
-        if (isMobile.value) {
-            const heroSection = sections.value[0];
-            if (heroSection?.object) {
-                const heroExitAnim = heroSection.object.exitAnimations();
-                
-                // Create pinned Hero with same animation as desktop
-                gsap.timeline({
-                    scrollTrigger: {
-                        trigger: '#hero',
-                        start: 'top top',
-                        end: '+=100%', // Pin for exactly 1 viewport height
-                        scrub: 1,
-                        pin: true,
-                        anticipatePin: 1,
-                        onLeave: () => {
-                            // Hide hands when leaving Hero
-                            gsap.to('.left-hand', { autoAlpha: 0, x: '-100%', duration: 0.5 });
-                            gsap.to('.right-hand', { autoAlpha: 0, x: '100%', duration: 0.5 });
-                        },
-                        onEnterBack: () => {
-                            // Show hands when scrolling back to Hero
-                            gsap.to('.left-hand', { autoAlpha: 1, x: 0, duration: 0.5 });
-                            gsap.to('.right-hand', { autoAlpha: 1, x: 0, duration: 0.5 });
-                        }
+    if (typeof window !== 'undefined') {
+        currentLanguage.value = localStorage.getItem('language') || 'en';
+        screenWidth.value = window.innerWidth;
+        isMobile.value = screenWidth.value < 1024;
+    }
+
+    // 2. Load translations
+    const data = await useLanguageLoader(languages);
+    langFiles.value = data;
+    lang.value = getLang();
+    
+    // Wait for DOM to render after language load
+    await nextTick();
+    
+    // -----------------------------------------------------------------
+    // MOBILE GSAP LOGIC (Simple pins, no master timeline)
+    // -----------------------------------------------------------------
+    if (isMobile.value) {
+        const heroSection = sections.value[0];
+        if (heroSection?.object) {
+            const heroExitAnim = heroSection.object.exitAnimations();
+            
+            gsap.timeline({
+                scrollTrigger: {
+                    trigger: '#hero',
+                    start: 'top top',
+                    end: '+=100%', 
+                    scrub: 1,
+                    pin: true,
+                    anticipatePin: 1,
+                    onLeave: () => {
+                        gsap.to('.left-hand', { autoAlpha: 0, x: '-100%', duration: 0.5 });
+                        gsap.to('.right-hand', { autoAlpha: 0, x: '100%', duration: 0.5 });
+                    },
+                    onEnterBack: () => {
+                        gsap.to('.left-hand', { autoAlpha: 1, x: 0, duration: 0.5 });
+                        gsap.to('.right-hand', { autoAlpha: 1, x: 0, duration: 0.5 });
                     }
-                }).add(heroExitAnim.timeScale(2), 0); // Speed up animation to fit in shorter scroll
-            }
-            
-            return;
+                }
+            }).add(heroExitAnim.timeScale(2), 0);
         }
-        
-        // 1. SETUP SHAKE ANIMATION (Paused initially)
-        shakeTimeline = gsap.timeline({ paused: true, repeat: -1, yoyo: true });
+        return; // Exit early so desktop logic doesn't run
+    }
+    
+    // -----------------------------------------------------------------
+    // DESKTOP GSAP LOGIC (Master Pinning Timeline)
+    // -----------------------------------------------------------------
+    
+    // Setup Hands Idle Animation
+    shakeTimeline = gsap.timeline({ paused: true, repeat: -1, yoyo: true });
+    shakeTimeline
+        .to('.left-hand', {
+            x: '-=3', y: '+=3', rotate: -14, 
+            ease: 'sine.inOut', duration: 2
+        }, 0)
+        .to('.right-hand', {
+            x: '-=8', y: '-=5', rotate: 5, 
+            ease: 'sine.inOut', duration: 2
+        }, 0);
 
-        shakeTimeline
-            .to('.left-hand', {
-                x: '-=3', y: '+=3', rotate: -14, 
-                ease: 'sine.inOut', duration: 2
-            }, 0)
-            .to('.right-hand', {
-                x: '-=8', y: '-=5', rotate: 5, 
-                ease: 'sine.inOut', duration: 2
-            }, 0);
-
-        // 2. MASTER SCROLL TIMELINE (Scrubbing)
-        const otherTransitionsUnits = sections.value.length - 2;
-        const totalScrollDistance = (heroToTransactionUnits + otherTransitionsUnits) * scrollPerUnit;
-        
-        masterTimeline = gsap.timeline({
-            scrollTrigger: {
-                trigger: ".section-container",
-                start: "top top",
-                end: "+=" + totalScrollDistance,
-                scrub: 1,
-                pin: true,
-                onUpdate: (self) => {
-                    currentIndex.value = Math.round(self.progress * (sections.value.length - 1));
-                },
-                onRefresh(self) {
-                    masterScrollTrigger = self;
-                }
-            }
-        });
-
-        const transitionDuration = 1.5; 
-        
-        sections.value.forEach((section, i) => {
-            if (i === 0) return;
-            const prevSection = sections.value[i - 1];
-            const currentSection = sections.value[i];
-            gsap.set(currentSection.object.element, { zIndex: section.zIndex });
-            
-            const enterAnim = currentSection.object.enterAnimations();
-            const exitAnim = prevSection.object.exitAnimations();
-            
-            const isHeroToTransaction = (i === 1);
-            const thisDuration = isHeroToTransaction ? 1.5 : transitionDuration * 1.2; 
-            
-            const enterDuration = enterAnim.duration() || 1;
-            const exitDuration = exitAnim.duration() || 1;
-            
-            if (isHeroToTransaction) {
-                exitAnim.timeScale(exitDuration / thisDuration * 1.6);
-                enterAnim.timeScale(enterDuration / transitionDuration * 0.6); // Slower transition entry (60% speed)
-            } else {
-                enterAnim.timeScale(enterDuration / transitionDuration);
-                exitAnim.timeScale(exitDuration / transitionDuration);
-            }
-   
-            let position;
-            if (i === 1) {
-                position = 0; 
-            } else {
-                position = 2 + (i - 2) * transitionDuration;
-            }
-            
-            masterTimeline.add(exitAnim, position);
-            
-            // For Hero->Transaction, delay the enter animation until Hero is mostly done
-            if (isHeroToTransaction) {
-                masterTimeline.add(enterAnim, position); // Increased delay from 1.1 to 1.8 for smoother transition
-            } else {
-                masterTimeline.add(enterAnim, position);
-            }
-
-            // --- HANDS VISIBILITY LOGIC ---
-            // If we are transitioning FROM Transaction (Index 1) TO Payment (Index 2)
-            // We want the hands to disappear scrub-style.
-            // But delay this so hands are visible during Transaction section
-            if (i === 2) {
-                // Hands hide AFTER Transaction is fully visible (position + 0.5)
-                masterTimeline.to('.left-hand', { x: '-200%', autoAlpha: 0, duration: transitionDuration }, position + 0.5);
-                masterTimeline.to('.right-hand', { x: '200%', autoAlpha: 0, duration: transitionDuration }, position + 0.5);
-            }
-        });
-
-        // 3. SHAKE TRIGGER LOGIC
-        // Shake starts only when:
-        // - Transaction section is fully visible
-        // - User has stopped scrolling for 2 seconds
-        
-        let shakeIdleTimer = null;
-        let isInTransactionSection = false;
-        
-        // Define the scroll range where Transaction is fully visible (and hands are visible)
-        // Hands are visible from position 2 until they start hiding at position 2.5
-        const transactionVisibleStart = scrollPerUnit * 2; 
-        const transactionVisibleEnd = scrollPerUnit * 2.5;
-        
-        const checkAndStartShake = () => {
-            if (isInTransactionSection && shakeTimeline.paused()) {
-                shakeTimeline.play();
-            }
-        };
-        
-        const resetShakeTimer = () => {
-            if (!shakeTimeline.paused()) {
-                shakeTimeline.pause();
-            }
-            
-            if (shakeIdleTimer) {
-                clearTimeout(shakeIdleTimer);
-            }
-            
-            if (isInTransactionSection) {
-                shakeIdleTimer = setTimeout(checkAndStartShake, 1500);
-            }
-        };
-        
-        // Track when we're in the Transaction section
-        ScrollTrigger.create({
-            trigger: "body",
-            start: () => transactionVisibleStart + "px top",
-            end: () => transactionVisibleEnd + "px top",
-            onEnter: () => {
-                isInTransactionSection = true;
-                // Move left hand a little lower for Transaction section
-                gsap.to('.left-hand', { y: '+=50', duration: 0.5, ease: 'power2.out' });
-                gsap.to('.right-hand', { zIndex: 8, duration: 0.5 });
-                resetShakeTimer();
+    const otherTransitionsUnits = sections.value.length - 2;
+    const totalScrollDistance = (heroToTransactionUnits + otherTransitionsUnits) * scrollPerUnit;
+    
+    masterTimeline = gsap.timeline({
+        scrollTrigger: {
+            trigger: ".section-container",
+            start: "top top",
+            end: "+=" + totalScrollDistance,
+            scrub: 1,
+            pin: true,
+            onUpdate: (self) => {
+                currentIndex.value = Math.round(self.progress * (sections.value.length - 1));
             },
-            onLeave: () => {
-                isInTransactionSection = false;
-                shakeTimeline.pause();
-                // Reset left hand position when leaving
-                gsap.to('.left-hand', { y: '-=50', duration: 0.3, ease: 'power2.in' });
-                gsap.to('.right-hand', { zIndex: 999999, duration: 0 });
-                if (shakeIdleTimer) clearTimeout(shakeIdleTimer);
-            },
-            onEnterBack: () => {
-                isInTransactionSection = true;
-                // Move left hand a little lower for Transaction section
-                gsap.to('.left-hand', { y: '+=50', duration: 0.5, ease: 'power2.out' });
-                resetShakeTimer();
-            },
-            onLeaveBack: () => {
-                isInTransactionSection = false;
-                shakeTimeline.pause();
-                gsap.to('.left-hand', { y: '-=50', duration: 0.3, ease: 'power2.in' });
-                if (shakeIdleTimer) clearTimeout(shakeIdleTimer);
-            },
-            onUpdate: () => {
-                if (isInTransactionSection) {
-                    resetShakeTimer();
-                }
+            onRefresh(self) {
+                masterScrollTrigger = self;
             }
-        });
-
-        // Inject JSON-LD schemas into document head
-        updateSchemas();
+        }
     });
+
+    const transitionDuration = 1.5; 
+    
+    sections.value.forEach((section, i) => {
+        if (i === 0) return;
+        const prevSection = sections.value[i - 1];
+        const currentSection = sections.value[i];
+
+        // Ensure we target the desktop ID we created earlier
+        const targetElement = currentSection.object.element;
+        gsap.set(targetElement, { zIndex: section.zIndex });
+        
+        const enterAnim = currentSection.object.enterAnimations();
+        const exitAnim = prevSection.object.exitAnimations();
+        
+        const isHeroToTransaction = (i === 1);
+        const thisDuration = isHeroToTransaction ? 1.5 : transitionDuration * 1.2; 
+        
+        const enterDuration = enterAnim.duration() || 1;
+        const exitDuration = exitAnim.duration() || 1;
+        
+        if (isHeroToTransaction) {
+            exitAnim.timeScale(exitDuration / thisDuration * 1.6);
+            enterAnim.timeScale(enterDuration / transitionDuration * 0.6); 
+        } else {
+            enterAnim.timeScale(enterDuration / transitionDuration);
+            exitAnim.timeScale(exitDuration / transitionDuration);
+        }
+
+        let position = (i === 1) ? 0 : 2 + (i - 2) * transitionDuration;
+        
+        masterTimeline.add(exitAnim, position);
+        masterTimeline.add(enterAnim, position);
+
+        // --- HANDS VISIBILITY LOGIC ---
+        // Only hide hands after the Transaction section (Index 1) is finished
+        if (i === 2) {
+            masterTimeline.to('.left-hand', { x: '-200%', autoAlpha: 0, duration: transitionDuration }, position + 0.5);
+            masterTimeline.to('.right-hand', { x: '200%', autoAlpha: 0, duration: transitionDuration }, position + 0.5);
+        }
+    });
+
+    // Handle Idle Shake in Transaction Section
+    let shakeIdleTimer = null;
+    let isInTransactionSection = false;
+    
+    const transactionVisibleStart = scrollPerUnit * 2; 
+    const transactionVisibleEnd = scrollPerUnit * 2.5;
+    
+    const checkAndStartShake = () => {
+        if (isInTransactionSection && shakeTimeline.paused()) {
+            shakeTimeline.play();
+        }
+    };
+    
+    const resetShakeTimer = () => {
+        if (!shakeTimeline.paused()) shakeTimeline.pause();
+        if (shakeIdleTimer) clearTimeout(shakeIdleTimer);
+        if (isInTransactionSection) {
+            shakeIdleTimer = setTimeout(checkAndStartShake, 1500);
+        }
+    };
+    
+    ScrollTrigger.create({
+        trigger: "body",
+        start: () => transactionVisibleStart + "px top",
+        end: () => transactionVisibleEnd + "px top",
+        onEnter: () => {
+            isInTransactionSection = true;
+            gsap.to('.left-hand', { y: '+=50', duration: 0.5, ease: 'power2.out' });
+            gsap.to('.right-hand', { zIndex: 8, duration: 0.5 });
+            resetShakeTimer();
+        },
+        onLeave: () => {
+            isInTransactionSection = false;
+            shakeTimeline.pause();
+            gsap.to('.left-hand', { y: '-=50', duration: 0.3, ease: 'power2.in' });
+            gsap.to('.right-hand', { zIndex: 999999, duration: 0 });
+            if (shakeIdleTimer) clearTimeout(shakeIdleTimer);
+        },
+        onEnterBack: () => {
+            isInTransactionSection = true;
+            gsap.to('.left-hand', { y: '+=50', duration: 0.5, ease: 'power2.out' });
+            resetShakeTimer();
+        },
+        onLeaveBack: () => {
+            isInTransactionSection = false;
+            shakeTimeline.pause();
+            gsap.to('.left-hand', { y: '-=50', duration: 0.3, ease: 'power2.in' });
+            if (shakeIdleTimer) clearTimeout(shakeIdleTimer);
+        },
+        onUpdate: () => {
+            if (isInTransactionSection) resetShakeTimer();
+        }
+    });
+    ScrollTrigger.refresh();
+});
 
     onUnmounted(() => {
         ScrollTrigger.getAll().forEach(t => t.kill());
         if(shakeTimeline) shakeTimeline.kill();
         if(masterTimeline) masterTimeline.kill();
-        
-        // Clean up schema scripts
-        const existingFaqSchema = document.querySelector('script.faq-schema');
-        const existingVideoSchema = document.querySelector('script.faq-video-schema');
-        if (existingFaqSchema) existingFaqSchema.remove();
-        if (existingVideoSchema) existingVideoSchema.remove();
     });
     </script>
 
@@ -461,7 +355,7 @@
                 class="fixed top-0 left-0 w-full z-[100]"
             />
 
-            <img src="/images/landing/left-hand.webp" alt="Left Hand" loading="eager"
+            <!-- <img src="/images/landing/left-hand.webp" alt="Left Hand" loading="eager"
                  :class="isMobile 
                      ? 'left-hand z-[99999999] block fixed w-[140px] left-[-20px] bottom-[20px]' 
                      : 'left-hand z-[99999999] block fixed min-w-[175px] w-[31%] left-[20px] bottom-[20px]'"
@@ -471,6 +365,16 @@
                  :class="isMobile 
                      ? 'right-hand z-[999999] block fixed w-[140px] right-[-20px] bottom-[20px]' 
                      : 'z-[999999] right-hand block fixed min-w-[175px] w-[31%] right-[0px] bottom-[10px]'"
+            /> -->
+
+            <img src="/images/landing/left-hand.webp" 
+                alt="Left Hand" 
+                class="left-hand z-[99999999] fixed min-w-[175px] w-[31%] left-[20px] bottom-[20px] invisible lg:visible" 
+            />
+
+            <img src="/images/landing/right-hand.webp" 
+                alt="Right Hand" 
+                class="right-hand z-[999999] fixed min-w-[175px] w-[31%] right-[0px] bottom-[10px] invisible lg:visible" 
             />
 
             <div :class="isMobile ? 'mobile-sections' : 'section-container relative w-full h-screen overflow-hidden'">

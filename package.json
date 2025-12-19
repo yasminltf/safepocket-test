@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && vite build --ssr",
     "dev": "vite"
   },
   "dependencies": {
@@ -9,6 +9,7 @@
     "@heroicons/vue": "^2.2.0",
     "@inertiajs/server": "^0.1.0",
     "@types/ziggy-js": "^1.3.3",
+    "@vue/server-renderer": "^3.5.26",
     "firebase": "^12.0.0",
     "gsap": "^3.13.0",
     "lottie-web": "^5.12.2",

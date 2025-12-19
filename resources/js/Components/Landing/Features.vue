@@ -251,17 +251,17 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                                 <div class="text-[clamp(24px,2.2vw,48px)] font-bold text-[#1E1E1E] mb-4">{{ settings.wallet_card.fund_value }}</div>
                                 <div class="flex items-center gap-2 text-black mb-2">
                                     <Icon name="Wallet" />
-                                    {{ lang.landing.features.availableFunds }}
+                                    {{ lang?.landing?.features?.availableFunds }}
                                 </div>
                             </div>
                             <div class="flex items-center gap-4 mb-8">
                                 <div
                                     class="withdraw-animation flex-1 transform rotate-2 text-[clamp(12px,1.1vw,16px)] text-[#FF4747] bg-white rounded-xl py-3 px-6 font-semibold">
-                                    ↑ {{ lang.landing.features.walletWithdraw }}
+                                    ↑ {{ lang?.landing?.features?.walletWithdraw }}
                                 </div>
                                 <div
                                     class="deposit-animation flex-1 transform text-[clamp(12px,1.1vw,16px)] -rotate-3 bg-[#22D15E] text-white rounded-xl py-3 px-6 font-semibold">
-                                    {{ lang.landing.features.walletDeposit }} ↓
+                                    {{ lang?.landing?.features?.walletDeposit }} ↓
                                 </div>
                             </div>
                             <h3 class="text-[clamp(32px,3vw,60px)] font-bold text-[#1E1E1E] mb-4">{{ settings.wallet_card.title[currentLang] ?? '' }}</h3>
@@ -354,17 +354,17 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                     <div class="text-5xl font-bold text-[#1E1E1E] mb-4">{{ settings.wallet_card.fund_value }}</div>
                     <div class="flex items-center gap-2 text-black mb-2">
                         <Icon name="Wallet" />
-                        {{ lang.landing.features.availableFunds }}
+                        {{ lang?.landing?.features?.availableFunds }}
                     </div>
                 </div>
                 <div class="flex items-center gap-4 mb-8">
                     <div
                         class="withdraw-animation flex-1 transform rotate-2 text-[#FF4747] bg-white rounded-xl py-3 px-6 font-semibold">
-                        ↑ {{ lang.landing.features.walletWithdraw }}
+                        ↑ {{ lang?.landing?.features?.walletWithdraw }}
                     </div>
                     <div
                         class="deposit-animation flex-1 transform -rotate-3 bg-[#22D15E] text-white rounded-xl py-3 px-6 font-semibold">
-                        {{ lang.landing.features.walletDeposit }} ↓
+                        {{ lang?.landing?.features?.walletDeposit }} ↓
                     </div>
                 </div>
                 <h3 class="text-5xl font-bold text-[#1E1E1E] mb-4">{{ settings.wallet_card.title[currentLang] ?? '' }}</h3>

@@ -83,9 +83,9 @@ const active = ref('signin')
         <!-- Logo - Left Side on Mobile, Hidden on Desktop -->
         <div class="navigation-item flex lg:hidden items-center gap-2">
             <Link href="/" class="inline-flex items-center">
-                <img src="/images/logo.svg" :alt="lang.landing.navigation.logo" loading="eager" class="h-8"/>
+                <img src="/images/logo.svg" :alt="lang?.landing?.navigation?.logo" loading="eager" class="h-8"/>
                 <div class="text-white font-bold min-[420px]:text-[3.5vw] logo-name text-[14px]">
-                    {{ capitalize(lang.landing.footer.safe) }}<span class="text-[#22D15E]">{{ capitalize(lang.landing.footer.pocket) }}</span>
+                    {{ capitalize(lang?.landing?.footer?.safe) }}<span class="text-[#22D15E]">{{ capitalize(lang?.landing?.footer?.pocket) }}</span>
                 </div>
             </Link>
         </div>
@@ -97,7 +97,7 @@ const active = ref('signin')
                     <div class="navigation-item w-6 h-6 flex text-white items-center justify-center">
                         <Icon name="Home-2" size="xl" />
                     </div>
-                    <span>{{ lang.landing.navigation.home }}</span>
+                    <span>{{ lang?.landing?.navigation?.home }}</span>
                 </div>
             </a>
             <a @click.prevent="emit('jumpToSection', 1)" href="#transaction-path" class="navigation-item text-white hover:!text-ex-success transition-colors">
@@ -105,7 +105,7 @@ const active = ref('signin')
                     <div class="w-6 h-6 flex text-white items-center justify-center">
                         <Icon name="routing-2" size="xl" />
                     </div>
-                    <span>{{ lang.landing.navigation.transactionRoadmap }}</span>
+                    <span>{{ lang?.landing?.navigation?.transactionRoadmap }}</span>
                 </div>
             </a>
             <a @click.prevent="emit('jumpToSection', 3)" href="#features" class="navigation-item text-white hover:!text-ex-success transition-colors">
@@ -113,7 +113,7 @@ const active = ref('signin')
                     <div class="w-6 h-6 flex text-white items-center justify-center">
                         <Icon name="star-6" size="xl" />
                     </div>
-                    <span>{{ lang.landing.navigation.features }}</span>
+                    <span>{{ lang?.landing?.navigation?.features }}</span>
                 </div>
             </a>
         </div>
@@ -123,7 +123,7 @@ const active = ref('signin')
             <Link href="/" class="inline-flex items-center gap-2">
                 <img src="/images/logo.svg" alt="SafePocket" loading="eager" class="h-10" />
                 <div class="text-white font-bold text-lg logo-name">
-                    {{ capitalize(lang.landing.footer.safe) }}<span class="text-[#22D15E]">{{ capitalize(lang.landing.footer.pocket) }}</span>
+                    {{ capitalize(lang?.landing?.footer?.safe) }}<span class="text-[#22D15E]">{{ capitalize(lang?.landing?.footer?.pocket) }}</span>
                 </div>
             </Link>
         </div>
@@ -135,7 +135,7 @@ const active = ref('signin')
                     <div class="w-6 h-6 flex items-center justify-center">
                         <Icon name="message-question" size="xl" />
                     </div>
-                    <span>{{ lang.landing.navigation.faq }}</span>
+                    <span>{{ lang?.landing?.navigation?.faq }}</span>
                 </div>
             </a>
             <a @click.prevent="emit('jumpToSection', 5)" href="#contactUs" class="navigation-item text-white hover:!text-ex-success transition-colors">
@@ -143,7 +143,7 @@ const active = ref('signin')
                     <div class="w-6 h-6 flex items-center justify-center">
                         <Icon name="Call-3" size="xl" />
                     </div>
-                    <span>{{ lang.landing.navigation.contactUs }}</span>
+                    <span>{{ lang?.landing?.navigation?.contactUs }}</span>
                 </div>
             </a>
             <div v-if="!props.user" class="border-2 border-[#22D15E80] rounded-xl p-1 flex items-center gap-2">
@@ -161,7 +161,7 @@ const active = ref('signin')
                     <div class="w-6 h-6 flex items-center justify-center">
                         <Icon name="user-add-2" size="xl"/>
                     </div>
-                    <span>{{ lang.landing.navigation.signUp }}</span>
+                    <span>{{ lang?.landing?.navigation?.signUp }}</span>
                 </Link>
 
                 <!-- SIGN IN -->
@@ -178,7 +178,7 @@ const active = ref('signin')
                     <div class="w-6 h-6 flex items-center justify-center">
                         <Icon name="Login-3" size="xl"/>
                     </div>
-                    <span>{{ lang.landing.navigation.signIn }}</span>
+                    <span>{{ lang?.landing?.navigation?.signIn }}</span>
                 </Link>
             </div>
 
@@ -189,7 +189,7 @@ const active = ref('signin')
                     <div class="w-6 h-6 flex items-center justify-center mt-1">
                         <Icon name="Login-3" size="xl"/>
                     </div>
-                    <span>{{ props.user.first_name }} {{ lang.landing.navigation.dashboard }}</span>
+                    <span>{{ props.user.first_name }} {{ lang?.landing?.navigation?.dashboard }}</span>
                 </Link>
             </template>
         </div>
@@ -202,7 +202,7 @@ const active = ref('signin')
                     <div class="w-6 h-6 flex items-center justify-center">
                         <Icon class="max-[400px]:text-[5vw]" name="Login-3" size="xl"/>
                     </div>
-                    <span>{{ lang.landing.navigation.signIn }}</span>
+                    <span>{{ lang?.landing?.navigation?.signIn }}</span>
                 </Link>
             </template>
             <template v-else>
@@ -212,7 +212,7 @@ const active = ref('signin')
                     <div class="w-6 h-6 flex items-center justify-center mt-1">
                         <Icon name="Login-3" size="xl"/>
                     </div>
-                    <span>{{ lang.landing.navigation.dashboard }}</span>
+                    <span>{{ lang?.landing?.navigation?.dashboard }}</span>
                 </Link>
             </template>
             <button @click="isMobileMenuOpen = !isMobileMenuOpen" class="mobile-menu-icon text-white p-1.5 min-[365px]:p-2.5 border border-solid border-[#0000001A] rounded-[10px] flex items-center justify-enter">
@@ -232,14 +232,14 @@ const active = ref('signin')
 
         <!-- Mobile Menu Overlay -->
         <Teleport to="body">
-            <div v-if="isMobileMenuOpen" class="fixed inset-0 z-[9999999999999999999999999999999999999999] md:hidden">
+            <div v-if="isMobileMenuOpen" class="fixed inset-0 z-[9999999999] md:hidden">
                 <!-- Full Screen Menu with Blur -->
                 <div class="fixed inset-0 bg-[#0B3B2D]/95 backdrop-blur-sm p-4">
                     <!-- Header -->
                     <div class="flex items-center justify-between mb-8">
                         <div class="flex items-center gap-2">
-                            <img src="/images/logo.svg" alt="{{ lang.landing.navigation.logo }}" loading="eager" class="h-8" />
-                            <span class="text-white font-bold text-xl">{{ lang.landing.navigation.logo }}</span>
+                            <img src="/images/logo.svg" alt="{{ lang?.landing?.navigation?.logo }}" loading="eager" class="h-8" />
+                            <span class="text-white font-bold text-xl">{{ lang?.landing?.navigation?.logo }}</span>
                         </div>
                         <button @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'hero')" class="text-white/80 hover:!text-white transition-colors">
                             <Icon name="close-circle" size="2xl" />
@@ -253,7 +253,7 @@ const active = ref('signin')
                                 <div class="w-6 h-6 flex text-white items-center justify-center">
                                     <Icon name="Home-2" size="xl" />
                                 </div>
-                                <span class="text-xl">{{ lang.landing.navigation.home }}</span>
+                                <span class="text-xl">{{ lang?.landing?.navigation?.home }}</span>
                             </div>
                         </a>
                         <a href="#transaction-path" @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'transaction-path')" class="text-white hover:!text-ex-success transition-colors">
@@ -261,7 +261,7 @@ const active = ref('signin')
                                 <div class="w-6 h-6 flex text-white items-center justify-center">
                                     <Icon name="routing-2" size="xl" />
                                 </div>
-                                <span class="text-xl">{{ lang.landing.navigation.transactionRoadmap }}</span>
+                                <span class="text-xl">{{ lang?.landing?.navigation?.transactionRoadmap }}</span>
                             </div>
                         </a>
                         <a href="#features" @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'features')" class="text-white hover:!text-ex-success transition-colors">
@@ -269,7 +269,7 @@ const active = ref('signin')
                                 <div class="w-6 h-6 flex text-white items-center justify-center">
                                     <Icon name="star-6" size="xl" />
                                 </div>
-                                <span class="text-xl">{{ lang.landing.navigation.features }}</span>
+                                <span class="text-xl">{{ lang?.landing?.navigation?.features }}</span>
                             </div>
                         </a>
                         <a href="#faq" @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'faq')" class="text-white hover:!text-ex-success transition-colors">
@@ -277,7 +277,7 @@ const active = ref('signin')
                                 <div class="w-6 h-6 flex items-center justify-center">
                                     <Icon name="message-question" size="xl" />
                                 </div>
-                                <span class="text-xl">{{ lang.landing.navigation.faq }}</span>
+                                <span class="text-xl">{{ lang?.landing?.navigation?.faq }}</span>
                             </div>
                         </a>
                         <a href="#final" @click="isMobileMenuOpen = false; emit('mobileMenuClick', 'final')" class="text-white hover:!text-ex-success transition-colors">
@@ -285,7 +285,7 @@ const active = ref('signin')
                                 <div class="w-6 h-6 flex items-center justify-center">
                                     <Icon name="Call-3" size="xl" />
                                 </div>
-                                <span class="text-xl">{{ lang.landing.navigation.contactUs }}</span>
+                                <span class="text-xl">{{ lang?.landing?.navigation?.contactUs }}</span>
                             </div>
                         </a>
                         <template v-if="!props.user">
@@ -295,7 +295,7 @@ const active = ref('signin')
                                     <div class="w-6 h-6 flex items-center justify-center">
                                         <Icon name="user-add-2" size="xl"/>
                                     </div>
-                                    <span class="text-xl">{{ lang.landing.navigation.signUp }}</span>
+                                    <span class="text-xl">{{ lang?.landing?.navigation?.signUp }}</span>
                                 </div>
                             </Link>
                         </template>
@@ -311,11 +311,11 @@ const active = ref('signin')
                             <img
                                 :src="`/images/flags/${flagMap[code]}`"
                                 loading="eager"
-                                :alt="`${lang.name} flag`"
+                                :alt="`${lang?.name} flag`"
                                 class="w-6 h-4 object-cover rounded-sm mr-2"
                             />
                             <!-- names-->
-                            <span>{{ lang.name }}</span>
+                            <span>{{ lang?.name }}</span>
                         </div>
                     </div>
                 </div>
@@ -354,5 +354,15 @@ const active = ref('signin')
 .active-lang
 {
     font-weight: 600;
+}
+
+@media (min-width: 1024px) {
+    .navigation {
+        /* This prevents the shadow and background from sticking on Desktop */
+        background-color: transparent !important;
+        box-shadow: none !important;
+        padding-top: 35px !important;
+        padding-bottom: 20px !important;
+    }
 }
 </style>
