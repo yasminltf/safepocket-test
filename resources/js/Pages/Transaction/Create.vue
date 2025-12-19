@@ -74,7 +74,7 @@ const deliveryData = ref({
     manualShippingCost: props.form_data?.manualShippingCost ?? '',
     shipping: {
         payer: props.form_data?.shippingPayer ?? 'buyer',
-        timeToPost: props.form_data?.timeToPost ?? '7d',
+        timeToPost: props.form_data?.timeToPost ?? '2d',
         provider: props.form_data?.shippingProvider ?? null,
         packageSize: props.form_data?.shippingPackageSize ?? null,
         manualCost: props.form_data?.manualShippingCost ?? '',

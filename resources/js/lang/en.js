@@ -1431,7 +1431,9 @@ export default {
             shippingTBD: "I don't know the shipping company yet",
             shippingTBDDescription: "The buyer will select the shipping company when they join the transaction.",
             finalizeShippingDetails: "Finalize Shipping Details",
-            finalizeShippingDetailsDescription: "Set who pays for shipping and delivery time. The buyer will choose the shipping company."
+            finalizeShippingDetailsDescription: "Set who pays for shipping and delivery time. The buyer will choose the shipping company.",
+            searchCountryPlaceholder: "Search country...",
+            noCountriesFound: "No countries found"
         },
         parcelMachinePopup: {
             title: "Select Parcel Machine",

@@ -1428,7 +1428,9 @@ export default {
             "shippingTBD": "Ma ei tea veel saatmisfirmat",
             "shippingTBDDescription": "Ostja valib saatmisfirma, kui ta tehinguga liitub.",
             "finalizeShippingDetails": "Viimistlege Saatmise Üksikasjad",
-            "finalizeShippingDetailsDescription": "Määrake, kes maksab saatmise eest ja kohaletoimetamise aeg. Ostja valib saatmisfirma."
+            "finalizeShippingDetailsDescription": "Määrake, kes maksab saatmise eest ja kohaletoimetamise aeg. Ostja valib saatmisfirma.",
+            "searchCountryPlaceholder": "Otsi riiki...",
+            "noCountriesFound": "Riike ei leitud"
         },
         "parcelMachinePopup": {
             "title": "Vali Pakiautomaat",

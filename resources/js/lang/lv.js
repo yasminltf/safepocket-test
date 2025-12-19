@@ -1427,7 +1427,9 @@ export default {
             shippingTBD: "Es vēl nezinu piegādes uzņēmumu",
             shippingTBDDescription: "Pircējs izvēlēsies piegādes uzņēmumu, kad pievienosies darījumam.",
             finalizeShippingDetails: "Pabeigt piegādes informāciju",
-            finalizeShippingDetailsDescription: "Nosakiet, kas maksā par piegādi un piegādes laiku. Pircējs izvēlēsies piegādes uzņēmumu."
+            finalizeShippingDetailsDescription: "Nosakiet, kas maksā par piegādi un piegādes laiku. Pircējs izvēlēsies piegādes uzņēmumu.",
+            searchCountryPlaceholder: "Meklēt valsti...",
+            noCountriesFound: "Nav atrasta neviena valsts"
         },
         parcelMachinePopup: {
             title: "Izvēlieties pakomātu",
