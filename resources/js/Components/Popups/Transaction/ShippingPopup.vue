@@ -8,6 +8,7 @@ import PriceInput from '@/Components/PriceInput.vue';
 import TextInput from '@/Components/TextInput.vue';
 import ParcelMachineSelectionPopup from './ParcelMachineSelectionPopup.vue';
 import DeliveryAddressPopup from './DeliveryAddressPopup.vue';
+import CountrySelectionPopup from './CountrySelectionPopup.vue';
 import axios from 'axios';
 import ToastService from '@/Services/ToastService';
 
@@ -65,6 +66,7 @@ const localCountries = ref([]);
 // Modal states
 const showParcelMachinePopup = ref(false);
 const showAddressPopup = ref(false);
+const showCountryPopup = ref(false);
 
 // Computed properties
 const buyerButtonText = computed(() => {
@@ -86,6 +88,24 @@ const showShippingTBDOption = computed(() => {
 const countriesList = computed(() => {
     return props.countries && props.countries.length > 0 ? props.countries : localCountries.value;
 });
+
+// Selected country name for display
+const selectedCountryName = computed(() => {
+    if (!selectedCountry.value) return '';
+    const country = countriesList.value.find(c => c.value === selectedCountry.value);
+    return country ? country.label : '';
+});
+
+// Open country selection popup
+const openCountryPopup = () => {
+    showCountryPopup.value = true;
+};
+
+// Handle country selection from popup
+const handleCountrySelect = (data) => {
+    selectedCountry.value = data.country;
+    showCountryPopup.value = false;
+};
 
 // Fetch countries from API
 const fetchCountries = async () => {
@@ -407,14 +427,29 @@ onMounted(() => {
                     </p>
                 </div>
 
-                <Dropdown
-                    v-model="selectedCountry"
-                    :options="countriesList"
-                    :placeholder="t('transaction.shippingPopup.countryPlaceholder')"
-                    icon="Location-3"
-                    :label="t('transaction.shippingPopup.countryLabel')"
-                    :required="!showShippingTBDOption || !shippingTBD"
-                />
+                <!-- Country Selection Button -->
+                <div 
+                    @click="openCountryPopup"
+                    class="w-full bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 cursor-pointer border-2 transition-all"
+                    :class="{
+                        'border-ex-success dark:border-dark-ex-success': selectedCountry,
+                        'border-ex-gray2 dark:border-dark-ex-gray2 hover:border-ex-gray3 dark:hover:border-dark-ex-gray3': !selectedCountry
+                    }"
+                >
+                    <div class="flex items-center gap-3">
+                        <Icon name="Location-3" size="xl" class="text-ex-gray4 dark:text-dark-ex-gray5" />
+                        <div class="flex-1">
+                            <div v-if="selectedCountry" class="text-ex-black1 dark:text-dark-ex-black1 font-semibold">
+                                {{ selectedCountryName }}
+                            </div>
+                            <div v-else class="text-ex-gray4 dark:text-dark-ex-gray5">
+                                {{ t('transaction.shippingPopup.countryPlaceholder') }}
+                            </div>
+                        </div>
+                        <Icon v-if="selectedCountry" name="Tick-Square" size="xl" class="text-ex-success dark:text-dark-ex-success" />
+                        <Icon v-else name="arrow-right-1" size="lg" class="text-ex-gray4 dark:text-dark-ex-gray5" />
+                    </div>
+                </div>
 
                 <!-- TBD Shipping Option for Public Product Transactions -->
                 <div v-if="showShippingTBDOption" class="mt-4 bg-ex-gray1 dark:bg-dark-ex-white rounded-xl p-4 border border-ex-gray2 dark:border-dark-ex-gray2">
@@ -499,6 +534,7 @@ onMounted(() => {
                                     v-model="selectedPackageSize"
                                     :options="packageSizes.map(size => ({ value: size.id, label: size.name }))"
                                     :placeholder="t('transaction.shippingPopup.packageSizePlaceholder')"
+                                    :label="t('transaction.shippingPopup.packageSizeLabel')"
                                     icon="box-tick"
                                     :required="packageSizes.length > 0"
                                 />
@@ -750,6 +786,15 @@ onMounted(() => {
             :parcel-machine="null"
             @close="showAddressPopup = false"
             @save="handleAddressSelect"
+        />
+
+        <!-- Country Selection Popup -->
+        <CountrySelectionPopup
+            :show="showCountryPopup"
+            :countries="countriesList"
+            :initial-country="selectedCountry"
+            @close="showCountryPopup = false"
+            @save="handleCountrySelect"
         />
     </BaseModal>
 </template>
