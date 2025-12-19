@@ -117,6 +117,7 @@ const exitAnimations = () => {
         },
         '<'
     );
+    
     exitTimeline.fromTo(
         '.left-hand',
         {x: '14vw', y: '-13vh', rotate: 0},
