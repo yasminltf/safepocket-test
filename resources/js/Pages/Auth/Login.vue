@@ -381,7 +381,7 @@ const handleFacebookAuth = () => {
                                 />
                                 <label 
                                     for="email" 
-                                    class="absolute left-12 top-4 text-ex-gray2 transition-all duration-200 pointer-events-none
+                                    class="absolute left-12 top-4 text-ex-black1 dark:text-ex-gray2 transition-all duration-200 pointer-events-none
                                         peer-focus:top-1.5 peer-focus:text-xs peer-focus:text-ex-black1 dark:peer-focus:text-ex-white
                                         peer-[:not(:placeholder-shown)]:top-1.5 peer-[:not(:placeholder-shown)]:text-xs
                                         peer-autofill:top-1.5 peer-autofill:text-xs"
@@ -413,7 +413,7 @@ const handleFacebookAuth = () => {
 
                                 <label 
                                     for="password" 
-                                    class="absolute left-12 top-4 text-ex-gray2 transition-all duration-200 pointer-events-none
+                                    class="absolute left-12 top-4 text-ex-black1 dark:text-ex-gray2 transition-all duration-200 pointer-events-none
                                         peer-placeholder-shown:top-4 peer-placeholder-shown:text-base 
                                         peer-focus:top-1.5 peer-focus:text-xs peer-focus:text-ex-black1 dark:peer-focus:text-ex-white
                                         peer-[:not(:placeholder-shown)]:top-1.5 peer-[:not(:placeholder-shown)]:text-xs
@@ -545,7 +545,7 @@ const handleFacebookAuth = () => {
                                     class="peer block w-full pl-12 pr-4 pt-6 pb-2 text-ex-black1 bg-ex-gray1 dark:text-ex-gray4 dark:bg-dark-ex-gray1 border-0 rounded-xl focus:ring-2 focus:ring-ex-black1 dark:focus:ring-ex-white placeholder-transparent transition-all"
                                     required
                                 />
-                                <label class="absolute left-12 top-4 text-ex-gray2 transition-all duration-200 pointer-events-none peer-focus:top-1.5 peer-focus:text-xs peer-focus:text-ex-black1 dark:peer-focus:text-ex-white peer-[:not(:placeholder-shown)]:top-1.5 peer-[:not(:placeholder-shown)]:text-xs peer-autofill:top-1.5">{{ t('profile.email', 'Email') }}</label>
+                                <label class="absolute left-12 top-4 text-ex-black1 dark:text-ex-gray2 transition-all duration-200 pointer-events-none peer-focus:top-1.5 peer-focus:text-xs peer-focus:text-ex-black1 dark:peer-focus:text-ex-white peer-[:not(:placeholder-shown)]:top-1.5 peer-[:not(:placeholder-shown)]:text-xs peer-autofill:top-1.5">{{ t('profile.email', 'Email') }}</label>
                             </div>
                             <div v-if="signupForm.errors.email" class="text-ex-error text-sm mt-1">
                                 {{ Array.isArray(signupForm.errors.email) ? signupForm.errors.email[0] : signupForm.errors.email }}
@@ -566,7 +566,7 @@ const handleFacebookAuth = () => {
                                     class="peer block w-full pl-12 pr-12 pt-6 pb-2 text-ex-black1 bg-ex-gray1 dark:bg-dark-ex-gray1 dark:text-ex-gray4 border-0 rounded-xl focus:ring-2 focus:ring-ex-black1 dark:focus:ring-ex-white placeholder-transparent transition-all"
                                     required
                                 />
-                                <label class="absolute left-12 top-4 text-ex-gray2 transition-all duration-200 pointer-events-none peer-focus:top-1.5 peer-focus:text-xs peer-focus:text-ex-black1 dark:peer-focus:text-ex-white peer-[:not(:placeholder-shown)]:top-1.5 peer-[:not(:placeholder-shown)]:text-xs peer-autofill:top-1.5">{{ t('settings.password', 'Password') }}</label>
+                                <label class="absolute left-12 top-4 text-ex-black1 dark:text-ex-gray2 transition-all duration-200 pointer-events-none peer-focus:top-1.5 peer-focus:text-xs peer-focus:text-ex-black1 dark:peer-focus:text-ex-white peer-[:not(:placeholder-shown)]:top-1.5 peer-[:not(:placeholder-shown)]:text-xs peer-autofill:top-1.5">{{ t('settings.password', 'Password') }}</label>
                                 <!-- Password visibility toggle button -->
                                 <button
                                     type="button"
@@ -596,7 +596,7 @@ const handleFacebookAuth = () => {
                                     class="peer block w-full pl-12 pr-12 pt-6 pb-2 text-ex-black1 bg-ex-gray1 dark:text-ex-gray4 dark:bg-dark-ex-gray1 border-0 rounded-xl focus:ring-2 focus:ring-ex-black1 dark:focus:ring-ex-white placeholder-transparent transition-all"
                                     required
                                 />
-                                <label class="absolute left-12 top-4 text-ex-gray2 transition-all duration-200 pointer-events-none peer-focus:top-1.5 peer-focus:text-xs peer-focus:text-ex-black1 dark:peer-focus:text-ex-white peer-[:not(:placeholder-shown)]:top-1.5 peer-[:not(:placeholder-shown)]:text-xs peer-autofill:top-1.5">{{ t('settings.confirmNewPassword', 'Confirm New Password') }}</label>
+                                <label class="absolute left-12 top-4 text-ex-black1 dark:text-ex-gray2 transition-all duration-200 pointer-events-none peer-focus:top-1.5 peer-focus:text-xs peer-focus:text-ex-black1 dark:peer-focus:text-ex-white peer-[:not(:placeholder-shown)]:top-1.5 peer-[:not(:placeholder-shown)]:text-xs peer-autofill:top-1.5">{{ t('settings.confirmNewPassword', 'Confirm New Password') }}</label>
 
                                 <!-- Password visibility toggle button -->
                                 <button
