@@ -276,8 +276,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 <div class="lg:col-span-5 mt-8 h-full md:mt-0 contactus-box-animate self-start">
                     <div class="lg:w-[440px] relative overflow-hidden bg-gradient-to-b from-[#96FFE1]/95 via-white/20 via-60% to-white/20 shadow-sm backdrop-blur-md rounded-t-full xl:min-h-[calc(100vh-8rem)] flex flex-col items-center justify-start pt-12 text-center">
                         <h2 class="text-[clamp(36px,3.7vw,48px)] font-bold text-[#1E1E1E] mb-4 w-[80%] leading-[56px]">{{ settings.title[currentLang] ?? '' }}</h2>
-                        <p class="text-[#1E1E1E]/70 max-w-[77%] mb-8 text-justify">
-                            {{ settings.description[currentLang] ?? '' }}
+                        <p class="text-[#1E1E1E]/70 max-w-[77%] mb-8 text-justify" v-html="settings.description[currentLang] ?? ''">
                         </p>
                         <div class="relative w-full overflow-hidden h-[400px] md:h-[370px] desktop-hands">
                             <img

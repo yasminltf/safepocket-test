@@ -369,12 +369,12 @@
 
             <img src="/images/landing/left-hand.webp" 
                 alt="Left Hand" 
-                class="left-hand z-[99999999] fixed min-w-[175px] w-[31%] left-[20px] bottom-[20px] invisible lg:visible" 
+                class="left-hand z-[99999999] fixed min-w-[175px] w-[31%] left-[20px] bottom-[20px]" 
             />
 
             <img src="/images/landing/right-hand.webp" 
                 alt="Right Hand" 
-                class="right-hand z-[999999] fixed min-w-[175px] w-[31%] right-[0px] bottom-[10px] invisible lg:visible" 
+                class="right-hand z-[999999] fixed min-w-[175px] w-[31%] right-[0px] bottom-[10px]" 
             />
 
             <div :class="isMobile ? 'mobile-sections' : 'section-container relative w-full h-screen overflow-hidden'">

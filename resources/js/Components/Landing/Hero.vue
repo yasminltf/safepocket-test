@@ -51,7 +51,7 @@ const enterAnimations = () => {
         {
             scale: 1,
             x: 0,
-            duration: 2,
+            duration: 1,
         },
         '<'
     );
@@ -61,7 +61,7 @@ const enterAnimations = () => {
         {
             scale: 1,
             x: 0,
-            duration: 2,
+            duration: 1,
         },
         '<'
     );
@@ -258,7 +258,7 @@ const checkFields = (e) => {
         <!-- Main Content -->
         <div class="relative z-10 mt-10 container mx-auto px-4 h-full flex flex-col items-center justify-start md:justify-center transition-all duration-500">
             <div class="content-to-scale-down text-center mb-16 h-full max-[430px]:w-[86%] ">
-                <h1 :class="`text-[20px] ${currentLang === 'en' ? 'min-[380px]:text-[clamp(24px,5.3vw,72px)]' : 'min-[380px]:text-[clamp(24px,4vw,72px)]'} mt-[clamp(68px,12vw,120px)] font-bold text-white mb-[clamp(18px,2vw,50px)] leading-tight tracking-tight animate-fade-entrance`">
+                <h1 :class="`text-[20px] ${currentLang === 'en' ? 'min-[380px]:text-[clamp(24px,5.3vw,64px)]' : 'min-[380px]:text-[clamp(24px,4vw,64px)]'} mt-[clamp(68px,12vw,120px)] font-bold text-white mb-[clamp(18px,2vw,50px)] leading-tight tracking-tight animate-fade-entrance`">
                     {{ settings.section_title[currentLang] ?? '' }}<br /> {{ settings.section_subtitle[currentLang] ?? '' }}
                 </h1>
                 <!-- Transaction Box -->
