@@ -34,6 +34,23 @@ services:
     networks:
       - safepocket
 
+  ssr:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: safepocket_ssr_prod
+    working_dir: /var/www
+    command: node bootstrap/ssr/ssr.js
+    env_file:
+      - .env
+    expose:
+      - "13714"
+    depends_on:
+      - app
+    networks:
+      - safepocket
+    restart: unless-stopped
+
   nginx:
     image: nginx:alpine
     container_name: safepocket_nginx_prod
