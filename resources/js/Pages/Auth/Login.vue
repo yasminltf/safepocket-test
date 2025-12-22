@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, watch } from 'vue';
+import { ref, onMounted, watch, onUnmounted } from 'vue';
 import { Link, useForm, router, usePage } from '@inertiajs/vue3';
 import Icon from '@/Components/Icon.vue';
 import TextInput from '@/Components/TextInput.vue';
@@ -23,6 +23,13 @@ const showVerificationMessage = ref(false);
 const showSuspendedMessage = ref(false);
 const showDeviceTerminatedMessage = ref(false);
 const verificationEmail = ref(props.email || '');
+
+// Resend verification email states
+const resendCooldown = ref(0);
+const isResending = ref(false);
+const resendSuccess = ref(false);
+const resendError = ref('');
+let cooldownInterval = null;
 
 // Language related refs
 const currentLanguage = ref(localStorage.getItem('language') || 'en');
@@ -232,7 +239,80 @@ const signupSubmit = () => {
 
 const backToSignup = () => {
     showVerificationMessage.value = false;
+    // Reset resend states when going back
+    resendCooldown.value = 0;
+    resendSuccess.value = false;
+    resendError.value = '';
+    if (cooldownInterval) {
+        clearInterval(cooldownInterval);
+        cooldownInterval = null;
+    }
 };
+
+// Resend verification email function
+const resendVerificationEmail = async () => {
+    if (resendCooldown.value > 0 || isResending.value) return;
+
+    const emailToResend = verificationEmail.value || signupForm.email;
+    if (!emailToResend) return;
+
+    isResending.value = true;
+    resendSuccess.value = false;
+    resendError.value = '';
+
+    try {
+        const csrfToken = await getValidCsrfToken();
+        if (!csrfToken) {
+            resendError.value = 'Session expired. Please refresh the page.';
+            isResending.value = false;
+            return;
+        }
+
+        const response = await fetch(route('verification.resend'), {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                email: emailToResend,
+                language: currentLanguage.value,
+            }),
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+            resendSuccess.value = true;
+            // Start 60 second cooldown
+            resendCooldown.value = 60;
+            cooldownInterval = setInterval(() => {
+                resendCooldown.value--;
+                if (resendCooldown.value <= 0) {
+                    clearInterval(cooldownInterval);
+                    cooldownInterval = null;
+                    resendSuccess.value = false;
+                }
+            }, 1000);
+        } else {
+            resendError.value = data.message || t('auth.resendFailed', 'Failed to resend verification email. Please try again.');
+        }
+    } catch (error) {
+        console.error('Resend verification error:', error);
+        resendError.value = t('auth.resendFailed', 'Failed to resend verification email. Please try again.');
+    } finally {
+        isResending.value = false;
+    }
+};
+
+// Cleanup interval on component unmount
+onUnmounted(() => {
+    if (cooldownInterval) {
+        clearInterval(cooldownInterval);
+        cooldownInterval = null;
+    }
+});
 
 const togglePasswordVisibility = () => {
     showPassword.value = !showPassword.value;
@@ -499,9 +579,33 @@ const handleFacebookAuth = () => {
                             <span class="text-ex-info">{{ verificationEmail || signupForm.email }}</span>.
                             {{ t('auth.checkEmailAndClick', 'Please check your email and click the link to complete your registration.') }}
                         </p>
+
+                        <!-- Success message after resend -->
+                        <div v-if="resendSuccess" class="mb-4 p-3 bg-ex-success/10 text-ex-success rounded-xl text-sm">
+                            {{ t('auth.emailResent', 'Verification email sent!') }}
+                        </div>
+
+                        <!-- Error message -->
+                        <div v-if="resendError" class="mb-4 p-3 bg-ex-error/10 text-ex-error rounded-xl text-sm">
+                            {{ resendError }}
+                        </div>
+
                         <div class="mt-6 sm:mt-8">
-                            <button @click="backToSignup" class="text-ex-info">
-                                {{ t('auth.didntReceiveEmail', 'Didn\'t receive the email? Try again') }}
+                            <!-- Resend button with cooldown -->
+                            <button 
+                                @click="resendVerificationEmail" 
+                                :disabled="resendCooldown > 0 || isResending"
+                                class="text-ex-info disabled:text-ex-gray5 disabled:cursor-not-allowed transition-colors"
+                            >
+                                <span v-if="isResending">
+                                    {{ t('auth.resendingEmail', 'Resending...') }}
+                                </span>
+                                <span v-else-if="resendCooldown > 0">
+                                    {{ t('auth.tryAgainIn', 'Try again in') }} {{ resendCooldown }}{{ t('auth.secondsShort', 's') }}
+                                </span>
+                                <span v-else>
+                                    {{ t('auth.didntReceiveEmail', 'Didn\'t receive the email? Try again') }}
+                                </span>
                             </button>
                         </div>
                     </div>
