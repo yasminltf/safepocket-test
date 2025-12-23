@@ -1427,7 +1427,9 @@ const ru = {
       shippingTBD: "Я еще не знаю компанию доставки",
       shippingTBDDescription: "Покупатель выберет компанию доставки при присоединении к сделке.",
       finalizeShippingDetails: "Завершить детали доставки",
-      finalizeShippingDetailsDescription: "Установите, кто оплачивает доставку и время доставки. Покупатель выберет компанию доставки."
+      finalizeShippingDetailsDescription: "Установите, кто оплачивает доставку и время доставки. Покупатель выберет компанию доставки.",
+      searchCountryPlaceholder: "Поиск страны...",
+      noCountriesFound: "Страны не найдены"
     },
     parcelMachinePopup: {
       title: "Выберите постамат",

@@ -1427,7 +1427,9 @@ const lt = {
       shippingTBD: "Dar nežinau siuntimo įmonės",
       shippingTBDDescription: "Pirkėjas pasirinks siuntimo įmonę, kai prisijungs prie sandorio.",
       finalizeShippingDetails: "Užbaikite siuntimo informaciją",
-      finalizeShippingDetailsDescription: "Nustatykite, kas moka už siuntimą ir pristatymo laiką. Pirkėjas pasirinks siuntimo įmonę."
+      finalizeShippingDetailsDescription: "Nustatykite, kas moka už siuntimą ir pristatymo laiką. Pirkėjas pasirinks siuntimo įmonę.",
+      searchCountryPlaceholder: "Ieškoti šalies...",
+      noCountriesFound: "Šalių nerasta"
     },
     parcelMachinePopup: {
       title: "Pasirinkti paštomatą",

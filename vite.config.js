@@ -25,6 +25,7 @@ export default defineConfig(({ command }) => ({
         },
     },
     build: {
+        assetsInlineLimit: 4096,
         rollupOptions: {
             output: {
                 assetFileNames: (assetInfo) => {

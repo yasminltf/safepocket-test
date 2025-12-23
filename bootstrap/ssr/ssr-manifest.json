@@ -9,32 +9,32 @@
   "resources/js/Components/Landing/Features.vue": [],
   "resources/js/Components/Landing/Features.vue?vue&type=style&index=0&scoped=99ad06ec&lang.css": [],
   "resources/js/Components/Landing/Final.vue": [],
-  "resources/js/Components/Landing/Final.vue?vue&type=style&index=0&scoped=181ae701&lang.css": [],
+  "resources/js/Components/Landing/Final.vue?vue&type=style&index=0&scoped=92ef6829&lang.css": [],
   "resources/js/Components/Landing/Hero.vue": [],
-  "resources/js/Components/Landing/Hero.vue?vue&type=style&index=0&scoped=bd616e9a&lang.css": [],
+  "resources/js/Components/Landing/Hero.vue?vue&type=style&index=0&scoped=15bf7646&lang.css": [],
   "resources/js/Components/Landing/Navigation.vue": [],
-  "resources/js/Components/Landing/Navigation.vue?vue&type=style&index=0&scoped=c3eb7bbd&lang.css": [],
+  "resources/js/Components/Landing/Navigation.vue?vue&type=style&index=0&scoped=093e884c&lang.css": [],
   "resources/js/Components/Landing/PaymentMethods.vue": [],
   "resources/js/Components/Landing/TransactionPath.vue": [],
-  "resources/js/Components/Landing/TransactionPath.vue?vue&type=style&index=0&scoped=96c3ff33&lang.css": [],
+  "resources/js/Components/Landing/TransactionPath.vue?vue&type=style&index=0&scoped=b0c68b0f&lang.css": [],
   "resources/js/Pages/Landing2.vue": [],
-  "resources/js/Pages/Landing2.vue?vue&type=style&index=0&scoped=2410ad20&lang.css": [],
+  "resources/js/Pages/Landing2.vue?vue&type=style&index=0&scoped=35a96a8f&lang.css": [],
   "resources/js/Pages/Landing2.vue?vue&type=style&index=1&lang.css": [],
   "resources/js/composables/useLanguageLoader.js": [],
   "resources/js/lang/en.js": [
-    "/build/assets/en-ChV4WNKO.js"
+    "/build/assets/en-CPQiMjze.js"
   ],
   "resources/js/lang/et.js": [
-    "/build/assets/et-D46zYVMs.js"
+    "/build/assets/et-CYC3Qa-i.js"
   ],
   "resources/js/lang/lt.js": [
-    "/build/assets/lt-l9PAtZAW.js"
+    "/build/assets/lt-DqjGr9xR.js"
   ],
   "resources/js/lang/lv.js": [
-    "/build/assets/lv-C2vYe406.js"
+    "/build/assets/lv-C4HHcvr2.js"
   ],
   "resources/js/lang/ru.js": [
-    "/build/assets/ru-DQjAes4E.js"
+    "/build/assets/ru-oR2BWk6u.js"
   ],
   "resources/js/ssr.js": [],
   "resources/js/ziggy.js": [],
