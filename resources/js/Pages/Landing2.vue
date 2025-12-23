@@ -114,6 +114,7 @@
         return (heroToTransactionUnits + (index - 1)) * scrollPerUnit;
 
     };
+    
 
     const mobileMenuItemsClick = (section) => {
         const index = sections.value.findIndex(s => s.component.toLowerCase() === section);
