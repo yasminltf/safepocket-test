@@ -15,7 +15,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
 use Inertia\Inertia;
+use App\Mail\VerifyEmailLinkMail;
 use Inertia\Response;
 use App\Models\Invitation;
 use PragmaRX\Google2FA\Google2FA;
@@ -76,6 +78,44 @@ class AuthenticatedSessionController extends Controller
                 }
                 return back()->withErrors([
                     'password' => 'Password is incorrect. Please try again.',
+                ]);
+            }
+
+            // Check if email is verified
+            if (!$foundUser->hasVerifiedEmail()) {
+                // Generate verification URL
+                $verificationUrl = URL::temporarySignedRoute(
+                    'email.verify',
+                    now()->addMinutes(60),
+                    ['id' => $foundUser->id, 'hash' => sha1($foundUser->email)]
+                );
+
+                // Determine locale
+                $allowedLanguages = ['en', 'et', 'ru', 'lv', 'lt'];
+                $chosenLocale = in_array($request->language, $allowedLanguages, true)
+                    ? $request->language
+                    : ($foundUser->locale ?? 'en');
+
+                // Send verification email
+                try {
+                    Mail::to($foundUser->email)->send(new VerifyEmailLinkMail($foundUser, $verificationUrl, $chosenLocale));
+                } catch (\Exception $e) {
+                    \Log::error('Failed to send verification email during login: ' . $e->getMessage());
+                }
+
+                // Return response to show verification message
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'status' => 'verification-link-sent',
+                        'email' => $foundUser->email,
+                        'message' => 'Please verify your email before logging in. A verification link has been sent to your email.'
+                    ], 403);
+                }
+
+                return Inertia::render('Auth/Login', [
+                    'status' => 'verification-link-sent',
+                    'email' => $foundUser->email,
+                    'activeTab' => 'signup'
                 ]);
             }
         }

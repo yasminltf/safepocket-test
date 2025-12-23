@@ -91,4 +91,54 @@ class RegisteredUserController extends Controller
             'activeTab' => 'signup'
         ]);
     }
+
+    /**
+     * Resend verification email for unauthenticated users.
+     */
+    public function resendVerification(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|string|email|max:255',
+            'language' => 'sometimes|string|in:en,et,ru,lv,lt',
+        ]);
+
+        $user = User::where('email', $request->email)->first();
+
+        // If user doesn't exist or is already verified, return generic success
+        // (to prevent email enumeration)
+        if (! $user || $user->hasVerifiedEmail()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'If the email exists and is unverified, a verification link has been sent.',
+            ]);
+        }
+
+        // Generate verification URL
+        $verificationUrl = URL::temporarySignedRoute(
+            'email.verify',
+            now()->addMinutes(60),
+            ['id' => $user->id, 'hash' => sha1($user->email)]
+        );
+
+        // Determine locale
+        $allowedLanguages = ['en', 'et', 'ru', 'lv', 'lt'];
+        $chosenLocale = in_array($request->language, $allowedLanguages, true)
+            ? $request->language
+            : ($user->locale ?? 'en');
+
+        // Send verification email
+        try {
+            Mail::to($user->email)->send(new VerifyEmailLinkMail($user, $verificationUrl, $chosenLocale));
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to send verification email. Please try again.',
+            ], 500);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Verification email sent successfully.',
+        ]);
+    }
 }

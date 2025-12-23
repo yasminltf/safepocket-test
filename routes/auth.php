@@ -73,6 +73,11 @@ Route::middleware('guest')->group(function () {
     Route::get('email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
         ->middleware('signed')
         ->name('email.verify');
+
+    // Resend verification email (for unauthenticated users after registration)
+    Route::post('email/resend-verification', [RegisteredUserController::class, 'resendVerification'])
+        ->middleware('throttle:3,1')
+        ->name('verification.resend');
 });
 
 Route::middleware('auth')->group(function () {

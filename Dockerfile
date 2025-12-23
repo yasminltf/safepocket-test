@@ -96,6 +96,12 @@ RUN rm -rf node_modules
 FROM base as production
 WORKDIR /var/www
 
+# Install Node.js for SSR support
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && curl -sL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y nodejs \
+    && rm -rf /var/lib/apt/lists/*
+
 # Change ownership of the target directory first
 RUN chown www-data:www-data /var/www
 
