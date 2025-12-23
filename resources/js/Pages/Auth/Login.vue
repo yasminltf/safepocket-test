@@ -203,6 +203,19 @@ const loginSubmit = async () => {
             } else {
                 window.location.href = route('dashboard');
             }
+        } else if (response.status === 403) {
+            // Check if it's an unverified email response
+            const data = await response.json();
+            if (data.status === 'verification-link-sent') {
+                // Show verification message
+                verificationEmail.value = data.email || loginForm.email;
+                showVerificationMessage.value = true;
+                activeTabState.value = 'signup';
+                loginForm.reset('password');
+            } else {
+                console.error('Login forbidden:', response.status);
+                loginForm.reset('password');
+            }
         } else if (response.status === 422) {
             // Validation errors
             const errors = await response.json();
