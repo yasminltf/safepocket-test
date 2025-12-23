@@ -231,7 +231,10 @@
             scrub: 1,
             pin: true,
             onUpdate: (self) => {
-                currentIndex.value = Math.round(self.progress * (sections.value.length - 1));
+                const newIndex = Math.round(self.progress * (sections.value.length - 1));
+                if (newIndex !== currentIndex.value) {
+                    currentIndex.value = newIndex;
+                }
             },
             onRefresh(self) {
                 masterScrollTrigger = self;
@@ -333,7 +336,9 @@
             if (isInTransactionSection) resetShakeTimer();
         }
     });
-    ScrollTrigger.refresh();
+    setTimeout(() => {
+        ScrollTrigger.refresh();
+    }, 200);
 });
 
     onUnmounted(() => {

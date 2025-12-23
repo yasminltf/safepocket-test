@@ -189,11 +189,18 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
 </template>
 
 <style scoped>
-@media (min-height: 600px) and (max-height: 700px)
+@media (min-width: 1200px) 
 {
     .content-to-scale-down
     {
         scale: 0.8;
+    }
+}
+@media (min-height: 600px) and (max-height: 700px)
+{
+    .content-to-scale-down
+    {
+        scale: 0.77;
     }
 
     .content-to-scale-down > div:first-child
