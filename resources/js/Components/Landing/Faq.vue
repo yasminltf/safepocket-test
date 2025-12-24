@@ -302,7 +302,7 @@
                     </PerfectScrollbar>
                     
                 </div>
-                <img alt="bottom-hand" src="/images/landing/bottom-hand.png" loading="lazy" class="bottom-hand-animate absolute z-[1] -bottom-[40px] -left-[120px]">
+                <img alt="bottom-hand" src="/images/landing/bottom-hand.webp" loading="lazy" class="bottom-hand-animate absolute z-[1] -bottom-[40px] -left-[120px]">
             </div>
         </div>
     </section>
@@ -335,7 +335,7 @@
             </div>
         </div>
         <div class="bg-gradient-to-t from-white/20 text-center rounded-[50px] relative mt-[300px] to-[rgba(38,255,219)]/10 flex flex-col items-center justify-center px-[15px] pt-[51px] pb-[34px] rounded-[50px">
-            <img src="/images/landing/bottom-hand.png" loading="lazy"
+            <img src="/images/landing/bottom-hand.webp" loading="lazy"
                     alt="bottom-hand"
                     class="absolute bottom-[100%] -left-[98px]">
             <h2 class="text-[26px] font-bold text-[#0C2828]">
