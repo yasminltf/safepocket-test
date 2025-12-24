@@ -30,6 +30,29 @@ const props = defineProps(
     }
 );
 
+// Combine footer pages with report issue link and sort by position
+const sortedFooterLinks = computed(() => {
+    // Convert footer pages to array with type marker
+    const pages = (props.footerPages || []).map((page, index) => ({
+        type: 'page',
+        slug: page.slug,
+        label: page.label,
+        position: page.position ?? index + 1
+    }));
+
+    // Add report issue link if enabled
+    if (props.reportIssueSettings?.enabled) {
+        pages.push({
+            type: 'reportIssue',
+            label: props.reportIssueSettings?.label || {},
+            position: props.reportIssueSettings?.position ?? 999
+        });
+    }
+
+    // Sort by position
+    return pages.sort((a, b) => (a.position || 999) - (b.position || 999));
+});
+
 const subscriptionEmail = ref('');
 const sendButtonText = ref('Send');
 const successMessage = ref('');
@@ -341,16 +364,18 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
 
                     <!-- Right Side - Links -->
                     <div class="flex items-center gap-6 px-8 flex-wrap">
-                        <a  v-for="page in footerPages" :key="page.slug"
-                            :href="route('page', {slug: page.slug})"
-                            class="text-[#1E1E1E]/60 hover:text-[#1E1E1E] transition-colors text-sm font-medium">
-                          {{ page.label[currentLang] ?? '' }}
-                        </a>
-                        <a  v-if="reportIssueSettings?.enabled"
-                            :href="route('report-problem.index')"
-                            class="text-[#1E1E1E]/60 hover:text-[#1E1E1E] transition-colors text-sm font-medium">
-                          {{ reportIssueSettings?.label?.[currentLang] ?? lang?.reportIssue?.footerLabel ?? 'Report an Issue' }}
-                        </a>
+                        <template v-for="link in sortedFooterLinks" :key="link.type === 'page' ? link.slug : 'report-issue'">
+                            <a  v-if="link.type === 'page'"
+                                :href="route('page', {slug: link.slug})"
+                                class="text-[#1E1E1E]/60 hover:text-[#1E1E1E] transition-colors text-sm font-medium">
+                              {{ link.label[currentLang] ?? '' }}
+                            </a>
+                            <a  v-else
+                                :href="route('report-problem.index')"
+                                class="text-[#1E1E1E]/60 hover:text-[#1E1E1E] transition-colors text-sm font-medium">
+                              {{ link.label?.[currentLang] ?? lang?.reportIssue?.footerLabel ?? 'Report an Issue' }}
+                            </a>
+                        </template>
                     </div>
                 </div>
 
@@ -485,16 +510,18 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
 <!--                    </form>-->
 <!--                </div>-->
                 <div class="flex items-center justify-start gap-5 flex-wrap">
-                    <a  v-for="page in footerPages" :key="page.slug"
-                        :href="route('page', {slug: page.slug})"
-                        class="text-[12px] font-normal text-black">
-                      {{ page.label[currentLang] ?? '' }}
-                    </a>
-                    <a  v-if="reportIssueSettings?.enabled"
-                        :href="route('report-problem.index')"
-                        class="text-[12px] font-normal text-black">
-                      {{ reportIssueSettings?.label?.[currentLang] ?? lang?.reportIssue?.footerLabel ?? 'Report an Issue' }}
-                    </a>
+                    <template v-for="link in sortedFooterLinks" :key="link.type === 'page' ? link.slug : 'report-issue'">
+                        <a  v-if="link.type === 'page'"
+                            :href="route('page', {slug: link.slug})"
+                            class="text-[12px] font-normal text-black">
+                          {{ link.label[currentLang] ?? '' }}
+                        </a>
+                        <a  v-else
+                            :href="route('report-problem.index')"
+                            class="text-[12px] font-normal text-black">
+                          {{ link.label?.[currentLang] ?? lang?.reportIssue?.footerLabel ?? 'Report an Issue' }}
+                        </a>
+                    </template>
                 </div>
             </div>
             <div class="flex gap-2.5 w-full items-start flex-wrap">
