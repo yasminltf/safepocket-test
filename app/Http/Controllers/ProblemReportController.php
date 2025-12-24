@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Language;
 use App\Models\ProblemReport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -11,11 +12,15 @@ use Inertia\Inertia;
 class ProblemReportController extends Controller
 {
     /**
-     * Show the report a problem form.
+     * Show the report an issue form.
      */
     public function index()
     {
-        return Inertia::render('ReportProblem/Index');
+        $languages = Language::where('active', true)->get();
+
+        return Inertia::render('ReportProblem/Index', [
+            'languages' => $languages,
+        ]);
     }
 
     /**

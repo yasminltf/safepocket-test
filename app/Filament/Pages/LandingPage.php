@@ -11,6 +11,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Tabs;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Forms\Form;
@@ -310,7 +311,26 @@ class LandingPage extends Page implements HasForms
         return [
             Repeater::make('footer_section.payments')->label('Payment logos')->schema([
                 FileUpload::make("image")->label('image')->image()->disk('public')->live(onBlur: true),
-            ])
+            ]),
+            Fieldset::make('Report an Issue Link')->schema([
+                Grid::make(2)->schema([
+                    Toggle::make('report_issue_settings.enabled')
+                        ->label('Show in Footer')
+                        ->onColor('success')
+                        ->offColor('danger')
+                        ->onIcon('heroicon-o-check-circle')
+                        ->offIcon('heroicon-o-x-circle')
+                        ->live(onBlur: true)
+                        ->default(true),
+                    TextInput::make('report_issue_settings.position')
+                        ->label('Position/Order')
+                        ->numeric()
+                        ->default(999)
+                        ->live(onBlur: true)
+                        ->helperText('Lower numbers appear first'),
+                ]),
+                $this->getTranslatableTextInput('report_issue_settings.label', 'Link Label'),
+            ]),
         ];
     }
 

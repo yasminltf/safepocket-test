@@ -22,6 +22,10 @@ const props = defineProps(
         footerSettings: {
             type: Object,
             required: true
+        },
+        reportIssueSettings: {
+            type: Object,
+            default: () => ({})
         }
     }
 );
@@ -342,6 +346,11 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             class="text-[#1E1E1E]/60 hover:text-[#1E1E1E] transition-colors text-sm font-medium">
                           {{ page.label[currentLang] ?? '' }}
                         </a>
+                        <a  v-if="reportIssueSettings?.enabled"
+                            :href="route('report-problem.index')"
+                            class="text-[#1E1E1E]/60 hover:text-[#1E1E1E] transition-colors text-sm font-medium">
+                          {{ reportIssueSettings?.label?.[currentLang] ?? lang?.reportIssue?.footerLabel ?? 'Report an Issue' }}
+                        </a>
                     </div>
                 </div>
 
@@ -480,6 +489,11 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                         :href="route('page', {slug: page.slug})"
                         class="text-[12px] font-normal text-black">
                       {{ page.label[currentLang] ?? '' }}
+                    </a>
+                    <a  v-if="reportIssueSettings?.enabled"
+                        :href="route('report-problem.index')"
+                        class="text-[12px] font-normal text-black">
+                      {{ reportIssueSettings?.label?.[currentLang] ?? lang?.reportIssue?.footerLabel ?? 'Report an Issue' }}
                     </a>
                 </div>
             </div>

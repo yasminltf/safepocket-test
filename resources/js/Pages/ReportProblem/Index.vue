@@ -1,11 +1,63 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import Icon from '@/Components/Icon.vue';
 import { useCsrfToken } from '@/composables/useCsrfToken';
+import { useLanguageLoader } from '@/composables/useLanguageLoader';
 
 const { getValidCsrfToken } = useCsrfToken();
+
+// Props from controller
+const props = defineProps({
+    languages: {
+        type: Object,
+        required: true
+    }
+});
+
+// Language handling
+const langFiles = ref(null);
+const currentLanguage = ref('en');
+const isLoading = ref(true);
+
+// Build languages object for loader
+let languages = {};
+props.languages.forEach((language) => {
+    languages[language.key] = {
+        name: language.name,
+        active: language.active
+    };
+});
+
+const getLang = () => {
+    if (!langFiles.value || !langFiles.value[currentLanguage.value]) {
+        return langFiles.value?.['en']?.reportIssue || {};
+    }
+    return langFiles.value[currentLanguage.value]?.reportIssue || {};
+};
+
+const t = ref(getLang());
+
+watch(currentLanguage, () => {
+    if (typeof window !== 'undefined') {
+        localStorage.setItem('language', currentLanguage.value);
+    }
+    t.value = getLang();
+});
+
+onMounted(async () => {
+    // Get language from localStorage (synced with Landing page)
+    if (typeof window !== 'undefined') {
+        currentLanguage.value = localStorage.getItem('language') || 'en';
+    }
+    
+    // Load translations
+    const data = await useLanguageLoader(languages);
+    langFiles.value = data;
+    t.value = getLang();
+    isLoading.value = false;
+});
 
 // Form data
 const form = ref({
@@ -135,7 +187,7 @@ const submit = async () => {
         const csrfToken = await getValidCsrfToken();
         if (!csrfToken) {
             console.error('CSRF token not found');
-            errors.value = { error: 'Security token not found. Please refresh the page.' };
+            errors.value = { error: t.value.csrfError || 'Security token not found. Please refresh the page.' };
             isSubmitting.value = false;
             return;
         }
@@ -165,7 +217,7 @@ const submit = async () => {
 
         if (response.ok) {
             // Success
-            successMessage.value = 'Your problem report has been submitted successfully. We will review it and get back to you.';
+            successMessage.value = t.value.successMessage || 'Your issue report has been submitted successfully. We will review it and get back to you.';
             resetForm();
         } else if (response.status === 422) {
             // Validation errors
@@ -173,15 +225,15 @@ const submit = async () => {
             errors.value = data.errors || {};
         } else if (response.status === 429) {
             // Rate limited
-            errors.value = { error: 'Too many requests. Please wait a moment and try again.' };
+            errors.value = { error: t.value.rateLimitError || 'Too many requests. Please wait a moment and try again.' };
         } else {
             // Other errors
             console.error('Submission failed:', response.status);
-            errors.value = { error: 'An error occurred while submitting your report. Please try again.' };
+            errors.value = { error: t.value.errorMessage || 'An error occurred while submitting your report. Please try again.' };
         }
     } catch (error) {
         console.error('Submission error:', error);
-        errors.value = { error: 'An error occurred while submitting your report. Please try again.' };
+        errors.value = { error: t.value.errorMessage || 'An error occurred while submitting your report. Please try again.' };
     } finally {
         isSubmitting.value = false;
     }
@@ -195,10 +247,10 @@ const submit = async () => {
             <!-- Header -->
             <div class="text-center mb-8">
                 <h1 class="text-2xl font-bold text-ex-black1 dark:text-dark-ex-black1 mb-2">
-                    Report a Problem
+                    {{ t.pageTitle || 'Report an Issue' }}
                 </h1>
                 <p class="text-ex-gray5 dark:text-dark-ex-gray5">
-                    Help us improve by reporting issues you encounter. We'll review your report and get back to you.
+                    {{ t.pageDescription || 'Help us improve by reporting issues you encounter. We\'ll review your report and get back to you.' }}
                 </p>
             </div>
 
@@ -223,12 +275,12 @@ const submit = async () => {
                 <!-- Name -->
                 <div class="mb-5">
                     <label class="block text-ex-black1 dark:text-dark-ex-black1 font-semibold text-sm mb-2">
-                        Name <span class="text-ex-error">*</span>
+                        {{ t.nameLabel || 'Name' }} <span class="text-ex-error">{{ t.required || '*' }}</span>
                     </label>
                     <input
                         v-model="form.name"
                         type="text"
-                        placeholder="Your name"
+                        :placeholder="t.namePlaceholder || 'Your name'"
                         class="w-full px-4 py-3 border-2 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1 focus:outline-none focus:ring-2 focus:ring-ex-success focus:border-ex-success transition-all"
                         :class="{ 'border-ex-error focus:ring-ex-error focus:border-ex-error': errors.name }"
                     />
@@ -238,54 +290,53 @@ const submit = async () => {
                 <!-- Email -->
                 <div class="mb-5">
                     <label class="block text-ex-black1 dark:text-dark-ex-black1 font-semibold text-sm mb-2">
-                        Email <span class="text-ex-error">*</span>
+                        {{ t.emailLabel || 'Email Address' }} <span class="text-ex-error">{{ t.required || '*' }}</span>
                     </label>
                     <input
                         v-model="form.email"
                         type="email"
-                        placeholder="your.email@example.com"
+                        :placeholder="t.emailPlaceholder || 'your.email@example.com'"
                         class="w-full px-4 py-3 border-2 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1 focus:outline-none focus:ring-2 focus:ring-ex-success focus:border-ex-success transition-all"
                         :class="{ 'border-ex-error focus:ring-ex-error focus:border-ex-error': errors.email }"
                     />
                     <p v-if="errors.email" class="mt-1 text-sm text-ex-error">{{ Array.isArray(errors.email) ? errors.email[0] : errors.email }}</p>
                 </div>
 
-                <!-- Problem Description -->
+                <!-- Issue Description -->
                 <div class="mb-5">
                     <label class="block text-ex-black1 dark:text-dark-ex-black1 font-semibold text-sm mb-2">
-                        Describe the Problem <span class="text-ex-error">*</span>
+                        {{ t.issueDescriptionLabel || 'Issue Description' }} <span class="text-ex-error">{{ t.required || '*' }}</span>
                     </label>
                     <textarea
                         v-model="form.problem_text"
                         rows="4"
-                        placeholder="Please describe the problem you encountered in detail..."
+                        :placeholder="t.issueDescriptionPlaceholder || 'Clearly describe the issue, including what happened, when it occurred, and how it relates to SafePocket. Incomplete or inaccurate reports may delay review.'"
                         class="w-full px-4 py-3 border-2 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1 focus:outline-none focus:ring-2 focus:ring-ex-success focus:border-ex-success transition-all resize-none"
                         :class="{ 'border-ex-error focus:ring-ex-error focus:border-ex-error': errors.problem_text }"
                     ></textarea>
                     <p v-if="errors.problem_text" class="mt-1 text-sm text-ex-error">{{ Array.isArray(errors.problem_text) ? errors.problem_text[0] : errors.problem_text }}</p>
                 </div>
 
-                <!-- How to Replicate (Optional) -->
+                <!-- Steps to Reproduce (Optional) -->
                 <div class="mb-5">
                     <label class="block text-ex-black1 dark:text-dark-ex-black1 font-semibold text-sm mb-2">
-                        How to Replicate <span class="text-ex-gray5">(Optional)</span>
+                        {{ t.stepsToReproduceLabel || 'Steps to Reproduce' }} <span class="text-ex-gray5">({{ t.optional || 'Optional' }})</span>
                     </label>
                     <textarea
                         v-model="form.how_to_replicate"
                         rows="3"
-                        placeholder="Steps to reproduce the problem (e.g., 1. Go to... 2. Click on... 3. Then...)"
+                        :placeholder="t.stepsToReproducePlaceholder || 'If applicable, list the steps that led to the issue (e.g., actions taken, pages visited, or actions attempted).'"
                         class="w-full px-4 py-3 border-2 border-ex-gray2 dark:border-dark-ex-gray2 rounded-xl bg-ex-white dark:bg-dark-ex-white text-ex-black1 dark:text-dark-ex-black1 focus:outline-none focus:ring-2 focus:ring-ex-success focus:border-ex-success transition-all resize-none"
                     ></textarea>
                 </div>
 
-                <!-- File Upload (Optional) -->
+                <!-- Supporting Evidence (Optional) -->
                 <div class="mb-6">
                     <label class="block text-ex-black1 dark:text-dark-ex-black1 font-semibold text-sm mb-2">
-                        Attachments <span class="text-ex-gray5">(Optional)</span>
+                        {{ t.supportingEvidenceLabel || 'Supporting Evidence' }} <span class="text-ex-gray5">({{ t.optional || 'Optional' }})</span>
                     </label>
                     <p class="text-sm text-ex-gray5 dark:text-dark-ex-gray5 mb-3">
-                        Upload screenshots, documents, or other files that help explain the problem. 
-                        Max {{ maxFiles }} files, 10MB each. Supported: PDF, images (JPG, PNG, GIF), Word documents.
+                        {{ t.supportingEvidenceDescription || 'Upload relevant files such as screenshots, photos, documents, or shipping records that support your report. Max 5 files, up to 10MB each. Accepted formats: PDF, JPG, PNG, GIF, DOC, DOCX.' }}
                     </p>
 
                     <!-- Drag & Drop Zone -->
@@ -313,10 +364,10 @@ const submit = async () => {
                         />
                         <Icon name="Upload" size="3xl" class="text-ex-gray4 dark:text-dark-ex-gray4 mx-auto mb-2" />
                         <p class="text-ex-black1 dark:text-dark-ex-black1 font-medium">
-                            Drag files here or click to browse
+                            {{ t.dragDropText || 'Drag files here or click to browse' }}
                         </p>
                         <p class="text-sm text-ex-gray5 dark:text-dark-ex-gray5 mt-1">
-                            {{ previewFiles.length }}/{{ maxFiles }} files selected
+                            {{ previewFiles.length }}/{{ maxFiles }} {{ t.filesSelected || 'files selected' }}
                         </p>
                     </div>
 
@@ -373,15 +424,19 @@ const submit = async () => {
                 >
                     <Icon v-if="isSubmitting" name="Loading-3" size="xl" class="animate-spin" />
                     <Icon v-else name="Send" size="xl" />
-                    {{ isSubmitting ? 'Submitting...' : 'Submit Report' }}
+                    {{ isSubmitting ? (t.submitting || 'Submitting...') : (t.submitButton || 'Submit Report') }}
                 </button>
             </form>
 
-            <!-- Help Text -->
-            <p class="text-center text-sm text-ex-gray5 dark:text-dark-ex-gray5 mt-6">
-                By submitting this report, you agree that we may contact you at the provided email address 
-                regarding your report.
-            </p>
+            <!-- Disclaimer -->
+            <div class="text-center text-sm text-ex-gray5 dark:text-dark-ex-gray5 mt-6 space-y-2">
+                <p>
+                    {{ t.disclaimerLine1 || 'By submitting this report, you confirm that the information provided is accurate to the best of your knowledge.' }}
+                </p>
+                <p>
+                    {{ t.disclaimerLine2 || 'Submitting false or misleading information may result in account restrictions or further action.' }}
+                </p>
+            </div>
         </div>
     </PublicLayout>
 </template>

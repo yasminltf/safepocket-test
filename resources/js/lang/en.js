@@ -4063,5 +4063,32 @@ export default {
         12: "Cancelled by Buyer",
         13: "Cancelled by Admin",
         14: "Cancelled by System"
+    },
+    reportIssue: {
+        pageTitle: "Report an Issue",
+        pageDescription: "Help us improve by reporting issues you encounter. We'll review your report and get back to you.",
+        nameLabel: "Name",
+        namePlaceholder: "Your name",
+        emailLabel: "Email Address",
+        emailPlaceholder: "your.email@example.com",
+        issueDescriptionLabel: "Issue Description",
+        issueDescriptionPlaceholder: "Clearly describe the issue, including what happened, when it occurred, and how it relates to SafePocket. Incomplete or inaccurate reports may delay review.",
+        stepsToReproduceLabel: "Steps to Reproduce",
+        stepsToReproducePlaceholder: "If applicable, list the steps that led to the issue (e.g., actions taken, pages visited, or actions attempted).",
+        supportingEvidenceLabel: "Supporting Evidence",
+        supportingEvidenceDescription: "Upload relevant files such as screenshots, photos, documents, or shipping records that support your report. Max 5 files, up to 10MB each. Accepted formats: PDF, JPG, PNG, GIF, DOC, DOCX.",
+        dragDropText: "Drag files here or click to browse",
+        filesSelected: "files selected",
+        submitButton: "Submit Report",
+        submitting: "Submitting...",
+        successMessage: "Your issue report has been submitted successfully. We will review it and get back to you.",
+        errorMessage: "An error occurred while submitting your report. Please try again.",
+        rateLimitError: "Too many requests. Please wait a moment and try again.",
+        csrfError: "Security token not found. Please refresh the page.",
+        disclaimerLine1: "By submitting this report, you confirm that the information provided is accurate to the best of your knowledge.",
+        disclaimerLine2: "Submitting false or misleading information may result in account restrictions or further action.",
+        optional: "Optional",
+        required: "*",
+        footerLabel: "Report an Issue"
     }
 };

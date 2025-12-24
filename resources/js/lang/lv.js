@@ -3974,5 +3974,32 @@ export default {
         "12": "Atcēla pircējs",
         "13": "Atcēla administrators",
         "14": "Atcēla sistēma"
+    },
+    reportIssue: {
+        pageTitle: "Ziņot par problēmu",
+        pageDescription: "Palīdziet mums uzlaboties, ziņojot par problēmām. Mēs pārskatīsim jūsu ziņojumu un sazināsimies ar jums.",
+        nameLabel: "Vārds",
+        namePlaceholder: "Jūsu vārds",
+        emailLabel: "E-pasta adrese",
+        emailPlaceholder: "jusu.epasts@example.com",
+        issueDescriptionLabel: "Problēmas apraksts",
+        issueDescriptionPlaceholder: "Skaidri aprakstiet problēmu, tostarp kas notika, kad tas notika un kā tas ir saistīts ar SafePocket. Nepilnīgi vai neprecīzi ziņojumi var aizkavēt pārskatīšanu.",
+        stepsToReproduceLabel: "Atkārtošanas soļi",
+        stepsToReproducePlaceholder: "Ja piemērojams, uzskaitiet darbības, kas noveda pie problēmas (piem., veiktās darbības, apmeklētās lapas vai mēģinātās darbības).",
+        supportingEvidenceLabel: "Apliecinoši dokumenti",
+        supportingEvidenceDescription: "Augšupielādējiet attiecīgos failus, piemēram, ekrānuzņēmumus, fotoattēlus, dokumentus vai piegādes ierakstus, kas apstiprina jūsu ziņojumu. Maksimāli 5 faili, līdz 10 MB katrs. Pieņemtie formāti: PDF, JPG, PNG, GIF, DOC, DOCX.",
+        dragDropText: "Velciet failus šeit vai noklikšķiniet, lai pārlūkotu",
+        filesSelected: "faili atlasīti",
+        submitButton: "Iesniegt ziņojumu",
+        submitting: "Iesniedz...",
+        successMessage: "Jūsu problēmas ziņojums ir veiksmīgi iesniegts. Mēs to pārskatīsim un sazināsimies ar jums.",
+        errorMessage: "Iesniedzot ziņojumu, radās kļūda. Lūdzu, mēģiniet vēlreiz.",
+        rateLimitError: "Pārāk daudz pieprasījumu. Lūdzu, uzgaidiet un mēģiniet vēlreiz.",
+        csrfError: "Drošības marķieris nav atrasts. Lūdzu, atsvaidziniet lapu.",
+        disclaimerLine1: "Iesniedzot šo ziņojumu, jūs apliecināt, ka sniegtā informācija ir precīza pēc jūsu zināšanām.",
+        disclaimerLine2: "Nepatiesas vai maldinošas informācijas iesniegšana var izraisīt konta ierobežojumus vai turpmākas darbības.",
+        optional: "Neobligāti",
+        required: "*",
+        footerLabel: "Ziņot par problēmu"
     }
 };

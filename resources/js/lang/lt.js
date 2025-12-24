@@ -3926,5 +3926,32 @@ export default {
         12: "Atšaukė pirkėjas",
         13: "Atšaukė administratorius",
         14: "Atšaukė sistema"
+    },
+    reportIssue: {
+        pageTitle: "Pranešti apie problemą",
+        pageDescription: "Padėkite mums tobulėti pranešdami apie problemas. Peržiūrėsime jūsų pranešimą ir susisieksime su jumis.",
+        nameLabel: "Vardas",
+        namePlaceholder: "Jūsų vardas",
+        emailLabel: "El. pašto adresas",
+        emailPlaceholder: "jusu.pastas@example.com",
+        issueDescriptionLabel: "Problemos aprašymas",
+        issueDescriptionPlaceholder: "Aiškiai aprašykite problemą, įskaitant kas nutiko, kada tai įvyko ir kaip tai susiję su SafePocket. Neišsamūs ar netikslūs pranešimai gali uždelsti peržiūrą.",
+        stepsToReproduceLabel: "Atkūrimo žingsniai",
+        stepsToReproducePlaceholder: "Jei taikoma, išvardykite veiksmus, kurie sukėlė problemą (pvz., atlikti veiksmai, aplankyti puslapiai ar bandyti veiksmai).",
+        supportingEvidenceLabel: "Patvirtinantys dokumentai",
+        supportingEvidenceDescription: "Įkelkite susijusius failus, tokius kaip ekrano nuotraukos, nuotraukos, dokumentai ar siuntimo įrašai, patvirtinančius jūsų pranešimą. Maksimaliai 5 failai, iki 10 MB kiekvienas. Priimami formatai: PDF, JPG, PNG, GIF, DOC, DOCX.",
+        dragDropText: "Vilkite failus čia arba spustelėkite naršyti",
+        filesSelected: "failų pasirinkta",
+        submitButton: "Pateikti pranešimą",
+        submitting: "Pateikiama...",
+        successMessage: "Jūsų problemos pranešimas sėkmingai pateiktas. Peržiūrėsime ir susisieksime su jumis.",
+        errorMessage: "Pateikiant pranešimą įvyko klaida. Bandykite dar kartą.",
+        rateLimitError: "Per daug užklausų. Palaukite ir bandykite dar kartą.",
+        csrfError: "Saugumo žetonas nerastas. Atnaujinkite puslapį.",
+        disclaimerLine1: "Pateikdami šį pranešimą patvirtinate, kad pateikta informacija yra tiksli pagal jūsų žinias.",
+        disclaimerLine2: "Klaidingos ar klaidinančios informacijos pateikimas gali sukelti paskyros apribojimus ar tolesnius veiksmus.",
+        optional: "Neprivaloma",
+        required: "*",
+        footerLabel: "Pranešti apie problemą"
     }
 };

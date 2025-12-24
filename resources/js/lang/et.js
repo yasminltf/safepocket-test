@@ -3993,5 +3993,32 @@ export default {
         "12": "Ostja poolt tühistatud",
         "13": "Administraatori poolt tühistatud",
         "14": "Süsteemi poolt tühistatud"
+    },
+    "reportIssue": {
+        "pageTitle": "Teata probleemist",
+        "pageDescription": "Aidake meil paremaks muutuda, teatades probleemidest. Vaatame teie aruande üle ja võtame teiega ühendust.",
+        "nameLabel": "Nimi",
+        "namePlaceholder": "Teie nimi",
+        "emailLabel": "E-posti aadress",
+        "emailPlaceholder": "teie.email@example.com",
+        "issueDescriptionLabel": "Probleemi kirjeldus",
+        "issueDescriptionPlaceholder": "Kirjeldage selgelt probleemi, sealhulgas mis juhtus, millal see toimus ja kuidas see on seotud SafePocketiga. Puudulikud või ebatäpsed aruanded võivad läbivaatamist edasi lükata.",
+        "stepsToReproduceLabel": "Taasesitamise sammud",
+        "stepsToReproducePlaceholder": "Kui see on asjakohane, loetlege sammud, mis viisid probleemini (nt tehtud toimingud, külastatud lehed või katsetatud toimingud).",
+        "supportingEvidenceLabel": "Tõendavad materjalid",
+        "supportingEvidenceDescription": "Laadige üles asjakohased failid, nagu ekraanipildid, fotod, dokumendid või saatmisandmed, mis toetavad teie aruannet. Maksimaalselt 5 faili, kuni 10 MB igaüks. Aktsepteeritud formaadid: PDF, JPG, PNG, GIF, DOC, DOCX.",
+        "dragDropText": "Lohistage failid siia või klõpsake sirvimiseks",
+        "filesSelected": "faili valitud",
+        "submitButton": "Esita aruanne",
+        "submitting": "Esitamine...",
+        "successMessage": "Teie probleemiaruanne on edukalt esitatud. Vaatame selle üle ja võtame teiega ühendust.",
+        "errorMessage": "Aruande esitamisel tekkis viga. Palun proovige uuesti.",
+        "rateLimitError": "Liiga palju päringuid. Palun oodake hetk ja proovige uuesti.",
+        "csrfError": "Turvatõendit ei leitud. Palun värskendage lehte.",
+        "disclaimerLine1": "Selle aruande esitamisega kinnitate, et esitatud teave on teie teadmiste kohaselt täpne.",
+        "disclaimerLine2": "Vale või eksitava teabe esitamine võib kaasa tuua kontopiiranguid või edasisi meetmeid.",
+        "optional": "Valikuline",
+        "required": "*",
+        "footerLabel": "Teata probleemist"
     }
 };

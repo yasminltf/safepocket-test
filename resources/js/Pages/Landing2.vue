@@ -82,7 +82,7 @@
         { component: 'PaymentMethods', props: { settings: props.settings.payment_section }, events: {}, object: null, zIndex: 8 },
         { component: 'Features', props: { settings: props.settings.features_section }, events: {}, object: null, zIndex: 7 },
         { component: 'Faq', props: { settings: props.settings.faq_section }, events: { toggleFaq }, object: null, zIndex: 6 },
-        { component: 'Final', props: { settings: props.settings.contact_section, footerPages: props.footerPages, footerSettings: props.settings.footer_section }, events: {}, object: null, zIndex: 5 }
+        { component: 'Final', props: { settings: props.settings.contact_section, footerPages: props.footerPages, footerSettings: props.settings.footer_section, reportIssueSettings: props.settings.report_issue_settings }, events: {}, object: null, zIndex: 5 }
     ]);
 
 
