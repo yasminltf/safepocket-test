@@ -242,7 +242,7 @@ const submit = async () => {
 
 
 <template>
-    <PublicLayout>
+    <PublicLayout :compact="true">
         <div class="max-w-2xl mx-auto">
             <!-- Header -->
             <div class="text-center mb-8">

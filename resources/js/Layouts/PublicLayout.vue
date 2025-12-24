@@ -6,6 +6,13 @@ import Icon from '@/Components/Icon.vue';
 const goBack = () => {
     window.history.back();
 };
+
+const props = defineProps({
+    compact: {
+        type: Boolean,
+        default: false
+    }
+});
 </script>
 
 <template>
@@ -21,10 +28,10 @@ const goBack = () => {
         </div>
 
         <!-- Header -->
-        <div class="pt-20 pb-8 px-6">
+        <div class="pt-20 pb-8 px-6" :class="{ 'pt-[16px]': compact }">
             <div class="max-w-4xl mx-auto">
                 <!-- Logo -->
-                <div class="flex justify-center mb-8">
+                <div class="flex justify-center mb-8" :class="{ 'mb-[2px]': compact }" id="logo">
                     <Link href="/" class="inline-block">
                         <img src="/images/logo.svg" alt="SafePocket" class="h-16 w-16">
                     </Link>

@@ -141,7 +141,7 @@ Route::get('/csrf-token', function () {
 })->name('csrf.token');
 
 // Report a Problem routes
-Route::get('/report-problem', [ProblemReportController::class, 'index'])->name('report-problem.index');
+Route::get('/report-issue', [ProblemReportController::class, 'index'])->name('report-problem.index');
 Route::post('/report-problem', [ProblemReportController::class, 'store'])->name('report-problem.store')->middleware('throttle:5,1');
 
 Route::middleware(['auth', 'terms.accepted', 'suspended'])->group(function () {
