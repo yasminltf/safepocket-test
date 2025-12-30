@@ -86,8 +86,8 @@ RUN php artisan route:cache
 # Build frontend assets
 RUN npm run build
 
-# Clean up build artifacts that are not needed in production
-RUN rm -rf node_modules
+# Prune to production dependencies only (needed for SSR)
+RUN npm prune --production
 
 
 #--------------------
@@ -118,6 +118,8 @@ COPY --from=builder --chown=www-data:www-data /var/www/storage /var/www/storage
 COPY --from=builder --chown=www-data:www-data /var/www/vendor /var/www/vendor
 COPY --from=builder --chown=www-data:www-data /var/www/artisan /var/www/artisan
 COPY --from=builder --chown=www-data:www-data /var/www/composer.json /var/www/composer.json
+COPY --from=builder --chown=www-data:www-data /var/www/package.json /var/www/package.json
+COPY --from=builder --chown=www-data:www-data /var/www/node_modules /var/www/node_modules
 
 # Set the final, more secure permissions for the runtime environment.
 # This overwrites the broad '777' permissions from the builder stage.
