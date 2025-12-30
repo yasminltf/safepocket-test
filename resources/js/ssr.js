@@ -10,24 +10,35 @@ import { Ziggy } from './ziggy'
 // every sub-component used inside it.
 import LandingPage from './Pages/Landing2.vue'
 
+// Pages that should be SSR-rendered (for SEO)
+const SSR_ENABLED_PAGES = ['landing2']
+
 createServer(page =>
     createInertiaApp({
         page,
-        render: (app) => {
-            if (page.component.toLowerCase() === 'landing2') {
-                return renderToString(app);
-            }
-            return null;
+        render: async (app) => {
+            // Always render the app - for non-SSR pages, it will just render an empty div
+            return await renderToString(app);
         },
         resolve: name => {
-            // 2. Only provide the LandingPage to the resolver.
-            const pages = {
-                'landing2': LandingPage,
-                'Landing2': LandingPage
+            const nameLower = name.toLowerCase()
+            
+            // Only provide full components for SSR-enabled pages
+            if (SSR_ENABLED_PAGES.includes(nameLower)) {
+                const pages = {
+                    'landing2': LandingPage,
+                }
+                return pages[nameLower]
             }
             
-            // Fallback for other pages so the server doesn't crash
-            return pages[name] || { render: () => h('div') }
+            // For all other pages, return an empty component
+            // This allows SSR to complete without errors, and client-side will hydrate properly
+            return {
+                name: 'SSRPlaceholder',
+                render() {
+                    return h('div')
+                }
+            }
         },
         setup({ App, props, plugin }) {
             // Merge server-provided Ziggy routes with static routes
