@@ -62,21 +62,14 @@ export default defineConfig(({ command }) => ({
                     return `assets/${extType}/[name]-[hash][extname]`;
                 },
                 
-                // Code splitting strategy
+                // Code splitting strategy (safer approach)
                 manualChunks: (id) => {
-                    // GSAP animations (large library)
+                    // GSAP animations (large library, safe to split)
                     if (id.includes('gsap')) {
                         return 'gsap';
                     }
                     
-                    // Vue core and Inertia
-                    if (id.includes('node_modules/vue') || 
-                        id.includes('node_modules/@vue') ||
-                        id.includes('node_modules/@inertiajs')) {
-                        return 'vue-vendor';
-                    }
-                    
-                    // Language files (lazy loaded)
+                    // Language files (lazy loaded, safe to split)
                     if (id.includes('/lang/')) {
                         const match = id.match(/lang\/([^/]+)\.json/);
                         if (match) {
@@ -84,7 +77,8 @@ export default defineConfig(({ command }) => ({
                         }
                     }
                     
-                    // Other node_modules
+                    // Keep Vue + Inertia + other node_modules together
+                    // (Splitting them causes initialization order issues)
                     if (id.includes('node_modules')) {
                         return 'vendor';
                     }
