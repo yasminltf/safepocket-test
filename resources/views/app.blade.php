@@ -6,6 +6,10 @@
         <title inertia>{{ config('app.name', 'SafePocket') }}</title>
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
+        <!-- Preconnect to external domains for faster loading -->
+        <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+        <link rel="dns-prefetch" href="https://fonts.bunny.net">
+
         {!! \App\Models\HeadTag::first('content')['content'] !!}
 
         <!-- Scripts -->

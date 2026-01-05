@@ -91,6 +91,7 @@
                     <!-- Left Side - Hand with Vector -->
                     <div class="ok-hand fixed left-[64px] w-full md:w-[300px] md:flex-shrink-0">
                         <img src="/images/landing/ok-hand.svg" loading="lazy" alt="OK Hand"
+                             width="500" height="500"
                              class="w-[300px] md:w-[500px] mx-auto md:mx-0 md:absolute md:-left-16 md:-top-[100px] z-20" />
                     </div>
     
@@ -243,6 +244,7 @@
             <div class="w-full z-[1] relative bg-gradient-to-t from-[rgba(255,255,255,0.21)] to-[rgba(150,255,225,0.85)] rounded-tl-[100px] rounded-tr-[100px] flex flex-col px-2.5 pt-[62px]">
                 <div class="flex items-center justify-center">
                     <img src="/images/landing/payment-methods/password.svg" alt="Connecting Line"
+                         width="300" height="300"
                          class="w-full h-full object-contain" />
                 </div>
                 <div class="flex flex-col gap-2.5 text-center mb-[43px]">
@@ -326,6 +328,7 @@
                 </div>
             </div>
             <img src="/images/landing/mobile-ok-hand.webp" loading="lazy" alt="OK Hand"
+                 width="400" height="400"
                  class="absolute z-0 -top-[250px] -left-[16px] " />
         </section>
     </template>
