@@ -291,7 +291,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
         </div>
         <!-- Right Hand -->
         <div class="relative">
-            <img src="/images/landing/right-hand.svg" alt="Right Hand" loading="lazy" style="bottom: calc(-23vw - -15vw)"
+            <img src="/images/landing/right-hand.webp" alt="Right Hand" loading="lazy" style="bottom: calc(-23vw - -15vw)"
                  class="features-right-hand absolute right-hand-animate-right transform translate-x-[100%] w-[31vw] -right-[35px] -z-[1]"
             />
         </div>
@@ -315,7 +315,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 </span>
                 </div>
             </div>
-            <img src="/images/landing/right-hand.svg" alt="Right Hand" loading="lazy"
+            <img src="/images/landing/right-hand.webp" alt="Right Hand" loading="lazy"
                  class="block absolute w-[500px] -z-[1] -bottom-[170px] -right-[82px]"
             />
         </div>

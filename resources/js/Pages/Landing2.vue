@@ -1,20 +1,19 @@
 <script setup>
 
-    import { onMounted, ref, watch, provide, nextTick, onUnmounted, computed } from "vue";
+    import { onMounted, ref, watch, provide, nextTick, onUnmounted, defineAsyncComponent } from "vue";    
     import gsap from "gsap";
     import { ScrollTrigger } from "gsap/ScrollTrigger";
-    import enLang from "@/lang/en.js";
+    import { ScrollToPlugin } from "gsap/ScrollToPlugin";
     import { Head } from "@inertiajs/vue3";
-    import Navigation from "@/Components/Landing/Navigation.vue";
-    import Hero from "@/Components/Landing/Hero.vue";
-    import TransactionPath from "@/Components/Landing/TransactionPath.vue";
-    import PaymentMethods from "@/Components/Landing/PaymentMethods.vue";
-    import Features from "@/Components/Landing/Features.vue";
-    import Faq from "@/Components/Landing/Faq.vue";
-    import Final from "@/Components/Landing/Final.vue";
+    const Navigation = defineAsyncComponent(() => import("@/Components/Landing/Navigation.vue"));
+    const Hero = defineAsyncComponent(() => import("@/Components/Landing/Hero.vue"));
+    const TransactionPath = defineAsyncComponent(() => import("@/Components/Landing/TransactionPath.vue"));
+    const PaymentMethods = defineAsyncComponent(() => import("@/Components/Landing/PaymentMethods.vue"));
+    const Features = defineAsyncComponent(() => import("@/Components/Landing/Features.vue"));
+    const Faq = defineAsyncComponent(() => import("@/Components/Landing/Faq.vue"));
+    const Final = defineAsyncComponent(() => import("@/Components/Landing/Final.vue"));
     import { useLanguageLoader } from "@/composables/useLanguageLoader.js";
     import Chatwoot from "@/Components/Chatwoot.vue";
-    import { ScrollToPlugin } from "gsap/ScrollToPlugin";
     
     // Only register GSAP plugins and provide gsap in browser (not SSR)
     if (typeof window !== 'undefined') {
@@ -114,7 +113,7 @@
         return (heroToTransactionUnits + (index - 1)) * scrollPerUnit;
 
     };
-    
+
 
     const mobileMenuItemsClick = (section) => {
         const index = sections.value.findIndex(s => s.component.toLowerCase() === section);
@@ -375,6 +374,10 @@
 
             <img src="/images/landing/left-hand.webp" 
                 alt="Left Hand" 
+                width="350" 
+                height="400"
+                loading="lazy"
+                decoding="async"
                 class="left-hand z-[99999999] fixed min-w-[175px] w-[31%] left-[20px] bottom-[20px]" 
             />
 

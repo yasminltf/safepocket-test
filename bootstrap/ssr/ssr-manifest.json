@@ -2,39 +2,83 @@
   "\u0000plugin-vue:export-helper": [],
   "\u0000vite/dynamic-import-helper.js": [],
   "resources/js/Components/Chatwoot.vue": [],
-  "resources/js/Components/Icon.vue": [],
-  "resources/js/Components/Icon.vue?vue&type=style&index=0&scoped=6a188355&lang.css": [],
-  "resources/js/Components/Landing/Faq.vue": [],
-  "resources/js/Components/Landing/Faq.vue?vue&type=style&index=0&scoped=188179ad&lang.css": [],
-  "resources/js/Components/Landing/Features.vue": [],
-  "resources/js/Components/Landing/Features.vue?vue&type=style&index=0&scoped=99ad06ec&lang.css": [],
-  "resources/js/Components/Landing/Final.vue": [],
-  "resources/js/Components/Landing/Final.vue?vue&type=style&index=0&scoped=92ef6829&lang.css": [],
-  "resources/js/Components/Landing/Hero.vue": [],
-  "resources/js/Components/Landing/Hero.vue?vue&type=style&index=0&scoped=15bf7646&lang.css": [],
-  "resources/js/Components/Landing/Navigation.vue": [],
-  "resources/js/Components/Landing/Navigation.vue?vue&type=style&index=0&scoped=093e884c&lang.css": [],
-  "resources/js/Components/Landing/PaymentMethods.vue": [],
-  "resources/js/Components/Landing/TransactionPath.vue": [],
-  "resources/js/Components/Landing/TransactionPath.vue?vue&type=style&index=0&scoped=b0c68b0f&lang.css": [],
+  "resources/js/Components/Icon.vue": [
+    "/build/assets/js/Icon-DNaygVOK.js",
+    "/build/assets/css/Icon-DzYQr4cl.css"
+  ],
+  "resources/js/Components/Icon.vue?vue&type=style&index=0&scoped=6a188355&lang.css": [
+    "/build/assets/js/Icon-DNaygVOK.js",
+    "/build/assets/css/Icon-DzYQr4cl.css"
+  ],
+  "resources/js/Components/Landing/Faq.vue": [
+    "/build/assets/js/Faq-CEp5xfO4.js",
+    "/build/assets/css/Faq-d0GhSEGV.css"
+  ],
+  "resources/js/Components/Landing/Faq.vue?vue&type=style&index=0&scoped=b7d728db&lang.css": [
+    "/build/assets/js/Faq-CEp5xfO4.js",
+    "/build/assets/css/Faq-d0GhSEGV.css"
+  ],
+  "resources/js/Components/Landing/Features.vue": [
+    "/build/assets/js/Features-Ddspn_Mm.js",
+    "/build/assets/css/Features-Bo5B5Rkp.css"
+  ],
+  "resources/js/Components/Landing/Features.vue?vue&type=style&index=0&scoped=a1576546&lang.css": [
+    "/build/assets/js/Features-Ddspn_Mm.js",
+    "/build/assets/css/Features-Bo5B5Rkp.css"
+  ],
+  "resources/js/Components/Landing/Final.vue": [
+    "/build/assets/js/Final-BQBaL005.js",
+    "/build/assets/css/Final-Da9uKmWl.css"
+  ],
+  "resources/js/Components/Landing/Final.vue?vue&type=style&index=0&scoped=486e0abd&lang.css": [
+    "/build/assets/js/Final-BQBaL005.js",
+    "/build/assets/css/Final-Da9uKmWl.css"
+  ],
+  "resources/js/Components/Landing/Hero.vue": [
+    "/build/assets/js/Hero-DES6HvcQ.js",
+    "/build/assets/css/Hero-D8rr8ceR.css"
+  ],
+  "resources/js/Components/Landing/Hero.vue?vue&type=style&index=0&scoped=15bf7646&lang.css": [
+    "/build/assets/js/Hero-DES6HvcQ.js",
+    "/build/assets/css/Hero-D8rr8ceR.css"
+  ],
+  "resources/js/Components/Landing/Navigation.vue": [
+    "/build/assets/js/Navigation-CH9P1luK.js",
+    "/build/assets/css/Navigation-B8Ro66N7.css"
+  ],
+  "resources/js/Components/Landing/Navigation.vue?vue&type=style&index=0&scoped=093e884c&lang.css": [
+    "/build/assets/js/Navigation-CH9P1luK.js",
+    "/build/assets/css/Navigation-B8Ro66N7.css"
+  ],
+  "resources/js/Components/Landing/PaymentMethods.vue": [
+    "/build/assets/js/PaymentMethods-B0F6flEb.js"
+  ],
+  "resources/js/Components/Landing/TransactionPath.vue": [
+    "/build/assets/js/TransactionPath-8YRg1aPo.js",
+    "/build/assets/css/TransactionPath-Dd7_sWXw.css"
+  ],
+  "resources/js/Components/Landing/TransactionPath.vue?vue&type=style&index=0&scoped=f48b21e1&lang.css": [
+    "/build/assets/js/TransactionPath-8YRg1aPo.js",
+    "/build/assets/css/TransactionPath-Dd7_sWXw.css"
+  ],
   "resources/js/Pages/Landing2.vue": [],
-  "resources/js/Pages/Landing2.vue?vue&type=style&index=0&scoped=35a96a8f&lang.css": [],
+  "resources/js/Pages/Landing2.vue?vue&type=style&index=0&scoped=f6793b63&lang.css": [],
   "resources/js/Pages/Landing2.vue?vue&type=style&index=1&lang.css": [],
   "resources/js/composables/useLanguageLoader.js": [],
   "resources/js/lang/en.js": [
-    "/build/assets/en-CPQiMjze.js"
+    "/build/assets/js/en-j29L3mMY.js"
   ],
   "resources/js/lang/et.js": [
-    "/build/assets/et-CYC3Qa-i.js"
+    "/build/assets/js/et-BNpsJKQL.js"
   ],
   "resources/js/lang/lt.js": [
-    "/build/assets/lt-DqjGr9xR.js"
+    "/build/assets/js/lt-CiGbrMaw.js"
   ],
   "resources/js/lang/lv.js": [
-    "/build/assets/lv-C4HHcvr2.js"
+    "/build/assets/js/lv-gERRLrQ4.js"
   ],
   "resources/js/lang/ru.js": [
-    "/build/assets/ru-oR2BWk6u.js"
+    "/build/assets/js/ru-BhWdwL8s.js"
   ],
   "resources/js/ssr.js": [],
   "resources/js/ziggy.js": [],
