@@ -217,6 +217,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             class="bg-gradient-to-b mt-auto shadows-md from-[#26FFC3]/40 via-white/30 via-75% to-white/0 backdrop-blur-md rounded-[32px] p-[clamp(12px,1.3vw,24px)] text-center border-2 border-[#D8ECE7]/80 relative">
                             <div class="chat-1 flex items-center gap-4 mb-2">
                                 <img src="https://i.pravatar.cc/150?img=1" alt="User" loading="lazy"
+                                     width="64" height="64"
                                      class="w-8 h-8 rounded-full" />
                                 <span class="text-[#1E1E1E] font-semibold">{{ settings.chat_card.user1_name[currentLang] ?? '' }}</span>
                             </div>
@@ -228,6 +229,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                             <div class="chat-2 flex items-center gap-4 mb-2 justify-end">
                                 <span class="text-[#1E1E1E] font-semibold">{{ settings.chat_card.user2_name[currentLang] ?? '' }}</span>
                                 <img src="https://i.pravatar.cc/150?img=2" alt="User" loading="lazy"
+                                     width="64" height="64"
                                      class="w-8 h-8 rounded-full" />
                             </div>
                             <div
@@ -324,6 +326,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 class="bg-gradient-to-b from-[#26FFC3]/40 via-white/30 via-75% to-white/0 backdrop-blur-md rounded-[32px] py-10 px-7 text-center border-2 border-[#D8ECE7]/80 relative">
                 <div class="chat-1 flex items-center gap-4 mb-2">
                     <img src="https://i.pravatar.cc/150?img=1" alt="User" loading="lazy"
+                         width="64" height="64"
                          class="w-8 h-8 rounded-full" />
                     <span class="text-[#1E1E1E] font-semibold">{{ settings.chat_card.user1_name[currentLang] ?? '' }}</span>
                 </div>
@@ -335,6 +338,7 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 <div class="chat-2 flex items-center gap-4 mb-2 justify-end">
                     <span class="text-[#1E1E1E] font-semibold">{{ settings.chat_card.user2_name[currentLang] ?? '' }}</span>
                     <img src="https://i.pravatar.cc/150?img=2" alt="User" loading="lazy"
+                         width="64" height="64"
                          class="w-8 h-8 rounded-full" />
                 </div>
                 <div

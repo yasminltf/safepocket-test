@@ -382,7 +382,9 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
                 <div class="h-[1px] mt-6 bg-[#1E1E1E]/10 w-full"></div>
                 <div class="flex items-center justify-center my-2.5 gap-4 pb-4 md:pb-0 md:px-8">
                     <img v-for="(paymentLogo, index) in props.footerSettings.payments" :key="index"
-                         :src="paymentLogo.image" alt="SafePocket" loading="lazy" class="h-9" />
+                         :src="paymentLogo.image" alt="SafePocket" loading="lazy" 
+                         width="150" height="150"
+                         class="h-9 w-auto" />
                 </div>
                 <!-- Powered By -->
                 <div class="text-center text-[#1E1E1E]/60 text-sm">
@@ -527,7 +529,9 @@ defineExpose({enterAnimations, exitAnimations, zIndex, element});
             <div class="flex gap-2.5 w-full items-start flex-wrap">
                 <span v-for="(paymentLogo, index) in props.footerSettings.payments" :key="index"
                       class="flex items-center justify-center">
-                    <img :src="paymentLogo.image" alt="SafePocket" loading="lazy" class="h-9" />
+                    <img :src="paymentLogo.image" alt="SafePocket" loading="lazy" 
+                         width="150" height="150"
+                         class="h-9 w-auto" />
                 </span>
             </div>
             <div class="flex items-end justify-center w-full font-medium text-[12px] text-black">
