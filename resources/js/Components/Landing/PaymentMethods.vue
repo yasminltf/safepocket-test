@@ -90,7 +90,8 @@
                 <div class="flex flex-col lg:flex-row items-start gap-8 w-[75%]">
                     <!-- Left Side - Hand with Vector -->
                     <div class="ok-hand fixed left-[64px] w-full md:w-[300px] md:flex-shrink-0">
-                        <img src="/images/landing/hand-showing-ok-sign.webp" loading="lazy" alt="OK Hand"
+                        <img src="/images/landing/hand-showing-ok-sign.webp" loading="eager" fetchpriority="high" alt="OK Hand"
+                             width="500" height="500"
                              class="w-[300px] md:w-[500px] mx-auto md:mx-0 md:absolute md:-left-16 md:-top-[100px] z-20" />
                     </div>
     
