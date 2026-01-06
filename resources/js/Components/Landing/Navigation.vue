@@ -215,7 +215,7 @@ const active = ref('signin')
                     <span>{{ lang?.landing?.navigation?.dashboard }}</span>
                 </Link>
             </template>
-            <button @click="isMobileMenuOpen = !isMobileMenuOpen" class="mobile-menu-icon text-white p-1.5 min-[365px]:p-2.5 border border-solid border-[#0000001A] rounded-[10px] flex items-center justify-enter">
+            <button @click="isMobileMenuOpen = !isMobileMenuOpen" aria-label="Toggle mobile menu" class="mobile-menu-icon text-white p-1.5 min-[365px]:p-2.5 border border-solid border-[#0000001A] rounded-[10px] flex items-center justify-enter">
                 <svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <mask id="mask0_2035_66239" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="25" height="25">
                         <path opacity="0.4" fill-rule="evenodd" clip-rule="evenodd" d="M21.9741 7.52863C21.9741 9.57414 20.3152 11.233 18.2697 11.233C16.2242 11.233 14.5662 9.57414 14.5662 7.52863C14.5662 5.48313 16.2242 3.82422 18.2697 3.82422C20.3152 3.82422 21.9741 5.48313 21.9741 7.52863Z" stroke="#717375" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>

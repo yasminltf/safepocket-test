@@ -502,6 +502,7 @@ const checkFields = (e) => {
                         <div class="w-full lg:w-[32%] min-[901px]:w-1/2 relative z-10 animate-slide-in-bottom">
                             <!-- Left Arrow -->
                             <button @click="currentSlide = (currentSlide - 1 + settings.slides.length) % settings.slides.length"
+                                    aria-label="Previous slide"
                                     class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-12 z-10 carousel-button">
                                 <div class="text-white/80 hover:text-white transition-colors">
                                     <Icon name="arrow-left-1" size="2xl" />
@@ -510,6 +511,7 @@ const checkFields = (e) => {
 
                             <!-- Right Arrow -->
                             <button @click="currentSlide = (currentSlide + 1) % settings.slides.length"
+                                    aria-label="Next slide"
                                     class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-12 z-10 carousel-button">
                                 <div class="text-white/80 hover:text-white transition-colors">
                                     <Icon name="arrow-right-1" size="2xl" />

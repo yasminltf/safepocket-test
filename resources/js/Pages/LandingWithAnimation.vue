@@ -1072,7 +1072,7 @@ onMounted(() => {
                     <div class="flex flex-col md:flex-row items-start gap-8">
                         <!-- Left Side - Hand with Vector -->
                         <div class="ok-hand fixed w-full md:w-[300px] md:flex-shrink-0">
-                            <img src="/images/landing/ok-hand.svg" alt="OK Hand"
+                            <img src="/images/landing/hand-showing-ok-sign.webp" alt="OK Hand"
                                  class="w-[300px] md:w-[500px] mx-auto md:mx-0 md:absolute md:-left-16 md:top-1/2 z-20" />
                         </div>
 

@@ -1,0 +1,94 @@
+@font-face {
+  font-family: 'safepocket';
+  src:  url('fonts/safepocket.woff2?2vlk5z') format('woff2'),
+    url('fonts/safepocket.woff?2vlk5z') format('woff'),
+    url('fonts/safepocket.ttf?2vlk5z') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+[class^="icon-"], [class*=" icon-"] {
+  font-family: 'safepocket' !important;
+  speak: never;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Landing2 Icons Only (14 icons instead of 1600+) */
+
+.icon-arrow-left-1:before {
+  content: "\ea20";
+  color: #717375;
+}
+
+.icon-arrow-right-1:before {
+  content: "\ea2d";
+  color: #717375;
+}
+
+.icon-Wallet:before {
+  content: "\f41b";
+  color: #717375;
+}
+
+.icon-arrow-right:before {
+  content: "\ea2c";
+  color: #717375;
+}
+
+.icon-Call-3:before {
+  content: "\eb3a";
+  color: #717375;
+}
+
+.icon-Message-3:before {
+  content: "\efc0";
+  color: #717375;
+}
+
+.icon-arrow-down:before {
+  content: "\ea19";
+  color: #717375;
+}
+
+.icon-Home-2:before {
+  content: "\ee5d";
+  color: #717375;
+}
+
+.icon-routing-2:before {
+  content: "\f1be";
+  color: #717375;
+}
+
+.icon-star-6:before {
+  content: "\f2af";
+  color: #717375;
+}
+
+.icon-message-question:before {
+  content: "\efcf";
+  color: #717375;
+}
+
+.icon-user-add-2:before {
+  content: "\f398";
+  color: #717375;
+}
+
+.icon-Login-3:before {
+  content: "\ef63";
+  color: #717375;
+}
+
+.icon-close-circle:before {
+  content: "\ec02";
+  color: #717375;
+}
+
