@@ -504,7 +504,7 @@ const copyToClipboard = async (text, successMessage) => {
 // Copy transaction link
 const copyTransactionLink = () => {
     // Use short code if available, otherwise use current URL
-    const url = props.transaction.short_code 
+    const url = props.transaction.short_code
         ? `${window.location.origin}/t/${props.transaction.short_code}`
         : window.location.href;
     copyToClipboard(url, t('common.copiedToClipboard'));
@@ -1996,9 +1996,12 @@ const currentTourName = computed(() => {
                             {{ $t('transaction.shippingCostQuestion') }}
                         </span>
                         <span class="text-ex-gray5 dark:text-dark-ex-black4 font-medium">
-                            {{
-                                transaction.delivery_details?.shipping_cost_on === 'buyer' ? $t('transaction.buyer') + ' (' + $t('transaction.me') + ')' : $t('transaction.seller')
-                            }}
+                            <span v-if="transaction.paymentBreakdown">
+                                {{
+                                    transaction.paymentBreakdown.shippingPaidBy === 'buyer' ? $t('transaction.buyer') : $t('transaction.seller')
+                                }}
+                            </span>
+                            <span v-else>-</span>
                         </span>
                     </div>
                 </div>
