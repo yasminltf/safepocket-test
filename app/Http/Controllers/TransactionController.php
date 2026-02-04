@@ -3410,6 +3410,52 @@ class TransactionController extends Controller
         return $domain;
     }
 
+    /**
+     * Check if an email belongs to an existing active user.
+     * Used when a user enters an email manually in the add buyer/seller modal.
+     */
+    public function checkEmail(Request $request)
+    {
+        $currentUser = Auth::user();
+
+        if (!$currentUser) {
+            return response()->json(['error' => 'User not authenticated'], 401);
+        }
+
+        // Check if user can create transactions
+        if (!$currentUser->canCreateTransaction()) {
+            return $this->jsonMessage($currentUser, 'notEligibleToCreateTransactions', [], 403, false);
+        }
+
+        $email = $request->input('email');
+
+        if (!$email) {
+            return response()->json(['user' => null, 'exists' => false]);
+        }
+
+        // Search for active user with this email (excluding current user and admins)
+        $user = User::where('email', $email)
+            ->where('id', '!=', $currentUser->id)
+            ->where('is_admin', false)
+            ->first();
+
+        if ($user) {
+            return response()->json([
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->name(),
+                    'username' => '@' . $user->username,
+                    'email' => $user->email,
+                    'avatar' => $user->avatar,
+                    'verified' => $user->verified,
+                ],
+                'exists' => true,
+            ]);
+        }
+
+        return response()->json(['user' => null, 'exists' => false]);
+    }
+
     public function recentUsers(Request $request)
     {
         $currentUser = Auth::user();

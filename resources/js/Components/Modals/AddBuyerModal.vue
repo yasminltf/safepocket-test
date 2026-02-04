@@ -55,7 +55,7 @@ const refreshUsers = () => {
 
 fetchRecentUsers();
 
-const save = () => {
+const save = async () => {
     if (selectedUser.value) {
         emit('save', {
             user: {
@@ -67,22 +67,55 @@ const save = () => {
         return;
     }
 
-    // Allow inviting by email when no user selected
+    // When no user selected but valid email entered, check if email exists in system
     if (isValidEmail.value) {
         const email = searchQuery.value.trim();
-        emit('save', {
-            user: {
-                id: null,
-                name: email,
-                username: email,
-                email,
-                avatar: null,
-                verified: false,
-                role: props.role.toLowerCase(),
-                is_external: true,
+
+        try {
+            // Check if email exists in our system
+            const response = await axios.post('/api/transactions/check-email', { email });
+
+            if (response.data.user) {
+                // User exists - emit user data from database
+                emit('save', {
+                    user: {
+                        ...response.data.user,
+                        role: props.role.toLowerCase()
+                    }
+                });
+            } else {
+                // User doesn't exist - emit email for invite
+                emit('save', {
+                    user: {
+                        id: null,
+                        name: email,
+                        username: email,
+                        email,
+                        avatar: null,
+                        verified: false,
+                        role: props.role.toLowerCase(),
+                        is_external: true,
+                    }
+                });
             }
-        });
-        emit('update:show', false);
+            emit('update:show', false);
+        } catch (error) {
+            console.error('Error checking email:', error);
+            // Fallback to email-only behavior on error
+            emit('save', {
+                user: {
+                    id: null,
+                    name: email,
+                    username: email,
+                    email,
+                    avatar: null,
+                    verified: false,
+                    role: props.role.toLowerCase(),
+                    is_external: true,
+                }
+            });
+            emit('update:show', false);
+        }
     }
 };
 </script>
@@ -101,11 +134,13 @@ const save = () => {
                 </div>
 
                 <!-- Header section with refresh icon -->
-                <div v-if="searchQuery.length === 0" class="flex items-center gap-2 mb-6 text-ex-black1 dark:text-dark-ex-black1">
+                <div v-if="searchQuery.length === 0"
+                    class="flex items-center gap-2 mb-6 text-ex-black1 dark:text-dark-ex-black1">
                     <div class="text-ex-black1 dark:text-dark-ex-black1">
                         <Icon name="time--quarter" size="xl" />
                     </div>
-                    <span class="text-ex-black1 dark:text-dark-ex-black1">{{ $t('transaction.recent_transactions') }}</span>
+                    <span class="text-ex-black1 dark:text-dark-ex-black1">{{ $t('transaction.recent_transactions')
+                        }}</span>
                 </div>
 
                 <!-- Search results header -->
@@ -130,7 +165,8 @@ const save = () => {
                             <Icon name="Profile" size="4xl" />
                         </div>
                         <p class="text-ex-gray5 dark:text-dark-ex-gray5">
-                            {{ searchQuery.length === 0 ? $t('transaction.noRecentTransactions') : $t('transaction.noSearchResults') }}
+                            {{ searchQuery.length === 0 ? $t('transaction.noRecentTransactions') :
+                                $t('transaction.noSearchResults') }}
                         </p>
                     </div>
                     <div v-else v-for="user in recentUsers" :key="user.id"
@@ -138,10 +174,12 @@ const save = () => {
                         :class="{ 'border-ex-success dark:border-dark-ex-success bg-ex-gray1 dark:bg-dark-ex-gray1': selectedUser?.id === user.id }"
                         @click="selectedUser = user">
                         <div class="flex items-center gap-4">
-                            <img :src="user.avatar" :alt="user.name" class="w-12 h-12 rounded-full border border-ex-black1 dark:border-dark-ex-gray2 p-0.5" />
+                            <img :src="user.avatar" :alt="user.name"
+                                class="w-12 h-12 rounded-full border border-ex-black1 dark:border-dark-ex-gray2 p-0.5" />
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <span class="font-medium text-ex-black1 dark:text-dark-ex-black1">{{ user.name }}</span>
+                                    <span class="font-medium text-ex-black1 dark:text-dark-ex-black1">{{ user.name
+                                        }}</span>
                                     <div class="text-ex-success dark:text-dark-ex-success">
                                         <Icon v-if="user.verified" name="verify" size="sm" />
                                     </div>

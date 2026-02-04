@@ -42,6 +42,7 @@ Route::middleware(['web', 'auth', 'suspended'])->group(function () {
     
     Route::get('/transactions', [TransactionController::class, 'apiIndex'])->name('api.transactions.index');
     Route::get('/transactions/recent-users', [TransactionController::class, 'recentUsers'])->name('transactions.recent-users');
+    Route::post('/transactions/check-email', [TransactionController::class, 'checkEmail'])->name('transactions.check-email');
     Route::get('/transactions/address/{role}/{partiesId}', [TransactionController::class, 'getAddresses'])->name('transactions.address');
     Route::get('/transactions/{referenceCode}', [TransactionController::class, 'apiShow'])->name('api.transactions.show');
     Route::get('/transactions/{referenceCode}/history', [TransactionController::class, 'getHistory'])->name('api.transactions.history');
