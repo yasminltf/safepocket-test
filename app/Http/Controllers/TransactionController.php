@@ -173,7 +173,9 @@ class TransactionController extends Controller
                 'parties.role' => 'required|in:buyer,seller',
                 'parties.isPublic' => 'required|boolean',
                 'parties.buyer.id' => 'nullable|exists:users,id',
+                'parties.buyer.email' => 'nullable|email', // For external user invites
                 'parties.seller.id' => 'nullable|exists:users,id',
+                'parties.seller.email' => 'nullable|email', // For external user invites
                 'delivery.paymentDeadline' => 'required|string', // Required for both transaction types
                 'files.*' => 'nullable|file|max:5120', // 5MB max per file
             ];
