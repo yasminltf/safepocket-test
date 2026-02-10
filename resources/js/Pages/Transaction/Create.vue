@@ -30,6 +30,28 @@ const props = defineProps({
     originalTransaction: String
 });
 
+const parseDescriptionWithFiles = (rawDescription) => {
+    if (!rawDescription || typeof rawDescription !== 'string') {
+        return { description: rawDescription ?? '', files: [] };
+    }
+
+    const filesMatch = rawDescription.match(/Files:\s*(\[.*\])\s*$/s);
+    if (!filesMatch) {
+        return { description: rawDescription, files: [] };
+    }
+
+    let parsedFiles = [];
+    try {
+        const parsed = JSON.parse(filesMatch[1]);
+        parsedFiles = Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+        return { description: rawDescription, files: [] };
+    }
+
+    const cleanedDescription = rawDescription.replace(/\s*Files:\s*\[.*\]\s*$/s, '').trim();
+    return { description: cleanedDescription, files: parsedFiles };
+};
+
 // Dynamic steps based on transaction type
 const steps = computed(() => {
     const transactionType = productData.value.transactionType || 'product';
@@ -67,6 +89,9 @@ const partiesData = ref({
     isPublic: props.form_data?.isPublic ?? false
 });
 
+const initialDeliveryDetails = parseDescriptionWithFiles(props.form_data?.description ?? '');
+const initialServiceDetails = parseDescriptionWithFiles(props.form_data?.serviceDetails ?? '');
+
 const deliveryData = ref({
     address: props.form_data?.deliveryAddress ?? '',
     buyerCountry: props.form_data?.buyerCountry ?? null,
@@ -84,16 +109,16 @@ const deliveryData = ref({
     timeToConfirm: props.form_data?.timeToConfirm ?? null,
     timeToJoin: props.form_data?.timeToJoin ?? null,
     paymentDeadline: props.form_data?.paymentDeadline ?? null,
-    description: props.form_data?.description ?? '',
-    files: []
+    description: initialDeliveryDetails.description ?? '',
+    files: initialDeliveryDetails.files ?? []
 });
 
 // Service-specific data
 const serviceData = ref({
     startDate: props.form_data?.serviceStartDate ?? null,
     deadline: props.form_data?.serviceDeadline ?? null,
-    description: props.form_data?.serviceDetails ?? '',
-    files: []
+    description: initialServiceDetails.description ?? '',
+    files: initialServiceDetails.files ?? []
 });
 
 // Add validation state tracking
@@ -409,9 +434,13 @@ const createTransaction = async () => {
         let requestData;
         let headers = {};
 
+        const isUploadableFile = (file) => typeof File !== 'undefined' && file instanceof File;
+        const deliveryUploadFiles = (deliveryData.value.files || []).filter(isUploadableFile);
+        const serviceUploadFiles = (serviceData.value.files || []).filter(isUploadableFile);
+
         // Check if there are files to upload (from either delivery or service data)
-        const hasDeliveryFiles = deliveryData.value.files && deliveryData.value.files.length > 0;
-        const hasServiceFiles = serviceData.value.files && serviceData.value.files.length > 0;
+        const hasDeliveryFiles = deliveryUploadFiles.length > 0;
+        const hasServiceFiles = serviceUploadFiles.length > 0;
 
         if (hasDeliveryFiles || hasServiceFiles) {
             // Use FormData for file uploads
@@ -432,12 +461,12 @@ const createTransaction = async () => {
 
             // Append files from both delivery and service data
             if (hasDeliveryFiles) {
-                deliveryData.value.files.forEach((file, index) => {
+                deliveryUploadFiles.forEach((file) => {
                     requestData.append('files[]', file);
                 });
             }
             if (hasServiceFiles) {
-                serviceData.value.files.forEach((file, index) => {
+                serviceUploadFiles.forEach((file) => {
                     requestData.append('files[]', file);
                 });
             }
@@ -445,7 +474,18 @@ const createTransaction = async () => {
             // Don't set Content-Type header for FormData, let axios handle it
         } else {
             // No files, use regular JSON
-            requestData = transactionData;
+            requestData = {
+                ...transactionData,
+                delivery: {
+                    ...deliveryData.value,
+                    buyerCountry: deliveryData.value.buyerCountry,
+                    files: []
+                },
+                service: {
+                    ...serviceData.value,
+                    files: []
+                }
+            };
             headers['Content-Type'] = 'application/json';
         }
 

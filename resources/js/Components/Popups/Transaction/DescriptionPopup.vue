@@ -16,6 +16,16 @@ const description = ref(props.initialData?.description || '');
 const files = ref(props.initialData?.files || []);
 const filePreviews = ref({});
 
+const getExistingFileUrl = (filePath) => {
+    if (!filePath) return null;
+    const fileName = filePath.split('/').pop();
+    try {
+        return route('transaction.files.get', encodeURIComponent(fileName));
+    } catch (_) {
+        return `/api/transaction-files/${encodeURIComponent(filePath)}`;
+    }
+};
+
 // Watch for show prop changes to reset state
 watch(() => props.show, (newValue) => {
     if (newValue) {
@@ -29,7 +39,7 @@ watch(() => props.show, (newValue) => {
                 // For existing image files, try to get preview from server
                 if (file.path) {
                     // Create a preview URL for existing images
-                    filePreviews.value[index] = `/api/transaction-files/${encodeURIComponent(file.path)}`;
+                    filePreviews.value[index] = getExistingFileUrl(file.path);
                 } else {
                     // Fallback to placeholder
                     filePreviews.value[index] = null;
@@ -83,7 +93,7 @@ const removeFile = (index) => {
         } else if (file.mime_type && file.mime_type.startsWith('image/')) {
             // For existing files (metadata)
             if (file.path) {
-                newPreviews[newIndex] = `/api/transaction-files/${encodeURIComponent(file.path)}`;
+                newPreviews[newIndex] = getExistingFileUrl(file.path);
             } else {
                 newPreviews[newIndex] = null;
             }
