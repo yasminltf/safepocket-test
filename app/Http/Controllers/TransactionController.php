@@ -1049,6 +1049,7 @@ class TransactionController extends Controller
             $formData['deliveryAddress'] = null;
             $formData['shippingPayer'] = $transaction->shipping_cost_on ?? 'buyer';
             $formData['timeToPost'] = $transaction->shipping_time ? $this->formatTimeFromHours($transaction->shipping_time) : '2h';
+            $formData['manualShippingCost'] = $transaction->manual_shipping_cost ?? 0;
             
             // Check if this is a public transaction with TBD shipping (no shipping company)
             $isShippingTBD = $transaction->type === 'public' && !$transaction->shipping_company_id;
