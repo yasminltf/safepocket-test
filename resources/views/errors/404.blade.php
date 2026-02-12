@@ -21,13 +21,13 @@
 <body class="font-sans antialiased dark:bg-gray-900">
     <div class="min-h-screen bg-gradient-to-br from-blue-50 to-blue-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
         <div class="max-w-md w-full bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 text-center">
-            <!-- Icon -->
+            <!-- Image -->
             <div class="mb-6">
-                <div class="w-20 h-20 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <svg class="w-10 h-10 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                </div>
+                <img
+                    src="/images/404.png"
+                    alt="404 error"
+                    class="w-full object-contain mx-auto mb-4"
+                />
             </div>
 
             <!-- Title -->
@@ -49,15 +49,15 @@
 
             <!-- Action Buttons -->
             <div class="space-y-3">
-                <a 
-                    href="/" 
+                <a
+                    href="/"
                     class="block w-full bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-medium py-3 px-4 rounded-lg transition duration-200"
                 >
                     Go to Home
                 </a>
-                
-                <button 
-                    onclick="goBack()" 
+
+                <button
+                    onclick="goBack()"
                     class="block w-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-medium py-3 px-4 rounded-lg transition duration-200"
                 >
                     Go Back
@@ -84,4 +84,3 @@
     </script>
 </body>
 </html>
-
