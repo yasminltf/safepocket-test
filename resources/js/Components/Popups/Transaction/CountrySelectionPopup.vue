@@ -83,7 +83,7 @@ watch(() => props.initialCountry, (newValue) => {
         @update:show="$emit('close')"
         :biggerHeight="true"
     >
-        <div class="space-y-4 pb-20">
+        <div class="space-y-4 pb-6">
             <!-- Search Input -->
             <div class="relative">
                 <Icon name="Search" size="lg" class="absolute left-3 top-1/2 transform -translate-y-1/2 text-ex-gray4 dark:text-dark-ex-gray5" />
@@ -139,7 +139,7 @@ watch(() => props.initialCountry, (newValue) => {
         </div>
 
         <!-- Fixed Action Button -->
-        <div class="absolute bottom-0 left-0 right-0 p-4 bg-white dark:bg-dark-ex-white border-t border-ex-gray2 dark:border-dark-ex-gray2">
+        <div class="sticky bottom-0 left-0 right-0 p-4 bg-white dark:bg-dark-ex-white border-t border-ex-gray2 dark:border-dark-ex-gray2 z-10">
             <button
                 @click="save"
                 class="w-full bg-ex-success dark:bg-dark-ex-success text-white font-bold rounded-2xl py-4 flex items-center justify-center text-lg"
