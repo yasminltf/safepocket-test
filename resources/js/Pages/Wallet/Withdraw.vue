@@ -39,7 +39,7 @@ const fetchBankAccounts = async () => {
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
             }
         });
-        
+
         if (response.ok) {
             bankAccounts.value = await response.json();
         } else {
@@ -61,7 +61,7 @@ const fetchFinancialSettings = async () => {
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
             }
         });
-        
+
         if (response.ok) {
             financialSettings.value = await response.json();
         } else {
@@ -102,36 +102,36 @@ const theAmountYouReceive = computed(() => {
 
 const handleContinue = () => {
     if (!withdrawAmount.value || !selectedBankAccount.value) return;
-    
+
     const withdrawAmountNum = parseFloat(withdrawAmount.value);
-    
+
     // Validate that withdraw amount is valid
     if (isNaN(withdrawAmountNum) || withdrawAmountNum <= 0) {
         return;
     }
-    
+
     // Calculate total amount (withdraw amount + fee)
     const fee = parseFloat(currentFee.value) || 0;
     const totalAmount = withdrawAmountNum + fee;
-    
+
     // Validate that withdraw amount + fee does not exceed balance
-    if (totalAmount > yourBalance.value) {
+    if (withdrawAmountNum > yourBalance.value) {
         showToast('error', t('wallet.withdraw.amountExceedsBalance'));
         return;
     }
-    
+
     // Bypass verification for now
     handleVerification();
 };
 
 const handleVerification = () => {
     const selectedBank = bankAccounts.value.find(account => account.id === selectedBankAccount.value);
-    
+
     if (!selectedBank) {
         showToast('error', 'Please select a bank account');
         return;
     }
-    
+
     router.get(route('wallet.withdraw.preview'), {
         amount: withdrawAmount.value,
         bank_account_id: selectedBank.id,
@@ -328,7 +328,7 @@ const walletWithdrawTourSteps = [
                                 </div>
                             </div>
                             <div class="flex items-center space-x-4">
-                                <div 
+                                <div
                                     class="w-6 h-6 rounded-full border-2 flex items-center justify-center"
                                     :class="{
                                         'border-ex-success dark:border-dark-ex-success': selectedBankAccount === account.id,
@@ -383,4 +383,4 @@ const walletWithdrawTourSteps = [
             @verify="handleVerification"
         /> -->
     </AppLayout>
-</template> 
+</template>
