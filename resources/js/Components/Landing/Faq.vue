@@ -314,7 +314,7 @@
             <span class="flex items-center justify-center w-full rounded-[50px]">
                 <img v-if="isImage(settings.main_card.file[currentLang] ?? settings.main_card.file['en'] )" :src="settings.main_card.file[currentLang] ?? settings.main_card.file['en'] " alt="Low Transaction Fees" loading="lazy"
                         class="w-full h-full object-cover" />
-                <video
+                <!-- <video
                     ref="videoPlayer"
                     v-else-if="isVideo(settings.main_card.file[currentLang] ?? settings.main_card.file['en'])"
                     width="640"
@@ -323,7 +323,7 @@
                 >
                     <source :src="settings.main_card.file[currentLang] ?? settings.main_card.file['en'] " type="video/mp4" />
                     Your browser does not support the video tag.
-                </video>
+                </video> -->
             </span>
             <div class="flex flex-col items-center w-full text-center">
                 <h2 class="text-[26px] font-bold text-[#0C2828]">
