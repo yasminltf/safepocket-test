@@ -108,6 +108,7 @@ export default defineConfig(({ command }) => ({
         },
     },
     
+    
     // CSS optimization
     css: {
         devSourcemap: command === 'serve',
