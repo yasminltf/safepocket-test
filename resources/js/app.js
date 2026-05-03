@@ -71,7 +71,7 @@ const initializeApp = async () => {
 
     createInertiaApp({
         title: (title) => `${appName}`,
-        resolve: (name) => resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue', { eager: false })),
+        resolve: (name) => resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
         setup({ el, App, props, plugin })
         {
             const app = createApp({

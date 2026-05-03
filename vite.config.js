@@ -63,27 +63,22 @@ export default defineConfig(({ command }) => ({
                 },
                 
                 // Code splitting strategy (safer approach)
-                manualChunks(id) {
-                    // Split Vue core separately
-                    if (id.includes('node_modules/vue') || id.includes('node_modules/@vue')) {
-                        return 'vue-core';
-                    }
-                    // Split Inertia separately
-                    if (id.includes('node_modules/@inertiajs')) {
-                        return 'inertia';
-                    }
-                    // Heavy animation libraries
-                    if (id.includes('node_modules/gsap')) {
+                manualChunks: (id) => {
+                    // GSAP animations (large library, safe to split)
+                    if (id.includes('gsap')) {
                         return 'gsap';
                     }
-                    if (id.includes('node_modules/lottie-web')) {
-                        return 'lottie';
+                    
+                    // Language files (lazy loaded, safe to split)
+                    if (id.includes('/lang/')) {
+                        const match = id.match(/lang\/([^/]+)\.json/);
+                        if (match) {
+                            return `lang-${match[1]}`;
+                        }
                     }
-                    // Firebase (large)
-                    if (id.includes('node_modules/firebase')) {
-                        return 'firebase';
-                    }
-                    // Everything else from node_modules
+                    
+                    // Keep Vue + Inertia + other node_modules together
+                    // (Splitting them causes initialization order issues)
                     if (id.includes('node_modules')) {
                         return 'vendor';
                     }
@@ -107,8 +102,6 @@ export default defineConfig(({ command }) => ({
             },
         },
     },
-    
-
     
     // CSS optimization
     css: {
