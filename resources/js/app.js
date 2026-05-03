@@ -53,6 +53,7 @@ const appName = import.meta.env.VITE_APP_NAME || 'SafePocket';
     }
 })();
 
+
 // Wait for translations to load before starting the app
 const initializeApp = async () => {
     // Wait for i18n to be ready (translations loaded)
