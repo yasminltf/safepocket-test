@@ -324,6 +324,7 @@
                     <source :src="settings.main_card.file[currentLang] ?? settings.main_card.file['en'] " type="video/mp4" />
                     Your browser does not support the video tag.
                 </video> -->
+                
             </span>
             <div class="flex flex-col items-center w-full text-center">
                 <h2 class="text-[26px] font-bold text-[#0C2828]">
