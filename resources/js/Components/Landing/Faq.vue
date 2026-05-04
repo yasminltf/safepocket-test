@@ -1,7 +1,8 @@
 <script setup>
     import Icon from "@/Components/Icon.vue";
-    import {nextTick, inject, onMounted, ref, watch} from "vue";
+    import { nextTick, inject, onMounted, ref, watch, computed } from "vue";
     import { PerfectScrollbar } from "vue3-perfect-scrollbar";
+    import { Head } from "@inertiajs/vue3";
     
     const gsap = inject('gsap');
     const lang = inject('lang');
@@ -18,6 +19,38 @@
             }
         }
     );
+
+    const getLocalizedText = (value) => {
+        if (!value) return '';
+        const langKey = currentLang?.value || 'en';
+        if (typeof value === 'string') return value;
+        return value?.[langKey] ?? value?.['en'] ?? '';
+    };
+
+    const faqSchemaJson = computed(() => {
+        const faqs = Array.isArray(props.settings?.faqs) ? props.settings.faqs : [];
+        const schema = {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": faqs
+                .map((faq) => {
+                    const question = getLocalizedText(faq?.question);
+                    const answer = getLocalizedText(faq?.answer);
+                    if (!question || !answer) return null;
+                    return {
+                        "@type": "Question",
+                        "name": question,
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": answer,
+                        },
+                    };
+                })
+                .filter(Boolean),
+        };
+
+        return JSON.stringify(schema);
+    });
     
     props.settings.faqs.forEach(faq => {
         faq.isOpen = false;
@@ -169,6 +202,10 @@
 </script>
     
 <template>
+    <Head>
+        <component :is="'script'" type="application/ld+json" v-html="faqSchemaJson" />
+    </Head>
+
     <section style="top: 0 !important;left: 0 !important;right: 0 !important;bottom: 0 !important;"
                 v-if="!isMobile"
                 id="faq"
