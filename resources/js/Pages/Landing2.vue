@@ -10,7 +10,7 @@
     const TransactionPath = defineAsyncComponent(() => import("@/Components/Landing/TransactionPath.vue"));
     const PaymentMethods = defineAsyncComponent(() => import("@/Components/Landing/PaymentMethods.vue"));
     const Features = defineAsyncComponent(() => import("@/Components/Landing/Features.vue"));
-    const Faq = defineAsyncComponent(() => import("@/Components/Landing/Faq.vue"));
+// const Faq = defineAsyncComponent(() => import("@/Components/Landing/Faq.vue"));
     const Final = defineAsyncComponent(() => import("@/Components/Landing/Final.vue"));
     import { useLanguageLoader } from "@/composables/useLanguageLoader.js";
     import Chatwoot from "@/Components/Chatwoot.vue";
@@ -31,7 +31,7 @@
         user: { type: Object, default: null }
     });
 
-    const componentMap = { Hero, TransactionPath, PaymentMethods, Features, Faq, Final };
+const componentMap = { Hero, TransactionPath, PaymentMethods, Features, Final };
 
     let languages = {};
     props.languages.forEach((language) => {
@@ -80,7 +80,7 @@
         { component: 'TransactionPath', props: { settings: props.settings.transaction_section }, events: {}, object: null, zIndex: 9 },
         { component: 'PaymentMethods', props: { settings: props.settings.payment_section }, events: {}, object: null, zIndex: 8 },
         { component: 'Features', props: { settings: props.settings.features_section }, events: {}, object: null, zIndex: 7 },
-        { component: 'Faq', props: { settings: props.settings.faq_section }, events: { toggleFaq }, object: null, zIndex: 6 },
+        // { component: 'Faq', props: { settings: props.settings.faq_section }, events: { toggleFaq }, object: null, zIndex: 6 },
         { component: 'Final', props: { settings: props.settings.contact_section, footerPages: props.footerPages, footerSettings: props.settings.footer_section, reportIssueSettings: props.settings.report_issue_settings }, events: {}, object: null, zIndex: 5 }
     ]);
 
